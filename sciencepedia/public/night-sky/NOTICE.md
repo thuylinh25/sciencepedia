@@ -26,6 +26,8 @@ Chỉ các tệp *runtime* được đưa vào:
 - `lang/en.json` (nguyên bản) và `lang/vi.json` (bản dịch tiếng Việt của
   Sciencepedia: tên 88 chòm sao, hành tinh và các chuỗi giao diện trong
   canvas — tên riêng của sao giữ nguyên như bản gốc).
+- `milkyway-eso.jpg` — KHÔNG phải của VirtualSky: ảnh toàn cảnh Ngân Hà
+  của ESO dùng cho chế độ nền "Thực tế" (xem mục riêng ở dưới).
 
 Không đưa vào: thư mục `geo/` (~8,4 MB tệp tra cứu địa danh của tính năng
 tìm nơi quan sát tích sẵn — Sciencepedia dùng danh mục thành phố riêng trong
@@ -168,6 +170,32 @@ Bản redesign giao diện (mockup Linh duyệt 2026-12-03) yêu cầu bầu tr�
   `rgba(190,205,235,0.30)` quanh đĩa. Mặt Trời giữ quầng của
   PATCH-6. Chỉ là trình bày — vị trí, kích thước đĩa và pha trăng
   không đổi.
+
+## PATCH-SCIENCEPEDIA-10 — chế độ nền ảnh thật + ảnh toàn cảnh Ngân Hà ESO (2026-12-03)
+
+Chế độ xem "Thực tế" (mockup Linh duyệt 2026-12-03) đắp một ảnh chụp
+thật của bầu trời dưới lớp vẽ của engine:
+
+- **Ảnh:** `milkyway-eso.jpg` — ảnh toàn cảnh 360° toàn thiên cầu
+  (equirectangular, hệ toạ độ thiên hà) **eso0932a** của **ESO**, chụp
+  bởi **S. Brunier**, giấy phép **CC BY 4.0**; bản ở đây thu về
+  3840×1920 (~2,3 MB) từ bản gốc 6000×3000. Ghi công hiện ngay ở góc
+  khung trời mỗi khi chế độ bật, đúng điều kiện của giấy phép. Ảnh
+  chỉ tải khi người đọc bật chế độ Thực tế lần đầu; chế độ Sơ đồ
+  (mặc định) không tải byte nào của ảnh.
+- **Bản vá engine:** cờ mới `photoMode` (mặc định `false`, truyền
+  được qua cấu hình, có setter `VirtualSky.prototype.setPhotoMode`).
+  Khi bật, `drawImmediate` bỏ qua hai lớp tô nền — hình chữ nhật nền
+  trời đặc ở đầu hàm và lớp gradient khí quyển (`hasGradient`) —
+  để canvas trong suốt ở nơi engine không vẽ gì; sao, đường nối chòm
+  sao, nhãn và hành tinh vẫn vẽ nguyên trên nền ảnh. Ngoài hai điểm
+  đó engine không đổi hành vi nào khác (điểm dưới chân trời vốn đã
+  bị `isVisible` cắt ở phép chiếu stereo nên vùng dưới chân trời của
+  lớp ảnh — vốn tự che bằng nền gần đen — không bị sao engine vẽ đè).
+- **Phía trang:** lớp WebGL `src/components/night-sky/photo-layer.tsx`
+  chiếu lại ảnh theo nơi/giờ/hướng nhìn bằng đúng phép chiếu lập thể
+  của engine (hình học ở `src/lib/night-sky/photo-projection.ts`, có
+  kiểm thử); không một request nào ra ngoài origin của Sciencepedia.
 
 ## astronomy-engine — thư viện tính toán thiên văn (Phase 2)
 

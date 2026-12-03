@@ -136,6 +136,10 @@ export type RawAstronomy = {
     distance: number,
   ) => void;
   MoonPhase: (date: Date) => number;
+  /** Giờ sao tại Greenwich (giờ thập phân, 0–24) — lớp ảnh thật dùng
+      cộng kinh độ ra giờ sao địa phương để đổi phương vị/độ cao sang
+      xích kinh/xích vĩ. */
+  SiderealTime: (date: Date) => number;
   Illumination: (
     body: string,
     date: Date,
@@ -188,6 +192,7 @@ const REQUIRED_MEMBERS = [
   "SearchRiseSet",
   "SearchHourAngle",
   "MoonPhase",
+  "SiderealTime",
   "GeoVector",
   "DefineStar",
   "Illumination",

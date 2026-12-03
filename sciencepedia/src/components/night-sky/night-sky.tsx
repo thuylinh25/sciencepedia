@@ -269,6 +269,17 @@ export function NightSky() {
   const [geoNote, setGeoNote] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [ready, setReady] = useState(false);
+  /* Chế độ nền khung trời: "schematic" là sơ đồ của engine như từ
+     trước tới nay (mặc định); "photo" đắp ảnh toàn cảnh Ngân Hà thật
+     (ESO) dưới lớp vẽ của engine. Ảnh tải lười ở lần bật đầu tiên —
+     photoReady/photoFailed theo dõi vòng đời đó để thanh công cụ
+     hiện trạng thái chờ và giao diện không nhận là đang xem ảnh khi
+     ảnh chưa (hoặc không) về. */
+  const [viewMode, setViewMode] = useState<"schematic" | "photo">(
+    "schematic",
+  );
+  const [photoReady, setPhotoReady] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   /* Gương ref của `ready` cho các listener native (wheel) — chúng chốt
      một lần lúc gắn, không đọc được state mới qua closure. */
   const engineReadyRef = useRef(false);
@@ -533,6 +544,15 @@ export function NightSky() {
     () => new Date(Math.floor(time.getTime() / 60_000) * 60_000),
     [time],
   );
+  /* Giờ sao địa phương cho lớp ảnh thật: GST của astronomy-engine
+     cộng kinh độ/15. Dùng `time` đầy đủ (không cắt phút như report)
+     vì dòng thời gian chạy thì dải Ngân Hà phải trôi theo thật. */
+  const photoView = useMemo(() => {
+    if (!engine) return null;
+    const lstHours =
+      (((engine.SiderealTime(time) + observer.lon / 15) % 24) + 24) % 24;
+    return { lstHours, latDeg: observer.lat };
+  }, [engine, time, observer.lat, observer.lon]);
   const report: SkyReport | null = useMemo(
     () =>
       engine
@@ -1604,6 +1624,11 @@ export function NightSky() {
   const leonids = meteorShowerPeak(tz, new Date(), 11, 17, 19, 0);
   const geminids = meteorShowerPeak(tz, new Date(), 12, 13, 19, 0);
   const isNow = Math.abs(Date.now() - time.getTime()) < 3 * 60_000;
+  /* Ảnh thật đang tải (đã chọn Thực tế, ảnh chưa về, chưa lỗi) và
+     đang hiện thật (ảnh đã về) — thanh công cụ và dòng ghi công
+     đọc hai cờ này. */
+  const photoLoading = viewMode === "photo" && !photoReady && !photoFailed;
+  const photoActive = viewMode === "photo" && photoReady && !photoFailed;
 
   const chipClass = "rounded-full";
   const presetButton = (
@@ -1740,6 +1765,49 @@ export function NightSky() {
                 )}
               >
                 {preset.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Công tắc chế độ nền [Sơ đồ | Thực tế] — theo mockup Linh
+              duyệt 2026-12-03: segmented viền vàng mờ, đoạn đang chọn
+              nền vàng chữ tối. Đang tải ảnh thì đoạn Thực tế nhấp
+              nháy nhẹ và ghi chú trạng thái ở title; tải hỏng thì
+              trang tự quay về Sơ đồ (onPhotoError ở SkyCanvas). */}
+          <div
+            role="group"
+            aria-label={`${t("modeSchematic")} / ${t("modePhoto")}`}
+            title={photoLoading ? t("photoLoading") : undefined}
+            className="flex rounded-full border border-[#FFD84D]/35 bg-white/5 p-[3px]"
+          >
+            {(
+              [
+                { key: "schematic", label: t("modeSchematic") },
+                { key: "photo", label: t("modePhoto") },
+              ] as const
+            ).map((mode) => (
+              <button
+                key={mode.key}
+                type="button"
+                aria-pressed={viewMode === mode.key}
+                aria-label={
+                  mode.key === "photo" && photoLoading
+                    ? `${mode.label} — ${t("photoLoading")}`
+                    : mode.label
+                }
+                onClick={() => {
+                  if (mode.key === "photo") setPhotoFailed(false);
+                  setViewMode(mode.key);
+                }}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs whitespace-nowrap transition-colors",
+                  viewMode === mode.key
+                    ? "bg-[#FFD84D] font-semibold text-[#1A1602]"
+                    : "font-medium text-slate-400 hover:text-white",
+                  mode.key === "photo" && photoLoading && "animate-pulse",
+                )}
+              >
+                {mode.label}
               </button>
             ))}
           </div>
@@ -1926,6 +1994,17 @@ export function NightSky() {
                 onMarkerPos={setMarkerPos}
                 selectionTarget={selectionTarget}
                 onSelectionPos={setSelectionPos}
+                photoMode={viewMode === "photo" && !photoFailed}
+                photoView={photoView}
+                onPhotoReady={() => setPhotoReady(true)}
+                onPhotoError={() => {
+                  // Ảnh nền không về (hoặc máy không có WebGL): quay
+                  // về Sơ đồ và ghi cờ lỗi để dòng ghi công/toggle
+                  // không nhận là đang xem ảnh; bấm Thực tế lần nữa
+                  // sẽ thử tải lại.
+                  setPhotoFailed(true);
+                  setViewMode("schematic");
+                }}
               />
 
               {/* Lớp màu khí quyển nằm TRÊN canvas: canvas của engine
@@ -2215,6 +2294,17 @@ export function NightSky() {
                   {fmtDayMonth(tz, time, locale)}
                 </div>
               </div>
+
+              {/* Ghi công ảnh nền (CC BY 4.0 bắt buộc ghi nguồn) — chỉ
+                  ở chế độ Thực tế và khi ảnh đã hiện thật. Mockup đặt
+                  ở góc dưới-phải, nhưng ở trang thật góc đó là đồng hồ
+                  HUD nên dòng này nằm ở góc dưới-trái (thẻ tour khi
+                  chạy sẽ đè lên, z-20 > z-10). */}
+              {photoActive && (
+                <div className="pointer-events-none absolute bottom-3 left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
+                  {t("photoCredit")}
+                </div>
+              )}
 
               {/* Thẻ đề nghị nhảy hoàng hôn khi trời chưa đủ tối cho tour. */}
               {tourNotice && !tour && (
