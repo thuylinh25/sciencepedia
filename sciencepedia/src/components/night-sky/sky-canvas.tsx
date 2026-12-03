@@ -101,6 +101,13 @@ export type SkyMarkerPos = {
   tailAngleDeg: number;
 };
 
+/** Vị trí vòng ngắm của thiên thể đang chọn: chỉ % theo khung — vòng
+    ngắm không có đuôi như dấu sao chổi. */
+export type SkySelectionPos = {
+  xPct: number;
+  yPct: number;
+};
+
 /** Engine handle — thứ duy nhất phần còn lại của trang được phép giữ. */
 export type SkyEngine = {
   setObserver: (lat: number, lon: number) => void;
@@ -365,6 +372,8 @@ export function SkyCanvas({
   elevationRequest,
   markerTarget,
   onMarkerPos,
+  selectionTarget,
+  onSelectionPos,
 }: {
   latitude: number;
   longitude: number;
@@ -398,6 +407,10 @@ export function SkyCanvas({
       nhịp thăm dò và báo vị trí qua `onMarkerPos`; null là không dấu. */
   markerTarget?: SkyMarkerTarget | null;
   onMarkerPos?: (pos: SkyMarkerPos | null) => void;
+  /** Thiên thể đang chọn cần vòng ngắm — cùng cơ chế thăm dò với dấu
+      sao chổi nhưng kênh riêng để hai dấu cùng hiện được. */
+  selectionTarget?: { altDeg: number; azDeg: number } | null;
+  onSelectionPos?: (pos: SkySelectionPos | null) => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<SkyEngine | null>(null);
@@ -413,6 +426,10 @@ export function SkyCanvas({
   markerRef.current = markerTarget;
   const markerPosRef = useRef(onMarkerPos);
   markerPosRef.current = onMarkerPos;
+  const selectionRef = useRef(selectionTarget);
+  selectionRef.current = selectionTarget;
+  const selectionPosRef = useRef(onSelectionPos);
+  selectionPosRef.current = onSelectionPos;
   /* Giá trị mới nhất, để instance tạo bất đồng bộ xong không áp trạng thái cũ. */
   const latestRef = useRef({ latitude, longitude, time });
   latestRef.current = { latitude, longitude, time };
@@ -450,6 +467,7 @@ export function SkyCanvas({
         let lastFov = created.getFov();
         fovRef.current?.(lastFov);
         let lastMarkerKey = "";
+        let lastSelectionKey = "";
         azimuthPoll = window.setInterval(() => {
           const azimuth = created.getAzimuth();
           if (Math.abs(azimuth - lastAzimuth) >= 0.5) {
@@ -489,6 +507,22 @@ export function SkyCanvas({
           if (markerKey !== lastMarkerKey) {
             lastMarkerKey = markerKey;
             markerPosRef.current?.(markerPayload);
+          }
+          // Vòng ngắm của thiên thể đang chọn: cùng nhịp thăm dò và
+          // cùng luật chỉ-báo-khi-đổi-đủ-rõ với dấu sao chổi ở trên.
+          const selTarget = selectionRef.current;
+          let selectionKey = "off";
+          let selectionPayload: SkySelectionPos | null = null;
+          if (selTarget) {
+            const p = created.projectAltAz(selTarget.altDeg, selTarget.azDeg);
+            if (p) {
+              selectionPayload = { xPct: p.xPct, yPct: p.yPct };
+              selectionKey = `${p.xPct.toFixed(1)}|${p.yPct.toFixed(1)}`;
+            }
+          }
+          if (selectionKey !== lastSelectionKey) {
+            lastSelectionKey = selectionKey;
+            selectionPosRef.current?.(selectionPayload);
           }
         }, 250);
       })

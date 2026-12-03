@@ -4,7 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Star } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import type { BodyReport, MoonReport } from "@/lib/night-sky/astro";
+import type {
+  BodyMagnitudeDistance,
+  BodyReport,
+  MoonReport,
+  StarReport,
+} from "@/lib/night-sky/astro";
 import {
   findCatalogEntry,
   type CatalogEntry,
@@ -20,13 +25,17 @@ import { Badge } from "@/components/ui/badge";
     báo cáo mọc/lặn của `astro.ts`; sao và chòm sao chỉ có độ cao/phương vị
     của điểm cố định (tâm chòm / vị trí sao). */
 export type SelectedObjectData =
-  | { kind: "body"; report: BodyReport }
+  | { kind: "body"; report: BodyReport; magDist: BodyMagnitudeDistance }
   | {
       kind: "fixed";
       altitudeDeg: number;
       azimuthDeg: number;
       compassVi: string;
       compassEn: string;
+      /** Sao cố định có thêm báo cáo đầy đủ (toạ độ theo thời điểm +
+          mọc/lặn qua kinh tuyến) cho thẻ thông tin; tâm chòm sao thì
+          chỉ có độ cao/phương vị như cũ. */
+      star?: StarReport;
     };
 
 /**

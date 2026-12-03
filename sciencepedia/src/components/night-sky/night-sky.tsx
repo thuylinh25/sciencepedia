@@ -53,6 +53,7 @@ import {
   type SkyLocation,
 } from "@/lib/night-sky/locations";
 import {
+  bodyMagnitudeDistance,
   compassFor,
   equatorialAltAz,
   loadAstronomy,
@@ -60,6 +61,7 @@ import {
   nextSunset,
   singleBodyReport,
   skyReport,
+  starReport,
   type RawAstronomy,
   type SkyReport,
 } from "@/lib/night-sky/astro";
@@ -107,7 +109,9 @@ import {
   SkyCanvas,
   type SkyCursorPos,
   type SkyMarkerPos,
+  type SkySelectionPos,
 } from "@/components/night-sky/sky-canvas";
+import { ObjectCard } from "@/components/night-sky/object-card";
 import { SkyDeck } from "@/components/night-sky/sky-deck";
 import { ObjectSearch } from "@/components/night-sky/object-search";
 import { VisiblePanel } from "@/components/night-sky/visible-panel";
@@ -646,6 +650,7 @@ export function NightSky() {
     ? daylightOverlay(report.sun.altitudeDeg)
     : { day: 0, twilight: 0 };
   const [markerPos, setMarkerPos] = useState<SkyMarkerPos | null>(null);
+  const [selectionPos, setSelectionPos] = useState<SkySelectionPos | null>(null);
   const markerTarget = useMemo(
     () =>
       comet && report
@@ -671,9 +676,29 @@ export function NightSky() {
           observer.lon,
           reportTime,
         ),
+        magDist: bodyMagnitudeDistance(engine, selected.body, reportTime),
       };
     }
     if (selected.raHours !== undefined && selected.decDeg !== undefined) {
+      if (selected.type === "star") {
+        const star = starReport(
+          engine,
+          selected.raHours,
+          selected.decDeg,
+          selected.distanceLy ?? 100,
+          observer.lat,
+          observer.lon,
+          reportTime,
+        );
+        return {
+          kind: "fixed",
+          altitudeDeg: star.altitudeDeg,
+          azimuthDeg: star.azimuthDeg,
+          compassVi: star.compassVi,
+          compassEn: star.compassEn,
+          star,
+        };
+      }
       return {
         kind: "fixed",
         ...equatorialAltAz(
@@ -688,6 +713,18 @@ export function NightSky() {
     }
     return null;
   }, [engine, selected, observer.lat, observer.lon, reportTime]);
+
+  /* Đích của vòng ngắm trên khung trời: vị trí tuyệt đối của thiên thể
+     đang chọn, SkyCanvas chiếu lại theo nhịp thăm dò như dấu sao chổi. */
+  const selectionTarget = useMemo(() => {
+    if (!selectedData) return null;
+    return selectedData.kind === "body"
+      ? {
+          altDeg: selectedData.report.altitudeDeg,
+          azDeg: selectedData.report.azimuthDeg,
+        }
+      : { altDeg: selectedData.altitudeDeg, azDeg: selectedData.azimuthDeg };
+  }, [selectedData]);
 
   /* Thiên thể đang chọn mà ở DƯỚI chân trời: khung trời không xoay
      tới (xoay cũng không thấy gì — xem selectObject) nên trước đây
@@ -1879,6 +1916,8 @@ export function NightSky() {
                 onCursor={handleCursor}
                 markerTarget={markerTarget}
                 onMarkerPos={setMarkerPos}
+                selectionTarget={selectionTarget}
+                onSelectionPos={setSelectionPos}
               />
 
               {/* Lớp màu khí quyển nằm TRÊN canvas: canvas của engine
@@ -2069,6 +2108,55 @@ export function NightSky() {
                     </div>
                   </div>
                 )}
+              {/* Vòng ngắm của thiên thể đang chọn: SkyCanvas chiếu
+                  bằng phép chiếu của engine theo nhịp thăm dò (kênh
+                  riêng với dấu sao chổi). Chỉ hiện khi thiên thể ở
+                  trên chân trời và điểm chiếu nằm trong khung; chòm
+                  sao không có vòng ngắm — tâm chòm không phải một
+                  điểm sáng. */}
+              {selectionPos &&
+                selected &&
+                selected.type !== "constellation" &&
+                selectionTarget &&
+                selectionTarget.altDeg > 0 &&
+                selectionPos.xPct >= -2 &&
+                selectionPos.xPct <= 102 &&
+                selectionPos.yPct >= -2 &&
+                selectionPos.yPct <= 102 && (
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute z-30"
+                    style={{
+                      left: `${selectionPos.xPct}%`,
+                      top: `${selectionPos.yPct}%`,
+                    }}
+                  >
+                    <div className="relative -translate-x-1/2 -translate-y-1/2">
+                      <span className="absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-[#FFD84D]/40" />
+                      <span className="absolute top-1/2 left-1/2 size-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFD84D]/90" />
+                      <span className="absolute top-1/2 left-1/2 h-0.5 w-2 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% - 31px)" }} />
+                      <span className="absolute top-1/2 right-auto h-0.5 w-2 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% + 23px)" }} />
+                      <span className="absolute left-1/2 h-2 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% - 31px)" }} />
+                      <span className="absolute left-1/2 h-2 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% + 23px)" }} />
+                    </div>
+                  </div>
+                )}
+              {/* Thẻ thông tin rút gọn nổi trên bản đồ (chỉ màn hình
+                  lớn — điện thoại đã có panel đầy đủ trong sheet);
+                  tour đang chạy thì nhường chỗ cho thẻ tour. */}
+              {selected && !tour && selected.type !== "constellation" && (
+                <div className="absolute top-14 left-3 z-30 hidden lg:block">
+                  <ObjectCard
+                    entry={selected}
+                    data={selectedData}
+                    tz={tz}
+                    viewedTime={time}
+                    onClose={() => setSelected(null)}
+                    isFavorite={favoriteIds?.has(selected.id) ?? false}
+                    onToggleFavorite={() => void toggleFavorite(selected)}
+                  />
+                </div>
+              )}
               {belowTarget && (
                 <button
                   type="button"
