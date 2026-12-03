@@ -51,10 +51,8 @@ import {
 } from "@/lib/night-sky/locations";
 import {
   compassFor,
-  compassName,
   equatorialAltAz,
   loadAstronomy,
-  moonPhaseNameAt,
   nextSunrise,
   nextSunset,
   singleBodyReport,
@@ -85,12 +83,7 @@ import {
   upcomingSkyEvents,
   type SkyEvent,
 } from "@/lib/night-sky/events";
-import {
-  buildQuiz,
-  buildTourStops,
-  type QuizQuestionData,
-  type TourStop,
-} from "@/lib/night-sky/tour";
+import { buildTourStops, type TourStop } from "@/lib/night-sky/tour";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -176,13 +169,10 @@ type ActiveMoment =
   | { kind: "moment"; moment: SkyMoment }
   | { kind: "birthday"; dateText: string };
 
-/** Tour đang chạy: các điểm dừng + vị trí hiện tại + đáp án trắc nghiệm
-    đã chọn (khoá câu hỏi → khoá lựa chọn dạng chuỗi). */
+/** Tour đang chạy: các điểm dừng + vị trí hiện tại. */
 type TourState = {
   stops: TourStop[];
   index: number;
-  answers: Record<number, string>;
-  quiz: QuizQuestionData[];
 };
 
 type AiState =
@@ -1250,7 +1240,7 @@ export function NightSky() {
     return () => window.clearTimeout(id);
   }, [capturePulse]);
 
-  /* ---------------- Tour dẫn + trắc nghiệm ---------------- */
+  /* ---------------- Tour dẫn ---------------- */
 
   const startTour = useCallback(() => {
     if (!report) return;
@@ -1262,14 +1252,9 @@ export function NightSky() {
       return;
     }
     setTourNotice(false);
-    setTour({
-      stops: built.stops,
-      index: 0,
-      answers: {},
-      quiz: buildQuiz(report, time),
-    });
+    setTour({ stops: built.stops, index: 0 });
     setSheetSnap("peek");
-  }, [report, time]);
+  }, [report]);
 
   /* Sau cú nhảy hoàng hôn theo lời đề nghị của tour: báo cáo mới về thì
      dựng tour từ chính báo cáo đó. */
@@ -1279,16 +1264,11 @@ export function NightSky() {
     setTourPendingSunset(false);
     if (built.enough) {
       setTourNotice(false);
-      setTour({
-        stops: built.stops,
-        index: 0,
-        answers: {},
-        quiz: buildQuiz(report, time),
-      });
+      setTour({ stops: built.stops, index: 0 });
       setSheetSnap("peek");
     }
     // Vẫn không đủ (vùng cực, ngày trắng…): giữ nguyên thẻ đề nghị.
-  }, [report, time, tourPendingSunset]);
+  }, [report, tourPendingSunset]);
 
   /* Vào một điểm dừng thiên thể = chọn thiên thể đó: panel nạp dữ liệu
      của nó và khung trời xoay tới, như người đọc tự chọn trong danh sách. */
@@ -1306,26 +1286,6 @@ export function NightSky() {
     setTour(null);
     setSelected(null);
   }, []);
-
-  const answerQuiz = useCallback((questionIndex: number, key: string) => {
-    setTour((current) =>
-      current && !(questionIndex in current.answers)
-        ? {
-            ...current,
-            answers: { ...current.answers, [questionIndex]: key },
-          }
-        : current,
-    );
-  }, []);
-
-  const retryQuiz = useCallback(() => {
-    if (!report) return;
-    setTour((current) =>
-      current
-        ? { ...current, answers: {}, quiz: buildQuiz(report, time) }
-        : current,
-    );
-  }, [report, time]);
 
   /* ---------------- AI giải thích ---------------- */
 
@@ -1633,40 +1593,6 @@ export function NightSky() {
       {label}
     </Button>
   );
-
-  /* Nhãn một đáp án trắc nghiệm: thiên thể thì theo danh mục, số thì là
-     chỉ số pha trăng hoặc chỉ số hướng la bàn. */
-  const quizOptionLabel = (
-    question: QuizQuestionData,
-    option: string | number,
-  ): string => {
-    if (typeof option === "number") {
-      const name =
-        question.kind === "moonPhase"
-          ? moonPhaseNameAt(option)
-          : compassName(option);
-      return isEnglish ? name.en : name.vi;
-    }
-    const entry = findCatalogEntry(option.toLowerCase());
-    return entry ? (isEnglish ? entry.nameEn : entry.nameVi) : option;
-  };
-
-  const quizPrompt = (question: QuizQuestionData): string => {
-    switch (question.kind) {
-      case "highest":
-        return t("quizHighest");
-      case "moonPhase":
-        return t("quizMoonPhase");
-      case "nextRise":
-        return t("quizNextRise");
-      case "direction": {
-        const entry = findCatalogEntry(question.body.toLowerCase());
-        return t("quizDirection", {
-          name: entry ? (isEnglish ? entry.nameEn : entry.nameVi) : question.body,
-        });
-      }
-    }
-  };
 
   const tourStop: TourStop | undefined = tour?.stops[tour.index];
   const tourLiveBody =
@@ -2305,151 +2231,30 @@ export function NightSky() {
                     </div>
                   )}
 
-                  {tourStop.kind === "quiz" && (
-                    <div className="mt-2 space-y-4">
-                      <h3 className="font-display text-base font-bold">
-                        {t("quizTitle")}
-                      </h3>
-                      {tour.quiz.map((question, questionIndex) => {
-                        const chosen = tour.answers[questionIndex];
-                        const answered = chosen !== undefined;
-                        const correctKey = String(question.correct);
-                        const allDone =
-                          Object.keys(tour.answers).length >= tour.quiz.length;
-                        return (
-                          <fieldset key={questionIndex}>
-                            <legend className="text-sm font-medium">
-                              {quizPrompt(question)}
-                            </legend>
-                            <div className="mt-2 flex flex-wrap gap-1.5">
-                              {question.options.map((option) => {
-                                const key = String(option);
-                                const isCorrect = key === correctKey;
-                                const isChosen = key === chosen;
-                                return (
-                                  <button
-                                    key={key}
-                                    type="button"
-                                    disabled={answered}
-                                    onClick={() => answerQuiz(questionIndex, key)}
-                                    className={cn(
-                                      "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                                      !answered &&
-                                        "border-white/25 bg-white/5 hover:bg-white/15",
-                                      answered &&
-                                        isCorrect &&
-                                        "border-emerald-300/70 bg-emerald-400/25 text-emerald-100",
-                                      answered &&
-                                        isChosen &&
-                                        !isCorrect &&
-                                        "border-red-300/70 bg-red-400/25 text-red-100",
-                                      answered &&
-                                        !isChosen &&
-                                        !isCorrect &&
-                                        "border-white/15 bg-white/5 text-white/50",
-                                    )}
-                                  >
-                                    {quizOptionLabel(question, option)}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            {answered && (
-                              <p
-                                className={cn(
-                                  "mt-1.5 text-xs font-medium",
-                                  chosen === correctKey
-                                    ? "text-emerald-300"
-                                    : "text-red-300",
-                                )}
-                              >
-                                {chosen === correctKey
-                                  ? t("quizCorrect")
-                                  : t("quizWrong", {
-                                      answer: quizOptionLabel(
-                                        question,
-                                        question.correct,
-                                      ),
-                                    })}
-                              </p>
-                            )}
-                            {questionIndex === tour.quiz.length - 1 &&
-                              allDone && (
-                                <div className="pt-1">
-                                  <p className="text-sm font-semibold">
-                                    {t("quizScore", {
-                                      score: tour.quiz.filter(
-                                        (q, i) =>
-                                          tour.answers[i] === String(q.correct),
-                                      ).length,
-                                      total: tour.quiz.length,
-                                    })}
-                                  </p>
-                                  <div className="mt-2 flex gap-2">
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      variant="secondary"
-                                      onClick={retryQuiz}
-                                    >
-                                      {t("quizRetry")}
-                                    </Button>
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      onClick={endTour}
-                                    >
-                                      {t("quizDone")}
-                                    </Button>
-                                  </div>
-                                </div>
-                              )}
-                          </fieldset>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {tourStop.kind === "quiz" && (
-                    <div className="mt-3">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          setTour((current) =>
-                            current
-                              ? { ...current, index: current.index - 1 }
-                              : current,
-                          )
-                        }
-                      >
-                        {t("tourPrev")}
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={tour.index === 0}
+                      onClick={() =>
+                        setTour((current) =>
+                          current
+                            ? { ...current, index: current.index - 1 }
+                            : current,
+                        )
+                      }
+                    >
+                      {t("tourPrev")}
+                    </Button>
+                    {tour.index >= tour.stops.length - 1 ? (
+                      <Button type="button" size="sm" onClick={endTour}>
+                        {t("tourEnd")}
                       </Button>
-                    </div>
-                  )}
-
-                  {tourStop.kind !== "quiz" && (
-                    <div className="mt-3 flex items-center justify-between gap-2">
+                    ) : (
                       <Button
                         type="button"
                         size="sm"
-                        variant="secondary"
-                        disabled={tour.index === 0}
-                        onClick={() =>
-                          setTour((current) =>
-                            current
-                              ? { ...current, index: current.index - 1 }
-                              : current,
-                          )
-                        }
-                      >
-                        {t("tourPrev")}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={tour.index >= tour.stops.length - 1}
                         onClick={() =>
                           setTour((current) =>
                             current
@@ -2460,8 +2265,8 @@ export function NightSky() {
                       >
                         {t("tourNext")}
                       </Button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )}
             </div>
