@@ -293,6 +293,7 @@ function VirtualSky(input){
 	this.islive = false;				// Update the sky in real time
 	this.fullscreen = false;			// Should it take up the full browser window
 	this.transparent = false;			// Show the sky background or not
+	this.photoMode = false;			// PATCH-SCIENCEPEDIA-10: photo backdrop mode (see NOTICE.md)
 	this.fps = 10;						// Number of frames per second when animating
 	this.credit = (location.host == "lco.global" && location.href.indexOf("/embed") < 0) ? false : true;
 	this.callback = { geo:'', mouseenter:'', mouseout:'', contextmenu: '', cursor: '', click:'' };
@@ -1043,6 +1044,7 @@ VirtualSky.prototype.init = function(d){
 		fullscreen: b,
 		credit: b,
 		transparent: b,
+		photoMode: b,
 		plugins: o,
 		lang: s
 	};
@@ -2338,9 +2340,15 @@ VirtualSky.prototype.drawImmediate = function(proj){
 
 	c.moveTo(0,0);
 	c.clearRect(0,0,this.wide,this.tall);
-	c.fillStyle = (this.polartype || this.fullsky) ? this.background : ((this.negative) ? white : black);
-	c.fillRect(0,0,this.wide,this.tall);
-	c.fill();
+	// PATCH-SCIENCEPEDIA-10 (NOTICE.md): photo mode — the WebGL photo
+	// layer under this canvas IS the sky, so skip the opaque background
+	// fill (and the atmosphere gradient further down) and leave the
+	// canvas transparent wherever nothing is drawn.
+	if(!this.photoMode){
+		c.fillStyle = (this.polartype || this.fullsky) ? this.background : ((this.negative) ? white : black);
+		c.fillRect(0,0,this.wide,this.tall);
+		c.fill();
+	}
 
 	if(this.polartype){
 		c.moveTo(this.wide/2,this.tall/2);
@@ -2357,7 +2365,7 @@ VirtualSky.prototype.drawImmediate = function(proj){
 		c.stroke();
 	}else if(typeof this.projection.draw==="function") this.projection.draw.call(this);
 
-	if(this.hasGradient()){
+	if(!this.photoMode && this.hasGradient()){ // PATCH-SCIENCEPEDIA-10: no atmosphere tint over the photo
 		if(!this.skygrad){
 			this.updateSkyGradient();
 		}else{
@@ -3634,6 +3642,7 @@ VirtualSky.prototype.toggleGridlinesGalactic = function(){ this.grid.gal = !this
 VirtualSky.prototype.toggleEcliptic = function(){ this.ecliptic = !this.ecliptic; this.draw(); return this; };
 VirtualSky.prototype.toggleMeridian = function(){ this.meridian = !this.meridian; this.draw(); return this; };
 VirtualSky.prototype.toggleGround = function(){ this.ground = !this.ground; this.draw(); return this; };
+VirtualSky.prototype.setPhotoMode = function(on){ this.photoMode = !!on; this.draw(); return this; }; // PATCH-SCIENCEPEDIA-10
 VirtualSky.prototype.toggleGalaxy = function(){ this.showgalaxy = !this.showgalaxy; this.checkLoaded(); this.draw(); return this; };
 VirtualSky.prototype.toggleMeteorShowers = function(){ this.meteorshowers = !this.meteorshowers; this.checkLoaded(); this.draw(); return this; };
 VirtualSky.prototype.togglePlanetHints = function(){ this.showplanets = !this.showplanets; this.draw(); return this; };

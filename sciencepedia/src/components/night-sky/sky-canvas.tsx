@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { zoomFov } from "@/components/night-sky/sky-format";
+import {
+  PhotoLayer,
+  type PhotoViewState,
+} from "@/components/night-sky/photo-layer";
 
 /**
  * Khung bầu trời — đảo client bọc engine VirtualSky tự host ở
@@ -49,6 +53,10 @@ type VirtualSkyInstance = {
   fov: number;
   setFOV: (fov: number) => void;
   draw: () => void;
+  /** PATCH-SCIENCEPEDIA-10: bật/tắt chế độ nền ảnh thật — engine bỏ
+      qua lớp tô nền trời + gradient khí quyển, canvas trong suốt ở
+      nơi không vẽ gì để lớp ảnh WebGL bên dưới hiện lên. */
+  setPhotoMode: (on: boolean) => void;
   /** Kích thước canvas theo điểm CSS — phép chiếu cần để tính px. */
   wide: number;
   tall: number;
@@ -132,8 +140,17 @@ export type SkyEngine = {
       Trả góc nhìn THẬT sau khi engine đã kẹp vào [1, 60]. */
   zoomBy: (factor: number) => number;
   setFov: (fovDeg: number) => number;
+  /** Bật/tắt nền ảnh thật trong engine (PATCH-SCIENCEPEDIA-10). */
+  setPhotoMode: (on: boolean) => void;
   resize: () => void;
   destroy: () => void;
+};
+
+/** Phần trạng thái lớp ảnh thật mà SkyCanvas không tự biết: giờ sao
+    địa phương + vĩ độ (trang tính từ astronomy-engine và người xem). */
+export type SkyPhotoView = {
+  lstHours: number;
+  latDeg: number;
 };
 
 const ENGINE_ID = "night-sky-starmap";
@@ -174,6 +191,9 @@ async function createSkyEngine(
         `null` = con trỏ đã rời canvas, hoặc điểm đó nằm ngoài vùng
         phép chiếu tính ngược được (engine không cho số thì không bịa). */
     onCursor: (pos: SkyCursorPos | null) => void;
+    /** Trạng thái nền ảnh thật tại lúc tạo instance (trang bật chế
+        độ Thực tế trước khi engine dựng xong vẫn áp đúng). */
+    photoMode: boolean;
   },
 ): Promise<SkyEngine> {
   await ensureEngineScripts();
@@ -194,6 +214,7 @@ async function createSkyEngine(
     cardinalpoints: true,
     live: false,
     transparent: true,
+    photoMode: options.photoMode,
     keyboard: false,
     lang: options.lang,
     // Trang tự lo phần chữ: dòng ngày giờ + toạ độ engine vẽ ở góc
@@ -342,6 +363,9 @@ async function createSkyEngine(
       instance.draw();
       return instance.fov;
     },
+    setPhotoMode(on) {
+      instance.setPhotoMode(on);
+    },
     resize() {
       instance.resize();
     },
@@ -374,6 +398,10 @@ export function SkyCanvas({
   onMarkerPos,
   selectionTarget,
   onSelectionPos,
+  photoMode,
+  photoView,
+  onPhotoReady,
+  onPhotoError,
 }: {
   latitude: number;
   longitude: number;
@@ -411,6 +439,16 @@ export function SkyCanvas({
       sao chổi nhưng kênh riêng để hai dấu cùng hiện được. */
   selectionTarget?: { altDeg: number; azDeg: number } | null;
   onSelectionPos?: (pos: SkySelectionPos | null) => void;
+  /** Chế độ nền ảnh thật: người đọc đang chọn "Thực tế". Lớp ảnh chỉ
+      gắn (và bắt đầu tải ảnh) từ lần bật đầu tiên, sau đó giữ gắn để
+      bật lại tức thì; nền engine chỉ chuyển sang trong suốt khi ảnh
+      đã tải xong — trước đó vẫn là sơ đồ như thường. */
+  photoMode?: boolean;
+  /** Giờ sao + vĩ độ cho lớp ảnh (trang tính); null = chưa tính được
+      (astronomy-engine chưa nạp) — lớp ảnh bỏ qua khung hình đó. */
+  photoView?: SkyPhotoView | null;
+  onPhotoReady?: () => void;
+  onPhotoError?: () => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<SkyEngine | null>(null);
@@ -430,6 +468,36 @@ export function SkyCanvas({
   selectionRef.current = selectionTarget;
   const selectionPosRef = useRef(onSelectionPos);
   selectionPosRef.current = onSelectionPos;
+  const photoModeRef = useRef(photoMode);
+  photoModeRef.current = photoMode;
+  const photoViewRef = useRef(photoView);
+  photoViewRef.current = photoView;
+  const photoReadyCbRef = useRef(onPhotoReady);
+  photoReadyCbRef.current = onPhotoReady;
+  const photoErrorCbRef = useRef(onPhotoError);
+  photoErrorCbRef.current = onPhotoError;
+  /* Lớp ảnh đã từng được bật (gắn một lần, giữ lại) + ảnh đã tải
+     xong chưa — hai mốc này cùng `photoMode` quyết định khi nào nền
+     engine được phép trong suốt. */
+  const [photoSeen, setPhotoSeen] = useState(false);
+  const [photoReady, setPhotoReady] = useState(false);
+  const photoReadyRef = useRef(false);
+
+  /* Trạng thái khung nhìn cho lớp ảnh: az/el/fov đọc sống từ engine
+     (kéo khung không qua React), giờ sao + vĩ độ qua ref của trang. */
+  const getPhotoViewState = useCallback((): PhotoViewState | null => {
+    const engine = engineRef.current;
+    const view = photoViewRef.current;
+    if (!engine || !view) return null;
+    return {
+      // getAzimuth là phương vị TÂM khung = az_off + 180.
+      azOffDeg: engine.getAzimuth() - 180,
+      elOffDeg: engine.getElevation(),
+      fovDeg: engine.getFov(),
+      lstHours: view.lstHours,
+      latDeg: view.latDeg,
+    };
+  }, []);
   /* Giá trị mới nhất, để instance tạo bất đồng bộ xong không áp trạng thái cũ. */
   const latestRef = useRef({ latitude, longitude, time });
   latestRef.current = { latitude, longitude, time };
@@ -447,6 +515,7 @@ export function SkyCanvas({
       // Callback của engine được chốt một lần lúc tạo instance; chuyển
       // tiếp qua ref để nó luôn gọi bản handler mới nhất của trang cha.
       onCursor: (pos) => cursorRef.current?.(pos),
+      photoMode: !!(photoModeRef.current && photoReadyRef.current),
     })
       .then((created) => {
         if (cancelled) {
@@ -458,6 +527,9 @@ export function SkyCanvas({
         const latest = latestRef.current;
         created.setObserver(latest.latitude, latest.longitude);
         created.setTime(latest.time);
+        created.setPhotoMode(
+          !!(photoModeRef.current && photoReadyRef.current),
+        );
         readyRef.current?.();
 
         // Thăm dò phương vị + góc nhìn cho HUD: kéo khung không bắn sự
@@ -554,6 +626,19 @@ export function SkyCanvas({
     engineRef.current?.setObserver(latitude, longitude);
   }, [latitude, longitude]);
 
+  /* Bật chế độ Thực tế lần đầu thì gắn lớp ảnh (và bắt đầu tải);
+     giữ gắn sau đó để bật lại không phải tải lại. */
+  useEffect(() => {
+    if (photoMode) setPhotoSeen(true);
+  }, [photoMode]);
+
+  /* Nền engine chỉ trong suốt khi người đọc đang ở chế độ Thực tế
+     VÀ ảnh đã sẵn sàng — đang tải thì cứ để sơ đồ vẽ như thường,
+     không chớp một khung trời trống. */
+  useEffect(() => {
+    engineRef.current?.setPhotoMode(!!photoMode && photoReady);
+  }, [photoMode, photoReady]);
+
   useEffect(() => {
     // Gộp theo khung hình: kéo thanh trượt thời gian hay chạy thời gian
     // đổi `time` nhanh hơn nhịp vẽ — engine chỉ cần nhận giá trị mới nhất
@@ -631,10 +716,30 @@ export function SkyCanvas({
      luôn bám khung dù engine có ghi đè position. Lớp ngoài căng đầy
      VÙNG TRỜI (wrapper flex-1 của trang) — sàn điều khiển đã là dải
      riêng dưới vùng trời ở mọi kích thước nên không cần biến thể
-     theo breakpoint ở đây nữa. */
+     theo breakpoint ở đây nữa.
+     Lớp ảnh thật (khi đã từng bật) là một lớp `absolute inset-0` nữa
+     nằm DƯỚI lớp engine (z-0 < z-[1]): engine ở chế độ ảnh thật vẽ
+     trong suốt (PATCH-SCIENCEPEDIA-10) nên sao/đường/nhãn của nó nổi
+     trên ảnh, còn các lớp phủ DOM của trang (z ≥ 2) không đổi. */
   return (
-    <div className="absolute inset-0 z-[1]">
-      <div ref={mountRef} id={ENGINE_ID} className="h-full w-full" />
-    </div>
+    <>
+      {photoSeen && (
+        <div className="absolute inset-0 z-0">
+          <PhotoLayer
+            wanted={!!photoMode}
+            getViewState={getPhotoViewState}
+            onReady={() => {
+              photoReadyRef.current = true;
+              setPhotoReady(true);
+              photoReadyCbRef.current?.();
+            }}
+            onError={() => photoErrorCbRef.current?.()}
+          />
+        </div>
+      )}
+      <div className="absolute inset-0 z-[1]">
+        <div ref={mountRef} id={ENGINE_ID} className="h-full w-full" />
+      </div>
+    </>
   );
 }
