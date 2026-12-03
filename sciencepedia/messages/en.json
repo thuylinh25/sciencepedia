@@ -771,6 +771,10 @@
     "bulletinLoading": "Writing the bulletin…",
     "bulletinError": "Couldn't write the bulletin just now.",
     "bulletinRetry": "Try again",
+    "copyLink": "Copy link",
+    "moreActions": "More actions",
+    "chipSunset": "Sunset",
+    "chipDark": "Fully dark",
     "bulletinRegenerate": "Rewrite bulletin",
     "cursorRa": "RA",
     "cursorDec": "Dec"

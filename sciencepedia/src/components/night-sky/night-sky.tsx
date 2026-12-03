@@ -24,19 +24,19 @@ import {
   Compass,
   History,
   ImageUp,
+  Link2,
   LocateFixed,
   Maximize,
   Minimize,
   Minus,
-  Moon,
+  MoreHorizontal,
   Newspaper,
   Plus,
   RefreshCw,
-  RotateCcw,
+  Search,
   Share2,
   Sparkles,
   Star,
-  Sun,
   Sunrise,
   Sunset,
   X,
@@ -129,6 +129,13 @@ import {
   pinchFov,
 } from "@/components/night-sky/sky-format";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 /**
  * Vỏ trang "Mô phỏng bầu trời": thanh điều khiển của Sciencepedia lái
@@ -1670,13 +1677,17 @@ export function NightSky() {
       : undefined;
 
   return (
-    <div className="max-lg:pb-24">
-      {/* -------------------------------------------------- thanh điều khiển */}
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-52 flex-1 sm:max-w-64">
-          <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t("locationLabel")}
-          </span>
+    <div className="dark rounded-3xl bg-[#030817] p-3 text-slate-100 shadow-[0_24px_70px_rgba(2,6,23,0.45)] max-lg:pb-24 sm:p-4">
+      {/* ------------------------------------------- thanh công cụ (redesign) */}
+      {/* Một thẻ duy nhất kiểu Linear/Arc thay cho hai hàng nút cũ:
+          nơi + giờ + bốn mốc preset dạng segmented + chip sự kiện ở
+          phía trái; phía phải chỉ còn nút Chia sẻ chính (viền accent)
+          và menu tràn (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép
+          liên kết / Toàn màn hình. Toàn bộ công cụ nằm trong một
+          "console" tối (class dark + nền #030817) ở cả hai giao diện
+          sáng/tối của trang — phòng tối để ngắm sao. */}
+      <div className="rounded-2xl border border-white/10 bg-[#0D1730] p-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={locationId}
             onValueChange={(value) => {
@@ -1684,10 +1695,13 @@ export function NightSky() {
               setActiveMoment(null);
             }}
           >
-            <SelectTrigger aria-label={t("locationLabel")}>
+            <SelectTrigger
+              aria-label={t("locationLabel")}
+              className="w-44 rounded-full border-white/10 bg-white/5 text-slate-100"
+            >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="dark">
               {SKY_LOCATIONS.map((location) => (
                 <SelectItem key={location.id} value={location.id}>
                   {isEnglish ? location.nameEn : location.name}
@@ -1698,22 +1712,19 @@ export function NightSky() {
               )}
             </SelectContent>
           </Select>
-        </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={useMyLocation}
-          disabled={locating}
-        >
-          <LocateFixed className="size-4" />
-          {t("useMyLocation")}
-        </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={useMyLocation}
+            disabled={locating}
+            className="rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <LocateFixed className="size-4" />
+            {t("useMyLocation")}
+          </Button>
 
-        <div className="min-w-52 flex-1 sm:max-w-64">
-          <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t("timeLabel")}
-          </span>
           <Input
             type="datetime-local"
             aria-label={t("timeLabel")}
@@ -1725,97 +1736,162 @@ export function NightSky() {
                 setActiveMoment(null);
               }
             }}
+            className="w-56 rounded-full border-white/10 bg-white/5 text-slate-100 [color-scheme:dark]"
           />
+
+          <div
+            role="group"
+            aria-label={t("timeLabel")}
+            className="flex rounded-full bg-black/30 p-1"
+          >
+            {(
+              [
+                { key: "now", label: t("now"), active: isNow, disabled: false },
+                {
+                  key: "sunset",
+                  label: t("presetSunset"),
+                  active: false,
+                  disabled: !engine,
+                },
+                {
+                  key: "midnight",
+                  label: t("presetMidnight"),
+                  active: false,
+                  disabled: false,
+                },
+                {
+                  key: "sunrise",
+                  label: t("presetSunrise"),
+                  active: false,
+                  disabled: !engine,
+                },
+              ] as const
+            ).map((preset) => (
+              <button
+                key={preset.key}
+                type="button"
+                disabled={preset.disabled}
+                onClick={() => applyPreset(preset.key)}
+                aria-pressed={preset.active}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40",
+                  preset.active
+                    ? "bg-[#1E2C4F] text-white shadow"
+                    : "text-slate-400 hover:text-white",
+                )}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          {leonids.visible && (
+            <button
+              type="button"
+              onClick={() => {
+                setViewedTime(leonids.instant);
+                setActiveMoment(null);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-[#FFD84D]/25 bg-[#FFD84D]/[0.08] px-3 py-1.5 text-xs font-medium text-[#FFE9A8] transition-colors hover:bg-[#FFD84D]/15"
+            >
+              <span className="size-1.5 rounded-full bg-[#FFD84D] shadow-[0_0_8px_2px_rgba(255,216,77,0.55)]" />
+              {t("eventLeonids")}
+            </button>
+          )}
+          {geminids.visible && (
+            <button
+              type="button"
+              onClick={() => {
+                setViewedTime(geminids.instant);
+                setActiveMoment(null);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-[#FFD84D]/25 bg-[#FFD84D]/[0.08] px-3 py-1.5 text-xs font-medium text-[#FFE9A8] transition-colors hover:bg-[#FFD84D]/15"
+            >
+              <span className="size-1.5 rounded-full bg-[#FFD84D] shadow-[0_0_8px_2px_rgba(255,216,77,0.55)]" />
+              {t("eventGeminids")}
+            </button>
+          )}
+
+          <div className="flex-1" />
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void shareCard()}
+            disabled={!captureOk}
+            className={cn(
+              "rounded-full border border-[#FFD84D]/50 text-[#FFD84D] hover:bg-[#FFD84D]/10 hover:text-[#FFD84D]",
+              capturePulse && "animate-pulse ring-2 ring-[#FFD84D]",
+            )}
+          >
+            {cardCopied ? (
+              <Check className="size-4" />
+            ) : (
+              <Share2 className="size-4" />
+            )}
+            {cardCopied ? t("copied") : t("share")}
+          </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t("moreActions")}
+                className={cn(
+                  "rounded-full text-slate-200 hover:bg-white/10 hover:text-white",
+                  capturePulse && "animate-pulse ring-2 ring-[#FFD84D]",
+                )}
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="dark w-60 rounded-2xl p-1.5"
+            >
+              <DropdownMenuItem
+                disabled={!captureOk}
+                onSelect={() => capture()}
+              >
+                <Camera className="size-4" />
+                {t("capture")}
+                <span className="ml-auto text-[10px] tracking-wide text-muted-foreground">
+                  PNG
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!captureOk}
+                onSelect={() => void shareCard()}
+              >
+                <ImageUp className="size-4" />
+                {t("shareCard")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void share()}>
+                {copied ? (
+                  <Check className="size-4" />
+                ) : (
+                  <Link2 className="size-4" />
+                )}
+                {copied ? t("copied") : t("copyLink")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => toggleFullscreen()}>
+                {isFullscreen ? (
+                  <Minimize className="size-4" />
+                ) : (
+                  <Maximize className="size-4" />
+                )}
+                {isFullscreen ? t("exitFullscreen") : t("fullscreen")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-
-        <Button type="button" variant="outline" onClick={share}>
-          {copied ? (
-            <Check className="size-4" />
-          ) : (
-            <Share2 className="size-4" />
-          )}
-          {copied ? t("copied") : t("share")}
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={capture}
-          disabled={!captureOk}
-          className={cn(capturePulse && "animate-pulse ring-2 ring-primary")}
-        >
-          <Camera className="size-4" />
-          {t("capture")}
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => void shareCard()}
-          disabled={!captureOk}
-          className={cn(capturePulse && "animate-pulse ring-2 ring-primary")}
-        >
-          {cardCopied ? (
-            <Check className="size-4" />
-          ) : (
-            <ImageUp className="size-4" />
-          )}
-          {cardCopied ? t("copied") : t("shareCard")}
-        </Button>
       </div>
 
-      {/* Chips preset theo ý định quan sát: thay cho việc bắt người đọc
-          tự gõ giờ cho những khoảnh khắc ai cũng muốn xem. */}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {presetButton(
-          "now",
-          <RotateCcw className="size-3.5" />,
-          t("now"),
-          () => applyPreset("now"),
-        )}
-        {presetButton(
-          "sunset",
-          <Sunset className="size-3.5" />,
-          t("presetSunset"),
-          () => applyPreset("sunset"),
-          !engine,
-        )}
-        {presetButton(
-          "midnight",
-          <Moon className="size-3.5" />,
-          t("presetMidnight"),
-          () => applyPreset("midnight"),
-        )}
-        {presetButton(
-          "sunrise",
-          <Sunrise className="size-3.5" />,
-          t("presetSunrise"),
-          () => applyPreset("sunrise"),
-          !engine,
-        )}
-        {leonids.visible &&
-          presetButton(
-            "leonids",
-            <Sparkles className="size-3.5" />,
-            t("eventLeonids"),
-            () => {
-              setViewedTime(leonids.instant);
-              setActiveMoment(null);
-            },
-          )}
-        {geminids.visible &&
-          presetButton(
-            "geminids",
-            <Sparkles className="size-3.5" />,
-            t("eventGeminids"),
-            () => {
-              setViewedTime(geminids.instant);
-              setActiveMoment(null);
-            },
-          )}
-      </div>
-
-      <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
+      <p className="mt-2.5 px-1 text-xs text-slate-400" aria-live="polite">
         {observer.label} · {formatDateTimeInTz(tz, time, locale)} ·{" "}
         {gmtOffsetLabel(tz, time)}
         {browserTz !== tz && (
@@ -1833,20 +1909,11 @@ export function NightSky() {
       </p>
 
       {/* ------------------------------------------- khung trời + panel */}
-      {/* Nền sân khấu nhuộm theo trạng thái Mặt Trời tại giờ đang xem:
-          ngày thì sáng, chạng vạng thì chàm sâu, đêm thì gần đen — đổi
-          màu có chuyển tiếp một giây. Panel là thẻ mờ đặc nên chữ vẫn
-          đọc rõ trên mọi nền, ở cả hai giao diện sáng/tối của trang. */}
-      <div
-        className={cn(
-          "mt-4 rounded-[2rem] p-2.5 transition-colors duration-1000 sm:p-3.5 lg:flex lg:items-start lg:gap-5",
-          report?.sun.state === "day" && "bg-sky-200/50 dark:bg-sky-950/50",
-          report?.sun.state === "twilight" &&
-            "bg-indigo-300/40 dark:bg-indigo-950/60",
-          (report?.sun.state === "night" || !report) &&
-            "bg-slate-300/40 dark:bg-black/50",
-        )}
-      >
+      {/* Sân khấu nằm thẳng trên nền console #030817 (redesign): trạng
+          thái ngày/chạng vạng/đêm của Mặt Trời vẫn thể hiện ngay trong
+          khung trời (lớp khí quyển + chip ban ngày), không còn nhuộm
+          cả dải nền ngoài như trước. */}
+      <div className="mt-3 lg:flex lg:items-start lg:gap-5">
         <div className="min-w-0 flex-1">
           <div
             ref={frameRef}
@@ -2129,7 +2196,7 @@ export function NightSky() {
                   hudDimmed && "opacity-40",
                 )}
               >
-                <div className="font-display text-2xl font-bold text-white tabular-nums [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
+                <div className="font-display text-3xl font-bold text-white tabular-nums [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
                   {formatTimeInTz(tz, time, locale)}
                 </div>
                 <div className="text-xs text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
@@ -2426,7 +2493,7 @@ export function NightSky() {
             biến mất hẳn — điều khiển lúc đó là sàn điều khiển trong khung. */}
         <div
           className={cn(
-            "w-full shrink-0 lg:mt-0 lg:w-80",
+            "w-full shrink-0 lg:mt-0 lg:w-[360px]",
             "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:flex max-lg:flex-col",
             "max-lg:rounded-t-3xl max-lg:border-t max-lg:bg-background max-lg:shadow-[0_-12px_40px_rgba(0,0,0,0.4)]",
             "max-lg:transition-[height] max-lg:duration-300",
@@ -2493,121 +2560,10 @@ export function NightSky() {
           </button>
 
           <div className="max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-3 max-lg:pb-4 lg:contents">
-            {bulletinReport && report?.sun.sunset && (
-              <div className="mb-3 rounded-2xl border bg-card p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold">
-                    <Newspaper className="size-4" />
-                    {t("bulletinTitle")}
-                  </h3>
-                  <Badge variant="soft">AI</Badge>
-                </div>
-                {bulletinSunLine && (
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    {bulletinSunLine}
-                    {bulletinMoonLine ? ` · ${bulletinMoonLine}` : ""}
-                  </p>
-                )}
-                {(!bulletin || bulletin.status === "loading") && (
-                  <p className="mt-2 animate-pulse text-sm text-muted-foreground">
-                    {t("bulletinLoading")}
-                  </p>
-                )}
-                {bulletin?.status === "done" && (
-                  <>
-                    <p className="mt-2 text-sm leading-relaxed">
-                      {bulletin.text}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-muted-foreground">
-                        {t("aiFactsAt", {
-                          when: formatDateTimeInTz(tz, report.sun.sunset, locale),
-                        })}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => void generateBulletin(true)}
-                        aria-label={t("bulletinRegenerate")}
-                        title={t("bulletinRegenerate")}
-                        className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                      >
-                        <RefreshCw className="size-3.5" />
-                      </button>
-                    </div>
-                  </>
-                )}
-                {bulletin?.status === "error" && (
-                  <p className="mt-2 text-xs text-destructive" role="alert">
-                    {t("bulletinError")}{" "}
-                    <button
-                      type="button"
-                      onClick={() => void generateBulletin(true)}
-                      className="font-medium underline underline-offset-2"
-                    >
-                      {t("bulletinRetry")}
-                    </button>
-                  </p>
-                )}
-              </div>
-            )}
-
-            {favoriteIds && favoriteIds.size > 0 && (
-              <div className="mb-3 rounded-2xl border bg-card p-4">
-                <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  <Star className="size-4 fill-amber-400 text-amber-400" />
-                  {t("favoritesTitle")}
-                </h3>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {[...favoriteIds].map((id) => {
-                    const entry = findCatalogEntry(id);
-                    if (!entry) return null;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => selectObject(entry)}
-                        className="rounded-full border px-2.5 py-1 text-xs transition-colors hover:bg-accent"
-                      >
-                        {isEnglish ? entry.nameEn : entry.nameVi}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <ObjectSearch onSelect={selectObject} />
-
-            <div className="mt-3">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={explain}
-                disabled={!report || aiState.status === "loading"}
-              >
-                <Sparkles className="size-4" />
-                {aiState.status === "loading" ? t("aiThinking") : t("aiExplain")}
-              </Button>
-              {aiState.status === "done" && (
-                <div className="mt-3 rounded-2xl border bg-card p-4">
-                  <Badge variant="soft">AI</Badge>
-                  <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap">
-                    {aiState.text}
-                  </p>
-                  <p className="mt-2 text-[11px] text-muted-foreground">
-                    {t("aiFactsAt", { when: aiState.at })}
-                  </p>
-                </div>
-              )}
-              {aiState.status === "error" && (
-                <p className="mt-2 text-xs text-destructive" role="alert">
-                  {t("aiError")}
-                </p>
-              )}
-            </div>
-
-            <div className="mt-3">
+            {/* Thứ tự cột panel theo bản redesign: 1) Tối nay sẽ thấy
+                (hoặc panel thiên thể đang chọn) → 2) Bản tin AI →
+                3) Tìm thiên thể → 4) Sự kiện thiên văn. */}
+            <div>
               {selected ? (
                 <ObjectPanel
                   entry={selected}
@@ -2657,81 +2613,255 @@ export function NightSky() {
                 />
               )}
             </div>
+
+            {favoriteIds && favoriteIds.size > 0 && (
+              <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <Star className="size-4 fill-amber-400 text-amber-400" />
+                  {t("favoritesTitle")}
+                </h3>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[...favoriteIds].map((id) => {
+                    const entry = findCatalogEntry(id);
+                    if (!entry) return null;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => selectObject(entry)}
+                        className="rounded-full border px-2.5 py-1 text-xs transition-colors hover:bg-accent"
+                      >
+                        {isEnglish ? entry.nameEn : entry.nameVi}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {bulletinReport && report?.sun.sunset && (
+              <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
+                    <Newspaper className="size-4" />
+                    {t("bulletinTitle")}
+                  </h3>
+                  <Badge variant="soft">AI</Badge>
+                </div>
+                {/* Hàng dữ kiện luôn hiện (redesign): thẻ không bao giờ
+                    trống — đang soạn thì có skeleton dưới hàng này, lỗi
+                    thì có dòng thân thiện, người đọc vẫn thấy các mốc
+                    giờ quan trọng của buổi tối. */}
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
+                    {t("chipSunset")}{" "}
+                    {fmtEventTime(
+                      tz,
+                      report.sun.sunset,
+                      locale,
+                      report.sun.sunset,
+                    )}
+                  </span>
+                  {report.sun.darkTime && (
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
+                      {t("chipDark")}{" "}
+                      {fmtEventTime(
+                        tz,
+                        report.sun.darkTime,
+                        locale,
+                        report.sun.sunset,
+                      )}
+                    </span>
+                  )}
+                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
+                    {isEnglish
+                      ? `Moon · ${t("moonLit", {
+                          percent: Math.round(
+                            bulletinReport.moon.illumFraction * 100,
+                          ),
+                        })}`
+                      : `Trăng ${t("moonLit", {
+                          percent: Math.round(
+                            bulletinReport.moon.illumFraction * 100,
+                          ),
+                        })}`}
+                  </span>
+                </div>
+                {(!bulletin || bulletin.status === "loading") && (
+                  <div className="mt-3" aria-live="polite">
+                    <div className="space-y-2" aria-hidden>
+                      <div className="h-3 w-full animate-pulse rounded bg-white/10" />
+                      <div className="h-3 w-11/12 animate-pulse rounded bg-white/10" />
+                      <div className="h-3 w-3/5 animate-pulse rounded bg-white/10" />
+                    </div>
+                    <p className="mt-2.5 flex items-center gap-2 text-xs text-slate-400">
+                      <RefreshCw className="size-3.5 animate-spin text-[#FFD84D]" />
+                      {t("bulletinLoading")}
+                    </p>
+                  </div>
+                )}
+                {bulletin?.status === "done" && (
+                  <>
+                    <p className="mt-2 text-sm leading-relaxed">
+                      {bulletin.text}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <p className="text-[11px] text-muted-foreground">
+                        {t("aiFactsAt", {
+                          when: formatDateTimeInTz(tz, report.sun.sunset, locale),
+                        })}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void generateBulletin(true)}
+                        aria-label={t("bulletinRegenerate")}
+                        title={t("bulletinRegenerate")}
+                        className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      >
+                        <RefreshCw className="size-3.5" />
+                      </button>
+                    </div>
+                  </>
+                )}
+                {bulletin?.status === "error" && (
+                  <div
+                    className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-slate-300"
+                    role="alert"
+                  >
+                    {t("bulletinError")}{" "}
+                    <button
+                      type="button"
+                      onClick={() => void generateBulletin(true)}
+                      className="font-medium text-[#FFD84D] underline underline-offset-2"
+                    >
+                      {t("bulletinRetry")}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={explain}
+                disabled={!report || aiState.status === "loading"}
+              >
+                <Sparkles className="size-4" />
+                {aiState.status === "loading" ? t("aiThinking") : t("aiExplain")}
+              </Button>
+              {aiState.status === "done" && (
+                <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
+                  <Badge variant="soft">AI</Badge>
+                  <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap">
+                    {aiState.text}
+                  </p>
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    {t("aiFactsAt", { when: aiState.at })}
+                  </p>
+                </div>
+              )}
+              {aiState.status === "error" && (
+                <p
+                  className="mt-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-slate-300"
+                  role="alert"
+                >
+                  {t("aiError")}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
+              <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
+                <Search className="size-4" />
+                {t("searchLabel")}
+              </h3>
+              <div className="mt-3">
+                <ObjectSearch onSelect={selectObject} />
+              </div>
+            </div>
+
+            {/* Sự kiện sắp tới (S4) chuyển vào cuối cột panel theo bản
+                redesign — trước đây là dải thẻ ngang dưới khung trời.
+                Mọi mốc do astronomy-engine tính tại chỗ theo nơi đang
+                chọn; fanpage và bài viết liên kết về đúng khu vực này
+                (#su-kien-sap-toi). */}
+            {skyEvents.length > 0 && (
+              <div
+                className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4"
+                id="su-kien-sap-toi"
+              >
+                <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
+                  <CalendarDays className="size-4" />
+                  {t("eventsTitle")}
+                </h3>
+                <ul className="mt-1.5 divide-y divide-white/5">
+                  {skyEvents.map((event) => {
+                    const parts = utcToWallParts(tz, event.instant);
+                    const reminded = reminderIds?.has(event.id) ?? false;
+                    return (
+                      <li
+                        key={event.id}
+                        className="flex items-center gap-3 py-2.5"
+                      >
+                        <span className="flex w-11 shrink-0 flex-col items-center rounded-xl border border-[#FFD84D]/25 bg-[#FFD84D]/[0.07] py-1.5 text-[#FFD84D]">
+                          <span className="text-base leading-none font-bold">
+                            {parts.day}
+                          </span>
+                          <span className="mt-0.5 text-[9px] font-semibold tracking-wider uppercase">
+                            {new Intl.DateTimeFormat(locale, {
+                              month: "short",
+                              timeZone: tz,
+                            }).format(event.instant)}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => jumpToEvent(event)}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <span className="block truncate text-sm font-medium text-slate-100">
+                            {isEnglish ? event.nameEn : event.nameVi}
+                          </span>
+                          <span className="block truncate text-xs text-slate-400">
+                            {formatTimeInTz(tz, event.instant, locale)} ·{" "}
+                            {isEnglish ? event.noteEn : event.noteVi}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void toggleReminder(event)}
+                          aria-pressed={reminded}
+                          aria-label={reminded ? t("reminded") : t("remind")}
+                          title={reminded ? t("reminded") : t("remind")}
+                          className={cn(
+                            "shrink-0 rounded-full border p-2 transition-colors",
+                            reminded
+                              ? "border-[#FFD84D]/60 bg-[#FFD84D]/15 text-[#FFD84D]"
+                              : "border-white/10 text-slate-400 hover:bg-white/10 hover:text-white",
+                          )}
+                        >
+                          {reminded ? (
+                            <BellRing className="size-4" />
+                          ) : (
+                            <Bell className="size-4" />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                  {t("eventsNote")}
+                </p>
+              </div>
+            )}
+
           </div>
         </div>
       </div>
-
-      {/* Sự kiện sắp tới (S4): mọi mốc do astronomy-engine tính tại
-          chỗ theo nơi đang chọn; fanpage và bài viết liên kết về
-          đúng khu vực này (#su-kien-sap-toi). */}
-      {skyEvents.length > 0 && (
-        <div className="mt-6" id="su-kien-sap-toi">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <CalendarDays className="size-3.5" aria-hidden />
-            {t("eventsTitle")}
-          </span>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {skyEvents.map((event) => (
-              <div
-                key={event.id}
-                className="flex flex-col rounded-2xl border bg-card p-4"
-              >
-                <div className="flex items-center gap-2">
-                  {event.kind === "meteor" ? (
-                    <Sparkles className="size-4 text-primary" aria-hidden />
-                  ) : event.kind === "full-moon" ? (
-                    <Moon className="size-4 text-primary" aria-hidden />
-                  ) : event.kind === "new-moon" ? (
-                    <Star className="size-4 text-primary" aria-hidden />
-                  ) : (
-                    <Sun className="size-4 text-primary" aria-hidden />
-                  )}
-                  <h3 className="text-sm font-semibold">
-                    {isEnglish ? event.nameEn : event.nameVi}
-                  </h3>
-                </div>
-                <p className="mt-1 text-xs font-medium text-primary">
-                  {formatDateTimeInTz(tz, event.instant, locale)}
-                </p>
-                <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">
-                  {isEnglish ? event.noteEn : event.noteVi}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => jumpToEvent(event)}
-                  >
-                    {t("eventsView")}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={
-                      reminderIds?.has(event.id) ? "default" : "outline"
-                    }
-                    size="sm"
-                    aria-pressed={reminderIds?.has(event.id) ?? false}
-                    onClick={() => void toggleReminder(event)}
-                  >
-                    {reminderIds?.has(event.id) ? (
-                      <BellRing className="size-3.5" />
-                    ) : (
-                      <Bell className="size-3.5" />
-                    )}
-                    {reminderIds?.has(event.id)
-                      ? t("reminded")
-                      : t("remind")}
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">
-            {t("eventsNote")}
-          </p>
-        </div>
-      )}
 
       {/* Máy thời gian nằm DƯỚI khung trời (PR-C): là nội dung
           khám phá, không phải điều khiển chính — để nó trên khung

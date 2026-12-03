@@ -771,6 +771,10 @@
     "bulletinLoading": "Đang soạn bản tin…",
     "bulletinError": "Chưa soạn được bản tin lúc này.",
     "bulletinRetry": "Thử lại",
+    "copyLink": "Sao chép liên kết",
+    "moreActions": "Thao tác khác",
+    "chipSunset": "Hoàng hôn",
+    "chipDark": "Tối hẳn",
     "bulletinRegenerate": "Soạn lại bản tin",
     "cursorRa": "Xích kinh",
     "cursorDec": "Xích vĩ"

@@ -143,6 +143,32 @@ thử, trang ví dụ và `excanvas.min.js` (chỉ cho Internet Explorer).
   `drawPlanet` để đọc là "đã đánh dấu cho bạn" thay vì "thấy bằng
   mắt thường" — panel thông tin vẫn chấm mức nhìn thấy như cũ.
 
+## PATCH-SCIENCEPEDIA-9 — tương phản nhãn, độ sáng sao, quầng sáng thiên thể (redesign 2026-12-03)
+
+Bản redesign giao diện (mockup Linh duyệt 2026-12-03) yêu cầu bầu trời
+đọc rõ hơn mà không đổi dữ liệu thiên văn:
+
+- **Nhãn chòm sao**: bản gốc vẽ nhãn và đường nối bằng cùng một màu
+  tím nhạt (`rgba(180,180,255,0.8)`, nét 0,75px) nên cả hai đều chìm.
+  Nay ở chế độ màn hình (không phải negative/in ấn): đường nối dùng
+  `rgba(168,199,255,0.85)` với nét tối thiểu 1,1px; nhãn dùng gần
+  trắng `rgba(233,241,255,0.97)` kèm bóng tối mảnh sau chữ
+  (shadowBlur 4, `rgba(2,6,18,0.9)`) — phần "+20% tương phản" của
+  bản redesign.
+- **Mọi nhãn còn lại** (hành tinh, sao sáng, Mặt Trời, Mặt Trăng) đều
+  đi qua `drawLabel`: cùng một quầng tối nhẹ (shadowBlur 3) để chữ
+  không chìm trên nền trời sáng (ban ngày, hoàng hôn).
+- **Sao sáng hơn ~15%**: trong `drawStars`, bán kính chấm sao nhân
+  1,15 ở chế độ màn hình — diện tích chấm tăng ~32% nên mắt đọc là
+  sáng hơn; cấp sao giới hạn và vị trí không đổi.
+- **Quầng sáng hành tinh**: trong nhánh vẽ đẹp của PATCH-6, mỗi hành
+  tinh (trừ Sao Kim đã có quầng riêng ở PATCH-6) được phủ một quầng
+  radial mềm theo đúng màu trình bày của nó (alpha 0,28 → 0, bán
+  kính 2,6 lần đĩa) trước khi vẽ đĩa/vành; Mặt Trăng thêm quầng lạnh
+  `rgba(190,205,235,0.30)` quanh đĩa. Mặt Trời giữ quầng của
+  PATCH-6. Chỉ là trình bày — vị trí, kích thước đĩa và pha trăng
+  không đổi.
+
 ## astronomy-engine — thư viện tính toán thiên văn (Phase 2)
 
 Cùng thư mục này chứa `astronomy.browser.js`: bản dựng trình duyệt của

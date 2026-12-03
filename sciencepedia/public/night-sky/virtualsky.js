@@ -2664,6 +2664,7 @@ VirtualSky.prototype.drawStars = function(){
 				// i.e. smaller when closer to the horizon
 				if(atmos) d *= Math.exp(-(90-p.el)*0.01);
 				d *= f;
+				if(!this.negative) d *= 1.15; // PATCH-SCIENCEPEDIA-9: stars read ~15% brighter on screen (see NOTICE.md)
 				c.moveTo(p.x+d,p.y);
 				if(this.showstars) c.arc(p.x,p.y,d,0,Math.PI*2,true);
 				if(this.showstarlabels && this.starnames[this.stars[i][0]]) this.drawLabel(p.x,p.y,d,"",this.htmlDecode(this.starnames[this.stars[i][0]]));
@@ -2852,6 +2853,14 @@ VirtualSky.prototype.drawPlanet = function(x,y,d,colour,label,faint){
 				c.arc(x,y,rb,0,Math.PI*2,true);
 				c.fill();
 			}else{
+				// PATCH-SCIENCEPEDIA-9: soft cool halo behind the Moon.
+				var gm = c.createRadialGradient(x,y,rb*0.6,x,y,rb*2.3);
+				gm.addColorStop(0,"rgba(190,205,235,0.30)");
+				gm.addColorStop(1,"rgba(190,205,235,0)");
+				c.beginPath();
+				c.fillStyle = gm;
+				c.arc(x,y,rb*2.3,0,Math.PI*2,true);
+				c.fill();
 				this.drawMoonPhase(x,y,rb);
 			}
 			if(this.showplanetlabels) this.drawLabel(x,y,rb,colour,phrase);
@@ -2870,6 +2879,19 @@ VirtualSky.prototype.drawPlanet = function(x,y,d,colour,label,faint){
 			gv.addColorStop(1,"rgba(255,246,214,0)");
 			c.beginPath();
 			c.fillStyle = gv;
+			c.arc(x,y,r*2.6,0,Math.PI*2,true);
+			c.fill();
+		}
+		if(label !== "V" && /^#[0-9a-f]{6}$/i.test(colour)){
+			// PATCH-SCIENCEPEDIA-9: a soft glow in the planet's own
+			// tint, so bright planets read as glowing bodies rather
+			// than flat dots (the Sun and Venus already had halos).
+			var gr = parseInt(colour.slice(1,3),16), gg = parseInt(colour.slice(3,5),16), gb = parseInt(colour.slice(5,7),16);
+			var gp = c.createRadialGradient(x,y,r*0.6,x,y,r*2.6);
+			gp.addColorStop(0,"rgba("+gr+","+gg+","+gb+",0.28)");
+			gp.addColorStop(1,"rgba("+gr+","+gg+","+gb+",0)");
+			c.beginPath();
+			c.fillStyle = gp;
 			c.arc(x,y,r*2.6,0,Math.PI*2,true);
 			c.fill();
 		}
@@ -2981,7 +3003,9 @@ VirtualSky.prototype.drawLabel = function(x,y,d,colour,label){
 	var xoff = d;
 	if((this.polartype) && c.measureText) xoff = -c.measureText(label).width-3;
 	if((this.polartype) && x < this.wide/2) xoff = d;
+	if(!this.negative){ c.shadowColor = "rgba(2,6,18,0.85)"; c.shadowBlur = 3; } // PATCH-SCIENCEPEDIA-9: dark halo keeps labels readable over bright sky (see NOTICE.md)
 	c.fillText(label,x+xoff,y-(d+2));
+	if(!this.negative) c.shadowBlur = 0;
 	return this;
 };
 VirtualSky.prototype.drawConstellationLines = function(colour){
@@ -2989,9 +3013,14 @@ VirtualSky.prototype.drawConstellationLines = function(colour){
 	if(!colour) colour = this.col.constellation;
 	var x = this.ctx;
 	x.beginPath();
-	x.strokeStyle = colour;
-	x.fillStyle = colour;
-	x.lineWidth = (this.constellation.lineWidth || 0.75);
+	// PATCH-SCIENCEPEDIA-9 (see NOTICE.md): on screen, lines and
+	// labels get separate, stronger treatments than upstream's single
+	// muted colour — brighter, thicker lines and near-white labels
+	// with a dark halo. Print (negative) mode keeps upstream's.
+	var fancy = !this.negative;
+	x.strokeStyle = fancy ? "rgba(168,199,255,0.85)" : colour;
+	x.fillStyle = fancy ? "rgba(233,241,255,0.97)" : colour;
+	x.lineWidth = fancy ? Math.max(1.1, this.constellation.lineWidth || 0.75) : (this.constellation.lineWidth || 0.75);
 	var fontsize = this.fontsize();
 	this.setFont();
 	if(typeof this.lines!=="object") return this;
@@ -3043,7 +3072,9 @@ VirtualSky.prototype.drawConstellationLines = function(colour){
 			if(this.isVisible(pos.el)){
 				var label = this.getPhrase('constellations',this.lines[c][0]);
 				var xoff = (x.measureText) ? -x.measureText(label).width/2 : 0;
+				if(fancy){ x.shadowColor = "rgba(2,6,18,0.9)"; x.shadowBlur = 4; }
 				x.fillText(label,pos.x+xoff,pos.y-fontsize/2);
+				if(fancy) x.shadowBlur = 0;
 				x.fill();
 			}
 		}
