@@ -35,7 +35,6 @@ import {
   RefreshCw,
   Search,
   Share2,
-  Sparkles,
   Star,
   Sunrise,
   Sunset,
@@ -174,12 +173,6 @@ type TourState = {
   stops: TourStop[];
   index: number;
 };
-
-type AiState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "done"; text: string; at: string }
-  | { status: "error" };
 
 /**
  * Số phút GIỜ TƯỜNG trôi qua từ `from` tới `to` tại `tz` — thước đo của
@@ -452,7 +445,6 @@ export function NightSky() {
   const [tour, setTour] = useState<TourState | null>(null);
   const [tourNotice, setTourNotice] = useState(false);
   const [tourPendingSunset, setTourPendingSunset] = useState(false);
-  const [aiState, setAiState] = useState<AiState>({ status: "idle" });
 
   /** Mọi lần người đọc tự đổi giờ (gõ ô nhập, chips, khoảnh khắc, tour…)
       đều đi qua đây để dòng thời gian đang chạy dừng lại — chỉ vòng lặp
@@ -1286,74 +1278,6 @@ export function NightSky() {
     setTour(null);
     setSelected(null);
   }, []);
-
-  /* ---------------- AI giải thích ---------------- */
-
-  const explain = useCallback(async () => {
-    if (!report || aiState.status === "loading") return;
-    setAiState({ status: "loading" });
-    const sunLine =
-      report.sun.state === "day"
-        ? report.sun.sunset
-          ? t("sunDay", {
-              place: observer.label,
-              time: fmtEventTime(tz, report.sun.sunset, locale, time),
-            })
-          : t("sunNoEvent", { place: observer.label })
-        : report.sun.state === "twilight"
-          ? report.sun.darkTime
-            ? t("sunTwilight", {
-                place: observer.label,
-                time: fmtEventTime(tz, report.sun.darkTime, locale, time),
-              })
-            : t("sunTwilightNoDark", { place: observer.label })
-          : report.sun.sunrise
-            ? t("sunNight", {
-                place: observer.label,
-                time: fmtEventTime(tz, report.sun.sunrise, locale, time),
-              })
-            : t("sunNoEvent", { place: observer.label });
-    const objects = report.planets
-      .filter((planet) => planet.altitudeDeg > 0)
-      .sort((a, b) => b.altitudeDeg - a.altitudeDeg)
-      .slice(0, 6)
-      .map((planet) => {
-        const entry = findCatalogEntry(planet.body.toLowerCase());
-        return {
-          name: entry
-            ? isEnglish
-              ? entry.nameEn
-              : entry.nameVi
-            : planet.body,
-          altDeg: Math.round(planet.altitudeDeg * 10) / 10,
-          compass: isEnglish ? planet.compassEn : planet.compassVi,
-        };
-      });
-    try {
-      const response = await fetch("/api/night-sky/explain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          locale,
-          placeName: observer.label,
-          wallTimeText: formatDateTimeInTz(tz, time, locale),
-          sunState: sunLine,
-          moonLine: `${isEnglish ? report.moon.phaseNameEn : report.moon.phaseNameVi} · ${t("moonLit", { percent: Math.round(report.moon.illumFraction * 100) })}`,
-          objects,
-        }),
-      });
-      if (!response.ok) throw new Error("explain failed");
-      const data = (await response.json()) as { text?: string };
-      if (!data.text) throw new Error("explain empty");
-      setAiState({
-        status: "done",
-        text: data.text,
-        at: formatDateTimeInTz(tz, time, locale),
-      });
-    } catch {
-      setAiState({ status: "error" });
-    }
-  }, [aiState.status, isEnglish, locale, observer.label, report, t, time, tz]);
 
   /* ---------------- Bản tin AI buổi tối (S2) ---------------- */
 
@@ -2545,38 +2469,6 @@ export function NightSky() {
                 )}
               </div>
             )}
-
-            <div className="mt-3">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={explain}
-                disabled={!report || aiState.status === "loading"}
-              >
-                <Sparkles className="size-4" />
-                {aiState.status === "loading" ? t("aiThinking") : t("aiExplain")}
-              </Button>
-              {aiState.status === "done" && (
-                <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
-                  <Badge variant="soft">AI</Badge>
-                  <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap">
-                    {aiState.text}
-                  </p>
-                  <p className="mt-2 text-[11px] text-muted-foreground">
-                    {t("aiFactsAt", { when: aiState.at })}
-                  </p>
-                </div>
-              )}
-              {aiState.status === "error" && (
-                <p
-                  className="mt-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-slate-300"
-                  role="alert"
-                >
-                  {t("aiError")}
-                </p>
-              )}
-            </div>
 
             <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
               <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
