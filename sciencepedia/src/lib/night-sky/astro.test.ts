@@ -92,3 +92,75 @@ test("sao Bắc Cực nhìn từ Hà Nội cao xấp xỉ vĩ độ của ngư�
     `alt=${polaris.altitudeDeg}`,
   );
 });
+
+/* --- Cấp sao + khoảng cách tính sống và báo cáo sao cố định --- */
+
+import { bodyMagnitudeDistance, starReport } from "./astro";
+import { SKY_CATALOG } from "./catalog";
+
+/** Mốc kiểm chứng của TheSkyLive tại 03/12/2026 ~10:17 UTC — cấp sao và
+    khoảng cách Trái Đất công bố cùng trang, cùng thời điểm. */
+const CHECKPOINT = new Date("2026-12-03T10:17:00Z");
+
+test("cấp sao + khoảng cách hành tinh khớp số liệu công bố 03/12/2026", () => {
+  const cases = [
+    { body: "Saturn", mag: 0.62, tol: 0.06, au: 8.9313 },
+    { body: "Jupiter", mag: -2.21, tol: 0.05, au: 4.9958 },
+    { body: "Venus", mag: -4.86, tol: 0.05, au: 0.443 },
+    // Sao Hoả: engine và TheSkyLive vốn lệch nhau ~0,06 (hạng hiệu chỉnh
+    // kinh độ trong công thức Mallama & Hilton) nên nới dung sai 0,10.
+    { body: "Mars", mag: 0.38, tol: 0.1, au: 1.1563 },
+  ] as const;
+  for (const c of cases) {
+    const got = bodyMagnitudeDistance(engine, c.body, CHECKPOINT);
+    assert.ok(
+      Math.abs(got.magnitude - c.mag) <= c.tol,
+      `${c.body}: mag ${got.magnitude.toFixed(3)} vs công bố ${c.mag}`,
+    );
+    assert.ok(
+      Math.abs(got.distanceAu - c.au) <= 0.01,
+      `${c.body}: ${got.distanceAu.toFixed(4)} AU vs công bố ${c.au}`,
+    );
+  }
+});
+
+test("Mặt Trời và Trăng gần tròn: cấp sao trong khoảng quen thuộc", () => {
+  const sun = bodyMagnitudeDistance(engine, "Sun", CHECKPOINT);
+  assert.ok(sun.magnitude > -27.0 && sun.magnitude < -26.6);
+  // Siêu trăng 24/12/2026 08:28 UTC — vài giờ sau tròn, cấp sao ~ −12,7.
+  const moon = bodyMagnitudeDistance(engine, "Moon", new Date("2026-12-24T12:00:00Z"));
+  assert.ok(moon.magnitude > -13.3 && moon.magnitude < -12.3);
+  assert.ok(moon.distanceKm > 350_000 && moon.distanceKm < 410_000);
+});
+
+test("mọi sao trong danh mục đều có đủ dữ kiện tra cứu đã nạp", () => {
+  const stars = SKY_CATALOG.filter((e) => e.type === "star");
+  assert.equal(stars.length, 24);
+  for (const s of stars) {
+    assert.ok(s.designation, `${s.id}: thiếu designation`);
+    assert.ok(s.designationShort, `${s.id}: thiếu designationShort`);
+    assert.ok(s.catalogIds, `${s.id}: thiếu catalogIds`);
+    assert.ok(s.distanceLy !== undefined && s.distanceLy > 0, `${s.id}: khoảng cách`);
+    assert.ok(s.spectralType, `${s.id}: thiếu loại phổ`);
+  }
+});
+
+test("starReport: Vega mọc/lặn bình thường, đỉnh cao ~72° ở Hà Nội", () => {
+  const vega = starReport(engine, 18.6156, 38.7837, 25.04, HA_NOI.lat, HA_NOI.lon, EVENING);
+  assert.ok(vega.rise instanceof Date);
+  assert.ok(vega.set instanceof Date);
+  assert.ok(vega.culmination !== null);
+  // Đỉnh qua kinh tuyến ≈ 90° − |vĩ độ − xích vĩ| = 72,2° (±1,5 cho
+  // tiến động + khúc xạ).
+  assert.ok(Math.abs(vega.culmination.altitudeDeg - 72.2) < 1.5);
+  // Toạ độ theo thời điểm chỉ lệch J2000 một khoảng tiến động nhỏ.
+  assert.ok(Math.abs(vega.raHours - 18.6156) < 0.2);
+  assert.ok(Math.abs(vega.decDeg - 38.7837) < 0.1);
+});
+
+test("starReport: Polaris quanh cực — không mọc, không lặn, cao ~ vĩ độ", () => {
+  const polaris = starReport(engine, 2.5303, 89.2641, 446.5, HA_NOI.lat, HA_NOI.lon, EVENING);
+  assert.equal(polaris.rise, null);
+  assert.equal(polaris.set, null);
+  assert.ok(Math.abs(polaris.altitudeDeg - HA_NOI.lat) < 2);
+});

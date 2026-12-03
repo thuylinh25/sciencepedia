@@ -37,6 +37,18 @@ export type CatalogEntry = {
   decDeg?: number;
   /** Sao: cấp sao biểu kiến trong danh mục chuẩn. */
   magnitude?: number;
+  /** Sao: tên Bayer đầy đủ, ví dụ "Alpha Lyrae" — xem STAR_DATA. */
+  designation?: string;
+  /** Sao: ký hiệu Bayer rút gọn + số Flamsteed khi có, ví dụ "α Lyr · 3 Lyr". */
+  designationShort?: string;
+  /** Sao: số danh mục HD · HR, ví dụ "HD 172167 · HR 7001". */
+  catalogIds?: string;
+  /** Sao: khoảng cách (năm ánh sáng) theo thị sai — xem STAR_DATA. */
+  distanceLy?: number;
+  /** Sao: khoảng cách có độ bất định đáng kể — giao diện hiện dấu "≈". */
+  distanceApprox?: boolean;
+  /** Sao: loại phổ MK của sao chính, ví dụ "A0V". */
+  spectralType?: string;
   /** Sao: chòm sao chứa nó (id trong cùng danh mục này). */
   constellationId?: string;
   /** Chòm sao: sao sáng nhất, khi thuộc nhóm được biết nhiều nhất. */
@@ -207,6 +219,64 @@ const STAR_NAME_VI: Record<string, string> = {
   polaris: "Polaris (Sao Bắc Cực)",
 };
 
+/**
+ * Dữ kiện tra cứu cho đúng 24 sao trong STARS: tên Bayer, số Flamsteed,
+ * số danh mục HD/HR, khoảng cách theo thị sai và loại phổ của sao chính.
+ *
+ * Nguồn: hộp thông tin của bài Wikipedia tiếng Anh cho từng sao (vốn trích
+ * SIMBAD / Hipparcos / Gaia theo từng trường), tra cứu ngày 03/12/2026.
+ * Loại phổ đã lược bỏ các hậu tố trang trí (n, e, các chỉ số phụ) để hiện
+ * gọn như các phần mềm planetarium vẫn hiện; giá trị gốc còn trong lịch sử
+ * tra cứu của dự án. Khoảng cách của các sao siêu khổng lồ vốn bất định —
+ * các sao đó mang cờ `approx` để giao diện hiện "≈" thay vì một con số
+ * trông chính xác giả:
+ *  - betelgeuse: các ước lượng trải 408–638 ly; 548 là giá trị trung tâm
+ *    của hộp thông tin.
+ *  - deneb: 2.029 ly theo nghiên cứu dùng Gaia (2026); các nguồn cũ cho
+ *    1.410–2.620 ly, không thống nhất.
+ *  - rigel: 848 ly (Hipparcos, sao A); thị sai Gaia của cặp BC gợi ý
+ *    1.010 ly — hai số ngay trong cùng một hộp thông tin.
+ *  - alnilam: 1.250 ly theo một nghiên cứu VLTI 2025; nguồn cũ 1.340–1.980.
+ *  - antares: thị sai sai số ±17% nên 550 chỉ là gần đúng.
+ *  - canopus, mimosa, spica: sai số thị sai công bố ±4–7%.
+ */
+const STAR_DATA: Record<
+  string,
+  {
+    designation: string;
+    designationShort: string;
+    catalogIds: string;
+    distanceLy: number;
+    approx?: boolean;
+    spectralType: string;
+  }
+> = {
+  sirius: { designation: "Alpha Canis Majoris", designationShort: "α CMa · 9 CMa", catalogIds: "HD 48915 · HR 2491", distanceLy: 8.61, spectralType: "A1V" },
+  canopus: { designation: "Alpha Carinae", designationShort: "α Car", catalogIds: "HD 45348 · HR 2326", distanceLy: 310, approx: true, spectralType: "A9 II" },
+  arcturus: { designation: "Alpha Boötis", designationShort: "α Boo · 16 Boo", catalogIds: "HD 124897 · HR 5340", distanceLy: 36.7, spectralType: "K1.5 III" },
+  vega: { designation: "Alpha Lyrae", designationShort: "α Lyr · 3 Lyr", catalogIds: "HD 172167 · HR 7001", distanceLy: 25.04, spectralType: "A0V" },
+  capella: { designation: "Alpha Aurigae", designationShort: "α Aur · 13 Aur", catalogIds: "HD 34029 · HR 1708", distanceLy: 42.92, spectralType: "G8 III" },
+  rigel: { designation: "Beta Orionis", designationShort: "β Ori · 19 Ori", catalogIds: "HD 34085 · HR 1713", distanceLy: 848, approx: true, spectralType: "B8 Ia" },
+  procyon: { designation: "Alpha Canis Minoris", designationShort: "α CMi · 10 CMi", catalogIds: "HD 61421 · HR 2943", distanceLy: 11.46, spectralType: "F5 IV–V" },
+  betelgeuse: { designation: "Alpha Orionis", designationShort: "α Ori · 58 Ori", catalogIds: "HD 39801 · HR 2061", distanceLy: 548, approx: true, spectralType: "M1–M2 Ia–ab" },
+  achernar: { designation: "Alpha Eridani", designationShort: "α Eri", catalogIds: "HD 10144 · HR 472", distanceLy: 139, spectralType: "B3 Vpe" },
+  hadar: { designation: "Beta Centauri", designationShort: "β Cen", catalogIds: "HD 122451 · HR 5267", distanceLy: 361, spectralType: "B1 III" },
+  altair: { designation: "Alpha Aquilae", designationShort: "α Aql · 53 Aql", catalogIds: "HD 187642 · HR 7557", distanceLy: 16.73, spectralType: "A7V" },
+  aldebaran: { designation: "Alpha Tauri", designationShort: "α Tau · 87 Tau", catalogIds: "HD 29139 · HR 1457", distanceLy: 67, spectralType: "K5 III" },
+  antares: { designation: "Alpha Scorpii", designationShort: "α Sco · 21 Sco", catalogIds: "HD 148478 · HR 6134", distanceLy: 550, approx: true, spectralType: "M1.5 Iab" },
+  spica: { designation: "Alpha Virginis", designationShort: "α Vir · 67 Vir", catalogIds: "HD 116658 · HR 5056", distanceLy: 250, approx: true, spectralType: "B1 III–IV" },
+  pollux: { designation: "Beta Geminorum", designationShort: "β Gem · 78 Gem", catalogIds: "HD 62509 · HR 2990", distanceLy: 33.78, spectralType: "K0 III" },
+  fomalhaut: { designation: "Alpha Piscis Austrini", designationShort: "α PsA · 24 PsA", catalogIds: "HD 216956 · HR 8728", distanceLy: 25.13, spectralType: "A4V" },
+  deneb: { designation: "Alpha Cygni", designationShort: "α Cyg · 50 Cyg", catalogIds: "HD 197345 · HR 7924", distanceLy: 2029, approx: true, spectralType: "A2 Ia" },
+  mimosa: { designation: "Beta Crucis", designationShort: "β Cru", catalogIds: "HD 111123 · HR 4853", distanceLy: 280, approx: true, spectralType: "B0.5 III" },
+  regulus: { designation: "Alpha Leonis", designationShort: "α Leo · 32 Leo", catalogIds: "HD 87901 · HR 3982", distanceLy: 79.3, spectralType: "B8 IV" },
+  bellatrix: { designation: "Gamma Orionis", designationShort: "γ Ori · 24 Ori", catalogIds: "HD 35468 · HR 1790", distanceLy: 250, approx: true, spectralType: "B2 III" },
+  alnilam: { designation: "Epsilon Orionis", designationShort: "ε Ori · 46 Ori", catalogIds: "HD 37128 · HR 1903", distanceLy: 1250, approx: true, spectralType: "B0 Ia" },
+  castor: { designation: "Alpha Geminorum", designationShort: "α Gem · 66 Gem", catalogIds: "HD 60179 · HR 2891", distanceLy: 49.15, spectralType: "A1V" },
+  polaris: { designation: "Alpha Ursae Minoris", designationShort: "α UMi · 1 UMi", catalogIds: "HD 8890 · HR 424", distanceLy: 446.5, spectralType: "F7 Ib" },
+  denebola: { designation: "Beta Leonis", designationShort: "β Leo · 94 Leo", catalogIds: "HD 102647 · HR 4534", distanceLy: 35.9, spectralType: "A3V" },
+};
+
 const STAR_ENTRIES: CatalogEntry[] = STARS.map(
   ([id, name, raHours, decDeg, magnitude, constellationId]) => ({
     id: `star-${id}`,
@@ -217,6 +287,16 @@ const STAR_ENTRIES: CatalogEntry[] = STARS.map(
     decDeg,
     magnitude,
     constellationId,
+    ...(STAR_DATA[id]
+      ? {
+          designation: STAR_DATA[id].designation,
+          designationShort: STAR_DATA[id].designationShort,
+          catalogIds: STAR_DATA[id].catalogIds,
+          distanceLy: STAR_DATA[id].distanceLy,
+          distanceApprox: STAR_DATA[id].approx,
+          spectralType: STAR_DATA[id].spectralType,
+        }
+      : {}),
   }),
 );
 
