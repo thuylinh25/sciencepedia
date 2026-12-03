@@ -125,11 +125,22 @@ export type RawAstronomy = {
     date: Date,
     aberration: boolean,
   ) => { x: number; y: number; z: number };
+  DefineStar: (
+    body: string,
+    ra: number,
+    dec: number,
+    distance: number,
+  ) => void;
   MoonPhase: (date: Date) => number;
   Illumination: (
     body: string,
     date: Date,
-  ) => { phase_fraction: number; phase_angle: number };
+  ) => {
+    phase_fraction: number;
+    phase_angle: number;
+    mag: number;
+    geo_dist: number;
+  };
   SearchAltitude: (
     body: string,
     observer: object,
@@ -174,6 +185,7 @@ const REQUIRED_MEMBERS = [
   "SearchHourAngle",
   "MoonPhase",
   "GeoVector",
+  "DefineStar",
   "Illumination",
   "SearchAltitude",
   "SearchMoonPhase",
@@ -316,16 +328,20 @@ function altAzOf(
   return { altitudeDeg: horizon.altitude, azimuthDeg: horizon.azimuth };
 }
 
-function bodyReport(
+/** Cặp mọc/lặn + lần qua kinh tuyến của LƯỢT QUA bầu trời liên quan tới
+    thời điểm đang xem — dùng chung cho thiên thể hệ Mặt Trời và sao cố
+    định (qua DefineStar). Ngữ nghĩa đầy đủ ở đầu tệp. */
+function passEvents(
   engine: RawAstronomy,
   observer: object,
-  body: BodyName,
+  body: string,
   date: Date,
-): BodyReport {
-  const { altitudeDeg, azimuthDeg } = altAzOf(engine, observer, body, date);
-  const compass = compassFor(azimuthDeg);
-  const up = altitudeDeg > 0;
-
+  up: boolean,
+): {
+  rise: Date | null;
+  set: Date | null;
+  culmination: { time: Date; altitudeDeg: number } | null;
+} {
   const nextRise = safe(
     () => engine.SearchRiseSet(body, observer, 1, date, 2)?.date ?? null,
   );
@@ -339,7 +355,7 @@ function bodyReport(
   const nextTransit = safe(() =>
     engine.SearchHourAngle(body, observer, 0, date, 1),
   );
-  let culmination: BodyReport["culmination"] = nextTransit
+  let culmination: { time: Date; altitudeDeg: number } | null = nextTransit
     ? { time: nextTransit.time.date, altitudeDeg: nextTransit.hor.altitude }
     : null;
   // Đang ở trên trời mà lần qua kinh tuyến tới lại rơi sau lần lặn tới thì
@@ -356,15 +372,26 @@ function bodyReport(
     }
   }
 
+  return { rise: up ? prevRise : nextRise, set: nextSet, culmination };
+}
+
+function bodyReport(
+  engine: RawAstronomy,
+  observer: object,
+  body: BodyName,
+  date: Date,
+): BodyReport {
+  const { altitudeDeg, azimuthDeg } = altAzOf(engine, observer, body, date);
+  const compass = compassFor(azimuthDeg);
+  const events = passEvents(engine, observer, body, date, altitudeDeg > 0);
+
   return {
     body,
     altitudeDeg,
     azimuthDeg,
     compassVi: compass.vi,
     compassEn: compass.en,
-    rise: up ? prevRise : nextRise,
-    set: nextSet,
-    culmination,
+    ...events,
   };
 }
 
@@ -457,6 +484,88 @@ export function singleBodyReport(
   date: Date,
 ): BodyReport {
   return bodyReport(engine, new engine.Observer(lat, lon, 0), body, date);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cấp sao biểu kiến + khoảng cách tại thời điểm xem (thẻ thông tin)    */
+/* ------------------------------------------------------------------ */
+
+export type BodyMagnitudeDistance = {
+  /** Cấp sao biểu kiến tại thời điểm xem, do chính engine tính
+      (astronomy-engine cài công thức Mallama & Hilton 2018 trong
+      `Illumination` — gồm cả hạng vành đai của Sao Thổ). Kiểm chứng
+      03/12/2026 ~10:17 UTC so với số TheSkyLive công bố cùng thời điểm:
+      Sao Thổ +0,60 so với +0,62; Sao Mộc −2,22/−2,21; Sao Kim
+      −4,85/−4,86; Sao Hoả +0,44/+0,38 — hai nguồn vốn lệch nhau ở mức
+      này, trang không tự chế công thức riêng. */
+  magnitude: number;
+  distanceAu: number;
+  distanceKm: number;
+};
+
+const KM_PER_AU = 149_597_870.7;
+
+/** Cấp sao biểu kiến + khoảng cách của một thiên thể hệ Mặt Trời tại
+    thời điểm xem — cho thẻ thông tin. Áp dụng cả cho Mặt Trời (engine
+    cho −26,77 vào đầu tháng 12/2026) và Mặt Trăng (−12,73 khi tròn). */
+export function bodyMagnitudeDistance(
+  engine: RawAstronomy,
+  body: BodyName,
+  date: Date,
+): BodyMagnitudeDistance {
+  const illum = engine.Illumination(body, date);
+  return {
+    magnitude: illum.mag,
+    distanceAu: illum.geo_dist,
+    distanceKm: illum.geo_dist * KM_PER_AU,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Báo cáo cho sao cố định (qua DefineStar của engine)                  */
+/* ------------------------------------------------------------------ */
+
+export type StarReport = {
+  /** Toạ độ của CHÍNH thời điểm xem (engine đã gồm tiến động) — khác
+      toạ độ J2000 trong danh mục. */
+  raHours: number;
+  decDeg: number;
+  altitudeDeg: number;
+  azimuthDeg: number;
+  compassVi: string;
+  compassEn: string;
+  rise: Date | null;
+  set: Date | null;
+  culmination: { time: Date; altitudeDeg: number } | null;
+};
+
+/** Báo cáo đầy đủ cho một sao cố định: toạ độ theo thời điểm, độ cao /
+    phương vị và cặp mọc–lặn của lượt qua bầu trời hiện tại. Sao quanh
+    cực (như Polaris ở vĩ độ bắc) không mọc/lặn → rise/set là null. */
+export function starReport(
+  engine: RawAstronomy,
+  raHours: number,
+  decDeg: number,
+  distanceLy: number,
+  lat: number,
+  lon: number,
+  date: Date,
+): StarReport {
+  engine.DefineStar("Star1", raHours, decDeg, distanceLy);
+  const observer = new engine.Observer(lat, lon, 0);
+  const equator = engine.Equator("Star1", date, observer, true, true);
+  const horizon = engine.Horizon(date, observer, equator.ra, equator.dec);
+  const compass = compassFor(horizon.azimuth);
+  const events = passEvents(engine, observer, "Star1", date, horizon.altitude > 0);
+  return {
+    raHours: equator.ra,
+    decDeg: equator.dec,
+    altitudeDeg: horizon.altitude,
+    azimuthDeg: horizon.azimuth,
+    compassVi: compass.vi,
+    compassEn: compass.en,
+    ...events,
+  };
 }
 
 /** Lần Mặt Trời mọc tiếp theo sau `from` — nguyên liệu cho chip preset. */
