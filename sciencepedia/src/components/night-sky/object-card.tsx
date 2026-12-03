@@ -147,19 +147,22 @@ export function ObjectCard({
     entry.type === "star" && entry.constellationId
       ? findCatalogEntry(entry.constellationId)
       : undefined;
+  /* Thẻ rút gọn chỉ mang MỘT dòng sự kiện (fact* của danh mục, vốn viết
+     cho thẻ tour) thay vì đoạn mô tả đầy đủ của panel — đoạn dài bị
+     line-clamp cắt giữa câu trông như lỗi. Sao dùng câu chòm chứa. */
   const description =
     entry.type === "star" && hostConstellation
       ? t("starInConstellation", {
           name: isEnglish ? hostConstellation.nameEn : hostConstellation.nameVi,
         })
       : isEnglish
-        ? entry.descriptionEn
-        : entry.descriptionVi;
+        ? (entry.factEn ?? entry.descriptionEn)
+        : (entry.factVi ?? entry.descriptionVi);
 
   return (
     <section
       aria-label={name}
-      className="pointer-events-auto w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-[#0D1730]/95 p-4 text-slate-100 shadow-2xl backdrop-blur"
+      className="pointer-events-auto w-[336px] max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-[#0D1730]/95 p-4 text-slate-100 shadow-2xl backdrop-blur"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -212,11 +215,11 @@ export function ObjectCard({
                 className="flex items-baseline justify-between gap-3 text-sm"
               >
                 <dt className="shrink-0 text-xs text-slate-400">{row.label}</dt>
-                <dd className="text-right font-semibold tabular-nums">
-                  {row.value}
+                <dd className="text-right tabular-nums">
+                  <span className="font-semibold">{row.value}</span>
                   {row.note && (
-                    <span className="ml-1.5 text-[11px] font-normal text-slate-500">
-                      ({row.note})
+                    <span className="block text-[11px] font-normal text-slate-500">
+                      {row.note}
                     </span>
                   )}
                 </dd>
@@ -225,7 +228,7 @@ export function ObjectCard({
           </dl>
 
           {description && (
-            <p className="mt-3 line-clamp-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-slate-300">
+            <p className="mt-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-slate-300">
               {description}
             </p>
           )}

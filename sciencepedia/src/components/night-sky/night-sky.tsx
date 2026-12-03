@@ -1879,7 +1879,9 @@ export function NightSky() {
                   performance.now() + 3000;
             }}
             className={cn(
-              "relative flex flex-col overflow-hidden border border-white/10",
+              // scroll-mt: nhảy tới khung (sự kiện, chọn thiên thể) phải
+              // dừng DƯỚI header dính, không chui xuống dưới nó.
+              "relative flex scroll-mt-24 flex-col overflow-hidden border border-white/10",
               "bg-gradient-to-b from-[#0a1030] via-[#060a20] to-[#03040c]",
               "shadow-[inset_0_0_120px_rgba(0,0,0,0.55)]",
               // Chiều cao phải CHỌN MỘT trong hai bộ, không cộng dồn: `h-full` đặt
@@ -2132,12 +2134,12 @@ export function NightSky() {
                     }}
                   >
                     <div className="relative -translate-x-1/2 -translate-y-1/2">
-                      <span className="absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-[#FFD84D]/40" />
-                      <span className="absolute top-1/2 left-1/2 size-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFD84D]/90" />
-                      <span className="absolute top-1/2 left-1/2 h-0.5 w-2 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% - 31px)" }} />
-                      <span className="absolute top-1/2 right-auto h-0.5 w-2 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% + 23px)" }} />
-                      <span className="absolute left-1/2 h-2 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% - 31px)" }} />
-                      <span className="absolute left-1/2 h-2 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% + 23px)" }} />
+                      <span className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-[#FFD84D]/40" />
+                      <span className="absolute top-1/2 left-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFD84D]/90" />
+                      <span className="absolute top-1/2 h-0.5 w-1.5 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% - 26px)" }} />
+                      <span className="absolute top-1/2 h-0.5 w-1.5 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% + 20px)" }} />
+                      <span className="absolute left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% - 26px)" }} />
+                      <span className="absolute left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% + 20px)" }} />
                     </div>
                   </div>
                 )}
