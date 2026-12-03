@@ -781,6 +781,12 @@ export function NightSky() {
   const selectObject = useCallback(
     (entry: CatalogEntry) => {
       setSelected(entry);
+      // Ô tìm kiếm và danh sách nằm ở cột phải, thường phải cuộn xuống
+      // mới với tới — chọn xong mà khung trời (nơi thẻ nổi + vòng ngắm
+      // hiện) còn nằm ngoài tầm nhìn thì người đọc tưởng không có gì
+      // xảy ra. Kéo khung lên đầu tầm nhìn như jumpToEvent vẫn làm;
+      // scroll-mt-24 trên khung giữ nó dừng dưới header dính.
+      frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       // Trên điện thoại panel là bottom sheet: chọn thiên thể thì nâng
       // sheet lên ít nhất nấc giữa để panel thông tin lộ ra.
       setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
