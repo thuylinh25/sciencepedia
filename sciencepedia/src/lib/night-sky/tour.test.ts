@@ -25,6 +25,8 @@ function body(
 ): BodyReport {
   return {
     body: name,
+    raHours: 0,
+    decDeg: 0,
     altitudeDeg,
     azimuthDeg,
     compassVi: "Nam",

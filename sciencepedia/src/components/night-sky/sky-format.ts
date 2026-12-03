@@ -258,3 +258,42 @@ export function daylightOverlay(altDeg: number): {
     ),
   };
 }
+
+/**
+ * Xích kinh (giờ) → giờ–phút–giây ("18h 36m 56s") cho thẻ thông tin
+ * kiểu planetarium. Làm tròn TỔNG số giây trước rồi mới tách, để phần
+ * dồn qua mốc phút/giờ/ngày rơi đúng (23h 59m 60s → "0h 00m 00s").
+ */
+export function fmtRaDms(raHours: number): string {
+  const normalized = ((raHours % 24) + 24) % 24;
+  const totalSeconds = Math.round(normalized * 3600) % 86_400;
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+}
+
+/**
+ * Góc có dấu (độ) → độ–phút–giây cung ("+38° 47′ 01″", "−1° 05′ 42″")
+ * cho xích vĩ và độ cao trong thẻ thông tin. Dấu trừ là U+2212 như
+ * dạng nhà vẫn in; làm tròn về 0 giây thì mang dấu cộng.
+ */
+export function fmtDecDms(decDeg: number): string {
+  const clamped = Math.min(90, Math.max(-90, decDeg));
+  const totalSeconds = Math.round(Math.abs(clamped) * 3600);
+  const d = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  const sign = clamped < 0 && totalSeconds > 0 ? "−" : "+";
+  return `${sign}${d}° ${String(m).padStart(2, "0")}′ ${String(s).padStart(2, "0")}″`;
+}
+
+/** Phương vị (độ, 0–360) → độ–phút–giây cung không dấu ("178° 24′ 10″"). */
+export function fmtAzDms(azDeg: number): string {
+  const normalized = ((azDeg % 360) + 360) % 360;
+  const totalSeconds = Math.round(normalized * 3600) % 1_296_000;
+  const d = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return `${d}° ${String(m).padStart(2, "0")}′ ${String(s).padStart(2, "0")}″`;
+}

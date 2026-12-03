@@ -9,6 +9,9 @@ import {
   altitudeBandLabel,
   daylightOverlay,
   fmtDecDm,
+  fmtAzDms,
+  fmtDecDms,
+  fmtRaDms,
   fmtRaHm,
   placeCursorBox,
   pinchFov,
@@ -189,4 +192,26 @@ test("pinchFov: kẹp vào [1, 60] và chịu số liệu hỏng", () => {
   assert.equal(pinchFov(30, 0, 100), 30);
   assert.equal(pinchFov(30, 100, 0), 30);
   assert.equal(pinchFov(30, Number.NaN, 100), 30);
+});
+
+
+test("fmtRaDms: đổi giờ thập phân sang giờ–phút–giây, dồn qua mốc ngày", () => {
+  assert.equal(fmtRaDms(18.6156), "18h 36m 56s");
+  assert.equal(fmtRaDms(0.40472), "0h 24m 17s");
+  assert.equal(fmtRaDms(23.99999), "0h 00m 00s");
+  assert.equal(fmtRaDms(-0.5), "23h 30m 00s");
+});
+
+test("fmtDecDms: có dấu, dồn qua mốc độ, 0 thì dấu cộng", () => {
+  assert.equal(fmtDecDms(38.7837), "+38° 47′ 01″");
+  assert.equal(fmtDecDms(-1.095), "−1° 05′ 42″");
+  assert.equal(fmtDecDms(52.3125), "+52° 18′ 45″");
+  assert.equal(fmtDecDms(-0.0001), "+0° 00′ 00″");
+  assert.equal(fmtDecDms(89.99999), "+90° 00′ 00″");
+});
+
+test("fmtAzDms: không dấu, chuẩn hoá về [0, 360)", () => {
+  assert.equal(fmtAzDms(178.4028), "178° 24′ 10″");
+  assert.equal(fmtAzDms(360), "0° 00′ 00″");
+  assert.equal(fmtAzDms(-10), "350° 00′ 00″");
 });

@@ -48,6 +48,10 @@ export type SunState = "day" | "twilight" | "night";
 
 export type BodyReport = {
   body: BodyName;
+  /** Toạ độ xích đạo của chính thời điểm xem (engine đã gồm tiến động +
+      quang sai) — cho thẻ thông tin; khác J2000 trong danh mục sao. */
+  raHours: number;
+  decDeg: number;
   altitudeDeg: number;
   azimuthDeg: number;
   compassVi: string;
@@ -322,10 +326,20 @@ function altAzOf(
   observer: object,
   body: string,
   date: Date,
-): { altitudeDeg: number; azimuthDeg: number } {
+): {
+  raHours: number;
+  decDeg: number;
+  altitudeDeg: number;
+  azimuthDeg: number;
+} {
   const equator = engine.Equator(body, date, observer, true, true);
   const horizon = engine.Horizon(date, observer, equator.ra, equator.dec);
-  return { altitudeDeg: horizon.altitude, azimuthDeg: horizon.azimuth };
+  return {
+    raHours: equator.ra,
+    decDeg: equator.dec,
+    altitudeDeg: horizon.altitude,
+    azimuthDeg: horizon.azimuth,
+  };
 }
 
 /** Cặp mọc/lặn + lần qua kinh tuyến của LƯỢT QUA bầu trời liên quan tới
@@ -381,12 +395,19 @@ function bodyReport(
   body: BodyName,
   date: Date,
 ): BodyReport {
-  const { altitudeDeg, azimuthDeg } = altAzOf(engine, observer, body, date);
+  const { raHours, decDeg, altitudeDeg, azimuthDeg } = altAzOf(
+    engine,
+    observer,
+    body,
+    date,
+  );
   const compass = compassFor(azimuthDeg);
   const events = passEvents(engine, observer, body, date, altitudeDeg > 0);
 
   return {
     body,
+    raHours,
+    decDeg,
     altitudeDeg,
     azimuthDeg,
     compassVi: compass.vi,
