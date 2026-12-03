@@ -5,9 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 
 import {
+  findCatalogEntry,
   searchCatalog,
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
+
+/** Gợi ý nhanh dưới ô tìm (bản redesign): vài thiên thể/chòm sao được
+ *  hỏi nhiều nhất — bấm là chọn luôn, khỏi gõ. */
+const QUICK_IDS = ["orion", "sagittarius", "jupiter", "scorpius"];
 import { Input } from "@/components/ui/input";
 
 /**
@@ -87,6 +92,24 @@ export function ObjectSearch({
             ))
           )}
         </ul>
+      )}
+      {!open && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {QUICK_IDS.map((id) => {
+            const entry = findCatalogEntry(id);
+            if (!entry) return null;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => pick(entry)}
+                className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                {locale === "en" ? entry.nameEn : entry.nameVi}
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );
