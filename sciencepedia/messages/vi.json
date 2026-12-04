@@ -844,12 +844,12 @@
         "metaA": "Trời nhìn từ mặt đất",
         "metaB": "{count} địa điểm quan sát"
       },
-      "animalCell": {
-        "title": "Tế bào động vật 3D",
-        "body": "Vào trong một tế bào sống: chạm vào từng bào quan để xem nó làm gì.",
+      "microWorld": {
+        "title": "Thế giới vi mô",
+        "body": "Vào trong thế giới hiển vi: tế bào động vật bấm được từng bào quan, cùng hồng cầu, nơron, các tế bào cơ và tinh trùng người thật.",
         "metaA": "Mô hình 3D tương tác",
         "metaB": "Sinh học",
-        "cta": "Đang xây dựng"
+        "cta": "Mở thế giới vi mô"
       },
       "dna": {
         "title": "DNA 3D",

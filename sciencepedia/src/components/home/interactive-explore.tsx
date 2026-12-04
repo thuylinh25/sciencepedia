@@ -212,17 +212,17 @@ const CARDS: ExploreCard[] = [
     lightScrim: true,
   },
   {
-    /* Thẻ khái niệm (2026-12-04): trang Tế bào động vật 3D đang được
-       dựng ở một luồng việc khác. Ảnh bìa lĩnh vực Sinh học mượn làm ảnh
-       nhận diện cho tới khi trang có ảnh chụp mô hình riêng. Đứng cạnh
-       thẻ chủ lực, thay Hành trình thu phóng ở cột phải: hai thẻ đầu
-       tiên người đọc thấy sau thẻ chủ lực phải có một thẻ không phải
-       thiên văn, đúng mục tiêu cân bằng của brief. */
-    id: "animalCell",
+    /* Hub Thế giới vi mô (lên sóng 2026-12-04 qua PR #216 + #219 +
+       #220): thẻ dẫn vào hub /micro-world — trang Tế bào động vật cùng
+       6 loại tế bào người thật. Ảnh là render của chính mô hình tế bào
+       động vật đã xử lý (khoá explore/micro-world.jpg — cùng ảnh thẻ
+       của hub). Đứng cạnh thẻ chủ lực, thay Hành trình thu phóng ở cột
+       phải: hai thẻ đầu tiên người đọc thấy sau thẻ chủ lực phải có
+       một thẻ không phải thiên văn, đúng mục tiêu cân bằng của brief. */
+    id: "microWorld",
     besideFeature: true,
-    soon: true,
-    href: "/animal-cell",
-    image: assetUrl("category/sinh-hoc.jpg"),
+    href: "/micro-world",
+    image: assetUrl("explore/micro-world.jpg"),
     emoji: "🧫",
     accent: "#4ade80",
   },

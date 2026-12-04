@@ -844,12 +844,12 @@
         "metaA": "The sky from the ground",
         "metaB": "{count} observing locations"
       },
-      "animalCell": {
-        "title": "Animal Cell 3D",
-        "body": "Step inside a living cell: tap each organelle to see what it does.",
-        "metaA": "Interactive 3D model",
+      "microWorld": {
+        "title": "Micro World",
+        "body": "Step into the microscopic world: an animal cell you can explore organelle by organelle, plus real human red blood cells, a neuron, muscle cells and a sperm cell.",
+        "metaA": "Interactive 3D models",
         "metaB": "Biology",
-        "cta": "In the works"
+        "cta": "Open the Micro World"
       },
       "dna": {
         "title": "DNA 3D",
