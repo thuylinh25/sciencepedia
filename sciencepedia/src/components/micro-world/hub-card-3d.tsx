@@ -41,7 +41,13 @@ class SceneBoundary extends Component<
  * Trên cảm ứng, kéo xoay tắt hẳn — thẻ vẫn tự xoay chậm và chạm là mở
  * trang, tránh việc thẻ "nuốt" thao tác cuộn trang trên điện thoại.
  */
-export function HubCard3D({ modelId }: { modelId: string }) {
+export function HubCard3D({
+  modelId,
+  initialRotationY,
+}: {
+  modelId: string;
+  initialRotationY?: number;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [inView, setInView] = useState(false);
@@ -100,6 +106,7 @@ export function HubCard3D({ modelId }: { modelId: string }) {
             url={assetUrl(`models/${modelId}.glb`)}
             active={inView}
             interactive={finePointer}
+            initialRotationY={initialRotationY}
             onReady={() => setReady(true)}
           />
         </SceneBoundary>
