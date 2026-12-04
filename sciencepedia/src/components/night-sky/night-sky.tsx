@@ -2104,9 +2104,6 @@ export function NightSky() {
             />
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            {t("hint")}
-          </p>
         </div>
 
         {/* Panel: trên lg là cột bên như cũ. Dưới lg nó thành bottom

@@ -608,7 +608,6 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "loading": "Building the sky…",
-    "hint": "Drag to look around the sky, scroll or pinch to zoom. Search for an object, or pick one from the list beside the sky, to see where it is and when it can be seen.",
     "aboutTitle": "How is this different from the Deep Sky Map?",
     "aboutBody": "Sciencepedia's Deep Sky Map shows real survey imagery for looking deep into one patch of sky. This page answers the opposite question: standing in one place on Earth at one moment — past, present or future — what do you see when you look up? Pick a place and a time, and the planets, the Moon, the Sun and all 88 constellations are placed where they truly are in that sky, including the ones below the horizon that no eye could see at that moment.",
     "spaceMapCta": "Want to look deeper into one patch of sky with real survey imagery? Open the Deep Sky Map →",
