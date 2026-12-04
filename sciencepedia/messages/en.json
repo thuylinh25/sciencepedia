@@ -726,7 +726,6 @@
     "deckStepForward": "Forward 15 minutes",
     "deckTimeline": "Timeline of the viewed day",
     "deckSpeed": "Playback speed",
-    "momentsTitle": "Time machine",
     "momentViewing": "Viewing: {place} · {when}",
     "momentClose": "Close the moment card",
     "momentApproxNote": "Accuracy note: planet positions far from the present are approximate in the rendered sky; the figures in the panel are still computed by the astronomy library.",

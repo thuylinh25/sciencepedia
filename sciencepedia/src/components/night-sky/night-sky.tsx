@@ -24,7 +24,6 @@ import {
   ChevronRight,
   Compass,
   Flame,
-  History,
   ImageUp,
   Link2,
   LocateFixed,
@@ -80,7 +79,6 @@ import {
   findCatalogEntry,
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
-import { SKY_MOMENTS, type SkyMoment } from "@/lib/night-sky/moments";
 import { halleyReport, type CometReport } from "@/lib/night-sky/comets";
 import {
   upcomingSkyEvents,
@@ -173,11 +171,11 @@ type Observer = Pick<SkyLocation, "lat" | "lon" | "tz"> & { label: string };
 type SheetSnap = "peek" | "half" | "full";
 const SHEET_ORDER: readonly SheetSnap[] = ["peek", "half", "full"];
 
-/** Thẻ khoảnh khắc đang mở: một khoảnh khắc lịch sử trong `moments.ts`,
-    hoặc "bầu trời ngày bạn sinh" sinh tại chỗ từ ngày người đọc nhập. */
-type ActiveMoment =
-  | { kind: "moment"; moment: SkyMoment }
-  | { kind: "birthday"; dateText: string };
+/** Thẻ "bầu trời ngày bạn sinh" đang mở — sinh tại chỗ từ ngày
+    người đọc nhập. (Các khoảnh khắc lịch sử có sẵn của "máy thời
+    gian" đã bỏ 2026-12-04 theo yêu cầu của Linh; chỉ giữ lại Ngày
+    bạn sinh.) */
+type ActiveMoment = { dateText: string };
 
 /** Tour đang chạy: các điểm dừng + vị trí hiện tại. */
 type TourState = {
@@ -993,7 +991,7 @@ export function NightSky() {
     }
     const url = window.location.href;
     const text =
-      activeMoment?.kind === "birthday"
+      activeMoment != null
         ? t("shareBirthdayText", {
             date: activeMoment.dateText,
             place: observer.label,
@@ -1223,17 +1221,6 @@ export function NightSky() {
     [t],
   );
 
-  const applyMoment = useCallback(
-    (moment: SkyMoment) => {
-      setPlaying(false);
-      setLocationId(moment.locationId);
-      setTime(moment.instant);
-      setActiveMoment({ kind: "moment", moment });
-      setBirthdayOpen(false);
-    },
-    [],
-  );
-
   /* Nhảy tới một sự kiện sắp tới: đích là hoàng hôn của ngày sự
      kiện tại nơi đang chọn (lúc bầu trời bắt đầu xem được), riêng
      điểm chí/phân nhảy thẳng tới đúng mốc. Cuộn khung trời lên đầu
@@ -1262,24 +1249,6 @@ export function NightSky() {
     [engine, observer.lat, observer.lon, tz],
   );
 
-  /* Chọn một khoảnh khắc Halley thì xoay khung tới sao chổi luôn: cả
-     điểm của khoảnh khắc là nó, bắt người đọc tự tìm là hỏng một nửa.
-     Chỉ bắn một lần cho mỗi lần chọn (ref chốt id) và chỉ khi sao
-     chổi thật sự ở trên chân trời tại khoảnh khắc đó. */
-  const focusedMomentRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (activeMoment?.kind !== "moment") return;
-    const id = activeMoment.moment.id;
-    if (!id.startsWith("halley-")) {
-      focusedMomentRef.current = null;
-      return;
-    }
-    if (focusedMomentRef.current === id) return;
-    if (!comet || comet.altitudeDeg <= 0) return;
-    focusedMomentRef.current = id;
-    setFocusRequest({ azimuthDeg: comet.azimuthDeg, nonce: Date.now() });
-  }, [activeMoment, comet]);
-
   const applyBirthday = useCallback(() => {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdayDate);
     if (!match) return;
@@ -1287,10 +1256,7 @@ export function NightSky() {
     const instant = wallTimeToUtc(tz, { year, month, day, hour: 21, minute: 0 });
     setPlaying(false);
     setTime(instant);
-    setActiveMoment({
-      kind: "birthday",
-      dateText: fmtDayMonth(tz, instant, locale),
-    });
+    setActiveMoment({ dateText: fmtDayMonth(tz, instant, locale) });
     setBirthdayOpen(false);
     // Nháy nút Chụp ảnh một nhịp: tấm thiệp bầu trời ngày sinh là thứ
     // người đọc nhiều khả năng muốn lưu nhất sau thao tác này.
@@ -2561,24 +2527,12 @@ export function NightSky() {
         </div>
       </div>
 
-      {/* Máy thời gian nằm DƯỚI khung trời (PR-C): là nội dung
-          khám phá, không phải điều khiển chính — để nó trên khung
-          thì khung bị đẩy khỏi tầm nhìn đầu tiên. */}
-      {/* Máy thời gian: khoảnh khắc có thật trong moments.ts, mở bằng
-          đúng các setter của trang nên URL/Chia sẻ/Chụp bám theo. */}
+      {/* "Ngày bạn sinh" nằm DƯỚI khung trời: là nội dung khám
+          phá, không phải điều khiển chính — để nó trên khung thì
+          khung bị đẩy khỏi tầm nhìn đầu tiên. (Hàng này trước đây
+          là "Máy thời gian" với các khoảnh khắc lịch sử có sẵn;
+          Linh bỏ hết 2026-12-04, chỉ giữ lại Ngày bạn sinh.) */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <History className="size-3.5" aria-hidden />
-          {t("momentsTitle")}
-        </span>
-        {SKY_MOMENTS.map((moment) =>
-          presetButton(
-            moment.id,
-            null,
-            isEnglish ? moment.labelEn : moment.labelVi,
-            () => applyMoment(moment),
-          ),
-        )}
         {presetButton(
           "birthday",
           <Cake className="size-3.5" />,
@@ -2615,11 +2569,7 @@ export function NightSky() {
         <div className="mt-3 rounded-2xl border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-base font-bold">
-              {activeMoment.kind === "moment"
-                ? isEnglish
-                  ? activeMoment.moment.labelEn
-                  : activeMoment.moment.labelVi
-                : t("birthdayTitle")}
+              {t("birthdayTitle")}
             </h3>
             <button
               type="button"
@@ -2631,11 +2581,7 @@ export function NightSky() {
             </button>
           </div>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            {activeMoment.kind === "moment"
-              ? isEnglish
-                ? activeMoment.moment.blurbEn
-                : activeMoment.moment.blurbVi
-              : t("birthdayBlurb", { date: activeMoment.dateText })}
+            {t("birthdayBlurb", { date: activeMoment.dateText })}
           </p>
           <p className="mt-2 text-xs font-medium">
             {t("momentViewing", {
@@ -2643,11 +2589,9 @@ export function NightSky() {
               when: formatDateTimeInTz(tz, time, locale),
             })}
           </p>
-          {activeMoment.kind === "birthday" && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("birthdayCaptureHint")}
-            </p>
-          )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("birthdayCaptureHint")}
+          </p>
           <p className="mt-3 border-t pt-2 text-[11px] leading-relaxed text-muted-foreground">
             {t("momentApproxNote")}
           </p>
