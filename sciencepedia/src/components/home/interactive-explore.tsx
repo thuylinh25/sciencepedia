@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, PersonStanding, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowRight, PersonStanding, type LucideIcon } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
@@ -35,11 +35,11 @@ import { AssetImage } from "@/components/ui/asset-image";
  * đòi ghi nguồn. Hai ảnh ESO dùng lúc đầu là CC BY 4.0 nên đã được THAY, chứ
  * không chỉ xoá dòng chữ.
  *
- * Ảnh thẻ Bản đồ cơ thể người là ngoại lệ không thay được: đó là ảnh chụp
- * chính mô hình BodyParts3D (CC BY 4.0) trên trang `/human-atlas`, và không có
- * ảnh giải phẫu 3D phạm vi công cộng nào nói đúng về công cụ ấy bằng nó. Nên
- * nó mang `credit`, và dưới lưới có dòng ghi nguồn. Thêm ảnh mới vào đây thì
- * phải kiểm giấy phép trước — ảnh CC BY thì bắt buộc có `credit`.
+ * Ảnh thẻ Bản đồ cơ thể người là ảnh chụp chính mô hình BodyParts3D
+ * (CC BY 4.0) trên trang `/human-atlas`. Dòng ghi nguồn cho ảnh này từng
+ * hiện dưới lưới thẻ, Linh đã bỏ 2026-12-04; ghi công BodyParts3D vẫn còn
+ * đầy đủ trên chính trang `/human-atlas`. Thêm ảnh mới vào đây thì vẫn
+ * phải kiểm giấy phép trước như cũ.
  *
  * ## Vì sao ảnh nằm trong /public
  *
@@ -92,8 +92,6 @@ type ExploreCard = {
    * bị lớp phủ chuẩn dìm thành một khối mờ. Đáy vẫn đặc như mọi thẻ — chữ ở đó.
    */
   lightScrim?: boolean;
-  /** Dòng ghi nguồn bắt buộc theo giấy phép ảnh (CC BY). Không có = phạm vi công cộng. */
-  credit?: string;
   /**
    * Số đếm RIÊNG của thẻ, truyền vào chỗ `{count}` của metaA/metaB.
    *
@@ -198,7 +196,6 @@ const CARDS: ExploreCard[] = [
        đáy, tức phần đùi vốn chìm sau lớp phủ. */
     imagePosition: "70% 0%",
     lightScrim: true,
-    credit: "BodyParts3D © DBCLS, CC BY 4.0",
   },
   {
     id: "zoom",
@@ -446,28 +443,6 @@ export async function InteractiveExplore() {
                 }}
               />
 
-              {/* Nhãn "Bắt đầu từ đây", chỉ trên thẻ chủ lực.
-
-                  Sáu thẻ công cụ đều bấm được và đều hấp dẫn như nhau, nên
-                  người vào lần đầu không có gợi ý nào về chỗ bắt đầu — và khi
-                  mọi lựa chọn ngang nhau thì lựa chọn tốn sức nhất là lựa chọn
-                  đầu tiên. Một nhãn trên ĐÚNG MỘT thẻ biến sáu ngả rẽ thành
-                  một con đường có điểm vào.
-
-                  Góc trên PHẢI vì cả khối chữ của thẻ nằm ở đáy trái; đặt cùng
-                  bên là chồng lên tiêu đề. Màu vàng thương hiệu chứ không phải
-                  màu accent của thẻ: nhãn này nói về thứ tự đọc, không nói về
-                  nội dung thẻ.
-
-                  `z-10` vì hai lớp phủ gradient phía trên đều `absolute
-                  inset-0`; thiếu nó thì nhãn nằm dưới chúng và mờ đi. */}
-              {card.feature && (
-                <span className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-primary/45 bg-primary/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-primary backdrop-blur-md">
-                  <Sparkles className="size-3" aria-hidden />
-                  {t("startHere")}
-                </span>
-              )}
-
               <div className="relative">
                 {/* Icon nhích lên và sáng viền khi rê chuột — chuyển động nhỏ
                     nhất còn nhận ra được. Dùng transform chứ không đổi kích
@@ -522,15 +497,6 @@ export async function InteractiveExplore() {
           </StaggerItem>
         ))}
       </StaggerGroup>
-
-      {/* Chỉ ảnh CC BY mới cần dòng này — xem "Ghi nguồn ảnh" ở đầu tệp. */}
-      {CARDS.some((card) => card.credit) && (
-        <p className="mt-3 text-xs text-muted-foreground">
-          {CARDS.filter((card) => card.credit)
-            .map((card) => `${t("credit")} — ${t(`cards.${card.id}.title`)}: ${card.credit}`)
-            .join(" · ")}
-        </p>
-      )}
 
       {/* KHÔNG có CTA "xem tất cả" ở cuối mục.
 

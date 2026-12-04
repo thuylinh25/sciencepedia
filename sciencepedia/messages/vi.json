@@ -855,7 +855,6 @@
   "explore": {
     "title": "Khám phá tương tác",
     "subtitle": "Trải nghiệm khoa học qua mô hình 3D và dữ liệu tương tác — từ quy mô vũ trụ, xuống hành tinh của chúng ta, tới bên trong cơ thể người.",
-    "credit": "Ảnh",
     "cards": {
       "humanAtlas": {
         "title": "Bản đồ cơ thể người 3D",
@@ -913,8 +912,7 @@
         "metaA": "Trời nhìn từ mặt đất",
         "metaB": "{count} địa điểm quan sát"
       }
-    },
-    "startHere": "Bắt đầu từ đây"
+    }
   },
   "earthLive": {
     "title": "Trái Đất nhìn từ điểm L1",
