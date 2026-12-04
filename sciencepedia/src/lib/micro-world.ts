@@ -26,6 +26,9 @@ export type MicroModel = {
   blurbEn: string;
   image?: string;
   color: string;
+  /** Góc xoay Y ban đầu (rad) của mô hình 3D trên thẻ hub, khi góc mặc
+   *  định không phải góc đẹp nhất của mô hình đó */
+  cardAngle?: number;
 };
 
 export const MICRO_MODELS: MicroModel[] = [
@@ -163,6 +166,9 @@ export const MICRO_MODELS: MicroModel[] = [
       "Found only in the heart: branched cells linked by intercalated discs into one network — click the fibres and nuclei to see how they contract in sync.",
     image: assetUrl("explore/cardiac-muscle.jpg"),
     color: "#fb7185",
+    // Góc 4,8 rad: sợi cơ chẻ nhánh chữ Y rõ nhất (điểm khác cơ vân) —
+    // chọn từ bảng render thử 8 góc của chính mô hình, 2026-12-04.
+    cardAngle: 4.8,
   },
   {
     id: "skeletal-muscle",

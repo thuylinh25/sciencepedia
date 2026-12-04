@@ -75,7 +75,7 @@ function ModelCard({
         {/* Lớp 3D sống phủ lên ảnh tĩnh: tự xoay + kéo chuột để xoay,
             chỉ dựng cho thẻ đã có trang thật (mô hình theo khoá
             models/<id>.glb — quy ước chung của mọi mô hình trong hub). */}
-        {live && <HubCard3D modelId={model.id} />}
+        {live && <HubCard3D modelId={model.id} initialRotationY={model.cardAngle} />}
         {/* Huy hiệu chỉ còn cho thẻ Sắp có — thẻ đã sống thì mô hình 3D
             tự nói lên điều đó (gỡ nhãn "Mở mô hình" theo ý Linh). */}
         {!live && (

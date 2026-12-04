@@ -15,9 +15,11 @@ const SPIN_RAD_PER_SEC = 0.1;
 
 function CardModel({
   url,
+  initialRotationY,
   onReady,
 }: {
   url: string;
+  initialRotationY?: number;
   onReady: () => void;
 }) {
   const gltf = useLoader(GLTFLoader, url, (loader) => {
@@ -71,7 +73,7 @@ function CardModel({
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} rotation={[0, initialRotationY ?? 0, 0]}>
       <primitive object={gltf.scene} />
     </group>
   );
@@ -86,6 +88,7 @@ export function HubCardScene({
   url,
   active,
   interactive,
+  initialRotationY,
   onReady,
 }: {
   url: string;
@@ -93,6 +96,8 @@ export function HubCardScene({
   active: boolean;
   /** Chỉ bật kéo xoay cho con trỏ chuột — cảm ứng để dành cho cuộn trang */
   interactive: boolean;
+  /** Góc xoay Y ban đầu của mô hình (rad) — xem `cardAngle` trong registry */
+  initialRotationY?: number;
   onReady: () => void;
 }) {
   return (
@@ -106,7 +111,7 @@ export function HubCardScene({
       <directionalLight position={[4, 7, 3]} intensity={2.2} />
       <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
       <Suspense fallback={null}>
-        <CardModel url={url} onReady={onReady} />
+        <CardModel url={url} initialRotationY={initialRotationY} onReady={onReady} />
       </Suspense>
       <OrbitControls
         makeDefault

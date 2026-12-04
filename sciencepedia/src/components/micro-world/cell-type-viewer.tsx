@@ -51,7 +51,7 @@ export function CellTypeViewer({ type }: { type: CellType }) {
   const locale = useLocale() as Locale;
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [homeSignal, setHomeSignal] = useState(0);
 
   useEffect(() => {
