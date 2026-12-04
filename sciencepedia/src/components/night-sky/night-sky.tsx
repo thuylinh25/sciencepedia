@@ -107,7 +107,6 @@ import {
   type SkyMarkerPos,
   type SkySelectionPos,
 } from "@/components/night-sky/sky-canvas";
-import { ObjectCard } from "@/components/night-sky/object-card";
 import { SkyDeck } from "@/components/night-sky/sky-deck";
 import { ObjectSearch } from "@/components/night-sky/object-search";
 import { VisiblePanel } from "@/components/night-sky/visible-panel";
@@ -416,7 +415,11 @@ export function NightSky() {
   }, []);
   const [hudDimmed, setHudDimmed] = useState(false);
   const hudTimerRef = useRef<number | null>(null);
-  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
+  /* Nấc khởi đầu là "peek": sheet chỉ nhô tay cầm + tiêu đề ở đáy,
+     KHÔNG tự mở lên nấc giữa che mất khung trời ngay khi vào trang
+     (Linh báo lỗi trên iPhone SE, 2026-12-04). Người đọc chạm/kéo
+     thì sheet mới lên nấc; chọn thiên thể cũng tự nâng lên nấc giữa. */
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
   const sheetDragRef = useRef<{
     startY: number;
     dragged: boolean;
@@ -1528,7 +1531,7 @@ export function NightSky() {
           <div
             role="group"
             aria-label={t("timeLabel")}
-            className="flex rounded-full bg-black/30 p-1"
+            className="flex max-w-full min-w-0 overflow-x-auto rounded-full bg-black/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {(
               [
@@ -1985,22 +1988,10 @@ export function NightSky() {
                     </div>
                   </div>
                 )}
-              {/* Thẻ thông tin rút gọn nổi trên bản đồ (chỉ màn hình
-                  lớn — điện thoại đã có panel đầy đủ trong sheet);
-                  tour đang chạy thì nhường chỗ cho thẻ tour. */}
-              {selected && !tour && selected.type !== "constellation" && (
-                <div className="absolute top-14 left-3 z-30 hidden lg:block">
-                  <ObjectCard
-                    entry={selected}
-                    data={selectedData}
-                    tz={tz}
-                    viewedTime={time}
-                    onClose={() => setSelected(null)}
-                    isFavorite={favoriteIds?.has(selected.id) ?? false}
-                    onToggleFavorite={() => void toggleFavorite(selected)}
-                  />
-                </div>
-              )}
+              {/* Thẻ thông tin rút gọn nổi trên bản đồ đã bị Linh bỏ
+                  (2026-12-04): thông tin thiên thể chỉ còn ở panel chi
+                  tiết trong cột bên; vòng ngắm ở trên vẫn đánh dấu vị
+                  trí thiên thể đang chọn trên khung trời. */}
               {belowTarget && (
                 <button
                   type="button"
@@ -2328,6 +2319,7 @@ export function NightSky() {
                   viewedTime={time}
                   isNow={isNow}
                   tonightMode={tonightMode}
+                  tonightSunset={report?.sun.sunset ?? null}
                   onStartTour={startTour}
                 />
               )}
