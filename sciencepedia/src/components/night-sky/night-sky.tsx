@@ -1054,6 +1054,22 @@ export function NightSky() {
     (preset: "now" | "sunset" | "midnight" | "sunrise") => {
       setActiveMoment(null);
       if (preset === "now") {
+        /* "Bây giờ" là nút trở về hiện tại. Tour đang chạy thì kết
+           thúc luôn và trả khung về cách đóng khung mặc định lúc mở
+           trang (hướng Nam, el_off 0, góc nhìn 30° — đúng trạng thái
+           engine khởi tạo). Trước đây nút này chỉ đặt lại giờ: tour
+           vẫn chạy, khung vẫn chĩa vào điểm dừng cuối của tour và
+           giữ nguyên mức phóng to ở đó, nên người đọc thấy một mảnh
+           trời lạ dù giờ đã đúng — Linh báo 2026-12-04 là bấm "Bây
+           giờ" sau tour không ra bầu trời bây giờ nữa. */
+        if (tour) {
+          setTour(null);
+          setTourNotice(false);
+          setSelected(null);
+          setFocusRequest({ azimuthDeg: 180, nonce: Date.now() });
+          setElevationRequest({ elevationDeg: 0, nonce: Date.now() });
+          setFovRequest({ fovDeg: 30, nonce: Date.now() });
+        }
         setViewedTime(new Date());
       } else if (preset === "midnight") {
         // 00:00 ở CUỐI ngày địa phương đang xem (đầu ngày hôm sau): dòng
@@ -1069,7 +1085,7 @@ export function NightSky() {
         if (target) setViewedTime(target);
       }
     },
-    [engine, observer.lat, observer.lon, setViewedTime, time, tz],
+    [engine, observer.lat, observer.lon, setViewedTime, time, tour, tz],
   );
 
   /* ------------------------------------------------------------ */
