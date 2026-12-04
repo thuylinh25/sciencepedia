@@ -1527,7 +1527,7 @@ export function NightSky() {
           <div
             role="group"
             aria-label={t("timeLabel")}
-            className="flex rounded-full bg-black/30 p-1"
+            className="flex max-w-full min-w-0 overflow-x-auto rounded-full bg-black/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {(
               [
