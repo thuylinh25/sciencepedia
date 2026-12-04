@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { nearestPickCandidateId, type PickCandidate } from "./pick";
+
+/** Phép chiếu giả: alt/az cộng thẳng thành pixel (1 độ = 10 px) để
+ *  khoảng cách kỳ vọng tính tay được. */
+const project = (altDeg: number, azDeg: number) => ({
+  xPx: azDeg * 10,
+  yPx: altDeg * 10,
+});
+const BOUNDS = { width: 1000, height: 800 };
+const CANDIDATES: PickCandidate[] = [
+  { id: "jupiter", altDeg: 40, azDeg: 50 }, // (500, 400)
+  { id: "vega", altDeg: 60, azDeg: 20 }, // (200, 600)
+];
+
+test("bấm gần thiên thể nào nhất thì chọn thiên thể đó", () => {
+  assert.equal(
+    nearestPickCandidateId(CANDIDATES, project, 505, 395, 22, BOUNDS),
+    "jupiter",
+  );
+  assert.equal(
+    nearestPickCandidateId(CANDIDATES, project, 190, 610, 22, BOUNDS),
+    "vega",
+  );
+});
+
+test("bấm xa mọi thiên thể thì không chọn gì", () => {
+  assert.equal(
+    nearestPickCandidateId(CANDIDATES, project, 500, 100, 22, BOUNDS),
+    null,
+  );
+});
+
+test("thiên thể chiếu ra ngoài khung bị bỏ qua dù gần điểm bấm nhất", () => {
+  const withOutside: PickCandidate[] = [
+    ...CANDIDATES,
+    { id: "ghost", altDeg: 40, azDeg: 120 }, // x = 1200 > width
+  ];
+  assert.equal(
+    nearestPickCandidateId(withOutside, project, 995, 400, 22, BOUNDS),
+    null,
+  );
+});
+
+test("phép chiếu null (engine chưa sẵn sàng) bị bỏ qua", () => {
+  assert.equal(
+    nearestPickCandidateId(CANDIDATES, () => null, 500, 400, 22, BOUNDS),
+    null,
+  );
+});
+
+test("danh sách rỗng thì không chọn gì", () => {
+  assert.equal(nearestPickCandidateId([], project, 0, 0, 22, BOUNDS), null);
+});
