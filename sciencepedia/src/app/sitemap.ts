@@ -82,6 +82,7 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/micro-world/cardiac-muscle", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/skeletal-muscle", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/smooth-muscle", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/sperm", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
     /* Liên hệ: ưu tiên thấp, gần như không đổi, nhưng phải có mặt vì nó là

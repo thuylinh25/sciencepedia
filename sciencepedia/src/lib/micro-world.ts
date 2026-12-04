@@ -119,7 +119,8 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "sperm",
-    status: "soon",
+    href: "/micro-world/sperm",
+    status: "live",
     name: "Tinh trùng",
     nameEn: "Sperm Cell",
     scale: "~50 µm",
@@ -128,6 +129,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Tế bào nhỏ nhất của nam giới: một cái đầu chứa nửa bộ gen và một roi dài để bơi — toàn bộ thiết kế dồn cho một chuyến đi duy nhất.",
     blurbEn:
       "The male body's smallest cell: a head carrying half a genome and a long swimming tail — the whole design staked on a single journey.",
+    image: assetUrl("explore/sperm.jpg"),
     color: "#a5b4fc",
   },
   {
