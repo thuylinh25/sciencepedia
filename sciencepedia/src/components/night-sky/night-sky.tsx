@@ -1518,6 +1518,20 @@ export function NightSky() {
             ))}
           </div>
 
+          {/* "Ngày bạn sinh" đứng NGAY SAU nhóm mốc giờ, cùng hàng điều
+              khiển thời gian: nó cũng là một cách chọn thời điểm, chỉ
+              khác là ngày cá nhân thay vì mốc trong ngày. Trước đây nó
+              nằm một mình dưới khung trời (tàn dư của hàng "Máy thời
+              gian" đã gỡ); Linh yêu cầu chuyển lên trên 2026-12-04.
+              Form nhập ngày + thẻ kết quả render ngay dưới thẻ công cụ
+              này, không còn ở cuối trang. */}
+          {presetButton(
+            "birthday",
+            <Cake className="size-3.5" />,
+            t("birthdayChip"),
+            () => setBirthdayOpen((open) => !open),
+          )}
+
           <div className="flex-1" />
 
           <Button
@@ -1634,6 +1648,66 @@ export function NightSky() {
           </div>
         )}
       </div>
+
+      {/* Form nhập ngày sinh + thẻ kết quả: mở ngay dưới thẻ công cụ,
+          sát chip vừa bấm ở trên. Cả hai đều có điều kiện (chỉ hiện khi
+          mở form / đã áp dụng) nên bố cục mặc định không đổi. */}
+      {birthdayOpen && (
+        <form
+          className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            applyBirthday();
+          }}
+        >
+          <label className="flex flex-col gap-1 text-xs font-medium">
+            {t("birthdayLabel")}
+            <Input
+              type="date"
+              required
+              value={birthdayDate}
+              onChange={(event) => setBirthdayDate(event.target.value)}
+              className="w-44"
+            />
+          </label>
+          <Button type="submit" size="sm">
+            {t("birthdayGo")}
+          </Button>
+        </form>
+      )}
+
+      {activeMoment && (
+        <div className="mt-3 rounded-2xl border bg-card p-4">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-display text-base font-bold">
+              {t("birthdayTitle")}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setActiveMoment(null)}
+              aria-label={t("momentClose")}
+              className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            {t("birthdayBlurb", { date: activeMoment.dateText })}
+          </p>
+          <p className="mt-2 text-xs font-medium">
+            {t("momentViewing", {
+              place: observer.label,
+              when: formatDateTimeInTz(tz, time, locale),
+            })}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("birthdayCaptureHint")}
+          </p>
+          <p className="mt-3 border-t pt-2 text-[11px] leading-relaxed text-muted-foreground">
+            {t("momentApproxNote")}
+          </p>
+        </div>
+      )}
 
       <p className="mt-2.5 px-1 text-xs text-slate-400" aria-live="polite">
         {observer.label} · {formatDateTimeInTz(tz, time, locale)} ·{" "}
@@ -2320,76 +2394,6 @@ export function NightSky() {
         </div>
       </div>
 
-      {/* "Ngày bạn sinh" nằm DƯỚI khung trời: là nội dung khám
-          phá, không phải điều khiển chính — để nó trên khung thì
-          khung bị đẩy khỏi tầm nhìn đầu tiên. (Hàng này trước đây
-          là "Máy thời gian" với các khoảnh khắc lịch sử có sẵn;
-          Linh bỏ hết 2026-12-04, chỉ giữ lại Ngày bạn sinh.) */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {presetButton(
-          "birthday",
-          <Cake className="size-3.5" />,
-          t("birthdayChip"),
-          () => setBirthdayOpen((open) => !open),
-        )}
-      </div>
-
-      {birthdayOpen && (
-        <form
-          className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            applyBirthday();
-          }}
-        >
-          <label className="flex flex-col gap-1 text-xs font-medium">
-            {t("birthdayLabel")}
-            <Input
-              type="date"
-              required
-              value={birthdayDate}
-              onChange={(event) => setBirthdayDate(event.target.value)}
-              className="w-44"
-            />
-          </label>
-          <Button type="submit" size="sm">
-            {t("birthdayGo")}
-          </Button>
-        </form>
-      )}
-
-      {activeMoment && (
-        <div className="mt-3 rounded-2xl border bg-card p-4">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-base font-bold">
-              {t("birthdayTitle")}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setActiveMoment(null)}
-              aria-label={t("momentClose")}
-              className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
-          </div>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            {t("birthdayBlurb", { date: activeMoment.dateText })}
-          </p>
-          <p className="mt-2 text-xs font-medium">
-            {t("momentViewing", {
-              place: observer.label,
-              when: formatDateTimeInTz(tz, time, locale),
-            })}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("birthdayCaptureHint")}
-          </p>
-          <p className="mt-3 border-t pt-2 text-[11px] leading-relaxed text-muted-foreground">
-            {t("momentApproxNote")}
-          </p>
-        </div>
-      )}
     </div>
   );
 }
