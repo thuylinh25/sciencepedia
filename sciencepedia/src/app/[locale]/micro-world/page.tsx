@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
 import { MICRO_MODELS, type MicroModel } from "@/lib/micro-world";
+import { HubCard3D } from "@/components/micro-world/hub-card-3d";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +74,10 @@ function ModelCard({
             </span>
           </div>
         )}
+        {/* Lớp 3D sống phủ lên ảnh tĩnh: tự xoay + kéo chuột để xoay,
+            chỉ dựng cho thẻ đã có trang thật (mô hình theo khoá
+            models/<id>.glb — quy ước chung của mọi mô hình trong hub). */}
+        {live && <HubCard3D modelId={model.id} />}
         <span
           className={cn(
             "absolute top-3 left-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",

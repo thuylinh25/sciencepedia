@@ -1,0 +1,106 @@
+"use client";
+
+import {
+  Component,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import dynamic from "next/dynamic";
+
+import { assetUrl } from "@/lib/asset";
+import { cn } from "@/lib/utils";
+
+const HubCardScene = dynamic(
+  () => import("./hub-card-scene").then((mod) => mod.HubCardScene),
+  { ssr: false },
+);
+
+/** Sập khung 3D (WebGL lỗi, tải hỏng) thì im lặng giữ nguyên ảnh tĩnh. */
+class SceneBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/**
+ * Lớp 3D sống phủ lên ảnh tĩnh của thẻ hub (yêu cầu của Linh 2026-12-04:
+ * thẻ phải kéo xoay được bằng chuột). Chiến lược bảo toàn: ảnh tĩnh vẫn là
+ * lớp nền luôn hiển thị; khung 3D chỉ được dựng khi thẻ sắp vào tầm mắt
+ * (IntersectionObserver), tải xong mới mờ dần phủ lên trên; lỗi WebGL/tải
+ * thì ảnh tĩnh cứ thế ở lại. Kéo quá 6px thì cú click sau đó bị chặn để
+ * không điều hướng nhầm; thả ra không kéo thì click mở trang như thường.
+ * Trên cảm ứng, kéo xoay tắt hẳn — thẻ vẫn tự xoay chậm và chạm là mở
+ * trang, tránh việc thẻ "nuốt" thao tác cuộn trang trên điện thoại.
+ */
+export function HubCard3D({ modelId }: { modelId: string }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+
+  useEffect(() => {
+    setFinePointer(window.matchMedia("(pointer: fine)").matches);
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setMounted(true);
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={wrapRef}
+      aria-hidden
+      className={cn(
+        "absolute inset-0 transition-opacity duration-700",
+        ready ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
+      onPointerDown={(e) => {
+        dragged.current = false;
+        dragStart.current = { x: e.clientX, y: e.clientY };
+      }}
+      onPointerMove={(e) => {
+        if (!dragStart.current) return;
+        const dx = e.clientX - dragStart.current.x;
+        const dy = e.clientY - dragStart.current.y;
+        if (dx * dx + dy * dy > 36) dragged.current = true;
+      }}
+      onClickCapture={(e) => {
+        if (dragged.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          dragged.current = false;
+        }
+      }}
+    >
+      {mounted && (
+        <SceneBoundary>
+          <HubCardScene
+            url={assetUrl(`models/${modelId}.glb`)}
+            active={inView}
+            interactive={finePointer}
+            onReady={() => setReady(true)}
+          />
+        </SceneBoundary>
+      )}
+    </div>
+  );
+}
