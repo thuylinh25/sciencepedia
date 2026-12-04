@@ -16,7 +16,6 @@ import {
 
 import { Hero } from "@/components/home/hero";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
-import { HeroFields } from "@/components/home/hero-fields";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleCard } from "@/components/article/article-card";
@@ -88,9 +87,7 @@ export default async function HomePage({
 
   return (
     <>
-      <Hero
-        fields={<HeroFields fields={categories} locale={locale as Locale} />}
-      />
+      <Hero />
 
       {/* Ngay dưới hero, trên bài nổi bật: đây là câu trả lời cho "trang này
           làm được gì", và nó phải đến trước danh sách bài đọc.
