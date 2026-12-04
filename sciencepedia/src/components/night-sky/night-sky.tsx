@@ -30,7 +30,6 @@ import {
   Search,
   Share2,
   Star,
-  Sunrise,
   Sunset,
   X,
 } from "lucide-react";
@@ -666,6 +665,18 @@ export function NightSky() {
   );
 
   const tonightMode = eveningReport !== null;
+
+  /* Dòng "Ban ngày — bầu trời đêm bắt đầu lúc …": trước đây là chip
+     nổi trên khung trời, nhưng ở khung hẹp nó bị nút la bàn che mất
+     chữ (Linh báo 2026-12-04) — theo yêu cầu của cô ấy, dòng này
+     chuyển xuống panel, hiển thị dưới tiêu đề "Đang nhìn thấy". Chỉ
+     có khi giờ đang xem là ban ngày và hôm nay còn hoàng hôn. */
+  const dayNote =
+    report?.sun.state === "day" && report.sun.sunset
+      ? t("daySkyChip", {
+          time: fmtEventTime(tz, report.sun.sunset, locale, time),
+        })
+      : null;
   /* Lớp phủ khí quyển trong khung theo độ cao Mặt Trời của giờ đang xem. */
   const overlay = report
     ? daylightOverlay(report.sun.altitudeDeg)
@@ -1917,18 +1928,6 @@ export function NightSky() {
                 }}
               />
 
-              {/* Chip ban ngày nằm giữa–trên cùng: ở khung hẹp nó tràn
-                  sang trái đè lên ô hướng (Linh báo trên điện thoại
-                  29/10) — màn nhỏ cho nó xuống dưới hàng trên cùng. */}
-              {report?.sun.state === "day" && report.sun.sunset && (
-                <div className="pointer-events-none absolute top-14 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-xs font-medium whitespace-nowrap text-amber-100 backdrop-blur-sm lg:top-3">
-                  <Sunrise className="size-3.5" />
-                  {t("daySkyChip", {
-                    time: fmtEventTime(tz, report.sun.sunset, locale, time),
-                  })}
-                </div>
-              )}
-
               {!ready && (
                 <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-300">
                   <span className="animate-pulse">{t("loading")}</span>
@@ -2434,6 +2433,7 @@ export function NightSky() {
                   report={eveningReport ?? report}
                   isNow={isNow}
                   tonightMode={tonightMode}
+                  dayNote={dayNote}
                   onStartTour={startTour}
                 />
               )}
