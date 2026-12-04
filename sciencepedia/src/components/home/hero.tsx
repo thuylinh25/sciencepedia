@@ -3,23 +3,19 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
-import { ArrowDown } from "lucide-react";
-
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
- * Hero: tiêu đề + một câu giới thiệu + nút "Khám phá ngay" + hàng số liệu.
+ * Hero: tiêu đề + một câu giới thiệu + hàng số liệu.
  *
- * Nút và số liệu từng bị gỡ nhiều lần (lịch sử trong git), và lý do gỡ
- * vẫn đáng nhớ: chúng trùng khối bên dưới, hoặc là con số viết tay để
- * rồi lạc hậu. Ngày 2026-12-04 Linh đổi định vị trang chủ thành "nền
- * tảng khoa học tương tác đa lĩnh vực" và chủ động đưa cả hai trở lại
- * theo brief + mockup đã duyệt — với hai điều kiện rút ra từ chính các
- * lần gỡ trước: nút chỉ CUỘN xuống mục "Khám phá tương tác" (không liệt
- * kê lại công cụ, không trỏ sang trang khác), và ba con số đều TỰ TÍNH
- * từ dữ liệu thật (bài viết + lĩnh vực từ `getSiteStats`, công cụ từ
- * `INTERACTIVE_TOOL_COUNT`) nên không thể lạc hậu lặng lẽ.
+ * Hàng số liệu đến từ brief định vị đa lĩnh vực 2026-12-04 của Linh
+ * (mockup đã duyệt): ba con số đều TỰ TÍNH từ dữ liệu thật (bài viết +
+ * lĩnh vực từ `getSiteStats`, công cụ từ `INTERACTIVE_TOOL_COUNT`) nên
+ * không thể lạc hậu lặng lẽ — khác hẳn các thanh số liệu viết tay từng
+ * bị gỡ trước đây. Nút "Khám phá ngay" đi kèm trong cùng brief, đã lên
+ * live rồi bị Linh bỏ ngay chiều 2026-12-04 sau khi thấy bản thật; hero
+ * không nút là trạng thái mọi đời của nó đều quay về.
  *
  * Ô tìm kiếm vẫn ở header (đứng trên MỌI trang); hàng chip lĩnh vực bị
  * bỏ hẳn 2026-12-04 — lĩnh vực tới được qua menu Khám phá, mục "Duyệt
@@ -227,24 +223,14 @@ export function Hero({
             {t("heroSubtitle")}
           </motion.p>
 
-          {/* Nút chính + hàng số liệu (brief định vị 2026-12-04, mockup
-              đã duyệt). Nút là thẻ neo cuộn xuống mục khám phá — không
-              phải thêm một danh sách lựa chọn trong hero. Số liệu là
+          {/* Hàng số liệu (brief định vị 2026-12-04, mockup đã duyệt):
               badge nhỏ, số tự tính từ dữ liệu (ghi chú đầu tệp); nhãn
               bài viết làm tròn xuống theo trăm để con số in ra không
-              bao giờ vượt sự thật. */}
-          <motion.div {...rise(0.24)} className="mt-7">
-            <a
-              href="#kham-pha-tuong-tac"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
-            >
-              {t("heroCta")}
-              <ArrowDown className="size-4" />
-            </a>
-          </motion.div>
-
+              bao giờ vượt sự thật. Nút "Khám phá ngay" đi kèm trong cùng
+              brief đã bị Linh bỏ ngay chiều hôm đó sau khi thấy bản live
+              — hero quay về không nút, đúng như các đời trước. */}
           <motion.ul
-            {...rise(0.32)}
+            {...rise(0.24)}
             className="mt-6 flex flex-wrap items-center gap-2.5"
           >
             {[
