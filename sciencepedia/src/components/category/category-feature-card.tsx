@@ -20,9 +20,10 @@ type CategoryLike = {
 
 /**
  * Card lĩnh vực cỡ lớn, có ảnh nền — dùng ở khối "Duyệt theo lĩnh vực" trên
- * trang chủ.
+ * trang chủ và ở trang /categories (Linh chọn dùng chung thẻ ảnh 2026-12-04).
  *
- * Khác `CategoryCard` (bản gọn, dùng ở trang /categories) ở chỗ nó đặt ảnh làm
+ * Khác `CategoryCard` (bản gọn, dùng cho danh mục con ở trang chi tiết) ở
+ * chỗ nó đặt ảnh làm
  * nền và đẩy chữ lên trên ảnh. Tách thành component riêng thay vì thêm một
  * prop `variant`: hai bản khác nhau ở gần như mọi dòng, và một `variant` sẽ
  * biến file kia thành hai component lồng trong một hàm.

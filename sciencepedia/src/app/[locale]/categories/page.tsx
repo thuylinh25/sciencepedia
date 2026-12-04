@@ -3,9 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
-import { getRootCategories } from "@/server/queries";
+import { getCategoryCovers, getRootCategories } from "@/server/queries";
 import { SectionHeading } from "@/components/section-heading";
-import { CategoryCard } from "@/components/category/category-card";
+import { CategoryFeatureCard } from "@/components/category/category-feature-card";
 import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +37,10 @@ export default async function CategoriesPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("category");
-  const categories = await getRootCategories();
+  const [categories, covers] = await Promise.all([
+    getRootCategories(),
+    getCategoryCovers(),
+  ]);
   const loc = locale as Locale;
 
   return (
@@ -48,7 +51,15 @@ export default async function CategoriesPage({
         {categories.map((category) => (
           <StaggerItem key={category.id} className="h-full">
             <div className="flex h-full flex-col gap-3">
-              <CategoryCard category={category} locale={loc} />
+              {/* Thẻ ảnh giống khối "Duyệt theo lĩnh vực" ở trang chủ —
+                  Linh chọn 2026-12-04 sau khi thấy trang này chỉ có thẻ
+                  icon trong khi mọi lĩnh vực đều đã có ảnh bìa. Hàng chip
+                  danh mục con ở dưới giữ nguyên. */}
+              <CategoryFeatureCard
+                category={category}
+                coverImage={covers[category.slug]}
+                locale={loc}
+              />
 
               {category.children.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 px-1">
