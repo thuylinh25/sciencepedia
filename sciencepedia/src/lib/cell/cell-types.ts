@@ -9,8 +9,10 @@ import type { Localized } from "./organelles";
  * node trong GLB đã xử lý — đổi tên node mà không sửa ở đây (hoặc ngược
  * lại) thì thao tác bấm chọn phần sẽ lặng lẽ mất tác dụng.
  *
- * Mọi số liệu đều có `source` đi kèm (theo từng fact). Mô hình: Sketchfab,
- * CC BY — ghi công đầy đủ trong `credit` và hiển thị dưới khung 3D.
+ * Mọi số liệu đều có `source` đi kèm (theo từng fact). Mô hình: phần lớn
+ * từ Sketchfab (CC BY); tế bào trứng là mô hình xúc giác của Tactiles
+ * (CC BY-SA 4.0) — giấy phép chính xác theo từng mô hình nằm trong
+ * `credit` và hiển thị dưới khung 3D.
  */
 export type CellPart = {
   /** Tên node trong GLB đã xử lý */
