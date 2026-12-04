@@ -24,7 +24,6 @@ import {
   ChevronRight,
   Compass,
   Flame,
-  History,
   ImageUp,
   Link2,
   LocateFixed,
@@ -33,9 +32,7 @@ import {
   Minus,
   Moon,
   MoreHorizontal,
-  Newspaper,
   Plus,
-  RefreshCw,
   Search,
   Share2,
   Star,
@@ -82,7 +79,6 @@ import {
   findCatalogEntry,
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
-import { SKY_MOMENTS, type SkyMoment } from "@/lib/night-sky/moments";
 import { halleyReport, type CometReport } from "@/lib/night-sky/comets";
 import {
   upcomingSkyEvents,
@@ -134,7 +130,6 @@ import {
   placeCursorBox,
   pinchFov,
 } from "@/components/night-sky/sky-format";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -176,11 +171,11 @@ type Observer = Pick<SkyLocation, "lat" | "lon" | "tz"> & { label: string };
 type SheetSnap = "peek" | "half" | "full";
 const SHEET_ORDER: readonly SheetSnap[] = ["peek", "half", "full"];
 
-/** Thẻ khoảnh khắc đang mở: một khoảnh khắc lịch sử trong `moments.ts`,
-    hoặc "bầu trời ngày bạn sinh" sinh tại chỗ từ ngày người đọc nhập. */
-type ActiveMoment =
-  | { kind: "moment"; moment: SkyMoment }
-  | { kind: "birthday"; dateText: string };
+/** Thẻ "bầu trời ngày bạn sinh" đang mở — sinh tại chỗ từ ngày
+    người đọc nhập. (Các khoảnh khắc lịch sử có sẵn của "máy thời
+    gian" đã bỏ 2026-12-04 theo yêu cầu của Linh; chỉ giữ lại Ngày
+    bạn sinh.) */
+type ActiveMoment = { dateText: string };
 
 /** Tour đang chạy: các điểm dừng + vị trí hiện tại. */
 type TourState = {
@@ -224,40 +219,6 @@ function instantAtWindowMinutes(
   });
 }
 
-/* Bản tin AI buổi tối (S2): một lần soạn cho mỗi (nơi, buổi tối,
-   ngôn ngữ) — bản đã soạn cất ở localStorage của chính thiết bị để
-   cả ngày hôm đó mở lại không gọi AI nữa. Lỗi lưu trữ (chế độ riêng
-   tư, hết quota) thì bỏ qua: bản tin chỉ đơn giản là soạn lại. */
-const BULLETIN_CACHE_KEY = "sciencepedia-night-sky-bulletin-v1";
-
-function readBulletinCache(): Record<string, string> {
-  try {
-    const raw = window.localStorage.getItem(BULLETIN_CACHE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (typeof parsed !== "object" || parsed === null) return {};
-    return parsed as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
-function writeBulletinCache(key: string, text: string) {
-  try {
-    const cache = readBulletinCache();
-    cache[key] = text;
-    const entries = Object.entries(cache);
-    if (entries.length > 24) {
-      const trimmed = Object.fromEntries(entries.slice(entries.length - 24));
-      window.localStorage.setItem(BULLETIN_CACHE_KEY, JSON.stringify(trimmed));
-    } else {
-      window.localStorage.setItem(BULLETIN_CACHE_KEY, JSON.stringify(cache));
-    }
-  } catch {
-    // Không cất được thì thôi — lần mở sau sẽ soạn lại.
-  }
-}
-
 export function NightSky() {
   const t = useTranslations("nightSky");
   const locale = useLocale() as Locale;
@@ -269,15 +230,13 @@ export function NightSky() {
   const [geoNote, setGeoNote] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [ready, setReady] = useState(false);
-  /* Chế độ nền khung trời: "schematic" là sơ đồ của engine như từ
-     trước tới nay (mặc định); "photo" đắp ảnh toàn cảnh Ngân Hà thật
-     (ESO) dưới lớp vẽ của engine. Ảnh tải lười ở lần bật đầu tiên —
-     photoReady/photoFailed theo dõi vòng đời đó để thanh công cụ
-     hiện trạng thái chờ và giao diện không nhận là đang xem ảnh khi
-     ảnh chưa (hoặc không) về. */
-  const [viewMode, setViewMode] = useState<"schematic" | "photo">(
-    "schematic",
-  );
+  /* Nền khung trời là ảnh toàn cảnh Ngân Hà thật (ESO) đắp dưới
+     lớp vẽ của engine — từ 2026-12-04 theo yêu cầu của Linh chỉ
+     còn view Thực tế, bỏ hẳn sơ đồ và công tắc chuyển chế độ. Ảnh
+     tải ngay khi trang mở; trong lúc chờ (hoặc khi tải hỏng / máy
+     không có WebGL) engine vẫn vẽ nền sơ đồ của nó như một lớp dự
+     phòng lặng lẽ. photoReady/photoFailed theo dõi vòng đời đó để
+     dòng ghi công chỉ hiện khi ảnh đã hiện thật. */
   const [photoReady, setPhotoReady] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   /* Gương ref của `ready` cho các listener native (wheel) — chúng chốt
@@ -582,25 +541,6 @@ export function NightSky() {
         : null,
     [engine, observer.lat, observer.lon, reportTime],
   );
-  const eveningComet: CometReport | null = useMemo(
-    () =>
-      engine && report?.sun.state === "day" && report.sun.sunset
-        ? halleyReport(engine, observer.lat, observer.lon, report.sun.sunset)
-        : null,
-    [engine, observer.lat, observer.lon, report],
-  );
-
-  /* Báo cáo tại hoàng hôn của ngày đang xem — nền sự thật cho bản
-     tin buổi tối (S2): panel "tối nay" ban ngày cũng đang nhìn
-     chính buổi tối này. */
-  const bulletinReport: SkyReport | null = useMemo(
-    () =>
-      engine && report?.sun.sunset
-        ? skyReport(engine, observer.lat, observer.lon, report.sun.sunset)
-        : null,
-    [engine, observer.lat, observer.lon, report?.sun.sunset],
-  );
-
   /* Sự kiện sắp tới (S4): tính từ "bây giờ" thật, theo múi giờ của
      nơi đang chọn — không bám giờ đang xem của máy thời gian. Lấy 12
      sự kiện: thẻ gọn ở cột panel chỉ hiện 3, drawer "Xem thêm" hiện
@@ -1051,7 +991,7 @@ export function NightSky() {
     }
     const url = window.location.href;
     const text =
-      activeMoment?.kind === "birthday"
+      activeMoment != null
         ? t("shareBirthdayText", {
             date: activeMoment.dateText,
             place: observer.label,
@@ -1281,17 +1221,6 @@ export function NightSky() {
     [t],
   );
 
-  const applyMoment = useCallback(
-    (moment: SkyMoment) => {
-      setPlaying(false);
-      setLocationId(moment.locationId);
-      setTime(moment.instant);
-      setActiveMoment({ kind: "moment", moment });
-      setBirthdayOpen(false);
-    },
-    [],
-  );
-
   /* Nhảy tới một sự kiện sắp tới: đích là hoàng hôn của ngày sự
      kiện tại nơi đang chọn (lúc bầu trời bắt đầu xem được), riêng
      điểm chí/phân nhảy thẳng tới đúng mốc. Cuộn khung trời lên đầu
@@ -1320,24 +1249,6 @@ export function NightSky() {
     [engine, observer.lat, observer.lon, tz],
   );
 
-  /* Chọn một khoảnh khắc Halley thì xoay khung tới sao chổi luôn: cả
-     điểm của khoảnh khắc là nó, bắt người đọc tự tìm là hỏng một nửa.
-     Chỉ bắn một lần cho mỗi lần chọn (ref chốt id) và chỉ khi sao
-     chổi thật sự ở trên chân trời tại khoảnh khắc đó. */
-  const focusedMomentRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (activeMoment?.kind !== "moment") return;
-    const id = activeMoment.moment.id;
-    if (!id.startsWith("halley-")) {
-      focusedMomentRef.current = null;
-      return;
-    }
-    if (focusedMomentRef.current === id) return;
-    if (!comet || comet.altitudeDeg <= 0) return;
-    focusedMomentRef.current = id;
-    setFocusRequest({ azimuthDeg: comet.azimuthDeg, nonce: Date.now() });
-  }, [activeMoment, comet]);
-
   const applyBirthday = useCallback(() => {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdayDate);
     if (!match) return;
@@ -1345,10 +1256,7 @@ export function NightSky() {
     const instant = wallTimeToUtc(tz, { year, month, day, hour: 21, minute: 0 });
     setPlaying(false);
     setTime(instant);
-    setActiveMoment({
-      kind: "birthday",
-      dateText: fmtDayMonth(tz, instant, locale),
-    });
+    setActiveMoment({ dateText: fmtDayMonth(tz, instant, locale) });
     setBirthdayOpen(false);
     // Nháy nút Chụp ảnh một nhịp: tấm thiệp bầu trời ngày sinh là thứ
     // người đọc nhiều khả năng muốn lưu nhất sau thao tác này.
@@ -1407,111 +1315,6 @@ export function NightSky() {
     setTour(null);
     setSelected(null);
   }, []);
-
-  /* ---------------- Bản tin AI buổi tối (S2) ---------------- */
-
-  type BulletinState =
-    | { status: "loading"; key: string }
-    | { status: "done"; key: string; text: string }
-    | { status: "error"; key: string };
-  const [bulletin, setBulletin] = useState<BulletinState | null>(null);
-  const bulletinFetchRef = useRef<string | null>(null);
-
-  const bulletinSunLine =
-    report?.sun.sunset != null
-      ? report.sun.darkTime
-        ? t("bulletinSun", {
-            sunset: fmtEventTime(tz, report.sun.sunset, locale, report.sun.sunset),
-            dark: fmtEventTime(tz, report.sun.darkTime, locale, report.sun.sunset),
-          })
-        : t("bulletinSunNoDark", {
-            sunset: fmtEventTime(tz, report.sun.sunset, locale, report.sun.sunset),
-          })
-      : null;
-  const bulletinMoonLine = bulletinReport
-    ? `${isEnglish ? bulletinReport.moon.phaseNameEn : bulletinReport.moon.phaseNameVi} · ${t("moonLit", { percent: Math.round(bulletinReport.moon.illumFraction * 100) })}`
-    : null;
-
-  const generateBulletin = useCallback(
-    async (force: boolean) => {
-      if (!bulletinReport || !report?.sun.sunset || !bulletinSunLine) return;
-      const sunset = report.sun.sunset;
-      const wall = utcToWallParts(tz, sunset);
-      const key = `${locationId}|${wall.year}-${wall.month}-${wall.day}|${locale}`;
-      if (!force) {
-        const cached = readBulletinCache()[key];
-        if (cached) {
-          setBulletin((current) =>
-            current?.status === "done" && current.key === key
-              ? current
-              : { status: "done", key, text: cached },
-          );
-          return;
-        }
-      }
-      if (bulletinFetchRef.current === key) return;
-      bulletinFetchRef.current = key;
-      setBulletin({ status: "loading", key });
-      const objects = bulletinReport.planets
-        .filter((planet) => planet.altitudeDeg > 0)
-        .sort((a, b) => b.altitudeDeg - a.altitudeDeg)
-        .slice(0, 6)
-        .map((planet) => {
-          const entry = findCatalogEntry(planet.body.toLowerCase());
-          return {
-            name: entry
-              ? isEnglish
-                ? entry.nameEn
-                : entry.nameVi
-              : planet.body,
-            altDeg: Math.round(planet.altitudeDeg * 10) / 10,
-            compass: isEnglish ? planet.compassEn : planet.compassVi,
-          };
-        });
-      try {
-        const response = await fetch("/api/night-sky/explain", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            locale,
-            placeName: observer.label,
-            wallTimeText: formatDateTimeInTz(tz, sunset, locale),
-            sunState: bulletinSunLine,
-            moonLine: bulletinMoonLine ?? "",
-            objects,
-          }),
-        });
-        if (!response.ok) throw new Error("bulletin failed");
-        const data = (await response.json()) as { text?: string };
-        if (!data.text) throw new Error("bulletin empty");
-        writeBulletinCache(key, data.text);
-        if (bulletinFetchRef.current === key) {
-          setBulletin({ status: "done", key, text: data.text });
-        }
-      } catch {
-        if (bulletinFetchRef.current === key) {
-          setBulletin({ status: "error", key });
-        }
-      } finally {
-        if (bulletinFetchRef.current === key) bulletinFetchRef.current = null;
-      }
-    },
-    [
-      bulletinMoonLine,
-      bulletinReport,
-      bulletinSunLine,
-      isEnglish,
-      locale,
-      locationId,
-      observer.label,
-      report?.sun.sunset,
-      tz,
-    ],
-  );
-
-  useEffect(() => {
-    void generateBulletin(false);
-  }, [generateBulletin]);
 
   /* ---------------- S1: nhắc sự kiện + yêu thích ----------------
      Chỉ người đã đăng nhập mới có dữ liệu phía server; khách thì
@@ -1624,11 +1427,10 @@ export function NightSky() {
   const leonids = meteorShowerPeak(tz, new Date(), 11, 17, 19, 0);
   const geminids = meteorShowerPeak(tz, new Date(), 12, 13, 19, 0);
   const isNow = Math.abs(Date.now() - time.getTime()) < 3 * 60_000;
-  /* Ảnh thật đang tải (đã chọn Thực tế, ảnh chưa về, chưa lỗi) và
-     đang hiện thật (ảnh đã về) — thanh công cụ và dòng ghi công
-     đọc hai cờ này. */
-  const photoLoading = viewMode === "photo" && !photoReady && !photoFailed;
-  const photoActive = viewMode === "photo" && photoReady && !photoFailed;
+  /* Ảnh thật đang tải (chưa về, chưa lỗi) và đang hiện thật (ảnh
+     đã về) — dòng trạng thái ở góc bản đồ đọc hai cờ này. */
+  const photoLoading = !photoReady && !photoFailed;
+  const photoActive = photoReady && !photoFailed;
 
   const chipClass = "rounded-full";
   const presetButton = (
@@ -1765,49 +1567,6 @@ export function NightSky() {
                 )}
               >
                 {preset.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Công tắc chế độ nền [Sơ đồ | Thực tế] — theo mockup Linh
-              duyệt 2026-12-03: segmented viền vàng mờ, đoạn đang chọn
-              nền vàng chữ tối. Đang tải ảnh thì đoạn Thực tế nhấp
-              nháy nhẹ và ghi chú trạng thái ở title; tải hỏng thì
-              trang tự quay về Sơ đồ (onPhotoError ở SkyCanvas). */}
-          <div
-            role="group"
-            aria-label={`${t("modeSchematic")} / ${t("modePhoto")}`}
-            title={photoLoading ? t("photoLoading") : undefined}
-            className="flex rounded-full border border-[#FFD84D]/35 bg-white/5 p-[3px]"
-          >
-            {(
-              [
-                { key: "schematic", label: t("modeSchematic") },
-                { key: "photo", label: t("modePhoto") },
-              ] as const
-            ).map((mode) => (
-              <button
-                key={mode.key}
-                type="button"
-                aria-pressed={viewMode === mode.key}
-                aria-label={
-                  mode.key === "photo" && photoLoading
-                    ? `${mode.label} — ${t("photoLoading")}`
-                    : mode.label
-                }
-                onClick={() => {
-                  if (mode.key === "photo") setPhotoFailed(false);
-                  setViewMode(mode.key);
-                }}
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs whitespace-nowrap transition-colors",
-                  viewMode === mode.key
-                    ? "bg-[#FFD84D] font-semibold text-[#1A1602]"
-                    : "font-medium text-slate-400 hover:text-white",
-                  mode.key === "photo" && photoLoading && "animate-pulse",
-                )}
-              >
-                {mode.label}
               </button>
             ))}
           </div>
@@ -1994,16 +1753,14 @@ export function NightSky() {
                 onMarkerPos={setMarkerPos}
                 selectionTarget={selectionTarget}
                 onSelectionPos={setSelectionPos}
-                photoMode={viewMode === "photo" && !photoFailed}
+                photoMode={!photoFailed}
                 photoView={photoView}
                 onPhotoReady={() => setPhotoReady(true)}
                 onPhotoError={() => {
-                  // Ảnh nền không về (hoặc máy không có WebGL): quay
-                  // về Sơ đồ và ghi cờ lỗi để dòng ghi công/toggle
-                  // không nhận là đang xem ảnh; bấm Thực tế lần nữa
-                  // sẽ thử tải lại.
+                  // Ảnh nền không về (hoặc máy không có WebGL): giữ
+                  // nền sơ đồ của engine làm dự phòng và ghi cờ lỗi
+                  // để dòng ghi công không nhận là đang xem ảnh.
                   setPhotoFailed(true);
-                  setViewMode("schematic");
                 }}
               />
 
@@ -2295,11 +2052,17 @@ export function NightSky() {
                 </div>
               </div>
 
-              {/* Ghi công ảnh nền (CC BY 4.0 bắt buộc ghi nguồn) — chỉ
-                  ở chế độ Thực tế và khi ảnh đã hiện thật. Mockup đặt
-                  ở góc dưới-phải, nhưng ở trang thật góc đó là đồng hồ
-                  HUD nên dòng này nằm ở góc dưới-trái (thẻ tour khi
-                  chạy sẽ đè lên, z-20 > z-10). */}
+              {/* Trạng thái/ghi công ảnh nền ở góc dưới-trái bản đồ:
+                  đang tải thì hiện dòng chờ, ảnh về thì thay bằng
+                  dòng ghi công (CC BY 4.0 bắt buộc ghi nguồn). Mockup
+                  đặt ở góc dưới-phải, nhưng ở trang thật góc đó là
+                  đồng hồ HUD nên dòng này nằm ở góc dưới-trái (thẻ
+                  tour khi chạy sẽ đè lên, z-20 > z-10). */}
+              {photoLoading && (
+                <div className="pointer-events-none absolute bottom-3 left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
+                  {t("photoLoading")}
+                </div>
+              )}
               {photoActive && (
                 <div className="pointer-events-none absolute bottom-3 left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
                   {t("photoCredit")}
@@ -2541,9 +2304,10 @@ export function NightSky() {
           </button>
 
           <div className="max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-3 max-lg:pb-4 lg:contents">
-            {/* Thứ tự cột panel theo bản redesign: 1) Tối nay sẽ thấy
-                (hoặc panel thiên thể đang chọn) → 2) Bản tin AI →
-                3) Tìm thiên thể → 4) Sự kiện thiên văn. */}
+            {/* Thứ tự cột panel: 1) Tối nay sẽ thấy (hoặc panel
+                thiên thể đang chọn) → 2) Tìm thiên thể → 3) Sự kiện
+                thiên văn. (Danh sách hành tinh + bản tin AI đã bỏ
+                2026-12-04 theo yêu cầu của Linh.) */}
             <div>
               {selected ? (
                 <ObjectPanel
@@ -2564,32 +2328,6 @@ export function NightSky() {
                   viewedTime={time}
                   isNow={isNow}
                   tonightMode={tonightMode}
-                  comet={tonightMode ? eveningComet : comet}
-                  onFocusComet={() => {
-                    if (tonightMode && report?.sun.sunset) {
-                      // Như mọi dòng khác ở chế độ tối nay: nhảy tới
-                      // hoàng hôn trước, tới đó mới có dữ kiện để xoay.
-                      setPlaying(false);
-                      setTime(report.sun.sunset);
-                    } else if (comet) {
-                      setFocusRequest({
-                        azimuthDeg: comet.azimuthDeg,
-                        nonce: Date.now(),
-                      });
-                    }
-                  }}
-                  onSelect={
-                    tonightMode && report?.sun.sunset
-                      ? () => {
-                          // Đang liệt kê tối nay: chạm vào bất kỳ dòng
-                          // nào là nhảy khung trời tới hoàng hôn — tới
-                          // đó danh sách trở lại chế độ thường và chọn
-                          // thiên thể mới có dữ kiện đúng để xoay tới.
-                          setPlaying(false);
-                          setTime(report.sun.sunset as Date);
-                        }
-                      : selectObject
-                  }
                   onStartTour={startTour}
                 />
               )}
@@ -2617,108 +2355,6 @@ export function NightSky() {
                     );
                   })}
                 </div>
-              </div>
-            )}
-
-            {bulletinReport && report?.sun.sunset && (
-              <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
-                    <Newspaper className="size-4" />
-                    {t("bulletinTitle")}
-                  </h3>
-                  <Badge variant="soft">AI</Badge>
-                </div>
-                {/* Hàng dữ kiện luôn hiện (redesign): thẻ không bao giờ
-                    trống — đang soạn thì có skeleton dưới hàng này, lỗi
-                    thì có dòng thân thiện, người đọc vẫn thấy các mốc
-                    giờ quan trọng của buổi tối. */}
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
-                    {t("chipSunset")}{" "}
-                    {fmtEventTime(
-                      tz,
-                      report.sun.sunset,
-                      locale,
-                      report.sun.sunset,
-                    )}
-                  </span>
-                  {report.sun.darkTime && (
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
-                      {t("chipDark")}{" "}
-                      {fmtEventTime(
-                        tz,
-                        report.sun.darkTime,
-                        locale,
-                        report.sun.sunset,
-                      )}
-                    </span>
-                  )}
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200">
-                    {isEnglish
-                      ? `Moon · ${t("moonLit", {
-                          percent: Math.round(
-                            bulletinReport.moon.illumFraction * 100,
-                          ),
-                        })}`
-                      : `Trăng ${t("moonLit", {
-                          percent: Math.round(
-                            bulletinReport.moon.illumFraction * 100,
-                          ),
-                        })}`}
-                  </span>
-                </div>
-                {(!bulletin || bulletin.status === "loading") && (
-                  <div className="mt-3" aria-live="polite">
-                    <div className="space-y-2" aria-hidden>
-                      <div className="h-3 w-full animate-pulse rounded bg-white/10" />
-                      <div className="h-3 w-11/12 animate-pulse rounded bg-white/10" />
-                      <div className="h-3 w-3/5 animate-pulse rounded bg-white/10" />
-                    </div>
-                    <p className="mt-2.5 flex items-center gap-2 text-xs text-slate-400">
-                      <RefreshCw className="size-3.5 animate-spin text-[#FFD84D]" />
-                      {t("bulletinLoading")}
-                    </p>
-                  </div>
-                )}
-                {bulletin?.status === "done" && (
-                  <>
-                    <p className="mt-2 text-sm leading-relaxed">
-                      {bulletin.text}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-muted-foreground">
-                        {t("aiFactsAt", {
-                          when: formatDateTimeInTz(tz, report.sun.sunset, locale),
-                        })}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => void generateBulletin(true)}
-                        aria-label={t("bulletinRegenerate")}
-                        title={t("bulletinRegenerate")}
-                        className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                      >
-                        <RefreshCw className="size-3.5" />
-                      </button>
-                    </div>
-                  </>
-                )}
-                {bulletin?.status === "error" && (
-                  <div
-                    className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-slate-300"
-                    role="alert"
-                  >
-                    {t("bulletinError")}{" "}
-                    <button
-                      type="button"
-                      onClick={() => void generateBulletin(true)}
-                      className="font-medium text-[#FFD84D] underline underline-offset-2"
-                    >
-                      {t("bulletinRetry")}
-                    </button>
-                  </div>
-                )}
               </div>
             )}
 
@@ -2891,24 +2527,12 @@ export function NightSky() {
         </div>
       </div>
 
-      {/* Máy thời gian nằm DƯỚI khung trời (PR-C): là nội dung
-          khám phá, không phải điều khiển chính — để nó trên khung
-          thì khung bị đẩy khỏi tầm nhìn đầu tiên. */}
-      {/* Máy thời gian: khoảnh khắc có thật trong moments.ts, mở bằng
-          đúng các setter của trang nên URL/Chia sẻ/Chụp bám theo. */}
+      {/* "Ngày bạn sinh" nằm DƯỚI khung trời: là nội dung khám
+          phá, không phải điều khiển chính — để nó trên khung thì
+          khung bị đẩy khỏi tầm nhìn đầu tiên. (Hàng này trước đây
+          là "Máy thời gian" với các khoảnh khắc lịch sử có sẵn;
+          Linh bỏ hết 2026-12-04, chỉ giữ lại Ngày bạn sinh.) */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <History className="size-3.5" aria-hidden />
-          {t("momentsTitle")}
-        </span>
-        {SKY_MOMENTS.map((moment) =>
-          presetButton(
-            moment.id,
-            null,
-            isEnglish ? moment.labelEn : moment.labelVi,
-            () => applyMoment(moment),
-          ),
-        )}
         {presetButton(
           "birthday",
           <Cake className="size-3.5" />,
@@ -2945,11 +2569,7 @@ export function NightSky() {
         <div className="mt-3 rounded-2xl border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-base font-bold">
-              {activeMoment.kind === "moment"
-                ? isEnglish
-                  ? activeMoment.moment.labelEn
-                  : activeMoment.moment.labelVi
-                : t("birthdayTitle")}
+              {t("birthdayTitle")}
             </h3>
             <button
               type="button"
@@ -2961,11 +2581,7 @@ export function NightSky() {
             </button>
           </div>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            {activeMoment.kind === "moment"
-              ? isEnglish
-                ? activeMoment.moment.blurbEn
-                : activeMoment.moment.blurbVi
-              : t("birthdayBlurb", { date: activeMoment.dateText })}
+            {t("birthdayBlurb", { date: activeMoment.dateText })}
           </p>
           <p className="mt-2 text-xs font-medium">
             {t("momentViewing", {
@@ -2973,11 +2589,9 @@ export function NightSky() {
               when: formatDateTimeInTz(tz, time, locale),
             })}
           </p>
-          {activeMoment.kind === "birthday" && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("birthdayCaptureHint")}
-            </p>
-          )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("birthdayCaptureHint")}
+          </p>
           <p className="mt-3 border-t pt-2 text-[11px] leading-relaxed text-muted-foreground">
             {t("momentApproxNote")}
           </p>
