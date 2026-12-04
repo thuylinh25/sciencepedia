@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
@@ -8,16 +7,13 @@ import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
- * `fields` là một slot: danh sách lĩnh vực phải là Server Component (đọc CSDL,
- * chạy khi tắt JS) nhưng Hero buộc phải là client vì framer-motion. Server
- * Component không import được vào client, nên trang chủ render nó rồi truyền
- * xuống đây qua prop.
- *
- * Prop `search` đã bỏ: ô tìm kiếm chuyển hẳn lên header, nơi nó đứng trên MỌI
- * trang chứ không riêng trang chủ. Hero từng có một ô riêng, và hai ô cùng làm
- * một việc trên cùng một màn hình thì người vào lần đầu phải chọn giữa chúng.
+ * Hero nay chỉ còn tiêu đề + một câu giới thiệu. Các slot từng truyền vào
+ * đều đã bị gỡ theo yêu cầu của Linh: ô tìm kiếm chuyển hẳn lên header
+ * (đứng trên MỌI trang), và hàng chip lĩnh vực "Bắt đầu từ một lĩnh vực"
+ * bị bỏ hẳn 2026-12-04 — lĩnh vực vẫn tới được qua menu Khám phá, mục
+ * "Duyệt theo lĩnh vực" ở dưới và trang Danh mục.
  */
-export function Hero({ fields }: { fields?: ReactNode }) {
+export function Hero() {
   const t = useTranslations("home");
   const reduced = useReducedMotion();
 
@@ -88,8 +84,9 @@ export function Hero({ fields }: { fields?: ReactNode }) {
           nhìn thấy. Đó là điều kiện, không phải thẩm mỹ — mặt nạ chỉ cần còn
           6% độ đục ở mép là cạnh hiện ra.
 
-          Mặt nạ cũng là thứ cho phép GỠ trần `max-w` của hàng chip (xem
-          `hero-fields.tsx`): phần ảnh nằm dưới chip đã gần trong suốt.
+          Mặt nạ cũng từng là thứ cho phép gỡ trần `max-w` của hàng chip
+          lĩnh vực (đã bỏ hẳn 2026-12-04): phần ảnh nằm dưới chip đã gần
+          trong suốt.
 
           ## Lớp phủ gradient chỉ còn từ lg
 
@@ -211,22 +208,10 @@ export function Hero({ fields }: { fields?: ReactNode }) {
             {t("heroSubtitle")}
           </motion.p>
 
-          {/* Giữa ô tìm kiếm và các chip lĩnh vực KHÔNG còn gì.
-
-              Chỗ này đã hai lần được lấp: một thanh bốn ô số liệu, rồi một
-              dòng số liệu gọn kèm câu giới thiệu. Cả hai đều bị gỡ, và lý do
-              giống nhau — chúng chen vào đúng quãng mắt đang đi từ ô tìm kiếm
-              xuống lối vào đầu tiên, và bắt người đọc xử lý một thông tin họ
-              không hỏi. Hero chỉ còn: tiêu đề, một câu, ô tìm kiếm, lĩnh vực.
-
-              Muốn khoe số liệu thì chỗ đúng là SAU nội dung, không phải trước
-              — nhưng lượt thử đó cũng đã bị gỡ, nên trước khi lắp lại lần ba
-              hãy đọc lịch sử này. */}
-          {fields && (
-            <motion.div {...rise(0.24)} className="mt-7">
-              {fields}
-            </motion.div>
-          )}
+          {/* Dưới câu giới thiệu KHÔNG còn gì: hàng chip lĩnh vực từng
+              đứng ở đây đã bị bỏ hẳn 2026-12-04 theo yêu cầu của Linh
+              (trước nó, chỗ này cũng từng hai lần được lấp bằng thanh số
+              liệu rồi bị gỡ). Hero kết thúc ở câu giới thiệu. */}
 
           {/* Cuối cột chữ KHÔNG còn khối nào.
 
