@@ -1,0 +1,121 @@
+"use client";
+
+import { Suspense, useEffect, useRef } from "react";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+/** Hướng nhìn nhà: khớp góc đã dùng render ảnh thẻ của các mô hình. */
+const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
+/** Tự xoay chậm trên thẻ: đủ để thấy đây là mô hình sống, không gây rối mắt. */
+const SPIN_RAD_PER_SEC = 0.25;
+
+function CardModel({
+  url,
+  onReady,
+}: {
+  url: string;
+  onReady: () => void;
+}) {
+  const gltf = useLoader(GLTFLoader, url, (loader) => {
+    loader.setMeshoptDecoder(MeshoptDecoder);
+  });
+  const { camera, controls } = useThree((s) => ({
+    camera: s.camera,
+    controls: s.controls as OrbitControlsImpl | null,
+  }));
+  const group = useRef<THREE.Group>(null);
+  const interacting = useRef(false);
+  const framed = useRef(false);
+
+  // Khớp khung theo kích thước THẬT đo từ hình học, cùng công thức với
+  // trang mô hình (mô hình thuôn dài lùi xa hơn để không cắt đầu đuôi).
+  useEffect(() => {
+    if (framed.current) return;
+    framed.current = true;
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const radius = size.length() / 2;
+    const dims = [size.x, size.y, size.z].sort((a, b) => b - a);
+    const elongation = dims[1] > 0 ? dims[0] / dims[1] : 1;
+    const dist = THREE.MathUtils.clamp(
+      radius * (elongation > 4 ? 3.1 : 2.05),
+      3.5,
+      30,
+    );
+    camera.position.copy(center).add(HOME_DIR.clone().multiplyScalar(dist));
+    if (controls) {
+      controls.target.copy(center);
+      controls.update();
+      const start = () => {
+        interacting.current = true;
+      };
+      const end = () => {
+        interacting.current = false;
+      };
+      controls.addEventListener("start", start);
+      controls.addEventListener("end", end);
+    }
+    onReady();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gltf]);
+
+  useFrame((_, delta) => {
+    if (group.current && !interacting.current) {
+      group.current.rotation.y += delta * SPIN_RAD_PER_SEC;
+    }
+  });
+
+  return (
+    <group ref={group}>
+      <primitive object={gltf.scene} />
+    </group>
+  );
+}
+
+/**
+ * Khung 3D mini cho MỘT thẻ ở hub: tự xoay chậm, kéo chuột để xoay, không
+ * zoom/pan (đây là thẻ điều hướng, không phải trang xem). Nền trong suốt —
+ * ảnh tĩnh của thẻ nằm dưới sẽ xuyên qua cho tới khi mô hình sẵn sàng.
+ */
+export function HubCardScene({
+  url,
+  active,
+  interactive,
+  onReady,
+}: {
+  url: string;
+  /** Chỉ render khung hình khi thẻ đang (gần) trên màn hình */
+  active: boolean;
+  /** Chỉ bật kéo xoay cho con trỏ chuột — cảm ứng để dành cho cuộn trang */
+  interactive: boolean;
+  onReady: () => void;
+}) {
+  return (
+    <Canvas
+      camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
+      dpr={[1, 1.75]}
+      gl={{ antialias: true, alpha: true }}
+      frameloop={active ? "always" : "never"}
+    >
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[4, 7, 3]} intensity={2.2} />
+      <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+      <Suspense fallback={null}>
+        <CardModel url={url} onReady={onReady} />
+      </Suspense>
+      <OrbitControls
+        makeDefault
+        enableDamping
+        dampingFactor={0.08}
+        enablePan={false}
+        enableZoom={false}
+        enabled={interactive}
+      />
+    </Canvas>
+  );
+}
