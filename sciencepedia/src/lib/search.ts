@@ -1,9 +1,8 @@
 import "server-only";
 
-import { searchArticles as searchMeili, searchSlugsForContext } from "@/lib/meili";
+import { searchArticles as searchMeili } from "@/lib/meili";
 import {
   searchPostgres,
-  searchSlugsPostgres,
   type SearchHitRow,
 } from "@/lib/search-postgres";
 import { escapeHtml } from "@/lib/highlight";
@@ -188,33 +187,3 @@ export async function search({
   }
 }
 
-/**
- * Lấy slug làm ngữ cảnh cho trợ lý AI.
- * Ưu tiên Meilisearch (gộp hai matchingStrategy), rơi xuống Postgres nếu cần.
- */
-export async function searchSlugsForRag(
-  query: string,
-  limit = 5,
-): Promise<{ slugs: string[]; backend: SearchBackend }> {
-  if (meiliConfigured()) {
-    try {
-      const slugs = await searchSlugsForContext(query, limit);
-      if (slugs.length > 0) return { slugs, backend: "meilisearch" };
-    } catch (error) {
-      console.warn(
-        "[search] RAG: Meilisearch lỗi, dùng Postgres:",
-        (error as Error).message,
-      );
-    }
-  }
-
-  try {
-    return {
-      slugs: await searchSlugsPostgres(query, limit),
-      backend: "postgres",
-    };
-  } catch (error) {
-    console.error("[search] RAG: Postgres cũng thất bại:", error);
-    return { slugs: [], backend: "none" };
-  }
-}

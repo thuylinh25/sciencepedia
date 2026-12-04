@@ -13,7 +13,6 @@ import { SearchHeaderForm } from "@/components/search/search-header-form";
 import { FooterSlot } from "@/components/layout/footer-slot";
 import { HashScroll } from "@/components/layout/hash-scroll";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { AssistantLauncher } from "@/components/ai/assistant-launcher";
 import { Toaster } from "@/components/ui/sonner";
 import { absoluteUrl } from "@/lib/utils";
 import { websiteJsonLd } from "@/lib/seo";
@@ -129,21 +128,13 @@ export default async function LocaleLayout({
                 categories={categories}
                 search={<SearchHeaderForm locale={locale as Locale} />}
               />
-              {/* Đệm dưới bằng chiều cao nút trợ lý cộng khoảng cách.
-
-                  Nút đó là position: fixed nên nó không chiếm chỗ trong luồng,
-                  và trên màn hình hẹp nó nằm đè lên dòng cuối của bất cứ thứ
-                  gì kết thúc ở đáy trang. 5rem là 48px của nút cộng 32px hở
-                  ra. Từ sm trở lên lề trang đã đủ rộng để nút không chạm chữ,
-                  nên đệm về 0. */}
-              <main id="main" className="flex-1 pb-20 sm:pb-0">
+              <main id="main" className="flex-1">
                 {children}
               </main>
               <FooterSlot>
                 <SiteFooter />
               </FooterSlot>
             </div>
-            <AssistantLauncher />
             <Toaster />
           </Providers>
         </NextIntlClientProvider>

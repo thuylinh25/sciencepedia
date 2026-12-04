@@ -203,19 +203,6 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
-export const chatSchema = z.object({
-  messages: z
-    .array(
-      z.object({
-        role: z.enum(["user", "assistant"]),
-        content: z.string().min(1).max(8000),
-      }),
-    )
-    .min(1)
-    .max(40),
-  locale: localeSchema.default("vi"),
-});
-
 export const searchQuerySchema = z.object({
   q: z.string().max(200).default(""),
   category: z.string().optional(),

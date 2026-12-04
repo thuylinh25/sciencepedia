@@ -4,7 +4,6 @@ import {
   Orbit,
   PersonStanding,
   Scaling,
-  Sparkles,
   Telescope,
 } from "lucide-react";
 
@@ -27,13 +26,11 @@ export const SITE_TOOLS = [
   { href: "/space-map", navKey: "spaceMap", icon: Telescope },
   { href: "/zoom", navKey: "zoom", icon: Scaling },
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding },
-  { href: "/assistant", navKey: "assistant", icon: Sparkles },
 ] as const;
 
 /**
- * Số công cụ TƯƠNG TÁC, tức trừ trợ lý AI.
- *
- * Trợ lý là hộp thoại hỏi–đáp, không phải mô hình xoay được; gộp nó vào con số
- * "công cụ tương tác" là đếm hai loại khác nhau thành một.
+ * Số công cụ tương tác — mọi mục trong `SITE_TOOLS` đều là mô hình/bản đồ
+ * tương tác thật. (Trước đây danh sách có cả trợ lý AI và hằng số này trừ
+ * đi 1; trợ lý đã gỡ 2026-12-04.)
  */
-export const INTERACTIVE_TOOL_COUNT = SITE_TOOLS.length - 1;
+export const INTERACTIVE_TOOL_COUNT = SITE_TOOLS.length;

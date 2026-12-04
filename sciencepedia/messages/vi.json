@@ -13,7 +13,6 @@
     "cosmos": "Vũ trụ",
     "health": "Sức khoẻ",
     "solarSystem": "Hệ Mặt Trời 3D",
-    "assistant": "Trợ lý AI",
     "search": "Tìm kiếm",
     "admin": "Quản trị",
     "menu": "Menu",
@@ -114,13 +113,9 @@
     "solarTitle": "Đi bộ giữa các hành tinh",
     "solarSubtitle": "Mô hình Hệ Mặt Trời theo tỉ lệ quỹ đạo thực, xoay và phóng to được ngay trên trình duyệt.",
     "solarCta": "Mở mô hình 3D",
-    "aiTitle": "Hỏi bất cứ điều gì về khoa học",
-    "aiSubtitle": "Trợ lý AI trả lời dựa trên chính kho bài viết của Sciencepedia và luôn dẫn nguồn.",
-    "aiCta": "Trò chuyện ngay",
     "heroSearchCta": "Khám phá",
     "heroCategoriesLabel": "Bắt đầu từ một lĩnh vực",
     "seeAllArticles": "Xem tất cả bài viết",
-    "aiTryAsking": "Thử hỏi",
     "heroFieldEmpty": "sắp có"
   },
   "glossary": {
@@ -288,31 +283,6 @@
     "positionStar": "Ngôi sao trung tâm của hệ",
     "positionMoon": "Vệ tinh tự nhiên của Trái Đất",
     "positionUnknown": "Trong Hệ Mặt Trời"
-  },
-  "ai": {
-    "title": "Trợ lý khoa học",
-    "subtitle": "Hỏi đáp dựa trên kho bài viết của Sciencepedia",
-    "placeholder": "Hỏi về vũ trụ, cơ thể người, vật lý…",
-    "send": "Gửi",
-    "stop": "Dừng",
-    "clear": "Cuộc trò chuyện mới",
-    "thinking": "Đang suy nghĩ…",
-    "sources": "Trích từ",
-    "disclaimer": "Câu trả lời do AI tạo ra — hãy đối chiếu với nguồn dẫn cho các quyết định quan trọng.",
-    "healthDisclaimer": "Thông tin sức khoẻ chỉ mang tính tham khảo, không thay thế tư vấn của bác sĩ.",
-    "error": "Không kết nối được với trợ lý. Vui lòng thử lại.",
-    "notConfigured": "Trợ lý AI chưa được cấu hình (thiếu GEMINI_API_KEY).",
-    "rateLimited": "Bạn đang gửi quá nhanh. Chờ một chút rồi thử lại nhé.",
-    "overloaded": "Mô hình đang quá tải. Thử lại sau một chút nhé.",
-    "blocked": "Câu hỏi này bị bộ lọc an toàn chặn. Thử diễn đạt theo cách khác xem sao.",
-    "modelUnavailable": "Mô hình đã cấu hình không còn khả dụng — cần cập nhật GEMINI_MODEL.",
-    "suggestions": {
-      "one": "Hố đen hình thành như thế nào?",
-      "two": "Vì sao sao Hoả có màu đỏ?",
-      "three": "Giấc ngủ sâu ảnh hưởng gì tới trí nhớ?",
-      "four": "Hệ miễn dịch nhận diện virus bằng cách nào?"
-    },
-    "askLabel": "Hỏi AI"
   },
   "admin": {
     "title": "Bảng điều khiển",

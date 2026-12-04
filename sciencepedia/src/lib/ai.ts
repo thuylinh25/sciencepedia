@@ -3,7 +3,10 @@ import "server-only";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 /**
- * Lớp gọi mô hình cho trợ lý khoa học.
+ * Lớp gọi mô hình dùng chung của site (giải thích thuật ngữ, giải thích
+ * bầu trời đêm, phân loại bài viết ở khu quản trị). Trước đây nó sinh ra
+ * cho trợ lý khoa học; trợ lý đã gỡ (2026-12-04) nhưng các tính năng trên
+ * vẫn dùng lớp này nên nó ở lại.
  *
  * Chính:   Google Gemini.
  * Dự phòng: OpenRouter với các model miễn phí, thử theo thứ tự.

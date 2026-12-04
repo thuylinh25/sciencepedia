@@ -179,15 +179,6 @@ async function runSearch(
   return { hits, total: Number(countRows[0]?.count ?? 0) };
 }
 
-/** Lấy slug làm ngữ cảnh cho trợ lý AI. */
-export async function searchSlugsPostgres(
-  query: string,
-  limit = 5,
-): Promise<string[]> {
-  const { hits } = await searchPostgres({ query, limit });
-  return hits.map((hit) => hit.slug);
-}
-
 /** Kiểm tra cột searchVector đã tồn tại chưa — dùng cho /api/health. */
 export async function isPostgresSearchReady(): Promise<boolean> {
   try {

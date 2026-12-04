@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, Sparkles } from "lucide-react";
-
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
 import {
@@ -20,14 +17,12 @@ import {
 import { Hero } from "@/components/home/hero";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { HeroFields } from "@/components/home/hero-fields";
-import { AiQuestions } from "@/components/home/ai-questions";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleCard } from "@/components/article/article-card";
 import { ArticleGrid } from "@/components/article/article-grid";
 import { CategoryFeatureCard } from "@/components/category/category-feature-card";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
-import { Button } from "@/components/ui/button";
 
 /**
  * "Bài của hôm nay" đổi theo ngày ở tầng query, nhưng trang chủ được prerender
@@ -181,48 +176,6 @@ export default async function HomePage({
           linkLabel={t("featured")}
         />
         <ArticleGrid articles={latest} locale={locale as Locale} />
-      </section>
-      {/* ---------------------------------------------------- Trợ lý AI */}
-      <section className="container-page section-gap mb-8">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border bg-card p-10 sm:p-14">
-            {/* KHÔNG còn quầng mờ trang trí ở góc (gỡ ở lượt Hallmark polish
-                2026-10-28, gate 29): cục `bg-primary/20 blur-3xl` là wash
-                trang trí sau chữ — đúng mẫu “generated”. Khối này là thẻ đặc
-                trên nền trang, tự nó đã đủ tách; quầng sáng thật của trang
-                nằm ở hero, nơi nó LÀ chủ thể vũ trụ. */}
-            {/* Hai cột: chữ trái, câu hỏi bấm được phải. Bản cũ để cả cột
-                phải trống 60% và câu hỏi ví dụ nằm trong khung nét đứt — trông
-                như nút nhưng không bấm được. */}
-            <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-14">
-              <div>
-                {/* “AI” là tên viết tắt nên giữ chữ hoa, nhưng bỏ giãn ký tự
-                    (Hallmark gate 67): giãn chữ trên nhãn 12px là mẫu nhãn
-                    “generated”, còn hai chữ cái viết tắt thì không cần nó. */}
-                <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-medium text-primary-strong">
-                  <Sparkles className="size-3.5" /> AI
-                </span>
-                <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-                  {t("aiTitle")}
-                </h2>
-                <p className="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">
-                  {t("aiSubtitle")}
-                </p>
-
-                <div className="mt-8">
-                  <Button asChild size="xl">
-                    <Link href="/assistant">
-                      {t("aiCta")}
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              <AiQuestions />
-            </div>
-          </div>
-        </Reveal>
       </section>
     </>
   );
