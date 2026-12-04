@@ -672,7 +672,7 @@
     "sunTwilight": "Twilight in {place} — fully dark from {time}.",
     "sunTwilightNoDark": "Twilight in {place}.",
     "sunNight": "It is night in {place} — sunrise at {time}.",
-    "backToList": "Back to the list",
+    "backToList": "Back",
     "typeSun": "Sun",
     "typeMoon": "Moon",
     "typePlanet": "Planet",
