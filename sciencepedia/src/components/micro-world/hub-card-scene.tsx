@@ -12,7 +12,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
 /** Tự xoay chậm trên thẻ: đủ để thấy đây là mô hình sống, không gây rối mắt. */
 const SPIN_RAD_PER_SEC = 0.25;
-const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 function CardModel({
   url,
