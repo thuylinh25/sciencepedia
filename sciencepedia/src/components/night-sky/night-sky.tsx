@@ -1498,13 +1498,14 @@ export function NightSky() {
   return (
     <div className="dark rounded-3xl bg-[#030817] p-3 text-slate-100 shadow-[0_24px_70px_rgba(2,6,23,0.45)] max-lg:pb-24 sm:p-4">
       {/* ------------------------------------------- thanh công cụ (redesign) */}
-      {/* Một thẻ duy nhất kiểu Linear/Arc thay cho hai hàng nút cũ:
-          nơi + giờ + bốn mốc preset dạng segmented + chip sự kiện ở
-          phía trái; phía phải chỉ còn nút Chia sẻ chính (viền accent)
-          và menu tràn (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép
-          liên kết / Toàn màn hình. Toàn bộ công cụ nằm trong một
-          "console" tối (class dark + nền #030817) ở cả hai giao diện
-          sáng/tối của trang — phòng tối để ngắm sao. */}
+      {/* Một thẻ duy nhất kiểu Linear/Arc: hàng đầu là nơi + giờ,
+          phía phải là nút Chia sẻ chính (viền accent) và menu tràn
+          (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép liên kết / Toàn
+          màn hình; hàng thứ hai là bốn mốc preset dạng segmented +
+          chip "Ngày bạn sinh"; dưới cùng là hàng chip sự kiện. Toàn
+          bộ công cụ nằm trong một "console" tối (class dark + nền
+          #030817) ở cả hai giao diện sáng/tối của trang — phòng tối
+          để ngắm sao. */}
       <div className="rounded-2xl border border-white/10 bg-[#0D1730] p-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <Select
@@ -1557,66 +1558,6 @@ export function NightSky() {
             }}
             className="w-56 rounded-full border-white/10 bg-white/5 text-slate-100 [color-scheme:dark]"
           />
-
-          <div
-            role="group"
-            aria-label={t("timeLabel")}
-            className="flex max-w-full min-w-0 overflow-x-auto rounded-full bg-black/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {(
-              [
-                { key: "now", label: t("now"), active: isNow, disabled: false },
-                {
-                  key: "sunset",
-                  label: t("presetSunset"),
-                  active: false,
-                  disabled: !engine,
-                },
-                {
-                  key: "midnight",
-                  label: t("presetMidnight"),
-                  active: false,
-                  disabled: false,
-                },
-                {
-                  key: "sunrise",
-                  label: t("presetSunrise"),
-                  active: false,
-                  disabled: !engine,
-                },
-              ] as const
-            ).map((preset) => (
-              <button
-                key={preset.key}
-                type="button"
-                disabled={preset.disabled}
-                onClick={() => applyPreset(preset.key)}
-                aria-pressed={preset.active}
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40",
-                  preset.active
-                    ? "bg-[#1E2C4F] text-white shadow"
-                    : "text-slate-400 hover:text-white",
-                )}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          {/* "Ngày bạn sinh" đứng NGAY SAU nhóm mốc giờ, cùng hàng điều
-              khiển thời gian: nó cũng là một cách chọn thời điểm, chỉ
-              khác là ngày cá nhân thay vì mốc trong ngày. Trước đây nó
-              nằm một mình dưới khung trời (tàn dư của hàng "Máy thời
-              gian" đã gỡ); Linh yêu cầu chuyển lên trên 2026-12-04.
-              Form nhập ngày + thẻ kết quả render ngay dưới thẻ công cụ
-              này, không còn ở cuối trang. */}
-          {presetButton(
-            "birthday",
-            <Cake className="size-3.5" />,
-            t("birthdayChip"),
-            () => setBirthdayOpen((open) => !open),
-          )}
 
           <div className="flex-1" />
 
@@ -1694,6 +1635,68 @@ export function NightSky() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+        </div>
+
+        {/* Hàng thứ hai của thẻ: nhóm mốc giờ + chip "Ngày bạn sinh"
+            — Linh yêu cầu tách xuống dòng riêng 2026-12-04 để hàng
+            đầu chỉ còn nơi + giờ + Chia sẻ, đỡ chật. */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={t("timeLabel")}
+            className="flex max-w-full min-w-0 overflow-x-auto rounded-full bg-black/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {(
+              [
+                { key: "now", label: t("now"), active: isNow, disabled: false },
+                {
+                  key: "sunset",
+                  label: t("presetSunset"),
+                  active: false,
+                  disabled: !engine,
+                },
+                {
+                  key: "midnight",
+                  label: t("presetMidnight"),
+                  active: false,
+                  disabled: false,
+                },
+                {
+                  key: "sunrise",
+                  label: t("presetSunrise"),
+                  active: false,
+                  disabled: !engine,
+                },
+              ] as const
+            ).map((preset) => (
+              <button
+                key={preset.key}
+                type="button"
+                disabled={preset.disabled}
+                onClick={() => applyPreset(preset.key)}
+                aria-pressed={preset.active}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40",
+                  preset.active
+                    ? "bg-[#1E2C4F] text-white shadow"
+                    : "text-slate-400 hover:text-white",
+                )}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          {/* "Ngày bạn sinh" đứng NGAY SAU nhóm mốc giờ trong cùng
+              hàng thứ hai: nó cũng là một cách chọn thời điểm, chỉ khác
+              là ngày cá nhân thay vì mốc trong ngày. Form nhập ngày +
+              thẻ kết quả render ngay dưới thẻ công cụ này. */}
+          {presetButton(
+            "birthday",
+            <Cake className="size-3.5" />,
+            t("birthdayChip"),
+            () => setBirthdayOpen((open) => !open),
+          )}
         </div>
 
         {/* Hàng sự kiện sắp tới — chuyển từ thẻ ở cột panel lên đây
