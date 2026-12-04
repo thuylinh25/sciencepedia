@@ -65,6 +65,9 @@ export default async function AnimalCellPage({
           {t("title")}
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          {t("humanNote")}
+        </p>
       </header>
 
       <AnimalCell articles={articles} />

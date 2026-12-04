@@ -938,6 +938,7 @@
   "cell": {
     "title": "Animal Cell 3D",
     "subtitle": "Step inside a living cell: tap each organelle to see what it does.",
+    "humanNote": "Human cells are animal cells too: every organelle in this model is found in a typical human cell — only their numbers and proportions vary by cell type.",
     "metaDescription": "An interactive 3D animal cell: click the nucleus, mitochondrion, Golgi apparatus, endoplasmic reticulum, lysosome and more to read each organelle's function, size and a surprising fact.",
     "panelTitle": "Organelles",
     "selectHint": "Click an organelle in the list or directly on the model.",

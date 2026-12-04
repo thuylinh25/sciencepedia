@@ -938,6 +938,7 @@
   "cell": {
     "title": "Tế bào động vật 3D",
     "subtitle": "Vào trong một tế bào sống: chạm vào từng bào quan để xem nó làm gì.",
+    "humanNote": "Tế bào người cũng là tế bào động vật: mọi bào quan trong mô hình này đều có trong một tế bào người điển hình — chỉ khác nhau về số lượng và tỉ lệ tuỳ loại tế bào.",
     "metaDescription": "Mô hình 3D tương tác của tế bào động vật: bấm vào nhân, ti thể, bộ máy Golgi, lưới nội chất, lysosome… để xem chức năng, kích thước và một điều thú vị về từng bào quan.",
     "panelTitle": "Các bào quan",
     "selectHint": "Bấm một bào quan trong danh sách hoặc ngay trên mô hình.",
