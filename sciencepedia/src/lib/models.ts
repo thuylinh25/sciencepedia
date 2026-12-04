@@ -95,7 +95,7 @@ export type ExploreTool = {
   id: string;
   href: string;
   /** Namespace gốc của chính trang công cụ: thẻ dùng lại `title` của nó */
-  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive";
+  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "microWorld";
   /**
    * Khoá mô tả trong namespace đó. Mỗi trang đặt tên khác nhau (`subtitle`,
    * `description`, `metaDescription`) — lấy đúng câu trang ấy tự dùng làm mô
@@ -145,6 +145,17 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     descKey: "description",
     image: assetUrl("explore/human-atlas-v2.jpg"),
     color: "#f472b6",
+  },
+  // Hub gom các mô hình ở cấp hiển vi (tế bào, DNA…) — bản thân hub là
+  // công cụ được đếm và hiện trên lưới khám phá; từng mô hình con giữ route
+  // riêng nhưng không phải công cụ rời. Registry của hub: `micro-world.ts`.
+  {
+    id: "micro-world",
+    href: "/micro-world",
+    copyKey: "microWorld",
+    descKey: "subtitle",
+    image: assetUrl("explore/micro-world.jpg"),
+    color: "#fb7185",
   },
   {
     id: "earth-live",

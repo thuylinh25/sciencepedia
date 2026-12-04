@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import type { Locale } from "@/i18n/routing";
+import { buildMetadata } from "@/lib/seo";
+import { toolImage } from "@/lib/models";
+import {
+  ORGANELLES,
+  ORGANELLE_ARTICLE_SLUGS,
+  type OrganelleArticle,
+} from "@/lib/cell/organelles";
+import { getPublishedArticleTitles } from "@/server/queries";
+import { AnimalCell } from "@/components/animal-cell/animal-cell";
+import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+
+/** Danh sách bài liên quan lấy từ DB — dựng lại theo nhịp của Human Atlas. */
+export const revalidate = 3600;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "cell" });
+
+  return buildMetadata({
+    title: t("title"),
+    description: t("metaDescription"),
+    path: "/animal-cell",
+    image: toolImage("/micro-world"),
+    locale: locale as Locale,
+  });
+}
+
+export default async function AnimalCellPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations("cell");
+
+  // Chỉ bài ĐÃ XUẤT BẢN mới thành liên kết: slug ứng viên nằm trong dữ liệu
+  // bào quan, lọc ở đây thì bài bị gỡ/đổi tên chỉ làm CTA biến mất.
+  const rows = await getPublishedArticleTitles(ORGANELLE_ARTICLE_SLUGS);
+  const published = new Map(rows.map((row) => [row.slug, row.title]));
+  const articles: Record<string, OrganelleArticle[]> = {};
+  for (const organelle of ORGANELLES) {
+    const list = organelle.articles
+      .filter((slug) => published.has(slug))
+      .map((slug) => ({ slug, title: published.get(slug)! }));
+    if (list.length > 0) articles[organelle.id] = list;
+  }
+
+  return (
+    <div className="container-page py-8">
+      {/* Lượt xem tính cho cả công cụ Thế giới vi mô — trang này là một
+          phần của hub đó, không phải công cụ riêng trong registry. */}
+      <ToolViewTracker toolId="micro-world" />
+      <header className="mb-5">
+        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+          {t("title")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
+      </header>
+
+      <AnimalCell articles={articles} />
+    </div>
+  );
+}

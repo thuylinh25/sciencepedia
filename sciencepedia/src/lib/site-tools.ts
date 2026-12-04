@@ -2,6 +2,7 @@ import {
   Aperture,
   Disc3,
   Globe,
+  Microscope,
   MoonStar,
   Orbit,
   PersonStanding,
@@ -30,6 +31,7 @@ export const SITE_TOOLS = [
   { href: "/night-sky", navKey: "nightSky", icon: MoonStar },
   { href: "/earth-live", navKey: "earthLive", icon: Globe },
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding },
+  { href: "/micro-world", navKey: "microWorld", icon: Microscope },
 ] as const;
 
 /**

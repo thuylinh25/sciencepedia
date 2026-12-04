@@ -1,0 +1,160 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { useLoader, type ThreeEvent } from "@react-three/fiber";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+import { ORGANELLE_IDS, organelleById } from "@/lib/cell/organelles";
+
+export type GroupBounds = {
+  center: THREE.Vector3;
+  radius: number;
+};
+
+export type CellBoundsMap = Record<string, GroupBounds> & {
+  __all?: GroupBounds;
+};
+
+type MaterialBase = {
+  emissive: THREE.Color;
+  emissiveIntensity: number;
+  opacity: number;
+  transparent: boolean;
+  depthWrite: boolean;
+};
+
+type TaggedMaterial = {
+  material: THREE.MeshStandardMaterial;
+  groupId: string;
+  base: MaterialBase;
+};
+
+/**
+ * Mô hình tế bào đã xử lý: 10 node đặt tên theo bào quan trong
+ * `animal-cell.glb`. Mesh nhiều primitive được three.js nạp thành Group con
+ * — nên gán nhóm bằng cách ĐI LÊN cây cha cho tới node có tên khớp, không
+ * đọc thẳng `mesh.name`.
+ *
+ * Vật liệu được clone cho từng mesh trước khi sửa: GLB gốc dùng chung
+ * material giữa các primitive, sửa trực tiếp sẽ làm highlight rò sang nhóm
+ * khác.
+ */
+export function CellModel({
+  url,
+  selected,
+  onSelect,
+  onBounds,
+}: {
+  url: string;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  onBounds: (bounds: CellBoundsMap) => void;
+}) {
+  const gltf = useLoader(GLTFLoader, url, (loader) => {
+    loader.setMeshoptDecoder(MeshoptDecoder);
+  });
+
+  const tagged = useRef<TaggedMaterial[]>([]);
+
+  const scene = useMemo(() => {
+    const root = gltf.scene.clone(true);
+    const materials: TaggedMaterial[] = [];
+    const groupRoots = new Map<string, THREE.Object3D>();
+
+    const resolveGroup = (obj: THREE.Object3D): string | null => {
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (ORGANELLE_IDS.includes(cur.name)) return cur.name;
+        cur = cur.parent;
+      }
+      return null;
+    };
+
+    root.traverse((obj) => {
+      const groupId = resolveGroup(obj);
+      if (groupId && obj === root.getObjectByName(groupId)) {
+        groupRoots.set(groupId, obj);
+      }
+      if (obj instanceof THREE.Mesh) {
+        const gid = resolveGroup(obj);
+        if (!gid) return;
+        const mat = (obj.material as THREE.MeshStandardMaterial).clone();
+        obj.material = mat;
+        obj.userData.groupId = gid;
+        materials.push({
+          material: mat,
+          groupId: gid,
+          base: {
+            emissive: mat.emissive.clone(),
+            emissiveIntensity: mat.emissiveIntensity,
+            opacity: mat.opacity,
+            transparent: mat.transparent,
+            depthWrite: mat.depthWrite,
+          },
+        });
+      }
+    });
+
+    tagged.current = materials;
+
+    const bounds: CellBoundsMap = {};
+    const all = new THREE.Box3().setFromObject(root);
+    const allCenter = all.getCenter(new THREE.Vector3());
+    bounds.__all = {
+      center: allCenter,
+      radius: all.getSize(new THREE.Vector3()).length() / 2,
+    };
+    for (const [gid, groupRoot] of groupRoots) {
+      const box = new THREE.Box3().setFromObject(groupRoot);
+      bounds[gid] = {
+        center: box.getCenter(new THREE.Vector3()),
+        radius: Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.35),
+      };
+    }
+    // Báo lên ngoài trong effect riêng — không gọi setState của cha giữa render
+    queueMicrotask(() => onBounds(bounds));
+    return root;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gltf]);
+
+  useEffect(() => {
+    for (const { material, groupId, base } of tagged.current) {
+      if (!selected) {
+        material.emissive.copy(base.emissive);
+        material.emissiveIntensity = base.emissiveIntensity;
+        material.opacity = base.opacity;
+        material.transparent = base.transparent;
+        material.depthWrite = base.depthWrite;
+      } else if (groupId === selected) {
+        const color = organelleById(selected)?.color ?? "#ffffff";
+        material.emissive.set(color);
+        material.emissiveIntensity = 0.5;
+        material.opacity = base.opacity;
+        material.transparent = base.transparent;
+        material.depthWrite = base.depthWrite;
+      } else {
+        material.emissive.copy(base.emissive);
+        material.emissiveIntensity = base.emissiveIntensity;
+        material.opacity = base.opacity * 0.16;
+        material.transparent = true;
+        material.depthWrite = false;
+      }
+      material.needsUpdate = true;
+    }
+  }, [selected, scene]);
+
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    // R3F vẫn bắn onClick sau thao tác kéo xoay — delta là số pixel con trỏ
+    // đã đi; chỉ tính là "bấm chọn" khi gần như đứng yên.
+    if (e.delta > 6) return;
+    const gid = e.object.userData.groupId as string | undefined;
+    if (gid) {
+      e.stopPropagation();
+      onSelect(gid);
+    }
+  };
+
+  return <primitive object={scene} onClick={handleClick} />;
+}
