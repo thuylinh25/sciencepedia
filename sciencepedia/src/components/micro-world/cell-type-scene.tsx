@@ -22,7 +22,7 @@ const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
  * OrbitControls: tốc độ tính theo SỐ KHUNG HÌNH chứ không theo thời
  * gian, lại bị vòng bay-về-nhà nuốt mất khi đích chưa xoá — đo thật trên
  * production 2026-12-04: đứng yên hoàn toàn sau 40 giây). */
-const SPIN_RAD_PER_SEC = 0.18;
+const SPIN_RAD_PER_SEC = 0.1;
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 function CameraRig({
