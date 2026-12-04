@@ -434,22 +434,23 @@ export async function InteractiveExplore() {
         </p>
       </div>
 
-      {/* Dưới `sm` lưới thành HÀNG CUỘN NGANG (brief 2026-12-04): mười ba
-          thẻ xếp lưới trên điện thoại là một bức tường dài, người đọc bỏ
-          cuộc trước khi thấy thẻ sinh học ở giữa. Cuộn ngang + snap cho
-          thấy thẻ sau ló một phần — cùng một tín hiệu "còn nữa" như hero
-          dùng. Từ `sm` trở lên quay về lưới như cũ. */}
-      <StaggerGroup className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] sm:grid sm:auto-rows-fr sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-12 [&::-webkit-scrollbar]:hidden">
+      {/* Dưới `sm` các thẻ xếp CỘT DỌC một cột, từ `sm` trở lên là lưới.
+          Đã thử hàng cuộn ngang + snap theo brief 2026-12-04 (PR #215):
+          trên màn hình thật 375px mỗi thẻ rộng 80–86% nên thẻ kề bên bị
+          cắt cụt ở mép phải mà không có dấu hiệu nào cho biết kéo ngang
+          được — Linh xem bản live và báo thẳng là lỗi hiển thị chiều
+          04/12, nên bỏ. Xếp dọc dài hơn, nhưng thẻ nào cũng trọn vẹn và
+          thứ tự đọc giống hệt lưới máy tính. */}
+      <StaggerGroup className="mt-8 grid grid-cols-1 gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
         {CARDS.map((card) => (
           <StaggerItem
             key={card.id}
             className={cn(
-              "max-sm:snap-start",
               card.feature
-                ? "max-sm:min-w-[86%] sm:col-span-2 lg:row-span-2 xl:col-span-8"
+                ? "sm:col-span-2 lg:row-span-2 xl:col-span-8"
                 : card.besideFeature
-                  ? "max-sm:min-w-[80%] xl:col-span-4"
-                  : "max-sm:min-w-[80%] xl:col-span-3",
+                  ? "xl:col-span-4"
+                  : "xl:col-span-3",
             )}
           >
             <CardLink
