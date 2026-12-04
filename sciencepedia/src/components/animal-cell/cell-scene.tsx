@@ -23,7 +23,7 @@ const HOME_POSITION = new THREE.Vector3(5.7, 5.0, 8.2);
  * cell-type-scene.tsx (autoRotate của OrbitControls tính theo số khung
  * hình và bị vòng bay-về đích nuốt mất; đo thật trên production
  * 2026-12-04: mô hình đứng yên hoàn toàn). */
-const SPIN_RAD_PER_SEC = 0.18;
+const SPIN_RAD_PER_SEC = 0.1;
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 function CameraRig({
