@@ -43,9 +43,9 @@ function CardModel({
     const dims = [size.x, size.y, size.z].sort((a, b) => b - a);
     const elongation = dims[1] > 0 ? dims[0] / dims[1] : 1;
     const dist = THREE.MathUtils.clamp(
-      radius * (elongation > 4 ? 3.1 : 2.05),
+      radius * (elongation > 4 ? 3.9 : 2.6),
       3.5,
-      30,
+      40,
     );
     camera.position.copy(center).add(HOME_DIR.clone().multiplyScalar(dist));
     if (controls) {
