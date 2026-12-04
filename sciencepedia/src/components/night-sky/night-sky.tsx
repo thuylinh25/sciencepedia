@@ -72,7 +72,16 @@ import {
   findCatalogEntry,
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
-import type { PickCandidate } from "@/lib/night-sky/pick";
+import {
+  constellationPickAtPoint,
+  type ConstellationShape,
+  type PickCandidate,
+  type ProjectedPoint,
+} from "@/lib/night-sky/pick";
+import {
+  parseBoundariesJson,
+  type ConstellationPolygon,
+} from "@/lib/night-sky/boundaries";
 import { halleyReport, type CometReport } from "@/lib/night-sky/comets";
 import {
   upcomingSkyEvents,
@@ -544,7 +553,9 @@ export function NightSky() {
      bấm vào một vật thể trong ảnh mà không hiện thông tin). SkyCanvas
      khớp điểm bấm với các vị trí này trong không gian màn hình. Chỉ
      thiên thể TRÊN chân trời mới vào danh sách: ở dưới chân trời thì
-     phép chiếu stereo đặt điểm rất xa vị trí thật trên khung. Sao
+     phép chiếu stereo đặt điểm rất xa vị trí thật trên khung. Chòm
+     sao không nằm trong danh sách điểm này — chúng là VÙNG, chọn qua
+     kênh riêng `pickConstellationAt` ở dưới theo ranh giới IAU. Sao
      chổi Halley không nằm trong danh sách — nó không thuộc danh mục
      chọn bằng tìm kiếm. */
   const pickCandidates = useMemo<PickCandidate[]>(() => {
@@ -578,6 +589,82 @@ export function NightSky() {
     }
     return out;
   }, [engine, report, observer.lat, observer.lon, reportTime]);
+  /* Ranh giới IAU của 88 chòm sao — nạp một lần từ chính tệp dữ liệu
+     engine dùng để vẽ (`/night-sky/boundaries.json`, ~20 KB). Nạp
+     hỏng (mất mạng, tệp lỗi) thì tính năng bấm-chọn chòm sao tắt lặng
+     lẽ; các thiên thể điểm vẫn chọn như thường. */
+  const [constellationPolygons, setConstellationPolygons] = useState<
+    ConstellationPolygon[]
+  >([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/night-sky/boundaries.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: unknown) => {
+        if (!cancelled && data) {
+          setConstellationPolygons(parseBoundariesJson(data));
+        }
+      })
+      .catch(() => {
+        /* Tắt lặng lẽ — xem ghi chú trên. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* Chọn chòm sao tại điểm bấm (SkyCanvas gọi khi không trúng thiên
+     thể điểm nào): đổi điểm neo + mọi đỉnh ranh giới sang (độ cao,
+     phương vị) tại giờ đang xem rồi để `constellationPickAtPoint`
+     quyết trong không gian màn hình. Đổi toạ độ chạy tại cú bấm chứ
+     không theo khung hình — ~1.500 đỉnh là việc của một lần bấm. */
+  const pickConstellationAt = useCallback(
+    (
+      x: number,
+      y: number,
+      project: (altDeg: number, azDeg: number) => ProjectedPoint,
+      bounds: { width: number; height: number },
+    ): string | null => {
+      if (!engine || constellationPolygons.length === 0) return null;
+      const shapes: ConstellationShape[] = [];
+      for (const polygon of constellationPolygons) {
+        const entry = findCatalogEntry(polygon.id);
+        if (
+          !entry ||
+          entry.raHours === undefined ||
+          entry.decDeg === undefined
+        ) {
+          continue;
+        }
+        const anchor = equatorialAltAz(
+          engine,
+          entry.raHours,
+          entry.decDeg,
+          observer.lat,
+          observer.lon,
+          reportTime,
+        );
+        shapes.push({
+          id: polygon.id,
+          anchor: { altDeg: anchor.altitudeDeg, azDeg: anchor.azimuthDeg },
+          vertices: polygon.verticesRaDec.map((vertex) => {
+            const pos = equatorialAltAz(
+              engine,
+              vertex.raDeg / 15,
+              vertex.decDeg,
+              observer.lat,
+              observer.lon,
+              reportTime,
+            );
+            return { altDeg: pos.altitudeDeg, azDeg: pos.azimuthDeg };
+          }),
+        });
+      }
+      return constellationPickAtPoint(shapes, project, x, y, bounds);
+    },
+    [engine, constellationPolygons, observer.lat, observer.lon, reportTime],
+  );
+
   const tonightMode = eveningReport !== null;
   /* Lớp phủ khí quyển trong khung theo độ cao Mặt Trời của giờ đang xem. */
   const overlay = report
@@ -1782,6 +1869,7 @@ export function NightSky() {
                 }}
                 onCursor={handleCursor}
                 pickCandidates={pickCandidates}
+                pickConstellation={pickConstellationAt}
                 onPick={handlePick}
                 markerTarget={markerTarget}
                 onMarkerPos={setMarkerPos}

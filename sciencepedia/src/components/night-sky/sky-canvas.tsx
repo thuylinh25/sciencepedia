@@ -6,6 +6,7 @@ import { zoomFov } from "@/components/night-sky/sky-format";
 import {
   nearestPickCandidateId,
   type PickCandidate,
+  type ProjectedPoint,
 } from "@/lib/night-sky/pick";
 import {
   PhotoLayer,
@@ -201,6 +202,16 @@ async function createSkyEngine(
     /** Danh sách thiên thể chọn được — đọc tại lúc bấm chứ không
         chốt lúc tạo instance, vì vị trí đổi theo giờ đang xem. */
     getPickCandidates: () => readonly PickCandidate[];
+    /** Chọn CHÒM SAO tại điểm bấm — chỉ gọi khi không thiên thể điểm
+        nào trúng, vì chòm sao là vùng diện tích (ranh giới IAU), điểm
+        bấm nằm trong vùng của nó là trúng. Trang sở hữu dữ liệu ranh
+        giới + phép đổi toạ độ; ở đây chỉ chuyển điểm bấm + hàm chiếu. */
+    pickConstellation: (
+      x: number,
+      y: number,
+      project: (altDeg: number, azDeg: number) => ProjectedPoint,
+      bounds: { width: number; height: number },
+    ) => string | null;
     /** Trạng thái nền ảnh thật tại lúc tạo instance (trang bật chế
         độ Thực tế trước khi engine dựng xong vẫn áp đúng). */
     photoMode: boolean;
@@ -301,17 +312,32 @@ async function createSkyEngine(
           if (Math.hypot(clientX - downClient.x, clientY - downClient.y) > 7)
             return;
         }
+        if (!instance.wide || !instance.tall) return;
+        const bounds = { width: instance.wide, height: instance.tall };
         const candidates = options.getPickCandidates();
-        if (candidates.length === 0 || !instance.wide || !instance.tall)
-          return;
-        const id = nearestPickCandidateId(
-          candidates,
-          (altDeg, azDeg) => projectImpl(altDeg, azDeg),
-          clickX,
-          clickY,
-          22,
-          { width: instance.wide, height: instance.tall },
-        );
+        const pointId =
+          candidates.length > 0
+            ? nearestPickCandidateId(
+                candidates,
+                (altDeg, azDeg) => projectImpl(altDeg, azDeg),
+                clickX,
+                clickY,
+                22,
+                bounds,
+              )
+            : null;
+        // Thiên thể điểm (sao/hành tinh) luôn thắng: chỉ khi không
+        // trúng điểm nào mới hỏi vùng chòm sao — một ngôi sao nằm
+        // trong vùng chòm của nó vẫn phải chọn ngôi sao, không phải
+        // cả chòm.
+        const id =
+          pointId ??
+          options.pickConstellation(
+            clickX,
+            clickY,
+            (altDeg, azDeg) => projectImpl(altDeg, azDeg),
+            bounds,
+          );
         if (id) options.onPick(id);
       },
     },
@@ -461,6 +487,7 @@ export function SkyCanvas({
   onFov,
   onCursor,
   pickCandidates,
+  pickConstellation,
   onPick,
   focusRequest,
   zoomRequest,
@@ -495,6 +522,14 @@ export function SkyCanvas({
       vị trí hiện tại của chúng); SkyCanvas khớp điểm bấm trong không
       gian màn hình rồi gọi `onPick` với id của thiên thể trúng. */
   pickCandidates?: readonly PickCandidate[];
+  /** Chọn chòm sao tại điểm bấm (vùng ranh giới) — xem
+      `createSkyEngine`; trang tính và trả id, hoặc null. */
+  pickConstellation?: (
+    x: number,
+    y: number,
+    project: (altDeg: number, azDeg: number) => ProjectedPoint,
+    bounds: { width: number; height: number },
+  ) => string | null;
   onPick?: (id: string) => void;
   /** Yêu cầu xoay tâm khung tới một phương vị (chọn thiên thể đang ở trên
       chân trời). `nonce` đổi mỗi lần yêu cầu để chọn lại cùng một thiên thể
@@ -541,6 +576,8 @@ export function SkyCanvas({
   pickRef.current = onPick;
   const pickCandidatesRef = useRef(pickCandidates);
   pickCandidatesRef.current = pickCandidates;
+  const constellationPickRef = useRef(pickConstellation);
+  constellationPickRef.current = pickConstellation;
   const markerRef = useRef(markerTarget);
   markerRef.current = markerTarget;
   const markerPosRef = useRef(onMarkerPos);
@@ -598,6 +635,8 @@ export function SkyCanvas({
       onCursor: (pos) => cursorRef.current?.(pos),
       onPick: (id) => pickRef.current?.(id),
       getPickCandidates: () => pickCandidatesRef.current ?? [],
+      pickConstellation: (x, y, project, bounds) =>
+        constellationPickRef.current?.(x, y, project, bounds) ?? null,
       photoMode: !!(photoModeRef.current && photoReadyRef.current),
     })
       .then((created) => {
