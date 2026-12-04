@@ -1,0 +1,140 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { Activity, Lightbulb, MapPin, Ruler, X } from "lucide-react";
+
+import type { Locale } from "@/i18n/routing";
+import type { CellType } from "@/lib/cell/cell-types";
+import { PANEL } from "@/components/human-atlas/panel";
+import { cn } from "@/lib/utils";
+
+function text(field: { vi: string; en: string }, locale: string) {
+  return locale === "en" ? field.en : field.vi;
+}
+
+/**
+ * Panel thông tin của một loại tế bào người: nơi sống, kích thước, vai trò
+ * và các điểm đặc biệt (mỗi điểm kèm nguồn của nó). Khi mô hình tách được
+ * phần (cơ tim, cơ vân, cơ trơn) thì có thêm hàng chip chọn phần — bấm chip
+ * hoặc bấm thẳng vào mô hình đều highlight phần đó trong khung 3D.
+ */
+export function CellTypePanel({
+  type,
+  selected,
+  onSelect,
+}: {
+  type: CellType;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+}) {
+  const t = useTranslations("cellType");
+  const locale = useLocale() as Locale;
+  const currentPart = type.parts.find((p) => p.id === selected) ?? null;
+
+  return (
+    <div className={cn(PANEL, "flex max-h-full flex-col overflow-hidden")}>
+      <div className="border-b px-4 py-3">
+        <h2 className="text-sm font-semibold tracking-wide">
+          {text(type.name, locale)}
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {type.parts.length > 0 ? t("selectHint") : t("infoHint")}
+        </p>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {type.parts.length > 0 && (
+          <div className="border-b px-4 py-3">
+            <div className="flex flex-wrap gap-2">
+              {type.parts.map((part) => (
+                <button
+                  key={part.id}
+                  type="button"
+                  onClick={() =>
+                    onSelect(part.id === selected ? null : part.id)
+                  }
+                  className={cn(
+                    "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40",
+                    part.id === selected
+                      ? "border-transparent bg-foreground text-background"
+                      : "bg-background/60",
+                  )}
+                >
+                  <span
+                    className="size-2.5 rounded-full"
+                    style={{ backgroundColor: type.accent }}
+                  />
+                  {text(part.name, locale)}
+                </button>
+              ))}
+            </div>
+
+            {currentPart && (
+              <div className="mt-3 rounded-2xl bg-background/60 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-display text-base font-bold">
+                    {text(currentPart.name, locale)}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(null)}
+                    aria-label={t("closeDetail")}
+                    className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed">
+                  {text(currentPart.note, locale)}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="space-y-3 px-4 py-4 text-sm">
+          <p className="flex gap-2.5">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <span className="font-medium">{t("whereLabel")}: </span>
+              {text(type.where, locale)}
+            </span>
+          </p>
+          <p className="flex gap-2.5">
+            <Ruler className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <span className="font-medium">{t("sizeLabel")}: </span>
+              {text(type.size, locale)}
+            </span>
+          </p>
+          <p className="flex gap-2.5">
+            <Activity className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <span className="font-medium">{t("roleLabel")}: </span>
+              {text(type.role, locale)}
+            </span>
+          </p>
+        </div>
+
+        <div className="border-t px-4 py-4">
+          <h3 className="text-sm font-semibold tracking-wide">
+            {t("factsLabel")}
+          </h3>
+          <div className="mt-3 space-y-4">
+            {type.facts.map((fact, i) => (
+              <div key={i} className="flex gap-2.5 text-sm">
+                <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-400" />
+                <div>
+                  <p className="leading-relaxed">{text(fact.text, locale)}</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    {t("sourceLabel")}: {fact.source}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

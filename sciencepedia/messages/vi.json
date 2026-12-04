@@ -956,6 +956,22 @@
     "schematicNote": "Mô hình mang tính minh hoạ giảng dạy: kích thước tương đối giữa các bào quan không theo đúng tỉ lệ thật (một ribosome thật nhỏ hơn nhân tế bào hàng trăm lần).",
     "credit": "Mô hình “Animal cell 2.0” của montanna, dựa trên “Animal cell” của Lauri Purhonen, giấy phép CC BY 4.0; đã xử lý lại cho trang này (gộp mesh theo bào quan, giảm lưới). Nội dung bào quan theo OpenStax Biology 2e (CC BY 4.0)."
   },
+  "cellType": {
+    "backToHub": "Thế giới vi mô",
+    "autoRotate": "Tự xoay",
+    "resetView": "Đặt lại góc nhìn",
+    "loadingModel": "Đang tải mô hình…",
+    "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D.",
+    "selectHint": "Bấm vào một phần trong mô hình, hoặc chọn chip bên dưới",
+    "infoHint": "Kéo để xoay, cuộn để phóng to — thông tin của tế bào ở ngay trong panel này",
+    "closeDetail": "Đóng chi tiết",
+    "whereLabel": "Nơi có trong cơ thể",
+    "sizeLabel": "Kích thước",
+    "roleLabel": "Vai trò",
+    "factsLabel": "Điểm đặc biệt",
+    "sourceLabel": "Nguồn",
+    "creditBy": "Mô hình 3D:"
+  },
   "humanAtlas": {
     "title": "Bản đồ cơ thể người 3D",
     "description": "Khám phá cơ thể người qua mô hình giải phẫu 3D tương tác. Xem các hệ cơ quan, cấu trúc giải phẫu và tìm hiểu cơ thể trực quan trên Sciencepedia.",

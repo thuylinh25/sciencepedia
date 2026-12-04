@@ -77,6 +77,11 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/human-atlas", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/micro-world", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/animal-cell", { changeFrequency: "monthly", priority: 0.7 }),
+    ...entry("/micro-world/red-blood-cell", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/neuron", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/cardiac-muscle", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/skeletal-muscle", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/smooth-muscle", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
     /* Liên hệ: ưu tiên thấp, gần như không đổi, nhưng phải có mặt vì nó là
