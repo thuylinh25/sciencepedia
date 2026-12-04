@@ -45,6 +45,7 @@ export default async function ModelsPage({
   const tZoom = await getTranslations("zoom");
   const tAtlas = await getTranslations("humanAtlas");
   const tEarth = await getTranslations("earthLive");
+  const tMicro = await getTranslations("microWorld");
   const loc = locale as Locale;
 
   const toolCopy = {
@@ -53,6 +54,7 @@ export default async function ModelsPage({
     zoom: tZoom,
     humanAtlas: tAtlas,
     earthLive: tEarth,
+    microWorld: tMicro,
   } as const;
 
   return (

@@ -28,7 +28,8 @@
     "modelsLibrary": "Thư viện mô hình 3D",
     "searchPlaceholder": "Tìm kiếm bài viết, chủ đề…",
     "backHome": "Về trang chủ",
-    "humanAtlas": "Bản đồ cơ thể người 3D"
+    "humanAtlas": "Bản đồ cơ thể người 3D",
+    "microWorld": "Thế giới vi mô 3D"
   },
   "auth": {
     "login": "Đăng nhập",
@@ -925,6 +926,34 @@
     "nextCta": "Hành trình thu phóng",
     "credit": "Ảnh: NASA EPIC / DSCOVR, thuộc phạm vi công cộng. Dữ liệu lấy trực tiếp từ api.nasa.gov, dự phòng bằng epic.gsfc.nasa.gov.",
     "nextTitle": "Khám phá tiếp"
+  },
+  "microWorld": {
+    "title": "Thế giới vi mô",
+    "subtitle": "Những cấu trúc nhỏ tới mức mắt thường không thấy — từ tế bào tới phân tử — dựng thành mô hình 3D để bạn chạm vào.",
+    "metaDescription": "Khám phá thế giới vi mô qua mô hình 3D tương tác: tế bào động vật với từng bào quan bấm được, và DNA đang được xây dựng.",
+    "intro": "Mỗi mô hình ở đây đều bắt đầu từ dữ liệu và mô hình có nguồn gốc kiểm chứng được, như mọi công cụ khác của Sciencepedia. Mở một mô hình đang hoạt động để vào xem; mô hình gắn nhãn “Sắp có” đang được xây dựng nên chưa mở liên kết.",
+    "openModel": "Mở mô hình",
+    "comingSoon": "Sắp có"
+  },
+  "cell": {
+    "title": "Tế bào động vật 3D",
+    "subtitle": "Vào trong một tế bào sống: chạm vào từng bào quan để xem nó làm gì.",
+    "metaDescription": "Mô hình 3D tương tác của tế bào động vật: bấm vào nhân, ti thể, bộ máy Golgi, lưới nội chất, lysosome… để xem chức năng, kích thước và một điều thú vị về từng bào quan.",
+    "panelTitle": "Các bào quan",
+    "selectHint": "Bấm một bào quan trong danh sách hoặc ngay trên mô hình.",
+    "emptyDetail": "Chọn một bào quan để xem chức năng, kích thước và một điều thú vị về nó. Camera sẽ bay tới vị trí của bào quan đó trên mô hình.",
+    "closeDetail": "Đóng chi tiết",
+    "sizeLabel": "Kích thước",
+    "factLabel": "Có thể bạn chưa biết",
+    "readArticle": "Đọc thêm",
+    "sourceLabel": "Nguồn",
+    "backToHub": "Thế giới vi mô",
+    "autoRotate": "Tự xoay",
+    "resetView": "Về toàn cảnh",
+    "loadingModel": "Đang tải mô hình",
+    "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D. Hãy thử một trình duyệt mới hơn.",
+    "schematicNote": "Mô hình mang tính minh hoạ giảng dạy: kích thước tương đối giữa các bào quan không theo đúng tỉ lệ thật (một ribosome thật nhỏ hơn nhân tế bào hàng trăm lần).",
+    "credit": "Mô hình “Animal cell 2.0” của montanna, dựa trên “Animal cell” của Lauri Purhonen, giấy phép CC BY 4.0; đã xử lý lại cho trang này (gộp mesh theo bào quan, giảm lưới). Nội dung bào quan theo OpenStax Biology 2e (CC BY 4.0)."
   },
   "humanAtlas": {
     "title": "Bản đồ cơ thể người 3D",

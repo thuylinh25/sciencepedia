@@ -28,7 +28,8 @@
     "modelsLibrary": "3D model library",
     "searchPlaceholder": "Search articles and topics…",
     "backHome": "Back to home",
-    "humanAtlas": "3D Human Atlas"
+    "humanAtlas": "3D Human Atlas",
+    "microWorld": "The Micro World in 3D"
   },
   "auth": {
     "login": "Sign in",
@@ -925,6 +926,34 @@
     "nextCta": "The zoom journey",
     "credit": "Images: NASA EPIC / DSCOVR, public domain. Data fetched from api.nasa.gov, with epic.gsfc.nasa.gov as a fallback.",
     "nextTitle": "Explore next"
+  },
+  "microWorld": {
+    "title": "The Micro World",
+    "subtitle": "Structures too small for the naked eye — from cells down to molecules — built as 3D models you can touch.",
+    "metaDescription": "Explore the microscopic world through interactive 3D models: an animal cell with clickable organelles, and DNA on the way.",
+    "intro": "Every model here starts from sourced, verifiable data and models, like every other Sciencepedia tool. Open a live model to step inside; models marked “Coming soon” are still being built, so they are not linked yet.",
+    "openModel": "Open model",
+    "comingSoon": "Coming soon"
+  },
+  "cell": {
+    "title": "Animal Cell 3D",
+    "subtitle": "Step inside a living cell: tap each organelle to see what it does.",
+    "metaDescription": "An interactive 3D animal cell: click the nucleus, mitochondrion, Golgi apparatus, endoplasmic reticulum, lysosome and more to read each organelle's function, size and a surprising fact.",
+    "panelTitle": "Organelles",
+    "selectHint": "Click an organelle in the list or directly on the model.",
+    "emptyDetail": "Select an organelle to read its function, size and a surprising fact. The camera will fly to it on the model.",
+    "closeDetail": "Close details",
+    "sizeLabel": "Size",
+    "factLabel": "Did you know",
+    "readArticle": "Read more",
+    "sourceLabel": "Source",
+    "backToHub": "The Micro World",
+    "autoRotate": "Auto-rotate",
+    "resetView": "Reset view",
+    "loadingModel": "Loading model",
+    "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed. Please try a newer browser.",
+    "schematicNote": "This is a schematic teaching model: relative sizes are not to scale (a real ribosome is hundreds of times smaller than the nucleus beside it).",
+    "credit": "Model “Animal cell 2.0” by montanna, based on “Animal cell” by Lauri Purhonen, CC BY 4.0; processed for this page (meshes grouped by organelle, decimated). Organelle content follows OpenStax Biology 2e (CC BY 4.0)."
   },
   "humanAtlas": {
     "title": "3D Human Body Atlas",

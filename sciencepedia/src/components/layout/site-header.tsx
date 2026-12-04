@@ -11,6 +11,7 @@ import {
   Disc3,
   Globe,
   Menu,
+  Microscope,
   MoonStar,
   Orbit,
   PersonStanding,
@@ -77,6 +78,9 @@ const MODELS = [
   // dựng từ dữ liệu khoa học thật. Tách thành menu riêng khi có mô hình thứ
   // hai ngoài thiên văn.
   { href: "/human-atlas", key: "humanAtlas" as const, icon: PersonStanding },
+  // Mô hình ngoài thiên văn thứ hai — đứng ngay sau Human Atlas thành cặp
+  // sinh học trong cùng menu, chưa tách menu riêng.
+  { href: "/micro-world", key: "microWorld" as const, icon: Microscope },
 ];
 
 /**

@@ -67,7 +67,7 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/solar-system", { changeFrequency: "monthly", priority: 0.8 }),
     ...entry("/space-map", { changeFrequency: "monthly", priority: 0.7 }),
 
-    /* Bốn công cụ còn lại. Chúng bị bỏ sót chứ không bị loại: cùng hạng với
+    /* Các công cụ còn lại. Chúng bị bỏ sót chứ không bị loại: cùng hạng với
        /solar-system và /space-map ngay trên, cùng là trang tĩnh có chữ, và
        cùng được liệt kê trong menu Công cụ lẫn ở footer. Một trang nằm trong
        điều hướng mà vắng mặt trong sitemap là một mâu thuẫn tự mình tạo ra. */
@@ -75,6 +75,8 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/universe", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/zoom", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/human-atlas", { changeFrequency: "monthly", priority: 0.7 }),
+    ...entry("/micro-world", { changeFrequency: "monthly", priority: 0.7 }),
+    ...entry("/animal-cell", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
     /* Liên hệ: ưu tiên thấp, gần như không đổi, nhưng phải có mặt vì nó là
