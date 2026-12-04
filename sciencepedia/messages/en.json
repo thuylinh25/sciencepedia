@@ -88,10 +88,13 @@
     "quoteAuthor": "Carl Sagan"
   },
   "home": {
-    "heroTitle": "The universe, within reach",
-    "heroSubtitle": "Science explained accurately, visually, and in plain language",
+    "heroTitle": "Explore science, visually and interactively",
+    "heroSubtitle": "From the vast universe to the living cell, explore the world of science through articles, 3D models and interactive data.",
     "heroSearchPlaceholder": "Search \"black hole\", \"CRISPR\", \"dark matter\"…",
     "heroCta": "Start exploring",
+    "heroStatArticles": "articles",
+    "heroStatTools": "interactive tools",
+    "heroStatFields": "fields of science",
     "featured": "Featured",
     "featuredSubtitle": "Our most carefully edited pieces this week",
     "latest": "New in the library",
@@ -840,8 +843,44 @@
         "cta": "Open the simulator",
         "metaA": "The sky from the ground",
         "metaB": "{count} observing locations"
+      },
+      "animalCell": {
+        "title": "Animal Cell 3D",
+        "body": "Step inside a living cell: tap each organelle to see what it does.",
+        "metaA": "Interactive 3D model",
+        "metaB": "Biology",
+        "cta": "In the works"
+      },
+      "dna": {
+        "title": "DNA 3D",
+        "body": "Spin the double helix, inspect each base pair and how genetic information is written.",
+        "metaA": "Double-helix structure",
+        "metaB": "Biology",
+        "cta": "In the works"
+      },
+      "periodicTable": {
+        "title": "Interactive Periodic Table",
+        "body": "All 118 elements, clickable: electron configuration, state and the story of each element.",
+        "metaA": "118 elements",
+        "metaB": "Chemistry",
+        "cta": "In the works"
+      },
+      "earthquake": {
+        "title": "Live Earthquake Map",
+        "body": "Earthquakes around the globe, updated continuously from the USGS seismic network.",
+        "metaA": "USGS data",
+        "metaB": "Earth & Environment",
+        "cta": "In the works"
+      },
+      "climate": {
+        "title": "Earth’s Climate",
+        "body": "The planet’s temperature, sea ice and CO₂ across the decades, drawn as curves that speak.",
+        "metaA": "Global climate data",
+        "metaB": "Earth & Environment",
+        "cta": "In the works"
       }
-    }
+    },
+    "soonBadge": "COMING SOON"
   },
   "earthLive": {
     "title": "Earth from the L1 point",

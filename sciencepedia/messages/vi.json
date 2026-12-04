@@ -88,10 +88,13 @@
     "quoteAuthor": "Carl Sagan"
   },
   "home": {
-    "heroTitle": "Vũ trụ trong tầm tay bạn",
-    "heroSubtitle": "Kiến thức khoa học trình bày chính xác, trực quan và dễ hiểu",
+    "heroTitle": "Khám phá khoa học bằng trực quan và tương tác",
+    "heroSubtitle": "Từ vũ trụ bao la đến tế bào sống, khám phá thế giới khoa học qua bài viết, mô hình 3D và dữ liệu tương tác.",
     "heroSearchPlaceholder": "Tìm \"hố đen\", \"CRISPR\", \"vật chất tối\"…",
-    "heroCta": "Bắt đầu khám phá",
+    "heroCta": "Khám phá ngay",
+    "heroStatArticles": "bài viết",
+    "heroStatTools": "công cụ tương tác",
+    "heroStatFields": "lĩnh vực khoa học",
     "featured": "Bài viết nổi bật",
     "featuredSubtitle": "Những chủ đề được biên tập kỹ lưỡng nhất tuần này",
     "latest": "Mới trong kho tri thức",
@@ -840,8 +843,44 @@
         "cta": "Mở mô phỏng",
         "metaA": "Trời nhìn từ mặt đất",
         "metaB": "{count} địa điểm quan sát"
+      },
+      "animalCell": {
+        "title": "Tế bào động vật 3D",
+        "body": "Vào trong một tế bào sống: chạm vào từng bào quan để xem nó làm gì.",
+        "metaA": "Mô hình 3D tương tác",
+        "metaB": "Sinh học",
+        "cta": "Đang xây dựng"
+      },
+      "dna": {
+        "title": "DNA 3D",
+        "body": "Xoay chuỗi xoắn kép, xem từng cặp base và cách thông tin di truyền được ghi lại.",
+        "metaA": "Cấu trúc xoắn kép",
+        "metaB": "Sinh học",
+        "cta": "Đang xây dựng"
+      },
+      "periodicTable": {
+        "title": "Bảng tuần hoàn tương tác",
+        "body": "118 nguyên tố bấm được: cấu hình electron, trạng thái và câu chuyện của từng nguyên tố.",
+        "metaA": "118 nguyên tố",
+        "metaB": "Hoá học",
+        "cta": "Đang xây dựng"
+      },
+      "earthquake": {
+        "title": "Bản đồ động đất trực tiếp",
+        "body": "Các trận động đất trên toàn cầu cập nhật liên tục từ mạng lưới địa chấn USGS.",
+        "metaA": "Dữ liệu USGS",
+        "metaB": "Trái Đất & Môi trường",
+        "cta": "Đang xây dựng"
+      },
+      "climate": {
+        "title": "Khí hậu Trái Đất",
+        "body": "Nhiệt độ, băng biển và CO₂ của hành tinh qua các thập kỷ, vẽ thành đường cong biết nói.",
+        "metaA": "Dữ liệu khí hậu toàn cầu",
+        "metaB": "Trái Đất & Môi trường",
+        "cta": "Đang xây dựng"
       }
-    }
+    },
+    "soonBadge": "SẮP CÓ"
   },
   "earthLive": {
     "title": "Trái Đất nhìn từ điểm L1",

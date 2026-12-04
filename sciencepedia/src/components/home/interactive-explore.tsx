@@ -84,6 +84,15 @@ type ExploreCard = {
    * của hàng dưới. Đúng hai thẻ mang cờ này — hai ô cao bằng thẻ chủ lực.
    */
   besideFeature?: boolean;
+  /**
+   * Thẻ khái niệm: công cụ chưa có trang. Render thành thẻ TĨNH — không
+   * link, không hiệu ứng rê chuột — kèm huy hiệu "SẮP CÓ". Thêm 2026-12-04
+   * theo brief định vị đa lĩnh vực của Linh: lưới cần cho thấy site không
+   * chỉ có thiên văn, nhưng gắn link vào trang chưa tồn tại là dẫn người
+   * đọc vào ngõ cụt. Khi công cụ ra mắt thật: bỏ cờ này, thêm `href` đúng
+   * route, và đếm công cụ ở hero tự tăng theo.
+   */
+  soon?: boolean;
   /** `object-position` của ảnh khi khung cắt ngang — giữ phần đầu/ngực thay vì bụng. */
   imagePosition?: string;
   /**
@@ -117,11 +126,16 @@ type ExploreCard = {
  * người xem thấy hai cửa vào ngang nhau — đúng thứ cờ `feature` sinh ra để
  * phá. Độ nổi của nó đến từ vị trí, không từ kích thước.
  *
- * Hành trình thu phóng đứng đầu vì nó là thứ duy nhất giải thích được cả năm
- * cái kia: đi qua nó một lượt là hiểu các mô hình kia đang ở bậc nào. Hệ
- * Mặt Trời thứ hai vì quen nhất. Trái Đất thời gian thực thứ ba vì nó là thứ
- * duy nhất đổi mỗi ngày. Ngân Hà và Vũ trụ xuống cuối không phải vì kém quan
- * trọng mà vì trừu tượng nhất — người vào lần đầu cần một chỗ bám trước đã.
+ * Cập nhật 2026-12-04 (brief định vị đa lĩnh vực, mockup đã duyệt): năm thẻ
+ * khái niệm "SẮP CÓ" xen kẽ vào giữa các thẻ thật để tỷ lệ vũ trụ trong lưới
+ * còn khoảng 38% — Tế bào động vật lấy ô cột phải thứ hai (Hành trình thu
+ * phóng xuống thành thẻ thường), DNA sau Hành trình thu phóng, Bảng tuần
+ * hoàn sau Hệ Mặt Trời, Động đất + Khí hậu quanh thẻ Trái Đất L1, và hai thẻ
+ * trừu tượng nhất (Ngân Hà, Vũ trụ) xuống cuối hẳn. Thang quy mô cũ của hàng
+ * dưới (Vũ trụ → Ngân Hà → Hệ Mặt Trời) nhường cho mục tiêu cân bằng lĩnh
+ * vực; thứ tự nguồn vẫn là một mạch đọc được: bản đồ → cơ thể → tế bào →
+ * thu phóng → DNA → Hệ Mặt Trời → bảng tuần hoàn → bầu trời → động đất →
+ * Trái Đất → khí hậu → Ngân Hà → Vũ trụ.
  */
 /**
  * Số điểm đến mà trang `/space-map` thật sự mời người xem bấm vào: danh mục
@@ -198,26 +212,37 @@ const CARDS: ExploreCard[] = [
     lightScrim: true,
   },
   {
-    id: "zoom",
+    /* Thẻ khái niệm (2026-12-04): trang Tế bào động vật 3D đang được
+       dựng ở một luồng việc khác. Ảnh bìa lĩnh vực Sinh học mượn làm ảnh
+       nhận diện cho tới khi trang có ảnh chụp mô hình riêng. Đứng cạnh
+       thẻ chủ lực, thay Hành trình thu phóng ở cột phải: hai thẻ đầu
+       tiên người đọc thấy sau thẻ chủ lực phải có một thẻ không phải
+       thiên văn, đúng mục tiêu cân bằng của brief. */
+    id: "animalCell",
     besideFeature: true,
+    soon: true,
+    href: "/animal-cell",
+    image: assetUrl("category/sinh-hoc.jpg"),
+    emoji: "🧫",
+    accent: "#4ade80",
+  },
+  {
+    id: "zoom",
     href: "/zoom",
     image: assetUrl("explore/zoom.jpg"),
     emoji: "🔍",
     accent: "#38bdf8",
   },
   {
-    id: "universe",
-    href: "/universe",
-    image: assetUrl("explore/universe.jpg"),
-    emoji: "🌠",
-    accent: "#c084fc",
-  },
-  {
-    id: "milkyWay",
-    href: "/milky-way",
-    image: assetUrl("explore/milky-way.jpg"),
-    emoji: "🌌",
-    accent: "#818cf8",
+    /* Thẻ khái niệm (2026-12-04). Ảnh hồng cầu của bìa lĩnh vực Sức
+       khoẻ — ảnh sinh học phân biệt được với ảnh tế bào xanh của thẻ
+       Tế bào động vật ngay phía trên. */
+    id: "dna",
+    soon: true,
+    href: "/dna",
+    image: assetUrl("category/suc-khoe.jpg"),
+    emoji: "🧬",
+    accent: "#f472b6",
   },
   {
     id: "solarSystem",
@@ -227,24 +252,13 @@ const CARDS: ExploreCard[] = [
     accent: "#f59e0b",
   },
   {
-    id: "earthLive",
-    /*
-     * Trỏ lại route `/earth-live` — trang ảnh EPIC/DSCOVR nhìn từ điểm L1.
-     *
-     * Trang này từng bị gỡ một lượt, và trong quãng đó thẻ trỏ sang tệp tĩnh
-     * `/tools/earth-live.html` (bản đồ ảnh vệ tinh NASA GIBS). Nay trang L1
-     * quay lại và công cụ GIBS đã xoá hẳn, nên thẻ trỏ về route như ban đầu
-     * và KHÔNG còn cần cờ `external`.
-     *
-     * Hai thứ đó khác nhau thật chứ không phải hai bản của cùng một công cụ:
-     * L1 cho toàn đĩa Trái Đất mỗi ngày một vòng, GIBS cho tile phóng to
-     * được mười phút một lần. Ai muốn lắp lại GIBS thì lắp thành thẻ RIÊNG,
-     * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
-     */
-    href: "/earth-live",
-    image: assetUrl("explore/earth-live.jpg"),
-    emoji: "🌍",
-    accent: "#34d399",
+    /* Thẻ khái niệm (2026-12-04). Ảnh ngọn lửa thử màu của bìa Hoá học. */
+    id: "periodicTable",
+    soon: true,
+    href: "/periodic-table",
+    image: assetUrl("category/hoa-hoc.jpg"),
+    emoji: "⚛️",
+    accent: "#fb923c",
   },
   {
     /*
@@ -270,6 +284,62 @@ const CARDS: ExploreCard[] = [
     emoji: "🔭",
     accent: "#f0abfc",
     metaCount: SKY_LOCATIONS.length,
+  },
+  {
+    /* Thẻ khái niệm (2026-12-04). Ảnh Blue Marble đã có sẵn trên R2
+       (`earth-bluemarble.jpg`) — không dùng lại ảnh EPIC của thẻ Trái
+       Đất L1 ngay cạnh: hai thẻ kề nhau không được trùng ảnh. */
+    id: "earthquake",
+    soon: true,
+    href: "/earthquakes",
+    image: assetUrl("earth-bluemarble.jpg"),
+    emoji: "🌋",
+    accent: "#34d399",
+  },
+  {
+    id: "earthLive",
+    /*
+     * Trỏ lại route `/earth-live` — trang ảnh EPIC/DSCOVR nhìn từ điểm L1.
+     *
+     * Trang này từng bị gỡ một lượt, và trong quãng đó thẻ trỏ sang tệp tĩnh
+     * `/tools/earth-live.html` (bản đồ ảnh vệ tinh NASA GIBS). Nay trang L1
+     * quay lại và công cụ GIBS đã xoá hẳn, nên thẻ trỏ về route như ban đầu
+     * và KHÔNG còn cần cờ `external`.
+     *
+     * Hai thứ đó khác nhau thật chứ không phải hai bản của cùng một công cụ:
+     * L1 cho toàn đĩa Trái Đất mỗi ngày một vòng, GIBS cho tile phóng to
+     * được mười phút một lần. Ai muốn lắp lại GIBS thì lắp thành thẻ RIÊNG,
+     * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
+     */
+    href: "/earth-live",
+    image: assetUrl("explore/earth-live.jpg"),
+    emoji: "🌍",
+    accent: "#34d399",
+  },
+  {
+    /* Thẻ khái niệm (2026-12-04). Ảnh bão nhìn từ quỹ đạo của bìa lĩnh
+       vực Trái Đất & Môi trường — hệ thời tiết là mặt nhìn thấy được
+       nhất của khí hậu. */
+    id: "climate",
+    soon: true,
+    href: "/climate",
+    image: assetUrl("category/trai-dat-va-khi-hau.jpg"),
+    emoji: "🌡️",
+    accent: "#60a5fa",
+  },
+  {
+    id: "milkyWay",
+    href: "/milky-way",
+    image: assetUrl("explore/milky-way.jpg"),
+    emoji: "🌌",
+    accent: "#818cf8",
+  },
+  {
+    id: "universe",
+    href: "/universe",
+    image: assetUrl("explore/universe.jpg"),
+    emoji: "🌠",
+    accent: "#c084fc",
   },
 ];
 
@@ -312,6 +382,9 @@ function CardLink({
   className?: string;
   children: ReactNode;
 }) {
+  if (card.soon) {
+    return <div className={className}>{children}</div>;
+  }
   if (card.external) {
     return (
       <a href={card.href} className={className}>
@@ -346,7 +419,7 @@ export async function InteractiveExplore() {
 
        Các mục sau vẫn dùng `section-gap`; chỉ mục đứng ngay dưới hero là
        ngoại lệ. */
-    <section className="container-page mt-4">
+    <section id="kham-pha-tuong-tac" className="container-page mt-4 scroll-mt-24">
       <div className="max-w-3xl">
         {/* KHÔNG còn nhãn eyebrow trên tiêu đề (gỡ ở lượt Hallmark polish
             2026-10-28). Dòng cũ — “Khám phá • Mô hình • Mô phỏng” chữ hoa
@@ -361,16 +434,22 @@ export async function InteractiveExplore() {
         </p>
       </div>
 
-      <StaggerGroup className="mt-8 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
+      {/* Dưới `sm` lưới thành HÀNG CUỘN NGANG (brief 2026-12-04): mười ba
+          thẻ xếp lưới trên điện thoại là một bức tường dài, người đọc bỏ
+          cuộc trước khi thấy thẻ sinh học ở giữa. Cuộn ngang + snap cho
+          thấy thẻ sau ló một phần — cùng một tín hiệu "còn nữa" như hero
+          dùng. Từ `sm` trở lên quay về lưới như cũ. */}
+      <StaggerGroup className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] sm:grid sm:auto-rows-fr sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-12 [&::-webkit-scrollbar]:hidden">
         {CARDS.map((card) => (
           <StaggerItem
             key={card.id}
             className={cn(
+              "max-sm:snap-start",
               card.feature
-                ? "sm:col-span-2 lg:row-span-2 xl:col-span-8"
+                ? "max-sm:min-w-[86%] sm:col-span-2 lg:row-span-2 xl:col-span-8"
                 : card.besideFeature
-                  ? "xl:col-span-4"
-                  : "xl:col-span-3",
+                  ? "max-sm:min-w-[80%] xl:col-span-4"
+                  : "max-sm:min-w-[80%] xl:col-span-3",
             )}
           >
             <CardLink
@@ -387,7 +466,11 @@ export async function InteractiveExplore() {
                  Ở đây an toàn vì card chỉ chứa ảnh và chữ, nhưng ai thêm một
                  lớp phủ `fixed` vào trong card thì phải đọc lại chỗ này. */
               className={cn(
-                "group relative flex h-full min-h-[15rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_20px_55px_-18px_rgba(56,189,248,0.45)] focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none sm:min-h-[17rem]",
+                "group relative flex h-full min-h-[15rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none sm:min-h-[17rem]",
+                /* Thẻ khái niệm không bấm được thì không nâng, không phát
+                   sáng khi rê chuột — hiệu ứng đó là lời hứa "bấm được". */
+                !card.soon &&
+                  "hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_20px_55px_-18px_rgba(56,189,248,0.45)]",
                 card.feature && "lg:min-h-[35rem]",
               )}
             >
@@ -443,6 +526,12 @@ export async function InteractiveExplore() {
                 }}
               />
 
+              {card.soon && (
+                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-primary backdrop-blur-sm">
+                  {t("soonBadge")}
+                </span>
+              )}
+
               <div className="relative">
                 {/* Icon nhích lên và sáng viền khi rê chuột — chuyển động nhỏ
                     nhất còn nhận ra được. Dùng transform chứ không đổi kích
@@ -485,13 +574,19 @@ export async function InteractiveExplore() {
                   ))}
                 </ul>
 
-                <span
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium transition-transform duration-300 ease-out group-hover:translate-x-1"
-                  style={{ color: card.accent }}
-                >
-                  {t(`cards.${card.id}.cta`)}
-                  <ArrowRight className="size-4" />
-                </span>
+                {card.soon ? (
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/50">
+                    {t(`cards.${card.id}.cta`)}
+                  </span>
+                ) : (
+                  <span
+                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium transition-transform duration-300 ease-out group-hover:translate-x-1"
+                    style={{ color: card.accent }}
+                  >
+                    {t(`cards.${card.id}.cta`)}
+                    <ArrowRight className="size-4" />
+                  </span>
+                )}
               </div>
             </CardLink>
           </StaggerItem>
@@ -501,12 +596,15 @@ export async function InteractiveExplore() {
       {/* KHÔNG có CTA "xem tất cả" ở cuối mục.
 
           Đã thử một nút dẫn tới `/models`, và nó bị gỡ. Lý do gốc vẫn đứng:
-          sáu thẻ trên đây ĐÃ LÀ toàn bộ công cụ tương tác của site, còn
+          các thẻ trên đây ĐÃ LÀ toàn bộ công cụ tương tác của site, còn
           `/models` chỉ liệt kê ba mô hình quy mô — một nút "xem tất cả" dẫn
           tới chỗ có ÍT hơn là lời hứa hụt.
 
-          Muốn có nút đó thật thì trước hết phải có một trang liệt kê đủ cả
-          sáu trải nghiệm. Đừng lắp nút trước rồi tìm chỗ cho nó trỏ tới. */}
+          Brief định vị 2026-12-04 đề xuất lại nút này ở đầu mục; mockup đã
+          vẽ kèm, và Linh chốt bỏ nó lần nữa ("bỏ xem tất cả", 2026-12-04)
+          sau khi thấy mẫu. Muốn có nút đó thật thì trước hết phải có một
+          trang liệt kê đủ mọi trải nghiệm. Đừng lắp nút trước rồi tìm chỗ
+          cho nó trỏ tới. */}
     </section>
   );
 }
