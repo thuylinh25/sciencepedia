@@ -415,7 +415,11 @@ export function NightSky() {
   }, []);
   const [hudDimmed, setHudDimmed] = useState(false);
   const hudTimerRef = useRef<number | null>(null);
-  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
+  /* Nấc khởi đầu là "peek": sheet chỉ nhô tay cầm + tiêu đề ở đáy,
+     KHÔNG tự mở lên nấc giữa che mất khung trời ngay khi vào trang
+     (Linh báo lỗi trên iPhone SE, 2026-12-04). Người đọc chạm/kéo
+     thì sheet mới lên nấc; chọn thiên thể cũng tự nâng lên nấc giữa. */
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
   const sheetDragRef = useRef<{
     startY: number;
     dragged: boolean;
