@@ -1,6 +1,8 @@
 import {
   Aperture,
   Disc3,
+  Globe,
+  MoonStar,
   Orbit,
   PersonStanding,
   Scaling,
@@ -23,8 +25,10 @@ export const SITE_TOOLS = [
   { href: "/solar-system", navKey: "solarSystem", icon: Orbit },
   { href: "/milky-way", navKey: "milkyWay", icon: Disc3 },
   { href: "/universe", navKey: "universe", icon: Aperture },
-  { href: "/space-map", navKey: "spaceMap", icon: Telescope },
   { href: "/zoom", navKey: "zoom", icon: Scaling },
+  { href: "/space-map", navKey: "spaceMap", icon: Telescope },
+  { href: "/night-sky", navKey: "nightSky", icon: MoonStar },
+  { href: "/earth-live", navKey: "earthLive", icon: Globe },
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding },
 ] as const;
 
