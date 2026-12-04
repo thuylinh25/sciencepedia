@@ -956,6 +956,22 @@
     "schematicNote": "This is a schematic teaching model: relative sizes are not to scale (a real ribosome is hundreds of times smaller than the nucleus beside it).",
     "credit": "Model “Animal cell 2.0” by montanna, based on “Animal cell” by Lauri Purhonen, CC BY 4.0; processed for this page (meshes grouped by organelle, decimated). Organelle content follows OpenStax Biology 2e (CC BY 4.0)."
   },
+  "cellType": {
+    "backToHub": "Micro World",
+    "autoRotate": "Auto-rotate",
+    "resetView": "Reset view",
+    "loadingModel": "Loading model…",
+    "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed.",
+    "selectHint": "Click a part of the model, or pick a chip below",
+    "infoHint": "Drag to rotate, scroll to zoom — everything about this cell is in this panel",
+    "closeDetail": "Close detail",
+    "whereLabel": "Where it lives",
+    "sizeLabel": "Size",
+    "roleLabel": "Role",
+    "factsLabel": "What makes it special",
+    "sourceLabel": "Source",
+    "creditBy": "3D model:"
+  },
   "humanAtlas": {
     "title": "3D Human Body Atlas",
     "description": "Explore the human body through an interactive 3D anatomical model. View organ systems and anatomical structures, and learn how the body fits together on Sciencepedia.",

@@ -1,0 +1,55 @@
+import data from "./cell-types.json";
+import type { Localized } from "./organelles";
+
+/**
+ * Các loại tế bào người thật của hub Thế giới vi mô.
+ *
+ * `id` khớp với slug trong URL (`/micro-world/<id>`), tên file mô hình trên
+ * R2 (`models/<id>.glb`) và mục trong `MICRO_MODELS`. `parts[].id` là tên
+ * node trong GLB đã xử lý — đổi tên node mà không sửa ở đây (hoặc ngược
+ * lại) thì thao tác bấm chọn phần sẽ lặng lẽ mất tác dụng.
+ *
+ * Mọi số liệu đều có `source` đi kèm (theo từng fact). Mô hình: Sketchfab,
+ * CC BY — ghi công đầy đủ trong `credit` và hiển thị dưới khung 3D.
+ */
+export type CellPart = {
+  /** Tên node trong GLB đã xử lý */
+  id: string;
+  name: Localized;
+  note: Localized;
+};
+
+export type CellFact = {
+  text: Localized;
+  source: string;
+};
+
+export type CellType = {
+  id: string;
+  /** Khóa đối tượng trên R2, vd "models/red-blood-cell.glb" */
+  model: string;
+  accent: string;
+  name: Localized;
+  tagline: Localized;
+  where: Localized;
+  size: Localized;
+  role: Localized;
+  facts: CellFact[];
+  parts: CellPart[];
+  /** Ghi chú trình bày khi mô hình gốc đã bị thay đổi (vd tô lại màu) */
+  presentationNote?: Localized;
+  credit: {
+    author: string;
+    title: string;
+    license: string;
+    url: string;
+  };
+};
+
+export const CELL_TYPES: CellType[] = (data as { types: CellType[] }).types;
+
+export const CELL_TYPE_IDS = CELL_TYPES.map((t) => t.id);
+
+export function cellTypeById(id: string): CellType | undefined {
+  return CELL_TYPES.find((t) => t.id === id);
+}

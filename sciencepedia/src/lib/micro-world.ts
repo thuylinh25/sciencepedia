@@ -43,6 +43,94 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#fb7185",
   },
   {
+    id: "red-blood-cell",
+    href: "/micro-world/red-blood-cell",
+    status: "live",
+    name: "Hồng cầu",
+    nameEn: "Red Blood Cell",
+    scale: "~7–8 µm",
+    scaleEn: "~7–8 µm",
+    blurb:
+      "Tế bào duy nhất trong cơ thể tự loại bỏ nhân của mình: đĩa lõm hai mặt, chứa khoảng 300 triệu phân tử hemoglobin, sinh ra chỉ để chở oxy.",
+    blurbEn:
+      "The one cell that throws away its own nucleus: a biconcave disc carrying some 300 million haemoglobin molecules, built only to transport oxygen.",
+    image: assetUrl("explore/red-blood-cell.jpg"),
+    color: "#e05252",
+  },
+  {
+    id: "neuron",
+    href: "/micro-world/neuron",
+    status: "live",
+    name: "Tế bào thần kinh",
+    nameEn: "Neuron",
+    scale: "sợi trục tới ~1 m",
+    scaleEn: "axon up to ~1 m",
+    blurb:
+      "Tế bào dài nhất cơ thể: đuôi gai nhận tín hiệu, sợi trục bọc myelin truyền xung điện đi xa tới một mét, đầu tận cùng phát tín hiệu tiếp.",
+    blurbEn:
+      "The body's longest cell: dendrites receive signals, a myelin-wrapped axon carries the impulse as far as a metre, and the terminals pass it on.",
+    image: assetUrl("explore/neuron.jpg"),
+    color: "#f0a6c0",
+  },
+  {
+    id: "cardiac-muscle",
+    href: "/micro-world/cardiac-muscle",
+    status: "live",
+    name: "Tế bào cơ tim",
+    nameEn: "Cardiac Muscle Cell",
+    scale: "~100 µm",
+    scaleEn: "~100 µm",
+    blurb:
+      "Chỉ có ở tim: tế bào phân nhánh nối nhau bằng đĩa xen thành một mạng — bấm vào sợi cơ và các nhân để xem chúng phối hợp co đồng bộ thế nào.",
+    blurbEn:
+      "Found only in the heart: branched cells linked by intercalated discs into one network — click the fibres and nuclei to see how they contract in sync.",
+    image: assetUrl("explore/cardiac-muscle.jpg"),
+    color: "#fb7185",
+  },
+  {
+    id: "skeletal-muscle",
+    href: "/micro-world/skeletal-muscle",
+    status: "live",
+    name: "Tế bào cơ vân",
+    nameEn: "Skeletal Muscle Fibre",
+    scale: "dài tới 30 cm",
+    scaleEn: "up to 30 cm long",
+    blurb:
+      "Một sợi cơ là MỘT tế bào khổng lồ hợp từ hàng trăm tế bào con, mang hàng trăm nhân ép ở rìa — dài tới 30 cm, co theo ý muốn của bạn.",
+    blurbEn:
+      "One fibre is ONE giant cell fused from hundreds of smaller cells, carrying hundreds of rim-pressed nuclei — up to 30 cm long, contracting at your command.",
+    image: assetUrl("explore/skeletal-muscle.jpg"),
+    color: "#fda4af",
+  },
+  {
+    id: "smooth-muscle",
+    href: "/micro-world/smooth-muscle",
+    status: "live",
+    name: "Tế bào cơ trơn",
+    nameEn: "Smooth Muscle Cell",
+    scale: "~50–500 µm",
+    scaleEn: "~50–500 µm",
+    blurb:
+      "Hình thoi, đúng một nhân phình ở giữa, không vân: lớp cơ âm thầm đẩy thức ăn dọc ruột và điều tiết mạch máu của bạn mỗi ngày.",
+    blurbEn:
+      "Spindle-shaped, exactly one plump central nucleus, no stripes: the quiet muscle pushing food along your gut and sizing your blood vessels every day.",
+    image: assetUrl("explore/smooth-muscle.jpg"),
+    color: "#fdba74",
+  },
+  {
+    id: "sperm",
+    status: "soon",
+    name: "Tinh trùng",
+    nameEn: "Sperm Cell",
+    scale: "~50 µm",
+    scaleEn: "~50 µm",
+    blurb:
+      "Tế bào nhỏ nhất của nam giới: một cái đầu chứa nửa bộ gen và một roi dài để bơi — toàn bộ thiết kế dồn cho một chuyến đi duy nhất.",
+    blurbEn:
+      "The male body's smallest cell: a head carrying half a genome and a long swimming tail — the whole design staked on a single journey.",
+    color: "#a5b4fc",
+  },
+  {
     id: "dna",
     status: "soon",
     name: "DNA",
