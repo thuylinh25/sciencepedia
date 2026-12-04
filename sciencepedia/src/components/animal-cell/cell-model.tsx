@@ -18,6 +18,7 @@ export type CellBoundsMap = Record<string, GroupBounds> & {
 };
 
 type MaterialBase = {
+  color: THREE.Color;
   emissive: THREE.Color;
   emissiveIntensity: number;
   opacity: number;
@@ -87,6 +88,7 @@ export function CellModel({
           material: mat,
           groupId: gid,
           base: {
+            color: mat.color.clone(),
             emissive: mat.emissive.clone(),
             emissiveIntensity: mat.emissiveIntensity,
             opacity: mat.opacity,
@@ -122,6 +124,7 @@ export function CellModel({
   useEffect(() => {
     for (const { material, groupId, base } of tagged.current) {
       if (!selected) {
+        material.color.copy(base.color);
         material.emissive.copy(base.emissive);
         material.emissiveIntensity = base.emissiveIntensity;
         material.opacity = base.opacity;
@@ -129,15 +132,20 @@ export function CellModel({
         material.depthWrite = base.depthWrite;
       } else if (groupId === selected) {
         const color = organelleById(selected)?.color ?? "#ffffff";
+        material.color.copy(base.color);
         material.emissive.set(color);
-        material.emissiveIntensity = 0.5;
+        material.emissiveIntensity = 0.65;
         material.opacity = base.opacity;
         material.transparent = base.transparent;
         material.depthWrite = base.depthWrite;
       } else {
+        // Làm mờ bằng CẢ opacity lẫn màu tối đi: chỉ hạ opacity thì các
+        // nhóm dày (đám ribosome hàng nghìn hạt chồng nhau) vẫn bão hoà
+        // gần như nguyên vẹn sau khi cộng alpha qua nhiều lớp.
+        material.color.copy(base.color).multiplyScalar(0.3);
         material.emissive.copy(base.emissive);
         material.emissiveIntensity = base.emissiveIntensity;
-        material.opacity = base.opacity * 0.16;
+        material.opacity = base.opacity * 0.1;
         material.transparent = true;
         material.depthWrite = false;
       }
