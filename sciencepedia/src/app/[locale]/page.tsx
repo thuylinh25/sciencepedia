@@ -14,6 +14,7 @@ import {
   getTagsWithArticles,
 } from "@/server/queries";
 
+import { INTERACTIVE_TOOL_COUNT } from "@/lib/site-tools";
 import { Hero } from "@/components/home/hero";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
@@ -87,15 +88,20 @@ export default async function HomePage({
 
   return (
     <>
-      <Hero />
+      <Hero
+        articles={stats.articles}
+        tools={INTERACTIVE_TOOL_COUNT}
+        fields={stats.categories}
+      />
 
       {/* Ngay dưới hero, trên bài nổi bật: đây là câu trả lời cho "trang này
           làm được gì", và nó phải đến trước danh sách bài đọc.
 
-          Khối này là thứ ĐẦU TIÊN sau hero. Đã có hai lượt thử đặt một thanh
-          bốn ô số liệu chen vào giữa, và cả hai lượt đều bắt người đọc cuộn
-          qua một bảng số trước khi tới được câu trả lời đó. Số liệu nay là
-          một dòng chữ nằm trong chính hero — xem `HeroStats`. */}
+          Khối này là thứ ĐẦU TIÊN sau hero. Số liệu của trang nằm trong
+          chính hero dưới dạng badge nhỏ (từ 2026-12-04, brief định vị đa
+          lĩnh vực) chứ không thành một thanh riêng chen giữa hero và khối
+          này — hai lượt thử thanh số liệu độc lập trước đây đều bắt người
+          đọc cuộn qua một bảng số trước khi tới câu trả lời đó. */}
       <InteractiveExplore />
 
       {/* ---------------------------------------------------- Nổi bật */}

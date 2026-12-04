@@ -3,17 +3,37 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
+import { ArrowDown } from "lucide-react";
+
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
- * Hero nay chỉ còn tiêu đề + một câu giới thiệu. Các slot từng truyền vào
- * đều đã bị gỡ theo yêu cầu của Linh: ô tìm kiếm chuyển hẳn lên header
- * (đứng trên MỌI trang), và hàng chip lĩnh vực "Bắt đầu từ một lĩnh vực"
- * bị bỏ hẳn 2026-12-04 — lĩnh vực vẫn tới được qua menu Khám phá, mục
- * "Duyệt theo lĩnh vực" ở dưới và trang Danh mục.
+ * Hero: tiêu đề + một câu giới thiệu + nút "Khám phá ngay" + hàng số liệu.
+ *
+ * Nút và số liệu từng bị gỡ nhiều lần (lịch sử trong git), và lý do gỡ
+ * vẫn đáng nhớ: chúng trùng khối bên dưới, hoặc là con số viết tay để
+ * rồi lạc hậu. Ngày 2026-12-04 Linh đổi định vị trang chủ thành "nền
+ * tảng khoa học tương tác đa lĩnh vực" và chủ động đưa cả hai trở lại
+ * theo brief + mockup đã duyệt — với hai điều kiện rút ra từ chính các
+ * lần gỡ trước: nút chỉ CUỘN xuống mục "Khám phá tương tác" (không liệt
+ * kê lại công cụ, không trỏ sang trang khác), và ba con số đều TỰ TÍNH
+ * từ dữ liệu thật (bài viết + lĩnh vực từ `getSiteStats`, công cụ từ
+ * `INTERACTIVE_TOOL_COUNT`) nên không thể lạc hậu lặng lẽ.
+ *
+ * Ô tìm kiếm vẫn ở header (đứng trên MỌI trang); hàng chip lĩnh vực bị
+ * bỏ hẳn 2026-12-04 — lĩnh vực tới được qua menu Khám phá, mục "Duyệt
+ * theo lĩnh vực" ở dưới và trang Danh mục.
  */
-export function Hero() {
+export function Hero({
+  articles,
+  tools,
+  fields,
+}: {
+  articles: number;
+  tools: number;
+  fields: number;
+}) {
   const t = useTranslations("home");
   const reduced = useReducedMotion();
 
@@ -143,13 +163,12 @@ export function Hero() {
           giãn thì ở 1024px thiên hà chiếm gần nửa bề ngang và bóp cột chữ
           xuống mức tiêu đề phải xuống bốn dòng.
 
-          Chiều cao hạ từ min(64svh,34rem) xuống min(52svh,28rem) — chừng 19%.
-
-          Mục đích không phải tiết kiệm pixel mà là ĐỂ LỘ khối kế tiếp. Ở 64svh
-          cộng đệm, "Khám phá tương tác" nằm hoàn toàn dưới nếp gấp trên laptop,
-          nên màn hình đầu tiên không có gì gợi rằng còn nội dung phía dưới. Hạ
-          xuống 52svh thì tiêu đề mục sau ló lên, và một khối bị cắt dở nói
-          "còn nữa" mạnh hơn bất kỳ mũi tên cuộn nào.
+          Chiều cao qua các đời: 64svh, rồi 52svh để lộ khối kế tiếp, rồi
+          min(70svh, 42rem) từ 2026-12-04 theo brief định vị mới của Linh:
+          hero nay mang thêm nút + hàng số liệu nên cần chỗ, nhưng trần
+          70svh giữ đúng yêu cầu của brief — mở trang vẫn thấy đầu mục
+          "Khám phá tương tác" ló lên dưới nếp gấp, và một khối bị cắt dở
+          nói "còn nữa" mạnh hơn bất kỳ mũi tên cuộn nào.
 
           Đệm dưới giảm từ pb-14 xuống pb-6. Khoảng dư cũ chỉ để chừa chỗ cho
           StatsBand thụt lên đè vào đáy hero bằng -mt-10, mà thanh ấy nay đã bỏ
@@ -158,7 +177,7 @@ export function Hero() {
           dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid min-h-[min(52svh,28rem)] items-center gap-8 pt-10 pb-6 text-star lg:pb-3 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid min-h-[min(70svh,42rem)] items-center gap-8 pt-10 pb-6 text-star lg:pb-3 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Dưới `lg` thiên hà là một lớp `absolute`, và trong CSS phần tử đã
@@ -208,47 +227,55 @@ export function Hero() {
             {t("heroSubtitle")}
           </motion.p>
 
-          {/* Dưới câu giới thiệu KHÔNG còn gì: hàng chip lĩnh vực từng
-              đứng ở đây đã bị bỏ hẳn 2026-12-04 theo yêu cầu của Linh
-              (trước nó, chỗ này cũng từng hai lần được lấp bằng thanh số
-              liệu rồi bị gỡ). Hero kết thúc ở câu giới thiệu. */}
+          {/* Nút chính + hàng số liệu (brief định vị 2026-12-04, mockup
+              đã duyệt). Nút là thẻ neo cuộn xuống mục khám phá — không
+              phải thêm một danh sách lựa chọn trong hero. Số liệu là
+              badge nhỏ, số tự tính từ dữ liệu (ghi chú đầu tệp); nhãn
+              bài viết làm tròn xuống theo trăm để con số in ra không
+              bao giờ vượt sự thật. */}
+          <motion.div {...rise(0.24)} className="mt-7">
+            <a
+              href="#kham-pha-tuong-tac"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
+            >
+              {t("heroCta")}
+              <ArrowDown className="size-4" />
+            </a>
+          </motion.div>
 
-          {/* Cuối cột chữ KHÔNG còn khối nào.
+          <motion.ul
+            {...rise(0.32)}
+            className="mt-6 flex flex-wrap items-center gap-2.5"
+          >
+            {[
+              {
+                value:
+                  articles >= 100
+                    ? `${Math.floor(articles / 100) * 100}+`
+                    : `${articles}`,
+                label: t("heroStatArticles"),
+              },
+              { value: `${tools}`, label: t("heroStatTools") },
+              { value: `${fields}`, label: t("heroStatFields") },
+            ].map((stat) => (
+              <li
+                key={stat.label}
+                className="inline-flex items-baseline gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm text-white/70 backdrop-blur-sm"
+              >
+                <span className="font-display text-base font-bold text-primary">
+                  {stat.value}
+                </span>
+                {stat.label}
+              </li>
+            ))}
+          </motion.ul>
 
-              Đã bốn lượt thử lấp chỗ này: một nút lớn, ba chip, sáu card công
-              cụ cuộn ngang, rồi ba thẻ nội dung động (bài mới nhất / mô hình
-              3D / chủ đề đang quan tâm). Cả bốn đều bị gỡ.
-
-              Lượt thứ tư khác ba lượt trước ở chỗ nó KHÔNG trùng khối bên
-              dưới — nội dung của nó đổi theo kho. Vậy mà vẫn bị gỡ, nên lý do
-              không nằm ở chuyện trùng lặp: hero đơn giản là không chịu thêm
-              được một tầng lựa chọn nào sau ô tìm kiếm và các lĩnh vực.
-
-              Đó là kết luận đáng giữ. Lượt thứ năm nên bắt đầu bằng câu hỏi
-              "bỏ bớt gì", không phải "thêm gì". */}
-          {/* Một nút, không hai. "Bắt đầu khám phá" trùng đúng mục "Khám phá" trên
-            navbar và cạnh tranh trực tiếp với ô tìm kiếm ngay phía trên.
-
-            Dùng `accent` (xanh) chứ KHÔNG dùng `primary` (vàng): vàng đã thuộc
-            về nút tìm kiếm ngay phía trên. Hai nút vàng cạnh nhau thì không
-            nút nào còn là nút chính, và mắt phải tự chọn — đúng thứ thứ bậc
-            thị giác sinh ra để tránh. Xanh accent tách bạch, đủ nổi trên nền
-            vũ trụ, và vẫn xếp sau vàng.
-
-            Quầng sáng dùng `--color-accent` chứ không phải một mã màu viết
-            cứng, để nó tự theo nếu bảng màu đổi lần nữa. */}
-          {/*
-            Hero không còn card công cụ nào.
-
-            Đã thử ba lần và mỗi lần đều dồn thêm lựa chọn vào đúng chỗ ít
-            chịu được nhất: một nút lớn, rồi ba chip, rồi sáu card cuộn ngang.
-            Khối "Khám phá tương tác" ngay bên dưới đã liệt kê đủ sáu công cụ
-            với ảnh và mô tả — nhắc lại chúng ở hero là bắt người vào lần đầu
-            chọn hai lần cho cùng một việc.
-
-            Hero giờ còn đúng một hành động: ô tìm kiếm. Các lĩnh vực khoa học
-            bên dưới nó là lối vào thứ hai cho ai chưa biết mình tìm gì.
-          */}
+          {/* Lịch sử của khoảng trống này (đã rút gọn): bốn lượt thử lấp
+              nó — nút lớn, chip, card công cụ, thẻ nội dung động — đều bị
+              gỡ, và kết luận cũ là hero không chịu thêm tầng lựa chọn nào.
+              Bản hiện tại khác ở chỗ nó KHÔNG thêm lựa chọn: một nút cuộn
+              xuống đúng mục đã liệt kê sẵn bên dưới + ba con số tự tính.
+              Nếu sau này lại gỡ, hãy gỡ cả ghi chú này. */}
         </div>
       </div>
     </section>
