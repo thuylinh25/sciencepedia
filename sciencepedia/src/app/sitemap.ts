@@ -84,7 +84,6 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     // Nội dung đổi mỗi ngày theo dữ liệu NASA, nên changeFrequency là daily
     // dù bản thân trang là static.
     ...entry("/earth-live", { changeFrequency: "daily", priority: 0.7 }),
-    ...entry("/assistant", { changeFrequency: "monthly", priority: 0.7 }),
 
     /* KHÔNG có trong sitemap, và đó là chủ ý:
          /login /register /forgot-password /reset-password — đã noindex

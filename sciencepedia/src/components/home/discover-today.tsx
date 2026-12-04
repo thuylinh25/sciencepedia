@@ -94,7 +94,7 @@ export async function DiscoverToday({
           >
             {/* Nhãn mục viết thường, cỡ 14px (Hallmark gate 67, polish
                 2026-10-28) — áp dụng đồng loạt cho mọi nhãn h3/p của trang
-                chủ (ở đây, DidYouKnowCard, TopicChips, AiQuestions): nhãn là
+                chủ (ở đây, DidYouKnowCard, TopicChips): nhãn là
                 chữ thân nhỏ hơn một bậc, không chữ hoa giãn ký tự. */}
             <h3 className="mb-4 text-sm font-medium text-muted-foreground">
               {t("todayPick")}

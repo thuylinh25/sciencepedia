@@ -16,7 +16,6 @@ import {
   PersonStanding,
   Scaling,
   Search,
-  Sparkles,
   Newspaper,
   Telescope,
 } from "lucide-react";
@@ -55,9 +54,9 @@ export type NavCategory = {
 };
 
 /**
- * Ba mô hình 3D gom vào một menu xổ. Xếp ngang cả ba cùng "Khám phá" và
- * "Trợ lý AI" thì thanh nav vượt bề ngang khả dụng ở breakpoint lg, và danh
- * sách này còn dài ra khi thêm mô hình mới.
+ * Ba mô hình 3D gom vào một menu xổ. Xếp ngang cả ba cùng "Khám phá" thì
+ * thanh nav vượt bề ngang khả dụng ở breakpoint lg, và danh sách này còn
+ * dài ra khi thêm mô hình mới.
  */
 const MODELS = [
   { href: "/solar-system", key: "solarSystem" as const, icon: Orbit },
@@ -81,21 +80,15 @@ const MODELS = [
 ];
 
 /**
- * Mục phẳng, đứng sau hai menu xổ. Nay còn đúng MỘT.
+ * Thanh nav nay còn hai menu xổ: Khám phá · Công cụ.
  *
- * Thanh nav rút từ bốn mục xuống ba: Khám phá · Công cụ · Trợ lý AI.
+ * Mục phẳng duy nhất từng đứng sau hai menu là "Trợ lý AI" — đã gỡ cùng
+ * toàn bộ chức năng trợ lý (2026-12-04).
  *
- * "Bài viết" chuyển XUỐNG trong menu "Khám phá", không bị xoá. Nó vẫn là lỗ
- * hổng điều hướng có thật: `/articles` là danh sách bài chính của cả site, mà
- * nếu không có mục nào trỏ tới thì người vào thẳng một bài rồi muốn xem còn gì
- * nữa sẽ không có đường.
- *
- * Bản trước từ chối gộp nó vào "Khám phá" vì menu ấy liệt kê các lĩnh vực, và
- * một mục "Bài viết" nằm lẫn trong đó trông như một lĩnh vực nữa. Lý do đó
- * vẫn đúng — nên nó KHÔNG nằm lẫn: nó đứng dưới đường kẻ ngăn, cùng khối với
- * "Danh mục", tức khối "xem toàn bộ" chứ không phải khối lĩnh vực.
+ * "Bài viết" nằm trong menu "Khám phá", không đứng lẫn với các lĩnh vực:
+ * nó đứng dưới đường kẻ ngăn, cùng khối với "Danh mục", tức khối "xem
+ * toàn bộ" chứ không phải khối lĩnh vực.
  */
-const NAV = [{ href: "/assistant", key: "assistant" as const, icon: Sparkles }];
 
 /**
  * Route có hero nền tối tràn xuống dưới header. Thêm route mới vào đây khi
@@ -258,7 +251,7 @@ export function SiteHeader({
                     </DropdownMenuItem>
                   ))}
                   {/* Dưới đường kẻ ngăn là khối "xem toàn bộ", không phải
-                      một lĩnh vực nữa — xem chú thích của `NAV`. */}
+                      một lĩnh vực nữa. */}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/articles">
@@ -319,21 +312,6 @@ export function SiteHeader({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                data-active={isActive(item.href)}
-                className={cn(
-                  "link-underline flex items-center gap-1.5 text-sm font-semibold transition-colors",
-                  navIdle,
-                  isActive(item.href) && navActive,
-                )}
-              >
-                {item.icon && <item.icon className="size-4" />}
-                {t(item.key)}
-              </Link>
-            ))}
           </nav>
 
           {/* variant="ghost" mang theo hover:bg-muted hover:text-foreground —
@@ -488,11 +466,10 @@ export function SiteHeader({
                     {/* "Bài viết" đặt NGAY SAU danh sách lĩnh vực, cùng bậc
                       với "Khám phá" chứ không thụt vào như các lĩnh vực: nó là
                       toàn bộ kho không phân loại, không phải một lĩnh vực nữa.
-                      Cùng lý do với vị trí của nó trong menu xổ trên desktop —
-                      xem chú thích của `NAV`.
-
-                      Không để nó rơi theo `NAV`: khi `NAV` rút còn "Trợ lý
-                      AI", mục này sẽ biến mất hẳn khỏi điện thoại. */}
+                      Cùng lý do với vị trí của nó trong menu xổ trên desktop.
+                      Nó là link viết cứng ở đây, không suy ra từ danh sách
+                      nào khác — đừng để nó rơi mất khi các danh sách kia
+                      thay đổi. */}
                     <Link
                       href="/articles"
                       onClick={() => setMobileOpen(false)}
@@ -530,20 +507,6 @@ export function SiteHeader({
                       </Link>
                     ))}
 
-                    {NAV.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className={cn(
-                          "mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
-                          isActive(item.href) && "bg-muted text-primary-strong",
-                        )}
-                      >
-                        {item.icon && <item.icon className="size-5" />}
-                        {t(item.key)}
-                      </Link>
-                    ))}
                   </nav>
 
                 </SheetContent>

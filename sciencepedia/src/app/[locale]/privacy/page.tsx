@@ -129,13 +129,6 @@ function sectionsVi(): PageSection[] {
               Bình luận bạn đăng, và bài viết bạn là tác giả hoặc người duyệt.
             </li>
             <li>
-              Câu hỏi bạn gửi cho trợ lý AI. Chúng tôi{" "}
-              <strong>không lưu</strong> câu hỏi hay câu trả lời trên máy chủ:
-              cuộc trò chuyện chỉ nằm trong trình duyệt và mất khi bạn tải lại
-              trang. Câu hỏi được chuyển tới nhà cung cấp AI để tạo câu trả lời
-              (xem mục Chia sẻ dữ liệu).
-            </li>
-            <li>
               Lượt xem bài viết hiển thị công khai, đếm ở dạng{" "}
               <strong>tổng</strong> và không gắn với danh tính người xem.
             </li>
@@ -196,8 +189,6 @@ function sectionsVi(): PageSection[] {
           <p>
             Dữ liệu của bạn không được dùng cho quảng cáo nhắm mục tiêu, và
             Sciencepedia không tự huấn luyện mô hình nào trên nội dung bạn gửi.
-            Riêng câu hỏi gửi trợ lý AI thì đi qua nhà cung cấp bên ngoài — xem
-            mục Chia sẻ dữ liệu.
           </p>
         </>
       ),
@@ -402,13 +393,6 @@ function sectionsEn(): PageSection[] {
             <li>Articles you bookmark for later.</li>
             <li>Comments you post, and articles you author or review.</li>
             <li>
-              Questions you send to the AI assistant. We do{" "}
-              <strong>not</strong> store questions or answers on our servers:
-              the conversation lives only in your browser and is gone when you
-              reload the page. Questions are passed to an AI provider to
-              generate the answer (see Sharing your data).
-            </li>
-            <li>
               Public article view counts, stored as{" "}
               <strong>aggregate</strong> numbers and never tied to an individual
               reader.
@@ -468,8 +452,7 @@ function sectionsEn(): PageSection[] {
           </ul>
           <p>
             Your data is never used for targeted advertising, and Sciencepedia
-            trains no model on what you submit. Questions sent to the AI
-            assistant do pass through outside providers — see Sharing your data.
+            trains no model on what you submit.
           </p>
         </>
       ),

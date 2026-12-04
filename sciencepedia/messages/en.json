@@ -13,7 +13,6 @@
     "cosmos": "Cosmos",
     "health": "Health",
     "solarSystem": "3D Solar System",
-    "assistant": "AI Assistant",
     "search": "Search",
     "admin": "Admin",
     "menu": "Menu",
@@ -114,13 +113,9 @@
     "solarTitle": "Walk among the planets",
     "solarSubtitle": "A Solar System model with true orbital ratios — rotate and zoom right in your browser.",
     "solarCta": "Open the 3D model",
-    "aiTitle": "Ask anything about science",
-    "aiSubtitle": "An AI assistant that answers from Sciencepedia's own library and always cites its sources.",
-    "aiCta": "Start chatting",
     "heroSearchCta": "Explore",
     "heroCategoriesLabel": "Start with a field",
     "seeAllArticles": "See all articles",
-    "aiTryAsking": "Try asking",
     "heroFieldEmpty": "coming soon"
   },
   "glossary": {
@@ -288,31 +283,6 @@
     "positionStar": "The system’s central star",
     "positionMoon": "Earth’s natural satellite",
     "positionUnknown": "In the Solar System"
-  },
-  "ai": {
-    "title": "Science assistant",
-    "subtitle": "Answers grounded in the Sciencepedia library",
-    "placeholder": "Ask about the cosmos, the human body, physics…",
-    "send": "Send",
-    "stop": "Stop",
-    "clear": "New chat",
-    "thinking": "Thinking…",
-    "sources": "Sourced from",
-    "disclaimer": "Answers are AI-generated — check the cited sources for anything that matters.",
-    "healthDisclaimer": "Health information is for reference only and does not replace medical advice.",
-    "error": "Could not reach the assistant. Please try again.",
-    "notConfigured": "The AI assistant is not configured (GEMINI_API_KEY missing).",
-    "rateLimited": "You are sending messages too quickly. Please wait a moment.",
-    "overloaded": "The model is overloaded right now. Please try again shortly.",
-    "blocked": "A safety filter blocked this question. Try rephrasing it.",
-    "modelUnavailable": "The configured model is no longer available — GEMINI_MODEL needs updating.",
-    "suggestions": {
-      "one": "How do black holes form?",
-      "two": "Why is Mars red?",
-      "three": "How does deep sleep affect memory?",
-      "four": "How does the immune system recognise a virus?"
-    },
-    "askLabel": "Ask AI"
   },
   "admin": {
     "title": "Dashboard",
