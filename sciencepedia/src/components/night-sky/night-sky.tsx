@@ -16,27 +16,20 @@ import { useRouter } from "@/i18n/navigation";
 import {
   ArrowDown,
   Cake,
-  Bell,
-  BellRing,
-  CalendarDays,
   Camera,
   Check,
-  ChevronRight,
   Compass,
-  Flame,
   ImageUp,
   Link2,
   LocateFixed,
   Maximize,
   Minimize,
   Minus,
-  Moon,
   MoreHorizontal,
   Plus,
   Search,
   Share2,
   Star,
-  Sun,
   Sunrise,
   Sunset,
   X,
@@ -70,7 +63,6 @@ import {
   fromInputValueInTz,
   gmtOffsetLabel,
   localDayTimeUtc,
-  meteorShowerPeak,
   toInputValueInTz,
   utcToWallParts,
   wallTimeToUtc,
@@ -88,12 +80,6 @@ import { buildTourStops, type TourStop } from "@/lib/night-sky/tour";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -545,68 +531,12 @@ export function NightSky() {
     [engine, observer.lat, observer.lon, reportTime],
   );
   /* Sự kiện sắp tới (S4): tính từ "bây giờ" thật, theo múi giờ của
-     nơi đang chọn — không bám giờ đang xem của máy thời gian. Lấy 12
-     sự kiện: thẻ gọn ở cột panel chỉ hiện 3, drawer "Xem thêm" hiện
-     cả timeline. */
+     nơi đang chọn — không bám giờ đang xem của máy thời gian. Hàng
+     chip trên thanh công cụ chỉ hiện 3 sự kiện gần nhất. */
   const skyEvents = useMemo(
     () => (engine ? upcomingSkyEvents(engine, tz, new Date(), 12) : []),
     [engine, tz],
   );
-  const [eventsOpen, setEventsOpen] = useState(false);
-
-  /* Tên rút gọn cho dòng sự kiện ở thẻ gọn: bỏ tiền tố "Mưa sao băng"
-     / hậu tố "meteor shower" — tên đầy đủ vẫn nằm trong drawer. */
-  const eventShortName = (event: SkyEvent): string => {
-    const name = isEnglish ? event.nameEn : event.nameVi;
-    if (event.kind !== "meteor") return name;
-    return isEnglish
-      ? name.replace(/ meteor shower$/i, "")
-      : name.replace(/^Mưa sao băng /, "");
-  };
-
-  /* Nhãn tương đối cho sự kiện rơi đúng ngày đang xem: cực điểm mưa
-     sao băng thì "Cực điểm tối nay", sự kiện khác thì "Hôm nay". */
-  const eventDaySuffix = (event: SkyEvent): string | null => {
-    const parts = utcToWallParts(tz, event.instant);
-    const viewed = utcToWallParts(tz, time);
-    if (
-      parts.year !== viewed.year ||
-      parts.month !== viewed.month ||
-      parts.day !== viewed.day
-    ) {
-      return null;
-    }
-    return event.kind === "meteor" ? t("eventPeakTonight") : t("eventToday");
-  };
-
-  /* Huy hiệu tròn theo loại sự kiện cho thẻ gọn — màu gợi đúng chất
-     sự kiện (lửa cho sao băng, vàng cho trăng tròn/điểm chí, tím cho
-     trăng mới). */
-  const eventKindBadge = (kind: SkyEvent["kind"]) => {
-    switch (kind) {
-      case "meteor":
-        return {
-          icon: <Flame className="size-4" />,
-          classes: "border-orange-300/30 bg-orange-400/10 text-orange-300",
-        };
-      case "full-moon":
-        return {
-          icon: <Moon className="size-4" />,
-          classes: "border-amber-200/30 bg-amber-200/10 text-amber-200",
-        };
-      case "new-moon":
-        return {
-          icon: <Moon className="size-4" />,
-          classes: "border-violet-300/30 bg-violet-400/10 text-violet-300",
-        };
-      case "season":
-        return {
-          icon: <Sun className="size-4" />,
-          classes: "border-yellow-200/30 bg-yellow-300/10 text-yellow-200",
-        };
-    }
-  };
-
   const tonightMode = eveningReport !== null;
   /* Lớp phủ khí quyển trong khung theo độ cao Mặt Trời của giờ đang xem. */
   const overlay = report
@@ -1319,17 +1249,16 @@ export function NightSky() {
     setSelected(null);
   }, []);
 
-  /* ---------------- S1: nhắc sự kiện + yêu thích ----------------
+  /* ---------------- S1: yêu thích thiên thể ----------------
      Chỉ người đã đăng nhập mới có dữ liệu phía server; khách thì
      bấm nút là được đưa tới trang đăng nhập (khuôn BookmarkButton).
      Cập nhật lạc quan như nút lưu bài: đổi giao diện ngay, hỏng
-     thì hoàn tác và báo lỗi nhẹ. */
+     thì hoàn tác và báo lỗi nhẹ. (Chuông nhắc sự kiện từng ở đây —
+     giao diện của nó nằm trong drawer sự kiện, đã gỡ cùng drawer
+     2026-12-04; API + cron nhắc ở phía server giữ nguyên.) */
 
   const { status: sessionStatus } = useSession();
   const router = useRouter();
-  const [reminderIds, setReminderIds] = useState<ReadonlySet<string> | null>(
-    null,
-  );
   const [favoriteIds, setFavoriteIds] = useState<ReadonlySet<string> | null>(
     null,
   );
@@ -1337,14 +1266,6 @@ export function NightSky() {
   useEffect(() => {
     if (sessionStatus !== "authenticated") return;
     const controller = new AbortController();
-    fetch("/api/night-sky/reminders", { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { reminders?: { eventId: string }[] } | null) => {
-        if (data?.reminders) {
-          setReminderIds(new Set(data.reminders.map((row) => row.eventId)));
-        }
-      })
-      .catch(() => undefined);
     fetch("/api/night-sky/favorites", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { favorites?: { targetId: string }[] } | null) => {
@@ -1355,48 +1276,6 @@ export function NightSky() {
       .catch(() => undefined);
     return () => controller.abort();
   }, [sessionStatus]);
-
-  const toggleReminder = useCallback(
-    async (event: SkyEvent) => {
-      if (sessionStatus !== "authenticated") {
-        router.push("/login");
-        return;
-      }
-      const active = reminderIds?.has(event.id) ?? false;
-      const flip = (set: ReadonlySet<string> | null) => {
-        const next = new Set(set ?? []);
-        if (active) next.delete(event.id);
-        else next.add(event.id);
-        return next;
-      };
-      setReminderIds((current) => flip(current));
-      try {
-        const response = active
-          ? await fetch("/api/night-sky/reminders", {
-              method: "DELETE",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ eventId: event.id }),
-            })
-          : await fetch("/api/night-sky/reminders", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                eventId: event.id,
-                nameVi: event.nameVi,
-                nameEn: event.nameEn,
-                instant: event.instant.toISOString(),
-                tz,
-                locale,
-              }),
-            });
-        if (!response.ok) throw new Error("reminder toggle failed");
-      } catch {
-        setReminderIds((current) => flip(current));
-        toast.error(t("skyApiError"));
-      }
-    },
-    [locale, reminderIds, router, sessionStatus, t, tz],
-  );
 
   const toggleFavorite = useCallback(
     async (entry: CatalogEntry) => {
@@ -1427,8 +1306,6 @@ export function NightSky() {
     [favoriteIds, router, sessionStatus, t],
   );
 
-  const leonids = meteorShowerPeak(tz, new Date(), 11, 17, 19, 0);
-  const geminids = meteorShowerPeak(tz, new Date(), 12, 13, 19, 0);
   const isNow = Math.abs(Date.now() - time.getTime()) < 3 * 60_000;
   /* Ảnh thật đang tải (chưa về, chưa lỗi) và đang hiện thật (ảnh
      đã về) — dòng trạng thái ở góc bản đồ đọc hai cờ này. */
@@ -1574,33 +1451,6 @@ export function NightSky() {
             ))}
           </div>
 
-          {leonids.visible && (
-            <button
-              type="button"
-              onClick={() => {
-                setViewedTime(leonids.instant);
-                setActiveMoment(null);
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#FFD84D]/25 bg-[#FFD84D]/[0.08] px-3 py-1.5 text-xs font-medium text-[#FFE9A8] transition-colors hover:bg-[#FFD84D]/15"
-            >
-              <span className="size-1.5 rounded-full bg-[#FFD84D] shadow-[0_0_8px_2px_rgba(255,216,77,0.55)]" />
-              {t("eventLeonids")}
-            </button>
-          )}
-          {geminids.visible && (
-            <button
-              type="button"
-              onClick={() => {
-                setViewedTime(geminids.instant);
-                setActiveMoment(null);
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#FFD84D]/25 bg-[#FFD84D]/[0.08] px-3 py-1.5 text-xs font-medium text-[#FFE9A8] transition-colors hover:bg-[#FFD84D]/15"
-            >
-              <span className="size-1.5 rounded-full bg-[#FFD84D] shadow-[0_0_8px_2px_rgba(255,216,77,0.55)]" />
-              {t("eventGeminids")}
-            </button>
-          )}
-
           <div className="flex-1" />
 
           <Button
@@ -1678,6 +1528,44 @@ export function NightSky() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
+        {/* Hàng sự kiện sắp tới — chuyển từ thẻ ở cột panel lên đây
+            theo mẫu Linh duyệt 2026-12-04: đúng kiểu chip vàng của
+            chip mưa sao băng trước đây, chỉ 3 sự kiện gần nhất, bấm
+            vào chip thì nhảy giờ xem tới sự kiện. KHÔNG có "Xem thêm"
+            (Linh bỏ) nên drawer timeline + chuông nhắc đã gỡ theo;
+            API nhắc sự kiện ở phía server giữ nguyên. Neo
+            #su-kien-sap-toi chuyển theo lên hàng này — fanpage và
+            bài viết liên kết về đúng khu vực này. */}
+        {skyEvents.length > 0 && (
+          <div
+            id="su-kien-sap-toi"
+            className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-2.5"
+          >
+            <span className="text-[11px] font-semibold tracking-[0.09em] text-slate-400 uppercase">
+              {t("eventsTitle")}
+            </span>
+            {skyEvents.slice(0, 3).map((event) => {
+              const parts = utcToWallParts(tz, event.instant);
+              return (
+                <button
+                  key={event.id}
+                  type="button"
+                  onClick={() => jumpToEvent(event)}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#FFD84D]/25 bg-[#FFD84D]/[0.08] px-3 py-1.5 text-xs font-medium text-[#FFE9A8] transition-colors hover:bg-[#FFD84D]/15"
+                >
+                  <span className="size-1.5 shrink-0 rounded-full bg-[#FFD84D] shadow-[0_0_8px_2px_rgba(255,216,77,0.55)]" />
+                  {isEnglish ? event.nameEn : event.nameVi}
+                  <span className="font-semibold text-[#FFD84D]/80">
+                    {"· "}
+                    {String(parts.day).padStart(2, "0")}/
+                    {String(parts.month).padStart(2, "0")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <p className="mt-2.5 px-1 text-xs text-slate-400" aria-live="polite">
@@ -2360,160 +2248,7 @@ export function NightSky() {
               </div>
             </div>
 
-            {/* Sự kiện sắp tới (S4): thẻ GỌN theo yêu cầu của Linh
-                (2026-12-03) — chỉ 3 sự kiện gần nhất, mỗi sự kiện một
-                dòng ngắn (huy hiệu theo loại + tên rút gọn + ngày, kèm
-                nhãn "Cực điểm tối nay"/"Hôm nay" khi rơi đúng ngày
-                đang xem); timeline đầy đủ kèm chuông nhắc nằm trong
-                drawer mở bằng nút "Xem thêm", để cột panel nhường chỗ
-                cho các khối giúp hành động ngay. Neo #su-kien-sap-toi
-                giữ nguyên trên thẻ gọn — fanpage và bài viết liên kết
-                về đúng khu vực này. */}
-            {skyEvents.length > 0 && (
-              <div
-                className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4"
-                id="su-kien-sap-toi"
-              >
-                <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
-                  <CalendarDays className="size-4" />
-                  {t("eventsTitle")}
-                </h3>
-                <ul className="mt-1">
-                  {skyEvents.slice(0, 3).map((event) => {
-                    const parts = utcToWallParts(tz, event.instant);
-                    const badge = eventKindBadge(event.kind);
-                    const suffix = eventDaySuffix(event);
-                    return (
-                      <li key={event.id}>
-                        <button
-                          type="button"
-                          onClick={() => jumpToEvent(event)}
-                          className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left transition-colors hover:bg-white/5"
-                        >
-                          <span
-                            className={cn(
-                              "flex size-8 shrink-0 items-center justify-center rounded-full border",
-                              badge.classes,
-                            )}
-                          >
-                            {badge.icon}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium text-slate-100">
-                              {eventShortName(event)}
-                            </span>
-                            <span className="block text-xs text-slate-400">
-                              {String(parts.day).padStart(2, "0")}/
-                              {String(parts.month).padStart(2, "0")}
-                              {suffix && (
-                                <>
-                                  {" · "}
-                                  <span className="font-medium text-[#FFD84D]">
-                                    {suffix}
-                                  </span>
-                                </>
-                              )}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {skyEvents.length > 3 && (
-                  <button
-                    type="button"
-                    onClick={() => setEventsOpen(true)}
-                    className="mt-1 inline-flex items-center gap-0.5 text-xs font-semibold text-[#FFD84D] underline-offset-2 hover:underline"
-                  >
-                    {t("eventsSeeMore")}
-                    <ChevronRight className="size-3.5" />
-                  </button>
-                )}
-              </div>
-            )}
 
-            {/* Drawer timeline sự kiện đầy đủ — danh sách dài, giờ và
-                ghi chú chi tiết, chuông nhắc (S1). Mở từ nút "Xem thêm"
-                của thẻ gọn; bấm vào một sự kiện thì nhảy giờ xem tới
-                sự kiện đó và đóng drawer. */}
-            <Sheet open={eventsOpen} onOpenChange={setEventsOpen}>
-              <SheetContent
-                side="right"
-                className="dark border-white/10 bg-[#0D1730] text-slate-100"
-              >
-                <SheetHeader>
-                  <SheetTitle className="flex items-center gap-2 text-slate-100">
-                    <CalendarDays className="size-5" />
-                    {t("eventsAllTitle")}
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-                  <ul className="divide-y divide-white/5">
-                    {skyEvents.map((event) => {
-                      const parts = utcToWallParts(tz, event.instant);
-                      const reminded = reminderIds?.has(event.id) ?? false;
-                      return (
-                        <li
-                          key={event.id}
-                          className="flex items-center gap-3 py-2.5"
-                        >
-                          <span className="flex w-11 shrink-0 flex-col items-center rounded-xl border border-[#FFD84D]/25 bg-[#FFD84D]/[0.07] py-1.5 text-[#FFD84D]">
-                            <span className="text-base leading-none font-bold">
-                              {parts.day}
-                            </span>
-                            <span className="mt-0.5 text-[9px] font-semibold tracking-wider uppercase">
-                              {new Intl.DateTimeFormat(locale, {
-                                month: "short",
-                                timeZone: tz,
-                              }).format(event.instant)}
-                            </span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              jumpToEvent(event);
-                              setEventsOpen(false);
-                            }}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <span className="block truncate text-sm font-medium text-slate-100">
-                              {isEnglish ? event.nameEn : event.nameVi}
-                            </span>
-                            <span className="block truncate text-xs text-slate-400">
-                              {formatTimeInTz(tz, event.instant, locale)} ·{" "}
-                              {isEnglish ? event.noteEn : event.noteVi}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void toggleReminder(event)}
-                            aria-pressed={reminded}
-                            aria-label={reminded ? t("reminded") : t("remind")}
-                            title={reminded ? t("reminded") : t("remind")}
-                            className={cn(
-                              "shrink-0 rounded-full border p-2 transition-colors",
-                              reminded
-                                ? "border-[#FFD84D]/60 bg-[#FFD84D]/15 text-[#FFD84D]"
-                                : "border-white/10 text-slate-400 hover:bg-white/10 hover:text-white",
-                            )}
-                          >
-                            {reminded ? (
-                              <BellRing className="size-4" />
-                            ) : (
-                              <Bell className="size-4" />
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-                    {t("eventsNote")}
-                  </p>
-                </div>
-              </SheetContent>
-            </Sheet>
 
           </div>
         </div>
