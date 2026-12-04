@@ -1035,22 +1035,21 @@ export function NightSky() {
     (preset: "now" | "sunset" | "midnight" | "sunrise") => {
       setActiveMoment(null);
       if (preset === "now") {
-        /* "Bây giờ" là nút trở về hiện tại. Tour đang chạy thì kết
-           thúc luôn và trả khung về cách đóng khung mặc định lúc mở
-           trang (hướng Nam, el_off 0, góc nhìn 30° — đúng trạng thái
-           engine khởi tạo). Trước đây nút này chỉ đặt lại giờ: tour
-           vẫn chạy, khung vẫn chĩa vào điểm dừng cuối của tour và
-           giữ nguyên mức phóng to ở đó, nên người đọc thấy một mảnh
-           trời lạ dù giờ đã đúng — Linh báo 2026-12-04 là bấm "Bây
-           giờ" sau tour không ra bầu trời bây giờ nữa. */
-        if (tour) {
-          setTour(null);
-          setTourNotice(false);
-          setSelected(null);
-          setFocusRequest({ azimuthDeg: 180, nonce: Date.now() });
-          setElevationRequest({ elevationDeg: 0, nonce: Date.now() });
-          setFovRequest({ fovDeg: 30, nonce: Date.now() });
-        }
+        /* "Bây giờ" là nút trở về hiện tại TOÀN DIỆN: giờ hiện tại +
+           khung mặc định lúc mở trang (hướng Nam, el_off 0, góc nhìn
+           30° — đúng trạng thái engine khởi tạo) + bỏ chọn + kết thúc
+           tour nếu đang chạy. Bản đầu (PR #214) chỉ trả khung khi tour
+           ĐANG chạy; nhưng tour kết thúc (đi hết các điểm dừng hoặc
+           đóng thẻ tour) cũng để khung lại ở điểm dừng cuối — lúc đó
+           `tour` đã là null, nút chỉ còn đặt lại giờ và người đọc vẫn
+           kẹt ở một mảnh trời lạ. Linh báo đúng trường hợp đó chiều
+           2026-12-04, nên việc trả khung không còn điều kiện nữa. */
+        setTour(null);
+        setTourNotice(false);
+        setSelected(null);
+        setFocusRequest({ azimuthDeg: 180, nonce: Date.now() });
+        setElevationRequest({ elevationDeg: 0, nonce: Date.now() });
+        setFovRequest({ fovDeg: 30, nonce: Date.now() });
         setViewedTime(new Date());
       } else if (preset === "midnight") {
         // 00:00 ở CUỐI ngày địa phương đang xem (đầu ngày hôm sau): dòng
