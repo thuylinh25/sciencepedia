@@ -66,6 +66,7 @@ function CameraRig({
     goal.current = { pos: HOME_POSITION.clone(), target: HOME_TARGET.clone() };
   }
   if (focus !== lastFocus.current) {
+    const hadFocus = lastFocus.current !== null;
     lastFocus.current = focus;
     if (focus) {
       const dir = camera.position.clone().sub(focus.center).normalize();
@@ -74,6 +75,11 @@ function CameraRig({
         pos: focus.center.clone().add(dir.multiplyScalar(dist)),
         target: focus.center.clone(),
       };
+    } else if (hadFocus) {
+      // Bỏ chọn một bào quan: bay về khung toàn cảnh mặc định (cùng đích
+      // với nút "Về toàn cảnh") — thiếu nhánh này camera đứng yên ở cự
+      // ly gần sau khi bỏ chọn (Linh báo 2026-12-04).
+      goal.current = { pos: HOME_POSITION.clone(), target: HOME_TARGET.clone() };
     }
   }
 

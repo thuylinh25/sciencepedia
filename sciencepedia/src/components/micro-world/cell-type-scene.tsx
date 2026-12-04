@@ -86,6 +86,7 @@ function CameraRig({
     if (home) flyHome(home);
   }
   if (focus !== lastFocus.current) {
+    const hadFocus = lastFocus.current !== null;
     lastFocus.current = focus;
     if (focus) {
       const dir = camera.position.clone().sub(focus.center).normalize();
@@ -94,6 +95,12 @@ function CameraRig({
         pos: focus.center.clone().add(dir.multiplyScalar(dist)),
         target: focus.center.clone(),
       };
+    } else if (hadFocus && home) {
+      // Bỏ chọn một phần: bay về khung toàn cảnh mặc định. Thiếu nhánh
+      // này, camera đứng yên ở cự ly gần của phần vừa chọn (Linh báo
+      // 2026-12-04 trên trang tế bào trứng: bỏ chọn xong mô hình vẫn to,
+      // không về kích thước ban đầu).
+      flyHome(home);
     }
   }
 
