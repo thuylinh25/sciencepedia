@@ -17,15 +17,25 @@ const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
  * dài nhất = 8, nhưng tỉ lệ các trục khác nhau hẳn (sợi cơ nằm dài, hồng
  * cầu dẹt), nên vị trí nhà tính từ bán kính bao thay vì số cứng.
  */
+/** Tốc độ tự xoay thủ công: ~10°/giây — đủ chậm để ngắm, đủ nhanh để
+ * nhận ra ngay là mô hình đang xoay (bản cũ dùng autoRotate của
+ * OrbitControls: tốc độ tính theo SỐ KHUNG HÌNH chứ không theo thời
+ * gian, lại bị vòng bay-về-nhà nuốt mất khi đích chưa xoá — đo thật trên
+ * production 2026-12-04: đứng yên hoàn toàn sau 40 giây). */
+const SPIN_RAD_PER_SEC = 0.18;
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
+
 function CameraRig({
   home,
   focus,
   homeSignal,
+  spin,
   controls,
 }: {
   home: GroupBounds | null;
   focus: GroupBounds | null;
   homeSignal: number;
+  spin: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
 }) {
   const { camera } = useThree();
@@ -35,6 +45,23 @@ function CameraRig({
   const lastHome = useRef(homeSignal);
   const lastHomeBounds = useRef<GroupBounds | null>(null);
   const lastFocus = useRef<GroupBounds | null>(null);
+  const interacting = useRef(false);
+  const attachedTo = useRef<OrbitControlsImpl | null>(null);
+
+  // Người dùng bắt đầu kéo là đích bay bị huỷ ngay và tự xoay tạm dừng:
+  // trước đây rig cứ kéo camera về đích trong lúc người dùng kéo, tạo
+  // cảm giác mô hình "không xoay được" ở những lần kéo đầu tiên.
+  if (controls.current && attachedTo.current !== controls.current) {
+    attachedTo.current = controls.current;
+    const c = controls.current;
+    c.addEventListener("start", () => {
+      interacting.current = true;
+      goal.current = null;
+    });
+    c.addEventListener("end", () => {
+      interacting.current = false;
+    });
+  }
 
   const flyHome = (h: GroupBounds) => {
     // Mô hình thuôn dài (elongation > 4, vd tinh trùng) gần như lấp đầy
@@ -72,13 +99,24 @@ function CameraRig({
 
   useFrame((_, delta) => {
     const ctrl = controls.current;
-    if (!ctrl || !goal.current) return;
-    const k = 1 - Math.exp(-delta * 3.2);
-    camera.position.lerp(goal.current.pos, k);
-    ctrl.target.lerp(goal.current.target, k);
-    ctrl.update();
-    if (camera.position.distanceTo(goal.current.pos) < 0.03) {
-      goal.current = null;
+    if (!ctrl) return;
+    if (goal.current) {
+      const k = 1 - Math.exp(-delta * 3.2);
+      camera.position.lerp(goal.current.pos, k);
+      ctrl.target.lerp(goal.current.target, k);
+      ctrl.update();
+      if (camera.position.distanceTo(goal.current.pos) < 0.03) {
+        goal.current = null;
+      }
+      return;
+    }
+    if (spin && !interacting.current) {
+      const offset = camera.position
+        .clone()
+        .sub(ctrl.target)
+        .applyAxisAngle(UP_AXIS, delta * SPIN_RAD_PER_SEC);
+      camera.position.copy(ctrl.target).add(offset);
+      ctrl.update();
     }
   });
   return null;
@@ -130,8 +168,6 @@ export function CellTypeScene({
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        autoRotate={autoRotate && !selected}
-        autoRotateSpeed={0.7}
         minDistance={1}
         maxDistance={34}
       />
@@ -139,6 +175,7 @@ export function CellTypeScene({
         home={bounds.__all ?? null}
         focus={selected ? (bounds[selected] ?? null) : null}
         homeSignal={homeSignal}
+        spin={autoRotate && !selected}
         controls={controls}
       />
     </Canvas>
