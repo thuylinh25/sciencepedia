@@ -37,7 +37,13 @@ function CameraRig({
   const lastFocus = useRef<GroupBounds | null>(null);
 
   const flyHome = (h: GroupBounds) => {
-    const dist = THREE.MathUtils.clamp(h.radius * 2.05, 3.5, 30);
+    // Mô hình thuôn dài (elongation > 4, vd tinh trùng) gần như lấp đầy
+    // đường kính cầu bao khi nằm chéo — hệ số 2.05 sẽ cắt mất đầu đuôi
+    // (QA preview tinh trùng 2026-12-04: chót đuôi bị cắt ở mép phải).
+    // Các mô hình này lùi về hệ số vừa khít cầu bao; mô hình gọn giữ
+    // nguyên khung hình đã duyệt.
+    const factor = (h.elongation ?? 1) > 4 ? 3.1 : 2.05;
+    const dist = THREE.MathUtils.clamp(h.radius * factor, 3.5, 30);
     goal.current = {
       pos: h.center.clone().add(HOME_DIR.clone().multiplyScalar(dist)),
       target: h.center.clone(),

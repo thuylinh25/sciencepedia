@@ -6,9 +6,11 @@ import { assetUrl } from "@/lib/asset";
  *
  * Cùng quy tắc với bậc thang kích thước trong `models.ts`: một mô hình
  * CHƯA có trang thật thì `href` để trống và thẻ của nó KHÔNG được vẽ thành
- * liên kết bấm được — dựng liên kết chết còn tệ hơn không dựng gì. DNA nằm
- * ở đây với `status: "soon"` đúng vì lý do đó: thẻ hiện ở hub để người đọc
- * biết nó đang được xây, nhưng không dẫn đi đâu cả.
+ * liên kết bấm được — dựng liên kết chết còn tệ hơn không dựng gì. Tế bào
+ * trứng nằm ở đây với `status: "soon"` đúng vì lý do đó: khảo sát
+ * 2026-12-04 không tìm được mô hình trứng nào đạt chuẩn trên Sketchfab,
+ * thẻ hiện ở hub để người đọc biết nó đang được tìm nguồn, nhưng không
+ * dẫn đi đâu cả.
  */
 export type MicroModel = {
   id: string;
@@ -56,6 +58,36 @@ export const MICRO_MODELS: MicroModel[] = [
       "The one cell that throws away its own nucleus: a biconcave disc carrying some 300 million haemoglobin molecules, built only to transport oxygen.",
     image: assetUrl("explore/red-blood-cell.jpg"),
     color: "#e05252",
+  },
+  {
+    id: "white-blood-cell",
+    href: "/micro-world/white-blood-cell",
+    status: "live",
+    name: "Bạch cầu trung tính",
+    nameEn: "Neutrophil",
+    scale: "~10–12 µm",
+    scaleEn: "~10–12 µm",
+    blurb:
+      "Loại bạch cầu đông nhất: màng trong mờ nhìn xuyên vào nhân tím chia 3–5 thùy, hàng trăm hạt enzyme và bộ máy Golgi — bấm vào từng phần để xem.",
+    blurbEn:
+      "The most abundant white blood cell: through its translucent membrane you can see the purple 3–5-lobed nucleus, hundreds of enzyme granules and the Golgi apparatus — click each part to explore.",
+    image: assetUrl("explore/white-blood-cell.jpg"),
+    color: "#a78bfa",
+  },
+  {
+    id: "platelet",
+    href: "/micro-world/platelet",
+    status: "live",
+    name: "Tiểu cầu",
+    nameEn: "Platelet",
+    scale: "~2–4 µm",
+    scaleEn: "~2–4 µm",
+    blurb:
+      "Mảnh tế bào nhỏ nhất trong máu, không có nhân: mô hình cho thấy nó ở trạng thái hoạt hoá — phình to, mọc chân giả gai góc để bịt vết thương.",
+    blurbEn:
+      "The blood's smallest fragment, with no nucleus: the model shows it activated — swollen and sprouting spiky pseudopods to plug a wound.",
+    image: assetUrl("explore/platelet.jpg"),
+    color: "#ef4444",
   },
   {
     id: "neuron",
@@ -133,17 +165,32 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#a5b4fc",
   },
   {
-    id: "dna",
+    id: "egg-cell",
     status: "soon",
+    name: "Tế bào trứng",
+    nameEn: "Egg Cell (Ovum)",
+    scale: "~100 µm",
+    scaleEn: "~100 µm",
+    blurb:
+      "Tế bào lớn nhất của cơ thể người — to đến mức nhìn thấy bằng mắt thường như một chấm nhỏ. Mô hình đạt chuẩn cho loại tế bào này vẫn đang được tìm nguồn.",
+    blurbEn:
+      "The human body's largest cell — big enough to see with the naked eye as a tiny dot. A model good enough for this cell is still being sourced.",
+    color: "#fbbf24",
+  },
+  {
+    id: "dna",
+    href: "/micro-world/dna",
+    status: "live",
     name: "DNA",
     nameEn: "DNA",
     scale: "~2 nm bề rộng",
     scaleEn: "~2 nm wide",
     blurb:
-      "Chuỗi xoắn kép ở cấp độ phân tử: xoay quanh từng cặp base và xem thông tin di truyền được ghi lại như thế nào.",
+      "Chuỗi xoắn kép ở cấp độ phân tử: hai dải ruy-băng là khung đường–phosphate, các que ở giữa là từng cặp base — xoay quanh chúng và xem thông tin di truyền được ghi lại như thế nào.",
     blurbEn:
-      "The double helix at molecular scale: orbit around each base pair and see how genetic information is written.",
-    color: "#38bdf8",
+      "The double helix at molecular scale: two ribbons form the sugar–phosphate backbone and the sticks between them are the base pairs — orbit around them and see how genetic information is written.",
+    image: assetUrl("explore/dna.jpg"),
+    color: "#f472b6",
   },
 ];
 

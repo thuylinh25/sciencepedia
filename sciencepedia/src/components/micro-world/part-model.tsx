@@ -9,6 +9,9 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 export type GroupBounds = {
   center: THREE.Vector3;
   radius: number;
+  /** Tỉ lệ dài nhất / nhì của hộp bao — chỉ đặt cho __all; mô hình càng
+   * thuôn dài, khung hình mặc định càng phải lùi xa để khỏi cắt đầu đuôi. */
+  elongation?: number;
 };
 
 export type PartBoundsMap = Record<string, GroupBounds> & {
@@ -106,9 +109,12 @@ export function PartModel({
 
     const bounds: PartBoundsMap = {};
     const all = new THREE.Box3().setFromObject(root);
+    const allSize = all.getSize(new THREE.Vector3());
+    const dims = [allSize.x, allSize.y, allSize.z].sort((a, b) => b - a);
     bounds.__all = {
       center: all.getCenter(new THREE.Vector3()),
-      radius: all.getSize(new THREE.Vector3()).length() / 2,
+      radius: allSize.length() / 2,
+      elongation: dims[1] > 0 ? dims[0] / dims[1] : 1,
     };
     for (const [gid, groupRoot] of groupRoots) {
       const box = new THREE.Box3().setFromObject(groupRoot);

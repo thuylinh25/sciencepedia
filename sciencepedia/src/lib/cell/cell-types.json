@@ -381,6 +381,235 @@
         "en": "Made in the testes, then travels through the female reproductive tract to find the egg",
         "vi": "Được tạo ra trong tinh hoàn, rồi di chuyển qua đường sinh dục nữ để tìm trứng"
       }
+    },
+    {
+      "accent": "#ef4444",
+      "credit": {
+        "author": "i.isabelgordon",
+        "license": "CC BY 4.0",
+        "title": "blood platelet / thrombocyte",
+        "url": "https://sketchfab.com/3d-models/08fed7ab59514804b07804e40a57ef33"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "A platelet is not a complete cell: it is a fragment broken off a megakaryocyte, a giant bone-marrow cell, and it has no nucleus at all.",
+            "vi": "Tiểu cầu không phải một tế bào hoàn chỉnh: nó là mảnh vỡ tách ra từ megakaryocyte — tế bào khổng lồ trong tuỷ xương — và không hề có nhân."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "A platelet lives only about 10 days in the blood; every microlitre of blood holds 150,000–400,000 of them on standby.",
+            "vi": "Một tiểu cầu chỉ sống khoảng 10 ngày trong máu; mỗi microlit máu có tới 150.000–400.000 tiểu cầu luôn sẵn sàng trực chiến."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "This model shows a platelet in its ACTIVATED state: when it senses a torn vessel wall, it swells and sprouts spiky pseudopods — exactly as modelled here — to stick fast and hook onto its neighbours, forming a plug.",
+            "vi": "Mô hình này cho thấy tiểu cầu ở trạng thái HOẠT HOÁ: khi phát hiện thành mạch bị rách, tiểu cầu phình ra và mọc hàng loạt chân giả gai góc như trong mô hình để bám dính và móc nối với nhau thành nút bịt vết thương."
+          }
+        }
+      ],
+      "id": "platelet",
+      "model": "models/platelet.glb",
+      "name": {
+        "en": "Platelet",
+        "vi": "Tiểu cầu"
+      },
+      "parts": [],
+      "role": {
+        "en": "Sticks to torn vessel walls, piles into a plug and kicks off blood clotting.",
+        "vi": "Dính vào thành mạch bị rách, kết thành nút chặn máu và khởi động quá trình đông máu."
+      },
+      "size": {
+        "en": "Only 2–4 µm — the smallest of the blood's formed elements",
+        "vi": "Chỉ 2–4 µm — nhỏ nhất trong các thành phần hữu hình của máu"
+      },
+      "tagline": {
+        "en": "A nucleus-free cell fragment — the blood vessel's first responder, plugging wounds",
+        "vi": "Mảnh tế bào không nhân — “lính cứu hoả” của mạch máu, chuyên bịt vết thương"
+      },
+      "where": {
+        "en": "Born in the bone marrow, then circulating in the blood everywhere",
+        "vi": "Sinh ra trong tuỷ xương, rồi lưu thông theo máu khắp cơ thể"
+      }
+    },
+    {
+      "accent": "#a78bfa",
+      "credit": {
+        "author": "victoria.z.maung",
+        "license": "CC BY 4.0",
+        "title": "Neutrophil-Final",
+        "url": "https://sketchfab.com/3d-models/829962af9e004626b7e9dbbb353013ae"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Neutrophils make up 50–70% of all white blood cells — the most numerous white cell type, and usually the first immune cells to arrive at an infection.",
+            "vi": "Bạch cầu trung tính chiếm 50–70% tổng số bạch cầu — đông nhất trong các loại bạch cầu, và thường là tế bào miễn dịch đầu tiên có mặt tại ổ nhiễm trùng."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Its nucleus splits into 3–5 lobes joined by thin chromatin strands — the older the cell, the more lobes. That segmented nucleus is its signature under the microscope.",
+            "vi": "Nhân của nó chia thành 3–5 thùy nối nhau bằng sợi nhiễm sắc mảnh — tế bào càng “già”, nhân càng nhiều thùy. Hình nhân này là dấu hiệu nhận biết nó dưới kính hiển vi."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "After swallowing and killing bacteria, a neutrophil usually dies in the act; its remains, together with the dead bacteria, are the main ingredient of pus.",
+            "vi": "Sau khi nuốt và giết vi khuẩn, bạch cầu trung tính thường chết theo; xác của chúng cùng vi khuẩn chết là thành phần chính của mủ."
+          }
+        }
+      ],
+      "id": "white-blood-cell",
+      "model": "models/white-blood-cell.glb",
+      "name": {
+        "en": "Neutrophil",
+        "vi": "Bạch cầu trung tính"
+      },
+      "parts": [
+        {
+          "id": "membrane",
+          "name": {
+            "en": "Cell membrane",
+            "vi": "Màng tế bào"
+          },
+          "note": {
+            "en": "The membrane wrapping the cell — drawn translucent in this model so the structures inside stay visible.",
+            "vi": "Lớp màng bao quanh tế bào — trong mô hình được vẽ trong mờ để nhìn thấy các cấu trúc bên trong."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Multi-lobed nucleus",
+            "vi": "Nhân nhiều thùy"
+          },
+          "note": {
+            "en": "The big purple mass split into lobes joined by thin strands — the signature of a mature neutrophil.",
+            "vi": "Khối tím lớn chia thành các thùy nối nhau bằng sợi mảnh — dấu hiệu đặc trưng của bạch cầu trung tính trưởng thành."
+          }
+        },
+        {
+          "id": "granules",
+          "name": {
+            "en": "Cytoplasmic granules",
+            "vi": "Các hạt bào tương"
+          },
+          "note": {
+            "en": "Hundreds of small sacs of digestive enzymes and bacteria-killing chemicals — the weapons used to break down swallowed bacteria.",
+            "vi": "Hàng trăm hạt nhỏ chứa enzyme tiêu hoá và chất diệt khuẩn — vũ khí dùng để phân huỷ vi khuẩn đã nuốt vào."
+          }
+        },
+        {
+          "id": "golgi",
+          "name": {
+            "en": "Golgi apparatus",
+            "vi": "Bộ máy Golgi"
+          },
+          "note": {
+            "en": "The teal stack of flattened sacs: where proteins and enzymes are packaged into granules.",
+            "vi": "Chồng túi dẹt màu xanh ngọc: nơi đóng gói protein và enzyme vào các hạt bào tương."
+          }
+        },
+        {
+          "id": "mitochondria",
+          "name": {
+            "en": "Mitochondria",
+            "vi": "Ti thể"
+          },
+          "note": {
+            "en": "The pink bean shapes — a neutrophil keeps few mitochondria, because it draws most of its energy from oxygen-free glycolysis.",
+            "vi": "Các hạt đậu màu hồng — bạch cầu trung tính có khá ít ti thể, vì nó lấy năng lượng chủ yếu từ quá trình đường phân không cần oxy."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The exported model file had lost its colours (only grey shapes remained) — Sciencepedia repainted it to match the author's own Sketchfab presentation (purple nucleus, orange granules, teal Golgi, pink mitochondria) and made the membrane translucent; a solid inner fill sphere was removed so the organelles can be seen.",
+        "vi": "Màu gốc của file mô hình đã bị mất khi tác giả xuất bản (chỉ còn các khối xám) — Sciencepedia tô lại theo đúng bản trình bày của tác giả trên Sketchfab (nhân tím, hạt cam, Golgi xanh ngọc, ti thể hồng) và làm màng trong mờ; một khối cầu đặc lấp đầy bên trong đã được bỏ đi để nhìn thấy các bào quan."
+      },
+      "role": {
+        "en": "Swims to infection sites, engulfs bacteria whole and digests them with the enzyme granules in its cytoplasm.",
+        "vi": "Bơi tới ổ viêm, nuốt trọn vi khuẩn rồi tiêu hoá chúng bằng các hạt enzyme trong bào tương."
+      },
+      "size": {
+        "en": "10–12 µm across — nearly twice a red blood cell",
+        "vi": "Đường kính 10–12 µm — to gần gấp đôi hồng cầu"
+      },
+      "tagline": {
+        "en": "The most abundant white blood cell — the first responder that swallows bacteria",
+        "vi": "Loại bạch cầu đông nhất — “lính tiên phong” chuyên nuốt vi khuẩn"
+      },
+      "where": {
+        "en": "Born in the bone marrow, patrolling the blood and the tissues",
+        "vi": "Sinh ra trong tuỷ xương, tuần tra trong máu và các mô khắp cơ thể"
+      }
+    },
+    {
+      "accent": "#f472b6",
+      "credit": {
+        "author": "gvsu-chem",
+        "license": "CC BY 4.0",
+        "title": "B-DNA ribbon (backbone) + sticks (bases)",
+        "url": "https://sketchfab.com/3d-models/84919dbce27b46309e71e75ad9c64c90"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 14 (DNA Structure and Function)",
+          "text": {
+            "en": "The commonest form — B-DNA, as modelled here — is about 2 nm wide; each full turn of the helix spans ~3.4 nm and holds about 10.5 base pairs.",
+            "vi": "Dạng xoắn kép phổ biến nhất — DNA-B như trong mô hình — rộng khoảng 2 nm; mỗi vòng xoắn đầy đủ dài ~3,4 nm và chứa khoảng 10,5 cặp base."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 14 (DNA Structure and Function)",
+          "text": {
+            "en": "The four bases pair by a strict rule: A always pairs with T through 2 hydrogen bonds, G with C through 3 — so the two strands are complementary copies, and the cell can replicate them faithfully.",
+            "vi": "Bốn base bắt cặp theo quy tắc cứng: A luôn cặp với T bằng 2 liên kết hydro, G luôn cặp với C bằng 3 liên kết — nhờ vậy hai mạch là bản sao bù trừ của nhau và tế bào sao chép chúng rất chính xác."
+          }
+        },
+        {
+          "source": "National Human Genome Research Institute (NHGRI)",
+          "text": {
+            "en": "The human genome holds about 3 billion base pairs — typed out, it would fill roughly 200 telephone books of 1,000 pages.",
+            "vi": "Bộ gen người gồm khoảng 3 tỉ cặp base — nếu gõ thành chữ, nó tương đương khoảng 200 cuốn danh bạ dày 1.000 trang."
+          }
+        }
+      ],
+      "id": "dna",
+      "model": "models/dna.glb",
+      "name": {
+        "en": "DNA",
+        "vi": "DNA"
+      },
+      "parts": [],
+      "presentationNote": {
+        "en": "How to read the model: the two twisting ribbons (salmon and magenta) are the sugar–phosphate backbones of the two strands; the coloured sticks between them are the paired nitrogen bases — coloured by atom, in the style of the VMD software the author used.",
+        "vi": "Cách đọc mô hình: hai dải ruy-băng xoắn (hồng nhạt và đỏ tươi) là khung đường–phosphate của hai mạch; các que nhiều màu ở giữa là các base nitơ đang bắt cặp — màu tô theo nguyên tử, theo phong cách phần mềm VMD mà tác giả dùng để dựng mô hình."
+      },
+      "role": {
+        "en": "Stores genetic information as a sequence of four bases — the blueprint from which the cell builds every protein.",
+        "vi": "Lưu trữ thông tin di truyền dưới dạng trình tự bốn loại base — bản thiết kế để tế bào chế tạo mọi protein."
+      },
+      "size": {
+        "en": "Only ~2 nm wide; the DNA in one human cell would stretch to about 2 m uncoiled",
+        "vi": "Rộng chỉ ~2 nm; DNA trong một tế bào người duỗi thẳng sẽ dài khoảng 2 m"
+      },
+      "tagline": {
+        "en": "The double helix — the instruction book every living thing is built from",
+        "vi": "Chuỗi xoắn kép — cuốn “sách hướng dẫn” xây dựng nên mọi sinh vật"
+      },
+      "where": {
+        "en": "Inside the nucleus of nearly every cell — plus a small separate supply in mitochondria",
+        "vi": "Trong nhân của gần như mọi tế bào — và một lượng nhỏ riêng trong ti thể"
+      }
     }
   ]
 }
