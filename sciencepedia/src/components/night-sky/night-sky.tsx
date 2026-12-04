@@ -76,9 +76,11 @@ import {
   wallTimeToUtc,
 } from "@/lib/night-sky/timezone";
 import {
+  SKY_CATALOG,
   findCatalogEntry,
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
+import type { PickCandidate } from "@/lib/night-sky/pick";
 import { halleyReport, type CometReport } from "@/lib/night-sky/comets";
 import {
   upcomingSkyEvents,
@@ -552,6 +554,45 @@ export function NightSky() {
     () => (engine ? upcomingSkyEvents(engine, tz, new Date(), 12) : []),
     [engine, tz],
   );
+
+  /* Thiên thể bấm-chọn được thẳng trên khung (Linh báo 2026-12-04:
+     bấm vào một vật thể trong ảnh mà không hiện thông tin). SkyCanvas
+     khớp điểm bấm với các vị trí này trong không gian màn hình. Chỉ
+     thiên thể TRÊN chân trời mới vào danh sách: ở dưới chân trời thì
+     phép chiếu stereo đặt điểm rất xa vị trí thật trên khung. Sao
+     chổi Halley không nằm trong danh sách — nó không thuộc danh mục
+     chọn bằng tìm kiếm. */
+  const pickCandidates = useMemo<PickCandidate[]>(() => {
+    if (!engine || !report) return [];
+    const out: PickCandidate[] = [];
+    const push = (id: string, altDeg: number, azDeg: number) => {
+      if (altDeg > 0) out.push({ id, altDeg, azDeg });
+    };
+    push("sun", report.sun.altitudeDeg, report.sun.azimuthDeg);
+    for (const bodyReport of [report.moon, ...report.planets]) {
+      const entry = SKY_CATALOG.find((e) => e.body === bodyReport.body);
+      if (entry) push(entry.id, bodyReport.altitudeDeg, bodyReport.azimuthDeg);
+    }
+    for (const entry of SKY_CATALOG) {
+      if (
+        entry.type !== "star" ||
+        entry.raHours === undefined ||
+        entry.decDeg === undefined
+      ) {
+        continue;
+      }
+      const pos = equatorialAltAz(
+        engine,
+        entry.raHours,
+        entry.decDeg,
+        observer.lat,
+        observer.lon,
+        reportTime,
+      );
+      push(entry.id, pos.altitudeDeg, pos.azimuthDeg);
+    }
+    return out;
+  }, [engine, report, observer.lat, observer.lon, reportTime]);
   const [eventsOpen, setEventsOpen] = useState(false);
 
   /* Tên rút gọn cho dòng sự kiện ở thẻ gọn: bỏ tiền tố "Mưa sao băng"
@@ -783,6 +824,16 @@ export function NightSky() {
      danh tính hàm) đổi. */
   const selectObjectRef = useRef(selectObject);
   selectObjectRef.current = selectObject;
+
+  /* Bấm thẳng lên khung trời: SkyCanvas đã khớp được id thiên thể
+     gần điểm bấm nhất — từ đây đi đúng đường chọn như tìm kiếm. */
+  const handlePick = useCallback(
+    (id: string) => {
+      const entry = findCatalogEntry(id);
+      if (entry) selectObject(entry);
+    },
+    [selectObject],
+  );
 
   const useMyLocation = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -1752,6 +1803,8 @@ export function NightSky() {
                   setViewFov(fov);
                 }}
                 onCursor={handleCursor}
+                pickCandidates={pickCandidates}
+                onPick={handlePick}
                 markerTarget={markerTarget}
                 onMarkerPos={setMarkerPos}
                 selectionTarget={selectionTarget}

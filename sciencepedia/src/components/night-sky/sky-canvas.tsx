@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { zoomFov } from "@/components/night-sky/sky-format";
 import {
+  nearestPickCandidateId,
+  type PickCandidate,
+} from "@/lib/night-sky/pick";
+import {
   PhotoLayer,
   type PhotoViewState,
 } from "@/components/night-sky/photo-layer";
@@ -191,6 +195,12 @@ async function createSkyEngine(
         `null` = con trỏ đã rời canvas, hoặc điểm đó nằm ngoài vùng
         phép chiếu tính ngược được (engine không cho số thì không bịa). */
     onCursor: (pos: SkyCursorPos | null) => void;
+    /** Bấm (không kéo) lên khung: trang nhận id của thiên thể gần
+        điểm bấm nhất trong danh sách nó đưa qua `getPickCandidates`. */
+    onPick: (id: string) => void;
+    /** Danh sách thiên thể chọn được — đọc tại lúc bấm chứ không
+        chốt lúc tạo instance, vì vị trí đổi theo giờ đang xem. */
+    getPickCandidates: () => readonly PickCandidate[];
     /** Trạng thái nền ảnh thật tại lúc tạo instance (trang bật chế
         độ Thực tế trước khi engine dựng xong vẫn áp đúng). */
     photoMode: boolean;
@@ -199,6 +209,25 @@ async function createSkyEngine(
   await ensureEngineScripts();
   const S = window.S;
   if (!S?.virtualsky) throw new Error("VirtualSky không khởi tạo được");
+
+  /* Phép chiếu dùng chung cho `projectAltAz` của handle và callback
+     click ở dưới: instance chưa tồn tại khi khai báo options của
+     engine, nên đi qua một biến gán ngay sau khi instance tạo xong —
+     callback chỉ chạy khi người đọc bấm, tức là sau đó rất lâu. */
+  let projectImpl: (
+    altitudeDeg: number,
+    azimuthDeg: number,
+  ) => { xPct: number; yPct: number; xPx: number; yPx: number } | null =
+    () => null;
+
+  /* Điểm pointerdown gần nhất trên khung — để phân biệt BẤM với KÉO:
+     engine bắn sự kiện click cả sau một cú kéo xoay trời, nên không
+     lọc thì mỗi lần kéo xong là một thiên thể bị chọn oan. */
+  let downClient: { x: number; y: number } | null = null;
+  const trackPointerDown = (event: PointerEvent) => {
+    downClient = { x: event.clientX, y: event.clientY };
+  };
+  element.addEventListener("pointerdown", trackPointerDown);
 
   const instance = S.virtualsky({
     id: ENGINE_ID,
@@ -248,6 +277,43 @@ async function createSkyEngine(
         );
       },
       mouseout: () => options.onCursor(null),
+      // Engine gọi ở mỗi click với sự kiện đã gắn `x`/`y` (px trong
+      // hệ toạ độ canvas) — cùng khuôn `getXY` với cursor ở trên.
+      click: (event: {
+        x?: unknown;
+        y?: unknown;
+        clientX?: unknown;
+        clientY?: unknown;
+        originalEvent?: { clientX?: unknown; clientY?: unknown };
+      }) => {
+        const num = (value: unknown): number | null =>
+          typeof value === "number" && Number.isFinite(value) ? value : null;
+        const clickX = num(event?.x);
+        const clickY = num(event?.y);
+        if (clickX === null || clickY === null) return;
+        // Lọc kéo: điểm nhả chuột lệch điểm nhấn quá 7px (hệ toạ độ
+        // viewport) là một cú kéo xoay trời, không phải cú bấm chọn.
+        const clientX =
+          num(event?.clientX) ?? num(event?.originalEvent?.clientX);
+        const clientY =
+          num(event?.clientY) ?? num(event?.originalEvent?.clientY);
+        if (downClient && clientX !== null && clientY !== null) {
+          if (Math.hypot(clientX - downClient.x, clientY - downClient.y) > 7)
+            return;
+        }
+        const candidates = options.getPickCandidates();
+        if (candidates.length === 0 || !instance.wide || !instance.tall)
+          return;
+        const id = nearestPickCandidateId(
+          candidates,
+          (altDeg, azDeg) => projectImpl(altDeg, azDeg),
+          clickX,
+          clickY,
+          22,
+          { width: instance.wide, height: instance.tall },
+        );
+        if (id) options.onPick(id);
+      },
     },
   });
 
@@ -260,6 +326,28 @@ async function createSkyEngine(
      `az_off + 180`, và muốn tới một phương vị tuyệt đối thì cộng phần chênh
      ngắn nhất. Giá trị đầu 180 khớp tuỳ chọn `az` truyền lúc tạo instance. */
   let currentAzimuth = 180;
+  projectImpl = (altitudeDeg, azimuthDeg) => {
+    if (
+      typeof instance.azel2xy !== "function" ||
+      !instance.wide ||
+      !instance.tall
+    )
+      return null;
+    const pos = instance.azel2xy(
+      ((azimuthDeg - instance.az_off) * Math.PI) / 180,
+      (altitudeDeg * Math.PI) / 180,
+      instance.wide,
+      instance.tall,
+    );
+    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y))
+      return null;
+    return {
+      xPct: (pos.x / instance.wide) * 100,
+      yPct: (pos.y / instance.tall) * 100,
+      xPx: pos.x,
+      yPx: pos.y,
+    };
+  };
   let zoomAnim: number | null = null;
 
   return {
@@ -292,26 +380,7 @@ async function createSkyEngine(
       return (((instance.az_off + 180) % 360) + 360) % 360;
     },
     projectAltAz(altitudeDeg, azimuthDeg) {
-      if (
-        typeof instance.azel2xy !== "function" ||
-        !instance.wide ||
-        !instance.tall
-      )
-        return null;
-      const pos = instance.azel2xy(
-        ((azimuthDeg - instance.az_off) * Math.PI) / 180,
-        (altitudeDeg * Math.PI) / 180,
-        instance.wide,
-        instance.tall,
-      );
-      if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y))
-        return null;
-      return {
-        xPct: (pos.x / instance.wide) * 100,
-        yPct: (pos.y / instance.tall) * 100,
-        xPx: pos.x,
-        yPx: pos.y,
-      };
+      return projectImpl(altitudeDeg, azimuthDeg);
     },
     getFov() {
       return instance.fov;
@@ -370,6 +439,7 @@ async function createSkyEngine(
       instance.resize();
     },
     destroy() {
+      element.removeEventListener("pointerdown", trackPointerDown);
       if (zoomAnim !== null) cancelAnimationFrame(zoomAnim);
       zoomAnim = null;
       // Mọi lớp phủ của engine (canvas, hộp thông tin, trợ giúp, ghi công)
@@ -390,6 +460,8 @@ export function SkyCanvas({
   onAzimuth,
   onFov,
   onCursor,
+  pickCandidates,
+  onPick,
   focusRequest,
   zoomRequest,
   fovRequest,
@@ -419,6 +491,11 @@ export function SkyCanvas({
       hơn nhịp render nhiều, nên phía nhận phải cập nhật kiểu ra lệnh
       (ghi thẳng DOM), không setState theo từng lần gọi. */
   onCursor?: (pos: SkyCursorPos | null) => void;
+  /** Thiên thể chọn được bằng cách bấm thẳng lên khung (trang tính
+      vị trí hiện tại của chúng); SkyCanvas khớp điểm bấm trong không
+      gian màn hình rồi gọi `onPick` với id của thiên thể trúng. */
+  pickCandidates?: readonly PickCandidate[];
+  onPick?: (id: string) => void;
   /** Yêu cầu xoay tâm khung tới một phương vị (chọn thiên thể đang ở trên
       chân trời). `nonce` đổi mỗi lần yêu cầu để chọn lại cùng một thiên thể
       vẫn xoay lại được sau khi người đọc đã kéo khung đi chỗ khác. */
@@ -460,6 +537,10 @@ export function SkyCanvas({
   fovRef.current = onFov;
   const cursorRef = useRef(onCursor);
   cursorRef.current = onCursor;
+  const pickRef = useRef(onPick);
+  pickRef.current = onPick;
+  const pickCandidatesRef = useRef(pickCandidates);
+  pickCandidatesRef.current = pickCandidates;
   const markerRef = useRef(markerTarget);
   markerRef.current = markerTarget;
   const markerPosRef = useRef(onMarkerPos);
@@ -515,6 +596,8 @@ export function SkyCanvas({
       // Callback của engine được chốt một lần lúc tạo instance; chuyển
       // tiếp qua ref để nó luôn gọi bản handler mới nhất của trang cha.
       onCursor: (pos) => cursorRef.current?.(pos),
+      onPick: (id) => pickRef.current?.(id),
+      getPickCandidates: () => pickCandidatesRef.current ?? [],
       photoMode: !!(photoModeRef.current && photoReadyRef.current),
     })
       .then((created) => {
