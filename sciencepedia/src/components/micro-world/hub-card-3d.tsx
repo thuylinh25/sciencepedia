@@ -70,7 +70,10 @@ export function HubCard3D({ modelId }: { modelId: string }) {
       ref={wrapRef}
       aria-hidden
       className={cn(
-        "absolute inset-0 transition-opacity duration-700",
+        // Nền đặc trùng màu nền vùng ảnh: khi lớp 3D hiện lên nó CHE HẲN
+        // ảnh tĩnh bên dưới — trước đây nền trong suốt làm hai bản (tĩnh
+        // + xoay) chồng bóng lên nhau (Linh báo 2026-12-04).
+        "absolute inset-0 bg-[#030817] transition-opacity duration-700",
         ready ? "opacity-100" : "pointer-events-none opacity-0",
       )}
       onPointerDown={(e) => {

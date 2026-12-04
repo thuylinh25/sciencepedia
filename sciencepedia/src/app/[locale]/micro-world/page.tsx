@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, Clock3 } from "lucide-react";
+import { Clock3 } from "lucide-react";
 
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -32,12 +32,10 @@ export async function generateMetadata({
 function ModelCard({
   model,
   locale,
-  liveLabel,
   soonLabel,
 }: {
   model: MicroModel;
   locale: string;
-  liveLabel: string;
   soonLabel: string;
 }) {
   const name = locale === "en" ? model.nameEn : model.name;
@@ -78,23 +76,14 @@ function ModelCard({
             chỉ dựng cho thẻ đã có trang thật (mô hình theo khoá
             models/<id>.glb — quy ước chung của mọi mô hình trong hub). */}
         {live && <HubCard3D modelId={model.id} />}
-        <span
-          className={cn(
-            "absolute top-3 left-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-            live
-              ? "bg-emerald-400/90 text-emerald-950"
-              : "bg-white/15 text-white backdrop-blur",
-          )}
-        >
-          {live ? (
-            liveLabel
-          ) : (
-            <>
-              <Clock3 className="size-3" />
-              {soonLabel}
-            </>
-          )}
-        </span>
+        {/* Huy hiệu chỉ còn cho thẻ Sắp có — thẻ đã sống thì mô hình 3D
+            tự nói lên điều đó (gỡ nhãn "Mở mô hình" theo ý Linh). */}
+        {!live && (
+          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+            <Clock3 className="size-3" />
+            {soonLabel}
+          </span>
+        )}
         <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
           {scale}
         </span>
@@ -104,12 +93,6 @@ function ModelCard({
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {blurb}
         </p>
-        {live && (
-          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-            {liveLabel}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </span>
-        )}
       </div>
     </>
   );
@@ -161,7 +144,6 @@ export default async function MicroWorldPage({
             key={model.id}
             model={model}
             locale={locale}
-            liveLabel={t("openModel")}
             soonLabel={t("comingSoon")}
           />
         ))}
