@@ -855,7 +855,6 @@
   "explore": {
     "title": "Interactive exploration",
     "subtitle": "Experience science through 3D models and interactive data — from the scale of the universe, down to our own planet, and into the human body.",
-    "credit": "Image",
     "cards": {
       "humanAtlas": {
         "title": "3D Human Body Atlas",
@@ -913,8 +912,7 @@
         "metaA": "The sky from the ground",
         "metaB": "{count} observing locations"
       }
-    },
-    "startHere": "Start here"
+    }
   },
   "earthLive": {
     "title": "Earth from the L1 point",
