@@ -7,10 +7,10 @@ import { assetUrl } from "@/lib/asset";
  * Cùng quy tắc với bậc thang kích thước trong `models.ts`: một mô hình
  * CHƯA có trang thật thì `href` để trống và thẻ của nó KHÔNG được vẽ thành
  * liên kết bấm được — dựng liên kết chết còn tệ hơn không dựng gì. Tế bào
- * trứng nằm ở đây với `status: "soon"` đúng vì lý do đó: khảo sát
- * 2026-12-04 không tìm được mô hình trứng nào đạt chuẩn trên Sketchfab,
- * thẻ hiện ở hub để người đọc biết nó đang được tìm nguồn, nhưng không
- * dẫn đi đâu cả.
+ * trứng từng nằm ở đây với `status: "soon"` đúng vì lý do đó (khảo sát
+ * 2026-12-04 không tìm được mô hình đạt chuẩn trên Sketchfab); nó chỉ
+ * chuyển sang "live" khi tìm được bộ mô hình xúc giác của Tactiles
+ * (Julio Hidalgo, CC BY-SA 4.0) ngoài Sketchfab.
  */
 export type MicroModel = {
   id: string;
@@ -90,6 +90,36 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#ef4444",
   },
   {
+    id: "lymphocyte",
+    href: "/micro-world/lymphocyte",
+    status: "live",
+    name: "Tế bào lympho",
+    nameEn: "Lymphocyte",
+    scale: "~6–15 µm",
+    scaleEn: "~6–15 µm",
+    blurb:
+      "Bạch cầu của trí nhớ miễn dịch: nhân lớn gần như lấp đầy tế bào, bào tương chỉ còn một vành mỏng — gồm các dòng B, T và NK, mỗi dòng một nhiệm vụ.",
+    blurbEn:
+      "The white cell of immune memory: a huge nucleus filling almost the whole cell, cytoplasm shrunk to a thin rim — split into B, T and NK lines, each with its own job.",
+    image: assetUrl("explore/lymphocyte.jpg"),
+    color: "#60a5fa",
+  },
+  {
+    id: "macrophage",
+    href: "/micro-world/macrophage",
+    status: "live",
+    name: "Đại thực bào",
+    nameEn: "Macrophage",
+    scale: "~10–30 µm",
+    scaleEn: "~10–30 µm",
+    blurb:
+      "“Kẻ ăn lớn” của các mô: vươn chân giả nuốt vi khuẩn và xác tế bào chết — mô hình bắt đúng khoảnh khắc nó đang ôm lấy mấy con vi khuẩn để nuốt.",
+    blurbEn:
+      "The tissues' “big eater”: it reaches out pseudopods to swallow bacteria and dead cells — this model catches it mid-meal, wrapped around several bacteria.",
+    image: assetUrl("explore/macrophage.jpg"),
+    color: "#d6b25e",
+  },
+  {
     id: "neuron",
     href: "/micro-world/neuron",
     status: "live",
@@ -103,6 +133,21 @@ export const MICRO_MODELS: MicroModel[] = [
       "The body's longest cell: dendrites receive signals, a myelin-wrapped axon carries the impulse as far as a metre, and the terminals pass it on.",
     image: assetUrl("explore/neuron.jpg"),
     color: "#f0a6c0",
+  },
+  {
+    id: "rod-cell",
+    href: "/micro-world/rod-cell",
+    status: "live",
+    name: "Tế bào que",
+    nameEn: "Rod Cell",
+    scale: "dài ~100 µm",
+    scaleEn: "~100 µm long",
+    blurb:
+      "Tế bào cảm quang của bóng tối: chồng đĩa chứa sắc tố rhodopsin bắt được cả photon đơn lẻ — khoảng 120 triệu tế bào như thế này trong mỗi võng mạc.",
+    blurbEn:
+      "The photoreceptor of darkness: a stack of rhodopsin-filled discs sensitive to single photons — about 120 million of these in each retina.",
+    image: assetUrl("explore/rod-cell.jpg"),
+    color: "#f472b6",
   },
   {
     id: "cardiac-muscle",
@@ -150,6 +195,21 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#fdba74",
   },
   {
+    id: "osteocyte",
+    href: "/micro-world/osteocyte",
+    status: "live",
+    name: "Tế bào xương",
+    nameEn: "Osteocyte",
+    scale: "thân ~10–20 µm",
+    scaleEn: "body ~10–20 µm",
+    blurb:
+      "Tế bào sống chôn trong xương: nằm trong một hốc nhỏ giữa chất nền cứng, vươn hàng chục tua qua các ống li ti để cảm nhận lực và bảo trì cả bộ xương.",
+    blurbEn:
+      "The cell entombed in bone: it sits in a tiny vault in the hard matrix and reaches dozens of tendrils through microscopic canals to sense strain and maintain the skeleton.",
+    image: assetUrl("explore/osteocyte.jpg"),
+    color: "#c084fc",
+  },
+  {
     id: "sperm",
     href: "/micro-world/sperm",
     status: "live",
@@ -166,15 +226,17 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "egg-cell",
-    status: "soon",
+    href: "/micro-world/egg-cell",
+    status: "live",
     name: "Tế bào trứng",
     nameEn: "Egg Cell (Ovum)",
     scale: "~100 µm",
     scaleEn: "~100 µm",
     blurb:
-      "Tế bào lớn nhất của cơ thể người — to đến mức nhìn thấy bằng mắt thường như một chấm nhỏ. Mô hình đạt chuẩn cho loại tế bào này vẫn đang được tìm nguồn.",
+      "Tế bào lớn nhất của cơ thể người — to đến mức nhìn thấy bằng mắt thường như một chấm nhỏ. Mô hình là bộ xúc giác ba lớp lồng nhau (vành tia, màng sáng, tế bào chất) kèm một tinh trùng cắm ở giữa.",
     blurbEn:
-      "The human body's largest cell — big enough to see with the naked eye as a tiny dot. A model good enough for this cell is still being sourced.",
+      "The human body's largest cell — big enough to see with the naked eye as a tiny dot. The model is a tactile three-layer set (corona radiata, zona pellucida, cytoplasm) with a sperm plugged into its centre.",
+    image: assetUrl("explore/egg-cell.jpg"),
     color: "#fbbf24",
   },
   {

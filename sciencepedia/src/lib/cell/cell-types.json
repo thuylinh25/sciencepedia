@@ -610,6 +610,448 @@
         "en": "Inside the nucleus of nearly every cell — plus a small separate supply in mitochondria",
         "vi": "Trong nhân của gần như mọi tế bào — và một lượng nhỏ riêng trong ti thể"
       }
+    },
+    {
+      "accent": "#60a5fa",
+      "credit": {
+        "author": "vikrama1998",
+        "license": "CC BY 4.0",
+        "title": "Lympocyte",
+        "url": "https://sketchfab.com/3d-models/f84f96cc9a9847a18e6b469eb2a81fb8"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "There are three main lymphocyte lines: B, T and NK. B and T cells carry receptors specific to one antigen each — every cell recognises just one enemy; NK cells patrol for virus-infected and abnormal cells.",
+            "vi": "Có ba dòng lympho chính: B, T và NK. Lympho B và T mang thụ thể đặc hiệu cho từng kháng nguyên — mỗi tế bào chỉ 'nhận mặt' một kẻ địch nhất định; lympho NK thì tuần tra tìm tế bào nhiễm virus và tế bào bất thường."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "After winning a battle, some B and T cells become memory cells that live for decades — which is why we usually catch certain infectious diseases only once in a lifetime, and the principle behind vaccines.",
+            "vi": "Sau khi thắng một trận, một số lympho B và T trở thành tế bào nhớ sống hàng chục năm — đó là lý do ta thường chỉ mắc một số bệnh truyền nhiễm một lần trong đời, và cũng là nguyên lý đằng sau vắc-xin."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "A lymphocyte's nucleus fills almost the whole cell, leaving the cytoplasm as a thin rim around it — under the microscope it looks almost like a ball of nucleus with a narrow border, its classic identifying feature.",
+            "vi": "Nhân của lympho chiếm gần hết thể tích tế bào, bào tương chỉ còn một vành mỏng quanh nhân — dưới kính hiển vi, nó trông gần như một quả cầu nhân có viền hẹp, và đó là dấu hiệu nhận biết kinh điển."
+          }
+        }
+      ],
+      "id": "lymphocyte",
+      "model": "models/lymphocyte.glb",
+      "name": {
+        "en": "Lymphocyte",
+        "vi": "Tế bào lympho"
+      },
+      "parts": [
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Large nucleus",
+            "vi": "Nhân lớn"
+          },
+          "note": {
+            "en": "The big round nucleus filling most of the cell — it holds the genome behind this cell's highly specific immune recognition.",
+            "vi": "Khối nhân tròn, đậm, chiếm gần hết tế bào — nơi giữ bộ gen và 'trí nhớ' phân tử của đáp ứng miễn dịch đặc hiệu."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm rim",
+            "vi": "Vành bào tương"
+          },
+          "note": {
+            "en": "The thin shell of cytoplasm around the nucleus — drawn translucent blue in this model so the nucleus shows through. Its surface carries the antigen receptors.",
+            "vi": "Lớp bào tương mỏng ôm quanh nhân — trong mô hình được vẽ trong mờ màu xanh để nhìn thấy nhân bên trong. Bề mặt lớp này mang các thụ thể nhận diện kháng nguyên."
+          }
+        }
+      ],
+      "role": {
+        "en": "Recognises specific antigens and runs the adaptive immune response: B cells produce antibodies, T cells kill infected cells and coordinate the attack, NK cells hunt abnormal cells.",
+        "vi": "Nhận diện kháng nguyên đặc hiệu và điều phối đáp ứng miễn dịch thích ứng: lympho B sản xuất kháng thể, lympho T diệt tế bào nhiễm và chỉ huy, lympho NK săn tế bào bất thường."
+      },
+      "size": {
+        "en": "6–15 µm across — small lymphocytes 6–9 µm, large ones 9–15 µm",
+        "vi": "Đường kính 6–15 µm — lympho nhỏ 6–9 µm, lympho lớn 9–15 µm"
+      },
+      "tagline": {
+        "en": "The immune system's memory keeper — learns an enemy's face once, remembers it for life",
+        "vi": "Chiến binh ghi nhớ của hệ miễn dịch — học mặt kẻ địch một lần, nhớ cả đời"
+      },
+      "where": {
+        "en": "In the blood, lymph nodes, spleen and lymphoid tissues throughout the body",
+        "vi": "Trong máu, hạch bạch huyết, lách và các mô bạch huyết khắp cơ thể"
+      }
+    },
+    {
+      "accent": "#d6b25e",
+      "credit": {
+        "author": "andrewfrueh",
+        "license": "CC BY 4.0",
+        "title": "Macrophage",
+        "url": "https://sketchfab.com/3d-models/1aa1ce1930f54580b83d4b47f9d405c0"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "Macrophages mature from monocytes: a monocyte travels in the blood, enters a tissue and transforms into a resident macrophage — many populations stay in one tissue for years, like Kupffer cells in the liver or alveolar macrophages in the lungs.",
+            "vi": "Đại thực bào 'trưởng thành' từ bạch cầu đơn nhân (monocyte): đơn nhân theo máu đến các mô rồi biến hình thành đại thực bào tại chỗ — nhiều quần thể ở yên một mô suốt nhiều năm, như tế bào Kupffer ở gan hay đại thực bào phế nang ở phổi."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "The name 'macrophage' joins the Greek makros (large) and phagein (to eat) — 'big eater'. It is indeed one of the largest immune cells, and eating is its main job.",
+            "vi": "Cái tên 'macrophage' ghép từ tiếng Hy Lạp makros (lớn) và phagein (ăn) — 'kẻ ăn lớn'. Nó đúng là một trong những tế bào miễn dịch to nhất, và ăn là công việc chính của nó."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Beyond bacteria, macrophages clear the body's own dead cells: in the spleen they break down worn-out red blood cells and recycle the iron from their haemoglobin into new red cells.",
+            "vi": "Ngoài vi khuẩn, đại thực bào còn dọn xác tế bào chết của chính cơ thể: ở lách, chúng phá huỷ những hồng cầu già và thu hồi sắt từ hemoglobin để tái chế thành hồng cầu mới."
+          }
+        }
+      ],
+      "id": "macrophage",
+      "model": "models/macrophage.glb",
+      "name": {
+        "en": "Macrophage",
+        "vi": "Đại thực bào"
+      },
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "en": "Cell body and pseudopods",
+            "vi": "Thân tế bào và chân giả"
+          },
+          "note": {
+            "en": "The amoeba-like body constantly changes shape, reaching out pseudopods toward its prey and closing them around it — this model freezes exactly that moment.",
+            "vi": "Thân tế bào dạng amip liên tục đổi hình, vươn các chân giả (pseudopod) về phía con mồi rồi khép lại ôm trọn nó vào trong — mô hình đóng băng đúng khoảnh khắc ấy."
+          }
+        },
+        {
+          "id": "bacteria",
+          "name": {
+            "en": "Bacteria being engulfed",
+            "vi": "Vi khuẩn đang bị nuốt"
+          },
+          "note": {
+            "en": "The pink rod bacteria caught in the pseudopods: they are about to be pulled inside, sealed in a phagosome and dissolved by enzymes — the process called phagocytosis.",
+            "vi": "Mấy que vi khuẩn màu hồng bị chân giả quây lại: chúng sắp bị kéo vào trong tế bào, nhốt vào một bóng thực bào và bị enzyme phân huỷ — quá trình thực bào (phagocytosis)."
+          }
+        }
+      ],
+      "role": {
+        "en": "Phagocyte and cleaner: swallows bacteria, dead cells and debris in the tissues; also presents antigens to wake up the adaptive immune response.",
+        "vi": "Thực bào và dọn dẹp: nuốt vi khuẩn, xác tế bào và mảnh vụn trong mô; đồng thời trình diện kháng nguyên để đánh thức đáp ứng miễn dịch thích ứng."
+      },
+      "size": {
+        "en": "Its blood precursor, the monocyte, is 12–20 µm; once in tissue and activated, a macrophage grows larger still",
+        "vi": "Tiền thân đơn nhân trong máu 12–20 µm; vào mô và hoạt hoá, đại thực bào còn lớn hơn nữa"
+      },
+      "tagline": {
+        "en": "The tissues' 'big eater' — swallows bacteria, clears dead cells, presents antigens",
+        "vi": "“Kẻ ăn lớn” của các mô — nuốt vi khuẩn, dọn xác tế bào, trình diện kháng nguyên"
+      },
+      "where": {
+        "en": "In tissues everywhere: lungs, liver, spleen, lymph nodes, skin — even the brain (microglia)",
+        "vi": "Khắp các mô: phổi, gan, lách, hạch bạch huyết, da, thậm chí trong não (vi thần kinh đệm)"
+      }
+    },
+    {
+      "accent": "#f472b6",
+      "credit": {
+        "author": "xb3013",
+        "license": "CC BY 4.0",
+        "title": "Rod Cell",
+        "url": "https://sketchfab.com/3d-models/f5d6d60963d14f6aab0041e04317f1f9"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Psychology 2e, ch. 5 (Sensation and Perception)",
+          "text": {
+            "en": "Each retina holds about 120 million rods but only about 6 million cones. Almost everything you can see in dim light, you see with rods.",
+            "vi": "Mỗi võng mạc có khoảng 120 triệu tế bào que nhưng chỉ khoảng 6 triệu tế bào nón. Gần như toàn bộ khả năng nhìn trong ánh sáng yếu của bạn dựa vào tế bào que."
+          }
+        },
+        {
+          "source": "Purves et al., Neuroscience, 2nd ed. (NCBI Bookshelf)",
+          "text": {
+            "en": "After about 30 minutes in the dark, rods grow thousands of times more light-sensitive; a dark-adapted rod can respond to a single photon of light.",
+            "vi": "Sau khoảng 30 phút trong tối, tế bào que nhạy sáng hơn gấp hàng nghìn lần; một tế bào que đã thích nghi bóng tối có thể đáp ứng với chỉ một photon ánh sáng duy nhất."
+          }
+        },
+        {
+          "source": "OpenStax Psychology 2e, ch. 5 (Sensation and Perception)",
+          "text": {
+            "en": "Rods cannot distinguish colours — their signal is only light versus dark. That is why, in dim light, the world around you fades to black, white and grey.",
+            "vi": "Tế bào que không phân biệt màu sắc — tín hiệu của chúng chỉ là sáng/tối. Đó là lý do trong ánh sáng yếu, thế giới quanh bạn gần như chỉ còn đen, trắng và xám."
+          }
+        }
+      ],
+      "id": "rod-cell",
+      "model": "models/rod-cell.glb",
+      "name": {
+        "en": "Rod Cell",
+        "vi": "Tế bào que"
+      },
+      "parts": [
+        {
+          "id": "discs",
+          "name": {
+            "en": "Outer segment — rhodopsin discs",
+            "vi": "Đoạn ngoài — chồng đĩa rhodopsin"
+          },
+          "note": {
+            "en": "Hundreds of membrane discs stacked like coins, each coated with the pigment rhodopsin: the molecule that catches a photon and starts the visual signal. Worn discs are constantly replaced by new ones.",
+            "vi": "Hàng trăm đĩa màng xếp chồng như chồng đồng xu, mỗi đĩa phủ sắc tố rhodopsin: phân tử bắt photon và khởi phát tín hiệu thị giác. Các đĩa cũ mòn liên tục được thay bằng đĩa mới."
+          }
+        },
+        {
+          "id": "mitochondria",
+          "name": {
+            "en": "Mitochondria",
+            "vi": "Ti thể"
+          },
+          "note": {
+            "en": "A dense cluster of mitochondria in the inner segment, just below the discs — a rod burns a great deal of energy keeping its signal current running, even in darkness.",
+            "vi": "Cụm ti thể dày đặc ở đoạn trong, ngay dưới chồng đĩa — tế bào que 'đốt' rất nhiều năng lượng để duy trì dòng tín hiệu liên tục, kể cả trong bóng tối."
+          }
+        },
+        {
+          "id": "golgi",
+          "name": {
+            "en": "Golgi apparatus",
+            "vi": "Bộ máy Golgi"
+          },
+          "note": {
+            "en": "The purple stack of flattened sacs: where membrane proteins are finished and packaged — including fresh rhodopsin for the disc stack.",
+            "vi": "Chồng túi dẹt màu tím: nơi hoàn thiện và đóng gói các protein màng — trong đó có rhodopsin mới để thay thế cho chồng đĩa."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân"
+          },
+          "note": {
+            "en": "The brown sphere in the lower cell body, with its dark nucleolus at the centre — the cell's control centre, between the inner segment and the synaptic ending.",
+            "vi": "Quả cầu nâu ở phần thân dưới, với nhân con đậm ở giữa — trung tâm điều khiển của tế bào, nằm giữa đoạn trong và đầu synap."
+          }
+        },
+        {
+          "id": "body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The translucent body wrapping every structure, running from the outer segment down to the synaptic ending at the bottom — where the signal is handed to the next neuron. The orange spiral fibre inside the body is not described separately by the model's author, so it is grouped with the body.",
+            "vi": "Lớp thân trong mờ bao quanh mọi cấu trúc, kéo dài từ đoạn ngoài xuống đầu synap ở dưới cùng — nơi tín hiệu được trao cho tế bào thần kinh tiếp theo. Cấu trúc sợi xoắn màu cam trong thân không được tác giả mô hình mô tả riêng nên được gộp vào phần thân này."
+          }
+        }
+      ],
+      "role": {
+        "en": "Catches dim light and turns it into nerve signals: rhodopsin in the disc stack absorbs a photon and starts an electrical change that travels to the brain.",
+        "vi": "Bắt ánh sáng yếu và biến thành tín hiệu thần kinh: rhodopsin trong chồng đĩa hấp thụ photon, khởi phát một dòng thay đổi điện thế chạy về não."
+      },
+      "size": {
+        "en": "About 100 µm long in total — long and thin; the disc stack in its outer segment is about 25 µm",
+        "vi": "Tổng chiều dài khoảng 100 µm — dài và mảnh; chồng đĩa ở đoạn ngoài dài khoảng 25 µm"
+      },
+      "tagline": {
+        "en": "The cell that sees in the dark — sensitive enough to answer a single photon",
+        "vi": "Tế bào nhìn trong bóng tối — nhạy đến mức đáp ứng được với một photon duy nhất"
+      },
+      "where": {
+        "en": "The retina of the eye — densest in the periphery, absent from the central fovea",
+        "vi": "Võng mạc của mắt — dày đặc nhất ở vùng ngoại vi, vắng mặt ở điểm vàng trung tâm"
+      }
+    },
+    {
+      "accent": "#c084fc",
+      "credit": {
+        "author": "B-OnCellAR",
+        "license": "CC BY 4.0",
+        "title": "Osteocyte",
+        "url": "https://sketchfab.com/3d-models/c062fcf14f9f41a4abac6bb50e7a23e6"
+      },
+      "facts": [
+        {
+          "source": "Bonewald (2011), 'The amazing osteocyte', Journal of Bone and Mineral Research",
+          "text": {
+            "en": "Osteocytes make up more than 90% of all cells in mature bone — more than bone-building and bone-eating cells combined, though they get far less attention.",
+            "vi": "Tế bào xương chiếm hơn 90% tổng số tế bào trong xương trưởng thành — đông hơn tế bào tạo xương và tế bào huỷ xương cộng lại, dù ít được nhắc đến hơn nhiều."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 6 (Bone Tissue and the Skeletal System)",
+          "text": {
+            "en": "Each osteocyte sits in a tiny cavity (lacuna) and reaches processes through microscopic canals (canaliculi) to touch its neighbours' processes — the whole skeleton is one vast, connected cell network.",
+            "vi": "Mỗi tế bào xương nằm trong một hốc nhỏ (lacuna) và vươn các tua qua những ống li ti (canaliculi) để chạm vào tua của tế bào lân cận — cả bộ xương là một mạng lưới tế bào liên thông khổng lồ."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 6 (Bone Tissue and the Skeletal System)",
+          "text": {
+            "en": "When you walk, run or carry weight, osteocytes sense the strain and coordinate remodelling: bone thickens where it is loaded and thins when it is not — as in bedridden patients and astronauts.",
+            "vi": "Khi bạn đi bộ, chạy hay mang vác, tế bào xương cảm nhận lực đè lên xương và điều phối việc tu sửa: xương dày lên ở chỗ chịu tải và mỏng dần khi lâu không vận động — như ở người nằm liệt giường hay phi hành gia."
+          }
+        }
+      ],
+      "id": "osteocyte",
+      "model": "models/osteocyte.glb",
+      "name": {
+        "en": "Osteocyte",
+        "vi": "Tế bào xương"
+      },
+      "parts": [
+        {
+          "id": "cell",
+          "name": {
+            "en": "The whole cell",
+            "vi": "Toàn bộ tế bào"
+          },
+          "note": {
+            "en": "The cell body with its dozens of long, branching processes: in real bone these run through tiny canals (canaliculi), touching other osteocytes' processes and exchanging signals — a living sensor network buried in stone.",
+            "vi": "Thân tế bào cùng hàng chục tua dài phân nhánh: trong xương thật, các tua này chạy trong những ống nhỏ canaliculi, chạm tua của tế bào xương khác và trao đổi tín hiệu — một mạng cảm biến sống chôn trong đá."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This model was AI-generated (Tripo) and shared by its author B-OnCellAR under CC BY: the whole surface is a single mesh with one painted texture, so it cannot be split into organelles like the hand-built models elsewhere in this hub. Sciencepedia reduced the mesh from 1.89 million to ~94 thousand triangles so the page loads quickly; the shape and colours are unchanged.",
+        "vi": "Mô hình này do AI tạo hình (Tripo) và được tác giả B-OnCellAR chia sẻ theo CC BY: toàn bộ bề mặt là một lưới liền phủ một texture vẽ sẵn, nên không tách được từng bào quan như các mô hình dựng tay khác trong hub. Sciencepedia giảm lưới từ 1,89 triệu xuống ~94 nghìn mặt cho nhẹ trang web; hình dáng và màu sắc giữ nguyên bản."
+      },
+      "role": {
+        "en": "Maintains the bone matrix around itself, senses the mechanical forces acting on the bone, and sends the signals that coordinate when bone is broken down or rebuilt.",
+        "vi": "Duy trì chất nền xương quanh mình, cảm nhận lực cơ học tác động lên xương và phát tín hiệu điều phối khi nào cần phá bỏ hay xây mới xương."
+      },
+      "size": {
+        "en": "Body about 10–20 µm, fitting inside a tiny cavity (lacuna) in the bone matrix",
+        "vi": "Thân khoảng 10–20 µm, nằm gọn trong một hốc (lacuna) giữa chất nền xương"
+      },
+      "tagline": {
+        "en": "A willing 'prisoner' in bone — living in a stone vault, sensing and maintaining the whole skeleton",
+        "vi": "“Tù nhân” tự nguyện trong xương — sống trong hốc đá, vươn tua cảm nhận và bảo trì cả bộ xương"
+      },
+      "where": {
+        "en": "Throughout the skeleton — the most abundant cell type in mature bone",
+        "vi": "Khắp bộ xương — loại tế bào đông nhất trong xương trưởng thành"
+      }
+    },
+    {
+      "accent": "#fbbf24",
+      "credit": {
+        "author": "Julio Hidalgo / Tactiles",
+        "license": "CC BY-SA 4.0",
+        "title": "Human egg cell",
+        "url": "https://tactiles.eu/tactiles/human-egg-cell/"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 27 (The Reproductive System)",
+          "text": {
+            "en": "A baby girl is born with roughly 1–2 million immature egg cells in her two ovaries; most degenerate over time, about 300,000 remain by puberty, and only some 400–500 are ever ovulated in a lifetime.",
+            "vi": "Một bé gái sinh ra với khoảng 1–2 triệu tế bào trứng chưa trưởng thành trong hai buồng trứng; phần lớn thoái hoá dần, đến dậy thì còn khoảng 300.000, và cả đời chỉ chừng 400–500 trứng thật sự rụng."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 27 (The Reproductive System)",
+          "text": {
+            "en": "The egg is the human body's largest cell, while the sperm that meets it is among the smallest. Most of the egg's volume is cytoplasm — a packed store of supplies for the embryo's first days, before it can feed itself.",
+            "vi": "Trứng là tế bào lớn nhất của cơ thể người, còn tinh trùng đi kèm nó nằm trong số tế bào nhỏ nhất. Phần lớn thể tích quả trứng là bào tương — 'hành trang' dưỡng chất cho phôi những ngày đầu, trước khi phôi tự nuôi được mình."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 43 (Animal Reproduction and Development)",
+          "text": {
+            "en": "Every mitochondrion in your body descends from your mother's egg: the sperm contributes essentially no mitochondria to the embryo, so mitochondrial DNA passes almost unchanged down the maternal line.",
+            "vi": "Mọi ti thể trong cơ thể bạn đều thừa hưởng từ trứng của mẹ: tinh trùng gần như không đóng góp ti thể nào cho phôi, nên DNA ti thể truyền gần như nguyên vẹn theo dòng mẹ qua các thế hệ."
+          }
+        }
+      ],
+      "id": "egg-cell",
+      "model": "models/egg-cell.glb",
+      "name": {
+        "en": "Egg Cell",
+        "vi": "Tế bào trứng"
+      },
+      "parts": [
+        {
+          "id": "corona",
+          "name": {
+            "en": "Corona radiata",
+            "vi": "Vành tia (corona radiata)"
+          },
+          "note": {
+            "en": "The layer of follicle cells hugging the egg's outside, travelling with it at ovulation — the first 'barrier' a sperm must cross. The model's jagged, saw-tooth rim is the shape of this cell crowd.",
+            "vi": "Lớp tế bào nang ôm sát bên ngoài trứng, đi cùng trứng lúc rụng — 'hàng rào' đầu tiên tinh trùng phải vượt qua. Viền gồ ghề như răng cưa của mô hình là hình dáng của đám tế bào này."
+          }
+        },
+        {
+          "id": "zona",
+          "name": {
+            "en": "Zona pellucida",
+            "vi": "Màng sáng (zona pellucida)"
+          },
+          "note": {
+            "en": "The clear glycoprotein shell around the egg: a sperm must bind to it and tunnel through. The moment one sperm gets in, the shell changes and hardens to block all the others.",
+            "vi": "Lớp vỏ glycoprotein trong suốt bao quanh trứng: tinh trùng phải gắn lên và xuyên qua nó. Ngay sau khi một tinh trùng vào được, màng này đổi tính và cứng lại để chặn mọi tinh trùng khác."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm and nucleus",
+            "vi": "Tế bào chất và nhân"
+          },
+          "note": {
+            "en": "The vast mass of cytoplasm holding the nucleus and all the stored supplies for the embryo. The round disc raised on the model's face marks where the author placed the nucleus.",
+            "vi": "Khối tế bào chất khổng lồ chứa nhân cùng toàn bộ dưỡng chất dự trữ cho phôi. Đĩa tròn nổi trên mặt của mô hình là vị trí nhân mà tác giả thể hiện."
+          }
+        },
+        {
+          "id": "sperm",
+          "name": {
+            "en": "The companion sperm",
+            "vi": "Tinh trùng đi kèm"
+          },
+          "note": {
+            "en": "The original set includes a separate sperm that plugs into a small hole at the egg's centre. Sciencepedia rebuilt it in that very pose: the sperm's head touching the egg's face at the centre, its wavy tail reaching outward.",
+            "vi": "Bộ mô hình gốc có một tinh trùng rời, cắm vào một lỗ nhỏ ở giữa quả trứng. Sciencepedia dựng lại đúng tư thế ấy: đầu tinh trùng chạm mặt trứng ở trung tâm, chiếc roi lượn sóng vươn ra ngoài."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a tactile teaching model by Julio Hidalgo from the Tactiles project (CC BY-SA 4.0) — originally a 3D-printed set for visually impaired students: the egg's three layers are three separable nested 'bowls', each carrying a Braille letter tag (kept in this model). The source files are uncoloured; the colours were added by Sciencepedia to tell the layers apart. The model is shared again under the same CC BY-SA 4.0 licence.",
+        "vi": "Đây là mô hình giáo dục xúc giác của Julio Hidalgo trong dự án Tactiles (giấy phép CC BY-SA 4.0) — vốn là bộ in 3D cho học sinh khiếm thị: ba lớp của trứng làm thành ba 'bát' lồng nhau tách rời được, mỗi lớp mang một thẻ chữ nổi Braille (được giữ nguyên trong mô hình này). File gốc không có màu; màu sắc do Sciencepedia tô thêm để phân biệt các lớp. Mô hình được chia sẻ lại theo cùng giấy phép CC BY-SA 4.0."
+      },
+      "role": {
+        "en": "The female gamete: carries half the genome plus almost all the luggage — cytoplasm, nutrients, mitochondria — for the embryo's first days.",
+        "vi": "Tế bào sinh dục cái: mang nửa bộ gen cùng gần như toàn bộ hành trang — bào tương, dưỡng chất, ti thể — cho phôi trong những ngày đầu tiên."
+      },
+      "size": {
+        "en": "About 100 µm — like a grain of fine dust, just visible to the naked eye as a tiny dot",
+        "vi": "Khoảng 100 µm — to như hạt bụi mịn, vừa đủ nhìn thấy bằng mắt thường như một chấm nhỏ"
+      },
+      "tagline": {
+        "en": "The body's largest cell — visible to the naked eye, pre-packed with everything an embryo needs",
+        "vi": "Tế bào lớn nhất cơ thể — nhìn thấy bằng mắt thường, gói sẵn hành trang cho cả một phôi"
+      },
+      "where": {
+        "en": "In the ovary; after ovulation, travelling through the uterine tube — where it usually meets the sperm",
+        "vi": "Trong buồng trứng; sau khi rụng, di chuyển trong ống dẫn trứng — nơi thường gặp tinh trùng"
+      }
     }
   ]
 }

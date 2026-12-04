@@ -85,6 +85,11 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/micro-world/sperm", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/white-blood-cell", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/platelet", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/lymphocyte", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/macrophage", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/rod-cell", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/osteocyte", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/egg-cell", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/dna", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
