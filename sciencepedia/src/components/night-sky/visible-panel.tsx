@@ -22,6 +22,7 @@ export function VisiblePanel({
   isNow,
   onStartTour,
   tonightMode,
+  tonightSunset,
 }: {
   report: SkyReport | null;
   placeLabel: string;
@@ -34,6 +35,12 @@ export function VisiblePanel({
    *  được tính tại hoàng hôn) — tiêu đề và gợi ý phải nói đúng điều
    *  đó thay vì hứa "đang nhìn thấy" giữa ban ngày. */
   tonightMode?: boolean;
+  /** Hoàng hôn của ngày đang xem (từ báo cáo tại giờ đang xem) —
+   *  ở chế độ tối nay, dòng Mặt Trời phải nói về TỐI NAY (hoàng hôn
+   *  mấy giờ, tối hẳn từ mấy giờ) thay vì mượn trạng thái tại đúng
+   *  khoảnh khắc hoàng hôn, vốn luôn là "chạng vạng" và đọc như thể
+   *  trời đang chạng vạng ngay giữa ban ngày. */
+  tonightSunset?: Date | null;
 }) {
   const t = useTranslations("nightSky");
   const locale = useLocale();
@@ -41,6 +48,20 @@ export function VisiblePanel({
   const sunBanner = (): string => {
     if (!report) return "";
     const { sun } = report;
+    if (tonightMode) {
+      return tonightSunset
+        ? sun.darkTime
+          ? t("sunDayTonight", {
+              place: placeLabel,
+              sunset: fmtEventTime(tz, tonightSunset, locale, viewedTime),
+              dark: fmtEventTime(tz, sun.darkTime, locale, viewedTime),
+            })
+          : t("sunDayTonightNoDark", {
+              place: placeLabel,
+              sunset: fmtEventTime(tz, tonightSunset, locale, viewedTime),
+            })
+        : t("sunNoEvent", { place: placeLabel });
+    }
     if (sun.state === "day") {
       return sun.sunset
         ? t("sunDay", {
