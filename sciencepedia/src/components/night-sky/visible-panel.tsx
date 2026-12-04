@@ -1,25 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Play } from "lucide-react";
+import { Play, Sunrise } from "lucide-react";
 
 import type { SkyReport } from "@/lib/night-sky/astro";
 
 /**
- * Thẻ đầu cột panel: tiêu đề + nút mở tour dẫn. Khối này từng mang
- * thêm danh sách thiên thể "đang nhìn thấy", bản tin AI và dòng trạng
- * thái Mặt Trời — Linh đã bỏ lần lượt cả ba (2026-12-04; dòng Mặt Trời
- * là phần cuối cùng, bỏ theo khung đỏ trên ảnh chụp chiều hôm đó).
- * Muốn xem thiên thể nào thì tìm ở ô tìm kiếm ngay dưới hoặc chạm
- * thẳng trên khung trời, panel chi tiết vẫn mở như cũ. Giờ Mặt Trời
- * mọc/lặn vẫn hiện ở chip ban ngày ngay trên khung trời, không mất
- * thông tin — chỉ bỏ bản sao trong cột panel này.
+ * Thẻ đầu cột panel: tiêu đề + dòng ban ngày (khi có) + nút mở tour
+ * dẫn. Khối này từng mang thêm danh sách thiên thể "đang nhìn thấy",
+ * bản tin AI và hai dòng trạng thái Mặt Trời — Linh đã bỏ cả ba
+ * (2026-12-04). Riêng dòng "Ban ngày — bầu trời đêm bắt đầu lúc …"
+ * thì cô ấy yêu cầu GIỮ nhưng chuyển chỗ cùng ngày: từ chip nổi trên
+ * khung trời (ở khung hẹp bị nút la bàn che mất chữ) xuống đây, ngay
+ * dưới tiêu đề. Muốn xem thiên thể nào thì tìm ở ô tìm kiếm ngay
+ * dưới hoặc chạm thẳng trên khung trời, panel chi tiết vẫn mở như cũ.
  */
 export function VisiblePanel({
   report,
   isNow,
   onStartTour,
   tonightMode,
+  dayNote,
 }: {
   report: SkyReport | null;
   isNow: boolean;
@@ -29,6 +30,9 @@ export function VisiblePanel({
    *  được tính tại hoàng hôn) — tiêu đề phải nói đúng điều đó thay
    *  vì hứa "đang nhìn thấy" giữa ban ngày. */
   tonightMode?: boolean;
+  /** Dòng "Ban ngày — bầu trời đêm bắt đầu lúc …" đã định dạng sẵn
+   *  (trang tính từ báo cáo của giờ đang xem); null = không hiện. */
+  dayNote?: string | null;
 }) {
   const t = useTranslations("nightSky");
 
@@ -41,6 +45,12 @@ export function VisiblePanel({
             ? t("visibleNow")
             : t("visibleAtTime")}
       </h2>
+      {dayNote && (
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-100/90">
+          <Sunrise className="size-3.5 shrink-0" />
+          {dayNote}
+        </p>
+      )}
       {/* CTA chính của cả trang (redesign): nút accent vàng đầy bề
           ngang ngay đầu thẻ — trước đây là một nút viền nhỏ ở góc,
           người đọc gần như không thấy có tour. */}
