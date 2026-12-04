@@ -1,89 +1,36 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { Play, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Play } from "lucide-react";
 
 import type { SkyReport } from "@/lib/night-sky/astro";
-import { fmtEventTime } from "@/components/night-sky/sky-format";
 
 /**
- * Thẻ đầu cột panel: trạng thái Mặt Trời tại nơi/giờ đang xem + nút mở
- * tour dẫn. Trước đây thẻ này còn kèm danh sách hành tinh "đang nhìn
- * thấy" và dòng Mặt Trăng/sao chổi — Linh bỏ cả danh sách lẫn bản tin
- * AI (2026-12-04) để cột panel gọn lại; muốn xem thiên thể nào thì
- * tìm ở ô tìm kiếm ngay dưới hoặc chạm thẳng trên khung trời, panel
- * chi tiết vẫn mở như cũ.
+ * Thẻ đầu cột panel: tiêu đề + nút mở tour dẫn. Khối này từng mang
+ * thêm danh sách thiên thể "đang nhìn thấy", bản tin AI và dòng trạng
+ * thái Mặt Trời — Linh đã bỏ lần lượt cả ba (2026-12-04; dòng Mặt Trời
+ * là phần cuối cùng, bỏ theo khung đỏ trên ảnh chụp chiều hôm đó).
+ * Muốn xem thiên thể nào thì tìm ở ô tìm kiếm ngay dưới hoặc chạm
+ * thẳng trên khung trời, panel chi tiết vẫn mở như cũ. Giờ Mặt Trời
+ * mọc/lặn vẫn hiện ở chip ban ngày ngay trên khung trời, không mất
+ * thông tin — chỉ bỏ bản sao trong cột panel này.
  */
 export function VisiblePanel({
   report,
-  placeLabel,
-  tz,
-  viewedTime,
   isNow,
   onStartTour,
   tonightMode,
-  tonightSunset,
 }: {
   report: SkyReport | null;
-  placeLabel: string;
-  tz: string;
-  viewedTime: Date;
   isNow: boolean;
   /** Mở tour dẫn — tour dựng từ chính báo cáo này (xem `tour.ts`). */
   onStartTour?: () => void;
   /** Đang xem bầu trời TỐI NAY (giờ đang xem là ban ngày, báo cáo
-   *  được tính tại hoàng hôn) — tiêu đề và gợi ý phải nói đúng điều
-   *  đó thay vì hứa "đang nhìn thấy" giữa ban ngày. */
+   *  được tính tại hoàng hôn) — tiêu đề phải nói đúng điều đó thay
+   *  vì hứa "đang nhìn thấy" giữa ban ngày. */
   tonightMode?: boolean;
-  /** Hoàng hôn của ngày đang xem (từ báo cáo tại giờ đang xem) —
-   *  ở chế độ tối nay, dòng Mặt Trời phải nói về TỐI NAY (hoàng hôn
-   *  mấy giờ, tối hẳn từ mấy giờ) thay vì mượn trạng thái tại đúng
-   *  khoảnh khắc hoàng hôn, vốn luôn là "chạng vạng" và đọc như thể
-   *  trời đang chạng vạng ngay giữa ban ngày. */
-  tonightSunset?: Date | null;
 }) {
   const t = useTranslations("nightSky");
-  const locale = useLocale();
-
-  const sunBanner = (): string => {
-    if (!report) return "";
-    const { sun } = report;
-    if (tonightMode) {
-      return tonightSunset
-        ? sun.darkTime
-          ? t("sunDayTonight", {
-              place: placeLabel,
-              sunset: fmtEventTime(tz, tonightSunset, locale, viewedTime),
-              dark: fmtEventTime(tz, sun.darkTime, locale, viewedTime),
-            })
-          : t("sunDayTonightNoDark", {
-              place: placeLabel,
-              sunset: fmtEventTime(tz, tonightSunset, locale, viewedTime),
-            })
-        : t("sunNoEvent", { place: placeLabel });
-    }
-    if (sun.state === "day") {
-      return sun.sunset
-        ? t("sunDay", {
-            place: placeLabel,
-            time: fmtEventTime(tz, sun.sunset, locale, viewedTime),
-          })
-        : t("sunNoEvent", { place: placeLabel });
-    }
-    if (sun.state === "twilight") {
-      return sun.darkTime
-        ? t("sunTwilight", {
-            place: placeLabel,
-            time: fmtEventTime(tz, sun.darkTime, locale, viewedTime),
-          })
-        : t("sunTwilightNoDark", { place: placeLabel });
-    }
-    if (!sun.sunrise) return t("sunNoEvent", { place: placeLabel });
-    const sunrise = fmtEventTime(tz, sun.sunrise, locale, viewedTime);
-    return isNow
-      ? t("sunNightTonight", { place: placeLabel, time: sunrise })
-      : t("sunNight", { place: placeLabel, time: sunrise });
-  };
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#0D1730] p-4">
@@ -109,22 +56,10 @@ export function VisiblePanel({
         </button>
       )}
 
-      {!report ? (
+      {!report && (
         <p className="mt-3 animate-pulse text-sm text-muted-foreground">
           {t("panelLoading")}
         </p>
-      ) : (
-        <>
-          <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
-            <Sun className="mt-0.5 size-4 shrink-0 text-amber-500" />
-            <span>{sunBanner()}</span>
-          </p>
-          {tonightMode && (
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              {t("tonightHint")}
-            </p>
-          )}
-        </>
       )}
     </section>
   );

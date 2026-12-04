@@ -2341,12 +2341,8 @@ export function NightSky() {
               ) : (
                 <VisiblePanel
                   report={eveningReport ?? report}
-                  placeLabel={observer.label}
-                  tz={tz}
-                  viewedTime={time}
                   isNow={isNow}
                   tonightMode={tonightMode}
-                  tonightSunset={report?.sun.sunset ?? null}
                   onStartTour={startTour}
                 />
               )}
