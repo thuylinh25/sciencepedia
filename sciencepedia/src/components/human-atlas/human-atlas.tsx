@@ -580,6 +580,26 @@ export function HumanAtlas({
     setAttempt((n) => n + 1);
   };
 
+  // ------------------------------------------ vị trí cuộn khi tới trang
+  /*
+   * Điều hướng mềm từ trang khác GIỮ NGUYÊN vị trí cuộn của trang trước
+   * (hai route chung layout `[locale]`): đo trên production 2026-12-07,
+   * chạm trạm "Cơ thể người" ở scrollY 620 của trang chủ thì tới atlas vẫn
+   * ở 620 — hơn nửa khung 3D đã cuộn khỏi màn, người đọc chỉ thấy phần
+   * giới thiệu bên dưới và tưởng trang không có mô hình ("không thấy mô
+   * hình xương đâu"). Tải cứng thì trình duyệt về đầu trang nên lỗi chỉ
+   * lộ ở luồng chạm thật. Khung 3D LÀ nội dung của trang này: mỗi lần
+   * mount — trừ khi URL mang neo (trình duyệt tự nhảy) hay bản nhúng
+   * iframe (`?embed=1`, khung vốn chiếm trọn iframe) — kéo khung về đầu
+   * màn, cùng cách `SystemCardLink` đã làm cho thẻ hệ. `scroll-mt` trên
+   * section chừa đúng chiều cao header dính.
+   */
+  useEffect(() => {
+    if (window.location.hash) return;
+    if (new URLSearchParams(window.location.search).get("embed") === "1") return;
+    document.getElementById("atlas-viewer")?.scrollIntoView({ behavior: "instant", block: "start" });
+  }, []);
+
   // ------------------------------------------------ deep link ?system=
   /*
    * `?system=nervous` mở viewer với đúng một hệ (thẻ hệ ở trang giới thiệu,
