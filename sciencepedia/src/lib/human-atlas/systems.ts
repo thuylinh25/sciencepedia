@@ -39,7 +39,6 @@ export const SYSTEM_ORDER: SystemId[] = [
   "arterial",
   "venous",
   "nervous",
-  "sensory",
   "respiratory",
   "digestive",
   "urinary",
@@ -47,6 +46,26 @@ export const SYSTEM_ORDER: SystemId[] = [
   "endocrine",
   "reproductive",
 ];
+
+/**
+ * Hệ ĐÃ GỠ khỏi Atlas (quyết định của Linh 2026-12-07: bỏ "Cơ quan cảm
+ * giác"). Mã hệ vẫn nằm trong `SYSTEM_IDS` và trong dữ liệu `atlas.json`
+ * đã phát — mã là khoá của dữ liệu, và vị trí của nó trong `SYSTEM_IDS`
+ * là chỉ số shader dùng khi tách lớp, nên không xoá ở đó. Gỡ ở BỀ MẶT:
+ * không hàng trong bảng hệ, không thẻ ở trang giới thiệu, không góc
+ * nhìn theo hệ (views-sensory.ts đã xoá), deep link `?system=` không
+ * áp. Mảnh của hệ vẫn có thể xuất hiện làm BỐI CẢNH trong góc nhìn của
+ * hệ khác (ví dụ vòi nhĩ trong góc nhìn hô hấp) — đó là bối cảnh giải
+ * phẫu của hệ khác, không phải duyệt hệ cảm giác như một hệ.
+ */
+export const REMOVED_SYSTEMS: readonly SystemId[] = ["sensory"];
+
+/** Hệ mở được như một hệ (thẻ, bảng hệ, deep link): có thật và chưa bị gỡ. */
+export function isBrowsableSystem(
+  value: string | null | undefined,
+): value is SystemId {
+  return isSystemId(value) && !REMOVED_SYSTEMS.includes(value);
+}
 
 /**
  * Nhóm cha. Bảng hệ gộp ba hệ này thành MỘT hàng "Hệ tim mạch" (2026-10-01): bật nó là

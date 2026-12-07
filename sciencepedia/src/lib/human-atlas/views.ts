@@ -12,7 +12,7 @@ import { NERVOUS_VIEWS } from "./views-nervous";
 import { OVERVIEW_VIEWS } from "./views-overviews";
 import { REPRODUCTIVE_VIEWS } from "./views-reproductive";
 import { RESPIRATORY_VIEWS } from "./views-respiratory";
-import { SENSORY_VIEWS } from "./views-sensory";
+
 import { SKELETAL_VIEWS } from "./views-skeletal";
 import { URINARY_VIEWS } from "./views-urinary";
 import { VENOUS_VIEWS } from "./views-venous";
@@ -409,7 +409,6 @@ export const SYSTEM_VIEWS: readonly AtlasViewDef[] = [
   ...DIGESTIVE_VIEWS,
   ...URINARY_VIEWS,
   ...REPRODUCTIVE_VIEWS,
-  ...SENSORY_VIEWS,
   ...LYMPHATIC_VIEWS,
   ...NERVOUS_VIEWS,
   ...SKELETAL_VIEWS,

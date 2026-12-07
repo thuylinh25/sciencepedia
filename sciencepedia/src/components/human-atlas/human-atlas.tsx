@@ -60,7 +60,12 @@ import {
 } from "@/lib/human-atlas/structures";
 import { decodeModelResponse } from "@/lib/human-atlas/model-download";
 import { ATLAS_PROVENANCE } from "@/lib/human-atlas/provenance";
-import { SYSTEM_ORDER, SYSTEM_REAPPLY_EVENT, isSystemId } from "@/lib/human-atlas/systems";
+import {
+  REMOVED_SYSTEMS,
+  SYSTEM_ORDER,
+  SYSTEM_REAPPLY_EVENT,
+  isBrowsableSystem,
+} from "@/lib/human-atlas/systems";
 import { displayName } from "@/lib/human-atlas/names-vi";
 import {
   buildSearchIndex,
@@ -323,7 +328,10 @@ export function HumanAtlas({
     return out;
   }, [atlas]);
   const activeSystems = useMemo(
-    () => (atlas ? SYSTEM_IDS.filter((id) => counts[id] > 0) : [...SYSTEM_IDS]),
+    () =>
+      atlas
+        ? SYSTEM_IDS.filter((id) => counts[id] > 0 && !REMOVED_SYSTEMS.includes(id))
+        : [...SYSTEM_IDS],
     [atlas, counts],
   );
 
@@ -587,6 +595,8 @@ export function HumanAtlas({
   /** `selectView` khai báo bên dưới (cần `parts`); hệ có góc nhìn tổng quan gọi qua đây. */
   const selectViewRef = useRef<((id: string, writeUrl: boolean) => void) | null>(null);
   const showSystem = useCallback((id: SystemId) => {
+    // Hệ đã gỡ (REMOVED_SYSTEMS) không mở được bằng bất cứ đường nào.
+    if (REMOVED_SYSTEMS.includes(id)) return;
     setChosen(null);
     setDetails(false);
     if (lastViewParam.current !== null) {
@@ -617,7 +627,7 @@ export function HumanAtlas({
   useEffect(() => {
     const onReapply = (event: Event) => {
       const id = (event as CustomEvent<unknown>).detail;
-      if (typeof id === "string" && isSystemId(id)) showSystem(id);
+      if (typeof id === "string" && isBrowsableSystem(id)) showSystem(id);
     };
     window.addEventListener(SYSTEM_REAPPLY_EVENT, onReapply);
     return () => window.removeEventListener(SYSTEM_REAPPLY_EVENT, onReapply);
@@ -626,9 +636,9 @@ export function HumanAtlas({
     const previous = lastSystemParam.current;
     if (systemParam === previous) return;
     lastSystemParam.current = systemParam;
-    if (isSystemId(systemParam)) {
+    if (isBrowsableSystem(systemParam)) {
       showSystem(systemParam);
-    } else if (isSystemId(previous)) {
+    } else if (isBrowsableSystem(previous)) {
       setState((s) => ({ ...s, visible: DEFAULT_VISIBLE, explode: 0, reset: s.reset + 1 }));
     }
   }, [systemParam, showSystem]);
@@ -691,7 +701,7 @@ export function HumanAtlas({
       setState((s) => ({
         ...s,
         viewId: null,
-        visible: isSystemId(systemParam) ? [systemParam] : DEFAULT_VISIBLE,
+        visible: isBrowsableSystem(systemParam) ? [systemParam] : DEFAULT_VISIBLE,
         explode: 0,
         reset: s.reset + 1,
       }));
