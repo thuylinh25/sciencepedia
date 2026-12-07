@@ -18,10 +18,19 @@ import { Link } from "@/i18n/navigation";
  *
  * Khoảng 10⁻¹⁰ m → 10²⁶ m không phải khẩu hiệu: đó là đúng khoảng mà
  * "Hành trình thu phóng" chạy được, và mỗi trạm ở giữa đều có công cụ
- * thật — nguyên tử mượn đích của chính Hành trình thu phóng (công cụ duy
- * nhất chạm được tầng nguyên tử), DNA trỏ thẳng vào mô hình DNA thật
- * trong hub Thế giới vi mô (`/micro-world/dna`). Không trạm ma, không
- * trạm "sắp có": một thanh hành trình mà trạm nào cũng phải bấm được.
+ * thật ở đúng tầng của nó — DNA trỏ thẳng vào mô hình DNA thật trong hub
+ * Thế giới vi mô (`/micro-world/dna`), và cứ thế tới tận Vũ trụ. Không
+ * trạm ma, không trạm "sắp có": một thanh hành trình mà trạm nào cũng
+ * phải bấm được.
+ *
+ * Trạm Nguyên tử trỏ `/periodic-table` (đổi 2026-12-07 theo yêu cầu của
+ * chủ sản phẩm): bản đầu mượn đích `/zoom` vì khi ấy Hành trình thu
+ * phóng là công cụ duy nhất chạm được tầng nguyên tử — nhưng người bấm
+ * vào "Nguyên tử" chờ trải nghiệm của chính tầng nguyên tử, và từ PR
+ * #254 trang bảng tuần hoàn là công cụ thật ở đúng tầng đó (cùng đích
+ * với thẻ Bảng tuần hoàn ở lưới Khám phá ngay dưới). Hành trình thu
+ * phóng vẫn là trải nghiệm "đi trọn hành trình" riêng, không phải đích
+ * của một trạm.
  *
  * ## Vì sao là Server Component không JS
  *
@@ -30,7 +39,7 @@ import { Link } from "@/i18n/navigation";
  * Khám phá tương tác ngay dưới nó.
  */
 const NODES = [
-  { id: "atom", icon: "⚛️", accent: "#a78bfa", href: "/zoom" },
+  { id: "atom", icon: "⚛️", accent: "#a78bfa", href: "/periodic-table" },
   { id: "dna", icon: "🧬", accent: "#34d399", href: "/micro-world/dna" },
   { id: "cell", icon: "🔬", accent: "#34d399", href: "/micro-world" },
   { id: "human", icon: "🧍", accent: "#fb7185", href: "/human-atlas" },

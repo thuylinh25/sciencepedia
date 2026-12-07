@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 import { asAstronomy } from "./astro";
-import { upcomingSkyEvents } from "./events";
+import { meteorShowerInSeason, upcomingSkyEvents } from "./events";
 import { utcToWallParts } from "./timezone";
 
 /** Cùng kỷ luật với astro.test.ts: chạy bằng engine vendor thật, khẳng
@@ -64,4 +64,20 @@ test("có Geminids 13/12 và đông chí quanh 21/12", () => {
   const solWall = utcToWallParts(TZ, solstice.instant);
   assert.equal(solWall.month, 12);
   assert.ok(solWall.day >= 20 && solWall.day <= 22);
+});
+
+test("mưa sao băng theo mùa: Geminids hiện quanh cực điểm 13/12, vắng giữa tháng 10", () => {
+  const before = meteorShowerInSeason(TZ, new Date("2026-12-07T12:00:00Z"));
+  assert.ok(before);
+  assert.equal(before.id, "geminids");
+  assert.equal(before.radiantConstellationId, "const-gemini");
+  assert.ok(before.daysToPeak > 4 && before.daysToPeak < 7);
+
+  const peakNight = meteorShowerInSeason(TZ, new Date("2026-12-13T12:00:00Z"));
+  assert.ok(peakNight);
+  assert.equal(peakNight.id, "geminids");
+  assert.ok(Math.abs(peakNight.daysToPeak) <= 1);
+
+  const offSeason = meteorShowerInSeason(TZ, new Date("2026-10-29T00:00:00Z"));
+  assert.equal(offSeason, null);
 });

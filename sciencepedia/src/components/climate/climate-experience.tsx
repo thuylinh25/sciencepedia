@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, Database, Map as MapIcon, Snowflake, Thermometer } from "lucide-react";
-import { toast } from "sonner";
 
 import { Link } from "@/i18n/navigation";
 import {
@@ -26,13 +25,7 @@ import { TimeMachineBar, type Speed } from "./time-machine-bar";
 import { ClimateChapters, type ClimateCtx } from "./chapters";
 import { SourceDrawer } from "./source-drawer";
 import { useNumberFmt } from "./format";
-import {
-  EMPTY_PROGRESS,
-  loadProgress,
-  saveProgress,
-  type BadgeId,
-  type ClimateProgress,
-} from "./achievements";
+import { loadBirthYear, saveBirthYear } from "./birth-year";
 
 /**
  * Trải nghiệm "Khí hậu Trái Đất": một đồng hồ duy nhất (năm 1880–2100 +
@@ -62,7 +55,6 @@ const ICE_LAST_YEAR = ICE_ARCTIC_SEPTEMBER[ICE_ARCTIC_SEPTEMBER.length - 1][0];
 export function ClimateExperience() {
   const t = useTranslations("earthClimate");
   const tc = useTranslations("earthClimate.chapters");
-  const ta = useTranslations("earthClimate.achievements");
   const fmt = useNumberFmt();
   const reducedMotion = useReducedMotion() ?? false;
 
@@ -77,61 +69,18 @@ export function ClimateExperience() {
   });
   const [activeChapter, setActiveChapter] = useState(1);
   const [sourcesOpen, setSourcesOpen] = useState(false);
-  const [progress, setProgress] = useState<ClimateProgress>(EMPTY_PROGRESS);
-
-  const progressRef = useRef<ClimateProgress>(EMPTY_PROGRESS);
-  const hydratedRef = useRef(false);
+  const [birthYear, setBirthYear] = useState<number | null>(null);
 
   useEffect(() => {
-    const loaded = loadProgress();
-    progressRef.current = loaded;
-    setProgress(loaded);
-    hydratedRef.current = true;
+    setBirthYear(loadBirthYear());
   }, []);
 
-  const applyProgress = useCallback(
-    (mutate: (p: ClimateProgress) => ClimateProgress) => {
-      if (!hydratedRef.current) return;
-      const next = mutate(progressRef.current);
-      if (next === progressRef.current) return;
-      const newBadges = next.badges.filter(
-        (b) => !progressRef.current.badges.includes(b),
-      );
-      progressRef.current = next;
-      setProgress(next);
-      saveProgress(next);
-      for (const id of newBadges) {
-        toast.success(ta("unlocked", { name: ta(`items.${id}.name`) }));
-      }
-    },
-    [ta],
-  );
-
-  const award = useCallback(
-    (id: BadgeId, condition: boolean, base: ClimateProgress) =>
-      condition && !base.badges.includes(id)
-        ? { ...base, badges: [...base.badges, id] }
-        : base,
-    [],
-  );
+  const handleBirthYearChange = useCallback((y: number | null) => {
+    setBirthYear(y);
+    saveBirthYear(y);
+  }, []);
 
   /* ---------------------------------------------------------- đồng hồ */
-
-  const handleYearChange = useCallback(
-    (next: number, manual: boolean) => {
-      setYear(next);
-      applyProgress((p) => {
-        let out: ClimateProgress = {
-          ...p,
-          maxYear: Math.max(p.maxYear, next),
-        };
-        if (manual) out = award("firstScrub", true, out);
-        out = award("reach2100", next >= FINAL_YEAR, out);
-        return out;
-      });
-    },
-    [applyProgress, award],
-  );
 
   const yearRef = useRef(year);
   yearRef.current = year;
@@ -145,21 +94,12 @@ export function ClimateExperience() {
           setPlaying(false);
           return;
         }
-        const next = prev + 1;
-        setYear(next);
-        applyProgress((p) => {
-          let out: ClimateProgress = {
-            ...p,
-            maxYear: Math.max(p.maxYear, next),
-          };
-          out = award("reach2100", next >= FINAL_YEAR, out);
-          return out;
-        });
+        setYear(prev + 1);
       },
       Math.round(150 / speed),
     );
     return () => clearInterval(id);
-  }, [playing, speed, applyProgress, award]);
+  }, [playing, speed]);
 
   const togglePlay = useCallback(() => {
     if (!playing && year >= FINAL_YEAR) setYear(1880);
@@ -168,35 +108,9 @@ export function ClimateExperience() {
 
   /* ---------------------------------------------------------- lớp + kịch bản + chương */
 
-  const toggleLayer = useCallback(
-    (id: LayerId) => {
-      setLayers((prev) => ({ ...prev, [id]: !prev[id] }));
-      applyProgress((p) => {
-        const seen = p.layersSeen.includes(id)
-          ? p.layersSeen
-          : [...p.layersSeen, id];
-        let out: ClimateProgress = { ...p, layersSeen: seen };
-        out = award("allLayers", LAYER_IDS.every((l) => seen.includes(l)), out);
-        return out;
-      });
-    },
-    [applyProgress, award],
-  );
-
-  const selectScenario = useCallback(
-    (s: ScenarioKey) => {
-      setScenario(s);
-      applyProgress((p) => {
-        const seen = p.scenariosSeen.includes(s)
-          ? p.scenariosSeen
-          : [...p.scenariosSeen, s];
-        let out: ClimateProgress = { ...p, scenariosSeen: seen };
-        out = award("bothScenarios", seen.length >= 2, out);
-        return out;
-      });
-    },
-    [applyProgress, award],
-  );
+  const toggleLayer = useCallback((id: LayerId) => {
+    setLayers((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
 
   /* ---------------------------------------------------------- chương: một nguồn sự thật */
 
@@ -212,19 +126,9 @@ export function ClimateExperience() {
   const scrollTargetRef = useRef<number | null>(null);
   const scrollSettleRef = useRef<number | null>(null);
 
-  const activateChapter = useCallback(
-    (n: number) => {
-      setActiveChapter(n);
-      applyProgress((p) => {
-        if (p.chaptersSeen.includes(n)) return p;
-        const seen = [...p.chaptersSeen, n];
-        let out: ClimateProgress = { ...p, chaptersSeen: seen };
-        out = award("allChapters", seen.length >= 5, out);
-        return out;
-      });
-    },
-    [applyProgress, award],
-  );
+  const activateChapter = useCallback((n: number) => {
+    setActiveChapter(n);
+  }, []);
 
   /** Chương đang chứa đường thăm dò 40% chiều cao khung nhìn (giữa dải đọc
    *  -35%/--55% của observer), hoặc null nếu đang ở vùng bảng điều khiển. */
@@ -327,14 +231,9 @@ export function ClimateExperience() {
   const ctx: ClimateCtx = {
     year,
     scenario,
-    onSelectScenario: selectScenario,
-    birthYear: progress.birthYear,
-    onBirthYearChange: (y) =>
-      applyProgress((p) => ({ ...p, birthYear: y })),
-    badges: progress.badges,
-    scenariosSeen: progress.scenariosSeen,
-    maxYear: progress.maxYear,
-    onOpenSources: () => setSourcesOpen(true),
+    onSelectScenario: setScenario,
+    birthYear,
+    onBirthYearChange: handleBirthYearChange,
   };
 
   const stats = HEADLINE_STATS;
@@ -538,7 +437,7 @@ export function ClimateExperience() {
         <div className="sticky bottom-3 z-30 mt-5">
           <TimeMachineBar
             year={year}
-            onYearChange={(y) => handleYearChange(y, true)}
+            onYearChange={setYear}
             playing={playing}
             onTogglePlay={togglePlay}
             speed={speed}

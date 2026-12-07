@@ -1,19 +1,46 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { Play, Sunrise } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  Moon,
+  Orbit,
+  Play,
+  Shapes,
+  Sparkles,
+  Star,
+  Sunrise,
+} from "lucide-react";
 
 import type { SkyReport } from "@/lib/night-sky/astro";
+import { findCatalogEntry, type CatalogEntry } from "@/lib/night-sky/catalog";
+import { buildTourStops } from "@/lib/night-sky/tour";
+import type {
+  TonightEntry,
+  TonightEntryKind,
+  TonightFeed,
+  TonightHighlight,
+} from "@/lib/night-sky/tonight";
+import {
+  fmtDayMonth,
+  fmtEventTime,
+} from "@/components/night-sky/sky-format";
 
 /**
- * Thẻ đầu cột panel: tiêu đề + dòng ban ngày (khi có) + nút mở tour
- * dẫn. Khối này từng mang thêm danh sách thiên thể "đang nhìn thấy",
- * bản tin AI và hai dòng trạng thái Mặt Trời — Linh đã bỏ cả ba
- * (2026-12-04). Riêng dòng "Ban ngày — bầu trời đêm bắt đầu lúc …"
- * thì cô ấy yêu cầu GIỮ nhưng chuyển chỗ cùng ngày: từ chip nổi trên
- * khung trời (ở khung hẹp bị nút la bàn che mất chữ) xuống đây, ngay
- * dưới tiêu đề. Muốn xem thiên thể nào thì tìm ở ô tìm kiếm ngay
- * dưới hoặc chạm thẳng trên khung trời, panel chi tiết vẫn mở như cũ.
+ * Thẻ đầu cột panel: "Tối nay sẽ thấy" — pha Trăng của đêm, khối
+ * Tour tối nay và danh sách gợi ý xếp hạng (xem `tonight.ts`).
+ *
+ * Hai trạng thái theo giờ đang xem:
+ * - Ban đêm (hoặc giờ đêm bất kỳ): dòng độ tối của đêm + khối tour +
+ *   tối đa 5 gợi ý của đêm đang xét, mỗi dòng bấm được để chọn thiên
+ *   thể trên khung trời như khi tìm kiếm.
+ * - Ban ngày (`tonightMode`, báo cáo tính tại hoàng hôn): panel thành
+ *   "trailer của đêm nay" — dòng ban ngày (giữ nguyên vị trí Linh đã
+ *   duyệt 2026-12-04, thêm giờ tối hẳn), 3 điểm nhấn của đêm sắp tới,
+ *   và nút xem trước tour (đi qua chính đường `onStartTour` hiện có:
+ *   trang đề nghị nhảy tới hoàng hôn rồi dựng tour từ báo cáo tối).
+ *
+ * Mọi con số trong thẻ đều từ engine qua `tonight.ts`; panel chỉ
+ * định dạng giờ/ngày theo múi giờ của nơi đang xem.
  */
 export function VisiblePanel({
   report,
@@ -21,10 +48,14 @@ export function VisiblePanel({
   onStartTour,
   tonightMode,
   dayNote,
+  feed,
+  tz,
+  viewedTime,
+  onSelectEntry,
 }: {
   report: SkyReport | null;
   isNow: boolean;
-  /** Mở tour dẫn — tour dựng từ chính báo cáo này (xem `tour.ts`). */
+  /** Mở tour dẫn — tour dựng từ báo cáo giờ đang xem (xem `tour.ts`). */
   onStartTour?: () => void;
   /** Đang xem bầu trời TỐI NAY (giờ đang xem là ban ngày, báo cáo
    *  được tính tại hoàng hôn) — tiêu đề phải nói đúng điều đó thay
@@ -33,37 +64,103 @@ export function VisiblePanel({
   /** Dòng "Ban ngày — bầu trời đêm bắt đầu lúc …" đã định dạng sẵn
    *  (trang tính từ báo cáo của giờ đang xem); null = không hiện. */
   dayNote?: string | null;
+  /** Gợi ý tối nay đã xếp hạng (trang tính từ báo cáo panel); null
+   *  khi engine chưa sẵn sàng. */
+  feed?: TonightFeed | null;
+  tz: string;
+  viewedTime: Date;
+  /** Bấm một dòng gợi ý = chọn thiên thể đó (đường chọn chung của
+   *  trang, như ô tìm kiếm). */
+  onSelectEntry?: (entry: CatalogEntry) => void;
 }) {
   const t = useTranslations("nightSky");
+  const locale = useLocale();
+  const isEnglish = locale === "en";
+
+  const tour = report ? buildTourStops(report) : null;
+  const tourNames = (tour?.objectBodies ?? []).map((body) => {
+    const entry = findCatalogEntry(body.toLowerCase());
+    return entry ? (isEnglish ? entry.nameEn : entry.nameVi) : body;
+  });
+
+  const selectByCatalogId = (catalogId: string | null) => {
+    if (!onSelectEntry || !catalogId) return;
+    const entry = findCatalogEntry(catalogId);
+    if (entry) onSelectEntry(entry);
+  };
+
+  const subLine = (() => {
+    if (!feed || tonightMode) return null;
+    if (feed.darkness === "moonless") {
+      return feed.darkTime
+        ? t("feedDarkMoonless", {
+            time: fmtEventTime(tz, feed.darkTime, locale, viewedTime),
+          })
+        : t("feedDarkMoonlessNoTime");
+    }
+    if (feed.darkness === "bright") {
+      return t("feedDarkBright", { pct: feed.moonIllumPct });
+    }
+    return t("feedDarkMixed", {
+      phase: isEnglish ? feed.moonPhaseNameEn : feed.moonPhaseNameVi,
+      pct: feed.moonIllumPct,
+    });
+  })();
+
+  const tourButtonLabel = tonightMode
+    ? tour?.enough
+      ? t("feedTourPreview")
+      : t("tourStart")
+    : tour?.enough
+      ? t("feedTourTonight")
+      : t("tourStart");
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#0D1730] p-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.08em] uppercase">
-        {tonightMode
-          ? t("visibleTonight")
-          : isNow
-            ? t("visibleNow")
-            : t("visibleAtTime")}
-      </h2>
+      <div className="flex items-start justify-between gap-2.5">
+        <h2 className="text-[13px] font-semibold tracking-[0.08em] uppercase">
+          {tonightMode
+            ? t("visibleTonight")
+            : isNow
+              ? t("visibleNow")
+              : t("visibleAtTime")}
+        </h2>
+        {feed && (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap text-slate-100">
+            <span
+              aria-hidden
+              className="size-[13px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle at 68% 50%, #E9EEF8 0 18%, #39445E 22% 100%)",
+              }}
+            />
+            {t("feedMoonChip", {
+              phase: isEnglish ? feed.moonPhaseNameEn : feed.moonPhaseNameVi,
+              pct: feed.moonIllumPct,
+            })}
+          </span>
+        )}
+      </div>
+
       {dayNote && (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-100/90">
           <Sunrise className="size-3.5 shrink-0" />
-          {dayNote}
+          <span>
+            {dayNote}
+            {tonightMode && feed?.darkTime
+              ? t("feedDarkSuffix", {
+                  time: fmtEventTime(tz, feed.darkTime, locale, viewedTime),
+                })
+              : ""}
+          </span>
         </p>
       )}
-      {/* CTA chính của cả trang (redesign): nút accent vàng đầy bề
-          ngang ngay đầu thẻ — trước đây là một nút viền nhỏ ở góc,
-          người đọc gần như không thấy có tour. */}
-      {onStartTour && (
-        <button
-          type="button"
-          onClick={onStartTour}
-          disabled={!report}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FFD84D] to-[#F0BE2E] px-4 py-3 text-sm font-semibold text-[#1A1602] shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
-        >
-          <Play className="size-4 fill-current" />
-          {t("tourStart")}
-        </button>
+
+      {subLine && (
+        <p className="mt-2 text-[12.5px] leading-relaxed text-slate-300/90">
+          {subLine}
+        </p>
       )}
 
       {!report && (
@@ -71,6 +168,265 @@ export function VisiblePanel({
           {t("panelLoading")}
         </p>
       )}
+
+      {tonightMode && feed && (
+        <ul className="mt-1">
+          {feed.highlights.map((highlight) => (
+            <HighlightRow
+              key={highlight.id}
+              highlight={highlight}
+              isEnglish={isEnglish}
+              onSelect={selectByCatalogId}
+            />
+          ))}
+        </ul>
+      )}
+
+      {onStartTour &&
+        (tour?.enough ? (
+          <div className="mt-3 rounded-[14px] border border-[rgba(255,216,77,0.28)] bg-[rgba(255,216,77,0.06)] p-[11px]">
+            <button
+              type="button"
+              onClick={onStartTour}
+              disabled={!report}
+              className="flex w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-b from-[#FFD84D] to-[#F0BE2E] px-4 py-[11px] text-sm font-semibold text-[#1A1602] shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
+            >
+              <Play className="size-4 fill-current" />
+              {tourButtonLabel}
+            </button>
+            <p className="mt-2 text-center text-[11.5px] leading-relaxed text-[#D8C98F]">
+              {tonightMode
+                ? t("feedTourPreviewMeta", { count: tour.objectBodies.length })
+                : t("feedTourMeta", {
+                    count: tour.objectBodies.length,
+                    minutes: tour.objectBodies.length,
+                  })}
+              {!tonightMode && tourNames.length > 0 && (
+                <>
+                  <br />
+                  {tourNames.join(" → ")}
+                </>
+              )}
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onStartTour}
+            disabled={!report}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FFD84D] to-[#F0BE2E] px-4 py-3 text-sm font-semibold text-[#1A1602] shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
+          >
+            <Play className="size-4 fill-current" />
+            {tourButtonLabel}
+          </button>
+        ))}
+
+      {!tonightMode && feed && feed.entries.length > 0 && (
+        <ul className="mt-[13px]">
+          {feed.entries.map((entry) => (
+            <FeedRow
+              key={entry.id}
+              entry={entry}
+              isEnglish={isEnglish}
+              tz={tz}
+              locale={locale}
+              viewedTime={viewedTime}
+              onSelect={selectByCatalogId}
+            />
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+function KindIcon({ kind }: { kind: TonightEntryKind | "darkness" }) {
+  const className = "size-3.5 text-slate-200";
+  switch (kind) {
+    case "moon":
+    case "darkness":
+      return <Moon className={className} />;
+    case "planet":
+      return <Orbit className={className} />;
+    case "star":
+      return <Star className={className} />;
+    case "constellation":
+      return <Shapes className={className} />;
+    case "shower":
+      return <Sparkles className={className} />;
+  }
+}
+
+function IconDot({ kind }: { kind: TonightEntryKind | "darkness" }) {
+  return (
+    <span className="grid size-[30px] shrink-0 place-items-center rounded-full border border-white/10 bg-white/5">
+      <KindIcon kind={kind} />
+    </span>
+  );
+}
+
+const VISIBILITY_CLASSES: Record<TonightEntry["visibility"], string> = {
+  "very-easy":
+    "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-[#7EE2A0]",
+  easy: "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-[#7EE2A0]",
+  patience:
+    "border-[rgba(255,216,77,0.3)] bg-[rgba(255,216,77,0.12)] text-[#FFE9A8]",
+  challenging:
+    "border-[rgba(167,139,250,0.35)] bg-[rgba(167,139,250,0.13)] text-[#D9CFFF]",
+};
+
+function FeedRow({
+  entry,
+  isEnglish,
+  tz,
+  locale,
+  viewedTime,
+  onSelect,
+}: {
+  entry: TonightEntry;
+  isEnglish: boolean;
+  tz: string;
+  locale: string;
+  viewedTime: Date;
+  onSelect: (catalogId: string | null) => void;
+}) {
+  const t = useTranslations("nightSky");
+  const name = isEnglish ? entry.nameEn : entry.nameVi;
+  const reason = isEnglish ? entry.reasonEn : entry.reasonVi;
+  const compass = isEnglish ? entry.compassEn : entry.compassVi;
+
+  const visibilityLabel =
+    entry.visibility === "very-easy"
+      ? t("feedVisVeryEasy")
+      : entry.visibility === "easy"
+        ? t("feedVisEasy")
+        : entry.visibility === "patience"
+          ? t("feedVisPatience")
+          : t("feedVisChallenging");
+  const equipmentLabel =
+    entry.equipment === "naked-eye"
+      ? t("feedEquipNakedEye")
+      : entry.equipment === "binoculars"
+        ? t("feedEquipBinoculars")
+        : t("feedEquipTelescope");
+
+  const meta = (() => {
+    if (entry.kind === "shower") {
+      if (!entry.peakDate) return "";
+      const date = fmtDayMonth(tz, entry.peakDate, locale);
+      if (entry.peakTonight) return t("feedMetaShowerPeak", { date });
+      return entry.bestTime
+        ? t("feedMetaShower", {
+            time: fmtEventTime(tz, entry.bestTime, locale, viewedTime),
+            date,
+          })
+        : t("feedMetaShowerNoRise", { date });
+    }
+    if (entry.bestKind === "rise" && entry.bestTime) {
+      return t("feedMetaRise", {
+        time: fmtEventTime(tz, entry.bestTime, locale, viewedTime),
+        culmTime: entry.culminationTime
+          ? fmtEventTime(tz, entry.culminationTime, locale, viewedTime)
+          : "",
+      });
+    }
+    if (entry.bestTime && entry.culminationAltDeg !== null && compass) {
+      return t("feedMetaCulmination", {
+        time: fmtEventTime(tz, entry.bestTime, locale, viewedTime),
+        alt: Math.round(entry.culminationAltDeg),
+        compass,
+      });
+    }
+    return "";
+  })();
+
+  const content = (
+    <>
+      <IconDot kind={entry.kind} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          {name}
+          <span
+            className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold tracking-[0.02em] ${VISIBILITY_CLASSES[entry.visibility]}`}
+          >
+            {visibilityLabel}
+          </span>
+        </div>
+        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-400">
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-px text-[10.5px] font-semibold text-slate-200">
+            {equipmentLabel}
+          </span>
+          {meta && <span>{meta}</span>}
+        </div>
+        <p className="mt-[3px] text-xs leading-relaxed text-[#B9C6DE]">
+          {reason}
+        </p>
+      </div>
+    </>
+  );
+
+  const rowClasses = "flex gap-3 px-0.5 py-2.5";
+  const itemClasses = "border-t border-white/[0.06] first:border-t-0";
+  if (!entry.catalogId) {
+    return (
+      <li className={itemClasses}>
+        <div className={rowClasses}>{content}</div>
+      </li>
+    );
+  }
+  return (
+    <li className={itemClasses}>
+      <button
+        type="button"
+        onClick={() => onSelect(entry.catalogId)}
+        className={`${rowClasses} w-full text-left transition-colors hover:bg-white/[0.03]`}
+      >
+        {content}
+      </button>
+    </li>
+  );
+}
+
+function HighlightRow({
+  highlight,
+  isEnglish,
+  onSelect,
+}: {
+  highlight: TonightHighlight;
+  isEnglish: boolean;
+  onSelect: (catalogId: string | null) => void;
+}) {
+  const headline = isEnglish ? highlight.headlineEn : highlight.headlineVi;
+  const reason = isEnglish ? highlight.reasonEn : highlight.reasonVi;
+  const content = (
+    <>
+      <IconDot kind={highlight.iconKind} />
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-semibold">{headline}</div>
+        <p className="mt-[3px] text-xs leading-relaxed text-[#B9C6DE]">
+          {reason}
+        </p>
+      </div>
+    </>
+  );
+  const rowClasses = "flex gap-3 px-0.5 py-2.5";
+  const itemClasses = "border-t border-white/[0.06] first:border-t-0";
+  if (!highlight.catalogId) {
+    return (
+      <li className={itemClasses}>
+        <div className={rowClasses}>{content}</div>
+      </li>
+    );
+  }
+  return (
+    <li className={itemClasses}>
+      <button
+        type="button"
+        onClick={() => onSelect(highlight.catalogId)}
+        className={`${rowClasses} w-full text-left transition-colors hover:bg-white/[0.03]`}
+      >
+        {content}
+      </button>
+    </li>
   );
 }

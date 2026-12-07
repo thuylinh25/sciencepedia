@@ -286,7 +286,11 @@ const STAR_ENTRIES: CatalogEntry[] = STARS.map(
     raHours,
     decDeg,
     magnitude,
-    constellationId,
+    // Id đầy đủ của mục chòm sao (`const-…`) để `findCatalogEntry`
+    // tra được — bảng STARS ghi slug trần cho gọn, tới đây mới nối
+    // tiền tố. (Trước 2026-12-07 trường này mang slug trần nên panel
+    // sao không bao giờ tra được chòm chứa.)
+    constellationId: `const-${constellationId}`,
     ...(STAR_DATA[id]
       ? {
           designation: STAR_DATA[id].designation,

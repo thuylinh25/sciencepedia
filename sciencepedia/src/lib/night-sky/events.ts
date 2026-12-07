@@ -1,5 +1,9 @@
 import type { RawAstronomy } from "./astro";
-import { meteorShowerPeak, utcToWallParts } from "./timezone";
+import {
+  meteorShowerPeak,
+  utcToWallParts,
+  wallTimeToUtc,
+} from "./timezone";
 
 /**
  * Sự kiện thiên văn SẮP TỚI (S4) — mọi mốc đều do astronomy-engine
@@ -42,16 +46,20 @@ type Shower = {
   nameEn: string;
   radiantVi: string;
   radiantEn: string;
+  /** Id mục chòm sao chứa điểm phát xạ trong `catalog.ts` — để mục
+   *  gợi ý "Tối nay" chọn được chòm đó trên khung trời khi bấm vào
+   *  dòng mưa sao băng. */
+  radiantConstellationId: string;
 };
 
 const SHOWERS: readonly Shower[] = [
-  { id: "quadrantids", month: 1, day: 3, nameVi: "Mưa sao băng Quadrantids", nameEn: "Quadrantid meteor shower", radiantVi: "Mục Phu", radiantEn: "Boötes" },
-  { id: "lyrids", month: 4, day: 22, nameVi: "Mưa sao băng Lyrids", nameEn: "Lyrid meteor shower", radiantVi: "Thiên Cầm", radiantEn: "Lyra" },
-  { id: "eta-aquariids", month: 5, day: 6, nameVi: "Mưa sao băng Eta Aquariids", nameEn: "Eta Aquariid meteor shower", radiantVi: "Bảo Bình", radiantEn: "Aquarius" },
-  { id: "perseids", month: 8, day: 12, nameVi: "Mưa sao băng Perseids", nameEn: "Perseid meteor shower", radiantVi: "Anh Tiên", radiantEn: "Perseus" },
-  { id: "orionids", month: 10, day: 21, nameVi: "Mưa sao băng Orionids", nameEn: "Orionid meteor shower", radiantVi: "Lạp Hộ", radiantEn: "Orion" },
-  { id: "leonids", month: 11, day: 17, nameVi: "Mưa sao băng Leonids", nameEn: "Leonid meteor shower", radiantVi: "Sư Tử", radiantEn: "Leo" },
-  { id: "geminids", month: 12, day: 13, nameVi: "Mưa sao băng Geminids", nameEn: "Geminid meteor shower", radiantVi: "Song Tử", radiantEn: "Gemini" },
+  { id: "quadrantids", month: 1, day: 3, nameVi: "Mưa sao băng Quadrantids", nameEn: "Quadrantid meteor shower", radiantVi: "Mục Phu", radiantEn: "Boötes", radiantConstellationId: "const-bootes" },
+  { id: "lyrids", month: 4, day: 22, nameVi: "Mưa sao băng Lyrids", nameEn: "Lyrid meteor shower", radiantVi: "Thiên Cầm", radiantEn: "Lyra", radiantConstellationId: "const-lyra" },
+  { id: "eta-aquariids", month: 5, day: 6, nameVi: "Mưa sao băng Eta Aquariids", nameEn: "Eta Aquariid meteor shower", radiantVi: "Bảo Bình", radiantEn: "Aquarius", radiantConstellationId: "const-aquarius" },
+  { id: "perseids", month: 8, day: 12, nameVi: "Mưa sao băng Perseids", nameEn: "Perseid meteor shower", radiantVi: "Anh Tiên", radiantEn: "Perseus", radiantConstellationId: "const-perseus" },
+  { id: "orionids", month: 10, day: 21, nameVi: "Mưa sao băng Orionids", nameEn: "Orionid meteor shower", radiantVi: "Lạp Hộ", radiantEn: "Orion", radiantConstellationId: "const-orion" },
+  { id: "leonids", month: 11, day: 17, nameVi: "Mưa sao băng Leonids", nameEn: "Leonid meteor shower", radiantVi: "Sư Tử", radiantEn: "Leo", radiantConstellationId: "const-leo" },
+  { id: "geminids", month: 12, day: 13, nameVi: "Mưa sao băng Geminids", nameEn: "Geminid meteor shower", radiantVi: "Song Tử", radiantEn: "Gemini", radiantConstellationId: "const-gemini" },
 ];
 
 const SEASONS: readonly {
@@ -230,4 +238,69 @@ export function upcomingSkyEvents(
     })
     .sort((a, b) => a.instant.getTime() - b.instant.getTime())
     .slice(0, count);
+}
+
+export type ActiveMeteorShower = {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  radiantVi: string;
+  radiantEn: string;
+  radiantConstellationId: string;
+  /** Cực điểm danh nghĩa gần `at` nhất (19:00 giờ địa phương, cùng
+   *  ước lệ với các chip sự kiện). */
+  peak: Date;
+  /** Số ngày từ `at` tới cực điểm (dương = cực điểm còn ở phía
+   *  trước, âm = vừa qua). */
+  daysToPeak: number;
+};
+
+/** Cửa sổ "đang vào mùa" cho mục gợi ý TỐI NAY: từ 10 ngày trước
+ *  cực điểm danh nghĩa tới 4 ngày sau. Đây là quy ước biên tập để
+ *  quyết định có đưa trận mưa vào gợi ý hay không — không phải
+ *  khoảng hoạt động chính thức của IMO (mỗi trận có khoảng riêng,
+ *  thay đổi theo năm), và câu chữ trong gợi ý cũng chỉ nói "đang
+ *  vào mùa / đêm cực điểm / cuối mùa" theo vị trí trong cửa sổ này. */
+const SHOWER_SEASON_BEFORE_DAYS = 10;
+const SHOWER_SEASON_AFTER_DAYS = 4;
+
+/** Trận mưa sao băng đang trong mùa quanh `at` (theo giờ tường của
+ *  `tz`), hay null khi không trận nào trong cửa sổ. Hai trận chồng
+ *  cửa sổ thì lấy trận gần cực điểm hơn. */
+export function meteorShowerInSeason(
+  tz: string,
+  at: Date,
+): ActiveMeteorShower | null {
+  const year = utcToWallParts(tz, at).year;
+  let best: ActiveMeteorShower | null = null;
+  for (const shower of SHOWERS) {
+    for (const peakYear of [year - 1, year, year + 1]) {
+      const peak = wallTimeToUtc(tz, {
+        year: peakYear,
+        month: shower.month,
+        day: shower.day,
+        hour: 19,
+        minute: 0,
+      });
+      const daysToPeak = (peak.getTime() - at.getTime()) / 86_400_000;
+      if (
+        daysToPeak < -SHOWER_SEASON_AFTER_DAYS ||
+        daysToPeak > SHOWER_SEASON_BEFORE_DAYS
+      ) {
+        continue;
+      }
+      if (best && Math.abs(best.daysToPeak) <= Math.abs(daysToPeak)) continue;
+      best = {
+        id: shower.id,
+        nameVi: shower.nameVi,
+        nameEn: shower.nameEn,
+        radiantVi: shower.radiantVi,
+        radiantEn: shower.radiantEn,
+        radiantConstellationId: shower.radiantConstellationId,
+        peak,
+        daysToPeak,
+      };
+    }
+  }
+  return best;
 }

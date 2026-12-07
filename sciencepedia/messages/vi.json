@@ -634,6 +634,28 @@
     "visibleAtTime": "Thiên thể tại thời điểm đang xem",
     "visibleTonight": "Tối nay sẽ thấy",
     "daySkyChip": "Ban ngày — bầu trời đêm bắt đầu lúc {time}",
+    "feedMoonChip": "{phase} · sáng {pct}%",
+    "feedDarkSuffix": ", tối hẳn {time}",
+    "feedDarkMoonless": "Đêm gần như không trăng — trời tối hẳn từ {time}, dịp hiếm để thấy cả những sao mờ.",
+    "feedDarkMoonlessNoTime": "Đêm gần như không trăng — dịp hiếm để thấy cả những sao mờ.",
+    "feedDarkBright": "Đêm trăng sáng ({pct}%) — hợp nhất để ngắm Trăng và các hành tinh sáng.",
+    "feedDarkMixed": "{phase} · sáng {pct}% — ánh trăng vừa phải, các hành tinh và sao sáng vẫn nổi bật.",
+    "feedTourTonight": "Tour tối nay",
+    "feedTourPreview": "Xem trước tour tối nay",
+    "feedTourMeta": "{count} thiên thể · khoảng {minutes} phút",
+    "feedTourPreviewMeta": "Nhảy tới hoàng hôn và đi tour {count} thiên thể của đêm nay",
+    "feedMetaCulmination": "Đẹp nhất {time} · cao {alt}° phía {compass}",
+    "feedMetaRise": "Mọc {time} · cao nhất {culmTime}",
+    "feedMetaShower": "Từ {time} · cực điểm {date}",
+    "feedMetaShowerPeak": "Đêm cực điểm · {date}",
+    "feedMetaShowerNoRise": "Cực điểm {date}",
+    "feedVisVeryEasy": "Rất dễ thấy",
+    "feedVisEasy": "Dễ thấy",
+    "feedVisChallenging": "Khó thấy",
+    "feedVisPatience": "Cần kiên nhẫn",
+    "feedEquipNakedEye": "Mắt thường",
+    "feedEquipBinoculars": "Ống nhòm",
+    "feedEquipTelescope": "Kính thiên văn",
     "panelLoading": "Đang tính vị trí các thiên thể…",
     "backToList": "Quay lại",
     "typeSun": "Mặt Trời",
@@ -1067,39 +1089,6 @@
               "label": "Khoảng cách giữa hai tương lai năm 2100 ở Chương 4 — phần chênh lệch ấy là phần con người còn quyết định được.",
               "source": "IPCC AR6 — SSP1-2.6 so với SSP5-8.5"
             }
-          },
-          "shareTitle": "Hành trình của bạn",
-          "shareSummary": "Bạn đã du hành tới năm {maxYear}, xem {scenarios}/2 kịch bản và mở {badges}/{total} huy hiệu khám phá.",
-          "shareText": "Tôi vừa du hành khí hậu 1880 → {maxYear} trên Sciencepedia: xem Trái Đất nóng lên qua dữ liệu thật của NASA & NOAA và hai kịch bản tới 2100. ({badges}/{total} huy hiệu khám phá)",
-          "copyShare": "Sao chép tóm tắt",
-          "copied": "Đã sao chép",
-          "copyFailed": "Không sao chép được — hãy thử lại.",
-          "openSources": "Xem nguồn dữ liệu"
-        }
-      },
-      "achievements": {
-        "title": "Huy hiệu khám phá",
-        "unlocked": "Huy hiệu mới: {name}",
-        "items": {
-          "firstScrub": {
-            "name": "Bước kéo đầu tiên",
-            "desc": "Kéo thanh thời gian lần đầu."
-          },
-          "reach2100": {
-            "name": "Tới năm 2100",
-            "desc": "Đưa đồng hồ tới cuối thế kỷ."
-          },
-          "bothScenarios": {
-            "name": "Hai thế giới",
-            "desc": "Xem cả hai kịch bản SSP1-2.6 và SSP5-8.5."
-          },
-          "allLayers": {
-            "name": "Đủ ba lớp",
-            "desc": "Bật cả ba lớp dữ liệu trên địa cầu."
-          },
-          "allChapters": {
-            "name": "Đủ năm chương",
-            "desc": "Đọc hết năm chương của hành trình."
           }
         }
       },
@@ -1546,7 +1535,8 @@
       "systemExplore": "Khám phá",
       "systemsHeading": "Các hệ trong mô hình",
       "linkHint": "Có thể dẫn thẳng tới một cấu trúc bằng đường dẫn, ví dụ",
-      "attributionHeading": "Nguồn dữ liệu giải phẫu",
+      "attributionHeading": "Nguồn dữ liệu",
+      "sourcesViewDetails": "Xem chi tiết",
       "disclaimer": "Nội dung mang tính giáo dục, không thay thế tư vấn y khoa."
     }
   }
