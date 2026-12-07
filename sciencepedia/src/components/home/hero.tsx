@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { Scaling, Sparkles } from "lucide-react";
 
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
@@ -190,6 +191,21 @@ export function Hero({
               bằng tiêu đề — đúng công thức hero của Hallmark: tiêu đề, một
               câu, lối vào. */}
 
+          {/* Eyebrow QUAY LẠI 2026-12-07 theo khung hành trình đã duyệt
+              (mockup home-journey) — nhưng là một eyebrow KHÁC hẳn pill cũ:
+              nó không phải tagline trang trí mà là tên của khung tổ chức
+              toàn trang chủ (hành trình kích thước + ba thế giới bên dưới
+              đều mở đầu bằng nó), không chấm pulse, giãn chữ vừa phải.
+              Gỡ nó là gỡ luôn lời hứa mà thanh hành trình ngay dưới hero
+              phải giữ. */}
+          <motion.p
+            {...rise(0)}
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white/80 backdrop-blur-sm"
+          >
+            <Sparkles aria-hidden className="size-3.5 text-primary" />
+            {t("heroEyebrow")}
+          </motion.p>
+
           {/* Bề ngang 44rem (704px) chứ không 48rem: ở 48rem tiêu đề chiếm gần
             hết cột trái và đẩy mắt chạy ngang quá xa trước khi xuống dòng.
 
@@ -221,6 +237,19 @@ export function Hero({
             className="mt-5 max-w-2xl text-lg leading-[1.55] text-pretty text-white/85"
           >
             {t("heroSubtitle")}
+          </motion.p>
+
+          {/* Chip thang kích thước (khung hành trình 2026-12-07): một dòng
+              duy nhất nêu BỀ RỘNG thật của hành trình — 10⁻¹⁰ m tới 10²⁶ m
+              là đúng khoảng mà công cụ Hành trình thu phóng chạy được, và
+              mọi trạm ở giữa đều có công cụ thật. Không phải con số quảng
+              cáo: nó là mục lục của thanh hành trình ngay dưới hero. */}
+          <motion.p
+            {...rise(0.2)}
+            className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/75 backdrop-blur-sm"
+          >
+            <Scaling aria-hidden className="size-4 shrink-0 text-primary" />
+            {t("heroScaleChip")}
           </motion.p>
 
           {/* Hàng số liệu (brief định vị 2026-12-04, mockup đã duyệt):

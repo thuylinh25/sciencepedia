@@ -89,8 +89,10 @@
     "quoteAuthor": "Carl Sagan"
   },
   "home": {
-    "heroTitle": "Khám phá khoa học bằng trực quan và tương tác",
-    "heroSubtitle": "Từ vũ trụ bao la đến tế bào sống, khám phá thế giới khoa học qua bài viết, mô hình 3D và dữ liệu tương tác.",
+    "heroTitle": "Khám phá khoa học từ ADN đến các thiên hà",
+    "heroSubtitle": "Một hành trình liền mạch từ vi mô đến vĩ mô: tương tác với mô hình 3D, dữ liệu thật và bản đồ khoa học ở mọi tầng của thực tại.",
+    "heroEyebrow": "MỘT HÀNH TRÌNH — MỌI TẦNG KÍCH THƯỚC",
+    "heroScaleChip": "Từ 10⁻¹⁰ mét — nguyên tử — đến 10²⁶ mét — vũ trụ quan sát được",
     "heroSearchPlaceholder": "Tìm \"hố đen\", \"CRISPR\", \"vật chất tối\"…",
     "heroStatArticles": "bài viết",
     "heroStatTools": "công cụ tương tác",
@@ -775,6 +777,37 @@
     },
     "enterFullscreen": "Toàn màn hình",
     "exitFullscreen": "Thoát toàn màn hình"
+  },
+  "journey": {
+    "railTitle": "Hành trình kích thước",
+    "railSubtitle": "Chạm vào một trạm để nhảy thẳng tới trải nghiệm ở tầng kích thước đó — hoặc đi trọn hành trình trong \u201cHành trình thu phóng\u201d.",
+    "nodes": {
+      "atom": { "name": "Nguyên tử", "scale": "10⁻¹⁰ m" },
+      "dna": { "name": "DNA", "scale": "2 nm" },
+      "cell": { "name": "Tế bào", "scale": "10 µm" },
+      "human": { "name": "Cơ thể người", "scale": "1,7 m" },
+      "earth": { "name": "Trái Đất", "scale": "12.700 km" },
+      "solar": { "name": "Hệ Mặt Trời", "scale": "10¹³ m" },
+      "milkyway": { "name": "Ngân Hà", "scale": "10²¹ m" },
+      "universe": { "name": "Vũ trụ", "scale": "10²⁶ m" }
+    },
+    "worlds": {
+      "micro": {
+        "name": "Thế giới vi mô",
+        "desc": "Nơi sự sống bắt đầu: nguyên tử, phân tử và những cỗ máy nhỏ nhất của tế bào.",
+        "range": "10⁻¹⁰ — 10⁻⁴ m"
+      },
+      "earth": {
+        "name": "Thế giới sự sống & Trái Đất",
+        "desc": "Cơ thể con người và hành tinh đang sống — từ hệ cơ quan tới dòng dữ liệu địa cầu mỗi ngày.",
+        "range": "10⁰ — 10⁷ m"
+      },
+      "cosmos": {
+        "name": "Thế giới vũ trụ",
+        "desc": "Từ sân sau Hệ Mặt Trời tới rìa vũ trụ quan sát được — những bản đồ lớn nhất con người từng vẽ.",
+        "range": "10¹³ — 10²⁶ m"
+      }
+    }
   },
   "explore": {
     "title": "Khám phá tương tác",

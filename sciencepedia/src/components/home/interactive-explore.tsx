@@ -48,6 +48,8 @@ import { AssetImage } from "@/components/ui/asset-image";
  * ngay trên đường quan trọng nhất của trang.
  */
 
+type WorldId = "micro" | "earth" | "cosmos";
+
 type ExploreCard = {
   id: string;
   href: string;
@@ -72,18 +74,25 @@ type ExploreCard = {
    */
   external?: boolean;
   /**
-   * Thẻ chủ lực: chiếm 2x2 ô trên lưới lớn.
+   * Thế giới của thẻ trong khung hành trình (2026-12-07): lưới cũ một khối
+   * tách thành ba mục — vi mô, sự sống & Trái Đất, vũ trụ — mỗi mục là một
+   * lưới bento riêng. Thứ tự HIỂN THỊ trong mỗi thế giới do `WORLD_ORDER`
+   * dưới đây quyết, không do vị trí trong mảng `CARDS`.
+   */
+  world: WorldId;
+  /** Bề rộng ở lưới `xl` 12 cột của thế giới, theo sơ đồ đã duyệt. */
+  span: number;
+  /**
+   * Thẻ chủ lực CỦA THẾ GIỚI mình: tiêu đề lớn + lớp phủ mạnh (PR A) và
+   * span rộng nhất của mục.
    *
-   * Chỉ ĐÚNG MỘT thẻ được đặt cờ này. Hai thẻ cùng lớn thì không thẻ nào lớn,
-   * và lưới quay về trạng thái mọi thẻ ngang hàng — chính thứ cờ này sinh ra
-   * để phá.
+   * Chỉ ĐÚNG MỘT thẻ mỗi thế giới được đặt cờ này. Hai thẻ cùng lớn trong
+   * một mục thì không thẻ nào lớn, và mục quay về trạng thái mọi thẻ ngang
+   * hàng — chính thứ cờ này sinh ra để phá. (Trước 2026-12-07 cả lưới chỉ
+   * có một thẻ chủ lực; nay mỗi thế giới là một lưới riêng nên mỗi lưới có
+   * chủ lực của nó.)
    */
   feature?: boolean;
-  /**
-   * Thẻ đứng cột phải, cạnh thẻ chủ lực, ở lưới `xl`: rộng 4/12 thay vì 3/12
-   * của hàng dưới. Đúng hai thẻ mang cờ này — hai ô cao bằng thẻ chủ lực.
-   */
-  besideFeature?: boolean;
   /**
    * Thẻ khái niệm: công cụ chưa có trang. Render thành thẻ TĨNH — không
    * link, không hiệu ứng rê chuột — kèm huy hiệu "SẮP CÓ". Thêm 2026-12-04
@@ -114,6 +123,11 @@ type ExploreCard = {
 };
 
 /*
+ * CẬP NHẬT 2026-12-07 (khung hành trình): thứ tự trong mảng này KHÔNG còn
+ * là thứ tự hiển thị. Mỗi thẻ mang cờ `world` + `span`, và thứ tự đọc do
+ * `WORLD_ORDER` quyết theo hành trình kích thước: vi mô → sự sống → vũ
+ * trụ. Ghi chú thứ tự cũ dưới đây giữ lại làm lịch sử của lưới một khối.
+ *
  * Thứ tự là thứ tự ưu tiên giới thiệu, không phải thứ tự quy mô.
  *
  * Bản đồ cơ thể người (thêm 2026-09-28) đứng ngay sau thẻ chủ lực, ô đầu cột
@@ -180,6 +194,8 @@ const CARDS: ExploreCard[] = [
      * bố cục không nói nổi điều đó.
      */
     id: "skyMap",
+    world: "cosmos",
+    span: 7,
     href: "/space-map",
     image: assetUrl("explore/sky-map.jpg"),
     emoji: "⭐",
@@ -189,7 +205,9 @@ const CARDS: ExploreCard[] = [
   },
   {
     id: "humanAtlas",
-    besideFeature: true,
+    world: "earth",
+    span: 7,
+    feature: true,
     href: "/human-atlas",
     /*
      * Ảnh bìa v2 (2026-09-28), chụp từ CHÍNH viewer `/human-atlas` (theme tối,
@@ -226,7 +244,9 @@ const CARDS: ExploreCard[] = [
        phải: hai thẻ đầu tiên người đọc thấy sau thẻ chủ lực phải có
        một thẻ không phải thiên văn, đúng mục tiêu cân bằng của brief. */
     id: "microWorld",
-    besideFeature: true,
+    world: "micro",
+    span: 7,
+    feature: true,
     href: "/micro-world",
     image: assetUrl("explore/micro-world.jpg"),
     emoji: "🧫",
@@ -234,6 +254,8 @@ const CARDS: ExploreCard[] = [
   },
   {
     id: "zoom",
+    world: "micro",
+    span: 5,
     href: "/zoom",
     image: assetUrl("explore/zoom.jpg"),
     emoji: "🔍",
@@ -241,6 +263,8 @@ const CARDS: ExploreCard[] = [
   },
   {
     id: "solarSystem",
+    world: "cosmos",
+    span: 5,
     href: "/solar-system",
     image: assetUrl("explore/solar-system.jpg"),
     emoji: "☀️",
@@ -249,6 +273,8 @@ const CARDS: ExploreCard[] = [
   {
     /* Thẻ khái niệm (2026-12-04). Ảnh ngọn lửa thử màu của bìa Hoá học. */
     id: "periodicTable",
+    world: "micro",
+    span: 12,
     soon: true,
     href: "/periodic-table",
     image: assetUrl("category/hoa-hoc.jpg"),
@@ -274,6 +300,8 @@ const CARDS: ExploreCard[] = [
      * nhận diện ở mọi lối vào.
      */
     id: "nightSky",
+    world: "cosmos",
+    span: 4,
     href: "/night-sky",
     image: assetUrl("explore/night-sky.jpg"),
     emoji: "🔭",
@@ -285,6 +313,8 @@ const CARDS: ExploreCard[] = [
        (`earth-bluemarble.jpg`) — không dùng lại ảnh EPIC của thẻ Trái
        Đất L1 ngay cạnh: hai thẻ kề nhau không được trùng ảnh. */
     id: "earthquake",
+    world: "earth",
+    span: 6,
     soon: true,
     href: "/earthquakes",
     image: assetUrl("earth-bluemarble.jpg"),
@@ -293,6 +323,8 @@ const CARDS: ExploreCard[] = [
   },
   {
     id: "earthLive",
+    world: "earth",
+    span: 5,
     /*
      * Trỏ lại route `/earth-live` — trang ảnh EPIC/DSCOVR nhìn từ điểm L1.
      *
@@ -316,6 +348,8 @@ const CARDS: ExploreCard[] = [
        vực Trái Đất & Môi trường — hệ thời tiết là mặt nhìn thấy được
        nhất của khí hậu. */
     id: "climate",
+    world: "earth",
+    span: 6,
     soon: true,
     href: "/climate",
     image: assetUrl("category/trai-dat-va-khi-hau.jpg"),
@@ -324,6 +358,8 @@ const CARDS: ExploreCard[] = [
   },
   {
     id: "milkyWay",
+    world: "cosmos",
+    span: 4,
     href: "/milky-way",
     image: assetUrl("explore/milky-way.jpg"),
     emoji: "🌌",
@@ -331,6 +367,8 @@ const CARDS: ExploreCard[] = [
   },
   {
     id: "universe",
+    world: "cosmos",
+    span: 4,
     href: "/universe",
     image: assetUrl("explore/universe.jpg"),
     emoji: "🌠",
@@ -339,27 +377,45 @@ const CARDS: ExploreCard[] = [
 ];
 
 /*
- * Từ `xl` lưới 12 cột: thẻ chủ lực 8/12 x 2 hàng, cột phải 4/12 là Cơ thể
- * người + Hành trình thu phóng, hàng dưới bốn thẻ 3/12 Vũ trụ → Ngân Hà → Hệ
- * Mặt Trời → Trái Đất L1 — dải thang quy mô đi tiếp xuống tận Trái Đất. Kín.
+ * Ba lưới bento riêng, mỗi thế giới một lưới 12 cột ở `xl` (khung hành
+ * trình 2026-12-07 — lịch sử lưới một khối 2026-09-28 → 2026-12-04 nằm
+ * trong git):
  *
- * Vì sao (chốt 2026-09-28, chủ sản phẩm chọn): bảy thẻ với thẻ chủ lực 2x2
- * trên lưới 3 cột là 10 ô — hàng cuối một thẻ trơ trọi cạnh hai ô trống. Lượt
- * đầu lấp bằng 4 cột với thẻ chủ lực 3/4, nhưng thẻ chủ lực rộng gấp ba hai
- * thẻ bên cạnh thì lệch quá — chủ sản phẩm yêu cầu thu hẹp. 8/12 giữ đúng tỷ
- * lệ 2/3 của lưới `lg`, nên bố cục không đổi dáng khi qua mốc 1280 px. Hai thẻ
- * cột phải rộng hơn hàng dưới một chút; đó là giá của việc kín lưới.
+ *   vi mô:  chủ lực 7 + thu phóng 5 | bảng tuần hoàn 12
+ *   sự sống: chủ lực 7 + Trái Đất L1 5 | động đất 6 + khí hậu 6
+ *   vũ trụ: chủ lực 7 + Hệ Mặt Trời 5 | bầu trời 4 + Ngân Hà 4 + Vũ trụ 4
  *
- * `lg` (1024–1279) vẫn 3 cột và vẫn thừa một thẻ ở hàng cuối: ở bề rộng đó 4
- * cột chỉ còn ~230 px mỗi thẻ, tiêu đề gãy ba dòng. Ở lưới 2 cột (sm):
- * 2 + 6 = 8 ô, chẵn.
+ * Mọi hàng đều kín ở `xl` — đó là mốc thiết kế chính. Ở `lg` (3 cột) thẻ
+ * chủ lực chiếm 2 cột và các thẻ còn lại 1 cột; hàng cuối của hai thế giới
+ * bốn thẻ thiếu một ô, chấp nhận như lưới cũ từng chấp nhận. Ở `sm` (2
+ * cột) chủ lực chiếm cả hàng. Dưới `sm` xếp cột dọc (xem ghi chú ở lưới).
  *
- * Số card đã dao động 6 → 5 → 6 trong cùng một ngày, nên đừng gắn bố cục vào
- * một con số cụ thể. Quy tắc: chia đều `lg:grid-cols-3` và để hàng cuối thiếu
- * ô nếu số card không chia hết. KHÔNG quay lại lưới 6 cột với span riêng cho
- * hàng cuối — cách đó từng làm hai card cuối rộng hơn phần còn lại, và người
- * xem đọc ra thành hai hạng mục khác nhau trong khi mọi card đều ngang hàng.
+ * Thẻ khái niệm DNA từng đứng cạnh bảng tuần hoàn ở hàng hai của thế
+ * giới vi mô; nó đã bị gỡ (PR #247) vì mô hình DNA có thật trong hub
+ * (`/micro-world/dna`) — bảng tuần hoàn lên span 12 lấp trọn hàng, và
+ * trạm DNA của thanh hành trình trỏ thẳng vào mô hình thật đó.
  */
+const WORLDS: { id: WorldId; icon: string }[] = [
+  { id: "micro", icon: "🔬" },
+  { id: "earth", icon: "🌍" },
+  { id: "cosmos", icon: "🌌" },
+];
+
+/** Thứ tự thẻ TRONG mỗi thế giới: chủ lực → công cụ thật → khái niệm. */
+const WORLD_ORDER: Record<WorldId, string[]> = {
+  micro: ["microWorld", "zoom", "periodicTable"],
+  earth: ["humanAtlas", "earthLive", "earthquake", "climate"],
+  cosmos: ["skyMap", "solarSystem", "nightSky", "milkyWay", "universe"],
+};
+
+/** Span phải là class TĨNH để Tailwind thấy được lúc biên dịch. */
+const SPAN_CLASS: Record<number, string> = {
+  4: "xl:col-span-4",
+  5: "xl:col-span-5",
+  6: "xl:col-span-6",
+  7: "xl:col-span-7",
+  12: "xl:col-span-12",
+};
 
 /**
  * Một chỗ duy nhất quyết định dùng `Link` hay `<a>`.
@@ -396,58 +452,68 @@ function CardLink({
 
 export async function InteractiveExplore() {
   const t = await getTranslations("explore");
+  const tj = await getTranslations("journey");
 
   return (
-    /* `mt-4` chứ không `section-gap`.
-
-       Đây là khối ĐẦU TIÊN sau hero, và hero đã tự có đệm dưới. Cộng thêm
-       một khoảng cách mục tiêu chuẩn nữa thì hai khoảng trống chồng lên
-       nhau, và dải trống giữa hàng chip lĩnh vực với tiêu đề mục này rộng
-       hơn hẳn mọi khoảng cách khác trên trang — đúng chỗ cần liền mạch nhất,
-       vì hàng chip kia cố ý bị mép màn hình cắt dở để mời cuộn xuống.
-
-       Từ 10 xuống 4 là lượt thu hẹp thứ hai. Lượt này không đứng một mình:
-       phần lớn dải trống không nằm ở đây mà nằm TRONG hero — thiên hà cột
-       phải cao hơn cột chữ nên `items-center` để lại quãng trống dưới hàng
-       chip. Xem ghi chú `lg:-mb-16` ở `hero.tsx`. Ai muốn nới lại chỗ này
-       thì phải đo cả hai chỗ, sửa một mình `mt` không đổi được gì nhiều.
-
-       Các mục sau vẫn dùng `section-gap`; chỉ mục đứng ngay dưới hero là
-       ngoại lệ. */
-    <section id="kham-pha-tuong-tac" className="container-page mt-4 scroll-mt-24">
-      <div className="max-w-3xl">
-        {/* KHÔNG còn nhãn eyebrow trên tiêu đề (gỡ ở lượt Hallmark polish
-            2026-10-28). Dòng cũ — “Khám phá • Mô hình • Mô phỏng” chữ hoa
-            giãn 0.18em — dính gate 54 (eyebrow), 67 (nhãn chữ hoa giãn chữ)
-            và 63 (chuỗi nối bằng dấu •) cùng lúc, mà tiêu đề ngay dưới nó đã
-            tự nói khối này là gì. Mở mục bằng chính tiêu đề. */}
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {t("title")}
-        </h2>
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          {t("subtitle")}
-        </p>
-      </div>
-
-      {/* Dưới `sm` các thẻ xếp CỘT DỌC một cột, từ `sm` trở lên là lưới.
-          Đã thử hàng cuộn ngang + snap theo brief 2026-12-04 (PR #215):
-          trên màn hình thật 375px mỗi thẻ rộng 80–86% nên thẻ kề bên bị
-          cắt cụt ở mép phải mà không có dấu hiệu nào cho biết kéo ngang
-          được — Linh xem bản live và báo thẳng là lỗi hiển thị chiều
-          04/12, nên bỏ. Xếp dọc dài hơn, nhưng thẻ nào cũng trọn vẹn và
-          thứ tự đọc giống hệt lưới máy tính. */}
-      <StaggerGroup className="mt-8 grid grid-cols-1 gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
-        {CARDS.map((card) => (
-          <StaggerItem
-            key={card.id}
-            className={cn(
-              card.feature
-                ? "sm:col-span-2 lg:row-span-2 xl:col-span-8"
-                : card.besideFeature
-                  ? "xl:col-span-4"
-                  : "xl:col-span-3",
-            )}
+    /* `mt-12`: khối này không còn đứng ngay dưới hero nữa — thanh hành
+       trình kích thước chen giữa (xem `scale-rail.tsx`), và thanh đó đã có
+       khoảng đệm của nó. Tiêu đề chung "Khám phá tương tác" cũng bỏ: ba
+       thế giới tự mang tiêu đề của chúng, một tiêu đề nữa ở trên là tầng
+       chữ thứ hai nói lại cùng một điều. Tên mục vẫn giữ cho trình đọc
+       màn hình qua `aria-label` và cho neo `#kham-pha-tuong-tac` cũ. */
+    <section
+      id="kham-pha-tuong-tac"
+      aria-label={t("title")}
+      className="container-page mt-12 scroll-mt-24"
+    >
+      {WORLDS.map((world) => {
+        const cards = WORLD_ORDER[world.id]
+          .map((id) => CARDS.find((card) => card.id === id))
+          .filter((card): card is ExploreCard => Boolean(card));
+        return (
+          <div
+            key={world.id}
+            id={`world-${world.id}`}
+            className="mt-14 scroll-mt-24 first:mt-0"
           >
+            {/* Đầu mục thế giới: tên + một dòng mô tả + chip khoảng kích
+                thước. Chip là phần của khung hành trình, không phải trang
+                trí — nó nói thế giới này nằm ở đâu trên thang 10⁻¹⁰ →
+                10²⁶ m mà thanh hành trình vừa vẽ. */}
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight">
+                  <span aria-hidden className="mr-2.5">
+                    {world.icon}
+                  </span>
+                  {tj(`worlds.${world.id}.name`)}
+                </h2>
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+                  {tj(`worlds.${world.id}.desc`)}
+                </p>
+              </div>
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold tracking-wide text-white/65">
+                {tj(`worlds.${world.id}.range`)}
+              </span>
+            </div>
+
+            {/* Dưới `sm` các thẻ xếp CỘT DỌC một cột, từ `sm` trở lên là
+                lưới. Đã thử hàng cuộn ngang + snap theo brief 2026-12-04
+                (PR #215): trên màn hình thật 375px mỗi thẻ rộng 80–86% nên
+                thẻ kề bên bị cắt cụt ở mép phải mà không có dấu hiệu nào
+                cho biết kéo ngang được — Linh xem bản live và báo thẳng là
+                lỗi hiển thị chiều 04/12, nên bỏ. Xếp dọc dài hơn, nhưng
+                thẻ nào cũng trọn vẹn và thứ tự đọc giống hệt lưới máy
+                tính. */}
+            <StaggerGroup className="grid grid-cols-1 gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
+              {cards.map((card) => (
+                <StaggerItem
+                  key={card.id}
+                  className={cn(
+                    card.feature && "sm:col-span-2 lg:col-span-2",
+                    SPAN_CLASS[card.span],
+                  )}
+                >
             <CardLink
               card={card}
               /* Quầng sáng xanh khi rê chuột, thay cho `shadow-2xl` đen.
@@ -462,17 +528,23 @@ export async function InteractiveExplore() {
                  Ở đây an toàn vì card chỉ chứa ảnh và chữ, nhưng ai thêm một
                  lớp phủ `fixed` vào trong card thì phải đọc lại chỗ này. */
               className={cn(
-                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
-                /* Thẻ khái niệm CAO hơn thẻ thường một chút (18rem thay vì
-                   15/17rem — brief Bento 2026-12-07): chúng không có dòng
-                   CTA nên cần thêm chiều cao để khối chữ không cụt, và lưới
-                   cần nhịp cao thấp chứ không phải mọi ô bằng nhau. */
-                card.soon ? "min-h-[18rem]" : "min-h-[15rem] sm:min-h-[17rem]",
+                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
+                /* Ba nấc chiều cao theo đúng mockup hành trình 2026-12-07:
+                   chủ lực 360px (lên 400px từ `lg`, nơi nó nằm cạnh thẻ
+                   span 5 trong cùng hàng), thẻ thường 300px, thẻ khái niệm
+                   288px. `shadow-[inset...]` ở class gốc là vệt sáng mép
+                   trên kiểu kính — bóng inset duy nhất, vì bóng quầng rê
+                   chuột bên dưới sẽ thay nó khi hover (cùng một thuộc tính
+                   box-shadow, hover thắng). */
+                card.soon
+                  ? "min-h-[18rem]"
+                  : card.feature
+                    ? "min-h-[22.5rem] lg:min-h-[25rem]"
+                    : "min-h-[18.75rem]",
                 /* Thẻ khái niệm không bấm được thì không nâng, không phát
                    sáng khi rê chuột — hiệu ứng đó là lời hứa "bấm được". */
                 !card.soon &&
                   "hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_20px_55px_-18px_rgba(56,189,248,0.45)]",
-                card.feature && "lg:min-h-[35rem]",
               )}
             >
               {/* Ảnh sáng hơn hẳn: opacity 55% → 72%, cộng `brightness-110`.
@@ -487,10 +559,8 @@ export async function InteractiveExplore() {
                 alt=""
                 sizes={
                   card.feature
-                    ? "(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
-                    : card.besideFeature
-                      ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      : "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    ? "(min-width: 1280px) 58vw, (min-width: 1024px) 66vw, (min-width: 640px) 100vw, 100vw"
+                    : "(min-width: 1280px) 42vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 }
                 className={cn(
                   "object-cover brightness-110 transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.05]",
@@ -625,10 +695,13 @@ export async function InteractiveExplore() {
                   </span>
                 )}
               </div>
-            </CardLink>
-          </StaggerItem>
-        ))}
-      </StaggerGroup>
+                </CardLink>
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
+          </div>
+        );
+      })}
 
       {/* KHÔNG có CTA "xem tất cả" ở cuối mục.
 

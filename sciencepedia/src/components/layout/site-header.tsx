@@ -234,12 +234,19 @@ export function SiteHeader({
                 (riêng "Trái Đất và Khí hậu" đã ~150px), nên gom vào menu xổ. */}
             {categories.length > 0 ? (
               <DropdownMenu>
+                {/* "Khám phá" là VIÊN THUỐC VÀNG từ 2026-12-07 (brief
+                    Bento): nó là hành động chính của toàn site nên mang
+                    màu hành động chính, tách hẳn khỏi các mục nav chữ
+                    thường bên cạnh. Vì nó có nền riêng, nó tự mang màu chữ
+                    của nó (`text-primary-foreground`) — đúng luật đã ghi ở
+                    cụm nút bên phải: đừng đè màu lên nút có nền riêng.
+                    `link-underline` bỏ: gạch chân chạy dưới một viên thuốc
+                    nền đặc là hai ngôn ngữ thị giác đánh nhau. Trạng thái
+                    đang đứng ở Danh mục đổi sang vòng ring nhạt. */}
                 <DropdownMenuTrigger
-                  data-active={isActive("/categories")}
                   className={cn(
-                    "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
-                    navIdle,
-                    isActive("/categories") && navActive,
+                    "flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                    isActive("/categories") && "ring-2 ring-white/40",
                   )}
                 >
                   {t("explore")}
@@ -271,11 +278,9 @@ export function SiteHeader({
             ) : (
               <Link
                 href="/categories"
-                data-active={isActive("/categories")}
                 className={cn(
-                  "link-underline text-sm font-semibold transition-colors",
-                  navIdle,
-                  isActive("/categories") && navActive,
+                  "rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  isActive("/categories") && "ring-2 ring-white/40",
                 )}
               >
                 {t("explore")}
