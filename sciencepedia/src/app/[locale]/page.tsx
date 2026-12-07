@@ -14,7 +14,8 @@ import {
   getTagsWithArticles,
 } from "@/server/queries";
 
-import { INTERACTIVE_TOOL_COUNT } from "@/lib/site-tools";
+import { MICRO_MODELS } from "@/lib/micro-world";
+import { PLANETS } from "@/lib/solar-data";
 import { Hero } from "@/components/home/hero";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
@@ -87,6 +88,13 @@ export default async function HomePage({
     .filter((item) => item.id !== dailyPick.article?.id)
     .slice(0, 3);
 
+  /* Số mô hình cho dải số liệu hero: đếm entry "live" của chính registry
+     hub Thế giới vi mô — thêm mô hình là số tự tăng, đúng quy tắc số trên
+     trang chủ phải tự tính. 118 nguyên tố là hằng số của bảng tuần hoàn
+     (số nguyên tố hoá học đã biết), khai báo một chỗ duy nhất ở đây. */
+  const liveModelCount = MICRO_MODELS.filter((m) => m.status === "live").length;
+  const ELEMENT_COUNT = 118;
+
   return (
     <>
       {/* Lớp nền môi trường toàn trang chủ (sao tĩnh + tinh vân trôi
@@ -96,7 +104,9 @@ export default async function HomePage({
 
       <Hero
         articles={stats.articles}
-        tools={INTERACTIVE_TOOL_COUNT}
+        models={liveModelCount}
+        elements={ELEMENT_COUNT}
+        planets={PLANETS.length}
         fields={stats.categories}
       />
 
