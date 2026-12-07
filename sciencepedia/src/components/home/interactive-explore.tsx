@@ -200,7 +200,10 @@ const CARDS: ExploreCard[] = [
     image: assetUrl("explore/sky-map.jpg"),
     emoji: "⭐",
     accent: "#2dd4bf",
-    feature: true,
+    /* Không còn là chủ lực của vũ trụ từ 2026-12-07: Hành trình thu
+       phóng chuyển từ vi mô sang đứng đầu thế giới này và nhận cờ
+       `feature` (xem thẻ `zoom`). Thẻ này giữ span 7 để hàng hai của
+       lưới vũ trụ vẫn kín 7 + 5 cùng Hệ Mặt Trời. */
     metaCount: SKY_MAP_DESTINATIONS,
   },
   {
@@ -253,9 +256,17 @@ const CARDS: ExploreCard[] = [
     accent: "#4ade80",
   },
   {
+    /* Chuyển nhà 2026-12-07 (yêu cầu của chủ sản phẩm): thẻ này từng đứng
+       ở thế giới vi mô, nhưng chính chữ trên thẻ nói nó đi "từ vũ trụ
+       quan sát được xuống tới Trái Đất" — nó là trải nghiệm nối của thế
+       giới vũ trụ, không phải của vi mô. Sang vũ trụ nó nhận vai chủ
+       lực (span 7 + `feature`, đứng đầu `WORLD_ORDER.cosmos`) vì nó là
+       mạch liền duy nhất đi qua cả thang kích thước; Bản đồ bầu trời
+       nhường cờ chủ lực nhưng giữ span 7 ở hàng hai. */
     id: "zoom",
-    world: "micro",
-    span: 5,
+    world: "cosmos",
+    span: 7,
+    feature: true,
     href: "/zoom",
     image: assetUrl("explore/zoom.jpg"),
     emoji: "🔍",
@@ -381,14 +392,23 @@ const CARDS: ExploreCard[] = [
  * trình 2026-12-07 — lịch sử lưới một khối 2026-09-28 → 2026-12-04 nằm
  * trong git):
  *
- *   vi mô:  chủ lực 7 + thu phóng 5 | bảng tuần hoàn 12
+ *   vi mô:  chủ lực 7 (hàng đầu trống 5) | bảng tuần hoàn 12
  *   sự sống: chủ lực 7 + Trái Đất L1 5 | động đất 6 + khí hậu 6
- *   vũ trụ: chủ lực 7 + Hệ Mặt Trời 5 | bầu trời 4 + Ngân Hà 4 + Vũ trụ 4
+ *   vũ trụ: chủ lực thu phóng 7 (hàng đầu trống 5) | bản đồ trời 7 +
+ *           Hệ Mặt Trời 5 | bầu trời 4 + Ngân Hà 4 + Vũ trụ 4
  *
- * Mọi hàng đều kín ở `xl` — đó là mốc thiết kế chính. Ở `lg` (3 cột) thẻ
- * chủ lực chiếm 2 cột và các thẻ còn lại 1 cột; hàng cuối của hai thế giới
- * bốn thẻ thiếu một ô, chấp nhận như lưới cũ từng chấp nhận. Ở `sm` (2
- * cột) chủ lực chiếm cả hàng. Dưới `sm` xếp cột dọc (xem ghi chú ở lưới).
+ * Trước 2026-12-07 mọi hàng đều kín ở `xl` — đó từng là mốc thiết kế
+ * chính. Lượt chuyển Hành trình thu phóng từ vi mô sang vũ trụ phá mốc
+ * đó ở cả hai thế giới: mỗi lưới nay có một hàng đầu chỉ gồm thẻ chủ
+ * lực span 7, trống 5 cột bên phải. Không thẻ nào lấp được khoảng đó
+ * mà không bịa thêm nội dung hay phình một thẻ thường lên cỡ chủ lực,
+ * nên khoảng trống được CHẤP NHẬN như một khoảng thở sau thẻ chủ lực —
+ * đổi lại ở `lg` (3 cột) hai thẻ của vi mô tự khép kín một hàng
+ * (chủ lực 2 cột + bảng tuần hoàn 1 cột), và thẻ span 12 chiếm trọn
+ * hàng ở mọi bề rộng lưới nên `sm` không còn lỗ nửa hàng (xem class ở
+ * `StaggerItem`). Hàng cuối của vũ trụ ở `lg` thiếu ô, chấp nhận như
+ * lưới cũ từng chấp nhận. Ở `sm` (2 cột) chủ lực chiếm cả hàng. Dưới
+ * `sm` xếp cột dọc (xem ghi chú ở lưới).
  *
  * Thẻ khái niệm DNA từng đứng cạnh bảng tuần hoàn ở hàng hai của thế
  * giới vi mô; nó đã bị gỡ (PR #247) vì mô hình DNA có thật trong hub
@@ -403,9 +423,9 @@ const WORLDS: { id: WorldId; icon: string }[] = [
 
 /** Thứ tự thẻ TRONG mỗi thế giới: chủ lực → công cụ thật → khái niệm. */
 const WORLD_ORDER: Record<WorldId, string[]> = {
-  micro: ["microWorld", "zoom", "periodicTable"],
+  micro: ["microWorld", "periodicTable"],
   earth: ["humanAtlas", "earthLive", "earthquake", "climate"],
-  cosmos: ["skyMap", "solarSystem", "nightSky", "milkyWay", "universe"],
+  cosmos: ["zoom", "skyMap", "solarSystem", "nightSky", "milkyWay", "universe"],
 };
 
 /** Span phải là class TĨNH để Tailwind thấy được lúc biên dịch. */
@@ -511,6 +531,11 @@ export async function InteractiveExplore() {
                   key={card.id}
                   className={cn(
                     card.feature && "sm:col-span-2 lg:col-span-2",
+                    /* Thẻ span 12 sinh ra để kín MỘT HÀNG ở `xl`; cho nó
+                       kín hàng ở cả `sm`/`lg`, nếu không nó chỉ chiếm
+                       1/2–1/3 hàng và để lại một lỗ trống cạnh mình —
+                       lộ rõ từ khi vi mô chỉ còn hai thẻ (2026-12-07). */
+                    card.span === 12 && "sm:col-span-2 lg:col-span-3",
                     SPAN_CLASS[card.span],
                   )}
                 >
