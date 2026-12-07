@@ -59,7 +59,7 @@ export default async function NightSkyPage({
   const t = await getTranslations("nightSky");
 
   return (
-    <div className="container-page py-6">
+    <div>
       <ToolViewTracker toolId="night-sky" />
 
       <JsonLd
@@ -76,38 +76,45 @@ export default async function NightSkyPage({
         }}
       />
 
-      <header className="mb-4">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        {/* Tagline giữ phần cảm xúc của tên cũ "Bầu trời đêm nay" mà không
-            hứa sai phạm vi: công cụ xem được mọi nơi, mọi lúc. Câu mô tả
-            dài (subtitle) chỉ còn sống ở metadata và thẻ /models. */}
-        <p className="mt-2 text-lg text-muted-foreground">{t("tagline")}</p>
-      </header>
+      {/* H1 chỉ còn cho cấu trúc tài liệu/SEO: sân khấu full-size mở
+          ngay dưới header dính theo mockup Linh duyệt 2026-12-07 —
+          cùng mẫu khung viewer của Human Atlas (chiều cao = màn hình
+          trừ header h-16 / lg:h-20). Tagline giữ phần cảm xúc của tên
+          cũ "Bầu trời đêm nay" mà không hứa sai phạm vi (công cụ xem
+          được mọi nơi, mọi lúc) và sống tiếp ở khối giới thiệu bên
+          dưới; câu mô tả dài (subtitle) vẫn ở metadata và thẻ /models. */}
+      <h1 className="sr-only">{t("title")}</h1>
 
-      <NightSky />
-
-      <section className="section-gap">
-        <h2 className="font-display text-2xl font-bold tracking-tight">
-          {t("aboutTitle")}
-        </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          {t("aboutBody")}
-        </p>
-        <p className="mt-3 text-sm">
-          <Link
-            href="/space-map"
-            className="font-medium text-primary-strong underline-offset-4 hover:underline"
-          >
-            {t("spaceMapCta")}
-          </Link>
-        </p>
+      <section
+        aria-label={t("title")}
+        className="relative h-[calc(100dvh-4rem)] min-h-[30rem] scroll-mt-16 lg:h-[calc(100dvh-5rem)] lg:scroll-mt-20"
+      >
+        <NightSky />
       </section>
 
-      <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
-        {t("credit")}
-      </p>
+      <div className="container-page py-10">
+        <section>
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {t("aboutTitle")}
+          </h2>
+          <p className="mt-2 text-lg text-muted-foreground">{t("tagline")}</p>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            {t("aboutBody")}
+          </p>
+          <p className="mt-3 text-sm">
+            <Link
+              href="/space-map"
+              className="font-medium text-primary-strong underline-offset-4 hover:underline"
+            >
+              {t("spaceMapCta")}
+            </Link>
+          </p>
+        </section>
+
+        <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
+          {t("credit")}
+        </p>
+      </div>
     </div>
   );
 }

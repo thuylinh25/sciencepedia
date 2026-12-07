@@ -26,6 +26,8 @@ import {
   Minimize,
   Minus,
   MoreHorizontal,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
   Search,
   Share2,
@@ -416,6 +418,10 @@ export function NightSky() {
      (Linh báo lỗi trên iPhone SE, 2026-12-04). Người đọc chạm/kéo
      thì sheet mới lên nấc; chọn thiên thể cũng tự nâng lên nấc giữa. */
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
+  // Panel nổi bên phải (chỉ lg): thu gọn được để trả trọn khung trời,
+  // mockup full-size Linh duyệt 2026-12-07. Mobile dùng bottom sheet
+  // riêng nên trạng thái này không ảnh hưởng dưới lg.
+  const [panelOpen, setPanelOpen] = useState(true);
   const sheetDragRef = useRef<{
     startY: number;
     dragged: boolean;
@@ -1507,17 +1513,22 @@ export function NightSky() {
       : undefined;
 
   return (
-    <div className="dark rounded-3xl bg-[#030817] p-3 text-slate-100 shadow-[0_24px_70px_rgba(2,6,23,0.45)] max-lg:pb-24 sm:p-4">
-      {/* ------------------------------------------- thanh công cụ (redesign) */}
-      {/* Một thẻ duy nhất kiểu Linear/Arc: hàng đầu là nơi + giờ,
+    <div className="dark relative h-full overflow-hidden bg-[#030817] text-slate-100">
+      {/* --------------------------------- sân khấu full-size (2026-12-07) */}
+      {/* Bầu trời tràn toàn bộ section (trang đặt chiều cao = màn hình
+          trừ header dính, cùng mẫu khung Human Atlas); mọi điều khiển
+          thành lớp nổi trên trời theo mockup Linh duyệt 2026-12-07:
+          cụm công cụ kính mờ ở góc trên-trái, panel nổi trên-phải (thu
+          gọn được ở lg), sàn điều khiển thành pill nổi ở đáy. Cụm tối
+          (class dark + nền #030817) ở cả hai giao diện sáng/tối của
+          trang — phòng tối để ngắm sao. */}
+      <div className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-[min(680px,calc(100%-396px))]">
+      {/* Thẻ công cụ duy nhất kiểu Linear/Arc: hàng đầu là nơi + giờ,
           phía phải là nút Chia sẻ chính (viền accent) và menu tràn
           (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép liên kết / Toàn
           màn hình; hàng thứ hai là bốn mốc preset dạng segmented +
-          chip "Ngày bạn sinh"; dưới cùng là hàng chip sự kiện. Toàn
-          bộ công cụ nằm trong một "console" tối (class dark + nền
-          #030817) ở cả hai giao diện sáng/tối của trang — phòng tối
-          để ngắm sao. */}
-      <div className="rounded-2xl border border-white/10 bg-[#0D1730] p-2.5">
+          chip "Ngày bạn sinh"; dưới cùng là hàng chip sự kiện. */}
+      <div className="rounded-2xl border border-white/10 bg-[#0D1730]/90 p-2.5 shadow-2xl backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2">
           <Select
             value={locationId}
@@ -1754,7 +1765,7 @@ export function NightSky() {
           mở form / đã áp dụng) nên bố cục mặc định không đổi. */}
       {birthdayOpen && (
         <form
-          className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-3"
+          className="flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-3 shadow-2xl"
           onSubmit={(event) => {
             event.preventDefault();
             applyBirthday();
@@ -1777,7 +1788,7 @@ export function NightSky() {
       )}
 
       {activeMoment && (
-        <div className="mt-3 rounded-2xl border bg-card p-4">
+        <div className="rounded-2xl border bg-card p-4 shadow-2xl">
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-base font-bold">
               {t("birthdayTitle")}
@@ -1809,7 +1820,10 @@ export function NightSky() {
         </div>
       )}
 
-      <p className="mt-2.5 px-1 text-xs text-slate-400" aria-live="polite">
+      <p
+        className="px-1 text-[11px] leading-snug text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
+        aria-live="polite"
+      >
         {observer.label} · {formatDateTimeInTz(tz, time, locale)} ·{" "}
         {gmtOffsetLabel(tz, time)}
         {browserTz !== tz && (
@@ -1825,46 +1839,32 @@ export function NightSky() {
           <span className="mt-0.5 block">{t("sensorHint")}</span>
         )}
       </p>
+      </div>
 
       {/* ------------------------------------------- khung trời + panel */}
-      {/* Sân khấu nằm thẳng trên nền console #030817 (redesign): trạng
-          thái ngày/chạng vạng/đêm của Mặt Trời vẫn thể hiện ngay trong
-          khung trời (lớp khí quyển + chip ban ngày), không còn nhuộm
-          cả dải nền ngoài như trước. */}
-      <div className="mt-3 lg:flex lg:items-start lg:gap-5">
-        <div className="min-w-0 flex-1">
-          <div
-            ref={frameRef}
-            onPointerMove={wakeHud}
-            onPointerDown={() => {
-              // Người đọc kéo tay thì cảm biến nhường 3 giây, không
-              // giành lại hướng nhìn ngay giữa thao tác.
-              if (sensorStateRef.current)
-                sensorStateRef.current.suspendedUntil =
-                  performance.now() + 3000;
-            }}
-            className={cn(
-              // scroll-mt: nhảy tới khung (sự kiện, chọn thiên thể) phải
-              // dừng DƯỚI header dính, không chui xuống dưới nó.
-              "relative flex scroll-mt-24 flex-col overflow-hidden border border-white/10",
-              "bg-gradient-to-b from-[#0a1030] via-[#060a20] to-[#03040c]",
-              "shadow-[inset_0_0_120px_rgba(0,0,0,0.55)]",
-              // Chiều cao phải CHỌN MỘT trong hai bộ, không cộng dồn: `h-full` đặt
-              // cạnh `lg:h-[78vh]` thì biến thể responsive thắng trong cascade
-              // của Tailwind, khung toàn màn hình kẹt ở 78vh chừa một dải đen
-              // phía dưới (QA bản xem trước PR #167 bắt được).
-              isFullscreen
-                ? "h-full rounded-none"
-                : "h-[62vh] rounded-3xl sm:h-[68vh] lg:h-[78vh]",
-            )}
-          >
-
-            {/* Vùng trời: mọi lớp phủ (dấu sao chổi, ô toạ độ, thẻ
-                tour…) neo theo vùng này — đúng hộp của canvas. Sàn
-                điều khiển nằm ở dải riêng ngay dưới nên không che
-                trời ở bất kỳ kích thước nào (trước đây desktop cho
-                sàn nổi đè lên đáy khung — Linh báo 29/10). */}
-            <div ref={skyAreaRef} className="relative min-h-0 flex-1">
+      {/* Khung trời phủ kín sân khấu (absolute inset-0 trong gốc
+          relative h-full): trạng thái ngày/chạng vạng/đêm của Mặt Trời
+          thể hiện ngay trong khung (lớp khí quyển + chip ban ngày).
+          Panel bên phải thành lớp nổi (xem khối panel bên dưới);
+          dưới lg panel là bottom sheet cố định như cũ. */}
+      <div
+        ref={frameRef}
+        onPointerMove={wakeHud}
+        onPointerDown={() => {
+          // Người đọc kéo tay thì cảm biến nhường 3 giây, không
+          // giành lại hướng nhìn ngay giữa thao tác.
+          if (sensorStateRef.current)
+            sensorStateRef.current.suspendedUntil =
+              performance.now() + 3000;
+        }}
+        className="absolute inset-0 flex scroll-mt-16 flex-col overflow-hidden bg-gradient-to-b from-[#0a1030] via-[#060a20] to-[#03040c] shadow-[inset_0_0_120px_rgba(0,0,0,0.55)] lg:scroll-mt-20"
+      >
+        {/* Vùng trời: mọi lớp phủ (dấu sao chổi, ô toạ độ, thẻ tour…)
+            neo theo vùng này — đúng hộp của canvas. Sàn điều khiển
+            nay là pill NỔI ở đáy giữa khung theo mockup 2026-12-07
+            (trước đó nó nằm ở dải riêng dưới khung theo yêu cầu
+            29/10; mẫu full-size Linh duyệt đã đổi lại thành nổi). */}
+        <div ref={skyAreaRef} className="relative min-h-0 flex-1">
               <SkyCanvas
                 latitude={observer.lat}
                 longitude={observer.lon}
@@ -1940,7 +1940,7 @@ export function NightSky() {
                 variant="secondary"
                 onClick={toggleFullscreen}
                 aria-label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
-                className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+                className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20 max-lg:hidden lg:right-[24rem]"
               >
                 {isFullscreen ? (
                   <Minimize className="size-4" />
@@ -1958,7 +1958,7 @@ export function NightSky() {
                   aria-label={sensorOn ? t("sensorDisable") : t("sensorEnable")}
                   aria-pressed={sensorOn}
                   className={cn(
-                    "absolute top-16 right-3 z-10 backdrop-blur",
+                    "absolute right-3 bottom-[13.75rem] z-10 backdrop-blur lg:top-16 lg:right-[24rem] lg:bottom-auto",
                     sensorOn
                       ? "bg-amber-400 text-slate-900 hover:bg-amber-300"
                       : "bg-white/10 text-white hover:bg-white/20",
@@ -1976,7 +1976,7 @@ export function NightSky() {
                 <div
                   role="group"
                   aria-label={t("zoomLabel")}
-                  className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1.5 py-2 text-white shadow-lg backdrop-blur-md"
+                  className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1.5 py-2 text-white shadow-lg backdrop-blur-md lg:right-[24rem]"
                 >
                   <button
                     type="button"
@@ -2012,7 +2012,7 @@ export function NightSky() {
                   aria-hidden
                   className={cn(
                     cn(
-                      "pointer-events-none absolute top-3 left-3 z-10 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white tabular-nums backdrop-blur-sm transition-opacity duration-500",
+                      "pointer-events-none absolute bottom-[11.75rem] left-3 z-10 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white tabular-nums backdrop-blur-sm transition-opacity duration-500 lg:bottom-14",
                       report?.sun.state === "day" ? "bg-black/60" : "bg-black/35",
                     ),
                     hudDimmed && "opacity-40",
@@ -2121,7 +2121,7 @@ export function NightSky() {
                     setPlaying(false);
                     setTime(belowTarget.riseJump);
                   }}
-                  className="absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs whitespace-nowrap text-white backdrop-blur-sm transition-colors enabled:hover:bg-black/80"
+                  className="absolute bottom-[10.5rem] left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs whitespace-nowrap text-white backdrop-blur-sm transition-colors enabled:hover:bg-black/80 lg:bottom-20"
                 >
                   <ArrowDown className="size-3.5 shrink-0" aria-hidden />
                   <span className="truncate">
@@ -2151,7 +2151,7 @@ export function NightSky() {
               <div
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute right-3 bottom-3 z-10 text-right transition-opacity duration-500",
+                  "pointer-events-none absolute right-3 bottom-[9.5rem] z-10 text-right transition-opacity duration-500 lg:bottom-3",
                   hudDimmed && "opacity-40",
                 )}
               >
@@ -2170,7 +2170,7 @@ export function NightSky() {
                   đồng hồ HUD nên dòng này nằm ở góc dưới-trái (thẻ
                   tour khi chạy sẽ đè lên, z-20 > z-10). */}
               {photoLoading && (
-                <div className="pointer-events-none absolute bottom-3 left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
+                <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:bottom-3">
                   {t("photoLoading")}
                 </div>
               )}
@@ -2181,10 +2181,10 @@ export function NightSky() {
                       HUD ở góc dưới-phải (mockup Linh duyệt
                       2026-12-04). Ghi công đầy đủ vẫn còn ở NOTICE
                       và đoạn ghi công dưới khung. */}
-                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:block">
+                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 hidden text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:block lg:bottom-3">
                     {t("photoCredit")}
                   </div>
-                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:hidden">
+                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:hidden lg:bottom-3">
                     {t("photoCreditShort")}
                   </div>
                 </>
@@ -2192,7 +2192,7 @@ export function NightSky() {
 
               {/* Thẻ đề nghị nhảy hoàng hôn khi trời chưa đủ tối cho tour. */}
               {tourNotice && !tour && (
-                <div className="absolute bottom-3 left-3 z-20 w-[calc(100%-1.5rem)] max-w-xs rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md">
+                <div className="absolute bottom-[10.5rem] left-3 z-20 w-[calc(100%-1.5rem)] max-w-xs rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm leading-relaxed">
                       {t("tourNeedsSunset")}
@@ -2223,7 +2223,7 @@ export function NightSky() {
 
               {/* Thẻ tour: lời dẫn từng điểm dừng + trắc nghiệm cuối tour. */}
               {tour && tourStop && (
-                <div className="absolute bottom-3 left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-xs overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md">
+                <div className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-xs overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] font-medium tracking-wide text-white/70 uppercase">
                       {t("tourStopOf", {
@@ -2331,6 +2331,13 @@ export function NightSky() {
               )}
             </div>
 
+        {/* Sàn điều khiển: pill nổi ở đáy giữa khung (mockup
+            2026-12-07). Dưới lg nó nổi ngay trên nấc peek của bottom
+            sheet (5,25rem) để không bị sheet che; sheet mở lên nửa/đầy
+            thì tạm che sàn, khép lại là sàn hiện lại. Lớp bọc không
+            bắt sự kiện, chỉ pill bên trong bắt. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center px-3 lg:bottom-3">
+          <div className="pointer-events-auto w-full max-w-[620px]">
             <SkyDeck
               tz={tz}
               time={time}
@@ -2345,17 +2352,20 @@ export function NightSky() {
               onExitFullscreen={toggleFullscreen}
             />
           </div>
-
         </div>
+      </div>
 
-        {/* Panel: trên lg là cột bên như cũ. Dưới lg nó thành bottom
+        {/* Panel: trên lg là cột NỔI ở góc trên-phải khung trời, cuộn
+            độc lập và thu gọn được (nút tab ở mép trái panel; đóng rồi
+            thì có nút mở lại ở đúng góc đó). Dưới lg nó thành bottom
             sheet dính đáy màn hình với ba nấc chiều cao (há miệng / nửa /
             gần đầy), kéo bằng tay cầm hoặc chạm để luân phiên nấc. Sheet
             nằm NGOÀI phần tử toàn màn hình nên khi xem toàn màn hình nó
             biến mất hẳn — điều khiển lúc đó là sàn điều khiển trong khung. */}
         <div
           className={cn(
-            "w-full shrink-0 lg:mt-0 lg:w-[360px]",
+            "lg:absolute lg:top-3 lg:right-3 lg:z-30 lg:flex lg:w-[360px] lg:max-h-[calc(100%-1.5rem)] lg:flex-col",
+            !panelOpen && "lg:hidden",
             "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:flex max-lg:flex-col",
             "max-lg:rounded-t-3xl max-lg:border-t max-lg:bg-background max-lg:shadow-[0_-12px_40px_rgba(0,0,0,0.4)]",
             "max-lg:transition-[height] max-lg:duration-300",
@@ -2364,6 +2374,17 @@ export function NightSky() {
             sheetSnap === "full" && "max-lg:h-[88dvh]",
           )}
         >
+          {/* Tab thu gọn panel — chỉ lg (mobile có tay cầm sheet).
+              Panel gốc không tràn nên tab lồi ra mép trái không bị cắt. */}
+          <button
+            type="button"
+            onClick={() => setPanelOpen(false)}
+            aria-label={t("panelCollapse")}
+            className="absolute top-5 -left-3 z-10 hidden size-7 place-items-center rounded-full border border-white/15 bg-[#0D1730] text-slate-300 shadow-lg transition-colors hover:text-white lg:grid"
+          >
+            <PanelRightClose className="size-4" aria-hidden />
+          </button>
+
           <button
             type="button"
             aria-label={t("sheetToggle")}
@@ -2421,7 +2442,7 @@ export function NightSky() {
             </span>
           </button>
 
-          <div className="max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-3 max-lg:pb-4 lg:contents">
+          <div className="max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-3 max-lg:pb-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
             {/* Thứ tự cột panel: 1) Tối nay sẽ thấy (hoặc panel
                 thiên thể đang chọn) → 2) Tìm thiên thể → 3) Sự kiện
                 thiên văn. (Danh sách hành tinh + bản tin AI đã bỏ
@@ -2488,8 +2509,19 @@ export function NightSky() {
 
           </div>
         </div>
-      </div>
 
+      {/* Nút mở lại panel khi đã thu gọn — chỉ lg, đúng góc
+          trên-phải panel vừa rời đi. */}
+      {!panelOpen && (
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          aria-label={t("panelExpand")}
+          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-[#0D1730]/90 text-slate-200 shadow-xl backdrop-blur-md transition-colors hover:text-white lg:grid"
+        >
+          <PanelRightOpen className="size-5" aria-hidden />
+        </button>
+      )}
     </div>
   );
 }
