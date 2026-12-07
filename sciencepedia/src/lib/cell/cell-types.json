@@ -58,10 +58,10 @@
     {
       "accent": "#f0a6c0",
       "credit": {
-        "author": "jandys",
+        "author": "Bapichu",
         "license": "CC BY 4.0",
-        "title": "Neuron for PSY150",
-        "url": "https://sketchfab.com/3d-models/neuron-for-psy150-d2a2dedec2f846cf9a04cb1969e40782"
+        "title": "Neuron",
+        "url": "https://sketchfab.com/3d-models/neuron-22fa9afe14724d9bbcffcc1160d6c447"
       },
       "facts": [
         {
@@ -74,8 +74,8 @@
         {
           "source": "OpenStax Biology 2e, §35.1",
           "text": {
-            "en": "The myelin sheath wraps the axon like insulation: the impulse travels far faster and is “recharged” at the nodes of Ranvier, the periodic gaps in the sheath.",
-            "vi": "Bao myelin bọc quanh sợi trục như lớp cách điện: xung điện chạy nhanh hơn nhiều và được “nạp lại” tại các eo Ranvier — những khoảng hở định kỳ trên bao."
+            "en": "In the body, many axons are wrapped in a myelin sheath — insulation made by separate glial cells — so the impulse travels far faster, “recharging” at the nodes of Ranvier, the periodic gaps in the sheath. That sheath is not part of this model: the model shows the neuron itself, without it.",
+            "vi": "Trong cơ thể, nhiều sợi trục được bọc bao myelin — lớp cách điện do các tế bào thần kinh đệm riêng tạo nên — để xung điện chạy nhanh hơn nhiều và được “nạp lại” tại các eo Ranvier, những khoảng hở định kỳ trên bao. Bao đó không có trong mô hình này: mô hình chỉ thể hiện chính nơron, không kèm bao."
           }
         },
         {
@@ -94,8 +94,8 @@
       },
       "parts": [],
       "presentationNote": {
-        "en": "The original model is uncoloured; the pink tone was applied by Sciencepedia for readability.",
-        "vi": "Mô hình gốc không có màu; tông hồng do Sciencepedia tô lại cho dễ nhìn."
+        "en": "This page's model was replaced with a more detailed one. The new model is a single continuous neuron in one pink material — the colour is the author's own, kept unchanged; its source file stores the surface as two mesh chunks of the same cell, so it is presented whole, with no split parts. It has no myelin sheath and no separate nucleus: the sheath belongs to glial cells and is described in the text only, not shown.",
+        "vi": "Mô hình của trang này đã được thay bằng một bản chi tiết hơn. Mô hình mới là một nơron liền khối với một vật liệu hồng duy nhất — màu của chính tác giả, giữ nguyên không đổi; file nguồn lưu bề mặt thành hai mảnh lưới của cùng một tế bào nên mô hình được trình bày nguyên khối, không tách phần. Mô hình này không có bao myelin và không có nhân tách riêng: bao myelin thuộc về tế bào thần kinh đệm và chỉ được mô tả bằng chữ, không thể hiện trong mô hình."
       },
       "role": {
         "en": "Receives signals at its dendrites, conducts an electrical impulse along the axon, then passes the signal on at its terminals.",

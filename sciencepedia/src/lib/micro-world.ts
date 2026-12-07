@@ -176,9 +176,9 @@ export const MICRO_MODELS: MicroModel[] = [
     scale: "sợi trục tới ~1 m",
     scaleEn: "axon up to ~1 m",
     blurb:
-      "Tế bào dài nhất cơ thể: đuôi gai nhận tín hiệu, sợi trục bọc myelin truyền xung điện đi xa tới một mét, đầu tận cùng phát tín hiệu tiếp.",
+      "Tế bào dài nhất cơ thể: đuôi gai nhận tín hiệu, sợi trục truyền xung điện đi xa tới một mét, đầu tận cùng phát tín hiệu tiếp.",
     blurbEn:
-      "The body's longest cell: dendrites receive signals, a myelin-wrapped axon carries the impulse as far as a metre, and the terminals pass it on.",
+      "The body's longest cell: dendrites receive signals, the axon carries the impulse as far as a metre, and the terminals pass it on.",
     image: assetUrl("explore/neuron.jpg"),
     color: "#f0a6c0",
   },
