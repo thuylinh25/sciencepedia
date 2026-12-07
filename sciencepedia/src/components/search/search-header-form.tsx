@@ -68,12 +68,14 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
       /* Trang /search có hai vùng tìm kiếm (ô này + ô lớn của trang); không
          tên riêng thì trình đọc màn hình liệt kê hai mốc "tìm kiếm" giống hệt. */
       aria-label={ts("quickSearch")}
-      /* max-w-xl (36rem) → max-w-[32rem] (512px), ngắn chừng 11%.
-
-         Ô tìm kiếm phải nổi bật, nhưng ở 36rem nó chiếm gần nửa bề ngang
-         header và đẩy cụm nút bên phải sát mép. Nổi bật không phải là to
-         nhất — nó là nút vàng bên trong ô và hiệu ứng focus. */
-      className="hidden w-full max-w-[32rem] sm:block"
+      /* max-w-[32rem] → max-w-xl (36rem) từ 2026-12-07 (brief Bento đã
+         duyệt): ô tìm kiếm quay lại bề ngang lớn để thành phần tử chính
+         thứ hai của header, sau viên thuốc "Khám phá". Lượt thu hẹp trước
+         (36rem → 32rem) sợ nó đẩy cụm nút bên phải sát mép; nay cụm đó
+         nằm trong container `flex-1 min-w-0` và ô là `w-full` theo
+         container, nên trần lớn hơn chỉ có tác dụng khi màn hình thật sự
+         còn chỗ — ở bề ngang chật ô tự co theo container như cũ. */
+      className="hidden w-full max-w-xl sm:block"
     >
       <div className="relative">
         <label htmlFor="header-search" className="sr-only">
@@ -93,7 +95,15 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
           /* `text-foreground` tường minh: header trên hero đặt `text-white` và
              input kế thừa màu (preflight `color: inherit`) — chữ gõ vào thành
              trắng trên nền trắng. */
-          className="h-11 w-full rounded-full border bg-background text-foreground ps-11 pe-32 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
+          /* Nền KÍNH từ 2026-12-07 (brief Bento): `bg-background/80` +
+             `backdrop-blur-md` — trong mờ và mờ nền phía sau, nhưng vẫn là
+             token `background` chứ KHÔNG phải `bg-white/x` viết cứng. Lý do
+             là cái bẫy đã ghi ở đầu tệp: ở giao diện sáng, header trên hero
+             là nền navy `space-900` trong khi `text-foreground` là chữ tối
+             — nền trắng mờ phần trăm thấp sẽ cho navy xuyên qua và chữ tối
+             chìm hẳn. Token thì tự lật: trắng đục 80% ở giao diện sáng,
+             tối 80% ở giao diện tối, cả hai đều giữ tương phản. */
+          className="h-11 w-full rounded-full border bg-background/80 text-foreground ps-11 pe-32 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] backdrop-blur-md outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
         />
         {/* `variant="secondary"` chứ không phải nút vàng mặc định.
 

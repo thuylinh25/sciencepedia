@@ -89,8 +89,10 @@
     "quoteAuthor": "Carl Sagan"
   },
   "home": {
-    "heroTitle": "Explore science, visually and interactively",
-    "heroSubtitle": "From the vast universe to the living cell, explore the world of science through articles, 3D models and interactive data.",
+    "heroTitle": "Explore science from DNA to galaxies",
+    "heroSubtitle": "One continuous journey from the microscopic to the cosmic: interact with 3D models, real data and science maps at every layer of reality.",
+    "heroEyebrow": "ONE JOURNEY — EVERY SCALE OF REALITY",
+    "heroScaleChip": "From 10⁻¹⁰ metres — the atom — to 10²⁶ metres — the observable universe",
     "heroSearchPlaceholder": "Search \"black hole\", \"CRISPR\", \"dark matter\"…",
     "heroStatArticles": "articles",
     "heroStatTools": "interactive tools",
@@ -775,6 +777,37 @@
     },
     "enterFullscreen": "Full screen",
     "exitFullscreen": "Exit full screen"
+  },
+  "journey": {
+    "railTitle": "The scale journey",
+    "railSubtitle": "Tap a station to jump straight to the experience at that scale — or travel the whole journey in \u201cThe Zoom Journey\u201d.",
+    "nodes": {
+      "atom": { "name": "Atom", "scale": "10⁻¹⁰ m" },
+      "dna": { "name": "DNA", "scale": "2 nm" },
+      "cell": { "name": "Cell", "scale": "10 µm" },
+      "human": { "name": "Human body", "scale": "1.7 m" },
+      "earth": { "name": "Earth", "scale": "12,700 km" },
+      "solar": { "name": "Solar System", "scale": "10¹³ m" },
+      "milkyway": { "name": "Milky Way", "scale": "10²¹ m" },
+      "universe": { "name": "Universe", "scale": "10²⁶ m" }
+    },
+    "worlds": {
+      "micro": {
+        "name": "The microscopic world",
+        "desc": "Where life begins: atoms, molecules and the cell's smallest machines.",
+        "range": "10⁻¹⁰ — 10⁻⁴ m"
+      },
+      "earth": {
+        "name": "Life & Earth",
+        "desc": "The human body and the living planet — from organ systems to the daily stream of planetary data.",
+        "range": "10⁰ — 10⁷ m"
+      },
+      "cosmos": {
+        "name": "The cosmos",
+        "desc": "From the Solar System's backyard to the edge of the observable universe — the largest maps humans have ever drawn.",
+        "range": "10¹³ — 10²⁶ m"
+      }
+    }
   },
   "explore": {
     "title": "Interactive exploration",

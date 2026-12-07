@@ -16,6 +16,7 @@ import {
 
 import { INTERACTIVE_TOOL_COUNT } from "@/lib/site-tools";
 import { Hero } from "@/components/home/hero";
+import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
@@ -88,11 +89,21 @@ export default async function HomePage({
 
   return (
     <>
+      {/* Lớp nền môi trường toàn trang chủ (sao tĩnh + tinh vân trôi
+          chậm, CSS thuần — xem `.home-ambient` trong globals.css). Chỉ
+          trang chủ trả chi phí này. */}
+      <div aria-hidden className="home-ambient" />
+
       <Hero
         articles={stats.articles}
         tools={INTERACTIVE_TOOL_COUNT}
         fields={stats.categories}
       />
+
+      {/* Thanh hành trình kích thước — CTA thật của hero không nút: tám
+          trạm, mỗi trạm một cửa vào trải nghiệm ở tầng kích thước đó.
+          Xem `scale-rail.tsx`. */}
+      <ScaleRail />
 
       {/* Ngay dưới hero, trên bài nổi bật: đây là câu trả lời cho "trang này
           làm được gì", và nó phải đến trước danh sách bài đọc.
