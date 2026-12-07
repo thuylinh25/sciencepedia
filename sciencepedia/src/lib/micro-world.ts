@@ -108,6 +108,51 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#60a5fa",
   },
   {
+    id: "monocyte",
+    href: "/micro-world/monocyte",
+    status: "live",
+    name: "Bạch cầu đơn nhân",
+    nameEn: "Monocyte",
+    scale: "~12–20 µm",
+    scaleEn: "~12–20 µm",
+    blurb:
+      "Bạch cầu lớn nhất: nhân hình hạt đậu cong trong thân tế bào trong mờ — tuần tra trong máu một thời gian ngắn rồi vào mô, hoá thành đại thực bào.",
+    blurbEn:
+      "The largest white blood cell: a curved, kidney-shaped nucleus inside a translucent body — it patrols the blood briefly, then enters the tissues and becomes a macrophage.",
+    image: assetUrl("explore/monocyte.jpg"),
+    color: "#818cf8",
+  },
+  {
+    id: "eosinophil",
+    href: "/micro-world/eosinophil",
+    status: "live",
+    name: "Bạch cầu ưa acid",
+    nameEn: "Eosinophil",
+    scale: "~10–12 µm",
+    scaleEn: "~10–12 µm",
+    blurb:
+      "Thợ săn giun của hệ miễn dịch: nhân đúng hai thùy trong thân tế bào hồng trong mờ — hiếm trong máu, nhưng là nhân vật trung tâm của ký sinh trùng và dị ứng.",
+    blurbEn:
+      "The immune system's worm hunter: an exactly two-lobed nucleus inside a translucent pink body — rare in the blood, but central to parasites and allergies.",
+    image: assetUrl("explore/eosinophil.jpg"),
+    color: "#f472b6",
+  },
+  {
+    id: "basophil",
+    href: "/micro-world/basophil",
+    status: "live",
+    name: "Bạch cầu ưa kiềm",
+    nameEn: "Basophil",
+    scale: "~10–12 µm",
+    scaleEn: "~10–12 µm",
+    blurb:
+      "Bạch cầu hiếm nhất — dưới 1%: khối nhân tím hình chữ S trong thân tế bào trong mờ, mang theo 'chuông báo động' histamine của phản ứng viêm và dị ứng.",
+    blurbEn:
+      "The rarest white blood cell — under 1%: an S-shaped purple nucleus inside a translucent body, carrying the histamine 'alarm bell' of inflammation and allergy.",
+    image: assetUrl("explore/basophil.jpg"),
+    color: "#8b5cf6",
+  },
+  {
     id: "macrophage",
     href: "/micro-world/macrophage",
     status: "live",

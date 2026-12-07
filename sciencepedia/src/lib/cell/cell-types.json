@@ -1052,6 +1052,248 @@
         "en": "In the ovary; after ovulation, travelling through the uterine tube — where it usually meets the sperm",
         "vi": "Trong buồng trứng; sau khi rụng, di chuyển trong ống dẫn trứng — nơi thường gặp tinh trùng"
       }
+    },
+    {
+      "accent": "#818cf8",
+      "credit": {
+        "author": "vikrama1998",
+        "license": "CC BY 4.0",
+        "title": "Monocyte",
+        "url": "https://sketchfab.com/3d-models/884b7004a3664e429d85010cf5faafb5"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Monocytes are the largest white blood cells, yet make up only 2–8% of them. Size is their first giveaway under the microscope: at 12–20 µm they dwarf every other leukocyte.",
+            "vi": "Bạch cầu đơn nhân là loại bạch cầu lớn nhất, nhưng chỉ chiếm 2–8% tổng số bạch cầu. Kích thước là dấu hiệu nhận ra đầu tiên dưới kính hiển vi: với 12–20 µm, chúng to vượt mọi bạch cầu khác."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Its nucleus is large and clearly indented — kidney- or U-shaped, never split into lobes like a neutrophil's. That single curved bean is the monocyte's signature, and the shape this model shows.",
+            "vi": "Nhân của nó lớn và lõm rõ — hình hạt đậu hay hình chữ U, không bao giờ chia thùy như bạch cầu trung tính. Khối cong duy nhất ấy là dấu hiệu đặc trưng của bạch cầu đơn nhân, và cũng là hình dạng mô hình này thể hiện."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "A monocyte patrols the blood for a short while, then leaves for the tissues and matures into a macrophage or a dendritic cell — the blood form is only the travelling stage of the same cell.",
+            "vi": "Bạch cầu đơn nhân tuần tra trong máu một thời gian ngắn, rồi rời máu vào các mô và trưởng thành thành đại thực bào hoặc tế bào tua — dạng trong máu chỉ là giai đoạn 'đang di chuyển' của cùng một tế bào."
+          }
+        }
+      ],
+      "id": "monocyte",
+      "model": "models/monocyte.glb",
+      "name": {
+        "en": "Monocyte",
+        "vi": "Bạch cầu đơn nhân"
+      },
+      "parts": [
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Kidney-shaped nucleus",
+            "vi": "Nhân hình hạt đậu"
+          },
+          "note": {
+            "en": "The single dark-blue bean curved inside the cell — a monocyte's nucleus is indented but never lobed.",
+            "vi": "Khối hạt đậu xanh đậm cong nằm trong tế bào — nhân của bạch cầu đơn nhân lõm vào nhưng không chia thùy."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm",
+            "vi": "Bào tương"
+          },
+          "note": {
+            "en": "The translucent blue body around the nucleus. A monocyte carries more cytoplasm than a lymphocyte — room for the lysosomes it will use once it becomes a macrophage.",
+            "vi": "Thân tế bào trong mờ màu xanh bao quanh nhân. Bạch cầu đơn nhân có nhiều bào tương hơn lympho — chỗ chứa các lysosome mà nó sẽ dùng khi trở thành đại thực bào."
+          }
+        }
+      ],
+      "role": {
+        "en": "A travelling phagocyte: it engulfs microbes and debris in the blood, then settles in the tissues as a macrophage or dendritic cell and keeps eating — while also showing antigens to lymphocytes.",
+        "vi": "Một thực bào lưu động: nuốt vi sinh vật và mảnh vỡ trong máu, rồi vào mô định cư thành đại thực bào hoặc tế bào tua và tiếp tục 'ăn' — đồng thời trình diện kháng nguyên cho lympho."
+      },
+      "size": {
+        "en": "12–20 µm across — the largest white blood cell",
+        "vi": "Đường kính 12–20 µm — bạch cầu lớn nhất"
+      },
+      "tagline": {
+        "en": "The largest white blood cell — a patrol cell on its way to becoming the tissues' big eater",
+        "vi": "Bạch cầu lớn nhất — kẻ tuần tra đang trên đường hoá thành 'kẻ ăn lớn' của các mô"
+      },
+      "where": {
+        "en": "Born in the bone marrow; a short patrol in the blood, then out into the tissues",
+        "vi": "Sinh ra trong tuỷ xương; tuần tra một thời gian ngắn trong máu, rồi đi vào các mô"
+      }
+    },
+    {
+      "accent": "#f472b6",
+      "credit": {
+        "author": "vikrama1998",
+        "license": "CC BY 4.0",
+        "title": "Eosinophil",
+        "url": "https://sketchfab.com/3d-models/05e9aa7d9939420dba134c46d132c856"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Eosinophils make up just 1–4% of white blood cells. Their nucleus usually has two lobes — the pale two-lobed mass at the centre of this model.",
+            "vi": "Bạch cầu ưa acid chỉ chiếm 1–4% tổng số bạch cầu. Nhân của chúng thường có hai thùy — chính là khối hai thùy màu nhạt ở giữa mô hình này."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "The name comes from the lab stain eosin: the cell's coarse granules drink it up and glow orange-red. Those granules carry the chemicals used against parasitic worms — a job too big for cells that swallow prey whole.",
+            "vi": "Cái tên 'ưa acid' đến từ thuốc nhuộm eosin trong phòng xét nghiệm: các hạt thô trong bào tương bắt màu này mạnh và hiện lên đỏ cam. Những hạt đó chứa hoá chất chuyên dùng chống giun ký sinh — đối thủ quá lớn với các tế bào nuốt trọn con mồi."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Eosinophil counts rise in parasitic infections and in allergies — the same granule chemicals that attack worms also drive allergic inflammation, which is why eosinophils are central to asthma.",
+            "vi": "Số lượng bạch cầu ưa acid tăng khi nhiễm ký sinh trùng và khi dị ứng — chính các hoá chất trong hạt vừa chống giun vừa gây viêm dị ứng, nên loại tế bào này đóng vai trò trung tâm trong bệnh hen."
+          }
+        }
+      ],
+      "id": "eosinophil",
+      "model": "models/eosinophil.glb",
+      "name": {
+        "en": "Eosinophil",
+        "vi": "Bạch cầu ưa acid"
+      },
+      "parts": [
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Bilobed nucleus",
+            "vi": "Nhân hai thùy"
+          },
+          "note": {
+            "en": "The pale mass split into two lobes joined by a thin strand — an eosinophil's nucleus is almost always exactly two-lobed.",
+            "vi": "Khối màu nhạt chia thành hai thùy nối nhau bằng một dải mảnh — nhân của bạch cầu ưa acid gần như luôn đúng hai thùy."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm",
+            "vi": "Bào tương"
+          },
+          "note": {
+            "en": "The translucent pink shell of the cell body. In a real eosinophil this space is packed with coarse orange-red granules; this model keeps the cytoplasm as one smooth shell and does not draw the granules.",
+            "vi": "Lớp thân tế bào trong mờ màu hồng. Ở bạch cầu ưa acid thật, khoảng này chứa đầy các hạt thô đỏ cam; mô hình này giữ bào tương thành một vỏ trơn duy nhất và không vẽ các hạt đó."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The original file's mesh was reduced from about 177,000 to about 88,000 triangles so the page loads quickly; the shapes and the author's colours are unchanged.",
+        "vi": "Lưới của file gốc được giảm từ khoảng 177.000 xuống khoảng 88.000 tam giác để trang tải nhanh; hình dạng và màu sắc của tác giả được giữ nguyên."
+      },
+      "role": {
+        "en": "Specialises in enemies too big to swallow: it docks onto parasitic worms and empties its toxic granules onto them, and it helps regulate allergic and inflammatory responses.",
+        "vi": "Chuyên trị kẻ địch quá lớn để nuốt: bám lên giun ký sinh và trút các hạt độc lên chúng, đồng thời tham gia điều tiết phản ứng dị ứng và viêm."
+      },
+      "size": {
+        "en": "10–12 µm across — about the size of a neutrophil",
+        "vi": "Đường kính 10–12 µm — cỡ tương đương bạch cầu trung tính"
+      },
+      "tagline": {
+        "en": "The worm hunter — rare in the blood, central to parasites and allergies",
+        "vi": "Thợ săn giun — ít gặp trong máu, nhưng là nhân vật trung tâm của ký sinh trùng và dị ứng"
+      },
+      "where": {
+        "en": "Born in the bone marrow; mostly resident in the tissues — gut, lungs and skin — with a small patrol in the blood",
+        "vi": "Sinh ra trong tuỷ xương; phần lớn cư trú ở các mô — ruột, phổi và da — chỉ một ít tuần tra trong máu"
+      }
+    },
+    {
+      "accent": "#8b5cf6",
+      "credit": {
+        "author": "vikrama1998",
+        "license": "CC BY 4.0",
+        "title": "Basophil",
+        "url": "https://sketchfab.com/3d-models/1f785fd1586f493196c38d048f0af0d6"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Basophils are the rarest white blood cells — under 1% of the total. Finding even one on a blood smear takes patience.",
+            "vi": "Bạch cầu ưa kiềm là loại bạch cầu hiếm nhất — dưới 1% tổng số. Tìm thấy dù chỉ một tế bào trên tiêu bản máu cũng cần kiên nhẫn."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "Its granules carry histamine, which widens blood vessels and drives inflammation and allergic reactions, and heparin, an anticoagulant that keeps blood flowing to the site. A basophil is a tiny chemical alarm bell.",
+            "vi": "Các hạt của nó chứa histamine — chất làm giãn mạch, gây viêm và phản ứng dị ứng — cùng heparin, chất chống đông giúp máu lưu thông tới hiện trường. Bạch cầu ưa kiềm là một chiếc chuông báo động hoá học tí hon."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 18 (The Cardiovascular System: Blood)",
+          "text": {
+            "en": "In a real basophil the nucleus — S-shaped or bilobed — is largely hidden behind the dark granules packed around it. This model draws the nucleus bare, without granules, so its shape can actually be studied.",
+            "vi": "Ở bạch cầu ưa kiềm thật, nhân — hình chữ S hoặc hai thùy — phần lớn bị che khuất sau lớp hạt sẫm đặc bao quanh. Mô hình này vẽ nhân trần, không có các hạt, để có thể quan sát được hình dạng của nó."
+          }
+        }
+      ],
+      "id": "basophil",
+      "model": "models/basophil.glb",
+      "name": {
+        "en": "Basophil",
+        "vi": "Bạch cầu ưa kiềm"
+      },
+      "parts": [
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "S-shaped nucleus",
+            "vi": "Nhân hình chữ S"
+          },
+          "note": {
+            "en": "The large purple curved mass — in the living cell it sits behind a screen of dark granules, which this model leaves out so the nucleus can be seen.",
+            "vi": "Khối tím lớn uốn cong — trong tế bào sống, nó nằm sau một màn hạt sẫm mà mô hình này bỏ qua để nhân hiện ra rõ."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm",
+            "vi": "Bào tương"
+          },
+          "note": {
+            "en": "The translucent lavender shell of the cell body. In a real basophil it is filled with dark, coarse granules carrying histamine and heparin; the model keeps it as one smooth shell.",
+            "vi": "Lớp thân tế bào trong mờ màu oải hương. Ở bạch cầu ưa kiềm thật, bên trong chứa đầy các hạt thô sẫm mang histamine và heparin; mô hình giữ nó thành một vỏ trơn duy nhất."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The original file's mesh was reduced from about 506,000 to about 96,000 triangles so the page loads quickly; the shapes and the author's colours are unchanged.",
+        "vi": "Lưới của file gốc được giảm từ khoảng 506.000 xuống khoảng 96.000 tam giác để trang tải nhanh; hình dạng và màu sắc của tác giả được giữ nguyên."
+      },
+      "role": {
+        "en": "Raises the chemical alarm: at an injury or allergen it releases histamine and heparin from its granules, intensifying inflammation and calling other defenders to the site.",
+        "vi": "Kéo chuông báo động hoá học: khi có tổn thương hay dị nguyên, nó giải phóng histamine và heparin từ các hạt, làm tăng phản ứng viêm và gọi các tế bào phòng thủ khác tới."
+      },
+      "size": {
+        "en": "10–12 µm across — similar in size to a neutrophil, but far rarer",
+        "vi": "Đường kính 10–12 µm — cỡ tương đương bạch cầu trung tính, nhưng hiếm hơn nhiều"
+      },
+      "tagline": {
+        "en": "The rarest white blood cell — a tiny alarm bell loaded with histamine",
+        "vi": "Bạch cầu hiếm nhất — chiếc chuông báo động tí hon chứa đầy histamine"
+      },
+      "where": {
+        "en": "Born in the bone marrow, patrolling the blood; it rushes into tissues where inflammation or an allergic reaction flares up",
+        "vi": "Sinh ra trong tuỷ xương, tuần tra trong máu; đổ vào các mô nơi viêm hoặc phản ứng dị ứng bùng lên"
+      }
     }
   ]
 }
