@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { SYSTEM_IDS } from "./anatomy";
+import { REMOVED_SYSTEMS } from "./systems";
 import { anatomicalSystem, viewStructures } from "./atlas-model";
 import { SYSTEM_VIEWS, hasCard, viewById, viewKind, viewParts, viewStatus } from "./views";
 
@@ -55,7 +56,8 @@ test("phổi mờ làm bối cảnh cho cây phế quản, khí quản, cơ hít
 
 test("mọi hệ đều có mô hình với một tổng quan dùng được", () => {
   // Bề mặt cơ thể: không có góc nhìn (chủ sản phẩm bỏ, 2026-10-15) — da vẫn là lớp ngoài của mô hình.
-  for (const id of SYSTEM_IDS.filter((x) => x !== "integumentary")) {
+  // Hệ cảm giác: đã gỡ khỏi Atlas (REMOVED_SYSTEMS, 2026-12-07) — không còn góc nhìn nào.
+  for (const id of SYSTEM_IDS.filter((x) => x !== "integumentary" && !REMOVED_SYSTEMS.includes(x))) {
     const system = anatomicalSystem(id);
     assert.ok(system, id);
     assert.ok(system.overview?.usable, `${id}: không có tổng quan dùng được`);
