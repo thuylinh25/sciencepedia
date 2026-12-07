@@ -1952,7 +1952,10 @@
         "en": "Support cell of the brain and spinal cord: it nourishes neurons, helps guard the blood–brain barrier and keeps the tissue around synapses in balance.",
         "vi": "Tế bào chống đỡ của não và tuỷ sống: nuôi dưỡng nơron, góp phần bảo vệ hàng rào máu–não và giữ cân bằng môi trường quanh synap."
       },
-      "size": "≈ 68 µm across its processes",
+      "size": {
+        "en": "≈ 68 µm across its processes",
+        "vi": "≈ 68 µm (chiều trải của các nhánh)"
+      },
       "tagline": {
         "en": "The brain's most abundant support cell, shaped like a star",
         "vi": "Tế bào chống đỡ nhiều nhất của não, mang hình ngôi sao"
@@ -2020,7 +2023,10 @@
         "en": "In its mature form, this is the central nervous system's myelin-maker, insulating axons in the brain and spinal cord; the model shows its precursor stage.",
         "vi": "Ở dạng trưởng thành, đây là tế bào tạo myelin của hệ thần kinh trung ương, cách điện cho các sợi trục trong não và tuỷ sống; mô hình thể hiện giai đoạn tiền thân của nó."
       },
-      "size": "≈ 59 µm across its processes",
+      "size": {
+        "en": "≈ 59 µm across its processes",
+        "vi": "≈ 59 µm (chiều trải của các nhánh)"
+      },
       "tagline": {
         "en": "The myelin-making glial cell of the brain and spinal cord",
         "vi": "Tế bào đệm tạo bao myelin của não và tuỷ sống"
