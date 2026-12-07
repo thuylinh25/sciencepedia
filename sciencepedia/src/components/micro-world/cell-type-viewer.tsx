@@ -168,7 +168,9 @@ export function CellTypeViewer({
           ? "Sketchfab"
           : type.credit.url.includes("3d.nih.gov")
             ? "NIH 3D"
-            : "Tactiles"}).
+            : type.credit.url.includes("neuromorpho.org")
+              ? "NeuroMorpho.Org"
+              : "Tactiles"}).
       </p>
     </div>
   );

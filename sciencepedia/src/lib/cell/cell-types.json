@@ -1893,6 +1893,148 @@
         "en": "In the cell nucleus, all along the chromatin fibre.",
         "vi": "Trong nhân tế bào, dọc khắp sợi nhiễm sắc (chromatin)."
       }
+    },
+    {
+      "accent": "#6b7aff",
+      "credit": {
+        "author": "Hernandez-Garzon archive, NeuroMorpho.Org",
+        "license": "CC BY-SA 4.0",
+        "title": "Astrocyte S5_2_1 — mouse neocortex (NMO_124639)",
+        "url": "https://neuromorpho.org/neuron_info.jsp?neuron_name=S5_2_1"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2",
+          "text": {
+            "en": "Astrocytes are the most abundant glial cells in the central nervous system. Their many radiating processes give them their star-like name.",
+            "vi": "Tế bào sao là tế bào thần kinh đệm nhiều nhất trong hệ thần kinh trung ương. Vô số nhánh toả ra mọi hướng khiến chúng mang tên “hình sao”."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2",
+          "text": {
+            "en": "Astrocyte end-feet wrap around brain capillaries and help maintain the blood–brain barrier, while their other processes support neurons and help regulate the chemistry around synapses.",
+            "vi": "Các chân tận của tế bào sao quấn quanh mao mạch não và góp phần duy trì hàng rào máu–não, trong khi các nhánh khác chống đỡ nơron và giúp điều hoà môi trường hoá học quanh synap."
+          }
+        },
+        {
+          "source": "NeuroMorpho.Org record NMO_124639 (Hernandez-Garzon et al., Nature Communications 2019)",
+          "text": {
+            "en": "The traced cell behind this model is exceptionally complete: 3,602 branches adding up to about 13.6 mm of process — over 13 millimetres of branching packed into a territory only about 68 µm across.",
+            "vi": "Tế bào được truy vết làm nên mô hình này hoàn chỉnh hiếm có: 3.602 nhánh với tổng chiều dài khoảng 13,6 mm — hơn 13 milimét nhánh chằng chịt trong một vùng chỉ rộng khoảng 68 µm."
+          }
+        }
+      ],
+      "id": "astrocyte",
+      "model": "models/astrocyte.glb",
+      "name": {
+        "en": "Astrocyte",
+        "vi": "Tế bào sao"
+      },
+      "parts": [
+        {
+          "id": "cell",
+          "name": {
+            "en": "Whole cell",
+            "vi": "Toàn bộ tế bào"
+          },
+          "note": {
+            "en": "Soma and every traced process as one piece — this kind of data records the cell's shape only, with no internal structures.",
+            "vi": "Thân tế bào và mọi nhánh đã truy vết gộp thành một khối duy nhất — loại dữ liệu này chỉ ghi lại hình dạng tế bào, không có cấu trúc bên trong."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The shape was traced from a real astrocyte in mouse neocortex (Hernandez-Garzon et al., Nature Communications 2019; archived at NeuroMorpho.Org, CC BY-SA 4.0). The model is built by sweeping tubes along the traced skeleton, keeping the measured radii (with a 0.1 µm floor so the finest branches stay visible). Tracing data contains no nucleus or organelles, and light microscopy captures only the main processes — the finest terminal twigs are not in the model.",
+        "vi": "Hình dạng được truy vết từ một tế bào sao thật trong tân vỏ não của chuột (Hernandez-Garzon và cộng sự, Nature Communications 2019; lưu trữ tại NeuroMorpho.Org, CC BY-SA 4.0). Mô hình được dựng bằng cách quét ống dọc theo khung xương đã truy vết, giữ nguyên bán kính đo được (với mức tối thiểu 0,1 µm để các nhánh mảnh nhất vẫn nhìn thấy). Dữ liệu truy vết không chứa nhân hay bào quan, và kính hiển vi quang học chỉ ghi được các nhánh chính — các nhánh tận cùng mảnh hơn không có trong mô hình."
+      },
+      "role": {
+        "en": "Support cell of the brain and spinal cord: it nourishes neurons, helps guard the blood–brain barrier and keeps the tissue around synapses in balance.",
+        "vi": "Tế bào chống đỡ của não và tuỷ sống: nuôi dưỡng nơron, góp phần bảo vệ hàng rào máu–não và giữ cân bằng môi trường quanh synap."
+      },
+      "size": {
+        "en": "≈ 68 µm across its processes",
+        "vi": "≈ 68 µm (chiều trải của các nhánh)"
+      },
+      "tagline": {
+        "en": "The brain's most abundant support cell, shaped like a star",
+        "vi": "Tế bào chống đỡ nhiều nhất của não, mang hình ngôi sao"
+      },
+      "where": {
+        "en": "Brain and spinal cord (central nervous system)",
+        "vi": "Não và tuỷ sống (hệ thần kinh trung ương)"
+      }
+    },
+    {
+      "accent": "#46d17c",
+      "credit": {
+        "author": "Lien archive, NeuroMorpho.Org",
+        "license": "CC BY-SA 4.0",
+        "title": "Oligodendrocyte precursor cell OPC5_010613a_with-scale — rat hippocampus (NMO_93436)",
+        "url": "https://neuromorpho.org/neuron_info.jsp?neuron_name=OPC5_010613a_with-scale"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2",
+          "text": {
+            "en": "Oligodendrocytes produce the myelin sheaths of the central nervous system: one cell extends processes that wrap segments of many different axons, unlike a Schwann cell in the peripheral nerves, which myelinates one segment of a single axon.",
+            "vi": "Tế bào ít nhánh tạo bao myelin của hệ thần kinh trung ương: một tế bào vươn các nhánh quấn quanh đoạn của nhiều sợi trục khác nhau, khác với tế bào Schwann ở thần kinh ngoại vi — mỗi tế bào chỉ bao myelin cho một đoạn của một sợi trục duy nhất."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2",
+          "text": {
+            "en": "Myelin insulates axons so signals jump quickly from node to node — which is why diseases that destroy oligodendrocytes, such as multiple sclerosis, slow and disrupt nerve signals.",
+            "vi": "Myelin cách điện cho sợi trục để tín hiệu nhảy nhanh từ eo này sang eo khác — vì vậy các bệnh phá huỷ tế bào ít nhánh, như đa xơ cứng, làm tín hiệu thần kinh chậm lại và rối loạn."
+          }
+        },
+        {
+          "source": "NeuroMorpho.Org record NMO_93436 (Lien et al., The Journal of Physiology 2013)",
+          "text": {
+            "en": "The cell traced for this model has 352 branches totalling about 2.4 mm of process. Precursor cells like it stay resident in the adult brain and can still divide and mature into new myelin-making oligodendrocytes.",
+            "vi": "Tế bào được truy vết cho mô hình này có 352 nhánh với tổng chiều dài khoảng 2,4 mm. Các tế bào tiền thân như nó vẫn cư trú trong não trưởng thành và vẫn có thể phân chia, trưởng thành thành tế bào ít nhánh tạo myelin mới."
+          }
+        }
+      ],
+      "id": "oligodendrocyte",
+      "model": "models/oligodendrocyte.glb",
+      "name": {
+        "en": "Oligodendrocyte",
+        "vi": "Tế bào ít nhánh"
+      },
+      "parts": [
+        {
+          "id": "cell",
+          "name": {
+            "en": "Whole cell",
+            "vi": "Toàn bộ tế bào"
+          },
+          "note": {
+            "en": "Soma and every traced process as one piece — the model shows the cell itself only; no myelin sheath is part of this geometry.",
+            "vi": "Thân tế bào và mọi nhánh đã truy vết gộp thành một khối duy nhất — mô hình chỉ thể hiện chính tế bào; bao myelin không thuộc hình học này."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This model is an oligodendrocyte PRECURSOR cell (an NG2-glia cell), traced in full 3D from a rat hippocampal slice (Lien archive, NeuroMorpho.Org, CC BY-SA 4.0; The Journal of Physiology 2013) — not a mature myelinating oligodendrocyte: every mature-cell reconstruction in the repository is a flat 2D culture tracing, unusable as a 3D model, while this precursor was preserved in three dimensions. The mesh is swept as tubes along the traced skeleton. It shows the cell itself only and contains NO myelin — the sheaths are made later, by the mature cell. Tracing data has no nucleus or organelles and captures the main processes only.",
+        "vi": "Mô hình này là một tế bào TIỀN THÂN của tế bào ít nhánh (tế bào đệm NG2), được truy vết trọn 3D từ lát cắt hải mã chuột (Lien archive, NeuroMorpho.Org, CC BY-SA 4.0; The Journal of Physiology 2013) — không phải tế bào ít nhánh trưởng thành đang tạo myelin: mọi bản truy vết tế bào trưởng thành trong kho đều là bản vẽ phẳng 2D từ nuôi cấy, không dựng được mô hình 3D, còn tế bào tiền thân này được bảo toàn đủ ba chiều. Lưới được quét thành ống dọc theo khung xương truy vết. Mô hình chỉ thể hiện chính tế bào và KHÔNG chứa myelin — bao myelin do tế bào trưởng thành tạo ra sau này. Dữ liệu truy vết không có nhân hay bào quan và chỉ ghi được các nhánh chính."
+      },
+      "role": {
+        "en": "In its mature form, this is the central nervous system's myelin-maker, insulating axons in the brain and spinal cord; the model shows its precursor stage.",
+        "vi": "Ở dạng trưởng thành, đây là tế bào tạo myelin của hệ thần kinh trung ương, cách điện cho các sợi trục trong não và tuỷ sống; mô hình thể hiện giai đoạn tiền thân của nó."
+      },
+      "size": {
+        "en": "≈ 59 µm across its processes",
+        "vi": "≈ 59 µm (chiều trải của các nhánh)"
+      },
+      "tagline": {
+        "en": "The myelin-making glial cell of the brain and spinal cord",
+        "vi": "Tế bào đệm tạo bao myelin của não và tuỷ sống"
+      },
+      "where": {
+        "en": "Brain and spinal cord (central nervous system)",
+        "vi": "Não và tuỷ sống (hệ thần kinh trung ương)"
+      }
     }
   ]
 }

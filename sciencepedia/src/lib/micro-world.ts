@@ -420,6 +420,36 @@ export const MICRO_MODELS: MicroModel[] = [
     image: assetUrl("explore/nucleosome.jpg"),
     color: "#818cf8",
   },
+  {
+    id: "astrocyte",
+    href: "/micro-world/astrocyte",
+    status: "live",
+    name: "Tế bào sao",
+    nameEn: "Astrocyte",
+    scale: "~68 µm",
+    scaleEn: "~68 µm",
+    blurb:
+      "Tế bào đệm nhiều nhất ở não: chống đỡ, nuôi dưỡng nơron và góp phần giữ hàng rào máu–não. Hình dạng truy vết từ một tế bào chuột thật.",
+    blurbEn:
+      "The brain's most abundant glial cell: it supports and feeds neurons and helps guard the blood–brain barrier. Traced from a real mouse cell.",
+    image: assetUrl("explore/astrocyte.jpg"),
+    color: "#6b7aff",
+  },
+  {
+    id: "oligodendrocyte",
+    href: "/micro-world/oligodendrocyte",
+    status: "live",
+    name: "Tế bào ít nhánh",
+    nameEn: "Oligodendrocyte",
+    scale: "~59 µm",
+    scaleEn: "~59 µm",
+    blurb:
+      "Tế bào tạo bao myelin cách điện cho sợi trục ở não và tuỷ sống. Mô hình là tế bào tiền thân của nó, truy vết 3D từ lát hải mã chuột.",
+    blurbEn:
+      "The cell that builds insulating myelin sheaths around axons in the brain and spinal cord. The model shows its precursor cell, traced in 3D from a rat hippocampus slice.",
+    image: assetUrl("explore/oligodendrocyte.jpg"),
+    color: "#46d17c",
+  },
 ];
 
 export function microModelById(id: string): MicroModel | undefined {
