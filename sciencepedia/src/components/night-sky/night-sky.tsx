@@ -44,6 +44,7 @@ import {
   type SkyLocation,
 } from "@/lib/night-sky/locations";
 import {
+  PLANET_BODIES,
   bodyMagnitudeDistance,
   compassFor,
   equatorialAltAz,
@@ -53,6 +54,7 @@ import {
   singleBodyReport,
   skyReport,
   starReport,
+  type BodyName,
   type RawAstronomy,
   type SkyReport,
 } from "@/lib/night-sky/astro";
@@ -85,10 +87,16 @@ import {
 } from "@/lib/night-sky/boundaries";
 import { halleyReport, type CometReport } from "@/lib/night-sky/comets";
 import {
+  meteorShowerInSeason,
   upcomingSkyEvents,
   type SkyEvent,
 } from "@/lib/night-sky/events";
 import { buildTourStops, type TourStop } from "@/lib/night-sky/tour";
+import {
+  buildTonightFeed,
+  type TonightFeed,
+  type TonightShowerInput,
+} from "@/lib/night-sky/tonight";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -553,6 +561,124 @@ export function NightSky() {
     () => (engine ? upcomingSkyEvents(engine, tz, new Date(), 12) : []),
     [engine, tz],
   );
+
+  /* Gợi ý "Tối nay sẽ thấy" cho panel (tonight.ts): xếp hạng từ
+     chính báo cáo mà panel hiển thị — ban ngày là báo cáo hoàng
+     hôn. Cấp sao, báo cáo sao và tâm chòm chỉ cần độ phân giải GIỜ:
+     giờ mọc/lặn/qua kinh tuyến là sự kiện của cả lượt qua bầu trời
+     nên neo làm tròn xuống giờ cho cùng một kết quả, trong khi báo
+     cáo chính vẫn tính theo phút — nhờ vậy dòng thời gian chạy
+     nhanh không tính lại hàng chục lượt tìm kiếm của engine. */
+  const tonightFeed: TonightFeed | null = useMemo(() => {
+    if (!engine || !report) return null;
+    const panelReport = eveningReport ?? report;
+    const panelAnchor =
+      eveningReport && report.sun.sunset ? report.sun.sunset : reportTime;
+    const hourAnchor = new Date(
+      Math.floor(panelAnchor.getTime() / 3_600_000) * 3_600_000,
+    );
+    const magnitudes = new Map<BodyName, number>();
+    for (const bodyName of ["Moon", ...PLANET_BODIES] as BodyName[]) {
+      magnitudes.set(
+        bodyName,
+        bodyMagnitudeDistance(engine, bodyName, hourAnchor).magnitude,
+      );
+    }
+    const stars = SKY_CATALOG.flatMap((entry) => {
+      if (
+        entry.type !== "star" ||
+        entry.raHours === undefined ||
+        entry.decDeg === undefined
+      ) {
+        return [];
+      }
+      return [
+        {
+          entry,
+          report: starReport(
+            engine,
+            entry.raHours,
+            entry.decDeg,
+            entry.distanceLy ?? 100,
+            observer.lat,
+            observer.lon,
+            hourAnchor,
+          ),
+        },
+      ];
+    });
+    const hostedConstellationIds = new Set(
+      SKY_CATALOG.flatMap((entry) =>
+        entry.type === "star" && entry.constellationId
+          ? [entry.constellationId]
+          : [],
+      ),
+    );
+    const constellations = SKY_CATALOG.flatMap((entry) => {
+      if (
+        entry.type !== "constellation" ||
+        !hostedConstellationIds.has(entry.id) ||
+        entry.raHours === undefined ||
+        entry.decDeg === undefined
+      ) {
+        return [];
+      }
+      return [
+        {
+          entry,
+          report: starReport(
+            engine,
+            entry.raHours,
+            entry.decDeg,
+            100,
+            observer.lat,
+            observer.lon,
+            hourAnchor,
+          ),
+        },
+      ];
+    });
+    const shower = meteorShowerInSeason(tz, panelAnchor);
+    let showerInput: TonightShowerInput | null = null;
+    if (shower) {
+      const radiantReport = constellations.find(
+        (centre) => centre.entry.id === shower.radiantConstellationId,
+      )?.report;
+      showerInput = {
+        id: shower.id,
+        nameVi: shower.nameVi,
+        nameEn: shower.nameEn,
+        radiantVi: shower.radiantVi,
+        radiantEn: shower.radiantEn,
+        radiantCatalogId: shower.radiantConstellationId,
+        peak: shower.peak,
+        daysToPeak: shower.daysToPeak,
+        radiantRise: radiantReport?.rise ?? null,
+      };
+    }
+    return buildTonightFeed(
+      {
+        report: panelReport,
+        moon: eveningReport ? report.moon : panelReport.moon,
+        anchor: panelAnchor,
+        latitudeDeg: observer.lat,
+        magnitudes,
+        stars,
+        constellations,
+        shower: showerInput,
+      },
+      (date) => formatTimeInTz(tz, date, locale),
+    );
+  }, [
+    engine,
+    report,
+    eveningReport,
+    reportTime,
+    observer.lat,
+    observer.lon,
+    tz,
+    locale,
+  ]);
 
   /* Thiên thể bấm-chọn được thẳng trên khung (Linh báo 2026-12-04:
      bấm vào một vật thể trong ảnh mà không hiện thông tin). SkyCanvas
@@ -2485,6 +2611,10 @@ export function NightSky() {
                   tonightMode={tonightMode}
                   dayNote={dayNote}
                   onStartTour={startTour}
+                  feed={tonightFeed}
+                  tz={tz}
+                  viewedTime={time}
+                  onSelectEntry={selectObject}
                 />
               )}
             </div>
