@@ -1,0 +1,68 @@
+{
+ "generatedAt": "2026-12-07",
+ "datasets": [
+  {
+   "id": "gistemp",
+   "name": "GISTEMP v4 — Global Land-Ocean Temperature Index",
+   "publisher": "NASA Goddard Institute for Space Studies",
+   "period": "1880-2025",
+   "licence": "Public domain (NASA)",
+   "url": "https://data.giss.nasa.gov/gistemp/",
+   "note": "Annual anomalies vs 1951-1980 (J-D column of GLB.Ts+dSST.csv)."
+  },
+  {
+   "id": "co2",
+   "name": "Mauna Loa CO2 monthly mean",
+   "publisher": "NOAA Global Monitoring Laboratory",
+   "period": "1958-2026",
+   "licence": "Public (NOAA GML)",
+   "url": "https://gml.noaa.gov/ccgg/trends/",
+   "note": "Monthly in-situ means from co2_mm_mlo.csv; annual values are means of the monthly values."
+  },
+  {
+   "id": "sealevel",
+   "name": "Global mean sea level (satellite altimetry)",
+   "publisher": "NOAA Laboratory for Satellite Altimetry",
+   "period": "1993-2024",
+   "licence": "Public (NOAA) — acknowledgment requested",
+   "url": "https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/",
+   "note": "Reference missions TOPEX/Poseidon, Jason-1/2/3, Sentinel-6MF; annual signals removed; annual means computed from the published ~10-day series, only for years with at least 20 observations (the file starts with 2 points in Dec 1992 and currently ends in Feb 2025, so the annual series runs 1993-2024). Acknowledgment: 'Altimetry data are provided by NOAA Laboratory for Satellite Altimetry.'"
+  },
+  {
+   "id": "seaice",
+   "name": "Sea Ice Index, Version 4 (G02135)",
+   "publisher": "NOAA / National Snow and Ice Data Center",
+   "period": "1979-present",
+   "licence": "Free with attribution (NSIDC)",
+   "url": "https://nsidc.org/data/g02135",
+   "note": "Monthly extent per hemisphere from the per-month CSV files; -9999 gaps (Dec 1987, Jan 1988) omitted, never filled."
+  },
+  {
+   "id": "koppen",
+   "name": "Köppen-Geiger climate classification maps, present day (1980-2016)",
+   "publisher": "Beck et al. (2018), Nature Scientific Data",
+   "period": "1980-2016",
+   "licence": "CC BY 4.0",
+   "url": "https://doi.org/10.6084/m9.figshare.6396959",
+   "note": "0.083-degree map downsampled to a 2048x1024 texture with the authors' own class colours (legend.txt in Beck_KG_V1.zip); ocean left transparent."
+  },
+  {
+   "id": "scenarios",
+   "name": "IPCC AR6 scenario outcomes (SSP1-2.6, SSP5-8.5)",
+   "publisher": "IPCC Sixth Assessment Report, SPM Table SPM.1",
+   "period": "2025-2100",
+   "licence": "IPCC — assessed values cited",
+   "url": "https://www.ipcc.ch/report/ar6/wg1/",
+   "note": "Best-estimate warming vs 1850-1900: SSP1-2.6 1.7 °C (2041-2060) and 1.8 °C (2081-2100); SSP5-8.5 2.4 °C and 4.4 °C. The path drawn between the observed start and these anchors is illustrative, not model output. The observed series is rebased to its 1880-1900 mean; the ~0.1 °C difference between the 1850-1900 and 1880-1900 windows sits inside the AR6 very-likely ranges."
+  },
+  {
+   "id": "earthtexture",
+   "name": "Earth day map texture (2K)",
+   "publisher": "Solar System Scope (built from NASA Blue Marble imagery)",
+   "period": "-",
+   "licence": "CC BY 4.0",
+   "url": "https://www.solarsystemscope.com/textures/",
+   "note": "NASA's own image host (eoimages.gsfc.nasa.gov) was unreachable from the build sandbox; the same Blue-Marble-based day map the site already uses for the Solar System was re-hosted instead."
+  }
+ ]
+}

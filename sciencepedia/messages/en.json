@@ -30,7 +30,8 @@
     "backHome": "Back to home",
     "humanAtlas": "3D Human Atlas",
     "microWorld": "The Micro World in 3D",
-    "periodicTable": "Interactive Periodic Table"
+    "periodicTable": "Interactive Periodic Table",
+    "earthClimate": "Earth Climate"
   },
   "auth": {
     "login": "Sign in",
@@ -892,14 +893,235 @@
       },
       "climate": {
         "title": "Earth’s Climate",
-        "body": "The planet’s temperature, sea ice and CO₂ across the decades, drawn as curves that speak.",
-        "metaA": "Global climate data",
-        "metaB": "Earth & Environment",
-        "cta": "In the works"
+        "body": "A climate time machine, 1880 to 2100 — watch the Earth warm, ice shrink and seas rise through real data from NASA & NOAA.",
+        "metaA": "1880 → 2100",
+        "metaB": "NASA · NOAA data",
+        "cta": "Explore"
       }
     },
     "soonBadge": "COMING SOON"
   },
+    "earthClimate": {
+      "title": "Earth Climate",
+      "subtitle": "A climate time machine, 1880 to 2100 — watch the Earth warm, ice shrink and seas rise through real data from NASA & NOAA.",
+      "metaDescription": "Sciencepedia's climate time machine: drag the 1880 → 2100 timeline and watch temperature, CO₂, sea ice and sea level change through real data from NASA, NOAA, NSIDC and the IPCC.",
+      "sourcesButton": "Data sources",
+      "stage": {
+        "tempReadout": "{value} °C vs 1880–1900",
+        "scenarioReadout": "{name}: {value} °C vs 1880–1900",
+        "scenarioPrompt": "Past 2025: pick a scenario in Chapter 4",
+        "loadingGlobe": "Loading the globe",
+        "webglUnsupported": "This device does not support WebGL, so the 3D globe cannot appear — every chart and chapter below is still complete."
+      },
+      "layers": {
+        "temperature": {
+          "name": "Temperature",
+          "caption": "Tint layer: the global mean warming of the year on the clock, vs 1880–1900 (NASA GISTEMP)."
+        },
+        "koppen": {
+          "name": "Climate zones",
+          "caption": "Present-day Köppen climate zones, 1980–2016 (Beck et al. 2018)."
+        },
+        "ice": {
+          "name": "Sea ice",
+          "caption": "Ice caps sized by the September (Arctic) and February (Antarctic) sea-ice extent of the year on the clock (NSIDC)."
+        }
+      },
+      "stats": {
+        "warmingLabel": "of warming: the {from}–{to} average vs 1880–1900 · NASA GISS",
+        "co2Label": "mean CO₂ in {year} · NOAA Mauna Loa",
+        "seaLevelLabel": "of sea-level rise, {from} → {to} · NOAA satellites",
+        "iceLabel": "Arctic September sea ice lost per decade · NSIDC"
+      },
+      "miniChart": {
+        "title": "Global temperature anomaly (°C)",
+        "source": "NASA GISTEMP · vs the 1951–1980 average"
+      },
+      "dashboard": {
+        "chapterHint": "Tap a chapter to jump to it — the timeline below travels with you."
+      },
+      "timeline": {
+        "play": "Play time",
+        "pause": "Pause",
+        "stepBack": "Back 1 year (Shift: 10 years)",
+        "stepForward": "Forward 1 year (Shift: 10 years)",
+        "speedLabel": "Playback speed",
+        "ariaLabel": "Year on the clock, from 1880 to 2100",
+        "forkNote": "From 2025: choose an SSP scenario in Chapter 4 →"
+      },
+      "chapters": {
+        "ch1": {
+          "kicker": "Chapter 1 · A Living Planet",
+          "short": "Living planet",
+          "title": "The blue planet is breathing — and warming up.",
+          "lead": "Drag the timeline below: from 1880 to 2100, watch temperature, CO₂, ice and sea level move as one single system.",
+          "legendTitle": "The five Köppen climate groups on the globe",
+          "legendIntro": "Switch on the “Climate zones” layer on the globe: each colour patch is one climate type from the Köppen–Geiger map — how scientists divide the planet into tropical, dry, temperate, cold and polar realms.",
+          "groups": {
+            "A": {
+              "name": "Tropical",
+              "desc": "Hot all year with plenty of rain — rainforests and savannas around the equator."
+            },
+            "B": {
+              "name": "Arid",
+              "desc": "Rainfall below evaporation — deserts and dry steppes."
+            },
+            "C": {
+              "name": "Temperate",
+              "desc": "Four clear seasons, winters not too harsh."
+            },
+            "D": {
+              "name": "Cold continental",
+              "desc": "Warm summers, long bitter winters — the northern conifer forests."
+            },
+            "E": {
+              "name": "Polar",
+              "desc": "Cold all year — tundra and permanent ice caps."
+            }
+          },
+          "legendSource": "Map: Beck et al. (2018), Nature Scientific Data, CC BY 4.0 — colours exactly as the authors publish them."
+        },
+        "ch2": {
+          "kicker": "Chapter 2 · Warning Signs",
+          "short": "Warning signs",
+          "title": "Three independent witnesses speak up",
+          "lead": "Long before the thermometers agreed, the air itself had changed. Then the ice began to answer.",
+          "co2": {
+            "title": "Atmospheric CO₂ — Mauna Loa (ppm)",
+            "readout": "Year {year}: {value} ppm",
+            "readoutEarly": "CO₂ data starts in 1958 — drag the timeline there to see it.",
+            "birthLabel": "Your birth year:",
+            "birthResult": "In {year}, CO₂ was {value} ppm",
+            "birthOutOfRange": "No Mauna Loa data for that year — the record starts in 1958.",
+            "source": "Source: NOAA Global Monitoring Laboratory, Mauna Loa Observatory — measured continuously since 1958."
+          },
+          "ice": {
+            "title": "Sea-ice extent (million km²)",
+            "readout": "September {year}: the Arctic kept {value} million km² of ice",
+            "readoutEarly": "Satellites have measured sea ice since 1979 — drag the timeline there to see it.",
+            "seriesSep": "Arctic — September (annual minimum)",
+            "seriesAnnualN": "Arctic — annual mean",
+            "seriesAnnualS": "Antarctic — annual mean",
+            "source": "Source: NSIDC Sea Ice Index v4 (G02135). Two months with missing data (Dec 1987, Jan 1988) are left empty, never interpolated."
+          }
+        },
+        "ch3": {
+          "kicker": "Chapter 3 · A Warming World",
+          "short": "Warming",
+          "title": "1880 → today: the curve changes direction",
+          "lead": "1880 was a world of steam and sail. Drag the timeline forward — and watch the blue drain out of the curve.",
+          "temp": {
+            "title": "Global temperature anomaly (°C)",
+            "readout": "Year {year}: {value} °C vs the 1951–1980 average",
+            "source": "Source: NASA GISS GISTEMP v4 — global surface temperature anomalies vs the 1951–1980 average."
+          },
+          "sea": {
+            "title": "Global mean sea level (mm accumulated since 1993)",
+            "readout": "By {year}: seas had risen {value} mm since 1993",
+            "readoutEarly": "Satellites have measured sea level since 1993 — drag the timeline there to see it.",
+            "source": "Source: NOAA Laboratory for Satellite Altimetry — TOPEX/Poseidon, Jason-1/2/3 and Sentinel-6MF; seasonal signals removed."
+          }
+        },
+        "ch4": {
+          "kicker": "Chapter 4 · Earth in 2100",
+          "short": "Year 2100",
+          "title": "From here, the timeline forks",
+          "lead": "Same planet, same physics — different choices. The two scenarios below are the two ends of the future range assessed by IPCC AR6.",
+          "scenarios": {
+            "ssp126": {
+              "name": "SSP1-2.6 · The sustainable path",
+              "story": "Emissions fall steeply, reaching net zero around 2075. Warming levels off below 2 °C."
+            },
+            "ssp585": {
+              "name": "SSP5-8.5 · Fossil-fuelled growth",
+              "story": "Emissions keep rising with fossil-fuel-driven growth. Warming passes 4 °C by the end of the century."
+            }
+          },
+          "selected": "Selected",
+          "at2050": "Mid-century (2041–2060)",
+          "at2100": "Late century (2081–2100)",
+          "atYear": "Year {year} on this path: {value} °C",
+          "choosePrompt": "No scenario chosen yet — pick one of the two so the timeline can run past 2025.",
+          "chartTitle": "Warming vs 1880–1900 (°C): observations and the two scenario paths",
+          "disclaimer": "Scenarios are not predictions. The 2050/2100 anchors are IPCC AR6 assessed values (best estimates, vs 1850–1900); the curve drawn from the observed 2025 value to those anchors is illustrative, not climate-model output.",
+          "source": "Source: IPCC AR6, Table SPM.1; observations: NASA GISTEMP rebased to 1880–1900."
+        },
+        "ch5": {
+          "kicker": "Chapter 5 · The Future We Choose",
+          "short": "The choice",
+          "title": "The curve is still being written",
+          "lead": "Every tenth of a degree is a decision that has not finished being made. This chapter never says “too late”, and never says “all fine” — it shows the numbers that decide the rest.",
+          "facts": {
+            "budget": {
+              "value": "≈500 GtCO₂",
+              "label": "The remaining carbon budget for a 50% chance of holding warming to 1.5 °C, counted from 2020.",
+              "source": "IPCC AR6 (2021)"
+            },
+            "emissions": {
+              "value": "≈42 GtCO₂/yr",
+              "label": "Humanity's total CO₂ emissions in a recent year — the rate now draining the budget in the next card.",
+              "source": "Global Carbon Project — Global Carbon Budget 2024"
+            },
+            "fork": {
+              "value": "{gap} °C apart",
+              "label": "The distance between the two year-2100 futures in Chapter 4 — that gap is the part humans still get to decide.",
+              "source": "IPCC AR6 — SSP1-2.6 vs SSP5-8.5"
+            }
+          },
+          "shareTitle": "Your journey",
+          "shareSummary": "You travelled to the year {maxYear}, viewed {scenarios}/2 scenarios and unlocked {badges}/{total} exploration badges.",
+          "shareText": "I just time-travelled through climate from 1880 to {maxYear} on Sciencepedia: the Earth warming in real NASA & NOAA data, and two scenarios to 2100. ({badges}/{total} exploration badges)",
+          "copyShare": "Copy summary",
+          "copied": "Copied",
+          "copyFailed": "Copy failed — please try again.",
+          "openSources": "View data sources"
+        }
+      },
+      "achievements": {
+        "title": "Exploration badges",
+        "unlocked": "New badge: {name}",
+        "items": {
+          "firstScrub": {
+            "name": "First drag",
+            "desc": "Drag the timeline for the first time."
+          },
+          "reach2100": {
+            "name": "To the year 2100",
+            "desc": "Take the clock to the end of the century."
+          },
+          "bothScenarios": {
+            "name": "Two worlds",
+            "desc": "View both the SSP1-2.6 and SSP5-8.5 scenarios."
+          },
+          "allLayers": {
+            "name": "All three layers",
+            "desc": "Switch on all three data layers on the globe."
+          },
+          "allChapters": {
+            "name": "All five chapters",
+            "desc": "Read all five chapters of the journey."
+          }
+        }
+      },
+      "sources": {
+        "title": "Data sources",
+        "intro": "Every number on this page is computed from files published by the data providers themselves, downloaded on {date} and bundled with the site's source code — the page calls no external API while you read it.",
+        "publisher": "Publisher",
+        "period": "Coverage",
+        "licence": "Licence",
+        "openSource": "Open source: {name}",
+        "notes": {
+          "gistemp": "Annual temperature anomalies vs the 1951–1980 average (the J-D column of GLB.Ts+dSST.csv).",
+          "co2": "Monthly in-situ means at Mauna Loa; annual values are means of the monthly values.",
+          "sealevel": "Reference missions TOPEX/Poseidon, Jason-1/2/3, Sentinel-6MF; annual signals removed; annual means computed from the published ~10-day series. Acknowledgment, as NOAA requests: “Altimetry data are provided by NOAA Laboratory for Satellite Altimetry.”",
+          "seaice": "Monthly extent per hemisphere from the per-month CSV files; the two months coded −9999 (Dec 1987, Jan 1988) are omitted, never filled.",
+          "koppen": "The 0.083-degree map downsampled to a 2048×1024 texture using the authors' own class colours (legend.txt in Beck_KG_V1.zip); ocean left transparent.",
+          "scenarios": "IPCC AR6 best estimates vs 1850–1900: SSP1-2.6 is 1.7 °C (2041–2060) and 1.8 °C (2081–2100); SSP5-8.5 is 2.4 °C and 4.4 °C. The path drawn between the observed 2025 start and these anchors is illustrative, not model output. The observed series is rebased to its own 1880–1900 mean; the ~0.1 °C difference between the two pre-industrial windows sits inside the AR6 very-likely ranges.",
+          "earthtexture": "NASA's own image host (eoimages.gsfc.nasa.gov) was unreachable from the build environment, so the Blue-Marble-based day map the site already uses for the Solar System was re-hosted instead."
+        }
+      },
+      "footerNote": "The figures on this page are static bundles from the sources listed under “Data sources” above — every number can be recomputed from those very files, and the page calls no external API while you read it."
+    },
   "earthLive": {
     "title": "Earth from the L1 point",
     "metaDescription": "Full-disk images of Earth from the EPIC camera aboard DSCOVR, taken at the L1 Lagrange point 1.5 million km away. NASA publishes them a few days after capture.",

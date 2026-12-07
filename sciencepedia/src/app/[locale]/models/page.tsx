@@ -47,6 +47,7 @@ export default async function ModelsPage({
   const tEarth = await getTranslations("earthLive");
   const tMicro = await getTranslations("microWorld");
   const tPeriodic = await getTranslations("periodicTable");
+  const tClimate = await getTranslations("earthClimate");
   const loc = locale as Locale;
 
   const toolCopy = {
@@ -55,6 +56,7 @@ export default async function ModelsPage({
     zoom: tZoom,
     humanAtlas: tAtlas,
     earthLive: tEarth,
+    earthClimate: tClimate,
     microWorld: tMicro,
     periodicTable: tPeriodic,
   } as const;
