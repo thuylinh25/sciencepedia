@@ -47,6 +47,25 @@ export type SceneSettings = {
   showEcliptic: boolean;
 };
 
+/**
+ * Hệ số tốc độ gốc của đồng hồ mô phỏng, nhân với `settings.speed` ở mọi
+ * chuyển động theo đồng hồ: quỹ đạo và tự quay của hành tinh, vệ tinh, vành
+ * đai tiểu hành tinh. Thanh trượt tốc độ của người dùng là hệ số nhân quanh
+ * gốc này, không phải tốc độ tuyệt đối.
+ *
+ * 0,2 kể từ 2026-12-07. Ở gốc cũ (không có hệ số này, tức 1,0), Trái Đất —
+ * orbitSpeed 1 — quay 0,28 rad/s nên hết một vòng trong ~22 giây và Sao Thuỷ
+ * chỉ ~14 giây; chủ sản phẩm báo "các hành tinh đang di chuyển quá nhanh".
+ * Ở gốc 0,2: Sao Thuỷ ~70 giây/vòng, Trái Đất ~112 giây/vòng (tức ~3,3 ngày
+ * mô phỏng mỗi giây thật, lấy một vòng Trái Đất = 365,25 ngày) — thấy rõ
+ * chuyển động nhưng là lướt chậm, không phải chạy đua.
+ *
+ * Thanh trượt 0,1×–5× giữ nguyên quanh gốc mới: 0,1× chậm tới ~0,33
+ * ngày/giây cho người muốn ngắm, 5× quay lại đúng tốc độ gốc cũ cho người
+ * muốn tua nhanh thời gian.
+ */
+const BASE_TIME_RATE = 0.2;
+
 // ------------------------------------------------------------------ Mặt Trời
 
 function Sun({ radius }: { radius: number }) {
@@ -314,7 +333,7 @@ function AsteroidBelt({
 
   useFrame((_, delta) => {
     if (!group.current || !settings.playing) return;
-    group.current.rotation.y += delta * 0.045 * settings.speed;
+    group.current.rotation.y += delta * 0.045 * settings.speed * BASE_TIME_RATE;
   });
 
   return (
@@ -411,7 +430,7 @@ function PlanetBody({
 
   useFrame((_, delta) => {
     if (!settings.playing) return;
-    const step = delta * settings.speed;
+    const step = delta * settings.speed * BASE_TIME_RATE;
 
     angleRef.current += step * planet.orbitSpeed * 0.28;
 
@@ -735,7 +754,7 @@ function MoonBody({
      * ngược chiều Sao Hải Vương tự quay. Chia cho chu kỳ nên dấu đi thẳng vào
      * chiều quay, không cần xử lý riêng.
      */
-    angle.current += (delta * settings.speed * 2.2) / moon.periodDays;
+    angle.current += (delta * settings.speed * BASE_TIME_RATE * 2.2) / moon.periodDays;
     group.current.position.set(
       Math.cos(angle.current) * orbit,
       0,
