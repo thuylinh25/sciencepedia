@@ -1,0 +1,310 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useLocale, useTranslations } from "next-intl";
+import { Loader2, Scale, Search, X } from "lucide-react";
+
+import {
+  CATEGORY_COLORS,
+  CATEGORY_ORDER,
+  ELEMENTS,
+  elementName,
+  foldText,
+  type ChemElement,
+  type ElementCategory,
+} from "@/lib/periodic-table/elements";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { CompareDialog } from "./compare-dialog";
+import { ElementDetail } from "./element-detail";
+import { FlameLab } from "./flame-lab";
+import { PeriodicGrid } from "./periodic-grid";
+import { StoriesSection } from "./stories-section";
+
+const Quiz = dynamic(() => import("./quiz").then((mod) => mod.Quiz), {
+  ssr: false,
+  loading: () => (
+    <div className="grid place-items-center py-10">
+      <Loader2 className="size-5 animate-spin text-muted-foreground" />
+    </div>
+  ),
+});
+
+const selectClass =
+  "h-9 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none";
+
+/**
+ * Khối khám phá chính của trang Bảng tuần hoàn: tìm kiếm + lọc tức thì
+ * (ô không khớp bị làm mờ, không biến mất), lưới 118 ô, panel chi tiết,
+ * khay so sánh, và các mục Thử lửa / Câu chuyện / Học tập bên dưới.
+ */
+export function PeriodicTableExplorer() {
+  const t = useTranslations("periodicTable");
+  const locale = useLocale();
+
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<ElementCategory | "">("");
+  const [state, setState] = useState("");
+  const [period, setPeriod] = useState("");
+  const [group, setGroup] = useState("");
+  const [selected, setSelected] = useState<ChemElement | null>(null);
+  const [compare, setCompare] = useState<ChemElement[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const filtering =
+    query.trim() !== "" || category !== "" || state !== "" || period !== "" || group !== "";
+
+  const matches = useMemo(() => {
+    if (!filtering) return null;
+    const q = foldText(query.trim());
+    const set = new Set<number>();
+    for (const e of ELEMENTS) {
+      if (category && e.category !== category) continue;
+      if (state && e.phase !== state) continue;
+      if (period && e.period !== Number(period)) continue;
+      if (group && e.group !== Number(group)) continue;
+      if (q) {
+        const hit =
+          foldText(e.name).includes(q) ||
+          foldText(e.nameVi).includes(q) ||
+          e.symbol.toLowerCase() === q ||
+          String(e.number) === q;
+        if (!hit) continue;
+      }
+      set.add(e.number);
+    }
+    return set;
+  }, [filtering, query, category, state, period, group]);
+
+  const clearFilters = () => {
+    setQuery("");
+    setCategory("");
+    setState("");
+    setPeriod("");
+    setGroup("");
+  };
+
+  const toggleCompare = (e: ChemElement) => {
+    setCompare((prev) => {
+      if (prev.some((c) => c.number === e.number)) {
+        return prev.filter((c) => c.number !== e.number);
+      }
+      if (prev.length >= 3) return prev;
+      return [...prev, e];
+    });
+  };
+
+  const compareNumbers = useMemo(
+    () => new Set(compare.map((e) => e.number)),
+    [compare],
+  );
+
+  return (
+    <div className="flex flex-col gap-14">
+      <div className="flex flex-col gap-4">
+        {/* Hàng điều khiển: tìm kiếm + bộ lọc */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              value={query}
+              onChange={(ev) => setQuery(ev.target.value)}
+              placeholder={t("searchPlaceholder")}
+              className="h-10 pl-9"
+              type="search"
+              aria-label={t("searchPlaceholder")}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              className={selectClass}
+              value={state}
+              onChange={(ev) => setState(ev.target.value)}
+              aria-label={t("filterState")}
+            >
+              <option value="">{t("allStates")}</option>
+              <option value="solid">{t("states.solid")}</option>
+              <option value="liquid">{t("states.liquid")}</option>
+              <option value="gas">{t("states.gas")}</option>
+            </select>
+            <select
+              className={selectClass}
+              value={period}
+              onChange={(ev) => setPeriod(ev.target.value)}
+              aria-label={t("filterPeriod")}
+            >
+              <option value="">{t("allPeriods")}</option>
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <option key={n} value={n}>
+                  {t("periodN", { n })}
+                </option>
+              ))}
+            </select>
+            <select
+              className={selectClass}
+              value={group}
+              onChange={(ev) => setGroup(ev.target.value)}
+              aria-label={t("filterGroup")}
+            >
+              <option value="">{t("allGroups")}</option>
+              {Array.from({ length: 18 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {t("groupN", { n })}
+                </option>
+              ))}
+            </select>
+            {filtering && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={clearFilters}
+                className="gap-1.5"
+              >
+                <X className="size-3.5" />
+                {t("clearFilters")}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Chú thích màu = bộ lọc theo nhóm */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("filterCategory")}>
+          {CATEGORY_ORDER.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategory(active ? "" : cat)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all duration-200",
+                  "hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none",
+                  active && "ring-2 ring-white/80",
+                )}
+                style={{
+                  borderColor: `${CATEGORY_COLORS[cat]}80`,
+                  background: active
+                    ? `${CATEGORY_COLORS[cat]}33`
+                    : `${CATEGORY_COLORS[cat]}14`,
+                }}
+              >
+                <span
+                  className="size-2 rounded-full"
+                  style={{ background: CATEGORY_COLORS[cat] }}
+                  aria-hidden
+                />
+                {t(`categories.${cat}`)}
+              </button>
+            );
+          })}
+          <span className="ml-auto text-xs text-muted-foreground" role="status">
+            {matches ? t("matchCount", { count: matches.size }) : t("allCount")}
+          </span>
+        </div>
+
+        <PeriodicGrid
+          matches={matches}
+          selectedNumber={selected?.number ?? null}
+          compareNumbers={compareNumbers}
+          onSelect={setSelected}
+        />
+        <p className="text-xs text-muted-foreground">{t("sourceNote")}</p>
+      </div>
+
+      <FlameLab />
+      <StoriesSection onSelect={setSelected} />
+      <Quiz />
+
+      {/* Khay so sánh nổi */}
+      {compare.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85">
+          <Scale className="size-4 flex-none text-muted-foreground" aria-hidden />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {compare.map((e) => (
+              <span
+                key={e.number}
+                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold"
+                style={{
+                  borderColor: `${CATEGORY_COLORS[e.category]}80`,
+                  background: `${CATEGORY_COLORS[e.category]}1f`,
+                }}
+              >
+                {e.symbol}
+                <span className="hidden font-normal text-muted-foreground sm:inline">
+                  {elementName(e, locale)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(e)}
+                  aria-label={t("compare.remove", { symbol: e.symbol })}
+                  className="rounded-full p-0.5 hover:bg-white/15"
+                >
+                  <X className="size-3" />
+                </button>
+              </span>
+            ))}
+            {compare.length >= 3 && (
+              <span className="text-[11px] text-muted-foreground">{t("compare.max")}</span>
+            )}
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            disabled={compare.length < 2}
+            onClick={() => setCompareOpen(true)}
+          >
+            {t("compare.view")}
+          </Button>
+        </div>
+      )}
+
+      <CompareDialog
+        elements={compare}
+        open={compareOpen}
+        onOpenChange={setCompareOpen}
+        onRemove={toggleCompare}
+      />
+
+      {/* Panel chi tiết */}
+      <Sheet
+        open={selected != null}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full overflow-y-auto sm:max-w-md"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>{selected ? elementName(selected, locale) : ""}</SheetTitle>
+            <SheetDescription>{selected?.symbol}</SheetDescription>
+          </SheetHeader>
+          {selected && (
+            <div className="px-4 pb-6">
+              <ElementDetail
+                element={selected}
+                inCompare={compareNumbers.has(selected.number)}
+                onToggleCompare={toggleCompare}
+              />
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
