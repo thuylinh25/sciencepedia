@@ -46,7 +46,14 @@ function supportsWebGL(): boolean {
  * khối (hồng cầu, nơron) không có chip chọn phần; mô hình tách phần (ba loại
  * cơ) highlight được từng phần.
  */
-export function CellTypeViewer({ type }: { type: CellType }) {
+export function CellTypeViewer({
+  type,
+  detailAngle,
+}: {
+  type: CellType;
+  /** Xoay Y ban đầu (rad) của mô hình — xem `detailAngle` trong registry hub */
+  detailAngle?: number;
+}) {
   const t = useTranslations("cellType");
   const locale = useLocale() as Locale;
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -120,6 +127,7 @@ export function CellTypeViewer({ type }: { type: CellType }) {
                 autoRotate={autoRotate}
                 homeSignal={homeSignal}
                 onSelect={setSelected}
+                modelRotationY={detailAngle}
               />
               <CellLoaderOverlay label={t("loadingModel")} />
             </>
