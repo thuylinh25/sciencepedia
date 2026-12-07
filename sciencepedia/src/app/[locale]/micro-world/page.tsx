@@ -175,9 +175,6 @@ export default async function MicroWorldPage({
           {t("title")}
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {t("intro")}
-        </p>
       </header>
 
       {lead && (
