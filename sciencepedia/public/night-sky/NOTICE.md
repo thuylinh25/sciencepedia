@@ -197,6 +197,21 @@ thật của bầu trời dưới lớp vẽ của engine:
   của engine (hình học ở `src/lib/night-sky/photo-projection.ts`, có
   kiểm thử); không một request nào ra ngoài origin của Sciencepedia.
 
+## PATCH-SCIENCEPEDIA-11 — lọc nhãn chòm sao trên màn hình hẹp (2026-12-07)
+
+Engine vẽ nhãn tên cho mọi chòm sao lọt vào khung và không né chồng
+nhau — ở bề ngang điện thoại các nhãn đè nhau, không đọc được (Linh
+báo 2026-12-04; mockup giảm nhãn đã duyệt cùng ngày). Điều kiện vẽ
+nhãn trong `drawConstellationLines` được thêm một vế: nếu thuộc tính
+`labelfilter` của instance được đặt (mảng viết tắt IAU), chỉ chòm có
+viết tắt trong mảng mới được in nhãn. Đường kẻ chòm sao không đổi.
+
+Phía trang (`sky-canvas.tsx`) đặt `labelfilter` =
+`PROMINENT_CONSTELLATION_LABELS` (12 hoàng đạo + 14 chòm lớn quen
+thuộc, `src/lib/night-sky/label-filter.ts`) khi khung hẹp dưới
+640px, và gỡ (null) ở khung rộng. Không đặt thuộc tính thì hành vi y
+hệt bản gốc.
+
 ## astronomy-engine — thư viện tính toán thiên văn (Phase 2)
 
 Cùng thư mục này chứa `astronomy.browser.js`: bản dựng trình duyệt của
