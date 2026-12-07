@@ -1067,39 +1067,6 @@
               "label": "The distance between the two year-2100 futures in Chapter 4 — that gap is the part humans still get to decide.",
               "source": "IPCC AR6 — SSP1-2.6 vs SSP5-8.5"
             }
-          },
-          "shareTitle": "Your journey",
-          "shareSummary": "You travelled to the year {maxYear}, viewed {scenarios}/2 scenarios and unlocked {badges}/{total} exploration badges.",
-          "shareText": "I just time-travelled through climate from 1880 to {maxYear} on Sciencepedia: the Earth warming in real NASA & NOAA data, and two scenarios to 2100. ({badges}/{total} exploration badges)",
-          "copyShare": "Copy summary",
-          "copied": "Copied",
-          "copyFailed": "Copy failed — please try again.",
-          "openSources": "View data sources"
-        }
-      },
-      "achievements": {
-        "title": "Exploration badges",
-        "unlocked": "New badge: {name}",
-        "items": {
-          "firstScrub": {
-            "name": "First drag",
-            "desc": "Drag the timeline for the first time."
-          },
-          "reach2100": {
-            "name": "To the year 2100",
-            "desc": "Take the clock to the end of the century."
-          },
-          "bothScenarios": {
-            "name": "Two worlds",
-            "desc": "View both the SSP1-2.6 and SSP5-8.5 scenarios."
-          },
-          "allLayers": {
-            "name": "All three layers",
-            "desc": "Switch on all three data layers on the globe."
-          },
-          "allChapters": {
-            "name": "All five chapters",
-            "desc": "Read all five chapters of the journey."
           }
         }
       },
