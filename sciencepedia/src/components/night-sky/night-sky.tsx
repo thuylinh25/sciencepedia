@@ -817,7 +817,7 @@ export function NightSky() {
 
 
   const selectObject = useCallback(
-    (entry: CatalogEntry) => {
+    (entry: CatalogEntry, options?: { focus?: boolean }) => {
       setSelected(entry);
       // Ô tìm kiếm và danh sách nằm ở cột phải, thường phải cuộn xuống
       // mới với tới — chọn xong mà khung trời (nơi thẻ nổi + vòng ngắm
@@ -829,6 +829,13 @@ export function NightSky() {
       // sheet lên ít nhất nấc giữa để panel thông tin lộ ra.
       setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
       if (!engine) return;
+      // Chọn bằng cách bấm thẳng lên khung trời (focus: false) thì KHÔNG
+      // xoay khung: thiên thể đã ở ngay dưới ngón tay/chuột, kéo nó về
+      // giữa màn hình chỉ làm người đọc mất dấu vị trí vừa nhìn (Linh
+      // báo 2026-12-07). Panel + vòng ngắm vẫn hiện tại chỗ như cũ, và
+      // việc bỏ qua focusRequest cũng bỏ luôn hệ quả phụ của nó — kẹp
+      // độ cao làm FOV bị thu hẹp khi căn giữa.
+      if (options?.focus === false) return;
       // Xoay khung trời tới thiên thể — chỉ khi nó đang ở trên chân trời;
       // ở dưới chân trời thì xoay cũng không thấy gì, panel tự nói rõ.
       const position = entry.body
@@ -860,11 +867,12 @@ export function NightSky() {
   selectObjectRef.current = selectObject;
 
   /* Bấm thẳng lên khung trời: SkyCanvas đã khớp được id thiên thể
-     gần điểm bấm nhất — từ đây đi đúng đường chọn như tìm kiếm. */
+     gần điểm bấm nhất — đi đúng đường chọn như tìm kiếm, trừ việc
+     KHÔNG xoay khung tới thiên thể (nó đã ở ngay điểm bấm). */
   const handlePick = useCallback(
     (id: string) => {
       const entry = findCatalogEntry(id);
-      if (entry) selectObject(entry);
+      if (entry) selectObject(entry, { focus: false });
     },
     [selectObject],
   );
