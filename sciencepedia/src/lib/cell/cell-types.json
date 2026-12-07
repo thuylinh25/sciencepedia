@@ -1098,8 +1098,8 @@
             "vi": "Nhân hình hạt đậu"
           },
           "note": {
-            "en": "The single dark-blue bean curved inside the cell — a monocyte's nucleus is indented but never lobed.",
-            "vi": "Khối hạt đậu xanh đậm cong nằm trong tế bào — nhân của bạch cầu đơn nhân lõm vào nhưng không chia thùy."
+            "en": "The single dark-violet bean curved inside the cell — a monocyte's nucleus is indented but never lobed.",
+            "vi": "Khối hạt đậu tím đậm cong nằm trong tế bào — nhân của bạch cầu đơn nhân lõm vào nhưng không chia thùy."
           }
         },
         {
@@ -1114,6 +1114,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The original file's mesh was reduced so the page loads quickly; the shapes and the author's colours are unchanged. One transparency adjustment by Sciencepedia: the author's cytoplasm is two near-identical concentric spheres, whose stacked transparency (alpha 0.63 each) added up to an almost opaque shell that hid the nucleus — the cytoplasm material's alpha was lowered to 0.20 so the dark-violet bean nucleus shows through, as the author's own Sketchfab presentation intends.",
+        "vi": "Lưới của file gốc được giảm để trang tải nhanh; hình dạng và màu sắc của tác giả được giữ nguyên. Một điều chỉnh về độ trong suốt do Sciencepedia thực hiện: bào tương của tác giả gồm hai khối cầu gần như trùng nhau lồng vào nhau, độ trong suốt cộng dồn (alpha 0,63 mỗi lớp) khiến vỏ tế bào gần như đục hẳn và che khuất nhân — alpha của vật liệu bào tương được hạ xuống 0,20 để khối nhân hạt đậu tím đậm hiện rõ xuyên qua, đúng ý đồ trình bày của tác giả trên Sketchfab."
+      },
       "role": {
         "en": "A travelling phagocyte: it engulfs microbes and debris in the blood, then settles in the tissues as a macrophage or dendritic cell and keeps eating — while also showing antigens to lymphocytes.",
         "vi": "Một thực bào lưu động: nuốt vi sinh vật và mảnh vỡ trong máu, rồi vào mô định cư thành đại thực bào hoặc tế bào tua và tiếp tục 'ăn' — đồng thời trình diện kháng nguyên cho lympho."
