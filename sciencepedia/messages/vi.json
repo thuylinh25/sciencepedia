@@ -843,13 +843,6 @@
         "metaB": "Sinh học",
         "cta": "Khám phá"
       },
-      "dna": {
-        "title": "DNA 3D",
-        "body": "Xoay chuỗi xoắn kép, xem từng cặp base và cách thông tin di truyền được ghi lại.",
-        "metaA": "Cấu trúc xoắn kép",
-        "metaB": "Sinh học",
-        "cta": "Đang xây dựng"
-      },
       "periodicTable": {
         "title": "Bảng tuần hoàn tương tác",
         "body": "118 nguyên tố bấm được: cấu hình electron, trạng thái và câu chuyện của từng nguyên tố.",

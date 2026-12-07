@@ -843,13 +843,6 @@
         "metaB": "Biology",
         "cta": "Explore"
       },
-      "dna": {
-        "title": "DNA 3D",
-        "body": "Spin the double helix, inspect each base pair and how genetic information is written.",
-        "metaA": "Double-helix structure",
-        "metaB": "Biology",
-        "cta": "In the works"
-      },
       "periodicTable": {
         "title": "Interactive Periodic Table",
         "body": "All 118 elements, clickable: electron configuration, state and the story of each element.",

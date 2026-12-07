@@ -136,6 +136,12 @@ type ExploreCard = {
  * vực; thứ tự nguồn vẫn là một mạch đọc được: bản đồ → cơ thể → tế bào →
  * thu phóng → DNA → Hệ Mặt Trời → bảng tuần hoàn → bầu trời → động đất →
  * Trái Đất → khí hậu → Ngân Hà → Vũ trụ.
+ *
+ * Gỡ thẻ DNA 2026-12-07 (yêu cầu của chủ sản phẩm): DNA đã có mô hình đầy
+ * đủ trong hub Thế giới vi mô (`/micro-world/dna`), nên một thẻ khái niệm
+ * "DNA 3D" riêng trên trang chủ là thừa. Mạch đọc còn lại: bản đồ → cơ
+ * thể → tế bào → thu phóng → Hệ Mặt Trời → bảng tuần hoàn → bầu trời →
+ * động đất → Trái Đất → khí hậu → Ngân Hà → Vũ trụ.
  */
 /**
  * Số điểm đến mà trang `/space-map` thật sự mời người xem bấm vào: danh mục
@@ -232,17 +238,6 @@ const CARDS: ExploreCard[] = [
     image: assetUrl("explore/zoom.jpg"),
     emoji: "🔍",
     accent: "#38bdf8",
-  },
-  {
-    /* Thẻ khái niệm (2026-12-04). Ảnh hồng cầu của bìa lĩnh vực Sức
-       khoẻ — ảnh sinh học phân biệt được với ảnh tế bào xanh của thẻ
-       Tế bào động vật ngay phía trên. */
-    id: "dna",
-    soon: true,
-    href: "/dna",
-    image: assetUrl("category/suc-khoe.jpg"),
-    emoji: "🧬",
-    accent: "#f472b6",
   },
   {
     id: "solarSystem",
