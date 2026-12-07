@@ -954,7 +954,7 @@
   "periodicTable": {
     "title": "Interactive Periodic Table",
     "subtitle": "All 118 chemical elements in one living table: click any tile to see its electron configuration, a 3D atomic model and the story behind the element.",
-    "metaDescription": "Explore Sciencepedia's interactive periodic table: all 118 elements with scientific data, 3D atomic models, a flame test laboratory, element comparison and a learning quiz.",
+    "metaDescription": "Explore Sciencepedia's interactive periodic table: all 118 elements with scientific data, 3D atomic models, a flame test laboratory and element comparison.",
     "sourceNote": "Data: Periodic-Table-JSON (Bowserinator), CC BY-SA 3.0, compiled from Wikipedia. Where the source has no value, the page leaves it blank rather than guessing.",
     "searchPlaceholder": "Search by name, symbol or number… (e.g. iron, Fe, 26)",
     "clearFilters": "Clear filters",
@@ -1051,40 +1051,6 @@
       "max": "Up to 3 elements.",
       "atomicNumber": "Atomic number",
       "remove": "Remove {symbol}"
-    },
-    "quiz": {
-      "title": "Learning mode",
-      "subtitle": "Review the periodic table with quiz questions: symbols, categories, atomic numbers and electron configurations.",
-      "start": "Start",
-      "next": "Next",
-      "finish": "See results",
-      "playAgain": "Play again",
-      "score": "Score",
-      "xpTotal": "Total XP",
-      "bestStreak": "Best streak",
-      "questionOf": "Question {current}/{total}",
-      "correct": "Correct!",
-      "wrong": "Not quite — the answer is {answer}.",
-      "difficulty": {
-        "beginner": "Beginner",
-        "intermediate": "Intermediate",
-        "advanced": "Advanced"
-      },
-      "qSymbolToName": "Which element has the symbol {symbol}?",
-      "qNameToSymbol": "What is the symbol of {name}?",
-      "qCategory": "Which category does {name} belong to?",
-      "qAtomicNumber": "What is the atomic number of {name}?",
-      "qConfig": "What is the shorthand electron configuration of {name}?",
-      "resultTitle": "Finished!",
-      "resultLine": "You answered {correct}/{total} correctly and earned {xp} XP.",
-      "badges": {
-        "first": "First steps",
-        "xp100": "100 XP",
-        "xp300": "300 XP",
-        "perfect": "Perfect round",
-        "streak5": "5-answer streak"
-      },
-      "earnedBadge": "New badge: {name}"
     }
   },
   "microWorld": {
