@@ -875,7 +875,83 @@
         "metaA": "Trời nhìn từ mặt đất",
         "metaB": "{count} địa điểm quan sát"
       },
+        "microWorld": {
+        "title": "Thế giới vi mô",
+        "body": "Vào trong thế giới hiển vi: tế bào động vật bấm được từng bào quan, cùng hồng cầu, nơron, các tế bào cơ và tinh trùng người thật.",
+        "metaA": "Mô hình 3D tương tác",
+        "metaB": "Sinh học",
+        "cta": "Khám phá"
+      },
       "periodicTable": {
+        "title": "Bảng tuần hoàn tương tác",
+        "body": "118 nguyên tố bấm được: cấu hình electron, trạng thái và câu chuyện của từng nguyên tố.",
+        "metaA": "118 nguyên tố",
+        "metaB": "Hoá học",
+        "cta": "Đang xây dựng"
+      },
+      "earthquake": {
+        "title": "Bản đồ động đất trực tiếp",
+        "body": "Các trận động đất trên toàn cầu cập nhật liên tục từ mạng lưới địa chấn USGS.",
+        "metaA": "Dữ liệu USGS",
+        "metaB": "Trái Đất & Môi trường",
+        "cta": "Đang xây dựng"
+      },
+      "climate": {
+        "title": "Khí hậu Trái Đất",
+        "body": "Nhiệt độ, băng biển và CO₂ của hành tinh qua các thập kỷ, vẽ thành đường cong biết nói.",
+        "metaA": "Dữ liệu khí hậu toàn cầu",
+        "metaB": "Trái Đất & Môi trường",
+        "cta": "Đang xây dựng"
+      }
+    },
+    "soonBadge": "SẮP CÓ"
+  },
+  "earthLive": {
+    "title": "Trái Đất nhìn từ điểm L1",
+    "metaDescription": "Ảnh toàn cảnh Trái Đất từ camera EPIC trên vệ tinh DSCOVR, chụp ở điểm Lagrange L1 cách 1,5 triệu km. NASA phát hành chậm vài ngày so với lúc chụp.",
+    "intro": "Mỗi ngày, một chiếc camera cách đây 1,5 triệu km chụp Trái Đất hơn chục lần. Đây là bộ ảnh mới nhất NASA đã phát hành, xếp lại thành một vòng quay. Khâu xử lý và phát hành mất vài ngày, nên tấm ảnh mới nhất thường đã hai tới bốn ngày tuổi — bảng bên dưới ghi chính xác tuổi của tấm đang xem.",
+    "howTitle": "Ảnh này đến từ đâu",
+    "facts": {
+      "spacecraft": {
+        "term": "Vệ tinh DSCOVR",
+        "detail": "Phóng năm 2015, đứng ở điểm Lagrange L1 — chỗ lực hấp dẫn của Trái Đất và Mặt Trời cân nhau, nên vệ tinh giữ được vị trí trên đường thẳng nối hai thiên thể mà gần như không tốn nhiên liệu. Nhiệm vụ chính của nó là cảnh báo bão từ: nó thấy gió Mặt Trời trước Trái Đất khoảng một giờ."
+      },
+      "instrument": {
+        "term": "Camera EPIC",
+        "detail": "Chụp qua mười kênh lọc từ tử ngoại tới hồng ngoại gần, mỗi kênh một ảnh. Ba kênh đỏ, lục, lam được ghép lại thành ảnh màu tự nhiên mà bạn đang thấy. Bảy kênh còn lại dùng để đo ozone, khí dung và độ cao mây."
+      },
+      "cadence": {
+        "term": "Vài giờ một lần",
+        "detail": "EPIC chụp trọn một vòng lọc mỗi một đến hai giờ, nên mỗi ngày có hơn chục bộ ảnh. Dữ liệu về tới mặt đất rồi qua xử lý nên ảnh mới nhất thường trễ vài giờ so với lúc chụp — đủ gần để gọi là hôm nay, chưa đủ để gọi là ngay lúc này."
+      }
+    },
+    "dayTitle": "Vì sao lúc nào cũng thấy ban ngày",
+    "dayBody": "Vì DSCOVR luôn nằm giữa Trái Đất và Mặt Trời. Từ chỗ đó, nó chỉ có thể thấy nửa đang được chiếu sáng — không phải vì camera chọn thời điểm, mà vì hình học của vị trí. Đó cũng là lý do đường phân giới ngày–đêm không bao giờ xuất hiện trong các ảnh này, khác hẳn ảnh từ vệ tinh quỹ đạo thấp.",
+    "colourTitle": "Đây có phải màu thật",
+    "colourBody": "Gần như thật. Ảnh ghép từ ba kênh lọc 680 nm (đỏ), 551 nm (lục) và 443 nm (lam) — cùng vùng phổ mà mắt người nhìn, nhưng là ba dải hẹp chứ không phải toàn dải liên tục. Kết quả rất sát với những gì một người ở L1 sẽ thấy, hơi khác ở chỗ màu lam của khí quyển đậm hơn một chút.",
+    "limitTitle": "Những gì ảnh này không cho biết",
+    "limitBody": "Một bán cầu duy nhất, và luôn là bán cầu đang hướng về Mặt Trời tại thời điểm chụp. Trong một ngày, Trái Đất tự quay dưới ống kính nên các châu lục lần lượt đi qua — nhưng nửa đêm thì không bao giờ thấy. Muốn theo dõi một điểm cụ thể trên mặt đất thì phải dùng vệ tinh quỹ đạo cực, không phải DSCOVR.",
+    "quickTitle": "Thông tin nhanh",
+    "quick": {
+      "spacecraft": "Vệ tinh",
+      "spacecraftValue": "DSCOVR",
+      "orbit": "Vị trí",
+      "orbitValue": "Điểm Lagrange L1, cách 1,5 triệu km",
+      "agency": "Cơ quan",
+      "agencyValue": "NOAA vận hành, NASA chế tạo camera",
+      "launch": "Phóng",
+      "launchValue": "Tháng 2 năm 2015",
+      "camera": "Camera",
+      "cameraValue": "EPIC, mười kênh lọc",
+      "cadence": "Tần suất chụp",
+      "cadenceValue": "Một bộ ảnh mỗi 1–2 giờ"
+    },
+    "nextHint": "Muốn thấy Trái Đất nằm ở đâu trong những thứ lớn hơn nó? Hành trình thu phóng đi từ vũ trụ quan sát được xuống tới đây.",
+    "nextCta": "Hành trình thu phóng",
+    "credit": "Ảnh: NASA EPIC / DSCOVR, thuộc phạm vi công cộng. Dữ liệu lấy trực tiếp từ api.nasa.gov, dự phòng bằng epic.gsfc.nasa.gov.",
+    "nextTitle": "Khám phá tiếp"
+  },
+  "periodicTable": {
     "title": "Bảng tuần hoàn tương tác",
     "subtitle": "118 nguyên tố hoá học trong một bảng sống: bấm vào từng ô để xem cấu hình electron, mô hình nguyên tử 3D và câu chuyện đằng sau mỗi nguyên tố.",
     "metaDescription": "Khám phá bảng tuần hoàn tương tác của Sciencepedia: đủ 118 nguyên tố với dữ liệu khoa học, mô hình nguyên tử 3D, phòng thí nghiệm thử lửa, so sánh nguyên tố và trò chơi ôn tập.",
@@ -1010,82 +1086,6 @@
       },
       "earnedBadge": "Huy hiệu mới: {name}"
     }
-  },
-  "microWorld": {
-        "title": "Thế giới vi mô",
-        "body": "Vào trong thế giới hiển vi: tế bào động vật bấm được từng bào quan, cùng hồng cầu, nơron, các tế bào cơ và tinh trùng người thật.",
-        "metaA": "Mô hình 3D tương tác",
-        "metaB": "Sinh học",
-        "cta": "Khám phá"
-      },
-      "periodicTable": {
-        "title": "Bảng tuần hoàn tương tác",
-        "body": "118 nguyên tố bấm được: cấu hình electron, trạng thái và câu chuyện của từng nguyên tố.",
-        "metaA": "118 nguyên tố",
-        "metaB": "Hoá học",
-        "cta": "Đang xây dựng"
-      },
-      "earthquake": {
-        "title": "Bản đồ động đất trực tiếp",
-        "body": "Các trận động đất trên toàn cầu cập nhật liên tục từ mạng lưới địa chấn USGS.",
-        "metaA": "Dữ liệu USGS",
-        "metaB": "Trái Đất & Môi trường",
-        "cta": "Đang xây dựng"
-      },
-      "climate": {
-        "title": "Khí hậu Trái Đất",
-        "body": "Nhiệt độ, băng biển và CO₂ của hành tinh qua các thập kỷ, vẽ thành đường cong biết nói.",
-        "metaA": "Dữ liệu khí hậu toàn cầu",
-        "metaB": "Trái Đất & Môi trường",
-        "cta": "Đang xây dựng"
-      }
-    },
-    "soonBadge": "SẮP CÓ"
-  },
-  "earthLive": {
-    "title": "Trái Đất nhìn từ điểm L1",
-    "metaDescription": "Ảnh toàn cảnh Trái Đất từ camera EPIC trên vệ tinh DSCOVR, chụp ở điểm Lagrange L1 cách 1,5 triệu km. NASA phát hành chậm vài ngày so với lúc chụp.",
-    "intro": "Mỗi ngày, một chiếc camera cách đây 1,5 triệu km chụp Trái Đất hơn chục lần. Đây là bộ ảnh mới nhất NASA đã phát hành, xếp lại thành một vòng quay. Khâu xử lý và phát hành mất vài ngày, nên tấm ảnh mới nhất thường đã hai tới bốn ngày tuổi — bảng bên dưới ghi chính xác tuổi của tấm đang xem.",
-    "howTitle": "Ảnh này đến từ đâu",
-    "facts": {
-      "spacecraft": {
-        "term": "Vệ tinh DSCOVR",
-        "detail": "Phóng năm 2015, đứng ở điểm Lagrange L1 — chỗ lực hấp dẫn của Trái Đất và Mặt Trời cân nhau, nên vệ tinh giữ được vị trí trên đường thẳng nối hai thiên thể mà gần như không tốn nhiên liệu. Nhiệm vụ chính của nó là cảnh báo bão từ: nó thấy gió Mặt Trời trước Trái Đất khoảng một giờ."
-      },
-      "instrument": {
-        "term": "Camera EPIC",
-        "detail": "Chụp qua mười kênh lọc từ tử ngoại tới hồng ngoại gần, mỗi kênh một ảnh. Ba kênh đỏ, lục, lam được ghép lại thành ảnh màu tự nhiên mà bạn đang thấy. Bảy kênh còn lại dùng để đo ozone, khí dung và độ cao mây."
-      },
-      "cadence": {
-        "term": "Vài giờ một lần",
-        "detail": "EPIC chụp trọn một vòng lọc mỗi một đến hai giờ, nên mỗi ngày có hơn chục bộ ảnh. Dữ liệu về tới mặt đất rồi qua xử lý nên ảnh mới nhất thường trễ vài giờ so với lúc chụp — đủ gần để gọi là hôm nay, chưa đủ để gọi là ngay lúc này."
-      }
-    },
-    "dayTitle": "Vì sao lúc nào cũng thấy ban ngày",
-    "dayBody": "Vì DSCOVR luôn nằm giữa Trái Đất và Mặt Trời. Từ chỗ đó, nó chỉ có thể thấy nửa đang được chiếu sáng — không phải vì camera chọn thời điểm, mà vì hình học của vị trí. Đó cũng là lý do đường phân giới ngày–đêm không bao giờ xuất hiện trong các ảnh này, khác hẳn ảnh từ vệ tinh quỹ đạo thấp.",
-    "colourTitle": "Đây có phải màu thật",
-    "colourBody": "Gần như thật. Ảnh ghép từ ba kênh lọc 680 nm (đỏ), 551 nm (lục) và 443 nm (lam) — cùng vùng phổ mà mắt người nhìn, nhưng là ba dải hẹp chứ không phải toàn dải liên tục. Kết quả rất sát với những gì một người ở L1 sẽ thấy, hơi khác ở chỗ màu lam của khí quyển đậm hơn một chút.",
-    "limitTitle": "Những gì ảnh này không cho biết",
-    "limitBody": "Một bán cầu duy nhất, và luôn là bán cầu đang hướng về Mặt Trời tại thời điểm chụp. Trong một ngày, Trái Đất tự quay dưới ống kính nên các châu lục lần lượt đi qua — nhưng nửa đêm thì không bao giờ thấy. Muốn theo dõi một điểm cụ thể trên mặt đất thì phải dùng vệ tinh quỹ đạo cực, không phải DSCOVR.",
-    "quickTitle": "Thông tin nhanh",
-    "quick": {
-      "spacecraft": "Vệ tinh",
-      "spacecraftValue": "DSCOVR",
-      "orbit": "Vị trí",
-      "orbitValue": "Điểm Lagrange L1, cách 1,5 triệu km",
-      "agency": "Cơ quan",
-      "agencyValue": "NOAA vận hành, NASA chế tạo camera",
-      "launch": "Phóng",
-      "launchValue": "Tháng 2 năm 2015",
-      "camera": "Camera",
-      "cameraValue": "EPIC, mười kênh lọc",
-      "cadence": "Tần suất chụp",
-      "cadenceValue": "Một bộ ảnh mỗi 1–2 giờ"
-    },
-    "nextHint": "Muốn thấy Trái Đất nằm ở đâu trong những thứ lớn hơn nó? Hành trình thu phóng đi từ vũ trụ quan sát được xuống tới đây.",
-    "nextCta": "Hành trình thu phóng",
-    "credit": "Ảnh: NASA EPIC / DSCOVR, thuộc phạm vi công cộng. Dữ liệu lấy trực tiếp từ api.nasa.gov, dự phòng bằng epic.gsfc.nasa.gov.",
-    "nextTitle": "Khám phá tiếp"
   },
   "microWorld": {
     "title": "Thế giới vi mô",
