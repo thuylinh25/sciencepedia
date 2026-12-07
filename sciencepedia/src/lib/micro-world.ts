@@ -307,6 +307,111 @@ export const MICRO_MODELS: MicroModel[] = [
     image: assetUrl("explore/dna.jpg"),
     color: "#f472b6",
   },
+  {
+    id: "hemoglobin",
+    href: "/micro-world/hemoglobin",
+    status: "live",
+    name: "Hemoglobin",
+    nameEn: "Hemoglobin",
+    scale: "~5–6 nm",
+    scaleEn: "~5–6 nm",
+    blurb:
+      "Protein chở oxy bên trong hồng cầu (xem thẻ Hồng cầu): 4 chuỗi globin, 4 nhóm heme, gắn được 4 phân tử O₂.",
+    blurbEn:
+      "The oxygen carrier inside red blood cells (see the Red blood cell card): 4 globin chains, 4 heme groups, carrying 4 O₂ molecules.",
+    image: assetUrl("explore/hemoglobin.jpg"),
+    color: "#f43f5e",
+  },
+  {
+    id: "insulin",
+    href: "/micro-world/insulin",
+    status: "live",
+    name: "Insulin (hexamer kẽm)",
+    nameEn: "Insulin (zinc hexamer)",
+    scale: "~5 nm",
+    scaleEn: "~5 nm",
+    blurb:
+      "Hormone hạ đường huyết ở dạng hexamer quanh 2 ion kẽm — dạng cất kho trong tuyến tụy trước khi tiết vào máu.",
+    blurbEn:
+      "The blood-sugar hormone as a hexamer around two zinc ions — the storage form kept in the pancreas before release into the blood.",
+    image: assetUrl("explore/insulin.jpg"),
+    color: "#f59e0b",
+  },
+  {
+    id: "antibody",
+    href: "/micro-world/antibody",
+    status: "live",
+    name: "Kháng thể IgG",
+    nameEn: "Antibody (IgG)",
+    scale: "~15 nm",
+    scaleEn: "~15 nm",
+    blurb:
+      "Kháng thể hình chữ Y: 2 chuỗi nặng, 2 chuỗi nhẹ, và 2 vị trí gắn kháng nguyên giống hệt nhau ở đầu hai cánh tay.",
+    blurbEn:
+      "A Y-shaped antibody: 2 heavy chains, 2 light chains, and two identical antigen-binding sites at the tips of its arms.",
+    image: assetUrl("explore/antibody.jpg"),
+    color: "#a78bfa",
+  },
+  {
+    id: "spike-protein",
+    href: "/micro-world/spike-protein",
+    status: "live",
+    name: "Gai spike SARS-CoV-2",
+    nameEn: "SARS-CoV-2 spike",
+    scale: "~20 nm",
+    scaleEn: "~20 nm",
+    blurb:
+      "Gai của virus SARS-CoV-2 — 'chìa khóa' bám thụ thể ACE2 để xâm nhập tế bào; mô hình có đúng 1 trong 3 RBD đang dựng lên.",
+    blurbEn:
+      "The SARS-CoV-2 spike — the 'key' that grips the ACE2 receptor to enter cells; in this model exactly one of its three RBDs is up.",
+    image: assetUrl("explore/spike-protein.jpg"),
+    color: "#fb923c",
+  },
+  {
+    id: "ribosome",
+    href: "/micro-world/ribosome",
+    status: "live",
+    name: "Ribosome 70S",
+    nameEn: "Ribosome (70S)",
+    scale: "~20–25 nm",
+    scaleEn: "~20–25 nm",
+    blurb:
+      "Cỗ máy dịch mã đọc mRNA chép từ DNA (xem thẻ DNA) để lắp ráp protein — chụp giữa ca, với một tRNA đang nằm ở vị trí P.",
+    blurbEn:
+      "The translation machine that reads mRNA copied from DNA (see the DNA card) to build proteins — caught mid-shift, with a tRNA in its P site.",
+    image: assetUrl("explore/ribosome.jpg"),
+    color: "#2dd4bf",
+  },
+  {
+    id: "atp-synthase",
+    href: "/micro-world/atp-synthase",
+    status: "live",
+    name: "ATP synthase",
+    nameEn: "ATP synthase",
+    scale: "~20 nm",
+    scaleEn: "~20 nm",
+    blurb:
+      "Động cơ quay nano trong ti thể (xem bào quan ti thể ở thẻ Tế bào động vật): proton chảy qua làm quay trục, ép ADP thành ATP.",
+    blurbEn:
+      "The rotary nano-motor in mitochondria (see the mitochondrion on the Animal cell card): flowing protons spin its shaft, pressing ADP into ATP.",
+    image: assetUrl("explore/atp-synthase.jpg"),
+    color: "#a3e635",
+  },
+  {
+    id: "nucleosome",
+    href: "/micro-world/nucleosome",
+    status: "live",
+    name: "Nucleosome",
+    nameEn: "Nucleosome",
+    scale: "~11 nm",
+    scaleEn: "~11 nm",
+    blurb:
+      "147 cặp base DNA quấn 1,65 vòng quanh lõi 8 histone — cấp cuộn đầu tiên giúp DNA (xem thẻ DNA) gọn vào trong nhân.",
+    blurbEn:
+      "147 base pairs of DNA wrapped 1.65 turns around an 8-histone core — the first coiling level that packs DNA (see the DNA card) into the nucleus.",
+    image: assetUrl("explore/nucleosome.jpg"),
+    color: "#818cf8",
+  },
 ];
 
 export function microModelById(id: string): MicroModel | undefined {
