@@ -1513,7 +1513,8 @@
       "systemExplore": "Khám phá",
       "systemsHeading": "Các hệ trong mô hình",
       "linkHint": "Có thể dẫn thẳng tới một cấu trúc bằng đường dẫn, ví dụ",
-      "attributionHeading": "Nguồn dữ liệu giải phẫu",
+      "attributionHeading": "Nguồn dữ liệu",
+      "sourcesViewDetails": "Xem chi tiết",
       "disclaimer": "Nội dung mang tính giáo dục, không thay thế tư vấn y khoa."
     }
   }

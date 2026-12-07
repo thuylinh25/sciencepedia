@@ -1513,7 +1513,8 @@
       "systemExplore": "Explore",
       "systemsHeading": "Systems in the model",
       "linkHint": "You can link straight to a structure, for example",
-      "attributionHeading": "Anatomy data source",
+      "attributionHeading": "Data sources",
+      "sourcesViewDetails": "View details",
       "disclaimer": "Educational content; not a substitute for medical advice."
     }
   }
