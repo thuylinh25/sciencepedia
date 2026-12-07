@@ -920,7 +920,12 @@ export function NightSky() {
      hình (2026-12-07) nên nếu chặn cuộn vô điều kiện, người đọc không
      còn chỗ nào để lăn xuống phần giới thiệu dưới sân khấu. Đã phóng
      hết cỡ (fov chạm trần 60°) mà vẫn lăn xuống thì nhả sự kiện cho
-     trang cuộn — đúng cách các bản đồ nhúng thường làm. */
+     trang cuộn — đúng cách các bản đồ nhúng thường làm. Phải nghe ở
+     pha CAPTURE và stopPropagation khi nối cuộn: handler wheel của
+     chính engine (gắn trên hộp chứa canvas, pha bubble) gọi
+     preventDefault VÔ ĐIỀU KIỆN — kể cả khi không phải chiếu gnomic —
+     nên chỉ nhả ở handler của khung (bubble) là chưa đủ, QA vòng đầu
+     của bản full-size đã bắt được đúng lỗi này. */
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
@@ -930,13 +935,16 @@ export function NightSky() {
         event.deltaY > 0 &&
         viewFovRef.current !== null &&
         viewFovRef.current >= 60
-      )
+      ) {
+        event.stopPropagation();
         return;
+      }
       event.preventDefault();
       requestZoom(event.deltaY < 0 ? 1.25 : 1 / 1.25);
     };
-    frame.addEventListener("wheel", onWheel, { passive: false });
-    return () => frame.removeEventListener("wheel", onWheel);
+    frame.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    return () =>
+      frame.removeEventListener("wheel", onWheel, { capture: true });
   }, [requestZoom]);
 
   /* Pinch hai ngón tay trên VÙNG TRỜI = thu/phóng. Engine chỉ hiểu
