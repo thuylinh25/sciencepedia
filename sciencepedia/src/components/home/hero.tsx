@@ -220,17 +220,22 @@ export function Hero({
           {/* Bề ngang 44rem (704px) chứ không 48rem: ở 48rem tiêu đề chiếm gần
             hết cột trái và đẩy mắt chạy ngang quá xa trước khi xuống dòng.
 
-            leading 1.08 chứ KHÔNG 1.05, dù 1.05 nhìn chặt hơn. Tiếng Việt xếp
+            leading 1.18 chứ KHÔNG 1.05, dù 1.05 nhìn chặt hơn. Tiếng Việt xếp
             hai tầng dấu — "ẫ", "ỗ", "ằ" có mũ chồng dấu thanh — nên phần nhô
             lên cao hơn hẳn chữ Latin không dấu. Ở 1.05 với cỡ chữ 60px, dấu
             của dòng dưới chạm chân dòng trên. Chính tiêu đề này ("Vũ trụ trong
             tầm tay bạn") có ũ, ầ, ạ, và nay bề ngang hẹp lại nên nó xuống hai
             dòng ở nhiều bề rộng màn hình — tức rủi ro đó chuyển từ lý thuyết
             thành thường trực. Đây là chỗ chữ Latin cho phép chặt hơn chữ Việt,
-            và bản tiếng Việt là bản chính. */}
+            và bản tiếng Việt là bản chính.
+            Mốc 1.08 của lượt trước vẫn chưa đủ: với tiêu đề hiện tại
+            ("…từ / ADN đến các thiên hà"), Linh soi ảnh chụp 2026-12-07 thấy
+            dấu sắc của "đến" ở dòng hai vẫn hơi khuất vào chân dòng trên —
+            "ế" là chữ hai tầng dấu đứng ngay dưới một chữ có chân xuống
+            ("p" của "phá"). Nới lên 1.18 cho hai tầng dấu có khoảng thở rõ. */}
           <motion.h1
             {...rise(0.08)}
-            className="max-w-[44rem] font-display text-4xl leading-[1.08] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
+            className="max-w-[44rem] font-display text-4xl leading-[1.18] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
           >
             {/* Tiêu đề MỘT màu trắng, cả câu như nhau (Hallmark gate 38iii,
                 sửa ở lượt polish 2026-10-28). Bản cũ tô accent cho nửa sau
