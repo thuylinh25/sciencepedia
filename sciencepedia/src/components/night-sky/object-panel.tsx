@@ -188,7 +188,7 @@ export function ObjectPanel({
           : "lightDurationHour",
       { value: duration.value },
     );
-    const distanceText = `${numFmt({ notation: "compact", maximumFractionDigits: 2 }).format(data.magDist.distanceKm)} km · ${numFmt({ maximumFractionDigits: 2 }).format(data.magDist.distanceAu)} AU`;
+    const distanceText = `${numFmt({ notation: "compact", compactDisplay: "long", maximumFractionDigits: 2 }).format(data.magDist.distanceKm)} km · ${numFmt({ maximumFractionDigits: 2 }).format(data.magDist.distanceAu)} AU`;
     lightBox = {
       main: t("lightTimeBody", { name, duration: durationText }),
       sub: t("lightDistanceNow", { distance: distanceText }),
