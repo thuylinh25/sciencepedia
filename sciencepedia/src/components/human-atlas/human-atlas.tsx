@@ -87,7 +87,7 @@ import { PANEL } from "@/components/human-atlas/panel";
 import { StructureSearch } from "@/components/human-atlas/structure-search";
 import { StructuresPanel } from "@/components/human-atlas/structures-panel";
 import { SystemsPanel } from "@/components/human-atlas/systems-panel";
-import { LookPicker } from "@/components/human-atlas/look-picker";
+
 import { ViewsGallery } from "@/components/human-atlas/views-gallery";
 import { isSystemView, isUsableView, overviewFor, viewById, viewParts } from "@/lib/human-atlas/views";
 import { viewStructures, type AnatomicalStructure } from "@/lib/human-atlas/atlas-model";
@@ -525,9 +525,6 @@ export function HumanAtlas({
   // nghĩa gì với hệ mới, và người đọc cần thấy hệ ấy ở đúng chỗ trong cơ thể trước.
   // Đụng tới tập hệ là rời góc nhìn: góc nhìn là một tập mảnh cố định, bật thêm
   // một hệ vào nó thì không còn là góc nhìn ấy nữa.
-  const lookPicker = (
-    <LookPicker look={state.look ?? "atlas"} onChange={(look) => setState((s) => ({ ...s, look }))} />
-  );
   const showOnly = (ids: SystemId[]) => {
     setDetails(false);
     leaveViewParam();
@@ -978,7 +975,6 @@ export function HumanAtlas({
             setGalleryOpened(true);
           }}
           onClose={() => setPanel(null)}
-          lookPicker={lookPicker}
         />
       ) : (
       <SystemsPanel
@@ -993,7 +989,6 @@ export function HumanAtlas({
         onClose={() => setPanel(null)}
         onToggle={toggle}
         onShowOnly={showOnly}
-        lookPicker={lookPicker}
       />
       )}
 
@@ -1118,8 +1113,8 @@ export function HumanAtlas({
           <RotateCcw aria-hidden />
         </ToolButton>
         {/* Kiểu atlas (bối cảnh đặc) là mặc định; X-quang cũ thành lựa chọn — chủ sản phẩm 2026-10-23.
-            Lối tắt của "Cách vẽ" (đủ ba kiểu ở bảng bên trái, `LookPicker`). Màn thấp (320×568)
-            không có chỗ: cột nút đã chạm nút trợ lý AI — ở đó chỉ còn bộ chọn trong bảng. */}
+            Nút này là lối vào DUY NHẤT đổi cách vẽ từ 2026-12-07: bộ chọn "Cách vẽ"
+            đủ ba kiểu trong bảng bên trái đã bỏ theo yêu cầu của Linh. */}
         <ToolButton
           label={t("xray")}
           active={state.look === "xray"}
