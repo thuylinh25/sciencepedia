@@ -76,6 +76,7 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/zoom", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/human-atlas", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/micro-world", { changeFrequency: "monthly", priority: 0.7 }),
+    ...entry("/periodic-table", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/animal-cell", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/micro-world/red-blood-cell", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/neuron", { changeFrequency: "monthly", priority: 0.6 }),

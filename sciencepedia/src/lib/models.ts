@@ -95,7 +95,7 @@ export type ExploreTool = {
   id: string;
   href: string;
   /** Namespace gốc của chính trang công cụ: thẻ dùng lại `title` của nó */
-  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "microWorld";
+  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "microWorld" | "periodicTable";
   /**
    * Khoá mô tả trong namespace đó. Mỗi trang đặt tên khác nhau (`subtitle`,
    * `description`, `metaDescription`) — lấy đúng câu trang ấy tự dùng làm mô
@@ -164,6 +164,14 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     descKey: "metaDescription",
     image: assetUrl("explore/earth-live.jpg"),
     color: "#60a5fa",
+  },
+  {
+    id: "periodic-table",
+    href: "/periodic-table",
+    copyKey: "periodicTable",
+    descKey: "subtitle",
+    image: assetUrl("category/hoa-hoc.jpg"),
+    color: "#fb923c",
   },
 ];
 

@@ -1,5 +1,6 @@
 import {
   Aperture,
+  Atom,
   Disc3,
   Globe,
   Microscope,
@@ -32,6 +33,7 @@ export const SITE_TOOLS = [
   { href: "/earth-live", navKey: "earthLive", icon: Globe },
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding },
   { href: "/micro-world", navKey: "microWorld", icon: Microscope },
+  { href: "/periodic-table", navKey: "periodicTable", icon: Atom },
 ] as const;
 
 /**
