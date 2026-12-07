@@ -404,8 +404,10 @@ export function SiteHeader({
               <LocaleSwitcher />
             </div>
             {/* Không có UserMenu ở trang đăng nhập: nút "Đăng nhập" trong đó
-                trỏ về chính trang đang đứng. */}
-            {!focused && <UserMenu />}
+                trỏ về chính trang đang đứng. `onDark` truyền xuống vì link
+                "Đăng nhập" nay là chữ trần, phải tự đổi mực theo nền như
+                nav — xem chú thích trong `user-menu`. */}
+            {!focused && <UserMenu onDark={onDark} />}
 
             {!focused && (
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
