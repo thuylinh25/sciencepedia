@@ -1350,18 +1350,7 @@ export function HumanAtlas({
       )}
 
       {/* ------------------------------------------------ nguồn & ghi công */}
-      <Sheet open={about} onOpenChange={setAbout}>
-        <SheetContent className="w-[min(28rem,100vw)] overflow-y-auto p-6 pt-12 sm:max-w-md">
-          <p className="text-[11px] font-semibold text-muted-foreground">
-            {t("aboutSheet.eyebrow")}
-          </p>
-          <SheetTitle className="font-display text-2xl font-bold tracking-tight">
-            {t("aboutSheet.title")}
-          </SheetTitle>
-          <SheetDescription>{t("aboutSheet.lead")}</SheetDescription>
-          <AboutCopy />
-        </SheetContent>
-      </Sheet>
+      <AboutSheet open={about} onOpenChange={setAbout} />
     </div>
     </TooltipProvider>
   );
@@ -1404,8 +1393,9 @@ function ToolButton({
 }
 
 /**
- * Nguồn dữ liệu giải phẫu — dùng chung cho bảng "Nguồn & ghi công" trong viewer
- * và cột bên của trang giới thiệu.
+ * Nguồn dữ liệu giải phẫu — nội dung của ngăn AboutSheet, mở từ nút nguồn
+ * trong viewer và từ thẻ nguồn nhỏ ở trang giới thiệu (trước 2026-12-07 nó
+ * in thẳng nguyên cột bên của trang giới thiệu; Linh yêu cầu thu thành thẻ).
  *
  * Ba khối theo VAI TRÒ, không theo loại giấy tờ: mô hình 3D (BodyParts3D),
  * thuật ngữ (FMA), trình xem (Human Atlas). Khối "Sciencepedia" đã bỏ theo yêu
@@ -1516,6 +1506,73 @@ export function AboutCopy() {
 
       <p className="text-xs">{t("disclaimer")}</p>
     </div>
+  );
+}
+
+/**
+ * Ngăn "Nguồn & ghi công" chứa toàn bộ AboutCopy — dùng chung cho nút nguồn
+ * trong viewer và thẻ nguồn ở trang giới thiệu (SourcesCard dưới đây).
+ */
+function AboutSheet({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("humanAtlas");
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-[min(28rem,100vw)] overflow-y-auto p-6 pt-12 sm:max-w-md">
+        <p className="text-[11px] font-semibold text-muted-foreground">
+          {t("aboutSheet.eyebrow")}
+        </p>
+        <SheetTitle className="font-display text-2xl font-bold tracking-tight">
+          {t("aboutSheet.title")}
+        </SheetTitle>
+        <SheetDescription>{t("aboutSheet.lead")}</SheetDescription>
+        <AboutCopy />
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+/**
+ * Thẻ nguồn nhỏ ở cột bên của trang giới thiệu (yêu cầu của Linh
+ * 2026-12-07): thay khối AboutCopy dài nguyên cột bằng một thẻ gọn chỉ
+ * ghi hai nguồn chính + nút "Xem chi tiết" mở ngăn AboutSheet đầy đủ.
+ * Tên BodyParts3D đọc từ ATLAS_PROVENANCE; tên FMA viết như AboutCopy
+ * (chỉ bỏ số phiên bản theo đúng mẫu thẻ Linh đưa).
+ */
+export function SourcesCard() {
+  const t = useTranslations("humanAtlas");
+  const [open, setOpen] = useState(false);
+  const { model } = ATLAS_PROVENANCE;
+  return (
+    <aside
+      aria-labelledby="atlas-attribution"
+      className="h-fit rounded-2xl border bg-card p-6"
+    >
+      <h2
+        id="atlas-attribution"
+        className="font-display text-xl font-bold tracking-tight"
+      >
+        {t("page.attributionHeading")}
+      </h2>
+      <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+        <li>{`${model.name} ${model.version}`}</li>
+        <li>Foundational Model of Anatomy (FMA)</li>
+      </ul>
+      <Button
+        variant="outline"
+        size="sm"
+        className="mt-5"
+        onClick={() => setOpen(true)}
+      >
+        {t("page.sourcesViewDetails")}
+      </Button>
+      <AboutSheet open={open} onOpenChange={setOpen} />
+    </aside>
   );
 }
 
