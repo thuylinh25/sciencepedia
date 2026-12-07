@@ -915,12 +915,23 @@ export function NightSky() {
      chết — tự bắt ở đây và đi qua cùng `requestZoom` với nút bấm.
      Nghe kiểu native với passive: false vì phải chặn cuộn trang khi
      con trỏ đang trên khung (React gắn wheel dạng passive ở gốc,
-     preventDefault trong onWheel sẽ bị bỏ qua). */
+     preventDefault trong onWheel sẽ bị bỏ qua).
+     NGOẠI LỆ nối cuộn (scroll chaining): khung full-size phủ kín màn
+     hình (2026-12-07) nên nếu chặn cuộn vô điều kiện, người đọc không
+     còn chỗ nào để lăn xuống phần giới thiệu dưới sân khấu. Đã phóng
+     hết cỡ (fov chạm trần 60°) mà vẫn lăn xuống thì nhả sự kiện cho
+     trang cuộn — đúng cách các bản đồ nhúng thường làm. */
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
     const onWheel = (event: WheelEvent) => {
       if (!engineReadyRef.current) return;
+      if (
+        event.deltaY > 0 &&
+        viewFovRef.current !== null &&
+        viewFovRef.current >= 60
+      )
+        return;
       event.preventDefault();
       requestZoom(event.deltaY < 0 ? 1.25 : 1 / 1.25);
     };
@@ -1522,7 +1533,7 @@ export function NightSky() {
           gọn được ở lg), sàn điều khiển thành pill nổi ở đáy. Cụm tối
           (class dark + nền #030817) ở cả hai giao diện sáng/tối của
           trang — phòng tối để ngắm sao. */}
-      <div className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-[min(680px,calc(100%-396px))]">
+      <div className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-[min(740px,calc(100%-396px))]">
       {/* Thẻ công cụ duy nhất kiểu Linear/Arc: hàng đầu là nơi + giờ,
           phía phải là nút Chia sẻ chính (viền accent) và menu tràn
           (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép liên kết / Toàn
@@ -1578,7 +1589,7 @@ export function NightSky() {
                 setActiveMoment(null);
               }
             }}
-            className="w-56 rounded-full border-white/10 bg-white/5 text-slate-100 [color-scheme:dark]"
+            className="w-52 rounded-full border-white/10 bg-white/5 text-slate-100 [color-scheme:dark]"
           />
 
           <div className="flex-1" />
