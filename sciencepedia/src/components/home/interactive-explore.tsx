@@ -467,7 +467,12 @@ export async function InteractiveExplore() {
                  Ở đây an toàn vì card chỉ chứa ảnh và chữ, nhưng ai thêm một
                  lớp phủ `fixed` vào trong card thì phải đọc lại chỗ này. */
               className={cn(
-                "group relative flex h-full min-h-[15rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none sm:min-h-[17rem]",
+                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
+                /* Thẻ khái niệm CAO hơn thẻ thường một chút (18rem thay vì
+                   15/17rem — brief Bento 2026-12-07): chúng không có dòng
+                   CTA nên cần thêm chiều cao để khối chữ không cụt, và lưới
+                   cần nhịp cao thấp chứ không phải mọi ô bằng nhau. */
+                card.soon ? "min-h-[18rem]" : "min-h-[15rem] sm:min-h-[17rem]",
                 /* Thẻ khái niệm không bấm được thì không nâng, không phát
                    sáng khi rê chuột — hiệu ứng đó là lời hứa "bấm được". */
                 !card.soon &&
@@ -515,8 +520,16 @@ export async function InteractiveExplore() {
               <div
                 aria-hidden
                 className={cn(
-                  "absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/55 to-transparent",
-                  card.lightScrim && "from-15% via-45% to-80%",
+                  "absolute inset-0",
+                  /* Thẻ chủ lực dùng lớp phủ RIÊNG (brief Bento 2026-12-07):
+                     đáy gần như đặc hẳn (97%) để khối chữ lớn ngồi yên, và
+                     điểm giữa nâng lên 80% nhưng chốt ở 35% chiều cao — khúc
+                     giữa của ảnh được thả ra thay vì bị điểm /55 cũ đè mờ
+                     đúng vùng sáng nhất của tinh vân. */
+                  card.feature
+                    ? "bg-gradient-to-t from-[#03050c]/[0.97] via-[#03050c]/80 via-35% to-transparent"
+                    : "bg-gradient-to-t from-[#05070f] via-[#05070f]/55 to-transparent",
+                  !card.feature && card.lightScrim && "from-15% via-45% to-80%",
                 )}
               />
               <div
@@ -544,10 +557,28 @@ export async function InteractiveExplore() {
                   {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
                 </span>
 
-                <h3 className="mt-3 font-display text-xl font-bold text-white">
+                {/* Tiêu đề thẻ chủ lực lớn hẳn (brief Bento 2026-12-07):
+                    trước đây nó bằng cỡ MỌI thẻ khác (text-xl) — đó là lỗi
+                    phân cấp thật của lưới, không phải ảnh tối. `leading` nới
+                    riêng cho chữ serif lớn có dấu tiếng Việt chồng hai tầng. */}
+                <h3
+                  className={cn(
+                    "mt-3 font-display font-bold text-white",
+                    card.feature ? "text-4xl leading-[1.15] lg:text-[2.6rem]" : "text-xl",
+                  )}
+                >
                   {t(`cards.${card.id}.title`)}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-white/70">
+                <p
+                  className={cn(
+                    "mt-1.5 leading-relaxed",
+                    card.feature
+                      ? "line-clamp-3 text-base text-white/85"
+                      : card.soon
+                        ? "line-clamp-3 text-sm text-white/70"
+                        : "line-clamp-2 text-sm text-white/70",
+                  )}
+                >
                   {t(`cards.${card.id}.body`)}
                 </p>
 
@@ -558,14 +589,17 @@ export async function InteractiveExplore() {
                     Trái Đất L1; cả hai đều sai: mô hình có 7 vệ tinh, và NASA
                     công bố ảnh EPIC chậm chừng ba ngày — chính lý do tiêu đề
                     thẻ đó đã phải đổi trước đây. */}
-                <ul className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/45">
-                  {(["metaA", "metaB"] as const).map((key, index) => (
-                    <li key={key} className="flex items-center gap-2">
-                      {index > 0 && (
-                        <span aria-hidden className="text-white/25">
-                          ·
-                        </span>
-                      )}
+                {/* Từ brief Bento 2026-12-07, hai mẩu dữ liệu render thành
+                    CHIP kính (nền đen mờ + blur + viền nhạt) thay cho dòng
+                    chữ chấm cách ở white/45 — bản cũ đọc như chú thích nhỏ
+                    bị bỏ qua, chip đọc như "thông số của hiện vật". Sự thật
+                    trong chip không đổi, cách tính số cũng không đổi. */}
+                <ul className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {(["metaA", "metaB"] as const).map((key) => (
+                    <li
+                      key={key}
+                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-md"
+                    >
                       {t(`cards.${card.id}.${key}`, {
                         count: card.metaCount ?? SKY_MAP_DESTINATIONS,
                         pieces: PIECE_COUNT,
@@ -575,13 +609,20 @@ export async function InteractiveExplore() {
                   ))}
                 </ul>
 
-                {card.soon ? (
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/50">
-                    {t(`cards.${card.id}.cta`)}
-                  </span>
-                ) : (
+                {/* Thẻ khái niệm KHÔNG còn dòng chữ ở ô CTA (bỏ 2026-12-07):
+                    huy hiệu SẮP CÓ ở góc đã nói đúng điều dòng "Đang xây
+                    dựng" nói — hai lần cùng một thông tin trên một thẻ nhỏ
+                    là thừa. Khoá `cta` của bốn thẻ này vẫn nằm trong tệp
+                    ngôn ngữ (không ai render nữa) để không đụng parity.
+
+                    Mọi thẻ thật dùng MỘT động từ "Khám phá" (chốt ở tệp
+                    ngôn ngữ, brief Bento 2026-12-07): trước đó 9 thẻ dùng
+                    8 cách gọi khác nhau — "Mở bản đồ", "Bắt đầu", "Xem
+                    trực tiếp"… — trong khi tiêu đề ngay trên đã nêu đích
+                    đến; động từ riêng cho từng công cụ chỉ thêm chữ. */}
+                {!card.soon && (
                   <span
-                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium transition-transform duration-300 ease-out group-hover:translate-x-1"
+                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold transition-transform duration-300 ease-out group-hover:translate-x-1"
                     style={{ color: card.accent }}
                   >
                     {t(`cards.${card.id}.cta`)}

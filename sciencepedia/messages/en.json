@@ -782,14 +782,14 @@
       "humanAtlas": {
         "title": "3D Human Body Atlas",
         "body": "Explore human anatomy through an interactive 3D model.",
-        "cta": "Open 3D atlas",
+        "cta": "Explore",
         "metaA": "{pieces, number} model pieces",
         "metaB": "{systems} body systems"
       },
       "solarSystem": {
         "title": "The Solar System in 3D",
         "body": "Watch the planets move along their real orbits in three dimensions.",
-        "cta": "Open the model",
+        "cta": "Explore",
         "metaA": "8 planets",
         "metaB": "Positions from NASA Horizons"
       },
@@ -810,28 +810,28 @@
       "zoom": {
         "title": "The zoom journey",
         "body": "Go from the observable universe down to Earth in one continuous run.",
-        "cta": "Start",
+        "cta": "Explore",
         "metaA": "4 scale steps",
         "metaB": "Universe → Earth"
       },
       "skyMap": {
         "title": "The deep sky map",
         "body": "Find galaxies, nebulae and planetary surfaces on real survey imagery.",
-        "cta": "Open the map",
+        "cta": "Explore",
         "metaA": "Real sky imagery",
         "metaB": "{count} suggested targets"
       },
       "earthLive": {
         "title": "Earth seen from point L1",
         "body": "Full-disk images of Earth captured from the L1 Lagrange point by NASA's DSCOVR spacecraft.",
-        "cta": "View live",
+        "cta": "Explore",
         "metaA": "NASA EPIC imagery",
         "metaB": "One full rotation a day"
       },
       "nightSky": {
         "title": "Sky Simulator",
         "body": "See the stars, planets and constellations from anywhere on Earth, at any moment — past, present or future.",
-        "cta": "Open the simulator",
+        "cta": "Explore",
         "metaA": "The sky from the ground",
         "metaB": "{count} observing locations"
       },
@@ -840,7 +840,7 @@
         "body": "Step into the microscopic world: an animal cell you can explore organelle by organelle, plus real human red blood cells, a neuron, muscle cells and a sperm cell.",
         "metaA": "Interactive 3D models",
         "metaB": "Biology",
-        "cta": "Open the Micro World"
+        "cta": "Explore"
       },
       "dna": {
         "title": "DNA 3D",
