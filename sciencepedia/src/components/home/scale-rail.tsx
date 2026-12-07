@@ -40,6 +40,14 @@ const NODES = [
   { id: "universe", icon: "🌀", accent: "#f472b6", href: "/universe" },
 ] as const;
 
+/**
+ * Hai hàng của lưới điện thoại (4 + 4). Chỉ là cách CHIA NHÓM TRÌNH BÀY
+ * của cùng tám trạm: ở `sm` trở lên wrapper của mỗi hàng là
+ * `display: contents` nên tám trạm vẫn là một hàng duy nhất trong `ol` —
+ * xem ghi chú ở đường nối mobile trong component.
+ */
+const ROWS = [NODES.slice(0, 4), NODES.slice(4)] as const;
+
 export async function ScaleRail() {
   const t = await getTranslations("journey");
 
@@ -54,42 +62,72 @@ export async function ScaleRail() {
         </p>
 
         <div className="relative mt-7">
-          {/* Đường ray gradient: chỉ từ `sm` trở lên. Trên điện thoại tám
-              trạm gói thành lưới 4×2 — một đường thẳng ngang qua lưới hai
-              hàng sẽ cắt qua hàng dưới và nói sai hình học, nên ẩn hẳn.
-              Ba điểm màu của gradient lấy từ màu nhận dạng của các trạm
-              (tím nguyên tử → xanh Trái Đất → hồng vũ trụ). */}
+          {/* Đường ray gradient: chỉ từ `sm` trở lên, nơi tám trạm nằm
+              trên MỘT hàng. Ba điểm màu của gradient lấy từ màu nhận dạng
+              của các trạm (tím nguyên tử → xanh Trái Đất → hồng vũ trụ).
+              Trên điện thoại mỗi hàng mang đường nối riêng — xem wrapper
+              hàng ở dưới. */}
           <div
             aria-hidden
             className="absolute top-[9px] right-[2%] left-[2%] hidden h-[2px] rounded bg-gradient-to-r from-[#a78bfa] via-[#38bdf8] to-[#f472b6] opacity-55 sm:block"
           />
-          <ol className="relative grid grid-cols-4 gap-y-6 sm:flex">
-            {NODES.map((node) => (
-              <li key={node.id} className="sm:flex-1">
-                <Link
-                  href={node.href}
-                  className="group flex flex-col items-center rounded-xl text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
-                >
-                  {/* Chấm trạm: viền là màu nền vũ trụ để chấm đọc như một
-                      điểm neo TRÊN đường ray chứ không phải nút nổi. Rê
-                      chuột phóng 1.25 lần — chuyển động nhỏ nhất còn đọc
-                      ra được là "trạm này bấm được". */}
-                  <span
-                    aria-hidden
-                    className="size-[19px] rounded-full border-[3px] border-[#05070f] transition-transform duration-300 ease-out group-hover:scale-125"
-                    style={{ background: node.accent }}
-                  />
-                  <span aria-hidden className="mt-2.5 text-[22px] leading-none">
-                    {node.icon}
-                  </span>
-                  <span className="mt-2 text-[13px] font-semibold text-white/85 transition-colors duration-300 group-hover:text-white">
-                    {t(`nodes.${node.id}.name`)}
-                  </span>
-                  <span className="mt-0.5 text-[11.5px] text-white/45">
-                    {t(`nodes.${node.id}.scale`)}
-                  </span>
-                </Link>
-              </li>
+          <ol className="relative flex flex-col gap-y-6 sm:flex-row">
+            {ROWS.map((row) => (
+              <div
+                key={row[0].id}
+                className="relative grid grid-cols-4 sm:contents"
+              >
+                {/* Đường nối RIÊNG của hàng trên điện thoại. Lưới gói 4×2
+                    nên một đường thẳng duy nhất không chạy qua được cả hai
+                    hàng; bản đầu ẩn hẳn đường ở mobile và các chấm trông
+                    như trôi rời nhau — chủ sản phẩm bắt lỗi từ ảnh chụp
+                    điện thoại thật 2026-12-07. Bốn ô đều nhau nên tâm chấm
+                    đầu/cuối của hàng nằm ở 12.5% và 87.5% bề ngang; đường
+                    chạy đúng hai tâm đó, cao ngang tâm chấm (`top-[9px]`
+                    như đường desktop). Gradient dệt từ màu nhận dạng của
+                    bốn trạm trong hàng. Wrapper là `sm:contents` để ở
+                    desktop tám `li` về lại một hàng chung của `ol`, và
+                    `li` mang `relative` để chấm luôn vẽ TRÊN đường nối. */}
+                <div
+                  aria-hidden
+                  className="absolute top-[9px] right-[12.5%] left-[12.5%] h-[2px] rounded opacity-55 sm:hidden"
+                  style={{
+                    backgroundImage: `linear-gradient(to right, ${row
+                      .map((node) => node.accent)
+                      .join(", ")})`,
+                  }}
+                />
+                {row.map((node) => (
+                  <li key={node.id} className="relative sm:flex-1">
+                    <Link
+                      href={node.href}
+                      className="group flex flex-col items-center rounded-xl text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                    >
+                      {/* Chấm trạm: viền là màu nền vũ trụ để chấm đọc như
+                          một điểm neo TRÊN đường ray chứ không phải nút
+                          nổi. Rê chuột phóng 1.25 lần — chuyển động nhỏ
+                          nhất còn đọc ra được là "trạm này bấm được". */}
+                      <span
+                        aria-hidden
+                        className="size-[19px] rounded-full border-[3px] border-[#05070f] transition-transform duration-300 ease-out group-hover:scale-125"
+                        style={{ background: node.accent }}
+                      />
+                      <span
+                        aria-hidden
+                        className="mt-2.5 text-[22px] leading-none"
+                      >
+                        {node.icon}
+                      </span>
+                      <span className="mt-2 text-[13px] font-semibold text-white/85 transition-colors duration-300 group-hover:text-white">
+                        {t(`nodes.${node.id}.name`)}
+                      </span>
+                      <span className="mt-0.5 text-[11.5px] text-white/45">
+                        {t(`nodes.${node.id}.scale`)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </div>
             ))}
           </ol>
         </div>
