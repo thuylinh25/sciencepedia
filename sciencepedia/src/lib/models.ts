@@ -95,7 +95,7 @@ export type ExploreTool = {
   id: string;
   href: string;
   /** Namespace gốc của chính trang công cụ: thẻ dùng lại `title` của nó */
-  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "microWorld" | "periodicTable";
+  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "earthClimate" | "microWorld" | "periodicTable";
   /**
    * Khoá mô tả trong namespace đó. Mỗi trang đặt tên khác nhau (`subtitle`,
    * `description`, `metaDescription`) — lấy đúng câu trang ấy tự dùng làm mô
@@ -164,6 +164,17 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     descKey: "metaDescription",
     image: assetUrl("explore/earth-live.jpg"),
     color: "#60a5fa",
+  },
+  // Cỗ máy thời gian khí hậu (lên sóng 2026-12-07): đứng cạnh Trái Đất L1
+  // vì cùng một hành tinh — một trang cho xem hành tinh HÔM NAY từ L1,
+  // trang này cho xem nó đổi thế nào từ 1880 tới 2100 bằng dữ liệu thật.
+  {
+    id: "earth-climate",
+    href: "/earth-climate",
+    copyKey: "earthClimate",
+    descKey: "subtitle",
+    image: assetUrl("explore/earth-climate.jpg"),
+    color: "#38bdf8",
   },
   {
     id: "periodic-table",

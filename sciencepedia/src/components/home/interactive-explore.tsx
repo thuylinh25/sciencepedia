@@ -344,15 +344,15 @@ const CARDS: ExploreCard[] = [
     accent: "#34d399",
   },
   {
-    /* Thẻ khái niệm (2026-12-04). Ảnh bão nhìn từ quỹ đạo của bìa lĩnh
-       vực Trái Đất & Môi trường — hệ thời tiết là mặt nhìn thấy được
-       nhất của khí hậu. */
+    /* Công cụ thật từ 2026-12-07: cỗ máy thời gian khí hậu /earth-climate.
+       Trước đó là thẻ khái niệm (2026-12-04) dùng ảnh bìa lĩnh vực; nay
+       ảnh thẻ là ảnh chụp chính trải nghiệm đã dựng (địa cầu + thanh
+       thời gian), đúng quy tắc mọi thẻ công cụ thật: ảnh của chính nó. */
     id: "climate",
     world: "earth",
     span: 6,
-    soon: true,
-    href: "/climate",
-    image: assetUrl("category/trai-dat-va-khi-hau.jpg"),
+    href: "/earth-climate",
+    image: assetUrl("explore/earth-climate.jpg"),
     emoji: "🌡️",
     accent: "#60a5fa",
   },

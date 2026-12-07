@@ -1,0 +1,193 @@
+"use client";
+
+import { Suspense, useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, useTexture } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import * as THREE from "three";
+
+import { assetUrl } from "@/lib/asset";
+
+/**
+ * Quả địa cầu của trang khí hậu: ảnh ngày Blue Marble (qua bản đồ ngày 2K
+ * dựng từ dữ liệu NASA — xem meta.json), lớp nhuộm nhiệt độ theo giá trị
+ * trung bình toàn cầu của năm đồng hồ, lớp vùng khí hậu Köppen của Beck
+ * et al. (màu của chính tác giả, đại dương trong suốt) và hai chỏm băng
+ * co giãn theo diện tích băng biển thật của năm đang xem.
+ */
+
+const DAYMAP_URL = assetUrl("climate/earth-daymap-2048.jpg");
+const KOPPEN_URL = assetUrl("climate/koppen-present-2048.webp");
+
+/** Màu nhuộm theo độ ấm so với 1880–1900: lạnh xanh → ấm vàng → nóng đỏ. */
+function tintFor(anomaly: number): { color: THREE.Color; opacity: number } {
+  const stops: [number, [number, number, number]][] = [
+    [-0.4, [0.22, 0.62, 0.98]], // #38bdf8
+    [0.4, [0.98, 0.8, 0.35]],
+    [1.2, [0.98, 0.45, 0.3]],
+    [2.5, [0.94, 0.27, 0.27]], // #ef4444
+    [4.4, [0.85, 0.15, 0.2]],
+  ];
+  const v = Math.max(stops[0][0], Math.min(stops[stops.length - 1][0], anomaly));
+  let i = 0;
+  while (i < stops.length - 2 && v > stops[i + 1][0]) i++;
+  const [v0, c0] = stops[i];
+  const [v1, c1] = stops[i + 1];
+  const t = (v - v0) / (v1 - v0);
+  const color = new THREE.Color(
+    c0[0] + (c1[0] - c0[0]) * t,
+    c0[1] + (c1[1] - c0[1]) * t,
+    c0[2] + (c1[2] - c0[2]) * t,
+  );
+  // Độ mờ giữ THẤP có chủ ý: nhuộm đặc hơn thì đỏ đè lên xanh đại dương
+  // thành tím bùn (đã thấy ở bản dựng thử) — lớp này phải là một hơi ấm
+  // phủ lên hành tinh, không phải thay màu hành tinh.
+  return { color, opacity: THREE.MathUtils.clamp(0.05 + Math.abs(anomaly) * 0.09, 0.04, 0.4) };
+}
+
+function Earth({
+  tempVsPI,
+  showTemp,
+  showKoppen,
+  showIce,
+  capNorthTheta,
+  capSouthTheta,
+  autoRotate,
+  spin,
+}: {
+  tempVsPI: number | null;
+  showTemp: boolean;
+  showKoppen: boolean;
+  showIce: boolean;
+  capNorthTheta: number;
+  capSouthTheta: number;
+  autoRotate: boolean;
+  spin: React.MutableRefObject<boolean>;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const koppenMat = useRef<THREE.MeshBasicMaterial>(null);
+  const [daymap, koppen] = useTexture([DAYMAP_URL, KOPPEN_URL]);
+
+  useMemo(() => {
+    for (const tex of [daymap, koppen]) {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+    }
+  }, [daymap, koppen]);
+
+  const tint = useMemo(
+    () => (tempVsPI === null ? null : tintFor(tempVsPI)),
+    [tempVsPI],
+  );
+
+  useFrame((_, delta) => {
+    if (group.current && autoRotate && spin.current) {
+      group.current.rotation.y += delta * 0.05;
+    }
+    if (koppenMat.current) {
+      const target = showKoppen ? 0.96 : 0;
+      koppenMat.current.opacity = THREE.MathUtils.damp(
+        koppenMat.current.opacity,
+        target,
+        6,
+        delta,
+      );
+    }
+  });
+
+  return (
+    <group ref={group}>
+      <mesh>
+        <sphereGeometry args={[1, 64, 64]} />
+        <meshStandardMaterial map={daymap} roughness={1} metalness={0} />
+      </mesh>
+
+      {showTemp && tint && (
+        <mesh>
+          <sphereGeometry args={[1.003, 64, 64]} />
+          <meshBasicMaterial
+            color={tint.color}
+            transparent
+            opacity={tint.opacity}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+
+      <mesh>
+        <sphereGeometry args={[1.006, 64, 64]} />
+        <meshBasicMaterial
+          ref={koppenMat}
+          map={koppen}
+          transparent
+          opacity={0}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {showIce && (
+        <>
+          <mesh>
+            <sphereGeometry args={[1.004, 48, 16, 0, Math.PI * 2, 0, capNorthTheta]} />
+            <meshStandardMaterial color="#eaf6ff" roughness={0.65} />
+          </mesh>
+          <mesh rotation={[Math.PI, 0, 0]}>
+            <sphereGeometry args={[1.004, 48, 16, 0, Math.PI * 2, 0, capSouthTheta]} />
+            <meshStandardMaterial color="#eaf6ff" roughness={0.65} />
+          </mesh>
+        </>
+      )}
+    </group>
+  );
+}
+
+export function GlobeScene(props: {
+  tempVsPI: number | null;
+  showTemp: boolean;
+  showKoppen: boolean;
+  showIce: boolean;
+  capNorthTheta: number;
+  capSouthTheta: number;
+  autoRotate: boolean;
+}) {
+  const controls = useRef<OrbitControlsImpl | null>(null);
+  const spin = useRef(true);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleStart = () => {
+    spin.current = false;
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+  };
+  const handleEnd = () => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => {
+      spin.current = true;
+    }, 2500);
+  };
+
+  return (
+    <Canvas
+      camera={{ position: [0, 0.6, 2.9], fov: 42 }}
+      dpr={[1, 2]}
+      gl={{ antialias: true }}
+    >
+      <ambientLight intensity={1.15} />
+      <directionalLight position={[5, 3, 5]} intensity={1.1} />
+      <Suspense fallback={null}>
+        <Earth {...props} spin={spin} />
+      </Suspense>
+      <OrbitControls
+        ref={controls}
+        enablePan={false}
+        enableDamping
+        dampingFactor={0.08}
+        rotateSpeed={0.55}
+        zoomSpeed={0.55}
+        minDistance={1.55}
+        maxDistance={4.2}
+        onStart={handleStart}
+        onEnd={handleEnd}
+      />
+    </Canvas>
+  );
+}

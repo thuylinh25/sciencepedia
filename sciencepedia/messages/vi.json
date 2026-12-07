@@ -30,7 +30,8 @@
     "backHome": "Về trang chủ",
     "humanAtlas": "Bản đồ cơ thể người 3D",
     "microWorld": "Thế giới vi mô 3D",
-    "periodicTable": "Bảng tuần hoàn tương tác"
+    "periodicTable": "Bảng tuần hoàn tương tác",
+    "earthClimate": "Khí hậu Trái Đất"
   },
   "auth": {
     "login": "Đăng nhập",
@@ -892,14 +893,235 @@
       },
       "climate": {
         "title": "Khí hậu Trái Đất",
-        "body": "Nhiệt độ, băng biển và CO₂ của hành tinh qua các thập kỷ, vẽ thành đường cong biết nói.",
-        "metaA": "Dữ liệu khí hậu toàn cầu",
-        "metaB": "Trái Đất & Môi trường",
-        "cta": "Đang xây dựng"
+        "body": "Du hành thời gian khí hậu: từ 1880 tới 2100 — xem Trái Đất nóng lên, băng tan và mực biển dâng qua dữ liệu thật của NASA & NOAA.",
+        "metaA": "1880 → 2100",
+        "metaB": "Dữ liệu NASA · NOAA",
+        "cta": "Khám phá"
       }
     },
     "soonBadge": "SẮP CÓ"
   },
+    "earthClimate": {
+      "title": "Khí hậu Trái Đất",
+      "subtitle": "Du hành thời gian khí hậu: từ 1880 tới 2100 — xem Trái Đất nóng lên, băng tan và mực biển dâng qua dữ liệu thật của NASA & NOAA.",
+      "metaDescription": "Cỗ máy thời gian khí hậu của Sciencepedia: kéo thanh 1880 → 2100 để xem nhiệt độ, CO₂, băng biển và mực biển đổi thay qua dữ liệu thật của NASA, NOAA, NSIDC và IPCC.",
+      "sourcesButton": "Nguồn dữ liệu",
+      "stage": {
+        "tempReadout": "{value} °C so với 1880–1900",
+        "scenarioReadout": "{name}: {value} °C so với 1880–1900",
+        "scenarioPrompt": "Sau 2025: hãy chọn một kịch bản ở Chương 4",
+        "loadingGlobe": "Đang tải địa cầu",
+        "webglUnsupported": "Thiết bị này không hỗ trợ WebGL nên địa cầu 3D không hiện — mọi biểu đồ và các chương bên dưới vẫn đầy đủ."
+      },
+      "layers": {
+        "temperature": {
+          "name": "Nhiệt độ",
+          "caption": "Lớp nhuộm: độ ấm trung bình toàn cầu của năm đang xem, so với 1880–1900 (NASA GISTEMP)."
+        },
+        "koppen": {
+          "name": "Vùng khí hậu",
+          "caption": "Vùng khí hậu Köppen hiện nay, 1980–2016 (Beck et al. 2018)."
+        },
+        "ice": {
+          "name": "Băng biển",
+          "caption": "Chỏm băng co giãn theo diện tích băng biển tháng 9 ở Bắc Cực và tháng 2 ở Nam Cực của năm đang xem (NSIDC)."
+        }
+      },
+      "stats": {
+        "warmingLabel": "ấm lên: trung bình {from}–{to} so với 1880–1900 · NASA GISS",
+        "co2Label": "CO₂ trung bình năm {year} · NOAA Mauna Loa",
+        "seaLevelLabel": "mực biển dâng {from} → {to} · vệ tinh NOAA",
+        "iceLabel": "băng biển Bắc Cực tháng 9, mỗi thập kỷ · NSIDC"
+      },
+      "miniChart": {
+        "title": "Độ lệch nhiệt độ toàn cầu (°C)",
+        "source": "NASA GISTEMP · so với trung bình 1951–1980"
+      },
+      "dashboard": {
+        "chapterHint": "Bấm một chương để nhảy tới — thanh thời gian ở dưới luôn đi cùng bạn."
+      },
+      "timeline": {
+        "play": "Chạy thời gian",
+        "pause": "Dừng",
+        "stepBack": "Lùi 1 năm (giữ Shift: 10 năm)",
+        "stepForward": "Tiến 1 năm (giữ Shift: 10 năm)",
+        "speedLabel": "Tốc độ chạy",
+        "ariaLabel": "Năm đang xem, từ 1880 đến 2100",
+        "forkNote": "Từ 2025: chọn kịch bản SSP ở Chương 4 →"
+      },
+      "chapters": {
+        "ch1": {
+          "kicker": "Chương 1 · Hành tinh sống",
+          "short": "Hành tinh sống",
+          "title": "Hành tinh xanh đang thở — và đang nóng lên.",
+          "lead": "Kéo thanh thời gian ở dưới: từ 1880 tới 2100, xem nhiệt độ, CO₂, băng và mực biển chuyển động như một hệ thống duy nhất.",
+          "legendTitle": "Năm nhóm khí hậu Köppen trên địa cầu",
+          "legendIntro": "Bật lớp “Vùng khí hậu” trên địa cầu: mỗi mảng màu là một kiểu khí hậu của bản đồ Köppen–Geiger — cách các nhà khoa học chia hành tinh thành những miền nóng, khô, ôn hoà, lạnh và cực.",
+          "groups": {
+            "A": {
+              "name": "Nhiệt đới",
+              "desc": "Nóng quanh năm, mưa nhiều — rừng mưa và savanna quanh xích đạo."
+            },
+            "B": {
+              "name": "Khô hạn",
+              "desc": "Mưa ít hơn lượng bốc hơi — sa mạc và thảo nguyên khô."
+            },
+            "C": {
+              "name": "Ôn đới",
+              "desc": "Bốn mùa rõ rệt, mùa đông không quá khắc nghiệt."
+            },
+            "D": {
+              "name": "Lục địa lạnh",
+              "desc": "Hè ấm, đông dài và rất lạnh — rừng lá kim phương bắc."
+            },
+            "E": {
+              "name": "Cực",
+              "desc": "Lạnh quanh năm — đài nguyên và chỏm băng vĩnh cửu."
+            }
+          },
+          "legendSource": "Bản đồ: Beck et al. (2018), Nature Scientific Data, CC BY 4.0 — màu theo đúng bảng màu của tác giả."
+        },
+        "ch2": {
+          "kicker": "Chương 2 · Dấu hiệu cảnh báo",
+          "short": "Dấu hiệu",
+          "title": "Ba nhân chứng độc lập cùng lên tiếng",
+          "lead": "Trước khi các nhiệt kế kịp đồng thuận, chính không khí đã đổi khác. Rồi băng bắt đầu trả lời.",
+          "co2": {
+            "title": "CO₂ trong khí quyển — Mauna Loa (ppm)",
+            "readout": "Năm {year}: {value} ppm",
+            "readoutEarly": "Số liệu CO₂ bắt đầu từ 1958 — kéo thanh thời gian tới đó để xem.",
+            "birthLabel": "Năm bạn sinh:",
+            "birthResult": "Năm {year}, CO₂ là {value} ppm",
+            "birthOutOfRange": "Chưa có số liệu Mauna Loa cho năm này — chuỗi bắt đầu từ 1958.",
+            "source": "Nguồn: NOAA Global Monitoring Laboratory, đài quan trắc Mauna Loa — đo liên tục từ 1958."
+          },
+          "ice": {
+            "title": "Diện tích băng biển (triệu km²)",
+            "readout": "Tháng 9 năm {year}: Bắc Cực còn {value} triệu km² băng",
+            "readoutEarly": "Vệ tinh đo băng biển từ 1979 — kéo thanh thời gian tới đó để xem.",
+            "seriesSep": "Bắc Cực — tháng 9 (thấp nhất năm)",
+            "seriesAnnualN": "Bắc Cực — trung bình năm",
+            "seriesAnnualS": "Nam Cực — trung bình năm",
+            "source": "Nguồn: NSIDC Sea Ice Index v4 (G02135). Hai tháng mất số liệu (12/1987 và 1/1988) được bỏ trống, không nội suy."
+          }
+        },
+        "ch3": {
+          "kicker": "Chương 3 · Thế giới đang nóng lên",
+          "short": "Nóng lên",
+          "title": "1880 → nay: đường cong đổi hướng",
+          "lead": "Năm 1880 là thế giới của hơi nước và buồm. Kéo thanh thời gian về phía trước — và xem màu xanh rút dần khỏi đường cong.",
+          "temp": {
+            "title": "Độ lệch nhiệt độ toàn cầu (°C)",
+            "readout": "Năm {year}: {value} °C so với trung bình 1951–1980",
+            "source": "Nguồn: NASA GISS GISTEMP v4 — độ lệch nhiệt độ bề mặt toàn cầu so với trung bình 1951–1980."
+          },
+          "sea": {
+            "title": "Mực nước biển trung bình toàn cầu (mm tích luỹ từ 1993)",
+            "readout": "Tới năm {year}: biển đã dâng {value} mm kể từ 1993",
+            "readoutEarly": "Vệ tinh đo mực biển từ 1993 — kéo thanh thời gian tới đó để xem.",
+            "source": "Nguồn: NOAA Laboratory for Satellite Altimetry — TOPEX/Poseidon, Jason-1/2/3 và Sentinel-6MF; đã khử tín hiệu mùa."
+          }
+        },
+        "ch4": {
+          "kicker": "Chương 4 · Trái Đất năm 2100",
+          "short": "Năm 2100",
+          "title": "Từ đây, dòng thời gian rẽ nhánh",
+          "lead": "Cùng một hành tinh, cùng một vật lý — khác nhau ở lựa chọn. Hai kịch bản dưới đây là hai đầu của dải tương lai mà IPCC AR6 đánh giá.",
+          "scenarios": {
+            "ssp126": {
+              "name": "SSP1-2.6 · Con đường bền vững",
+              "story": "Phát thải giảm mạnh, tiến tới bằng không ròng quanh 2075. Ấm lên chững lại dưới 2 °C."
+            },
+            "ssp585": {
+              "name": "SSP5-8.5 · Nhiên liệu hoá thạch",
+              "story": "Phát thải tiếp tục tăng theo tăng trưởng dựa vào nhiên liệu hoá thạch. Ấm lên vượt 4 °C vào cuối thế kỷ."
+            }
+          },
+          "selected": "Đang chọn",
+          "at2050": "Giữa thế kỷ (2041–2060)",
+          "at2100": "Cuối thế kỷ (2081–2100)",
+          "atYear": "Năm {year} trên đường đi này: {value} °C",
+          "choosePrompt": "Chưa chọn kịch bản — chọn một trong hai để thanh thời gian chạy tiếp sau 2025.",
+          "chartTitle": "Độ ấm so với 1880–1900 (°C): quan trắc và hai đường kịch bản",
+          "disclaimer": "Kịch bản không phải dự báo. Các mốc 2050/2100 là giá trị đánh giá của IPCC AR6 (ước tính tốt nhất, so với 1850–1900); đường cong nối từ số liệu quan trắc 2025 tới các mốc đó là đường minh hoạ, không phải đầu ra của mô hình khí hậu.",
+          "source": "Nguồn: IPCC AR6, Bảng SPM.1; phần quan trắc: NASA GISTEMP đổi sang mốc 1880–1900."
+        },
+        "ch5": {
+          "kicker": "Chương 5 · Tương lai ta chọn",
+          "short": "Lựa chọn",
+          "title": "Đường cong vẫn đang được viết",
+          "lead": "Mỗi phần mười độ là một quyết định chưa hoàn tất. Chương này không nói “đã quá muộn”, cũng không nói “cứ yên tâm” — nó chỉ ra những con số quyết định phần còn lại.",
+          "facts": {
+            "budget": {
+              "value": "≈500 GtCO₂",
+              "label": "Ngân sách carbon còn lại cho cơ hội 50% giữ ấm lên ở mức 1,5 °C, tính từ năm 2020.",
+              "source": "IPCC AR6 (2021)"
+            },
+            "emissions": {
+              "value": "≈42 GtCO₂/năm",
+              "label": "Tổng phát thải CO₂ của nhân loại mỗi năm gần đây — tốc độ đang rút cạn ngân sách ở ô bên.",
+              "source": "Global Carbon Project — Global Carbon Budget 2024"
+            },
+            "fork": {
+              "value": "Chênh nhau {gap} °C",
+              "label": "Khoảng cách giữa hai tương lai năm 2100 ở Chương 4 — phần chênh lệch ấy là phần con người còn quyết định được.",
+              "source": "IPCC AR6 — SSP1-2.6 so với SSP5-8.5"
+            }
+          },
+          "shareTitle": "Hành trình của bạn",
+          "shareSummary": "Bạn đã du hành tới năm {maxYear}, xem {scenarios}/2 kịch bản và mở {badges}/{total} huy hiệu khám phá.",
+          "shareText": "Tôi vừa du hành khí hậu 1880 → {maxYear} trên Sciencepedia: xem Trái Đất nóng lên qua dữ liệu thật của NASA & NOAA và hai kịch bản tới 2100. ({badges}/{total} huy hiệu khám phá)",
+          "copyShare": "Sao chép tóm tắt",
+          "copied": "Đã sao chép",
+          "copyFailed": "Không sao chép được — hãy thử lại.",
+          "openSources": "Xem nguồn dữ liệu"
+        }
+      },
+      "achievements": {
+        "title": "Huy hiệu khám phá",
+        "unlocked": "Huy hiệu mới: {name}",
+        "items": {
+          "firstScrub": {
+            "name": "Bước kéo đầu tiên",
+            "desc": "Kéo thanh thời gian lần đầu."
+          },
+          "reach2100": {
+            "name": "Tới năm 2100",
+            "desc": "Đưa đồng hồ tới cuối thế kỷ."
+          },
+          "bothScenarios": {
+            "name": "Hai thế giới",
+            "desc": "Xem cả hai kịch bản SSP1-2.6 và SSP5-8.5."
+          },
+          "allLayers": {
+            "name": "Đủ ba lớp",
+            "desc": "Bật cả ba lớp dữ liệu trên địa cầu."
+          },
+          "allChapters": {
+            "name": "Đủ năm chương",
+            "desc": "Đọc hết năm chương của hành trình."
+          }
+        }
+      },
+      "sources": {
+        "title": "Nguồn dữ liệu",
+        "intro": "Mọi con số trên trang này được tính từ các tệp do chính nhà phát hành công bố, tải về ngày {date} và đóng gói cùng mã nguồn — trang không gọi API bên ngoài nào khi bạn đọc.",
+        "publisher": "Nhà phát hành",
+        "period": "Khoảng dữ liệu",
+        "licence": "Giấy phép",
+        "openSource": "Mở nguồn: {name}",
+        "notes": {
+          "gistemp": "Độ lệch nhiệt độ theo năm so với trung bình 1951–1980 (cột J-D của tệp GLB.Ts+dSST.csv).",
+          "co2": "Trung bình tháng đo tại chỗ ở Mauna Loa; giá trị năm là trung bình của các giá trị tháng.",
+          "sealevel": "Các sứ mệnh tham chiếu TOPEX/Poseidon, Jason-1/2/3, Sentinel-6MF; đã khử tín hiệu năm; trung bình năm tính từ chuỗi khoảng 10 ngày đã công bố. Ghi công theo yêu cầu của NOAA: “Altimetry data are provided by NOAA Laboratory for Satellite Altimetry.”",
+          "seaice": "Diện tích theo tháng cho từng bán cầu, từ các tệp CSV theo tháng; hai tháng mang mã −9999 (12/1987, 1/1988) được bỏ, không lấp.",
+          "koppen": "Bản đồ độ phân giải 0,083° hạ xuống họa đồ 2048×1024 bằng đúng màu lớp của tác giả (legend.txt trong Beck_KG_V1.zip); phần đại dương để trong suốt.",
+          "scenarios": "Ước tính tốt nhất của IPCC AR6 so với 1850–1900: SSP1-2.6 là 1,7 °C (2041–2060) và 1,8 °C (2081–2100); SSP5-8.5 là 2,4 °C và 4,4 °C. Đường vẽ giữa điểm quan trắc 2025 và các mốc này là minh hoạ, không phải đầu ra mô hình. Chuỗi quan trắc đổi sang mốc 1880–1900 của chính nó; chênh lệch khoảng 0,1 °C giữa hai cửa sổ tiền công nghiệp nằm trong dải “rất có khả năng” của AR6.",
+          "earthtexture": "Máy chủ ảnh của NASA (eoimages.gsfc.nasa.gov) không với tới được từ môi trường dựng trang, nên bản đồ ngày dựng từ dữ liệu Blue Marble — bản mà site đã dùng cho Hệ Mặt Trời — được lưu trữ lại thay thế."
+        }
+      },
+      "footerNote": "Số liệu trên trang này là dữ liệu đóng gói tĩnh từ các nguồn ở nút “Nguồn dữ liệu” phía trên — mọi con số đều tính lại được từ chính các tệp đó, và trang không gọi API bên ngoài nào khi bạn đọc."
+    },
   "earthLive": {
     "title": "Trái Đất nhìn từ điểm L1",
     "metaDescription": "Ảnh toàn cảnh Trái Đất từ camera EPIC trên vệ tinh DSCOVR, chụp ở điểm Lagrange L1 cách 1,5 triệu km. NASA phát hành chậm vài ngày so với lúc chụp.",
