@@ -102,15 +102,18 @@ const CACHE_KEY = "sciencepedia:epic-natural:v1";
  * văn phòng dùng chung IP sẽ đốt hết hạn mức đó trong vài phút, rồi cổng trả
  * về trang HTML lỗi chứ không phải JSON.
  *
- * `epic.gsfc.nasa.gov` là chính máy chủ phát dữ liệu, không đòi khoá và không
- * có hạn mức ấy. Để nó làm đường dự phòng thì khối này vẫn sống khi hạn mức
- * cạn. Có khoá thật thì đặt \`NEXT_PUBLIC_NASA_API_KEY\`.
+ * `epic.gsfc.nasa.gov` là chính máy chủ phát dữ liệu, không đòi khoá và
+ * không có hạn mức ấy — để nó đi đầu. Đo 2026-12-07: đường qua cổng
+ * `api.nasa.gov` nay chỉ trả 302 quay về đúng
+ * `epic.gsfc.nasa.gov/api/natural`, nên đi qua cổng chỉ tốn thêm một
+ * vòng chuyển hướng, chưa kể hạn mức DEMO_KEY ở trên. Giữ cổng làm
+ * đường dự phòng; có khoá thật thì đặt \`NEXT_PUBLIC_NASA_API_KEY\`.
  */
 const ENDPOINTS = [
+  "https://epic.gsfc.nasa.gov/api/natural",
   `https://api.nasa.gov/EPIC/api/natural/images?api_key=${
     process.env.NEXT_PUBLIC_NASA_API_KEY ?? "DEMO_KEY"
   }`,
-  "https://epic.gsfc.nasa.gov/api/natural",
 ];
 
 /**
@@ -251,6 +254,10 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  // Đã nạp đủ mọi khung vào bộ nhớ đệm hay chưa. Khung đầu hiện ngay
+  // khi nó tải xong (xem hiệu ứng tải dữ liệu); vòng quay chỉ bắt đầu
+  // khi cờ này bật, để không có khung trắng giữa vòng quay.
+  const [allLoaded, setAllLoaded] = useState(false);
 
   const vi = locale !== "en";
 
@@ -261,6 +268,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
 
     const run = async () => {
       setStatus("loading");
+      setAllLoaded(false);
 
       try {
         const cached = readCache();
@@ -282,16 +290,26 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
         }));
 
         /*
-         * Chỉ chạy sau khi mọi khung đã nằm trong bộ nhớ đệm của trình duyệt.
-         * Đổi khung mỗi 250 ms mà ảnh còn đang tải thì mỗi vòng quay là một
-         * loạt khung trắng — nhìn ra lỗi chứ không ra chuyển động.
+         * Hiện khung đầu NGAY khi nó tải xong; các khung còn lại nạp
+         * nền phía sau. Trước đây khối này chờ đủ cả loạt (13 khung,
+         * ~3,3 MB) mới hiện bất cứ thứ gì: người đọc nhìn vòng xoay chờ
+         * và bảng thông số trống "—" suốt nhiều giây (Linh báo
+         * 2026-12-07 "load ảnh bị chậm"). Cam kết cũ vẫn giữ nguyên ở
+         * phía vòng quay: chỉ khi MỌI khung đã nằm trong bộ nhớ đệm
+         * (cờ allLoaded) thì vòng quay mới bắt đầu, nên không có khung
+         * trắng giữa vòng quay — thứ thay đổi chỉ là khung đầu và bảng
+         * thông số không còn phải chờ cả loạt.
          */
-        await Promise.all(built.map((frame) => preload(frame.url)));
+        await preload(built[0].url);
         if (cancelled) return;
 
         setFrames(built);
         setIndex(0);
         setStatus("ready");
+
+        await Promise.all(built.slice(1).map((frame) => preload(frame.url)));
+        if (cancelled) return;
+        setAllLoaded(true);
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
         console.error("[epic] không tải được ảnh EPIC:", error);
@@ -309,14 +327,15 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
 
   // ---------------------------------------------------------- Chạy khung hình
   useEffect(() => {
-    if (status !== "ready" || !playing || frames.length < 2) return;
+    if (status !== "ready" || !playing || !allLoaded || frames.length < 2)
+      return;
 
     const timer = window.setInterval(() => {
       setIndex((current) => (current + 1) % frames.length);
     }, FRAME_MS);
 
     return () => window.clearInterval(timer);
-  }, [status, playing, frames.length]);
+  }, [status, playing, allLoaded, frames.length]);
 
   const step = useCallback(
     (delta: number) => {
