@@ -3075,7 +3075,7 @@ VirtualSky.prototype.drawConstellationLines = function(colour){
 			}
 		}
 
-		if(this.constellation.labels){
+		if(this.constellation.labels && (!this.labelfilter || this.labelfilter.indexOf(this.lines[c][0]) >= 0)){ // PATCH-SCIENCEPEDIA-11: optional label whitelist — the page sets `labelfilter` on narrow screens so only prominent constellations are labelled (see NOTICE.md)
 			pos = this.radec2xy(this.lines[c][1]*this.d2r,this.lines[c][2]*this.d2r);
 			if(this.isVisible(pos.el)){
 				var label = this.getPhrase('constellations',this.lines[c][0]);

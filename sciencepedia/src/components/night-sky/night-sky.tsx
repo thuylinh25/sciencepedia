@@ -2175,9 +2175,19 @@ export function NightSky() {
                 </div>
               )}
               {photoActive && (
-                <div className="pointer-events-none absolute bottom-3 left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
-                  {t("photoCredit")}
-                </div>
+                <>
+                  {/* Bản đầy đủ từ màn sm trở lên; màn hẹp dùng bản
+                      rút gọn — bản dài chạy sang phải đè lên đồng hồ
+                      HUD ở góc dưới-phải (mockup Linh duyệt
+                      2026-12-04). Ghi công đầy đủ vẫn còn ở NOTICE
+                      và đoạn ghi công dưới khung. */}
+                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:block">
+                    {t("photoCredit")}
+                  </div>
+                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:hidden">
+                    {t("photoCreditShort")}
+                  </div>
+                </>
               )}
 
               {/* Thẻ đề nghị nhảy hoàng hôn khi trời chưa đủ tối cho tour. */}

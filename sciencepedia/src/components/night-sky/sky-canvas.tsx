@@ -9,6 +9,10 @@ import {
   type ProjectedPoint,
 } from "@/lib/night-sky/pick";
 import {
+  NARROW_SKY_WIDTH_PX,
+  PROMINENT_CONSTELLATION_LABELS,
+} from "@/lib/night-sky/label-filter";
+import {
   PhotoLayer,
   type PhotoViewState,
 } from "@/components/night-sky/photo-layer";
@@ -62,6 +66,10 @@ type VirtualSkyInstance = {
       qua lớp tô nền trời + gradient khí quyển, canvas trong suốt ở
       nơi không vẽ gì để lớp ảnh WebGL bên dưới hiện lên. */
   setPhotoMode: (on: boolean) => void;
+  /** PATCH-SCIENCEPEDIA-11: danh sách trắng nhãn chòm sao (viết tắt
+      IAU) — đặt thì chỉ các chòm trong danh sách mới được in nhãn;
+      null/không đặt = in tất cả như bản gốc. */
+  labelfilter?: string[] | null;
   /** Kích thước canvas theo điểm CSS — phép chiếu cần để tính px. */
   wide: number;
   tall: number;
@@ -343,6 +351,28 @@ async function createSkyEngine(
     },
   });
 
+  /* Lọc nhãn chòm sao ở khung hẹp (PATCH-SCIENCEPEDIA-11): engine vẽ
+     nhãn cho mọi chòm trong khung mà không né chồng nhau — ở bề
+     ngang điện thoại các nhãn đè nhau không đọc được (Linh báo
+     2026-12-04, mockup đã duyệt). Khung dưới 640px thì chỉ các chòm
+     trong danh sách nổi bật mới có nhãn; đường kẻ + vùng bấm chọn
+     không đổi. Theo dõi qua sự kiện resize của cửa sổ + lần áp đầu
+     lúc tạo instance; trạng thái hẹp/rộng được nhớ để không vẽ lại
+     thừa theo từng sự kiện resize. */
+  let labelFilterNarrow: boolean | null = null;
+  const applyLabelFilter = () => {
+    const narrow =
+      element.clientWidth > 0 && element.clientWidth < NARROW_SKY_WIDTH_PX;
+    if (narrow === labelFilterNarrow) return;
+    labelFilterNarrow = narrow;
+    instance.labelfilter = narrow
+      ? [...PROMINENT_CONSTELLATION_LABELS]
+      : null;
+    instance.draw();
+  };
+  applyLabelFilter();
+  window.addEventListener("resize", applyLabelFilter);
+
   /* Giờ đang chọn, giữ ở đây để setObserver vẽ lại bằng đúng giờ đó chứ
      không phải giờ lúc tạo instance. */
   let currentClock = options.time;
@@ -462,10 +492,12 @@ async function createSkyEngine(
       instance.setPhotoMode(on);
     },
     resize() {
+      applyLabelFilter();
       instance.resize();
     },
     destroy() {
       element.removeEventListener("pointerdown", trackPointerDown);
+      window.removeEventListener("resize", applyLabelFilter);
       if (zoomAnim !== null) cancelAnimationFrame(zoomAnim);
       zoomAnim = null;
       // Mọi lớp phủ của engine (canvas, hộp thông tin, trợ giúp, ghi công)
