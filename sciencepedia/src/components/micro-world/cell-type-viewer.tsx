@@ -156,7 +156,11 @@ export function CellTypeViewer({ type }: { type: CellType }) {
           “{type.credit.title}” — {type.credit.author}
         </a>{" "}
         ({type.credit.license},{" "}
-        {type.credit.url.includes("sketchfab.com") ? "Sketchfab" : "Tactiles"}).
+        {type.credit.url.includes("sketchfab.com")
+          ? "Sketchfab"
+          : type.credit.url.includes("3d.nih.gov")
+            ? "NIH 3D"
+            : "Tactiles"}).
       </p>
     </div>
   );

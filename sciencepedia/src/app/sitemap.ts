@@ -94,6 +94,13 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     ...entry("/micro-world/osteocyte", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/egg-cell", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/dna", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/hemoglobin", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/insulin", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/antibody", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/spike-protein", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/ribosome", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/atp-synthase", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/nucleosome", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
     /* Liên hệ: ưu tiên thấp, gần như không đổi, nhưng phải có mặt vì nó là

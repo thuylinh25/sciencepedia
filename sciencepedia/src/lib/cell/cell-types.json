@@ -923,8 +923,8 @@
             "vi": "Toàn bộ tế bào"
           },
           "note": {
-            "vi": "Thân tế bào cùng hàng chục tua dài phân nhánh: trong xương thật, các tua này chạy trong những ống nhỏ canaliculi, chạm tua của tế bào xương khác và trao đổi tín hiệu — một mạng cảm biến sống chôn trong đá. Trên bề mặt thân, tác giả vẽ sẵn các cấu trúc của một tế bào xương điển hình: khối nhân lớn màu tím ở trung tâm, các ti thể màu cam có nếp gấp bên trong, chồng túi vàng của bộ máy Golgi và các màng xanh xếp lớp của lưới nội chất. Lưu ý: tất cả chỉ là hình vẽ trên bề mặt của một khối lưới liền — không phải các khối 3D tách rời như ở tế bào động vật, nên không bấm chọn riêng từng cấu trúc được.",
-            "en": "The cell body with its dozens of long, branching processes: in real bone these run through tiny canals (canaliculi), touching other osteocytes' processes and exchanging signals — a living sensor network buried in stone. Painted on the body's surface, the artist depicted the structures of a typical osteocyte: the large purple nucleus at the centre, orange mitochondria with their inner folds, the yellow stacked sacs of the Golgi apparatus and layered blue endoplasmic-reticulum membranes. Note: all of these are paintings on the surface of one solid mesh — not separate 3D parts as in the animal cell — so each structure cannot be selected individually."
+            "en": "The cell body with its dozens of long, branching processes: in real bone these run through tiny canals (canaliculi), touching other osteocytes' processes and exchanging signals — a living sensor network buried in stone. Painted on the body's surface, the artist depicted the structures of a typical osteocyte: the large purple nucleus at the centre, orange mitochondria with their inner folds, the yellow stacked sacs of the Golgi apparatus and layered blue endoplasmic-reticulum membranes. Note: all of these are paintings on the surface of one solid mesh — not separate 3D parts as in the animal cell — so each structure cannot be selected individually.",
+            "vi": "Thân tế bào cùng hàng chục tua dài phân nhánh: trong xương thật, các tua này chạy trong những ống nhỏ canaliculi, chạm tua của tế bào xương khác và trao đổi tín hiệu — một mạng cảm biến sống chôn trong đá. Trên bề mặt thân, tác giả vẽ sẵn các cấu trúc của một tế bào xương điển hình: khối nhân lớn màu tím ở trung tâm, các ti thể màu cam có nếp gấp bên trong, chồng túi vàng của bộ máy Golgi và các màng xanh xếp lớp của lưới nội chất. Lưu ý: tất cả chỉ là hình vẽ trên bề mặt của một khối lưới liền — không phải các khối 3D tách rời như ở tế bào động vật, nên không bấm chọn riêng từng cấu trúc được."
           }
         }
       ],
@@ -1297,6 +1297,601 @@
       "where": {
         "en": "Born in the bone marrow, patrolling the blood; it rushes into tissues where inflammation or an allergic reaction flares up",
         "vi": "Sinh ra trong tuỷ xương, tuần tra trong máu; đổ vào các mô nơi viêm hoặc phản ứng dị ứng bùng lên"
+      }
+    },
+    {
+      "accent": "#f43f5e",
+      "credit": {
+        "author": "milkman1017",
+        "license": "CC BY 4.0",
+        "title": "human hemoglobin · PDB 4HHB",
+        "url": "https://3d.nih.gov/entries/3DPX-015146"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §18.3",
+          "text": {
+            "en": "One molecule has four chains: two α and two β. Each chain holds an iron-containing heme group, and each heme binds exactly one O₂ — four O₂ per hemoglobin.",
+            "vi": "Một phân tử gồm 4 chuỗi: 2 chuỗi α và 2 chuỗi β. Mỗi chuỗi giữ một nhóm heme chứa sắt, và mỗi heme gắn được đúng 1 phân tử O₂ — tổng cộng 4 O₂ mỗi hemoglobin."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §22.5",
+          "text": {
+            "en": "Binding is cooperative: the first O₂ makes the remaining sites bind more easily, so hemoglobin loads up fast in the lungs and unloads where tissues are oxygen-hungry.",
+            "vi": "Gắn oxy theo kiểu hợp tác: O₂ đầu tiên gắn vào sẽ làm các vị trí còn lại dễ gắn hơn, nên hemoglobin 'nạp đầy' nhanh ở phổi và 'xả' mạnh ở mô đang thiếu oxy."
+          }
+        },
+        {
+          "source": "RCSB PDB 4HHB",
+          "text": {
+            "en": "This 3D structure (PDB 4HHB) is deoxyhemoglobin — the 'empty' state after oxygen has been delivered to the tissues.",
+            "vi": "Cấu trúc 3D này (PDB 4HHB) là dạng deoxyhemoglobin — trạng thái 'rỗng' sau khi đã trả oxy cho mô."
+          }
+        }
+      ],
+      "id": "hemoglobin",
+      "model": "models/hemoglobin.glb",
+      "name": {
+        "en": "Hemoglobin",
+        "vi": "Hemoglobin"
+      },
+      "parts": [
+        {
+          "id": "alpha",
+          "name": {
+            "en": "α chains (×2)",
+            "vi": "Chuỗi α (×2)"
+          },
+          "note": {
+            "en": "Two identical alpha chains, 141 amino acids each, each holding one heme group.",
+            "vi": "Hai chuỗi alpha giống hệt nhau, mỗi chuỗi 141 axit amin và giữ một nhóm heme."
+          }
+        },
+        {
+          "id": "beta",
+          "name": {
+            "en": "β chains (×2)",
+            "vi": "Chuỗi β (×2)"
+          },
+          "note": {
+            "en": "Two identical beta chains, 146 amino acids each, each holding one heme group.",
+            "vi": "Hai chuỗi beta giống hệt nhau, mỗi chuỗi 146 axit amin và giữ một nhóm heme."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The four heme groups sit buried in pockets inside each chain; the source surface model does not draw them as separate solids, so heme is not a separate selectable part here — the surface above each heme belongs to its chain.",
+        "vi": "Bốn nhóm heme nằm sâu trong túi của từng chuỗi; mô hình bề mặt nguồn không vẽ heme thành khối riêng nên trang này không tách heme thành phần chọn riêng — phần bề mặt phía trên mỗi heme thuộc về chuỗi chứa nó."
+      },
+      "role": {
+        "en": "Picks up oxygen in the lungs, delivers it to the tissues, and ferries CO₂ back.",
+        "vi": "Nhặt oxy ở phổi, chở tới các mô, rồi mang CO₂ quay về phổi để thải ra."
+      },
+      "size": {
+        "en": "About 5–6 nm across",
+        "vi": "Khoảng 5–6 nm"
+      },
+      "tagline": {
+        "en": "The oxygen carrier inside red blood cells",
+        "vi": "Protein chở oxy trong hồng cầu"
+      },
+      "where": {
+        "en": "Inside red blood cells — each one packs hundreds of millions of hemoglobin molecules.",
+        "vi": "Bên trong hồng cầu — mỗi hồng cầu chứa hàng trăm triệu phân tử hemoglobin."
+      }
+    },
+    {
+      "accent": "#f59e0b",
+      "credit": {
+        "author": "Dplata",
+        "license": "CC BY 4.0",
+        "title": "Crystal Structure of human zinc insulin at pH 5.5 · PDB 5CNY",
+        "url": "https://3d.nih.gov/entries/3DPX-016138"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 17 (The Endocrine System)",
+          "text": {
+            "en": "Each insulin molecule is two short chains — the A chain (21 amino acids) and B chain (30) — locked together by two disulfide bonds.",
+            "vi": "Mỗi phân tử insulin gồm 2 chuỗi ngắn — chuỗi A 21 axit amin và chuỗi B 30 axit amin — khóa chặt với nhau bằng 2 cầu disulfide."
+          }
+        },
+        {
+          "source": "RCSB PDB 5CNY",
+          "text": {
+            "en": "In storage granules, six insulin molecules gather around two Zn²⁺ ions into a compact, stable hexamer — the very model shown here (PDB 5CNY).",
+            "vi": "Trong hạt dự trữ, 6 phân tử insulin quây quanh 2 ion Zn²⁺ thành một hexamer gọn và bền — chính là mô hình bạn đang xem (PDB 5CNY)."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 17 (The Endocrine System)",
+          "text": {
+            "en": "Too little insulin (or cells that stop responding to it) causes diabetes mellitus — blood glucose climbs because glucose cannot enter cells.",
+            "vi": "Thiếu insulin (hoặc tế bào không đáp ứng insulin) gây bệnh đái tháo đường — đường huyết tăng cao vì glucose không vào được tế bào."
+          }
+        }
+      ],
+      "id": "insulin",
+      "model": "models/insulin.glb",
+      "name": {
+        "en": "Insulin (zinc hexamer)",
+        "vi": "Insulin (hexamer kẽm)"
+      },
+      "parts": [
+        {
+          "id": "a-chain",
+          "name": {
+            "en": "A chains (×6)",
+            "vi": "Chuỗi A (×6)"
+          },
+          "note": {
+            "en": "The short 21-amino-acid chain; the hexamer holds six copies, shown in amber.",
+            "vi": "Chuỗi ngắn 21 axit amin; hexamer có 6 bản sao, tô màu hổ phách."
+          }
+        },
+        {
+          "id": "b-chain",
+          "name": {
+            "en": "B chains (×6)",
+            "vi": "Chuỗi B (×6)"
+          },
+          "note": {
+            "en": "The 30-amino-acid chain; the hexamer holds six copies, shown in blue.",
+            "vi": "Chuỗi 30 axit amin; hexamer có 6 bản sao, tô màu xanh dương."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The author's original palette repeats across all 12 chains of the hexamer and looks patchy. This page recolours it to the standard two-colour scheme — A chains amber, B chains blue. The model's geometry is unchanged.",
+        "vi": "Màu gốc của tác giả lặp lại một bảng màu cho cả 12 chuỗi nên nhìn rối mắt. Trang này tô lại theo quy ước 2 màu: chuỗi A màu hổ phách, chuỗi B màu xanh dương. Hình học mô hình giữ nguyên."
+      },
+      "role": {
+        "en": "Tells cells to take up glucose, lowering blood sugar after meals. The hexamer is the storage form; once secreted it splits into active monomers.",
+        "vi": "Báo cho tế bào 'hấp thụ glucose đi' — hạ đường huyết sau bữa ăn. Dạng hexamer là dạng cất kho; khi tiết vào máu nó tách thành monomer hoạt động."
+      },
+      "size": {
+        "en": "Hexamer about 5 nm across",
+        "vi": "Hexamer khoảng 5 nm"
+      },
+      "tagline": {
+        "en": "The blood-sugar hormone, in its pancreatic storage form",
+        "vi": "Hormone hạ đường huyết, ở dạng dự trữ trong tuyến tụy"
+      },
+      "where": {
+        "en": "Made by the beta cells of the pancreas and stored in secretory granules.",
+        "vi": "Được tế bào beta của tuyến tụy sản xuất và cất giữ trong các hạt tiết."
+      }
+    },
+    {
+      "accent": "#a78bfa",
+      "credit": {
+        "author": "Devarsh Aswin",
+        "license": "Public Domain",
+        "title": "IgG1 Monoclonal Antibody, no Antigen · PDB 1IGY",
+        "url": "https://3d.nih.gov/entries/3DPX-023336"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "Two heavy and two light chains form a Y. The arm tips are the variable regions — two identical antigen-binding sites.",
+            "vi": "Gồm 2 chuỗi nặng và 2 chuỗi nhẹ ghép thành hình chữ Y. Đầu hai cánh tay là vùng biến đổi — tạo thành 2 vị trí gắn kháng nguyên giống hệt nhau."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "The stem (constant region) is the 'handle' that immune cells and complement recognise once the antibody has caught its target.",
+            "vi": "Phần cuống (vùng hằng định) là 'tay cầm' để tế bào miễn dịch và hệ bổ thể nhận ra kháng thể đã bắt được mục tiêu."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic System and Immunity)",
+          "text": {
+            "en": "IgG is the most abundant antibody class in blood, and the only one that crosses the placenta to protect babies in their first months.",
+            "vi": "IgG là lớp kháng thể dồi dào nhất trong máu, và là lớp duy nhất qua được nhau thai để bảo vệ em bé trong những tháng đầu đời."
+          }
+        }
+      ],
+      "id": "antibody",
+      "model": "models/antibody.glb",
+      "name": {
+        "en": "Antibody (IgG)",
+        "vi": "Kháng thể IgG"
+      },
+      "parts": [
+        {
+          "id": "heavy",
+          "name": {
+            "en": "Heavy chains (×2)",
+            "vi": "Chuỗi nặng (×2)"
+          },
+          "note": {
+            "en": "The two long chains running the full length of the Y — they form the stem and the inner half of each arm.",
+            "vi": "Hai chuỗi dài chạy dọc toàn bộ chữ Y — tạo cuống và nửa trong của hai cánh tay."
+          }
+        },
+        {
+          "id": "light",
+          "name": {
+            "en": "Light chains (×2)",
+            "vi": "Chuỗi nhẹ (×2)"
+          },
+          "note": {
+            "en": "The two short chains capping the arm tips; together with the heavy chains they form the antigen-binding sites.",
+            "vi": "Hai chuỗi ngắn úp vào đầu hai cánh tay; cùng chuỗi nặng tạo vị trí gắn kháng nguyên."
+          }
+        }
+      ],
+      "role": {
+        "en": "Binds specifically to foreign antigens (viruses, bacteria, toxins) and tags them for destruction by other immune cells.",
+        "vi": "Bám đặc hiệu vào kháng nguyên lạ (virus, vi khuẩn, độc tố), đánh dấu chúng để các tế bào miễn dịch khác tiêu diệt."
+      },
+      "size": {
+        "en": "About 15 nm long",
+        "vi": "Khoảng 15 nm"
+      },
+      "tagline": {
+        "en": "The immune system's Y-shaped recognition weapon",
+        "vi": "Vũ khí nhận diện hình chữ Y của hệ miễn dịch"
+      },
+      "where": {
+        "en": "Secreted into blood and body fluids by plasma B cells.",
+        "vi": "Do tế bào B (tương bào) tiết vào máu và dịch cơ thể."
+      }
+    },
+    {
+      "accent": "#fb923c",
+      "credit": {
+        "author": "Danilo Vernoslov",
+        "license": "CC BY 4.0",
+        "title": "Spike of SARS-CoV-2 spike protein(1 up) · PDB 7VHN",
+        "url": "https://3d.nih.gov/entries/3DPX-022910"
+      },
+      "facts": [
+        {
+          "source": "RCSB PDB 7VHN",
+          "text": {
+            "en": "Each spike is a trimer: three identical copies of the S protein twisted together; each copy has an S1 part (finds and grips the cell) and an S2 part (fuses membranes to enter).",
+            "vi": "Mỗi gai là một trimer: 3 bản sao giống hệt nhau của protein S xoắn quanh nhau; mỗi bản sao gồm phần S1 (tìm và bám tế bào) và S2 (hòa màng để chui vào)."
+          }
+        },
+        {
+          "source": "RCSB PDB 7VHN",
+          "text": {
+            "en": "An RBD must flip 'up' before it can grip ACE2. This structure (PDB 7VHN) has exactly one of its three RBDs up — chain A, shown in blue.",
+            "vi": "RBD phải 'dựng lên' mới bám được ACE2. Cấu trúc này (PDB 7VHN) có đúng 1 trong 3 RBD ở tư thế dựng — đó là chuỗi A, màu xanh dương."
+          }
+        },
+        {
+          "source": "RCSB PDB 7VHN",
+          "text": {
+            "en": "Because it sits on the surface and controls entry, the spike is the main target of neutralizing antibodies and of COVID-19 vaccines.",
+            "vi": "Vì nằm ở mặt ngoài và quyết định việc xâm nhập, gai spike là mục tiêu chính của kháng thể trung hòa và của các vaccine COVID-19."
+          }
+        }
+      ],
+      "id": "spike-protein",
+      "model": "models/spike-protein.glb",
+      "name": {
+        "en": "SARS-CoV-2 spike",
+        "vi": "Gai spike của SARS-CoV-2"
+      },
+      "parts": [
+        {
+          "id": "chain-a",
+          "name": {
+            "en": "Chain A — RBD up",
+            "vi": "Chuỗi A — RBD dựng lên"
+          },
+          "note": {
+            "en": "The only copy in this model whose RBD is in the up position, ready to grip ACE2.",
+            "vi": "Bản sao duy nhất trong mô hình này có RBD ở tư thế dựng, sẵn sàng bám ACE2."
+          }
+        },
+        {
+          "id": "chain-b",
+          "name": {
+            "en": "Chain B — RBD down",
+            "vi": "Chuỗi B — RBD nằm xuống"
+          },
+          "note": {
+            "en": "Its RBD is folded down against the spike body, unable to reach ACE2 for now.",
+            "vi": "RBD gập xuống sát thân gai, tạm thời chưa bám được ACE2."
+          }
+        },
+        {
+          "id": "chain-c",
+          "name": {
+            "en": "Chain C — RBD down",
+            "vi": "Chuỗi C — RBD nằm xuống"
+          },
+          "note": {
+            "en": "Its RBD is folded down against the spike body, unable to reach ACE2 for now.",
+            "vi": "RBD gập xuống sát thân gai, tạm thời chưa bám được ACE2."
+          }
+        }
+      ],
+      "role": {
+        "en": "Uses its receptor-binding domain (RBD) to grip the ACE2 protein on human cells, opening the way for the virus to get inside.",
+        "vi": "Dùng vùng gắn thụ thể (RBD) để bám vào protein ACE2 trên tế bào người, mở đường cho virus chui vào trong."
+      },
+      "size": {
+        "en": "About 20 nm from the viral membrane",
+        "vi": "Khoảng 20 nm tính từ màng virus"
+      },
+      "tagline": {
+        "en": "The 'key' the virus uses to enter cells",
+        "vi": "Chiếc 'chìa khóa' giúp virus xâm nhập tế bào"
+      },
+      "where": {
+        "en": "Sticking out of the SARS-CoV-2 envelope — the 'crown' (corona) seen in microscope images.",
+        "vi": "Nhô ra từ vỏ của virus SARS-CoV-2 — chính là các 'vương miện' (corona) trong ảnh kính hiển vi."
+      }
+    },
+    {
+      "accent": "#2dd4bf",
+      "credit": {
+        "author": "Justin",
+        "license": "CC BY 4.0",
+        "title": "Mechanisms of Ribosome Stalling by SecM at Multiple Elongation Steps · PDB 3JBU",
+        "url": "https://3d.nih.gov/entries/3DPX-023584"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, §15.5",
+          "text": {
+            "en": "A ribosome has two subunits: the large 50S and small 30S (together called 70S in bacteria). Human cytoplasmic ribosomes are 80S (60S + 40S).",
+            "vi": "Ribosome gồm 2 tiểu đơn vị: lớn 50S và nhỏ 30S (cộng lại gọi là 70S ở vi khuẩn). Ở người, ribosome tế bào chất là 80S (60S + 40S)."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, §15.5",
+          "text": {
+            "en": "The peptide bonds linking amino acids are catalysed by the large subunit's rRNA itself — the ribosome is a ribozyme, an enzyme made of RNA.",
+            "vi": "Liên kết peptide nối các axit amin được xúc tác bởi chính rRNA của tiểu đơn vị lớn — ribosome là một ribozyme, một enzyme làm bằng RNA."
+          }
+        },
+        {
+          "source": "RCSB PDB 3JBU",
+          "text": {
+            "en": "This structure (PDB 3JBU) catches the ribosome mid-shift, stalled: a tRNA sits in the P site, holding a young SecM protein chain stuck in the exit tunnel.",
+            "vi": "Cấu trúc này (PDB 3JBU) 'chụp' ribosome giữa ca làm việc rồi bị khựng lại: một tRNA nằm ở vị trí P, mang theo chuỗi protein non SecM bị kẹt trong đường hầm thoát."
+          }
+        }
+      ],
+      "id": "ribosome",
+      "model": "models/ribosome.glb",
+      "name": {
+        "en": "Ribosome (70S)",
+        "vi": "Ribosome 70S"
+      },
+      "parts": [
+        {
+          "id": "large",
+          "name": {
+            "en": "Large subunit (50S)",
+            "vi": "Tiểu đơn vị lớn 50S"
+          },
+          "note": {
+            "en": "Built from 23S and 5S rRNAs plus 30+ L proteins; peptide bonds form here and the young protein chain leaves through the exit tunnel.",
+            "vi": "Gồm rRNA 23S và 5S cùng hơn 30 protein L; là nơi liên kết peptide hình thành và chuỗi protein non chui ra qua đường hầm thoát."
+          }
+        },
+        {
+          "id": "small",
+          "name": {
+            "en": "Small subunit (30S)",
+            "vi": "Tiểu đơn vị nhỏ 30S"
+          },
+          "note": {
+            "en": "Built from 16S rRNA plus about 20 S proteins; this is where mRNA is read and matched against tRNAs.",
+            "vi": "Gồm rRNA 16S và khoảng 20 protein S; là nơi mRNA được đọc và đối chiếu với tRNA."
+          }
+        },
+        {
+          "id": "trna",
+          "name": {
+            "en": "tRNA + mRNA",
+            "vi": "tRNA + mRNA"
+          },
+          "note": {
+            "en": "The P-site glycine tRNA, the mRNA segment it is reading, and the young SecM chain — mostly hidden in the cleft between the subunits.",
+            "vi": "tRNA mang glycine ở vị trí P, đoạn mRNA nó đang đọc, và chuỗi SecM non — hầu hết nằm khuất trong khe giữa hai tiểu đơn vị."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "Parts are grouped from the 3JBU structure's own chains (each mesh face assigned by its nearest atom). The tRNA + mRNA group is small and sits deep in the cleft between the subunits, so it is hard to see until selected. The model was reduced from 319,204 to 149,928 triangles for fast web loading; its overall shape is unchanged.",
+        "vi": "Các phần được gom từ chính các chuỗi của cấu trúc 3JBU (mỗi mặt lưới được gán theo nguyên tử gần nhất). Nhóm tRNA + mRNA rất nhỏ và nằm sâu trong khe giữa hai tiểu đơn vị nên khó nhìn khi chưa chọn. Mô hình đã giảm từ 319.204 xuống 149.928 tam giác để tải nhanh trên web; hình dạng tổng thể giữ nguyên."
+      },
+      "role": {
+        "en": "Reads the mRNA message and links amino acids in the exact order it specifies to build a protein.",
+        "vi": "Đọc bản tin mRNA và nối các axit amin theo đúng trình tự để tạo thành protein."
+      },
+      "size": {
+        "en": "About 20–25 nm across",
+        "vi": "Khoảng 20–25 nm"
+      },
+      "tagline": {
+        "en": "The translation machine — the cell's protein factory",
+        "vi": "Cỗ máy dịch mã — nhà máy sản xuất protein"
+      },
+      "where": {
+        "en": "In the cytoplasm of every cell; this model is the ribosome of the bacterium E. coli.",
+        "vi": "Trong tế bào chất của mọi tế bào; mô hình này là ribosome của vi khuẩn E. coli."
+      }
+    },
+    {
+      "accent": "#a3e635",
+      "credit": {
+        "author": "Danilo Vernoslov",
+        "license": "CC BY 4.0",
+        "title": "Human ATP synthase state 2 (combined) · PDB 8H9T",
+        "url": "https://3d.nih.gov/entries/3DPX-023357"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, §7.4",
+          "text": {
+            "en": "Protons flowing through the membrane part (Fo) spin the c-ring and the γ shaft; the turning shaft cycles the F1 head through shape changes that stamp out ATP.",
+            "vi": "Proton chảy qua phần Fo ở màng làm vòng c và trục γ quay; trục quay khiến đầu F1 thay đổi hình dạng theo chu kỳ và 'đóng dấu' ra ATP."
+          }
+        },
+        {
+          "source": "Noji et al., Nature 385 (1997) — https://doi.org/10.1038/385299a0",
+          "text": {
+            "en": "In 1997, scientists filmed the F1 shaft actually rotating as it ran in reverse on ATP — direct proof that this is a rotary motor.",
+            "vi": "Năm 1997, các nhà khoa học đã quay phim được trục của F1 thật sự xoay khi phân giải ATP chạy ngược — bằng chứng trực tiếp đây là một động cơ quay."
+          }
+        },
+        {
+          "source": "RCSB PDB 8H9T",
+          "text": {
+            "en": "This structure (PDB 8H9T) is human ATP synthase caught in 'state 2' of its rotary cycle.",
+            "vi": "Cấu trúc này (PDB 8H9T) là ATP synthase của người ở 'trạng thái 2' trong chu trình quay của nó."
+          }
+        }
+      ],
+      "id": "atp-synthase",
+      "model": "models/atp-synthase.glb",
+      "name": {
+        "en": "ATP synthase",
+        "vi": "ATP synthase"
+      },
+      "parts": [
+        {
+          "id": "f1",
+          "name": {
+            "en": "F1 head",
+            "vi": "Đầu F1"
+          },
+          "note": {
+            "en": "The ball-shaped catalytic head: three α and three β subunits (where ATP is made), plus the δ, ε and OSCP subunits.",
+            "vi": "Cụm xúc tác hình quả bóng gồm 3 chuỗi α + 3 chuỗi β (nơi ATP được tạo ra) cùng các tiểu đơn vị δ, ε và OSCP."
+          }
+        },
+        {
+          "id": "shaft",
+          "name": {
+            "en": "Central shaft (γ)",
+            "vi": "Trục trung tâm γ"
+          },
+          "note": {
+            "en": "A single γ subunit running down the centre from the F1 head to the c-ring — the rotating shaft itself.",
+            "vi": "Một chuỗi γ duy nhất chạy xuyên tâm từ đầu F1 xuống vòng c — chính là chiếc trục quay."
+          }
+        },
+        {
+          "id": "fo",
+          "name": {
+            "en": "Fo base + peripheral stalk",
+            "vi": "Đế Fo + cuống ngoài"
+          },
+          "note": {
+            "en": "The membrane-embedded part: subunit a, the 8-subunit c-ring, small subunits e, f, g, and the peripheral stalk (b, d, F6) running up the side to stop the F1 head from spinning along.",
+            "vi": "Phần cắm trong màng: tiểu đơn vị a, vòng c gồm 8 tiểu đơn vị c, các tiểu đơn vị nhỏ e, f, g và cuống ngoài (b, d, F6) chạy dọc bên hông giữ đầu F1 khỏi quay theo."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The three selectable parts are a teaching grouping, not physically separate blocks: the F1 group contains α, β, δ, ε and OSCP; the shaft group is the γ subunit alone; the Fo group contains a, the c-ring, e, f, g, two small associated subunits and the peripheral stalk b, d, F6 (whose job is to hold the F1 head still).",
+        "vi": "Ba phần chọn được là cách gom nhóm phục vụ học tập, không phải ranh giới vật lý tách rời: nhóm F1 gồm α, β, δ, ε, OSCP; nhóm trục chỉ gồm chuỗi γ; nhóm Fo gồm a, vòng c, e, f, g, hai tiểu đơn vị nhỏ đi kèm và cả cuống ngoài b, d, F6 (cuống này về chức năng giữ đầu F1 đứng yên)."
+      },
+      "role": {
+        "en": "Lets protons flow through to spin its shaft, and uses that rotation to press ADP + Pi into ATP — the cell's universal energy currency.",
+        "vi": "Cho proton chảy qua để quay trục, dùng vòng quay đó ép ADP + Pi thành ATP — nguồn năng lượng chung của tế bào."
+      },
+      "size": {
+        "en": "About 20 nm tall",
+        "vi": "Cao khoảng 20 nm"
+      },
+      "tagline": {
+        "en": "The rotary nano-motor that makes ATP",
+        "vi": "Động cơ quay nano sản xuất ATP"
+      },
+      "where": {
+        "en": "Embedded in the inner mitochondrial membrane (and in thylakoid membranes in chloroplasts, cell membranes in bacteria).",
+        "vi": "Gắn trên màng trong của ti thể (và màng thylakoid ở lục lạp, màng tế bào ở vi khuẩn)."
+      }
+    },
+    {
+      "accent": "#818cf8",
+      "credit": {
+        "author": "Jeff Miller",
+        "license": "CC BY 4.0",
+        "title": "X-RAY STRUCTURE OF THE NUCLEOSOME CORE PARTICLE AT 2.5 A RESOLUTION · PDB 1EQZ",
+        "url": "https://3d.nih.gov/entries/3DPX-021907"
+      },
+      "facts": [
+        {
+          "source": "RCSB PDB 1EQZ",
+          "text": {
+            "en": "Exactly 147 base pairs of DNA wrap about 1.65 turns around a core of eight histones: two copies each of H2A, H2B, H3 and H4.",
+            "vi": "Đúng 147 cặp base DNA quấn khoảng 1,65 vòng quanh một lõi 8 protein histone: 2 bản sao mỗi loại H2A, H2B, H3 và H4."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 14 (DNA Structure and Function)",
+          "text": {
+            "en": "Nucleosomes line up like 'beads on a string' — this multi-level coiling is how about 2 metres of DNA in each cell fits into a nucleus a few micrometres wide.",
+            "vi": "Nucleosome nối tiếp nhau như 'chuỗi hạt trên sợi chỉ' — nhờ cách cuộn nhiều lớp này mà khoảng 2 mét DNA của mỗi tế bào nhét vừa vào nhân rộng vài micromet."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 14 (DNA Structure and Function)",
+          "text": {
+            "en": "Histone 'tails' sticking out carry chemical marks (such as acetyl and methyl groups) that switch genes on and off — the basis of epigenetics.",
+            "vi": "Các 'đuôi' histone thò ra ngoài mang những dấu hóa học (như acetyl, methyl) giúp bật/tắt gen — nền tảng của biểu sinh học (epigenetics)."
+          }
+        }
+      ],
+      "id": "nucleosome",
+      "model": "models/nucleosome.glb",
+      "name": {
+        "en": "Nucleosome",
+        "vi": "Nucleosome"
+      },
+      "parts": [
+        {
+          "id": "dna",
+          "name": {
+            "en": "DNA (147 bp)",
+            "vi": "DNA (147 cặp base)"
+          },
+          "note": {
+            "en": "The DNA double helix wound 1.65 turns around the histone core — select this part to see the wrap clearly with the core dimmed.",
+            "vi": "Sợi DNA kép quấn 1,65 vòng quanh lõi histone — chọn phần này để thấy rõ vòng quấn khi lõi được làm mờ."
+          }
+        },
+        {
+          "id": "histone",
+          "name": {
+            "en": "Histone core (8 proteins)",
+            "vi": "Lõi histone (8 protein)"
+          },
+          "note": {
+            "en": "Two copies each of H2A, H2B, H3 and H4 forming the spool; histone tails stick out from it.",
+            "vi": "Hai bản sao mỗi loại H2A, H2B, H3, H4 ghép thành ống chỉ; các đuôi histone thò ra ngoài."
+          }
+        }
+      ],
+      "role": {
+        "en": "The first level of DNA compaction — and a gatekeeper controlling which DNA stretches are open for gene reading.",
+        "vi": "Cuộn DNA gọn lại ở cấp độ đầu tiên và kiểm soát đoạn DNA nào được 'mở' ra để đọc gen."
+      },
+      "size": {
+        "en": "A disc about 11 nm wide and 6 nm thick",
+        "vi": "Đĩa rộng khoảng 11 nm, dày khoảng 6 nm"
+      },
+      "tagline": {
+        "en": "The first spool DNA winds onto",
+        "vi": "Ống chỉ đầu tiên mà DNA quấn vào"
+      },
+      "where": {
+        "en": "In the cell nucleus, all along the chromatin fibre.",
+        "vi": "Trong nhân tế bào, dọc khắp sợi nhiễm sắc (chromatin)."
       }
     }
   ]
