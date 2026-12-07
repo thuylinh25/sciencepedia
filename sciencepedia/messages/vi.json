@@ -948,7 +948,7 @@
   "periodicTable": {
     "title": "Bảng tuần hoàn tương tác",
     "subtitle": "118 nguyên tố hoá học trong một bảng sống: bấm vào từng ô để xem cấu hình electron, mô hình nguyên tử 3D và câu chuyện đằng sau mỗi nguyên tố.",
-    "metaDescription": "Khám phá bảng tuần hoàn tương tác của Sciencepedia: đủ 118 nguyên tố với dữ liệu khoa học, mô hình nguyên tử 3D, phòng thí nghiệm thử lửa, so sánh nguyên tố và trò chơi ôn tập.",
+    "metaDescription": "Khám phá bảng tuần hoàn tương tác của Sciencepedia: đủ 118 nguyên tố với dữ liệu khoa học, mô hình nguyên tử 3D, phòng thí nghiệm thử lửa và so sánh nguyên tố.",
     "sourceNote": "Dữ liệu: Periodic-Table-JSON (Bowserinator), giấy phép CC BY-SA 3.0, biên soạn từ Wikipedia. Trường nào nguồn không có, trang để trống thay vì đoán.",
     "searchPlaceholder": "Tìm theo tên, ký hiệu hoặc số hiệu… (vd: sắt, Fe, 26)",
     "clearFilters": "Xoá bộ lọc",
@@ -1045,40 +1045,6 @@
       "max": "Tối đa 3 nguyên tố.",
       "atomicNumber": "Số hiệu nguyên tử",
       "remove": "Bỏ {symbol}"
-    },
-    "quiz": {
-      "title": "Chế độ học tập",
-      "subtitle": "Ôn bảng tuần hoàn bằng câu hỏi trắc nghiệm: ký hiệu, nhóm nguyên tố, số hiệu và cấu hình electron.",
-      "start": "Bắt đầu",
-      "next": "Câu tiếp",
-      "finish": "Xem kết quả",
-      "playAgain": "Chơi lại",
-      "score": "Điểm",
-      "xpTotal": "Tổng XP",
-      "bestStreak": "Chuỗi đúng dài nhất",
-      "questionOf": "Câu {current}/{total}",
-      "correct": "Đúng!",
-      "wrong": "Chưa đúng — đáp án là {answer}.",
-      "difficulty": {
-        "beginner": "Cơ bản",
-        "intermediate": "Trung bình",
-        "advanced": "Nâng cao"
-      },
-      "qSymbolToName": "Ký hiệu {symbol} là nguyên tố nào?",
-      "qNameToSymbol": "Nguyên tố {name} có ký hiệu gì?",
-      "qCategory": "{name} thuộc nhóm nguyên tố nào?",
-      "qAtomicNumber": "Số hiệu nguyên tử của {name} là bao nhiêu?",
-      "qConfig": "Cấu hình electron rút gọn của {name} là gì?",
-      "resultTitle": "Hoàn thành!",
-      "resultLine": "Bạn đúng {correct}/{total} câu và nhận {xp} XP.",
-      "badges": {
-        "first": "Bước đầu tiên",
-        "xp100": "100 XP",
-        "xp300": "300 XP",
-        "perfect": "Vòng hoàn hảo",
-        "streak5": "Chuỗi 5 câu đúng"
-      },
-      "earnedBadge": "Huy hiệu mới: {name}"
     }
   },
   "microWorld": {

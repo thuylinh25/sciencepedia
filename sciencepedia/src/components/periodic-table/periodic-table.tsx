@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, Scale, Search, X } from "lucide-react";
+import { Scale, Search, X } from "lucide-react";
 
 import {
   CATEGORY_COLORS,
@@ -30,22 +29,13 @@ import { FlameLab } from "./flame-lab";
 import { PeriodicGrid } from "./periodic-grid";
 import { StoriesSection } from "./stories-section";
 
-const Quiz = dynamic(() => import("./quiz").then((mod) => mod.Quiz), {
-  ssr: false,
-  loading: () => (
-    <div className="grid place-items-center py-10">
-      <Loader2 className="size-5 animate-spin text-muted-foreground" />
-    </div>
-  ),
-});
-
 const selectClass =
   "h-9 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none";
 
 /**
  * Khối khám phá chính của trang Bảng tuần hoàn: tìm kiếm + lọc tức thì
  * (ô không khớp bị làm mờ, không biến mất), lưới 118 ô, panel chi tiết,
- * khay so sánh, và các mục Thử lửa / Câu chuyện / Học tập bên dưới.
+ * khay so sánh, và các mục Thử lửa / Câu chuyện bên dưới.
  */
 export function PeriodicTableExplorer() {
   const t = useTranslations("periodicTable");
@@ -227,7 +217,6 @@ export function PeriodicTableExplorer() {
 
       <FlameLab />
       <StoriesSection onSelect={setSelected} />
-      <Quiz />
 
       {/* Khay so sánh nổi */}
       {compare.length > 0 && (
