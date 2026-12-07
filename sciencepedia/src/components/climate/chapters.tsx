@@ -1,12 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import { Award, Check, Copy } from "lucide-react";
-import { toast } from "sonner";
 
-import { Link } from "@/i18n/navigation";
 import {
   CO2_ANNUAL_FULL,
   FORK_YEAR,
@@ -27,7 +23,6 @@ import {
 import { cn } from "@/lib/utils";
 import { SeriesChart } from "./charts";
 import { useNumberFmt } from "./format";
-import { BADGE_IDS, type BadgeId } from "./achievements";
 
 /**
  * Năm chương của hành trình khí hậu, xếp dưới bảng điều khiển. Mọi biểu
@@ -41,10 +36,6 @@ export type ClimateCtx = {
   onSelectScenario: (s: ScenarioKey) => void;
   birthYear: number | null;
   onBirthYearChange: (y: number | null) => void;
-  badges: BadgeId[];
-  scenariosSeen: ScenarioKey[];
-  maxYear: number;
-  onOpenSources: () => void;
 };
 
 const PANEL =
@@ -439,31 +430,11 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
 
 /* ------------------------------------------------------------------ Ch.5 */
 
-function Chapter5({ ctx }: { ctx: ClimateCtx }) {
+function Chapter5() {
   const t = useTranslations("earthClimate.chapters.ch5");
-  const ta = useTranslations("earthClimate.achievements");
-  const tNav = useTranslations("nav");
   const fmt = useNumberFmt();
-  const [copied, setCopied] = useState(false);
 
   const gap = scenarioAnchor("ssp585", 2100) - scenarioAnchor("ssp126", 2100);
-
-  const copyShare = async () => {
-    const text = t("shareText", {
-      maxYear: ctx.maxYear,
-      scenarios: ctx.scenariosSeen.length,
-      badges: ctx.badges.length,
-      total: BADGE_IDS.length,
-    });
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      toast.success(t("copied"));
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      toast.error(t("copyFailed"));
-    }
-  };
 
   return (
     <Section n={5}>
@@ -488,80 +459,6 @@ function Chapter5({ ctx }: { ctx: ClimateCtx }) {
           </div>
         ))}
       </div>
-
-      <div className={cn(PANEL, "mt-4")}>
-        <h3 className="flex items-center gap-2 font-semibold text-white">
-          <Award className="size-5 text-amber-300" />
-          {ta("title")}
-        </h3>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {BADGE_IDS.map((id) => {
-            const unlocked = ctx.badges.includes(id);
-            return (
-              <li
-                key={id}
-                className={cn(
-                  "rounded-2xl border p-3.5",
-                  unlocked
-                    ? "border-amber-300/40 bg-amber-300/[0.08]"
-                    : "border-white/10 bg-white/[0.02] opacity-55",
-                )}
-              >
-                <Award
-                  className={cn("size-6", unlocked ? "text-amber-300" : "text-white/40")}
-                />
-                <p className="mt-2 text-sm font-bold text-white">{ta(`items.${id}.name`)}</p>
-                <p className="mt-1 text-xs leading-relaxed text-white/55">
-                  {ta(`items.${id}.desc`)}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div className="mt-4 rounded-3xl border border-sky-400/25 bg-gradient-to-br from-sky-400/[0.12] via-[#0f172a]/80 to-green-400/[0.08] p-5 sm:p-6">
-        <h3 className="font-display text-xl font-bold text-white">{t("shareTitle")}</h3>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-white/70">
-          {t("shareSummary", {
-            maxYear: ctx.maxYear,
-            scenarios: ctx.scenariosSeen.length,
-            badges: ctx.badges.length,
-            total: BADGE_IDS.length,
-          })}
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={copyShare}
-            className="inline-flex items-center gap-2 rounded-full bg-sky-400 px-4 py-2 text-sm font-bold text-[#04263b] transition hover:bg-sky-300 focus-visible:ring-[3px] focus-visible:ring-sky-200/60 focus-visible:outline-none"
-          >
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-            {copied ? t("copied") : t("copyShare")}
-          </button>
-          <button
-            type="button"
-            onClick={ctx.onOpenSources}
-            className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 transition hover:bg-white/10"
-          >
-            {t("openSources")}
-          </button>
-          <span className="flex gap-2">
-            <Link
-              href="/earth-live"
-              className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 transition hover:bg-white/10"
-            >
-              {tNav("earthLive")}
-            </Link>
-            <Link
-              href="/human-atlas"
-              className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 transition hover:bg-white/10"
-            >
-              {tNav("humanAtlas")}
-            </Link>
-          </span>
-        </div>
-      </div>
     </Section>
   );
 }
@@ -575,7 +472,7 @@ export function ClimateChapters({ ctx }: { ctx: ClimateCtx }) {
       <Chapter2 ctx={ctx} />
       <Chapter3 ctx={ctx} />
       <Chapter4 ctx={ctx} />
-      <Chapter5 ctx={ctx} />
+      <Chapter5 />
     </div>
   );
 }

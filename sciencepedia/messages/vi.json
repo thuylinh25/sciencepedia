@@ -1067,39 +1067,6 @@
               "label": "Khoảng cách giữa hai tương lai năm 2100 ở Chương 4 — phần chênh lệch ấy là phần con người còn quyết định được.",
               "source": "IPCC AR6 — SSP1-2.6 so với SSP5-8.5"
             }
-          },
-          "shareTitle": "Hành trình của bạn",
-          "shareSummary": "Bạn đã du hành tới năm {maxYear}, xem {scenarios}/2 kịch bản và mở {badges}/{total} huy hiệu khám phá.",
-          "shareText": "Tôi vừa du hành khí hậu 1880 → {maxYear} trên Sciencepedia: xem Trái Đất nóng lên qua dữ liệu thật của NASA & NOAA và hai kịch bản tới 2100. ({badges}/{total} huy hiệu khám phá)",
-          "copyShare": "Sao chép tóm tắt",
-          "copied": "Đã sao chép",
-          "copyFailed": "Không sao chép được — hãy thử lại.",
-          "openSources": "Xem nguồn dữ liệu"
-        }
-      },
-      "achievements": {
-        "title": "Huy hiệu khám phá",
-        "unlocked": "Huy hiệu mới: {name}",
-        "items": {
-          "firstScrub": {
-            "name": "Bước kéo đầu tiên",
-            "desc": "Kéo thanh thời gian lần đầu."
-          },
-          "reach2100": {
-            "name": "Tới năm 2100",
-            "desc": "Đưa đồng hồ tới cuối thế kỷ."
-          },
-          "bothScenarios": {
-            "name": "Hai thế giới",
-            "desc": "Xem cả hai kịch bản SSP1-2.6 và SSP5-8.5."
-          },
-          "allLayers": {
-            "name": "Đủ ba lớp",
-            "desc": "Bật cả ba lớp dữ liệu trên địa cầu."
-          },
-          "allChapters": {
-            "name": "Đủ năm chương",
-            "desc": "Đọc hết năm chương của hành trình."
           }
         }
       },
