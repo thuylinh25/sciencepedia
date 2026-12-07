@@ -6,42 +6,24 @@ import { Scaling, Sparkles } from "lucide-react";
 
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
-import { CountUp } from "@/components/layout/count-up";
 
 /**
- * Hero: tiêu đề + một câu giới thiệu + hàng số liệu.
+ * Hero: tiêu đề + một câu giới thiệu + chip thang kích thước.
  *
- * Hàng số liệu đến từ brief định vị đa lĩnh vực 2026-12-04 của Linh
- * (mockup đã duyệt): các con số đều TỰ TÍNH từ dữ liệu thật nên không
- * thể lạc hậu lặng lẽ — khác hẳn các thanh số liệu viết tay từng bị gỡ
- * trước đây. Nút "Khám phá ngay" đi kèm trong cùng brief, đã lên live
- * rồi bị Linh bỏ ngay chiều 2026-12-04 sau khi thấy bản thật; hero
- * không nút là trạng thái mọi đời của nó đều quay về.
- *
- * Từ 2026-12-07 (PR C của redesign Bento): dải số liệu là một dải kính
- * NĂM con số có đếm lên — bài viết + lĩnh vực từ `getSiteStats`, mô hình
- * từ số entry "live" của registry Thế giới vi mô, hành tinh từ
- * `PLANETS.length`, và 118 nguyên tố là hằng số của chính bảng tuần
- * hoàn. Số "công cụ" rời hero từ đây: ba thế giới ngay dưới hero đã tự
- * liệt kê chúng, đếm lại ở đây là nói hai lần.
+ * Dải số liệu (năm con số đếm lên: bài viết, mô hình, nguyên tố, hành
+ * tinh, lĩnh vực — tự tính từ dữ liệu thật, thành dải kính ở PR C của
+ * redesign Bento 2026-12-07) đã bị LINH BỎ hẳn chiều 2026-12-07 bằng
+ * ảnh chụp khoanh đỏ, chỉ vài giờ sau khi lên live. Đừng lắp lại: các
+ * con số đó vẫn tới được ở chính các trang công cụ và hub tương ứng,
+ * hero chỉ còn tiêu đề, một câu giới thiệu và chip thang. Nút "Khám
+ * phá ngay" của brief 2026-12-04 cũng đã bị bỏ ngay khi thấy bản thật;
+ * hero không nút, không số là trạng thái Linh chốt.
  *
  * Ô tìm kiếm vẫn ở header (đứng trên MỌI trang); hàng chip lĩnh vực bị
  * bỏ hẳn 2026-12-04 — lĩnh vực tới được qua menu Khám phá, mục "Duyệt
  * theo lĩnh vực" ở dưới và trang Danh mục.
  */
-export function Hero({
-  articles,
-  models,
-  elements,
-  planets,
-  fields,
-}: {
-  articles: number;
-  models: number;
-  elements: number;
-  planets: number;
-  fields: number;
-}) {
+export function Hero() {
   const t = useTranslations("home");
   const reduced = useReducedMotion();
 
@@ -135,13 +117,16 @@ export function Hero({
           dải cao hơn mà vẫn nét thì phải có tệp lớn hơn — chọn tệp theo TỈ LỆ
           3:1 trước, rồi mới tới số điểm ảnh. */}
       {/* Sửa mobile 2026-12-07 (sau PR C): dưới `sm` dải neo vào ĐÁY hero
-          thay vì `top-[49%]`. Phần trăm đó chỉnh từ đời hero ngắn; hero nay
-          dài thêm eyebrow hành trình + chip thang + dải kính năm số (gói ba
-          hàng ở 375px) nên điểm 49% rơi đúng vào thẻ số liệu và thẻ kính
-          `backdrop-blur` phủ kín lõi thiên hà — Linh báo từ ảnh chụp iPhone
-          SE. Neo đáy + đệm dưới `pb-[19rem]` ở khối nội dung (xem dưới) để
-          thẻ số kết thúc phía trên dải; từ `sm` trở lên khôi phục nguyên
-          `top-[49%]` vì ở các bề ngang đó hình học cũ vẫn đúng. */}
+          thay vì `top-[49%]`. Phần trăm đó chỉnh từ đời hero ngắn; hero
+          dài thêm eyebrow hành trình + chip thang + (khi đó) dải kính năm
+          số nên điểm 49% rơi đúng vào vùng nội dung và thẻ kính
+          `backdrop-blur` phủ kín lõi thiên hà — Linh báo từ ảnh chụp
+          iPhone SE. Neo đáy + đệm dưới `pb-[19rem]` ở khối nội dung (xem
+          dưới) để khối chữ kết thúc phía trên dải; dải số liệu sau đó đã
+          bị bỏ hẳn (ghi chú đầu tệp) nhưng đệm giữ nguyên: nó là khoảng
+          chừa cho chính dải thiên hà neo đáy này. Từ `sm` trở lên khôi
+          phục nguyên `top-[49%]` vì ở các bề ngang đó hình học cũ vẫn
+          đúng. */}
       <div
         aria-hidden
         className="pointer-events-none absolute right-0 bottom-0 h-[17.5rem] w-[26rem] [mask-image:radial-gradient(20rem_10rem_at_76%_50%,#000_24%,rgba(0,0,0,0.5)_52%,transparent_78%)] sm:top-[49%] sm:bottom-auto lg:inset-0 lg:top-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
@@ -275,58 +260,6 @@ export function Hero({
             <Scaling aria-hidden className="size-4 shrink-0 text-primary" />
             {t("heroScaleChip")}
           </motion.p>
-
-          {/* Dải số liệu (brief định vị 2026-12-04; thành dải kính năm số
-              ở PR C 2026-12-07): số tự tính từ dữ liệu (ghi chú đầu tệp);
-              nhãn bài viết làm tròn xuống theo trăm để con số in ra không
-              bao giờ vượt sự thật — và `CountUp` đếm tới đúng số đã làm
-              tròn đó rồi mới hiện chuỗi "100+", nên không có khung hình
-              nào hiện một con số lớn hơn sự thật đã in. Đếm lên dùng lại
-              component của thư viện cá nhân (`layout/count-up`): HTML
-              đầu tiên đã mang con số cuối, người tắt JS vẫn đọc đúng.
-
-              KHÔNG quay lại dạng badge rời: năm viên thuốc rời đọc như
-              thẻ lọc, còn một dải kính liền với vạch ngăn đọc như bảng
-              thông số của hiện vật — đúng ngôn ngữ "bảo tàng" của khung
-              hành trình. `divide-x` trên hàng gói: khi dải gói xuống hai
-              hàng ở bề ngang hẹp, ô đầu hàng hai vẫn mang vạch ngăn trái
-              — ở độ mờ white/8 nó gần như vô hình, chấp nhận thay vì
-              thêm một tầng CSS chỉ để giấu nó. */}
-          <motion.div
-            {...rise(0.24)}
-            className="mt-8 w-fit max-w-full rounded-2xl border border-white/[0.12] bg-white/[0.04] backdrop-blur-xl"
-          >
-            <ul className="flex flex-wrap divide-x divide-white/[0.08]">
-              {[
-                {
-                  value:
-                    articles >= 100 ? Math.floor(articles / 100) * 100 : articles,
-                  formatted:
-                    articles >= 100
-                      ? `${Math.floor(articles / 100) * 100}+`
-                      : `${articles}`,
-                  label: t("heroStatArticles"),
-                },
-                { value: models, formatted: `${models}`, label: t("heroStatModels") },
-                {
-                  value: elements,
-                  formatted: `${elements}`,
-                  label: t("heroStatElements"),
-                },
-                { value: planets, formatted: `${planets}`, label: t("heroStatPlanets") },
-                { value: fields, formatted: `${fields}`, label: t("heroStatFields") },
-              ].map((stat) => (
-                <li key={stat.label} className="px-4 py-3 sm:px-5">
-                  <span className="block text-3xl font-extrabold tabular-nums text-white">
-                    <CountUp value={stat.value} formatted={stat.formatted} />
-                  </span>
-                  <span className="mt-0.5 block text-[13px] text-white/65">
-                    {stat.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
 
           {/* Lịch sử của khoảng trống này (đã rút gọn): bốn lượt thử lấp
               nó — nút lớn, chip, card công cụ, thẻ nội dung động — đều bị
