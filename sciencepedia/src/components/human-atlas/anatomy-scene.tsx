@@ -2105,14 +2105,32 @@ export default function AnatomyScene({
         // hình. Trước chỉ kéo trục dọc; zoom theo con trỏ dời tâm sang ngang, thu
         // nhỏ lại là mô hình nằm lệch hẳn một bên. Chỉ dời vuông góc hướng nhìn:
         // khoảng cách và góc xoay giữ nguyên.
+        const rect = usableRect();
         const dir = recenterDir.copy(camera.position).sub(controls.target).normalize();
-        const want = frameBox(currentBox(), dir, usableRect()).target;
+        const want = frameBox(currentBox(), dir, rect).target;
         const delta = recenterDelta.copy(want).sub(controls.target);
         delta.addScaledVector(dir, -delta.dot(dir));
         if (delta.lengthSq() > 1e-8) {
           delta.multiplyScalar(0.25);
           controls.target.add(delta);
           camera.position.add(delta);
+          dirty = true;
+        }
+        // Độ lệch khung (view offset) cũng kéo dần về giá trị khớp vùng trống
+        // HIỆN TẠI, như tâm ở trên. Trước đây chỉ `fit()`/`recenter()` đặt nó từ
+        // một ảnh chụp vùng trống tại một thời điểm: sau khi đặt, canvas hay
+        // thanh công cụ chỉ cần DỜI chỗ tương đối với nhau (không đổi cỡ — cỡ
+        // đổi thì đã có resize/recenter lo) là độ lệch thành cũ vĩnh viễn, trong
+        // khi khoảng cách vẫn đúng theo vùng trống mới. Hệ quả đo được trên máy
+        // Linh 2026-12-07: bộ xương đúng cỡ 88% vùng trống nhưng tâm cao hơn
+        // tâm vùng trống 34px, hộp sọ lọt hẳn ra ngoài mép trên. Kéo dần ở đây
+        // thì bất kỳ độ lệch cũ nào cũng tự lành trong vài khung hình.
+        const wantOffsetX = centerOffsetX(rect, frameHalfPx);
+        const wantOffsetY = rect.h / 2 - (rect.top + rect.bottom) / 2;
+        const nextOffsetX = offsetX + (wantOffsetX - offsetX) * 0.25;
+        const nextOffsetY = offsetY + (wantOffsetY - offsetY) * 0.25;
+        if (Math.abs(nextOffsetX - offsetX) > 0.01 || Math.abs(nextOffsetY - offsetY) > 0.01) {
+          applyOffset(nextOffsetX, nextOffsetY);
           dirty = true;
         }
         track.hidden = true;
