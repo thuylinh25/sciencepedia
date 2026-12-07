@@ -18,6 +18,7 @@ import {
   Cake,
   Camera,
   Check,
+  ChevronDown,
   Compass,
   ImageUp,
   Link2,
@@ -65,10 +66,8 @@ import {
   dayWindowStartUtc,
   formatDateTimeInTz,
   formatTimeInTz,
-  fromInputValueInTz,
   gmtOffsetLabel,
   localDayTimeUtc,
-  toInputValueInTz,
   utcToWallParts,
   wallTimeToUtc,
 } from "@/lib/night-sky/timezone";
@@ -129,6 +128,7 @@ import {
   type SkySelectionPos,
 } from "@/components/night-sky/sky-canvas";
 import { SkyDeck } from "@/components/night-sky/sky-deck";
+import { SkyCalendar } from "@/components/night-sky/sky-calendar";
 import { ObjectSearch } from "@/components/night-sky/object-search";
 import { VisiblePanel } from "@/components/night-sky/visible-panel";
 import {
@@ -466,6 +466,7 @@ export function NightSky() {
   const [activeMoment, setActiveMoment] = useState<ActiveMoment | null>(null);
   const [birthdayOpen, setBirthdayOpen] = useState(false);
   const [birthdayDate, setBirthdayDate] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [capturePulse, setCapturePulse] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [tourNotice, setTourNotice] = useState(false);
@@ -706,6 +707,29 @@ export function NightSky() {
     tz,
     locale,
   ]);
+  /* Sự kiện theo THÁNG cho lịch chọn ngày (SkyCalendar): cùng module
+     upcomingSkyEvents với hàng chip ở trên, chỉ khác điểm dò — chip
+     dò từ "bây giờ" thật, lịch dò từ đầu tháng đang lật xem để tháng
+     nào cũng có tên sự kiện của tháng đó. Lọc lại đúng tháng theo
+     giờ tường của nơi đang xem trước khi trả cho lịch. */
+  const eventsForMonth = useCallback(
+    (year: number, month: number): SkyEvent[] => {
+      if (!engine) return [];
+      const start = wallTimeToUtc(tz, {
+        year,
+        month,
+        day: 1,
+        hour: 0,
+        minute: 0,
+      });
+      const probe = new Date(start.getTime() - 2 * 86_400_000);
+      return upcomingSkyEvents(engine, tz, probe, 40).filter((event) => {
+        const parts = utcToWallParts(tz, event.instant);
+        return parts.year === year && parts.month === month;
+      });
+    },
+    [engine, tz],
+  );
 
   /* Thiên thể bấm-chọn được thẳng trên khung (Linh báo 2026-12-04:
      bấm vào một vật thể trong ảnh mà không hiện thông tin). SkyCanvas
@@ -1350,6 +1374,68 @@ export function NightSky() {
     [engine, observer.lat, observer.lon, setViewedTime, time, tour, tz],
   );
 
+  /* Chọn ngày trong lịch: giữ nguyên giờ đang xem, chỉ đổi ngày —
+     đúng cách ô datetime-local cũ xử lý khi người đọc sửa phần
+     ngày. Chọn giờ trong lịch thì ngược lại: giữ ngày, đổi giờ. */
+  const pickCalendarDay = useCallback(
+    (year: number, month: number, day: number) => {
+      const wall = utcToWallParts(tz, time);
+      setViewedTime(
+        wallTimeToUtc(tz, {
+          year,
+          month,
+          day,
+          hour: wall.hour,
+          minute: wall.minute,
+        }),
+      );
+      setActiveMoment(null);
+    },
+    [setViewedTime, time, tz],
+  );
+
+  const pickCalendarTime = useCallback(
+    (hour: number, minute: number) => {
+      const wall = utcToWallParts(tz, time);
+      setViewedTime(
+        wallTimeToUtc(tz, {
+          year: wall.year,
+          month: wall.month,
+          day: wall.day,
+          hour,
+          minute,
+        }),
+      );
+      setActiveMoment(null);
+    },
+    [setViewedTime, time, tz],
+  );
+
+  /* Lịch mở thì Esc đóng, và bấm ra ngoài cụm công cụ cũng đóng —
+     cụm công cụ là cả chồng nổi trên-trái (thanh công cụ + lịch +
+     thẻ khoảnh khắc), bấm trong cụm không đóng. */
+  const stackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCalendarOpen(false);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (
+        stackRef.current &&
+        !stackRef.current.contains(event.target as Node)
+      ) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [calendarOpen]);
+
   /* ------------------------------------------------------------ */
   /* Phase 3 — dòng thời gian, khoảnh khắc, tour, AI               */
   /* ------------------------------------------------------------ */
@@ -1752,6 +1838,10 @@ export function NightSky() {
     </Button>
   );
 
+  /* Giờ tường của thời điểm đang xem — nhãn nút mở lịch
+     (dd/MM/yyyy HH:mm) và trạng thái của lịch đọc từ đây. */
+  const timeWall = utcToWallParts(tz, time);
+
   const tourStop: TourStop | undefined = tour?.stops[tour.playback.index];
   const tourLiveBody =
     tourStop?.kind === "object" && report
@@ -1770,12 +1860,16 @@ export function NightSky() {
           gọn được ở lg), sàn điều khiển thành pill nổi ở đáy. Cụm tối
           (class dark + nền #030817) ở cả hai giao diện sáng/tối của
           trang — phòng tối để ngắm sao. */}
-      <div className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-[min(740px,calc(100%-396px))]">
-      {/* Thẻ công cụ duy nhất kiểu Linear/Arc: hàng đầu là nơi + giờ,
-          phía phải là nút Chia sẻ chính (viền accent) và menu tràn
-          (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép liên kết / Toàn
-          màn hình; hàng thứ hai là bốn mốc preset dạng segmented +
-          chip "Ngày bạn sinh"; dưới cùng là hàng chip sự kiện. */}
+      <div
+        ref={stackRef}
+        className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-[min(740px,calc(100%-396px))]"
+      >
+      {/* Thẻ công cụ duy nhất kiểu Linear/Arc: hàng đầu là nơi + nút
+          giờ (mở lịch chọn ngày — thay ô datetime-local từ 2026-12-07)
+          và menu tràn (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép
+          liên kết / Toàn màn hình; hàng thứ hai là bốn mốc preset
+          dạng segmented + chip "Ngày bạn sinh"; dưới cùng là hàng
+          chip sự kiện. */}
       <div className="rounded-2xl border border-white/10 bg-[#0D1730]/90 p-2.5 shadow-2xl backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2">
           <Select
@@ -1815,19 +1909,22 @@ export function NightSky() {
             {t("useMyLocation")}
           </Button>
 
-          <Input
-            type="datetime-local"
+          <button
+            type="button"
             aria-label={t("timeLabel")}
-            value={toInputValueInTz(tz, time)}
-            onChange={(event) => {
-              const next = fromInputValueInTz(tz, event.target.value);
-              if (next) {
-                setViewedTime(next);
-                setActiveMoment(null);
-              }
-            }}
-            className="w-52 rounded-full border-white/10 bg-white/5 text-slate-100 [color-scheme:dark]"
-          />
+            aria-expanded={calendarOpen}
+            aria-haspopup="dialog"
+            onClick={() => setCalendarOpen((open) => !open)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
+              calendarOpen
+                ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
+                : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
+            )}
+          >
+            {`${String(timeWall.day).padStart(2, "0")}/${String(timeWall.month).padStart(2, "0")}/${timeWall.year} ${String(timeWall.hour).padStart(2, "0")}:${String(timeWall.minute).padStart(2, "0")}`}
+            <ChevronDown aria-hidden className="size-4 opacity-80" />
+          </button>
 
           <div className="flex-1" />
 
@@ -1989,6 +2086,24 @@ export function NightSky() {
           </div>
         )}
       </div>
+
+      {/* Lịch chọn ngày/giờ: mở ngay dưới thẻ công cụ khi bấm nút
+          giờ, cùng mẫu với form ngày sinh ở dưới. "Bây giờ" trong
+          lịch đi qua đúng applyPreset("now") — trả cả khung về mặc
+          định như chip preset — rồi đóng lịch. */}
+      {calendarOpen && (
+        <SkyCalendar
+          tz={tz}
+          time={time}
+          eventsForMonth={eventsForMonth}
+          onPickDay={pickCalendarDay}
+          onPickTime={pickCalendarTime}
+          onNow={() => {
+            applyPreset("now");
+            setCalendarOpen(false);
+          }}
+        />
+      )}
 
       {/* Form nhập ngày sinh + thẻ kết quả: mở ngay dưới thẻ công cụ,
           sát chip vừa bấm ở trên. Cả hai đều có điều kiện (chỉ hiện khi
