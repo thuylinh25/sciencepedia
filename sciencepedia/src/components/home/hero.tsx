@@ -121,12 +121,24 @@ export function Hero() {
           dài thêm eyebrow hành trình + chip thang + (khi đó) dải kính năm
           số nên điểm 49% rơi đúng vào vùng nội dung và thẻ kính
           `backdrop-blur` phủ kín lõi thiên hà — Linh báo từ ảnh chụp
-          iPhone SE. Neo đáy + đệm dưới `pb-[19rem]` ở khối nội dung (xem
-          dưới) để khối chữ kết thúc phía trên dải; dải số liệu sau đó đã
-          bị bỏ hẳn (ghi chú đầu tệp) nhưng đệm giữ nguyên: nó là khoảng
-          chừa cho chính dải thiên hà neo đáy này. Từ `sm` trở lên khôi
-          phục nguyên `top-[49%]` vì ở các bề ngang đó hình học cũ vẫn
-          đúng. */}
+          iPhone SE. Neo đáy + đệm dưới ở khối nội dung (xem dưới) để khối
+          chữ kết thúc phía trên dải. Từ `sm` trở lên khôi phục nguyên
+          `top-[49%]` vì ở các bề ngang đó hình học cũ vẫn đúng.
+
+          Đệm dưới: 19rem → 15rem (tối 2026-12-07, sau khi dải số liệu bị
+          bỏ hẳn). 19rem được cỡ cho hero CÒN dải kính năm số; bỏ dải số
+          mà giữ đệm thì phép neo đáy đẩy đĩa thiên hà xuống xa chip thang
+          một khoảng tối đo được ~80px tới mép sáng của đĩa (~108px tới
+          lõi) — Linh báo từ ảnh chụp điện thoại "ảnh vũ trụ bị thấp quá".
+          Giảm đệm 4rem thì dải (vẫn neo đáy, vẫn cao 17.5rem) dâng lên
+          4rem: mép sáng của đĩa còn cách chip ~16px, hero ngắn đi đúng
+          4rem đó và không còn khoảng chết. Đầu trên của dải trượt lên sau
+          khối chữ ~2.5rem — an toàn vì vùng đó của dải là ảnh tối đã bị
+          mặt nạ làm mờ gần hết (đo: độ sáng tối đa ~70/255, lõi đĩa bắt
+          đầu ở 55px tính từ đỉnh dải), và khối chữ là `relative z-10` vẽ
+          trên dải; cùng nguyên tắc với việc `top-[49%]` ở `sm` cho dải
+          chồng lên vùng nội dung. Đừng tăng đệm lại nếu chưa đo lại vị
+          trí đĩa trong dải. */}
       <div
         aria-hidden
         className="pointer-events-none absolute right-0 bottom-0 h-[17.5rem] w-[26rem] [mask-image:radial-gradient(20rem_10rem_at_76%_50%,#000_24%,rgba(0,0,0,0.5)_52%,transparent_78%)] sm:top-[49%] sm:bottom-auto lg:inset-0 lg:top-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
@@ -178,7 +190,7 @@ export function Hero() {
           dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid min-h-[min(70svh,42rem)] items-center gap-8 pt-10 pb-[19rem] text-star sm:pb-6 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid min-h-[min(70svh,42rem)] items-center gap-8 pt-10 pb-[15rem] text-star sm:pb-6 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Dưới `lg` thiên hà là một lớp `absolute`, và trong CSS phần tử đã
