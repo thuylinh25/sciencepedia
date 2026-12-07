@@ -783,14 +783,14 @@
       "humanAtlas": {
         "title": "Bản đồ cơ thể người 3D",
         "body": "Khám phá giải phẫu cơ thể người qua mô hình 3D tương tác.",
-        "cta": "Mở bản đồ 3D",
+        "cta": "Khám phá",
         "metaA": "{pieces, number} mảnh mô hình",
         "metaB": "{systems} hệ cơ thể"
       },
       "solarSystem": {
         "title": "Hệ Mặt Trời 3D",
         "body": "Quan sát các hành tinh chuyển động theo quỹ đạo thực trong không gian ba chiều.",
-        "cta": "Mở mô hình",
+        "cta": "Khám phá",
         "metaA": "8 hành tinh",
         "metaB": "Vị trí theo NASA Horizons"
       },
@@ -811,28 +811,28 @@
       "zoom": {
         "title": "Hành trình thu phóng",
         "body": "Đi từ vũ trụ quan sát được xuống tới Trái Đất trong một mạch liền.",
-        "cta": "Bắt đầu",
+        "cta": "Khám phá",
         "metaA": "4 cấp quy mô",
         "metaB": "Vũ trụ → Trái Đất"
       },
       "skyMap": {
         "title": "Bản đồ bầu trời sâu",
         "body": "Tìm thiên hà, tinh vân và bề mặt hành tinh trên ảnh bầu trời thật.",
-        "cta": "Mở bản đồ",
+        "cta": "Khám phá",
         "metaA": "Ảnh bầu trời thật",
         "metaB": "{count} điểm đến gợi ý"
       },
       "earthLive": {
         "title": "Trái Đất nhìn từ điểm L1",
         "body": "Ảnh toàn cảnh Trái Đất do vệ tinh DSCOVR của NASA chụp từ điểm Lagrange L1, cách 1,5 triệu km.",
-        "cta": "Xem trực tiếp",
+        "cta": "Khám phá",
         "metaA": "Ảnh NASA EPIC",
         "metaB": "Mỗi ngày một vòng quay"
       },
       "nightSky": {
         "title": "Mô phỏng bầu trời",
         "body": "Xem sao, hành tinh và chòm sao từ bất kỳ nơi nào trên Trái Đất, tại bất kỳ thời điểm nào — quá khứ, hiện tại hay tương lai.",
-        "cta": "Mở mô phỏng",
+        "cta": "Khám phá",
         "metaA": "Trời nhìn từ mặt đất",
         "metaB": "{count} địa điểm quan sát"
       },
@@ -841,7 +841,7 @@
         "body": "Vào trong thế giới hiển vi: tế bào động vật bấm được từng bào quan, cùng hồng cầu, nơron, các tế bào cơ và tinh trùng người thật.",
         "metaA": "Mô hình 3D tương tác",
         "metaB": "Sinh học",
-        "cta": "Mở thế giới vi mô"
+        "cta": "Khám phá"
       },
       "dna": {
         "title": "DNA 3D",
