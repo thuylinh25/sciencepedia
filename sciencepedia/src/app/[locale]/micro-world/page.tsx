@@ -7,7 +7,13 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
-import { MICRO_MODELS, type MicroModel } from "@/lib/micro-world";
+import {
+  MICRO_GROUPS,
+  MICRO_MODELS,
+  microModelsInGroup,
+  type MicroGroup,
+  type MicroModel,
+} from "@/lib/micro-world";
 import { HubCard3D } from "@/components/micro-world/hub-card-3d";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { cn } from "@/lib/utils";
@@ -115,6 +121,38 @@ function ModelCard({
   );
 }
 
+function GroupHeader({
+  group,
+  locale,
+}: {
+  group: MicroGroup;
+  locale: string;
+}) {
+  const name = locale === "en" ? group.nameEn : group.name;
+  const description =
+    locale === "en" ? group.descriptionEn : group.description;
+  const range = locale === "en" ? group.rangeEn : group.range;
+
+  return (
+    <div className="mb-6 flex flex-col items-start gap-3 border-b pb-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+      <div className="flex items-stretch gap-3.5">
+        <span className="w-1 flex-none rounded-full bg-primary" aria-hidden />
+        <div>
+          <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
+            {name}
+          </h2>
+          <p className="mt-1 text-sm leading-normal text-muted-foreground">
+            {description}
+          </p>
+        </div>
+      </div>
+      <span className="flex-none rounded-full border px-3 py-[0.3rem] text-xs font-medium whitespace-nowrap text-muted-foreground">
+        {range}
+      </span>
+    </div>
+  );
+}
+
 export default async function MicroWorldPage({
   params,
 }: {
@@ -124,6 +162,10 @@ export default async function MicroWorldPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("microWorld");
+  const soonLabel = t("comingSoon");
+  // Thẻ mở đầu đứng một mình, không header nhóm; phần còn lại theo 4
+  // nhóm chủ đề của MICRO_GROUPS (thành viên + thứ tự do nhóm chốt).
+  const lead = MICRO_MODELS.find((m) => m.id === "animal-cell");
 
   return (
     <div className="container-page py-8">
@@ -138,16 +180,27 @@ export default async function MicroWorldPage({
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {MICRO_MODELS.map((model) => (
-          <ModelCard
-            key={model.id}
-            model={model}
-            locale={locale}
-            soonLabel={t("comingSoon")}
-          />
-        ))}
-      </div>
+      {lead && (
+        <div className="grid gap-6 md:grid-cols-2">
+          <ModelCard model={lead} locale={locale} soonLabel={soonLabel} />
+        </div>
+      )}
+
+      {MICRO_GROUPS.map((group) => (
+        <section key={group.id} className="mt-14">
+          <GroupHeader group={group} locale={locale} />
+          <div className="grid gap-6 md:grid-cols-2">
+            {microModelsInGroup(group).map((model) => (
+              <ModelCard
+                key={model.id}
+                model={model}
+                locale={locale}
+                soonLabel={soonLabel}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

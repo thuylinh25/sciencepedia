@@ -12,11 +12,20 @@ import { assetUrl } from "@/lib/asset";
  * chuyển sang "live" khi tìm được bộ mô hình xúc giác của Tactiles
  * (Julio Hidalgo, CC BY-SA 4.0) ngoài Sketchfab.
  */
+export type MicroGroupId =
+  | "blood-immunity"
+  | "nervous-sensory"
+  | "muscle-bone-reproduction"
+  | "molecules";
+
 export type MicroModel = {
   id: string;
   /** Chỉ có khi mô hình thật sự có trang */
   href?: string;
   status: "live" | "soon";
+  /** Nhóm chủ đề trên hub (xem MICRO_GROUPS). Chỉ "animal-cell" không
+   *  thuộc nhóm nào — nó là thẻ mở đầu đứng một mình trước các nhóm. */
+  group?: MicroGroupId;
   name: string;
   nameEn: string;
   /** Kích thước đặc trưng của đối tượng, để người đọc hình dung tỉ lệ */
@@ -55,6 +64,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "red-blood-cell",
+    group: "blood-immunity",
     href: "/micro-world/red-blood-cell",
     status: "live",
     name: "Hồng cầu",
@@ -70,6 +80,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "white-blood-cell",
+    group: "blood-immunity",
     href: "/micro-world/white-blood-cell",
     status: "live",
     name: "Bạch cầu trung tính",
@@ -85,6 +96,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "platelet",
+    group: "blood-immunity",
     href: "/micro-world/platelet",
     status: "live",
     name: "Tiểu cầu",
@@ -100,6 +112,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "lymphocyte",
+    group: "blood-immunity",
     href: "/micro-world/lymphocyte",
     status: "live",
     name: "Tế bào lympho",
@@ -115,6 +128,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "monocyte",
+    group: "blood-immunity",
     href: "/micro-world/monocyte",
     status: "live",
     name: "Bạch cầu đơn nhân",
@@ -130,6 +144,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "eosinophil",
+    group: "blood-immunity",
     href: "/micro-world/eosinophil",
     status: "live",
     name: "Bạch cầu ưa acid",
@@ -145,6 +160,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "basophil",
+    group: "blood-immunity",
     href: "/micro-world/basophil",
     status: "live",
     name: "Bạch cầu ưa kiềm",
@@ -160,6 +176,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "macrophage",
+    group: "blood-immunity",
     href: "/micro-world/macrophage",
     status: "live",
     name: "Đại thực bào",
@@ -175,6 +192,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "neuron",
+    group: "nervous-sensory",
     href: "/micro-world/neuron",
     status: "live",
     name: "Tế bào thần kinh",
@@ -190,6 +208,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "rod-cell",
+    group: "nervous-sensory",
     href: "/micro-world/rod-cell",
     status: "live",
     name: "Tế bào que",
@@ -205,6 +224,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "cardiac-muscle",
+    group: "muscle-bone-reproduction",
     href: "/micro-world/cardiac-muscle",
     status: "live",
     name: "Tế bào cơ tim",
@@ -225,6 +245,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "skeletal-muscle",
+    group: "muscle-bone-reproduction",
     href: "/micro-world/skeletal-muscle",
     status: "live",
     name: "Tế bào cơ vân",
@@ -240,6 +261,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "smooth-muscle",
+    group: "muscle-bone-reproduction",
     href: "/micro-world/smooth-muscle",
     status: "live",
     name: "Tế bào cơ trơn",
@@ -255,6 +277,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "osteocyte",
+    group: "muscle-bone-reproduction",
     href: "/micro-world/osteocyte",
     status: "live",
     name: "Tế bào xương",
@@ -270,6 +293,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "sperm",
+    group: "muscle-bone-reproduction",
     href: "/micro-world/sperm",
     status: "live",
     name: "Tinh trùng",
@@ -285,6 +309,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "egg-cell",
+    group: "muscle-bone-reproduction",
     href: "/micro-world/egg-cell",
     status: "live",
     name: "Tế bào trứng",
@@ -300,6 +325,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "dna",
+    group: "molecules",
     href: "/micro-world/dna",
     status: "live",
     name: "DNA",
@@ -315,6 +341,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "hemoglobin",
+    group: "molecules",
     href: "/micro-world/hemoglobin",
     status: "live",
     name: "Hemoglobin",
@@ -330,6 +357,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "insulin",
+    group: "molecules",
     href: "/micro-world/insulin",
     status: "live",
     name: "Insulin (hexamer kẽm)",
@@ -345,6 +373,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "antibody",
+    group: "molecules",
     href: "/micro-world/antibody",
     status: "live",
     name: "Kháng thể IgG",
@@ -362,6 +391,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "spike-protein",
+    group: "molecules",
     href: "/micro-world/spike-protein",
     status: "live",
     name: "Gai spike SARS-CoV-2",
@@ -377,6 +407,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "ribosome",
+    group: "molecules",
     href: "/micro-world/ribosome",
     status: "live",
     name: "Ribosome 70S",
@@ -392,6 +423,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "atp-synthase",
+    group: "molecules",
     href: "/micro-world/atp-synthase",
     status: "live",
     name: "ATP synthase",
@@ -407,6 +439,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "nucleosome",
+    group: "molecules",
     href: "/micro-world/nucleosome",
     status: "live",
     name: "Nucleosome",
@@ -422,6 +455,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "astrocyte",
+    group: "nervous-sensory",
     href: "/micro-world/astrocyte",
     status: "live",
     name: "Tế bào sao",
@@ -437,6 +471,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "oligodendrocyte",
+    group: "nervous-sensory",
     href: "/micro-world/oligodendrocyte",
     status: "live",
     name: "Tế bào ít nhánh",
@@ -454,4 +489,137 @@ export const MICRO_MODELS: MicroModel[] = [
 
 export function microModelById(id: string): MicroModel | undefined {
   return MICRO_MODELS.find((m) => m.id === id);
+}
+
+/**
+ * Bốn nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
+ * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
+ * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
+ * tự phẳng là thứ tự thêm vào qua các vòng, không còn ý nghĩa hiển thị).
+ * Mọi mô hình trừ thẻ mở đầu "animal-cell" phải thuộc đúng một nhóm:
+ * khối kiểm tra dưới đây (chỉ chạy ngoài production) sẽ nổ ngay khi một
+ * mô hình mới bị quên xếp nhóm hoặc bị xếp trùng.
+ */
+export type MicroGroup = {
+  id: MicroGroupId;
+  name: string;
+  nameEn: string;
+  description: string;
+  descriptionEn: string;
+  /** Dải kích thước đặc trưng của cả nhóm, hiện ở chip trên header nhóm */
+  range: string;
+  rangeEn: string;
+  modelIds: string[];
+};
+
+export const MICRO_GROUPS: MicroGroup[] = [
+  {
+    id: "blood-immunity",
+    name: "Máu & miễn dịch",
+    nameEn: "Blood & Immunity",
+    description:
+      "Các tế bào lưu thông trong máu và lực lượng phòng thủ của cơ thể",
+    descriptionEn: "The cells circulating in blood and the body's defence force",
+    range: "~2–30 µm",
+    rangeEn: "~2–30 µm",
+    modelIds: [
+      "red-blood-cell",
+      "platelet",
+      "white-blood-cell",
+      "lymphocyte",
+      "monocyte",
+      "eosinophil",
+      "basophil",
+      "macrophage",
+    ],
+  },
+  {
+    id: "nervous-sensory",
+    name: "Thần kinh & cảm giác",
+    nameEn: "Nervous & Sensory",
+    description: "Tế bào truyền và xử lý tín hiệu điện",
+    descriptionEn: "Cells that transmit and process electrical signals",
+    range: "~59 µm–1 m",
+    rangeEn: "~59 µm–1 m",
+    modelIds: ["neuron", "astrocyte", "oligodendrocyte", "rod-cell"],
+  },
+  {
+    id: "muscle-bone-reproduction",
+    name: "Cơ, xương & sinh sản",
+    nameEn: "Muscle, Bone & Reproduction",
+    description: "Tế bào tạo chuyển động, chống đỡ và duy trì nòi giống",
+    descriptionEn: "Cells for movement, support and reproduction",
+    range: "~10 µm–30 cm",
+    rangeEn: "~10 µm–30 cm",
+    modelIds: [
+      "cardiac-muscle",
+      "skeletal-muscle",
+      "smooth-muscle",
+      "osteocyte",
+      "sperm",
+      "egg-cell",
+    ],
+  },
+  {
+    id: "molecules",
+    name: "Phân tử & cỗ máy phân tử",
+    nameEn: "Molecules & Molecular Machines",
+    description: "Đáy của bậc thang kích thước: nơi hoá học trở thành sự sống",
+    descriptionEn: "The bottom of the size ladder: where chemistry becomes life",
+    range: "~2–25 nm",
+    rangeEn: "~2–25 nm",
+    modelIds: [
+      "dna",
+      "nucleosome",
+      "ribosome",
+      "atp-synthase",
+      "hemoglobin",
+      "insulin",
+      "antibody",
+      "spike-protein",
+    ],
+  },
+];
+
+/** Các mô hình của một nhóm, theo đúng thứ tự trong `modelIds`. */
+export function microModelsInGroup(group: MicroGroup): MicroModel[] {
+  return group.modelIds
+    .map((id) => microModelById(id))
+    .filter((m): m is MicroModel => m !== undefined);
+}
+
+if (process.env.NODE_ENV !== "production") {
+  const seen = new Map<string, MicroGroupId>();
+  for (const group of MICRO_GROUPS) {
+    for (const id of group.modelIds) {
+      if (seen.has(id)) {
+        throw new Error(
+          `micro-world: mô hình "${id}" thuộc hai nhóm "${seen.get(id)}" và "${group.id}"`,
+        );
+      }
+      seen.set(id, group.id);
+      const model = microModelById(id);
+      if (!model) {
+        throw new Error(`micro-world: nhóm "${group.id}" chứa id lạ "${id}"`);
+      }
+      if (model.group !== group.id) {
+        throw new Error(
+          `micro-world: mô hình "${id}" khai group="${model.group}" nhưng nằm trong modelIds của "${group.id}"`,
+        );
+      }
+    }
+  }
+  for (const model of MICRO_MODELS) {
+    if (model.id === "animal-cell") {
+      if (model.group !== undefined || seen.has(model.id)) {
+        throw new Error(
+          'micro-world: "animal-cell" là thẻ mở đầu, không được thuộc nhóm nào',
+        );
+      }
+    } else if (!seen.has(model.id)) {
+      throw new Error(
+        `micro-world: mô hình "${model.id}" chưa được xếp vào nhóm nào`,
+      );
+    }
+  }
 }
