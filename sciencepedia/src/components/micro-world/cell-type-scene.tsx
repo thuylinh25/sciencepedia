@@ -137,6 +137,7 @@ export function CellTypeScene({
   autoRotate,
   homeSignal,
   onSelect,
+  modelRotationY,
 }: {
   url: string;
   partIds: string[];
@@ -145,6 +146,8 @@ export function CellTypeScene({
   autoRotate: boolean;
   homeSignal: number;
   onSelect: (id: string | null) => void;
+  /** Xoay Y ban đầu (rad) của mô hình — xem `detailAngle` trong registry hub */
+  modelRotationY?: number;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const [bounds, setBounds] = useState<PartBoundsMap>({});
@@ -168,6 +171,7 @@ export function CellTypeScene({
           selected={selected}
           onSelect={onSelect}
           onBounds={setBounds}
+          modelRotationY={modelRotationY}
         />
       </Suspense>
       <OrbitControls

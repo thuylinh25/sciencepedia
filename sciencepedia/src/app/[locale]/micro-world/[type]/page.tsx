@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
 import { assetUrl } from "@/lib/asset";
 import { CELL_TYPE_IDS, cellTypeById } from "@/lib/cell/cell-types";
+import { MICRO_MODELS } from "@/lib/micro-world";
 import { CellTypeViewer } from "@/components/micro-world/cell-type-viewer";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -42,6 +43,10 @@ export default async function CellTypePage({
   const cellType = cellTypeById(type);
   if (!cellType) notFound();
 
+  // Góc mở đầu riêng của mô hình (nếu có) khai trong registry hub — cùng
+  // nguồn với `cardAngle` của thẻ, để thẻ và trang chi tiết mở cùng một góc.
+  const detailAngle = MICRO_MODELS.find((m) => m.id === type)?.detailAngle;
+
   return (
     <div className="container-page py-8">
       {/* Lượt xem tính cho công cụ Thế giới vi mô — các trang tế bào là một
@@ -56,7 +61,7 @@ export default async function CellTypePage({
         </p>
       </header>
 
-      <CellTypeViewer type={cellType} />
+      <CellTypeViewer type={cellType} detailAngle={detailAngle} />
     </div>
   );
 }

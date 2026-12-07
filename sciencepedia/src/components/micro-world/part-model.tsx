@@ -50,6 +50,7 @@ export function PartModel({
   selected,
   onSelect,
   onBounds,
+  modelRotationY,
 }: {
   url: string;
   partIds: string[];
@@ -57,6 +58,10 @@ export function PartModel({
   selected: string | null;
   onSelect: (id: string | null) => void;
   onBounds: (bounds: PartBoundsMap) => void;
+  /** Xoay Y ban đầu (rad) áp lên cả mô hình trước khi đo khung — xem
+   *  `detailAngle` trong registry hub. Khung bao đo SAU khi xoay nên
+   *  camera nhà và khung bay-tới-từng-phần vẫn khớp với mô hình đã xoay. */
+  modelRotationY?: number;
 }) {
   const gltf = useLoader(GLTFLoader, url, (loader) => {
     loader.setMeshoptDecoder(MeshoptDecoder);
@@ -66,6 +71,7 @@ export function PartModel({
 
   const scene = useMemo(() => {
     const root = gltf.scene.clone(true);
+    if (modelRotationY) root.rotation.y = modelRotationY;
     const materials: TaggedMaterial[] = [];
     const groupRoots = new Map<string, THREE.Object3D>();
     const partSet = new Set(partIds);
@@ -127,7 +133,7 @@ export function PartModel({
     queueMicrotask(() => onBounds(bounds));
     return root;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gltf]);
+  }, [gltf, modelRotationY]);
 
   useEffect(() => {
     for (const { material, groupId, base } of tagged.current) {

@@ -29,6 +29,12 @@ export type MicroModel = {
   /** Góc xoay Y ban đầu (rad) của mô hình 3D trên thẻ hub, khi góc mặc
    *  định không phải góc đẹp nhất của mô hình đó */
   cardAngle?: number;
+  /** Góc xoay Y ban đầu (rad) của mô hình trên trang chi tiết — cùng quy
+   *  ước với `cardAngle`: chỉ đặt khi hướng nhà chung (HOME_DIR) không
+   *  phải góc đọc rõ hình nhất của mô hình (vd kháng thể IgG: ở góc 0 hai
+   *  cánh Fab chồng rút vào nhau thành một khối, xoay 0.8 rad mới mở ra
+   *  thành chữ Y) */
+  detailAngle?: number;
 };
 
 export const MICRO_MODELS: MicroModel[] = [
@@ -351,6 +357,8 @@ export const MICRO_MODELS: MicroModel[] = [
       "A Y-shaped antibody: 2 heavy chains, 2 light chains, and two identical antigen-binding sites at the tips of its arms.",
     image: assetUrl("explore/antibody.jpg"),
     color: "#a78bfa",
+    cardAngle: 0.8,
+    detailAngle: 0.8,
   },
   {
     id: "spike-protein",
