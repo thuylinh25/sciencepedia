@@ -11,6 +11,8 @@ export type AtomMode = "bohr" | "quantum";
 
 /** Vị trí cầu Fibonacci — hạt nhân bó chặt, đều và rẻ để tính. */
 function clusterPositions(count: number, radius: number): [number, number, number][] {
+  // Một hạt duy nhất (hydro) phải nằm đúng tâm, không lệch lên cực của cầu.
+  if (count <= 1) return [[0, 0, 0]];
   const pts: [number, number, number][] = [];
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < count; i++) {
@@ -188,9 +190,22 @@ export function AtomScene({
   const shells = element.shells;
   const maxRadius = 1.7 + (shells.length - 1) * 0.95;
 
+  // Đóng khung theo cầu bao quanh mô hình: khoảng cách camera tỉ lệ với bán
+  // kính vỏ ngoài (dist = R / tan(fov/2), chừa lề ~12% — tính cả việc phối
+  // cảnh làm phía gần của vòng nghiêng trông lớn hơn) thay cho công thức
+  // cộng hằng số cũ — nguyên tử ít vỏ không bị bé xíu, nhiều vỏ không tràn.
+  // Bohr: vòng ngoài + electron (0,085) + ống torus. Lượng tử: điểm mây nhô
+  // tới 1,18× bán kính vỏ (xem QuantumShell) + hạt điểm.
+  const FOV = 45;
+  const fitRadius = mode === "quantum" ? maxRadius * 1.18 + 0.08 : maxRadius + 0.1;
+  const fitDist =
+    (fitRadius / Math.tan(THREE.MathUtils.degToRad(FOV / 2))) * 1.12;
+  // Giữ góc nhìn chếch xuống ~15° như trước, nhưng đặt ở khoảng cách vừa tính.
+  const camPos: [number, number, number] = [0, fitDist * 0.27, fitDist * 0.963];
+
   return (
     <Canvas
-      camera={{ position: [0, 2.2, maxRadius + 5.2], fov: 45 }}
+      camera={{ position: camPos, fov: FOV }}
       dpr={[1, 1.75]}
       gl={{ antialias: true }}
       style={{ background: "radial-gradient(circle at 50% 45%, #0b1530 0%, #020617 70%)" }}
@@ -221,7 +236,7 @@ export function AtomScene({
       <OrbitControls
         enablePan={false}
         minDistance={2.5}
-        maxDistance={16}
+        maxDistance={fitDist * 1.8}
         autoRotate={spin}
         autoRotateSpeed={1.1}
       />
