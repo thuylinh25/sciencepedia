@@ -1,9 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ArrowUpRight, Star } from "lucide-react";
+import { ArrowLeft, Star } from "lucide-react";
 
-import { Link } from "@/i18n/navigation";
 import type {
   BodyMagnitudeDistance,
   BodyReport,
@@ -209,8 +208,6 @@ export function ObjectPanel({
           ? entry.descriptionEn
           : entry.descriptionVi;
 
-  const isBody = entry.type === "sun" || entry.type === "moon" || entry.type === "planet";
-
   return (
     <section className="rounded-2xl border bg-card p-4">
       <button
@@ -277,44 +274,6 @@ export function ObjectPanel({
               {description}
             </p>
           )}
-
-          <div className="mt-5 border-t pt-4">
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {t("exploreNext")}
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-sm">
-              {isBody ? (
-                <li>
-                  <Link
-                    href="/solar-system"
-                    className="inline-flex items-center gap-1 font-medium text-primary-strong underline-offset-4 hover:underline"
-                  >
-                    {t("linkSolarSystem")}
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </li>
-              ) : (
-                <li>
-                  <Link
-                    href="/space-map"
-                    className="inline-flex items-center gap-1 font-medium text-primary-strong underline-offset-4 hover:underline"
-                  >
-                    {t("linkSpaceMap")}
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </li>
-              )}
-              <li>
-                <Link
-                  href={`/search?q=${encodeURIComponent(name)}`}
-                  className="inline-flex items-center gap-1 font-medium text-primary-strong underline-offset-4 hover:underline"
-                >
-                  {t("linkArticles", { name })}
-                  <ArrowUpRight className="size-3.5" />
-                </Link>
-              </li>
-            </ul>
-          </div>
         </>
       )}
     </section>
