@@ -15,6 +15,13 @@ import {
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
 import {
+  centuryOrdinalEn,
+  lightDepartureEra,
+  lightDuration,
+  lightSecondsFromKm,
+  skyTargetForCatalogId,
+} from "@/lib/night-sky/story";
+import {
   fmtDayMonth,
   fmtDegrees,
   fmtEventTime,
@@ -132,6 +139,82 @@ export function ObjectPanel({
     }
   };
 
+  const numFmt = (opts?: Intl.NumberFormatOptions) =>
+    new Intl.NumberFormat(isEnglish ? "en-US" : "vi-VN", opts);
+
+  /** Khoảng cách của sao theo năm ánh sáng, định dạng một lần để ô
+      thống kê và hộp thời gian ánh sáng dùng chung một con số. Sao gần
+      giữ nhiều chữ số lẻ (Sirius 8,61), sao xa làm tròn nguyên (548). */
+  const starYearsText =
+    entry.type === "star" && entry.distanceLy !== undefined
+      ? numFmt({
+          maximumFractionDigits:
+            entry.distanceLy < 20 ? 2 : entry.distanceLy < 100 ? 1 : 0,
+        }).format(entry.distanceLy)
+      : null;
+
+  const hostConstellation =
+    entry.type === "star" && entry.constellationId
+      ? findCatalogEntry(entry.constellationId)
+      : undefined;
+
+  /** Đoạn kể biên tập của chính thiên thể (9 thiên thể hệ Mặt Trời có
+      sẵn; sao mới có cho sao đã viết riêng — đầu tiên là Betelgeuse).
+      Sao chưa có đoạn kể thì thẻ dùng câu ghép trung tính như cũ. */
+  const storyText = isEnglish ? entry.descriptionEn : entry.descriptionVi;
+  const hasStory =
+    Boolean(storyText) && entry.type !== "constellation";
+
+  /** Đích "Soi sâu" bên Bản đồ bầu trời sâu — chỉ thiên thể có ánh xạ
+      tường minh trong `story.ts` mới có, còn lại là null. */
+  const deepTarget = skyTargetForCatalogId(entry.id);
+
+  /**
+   * Hộp thời gian ánh sáng: với thiên thể hệ Mặt Trời là khoảng cách
+   * SỐNG tại thời điểm đang xem quy ra thời gian ánh sáng; với sao là
+   * khoảng cách danh mục (năm ánh sáng = số năm ánh sáng đã đi), kèm
+   * khung thế kỷ khi năm khởi hành đủ xa và còn trong Công nguyên.
+   */
+  let lightBox: { main: string; sub: string } | null = null;
+  if (data?.kind === "body") {
+    const duration = lightDuration(
+      lightSecondsFromKm(data.magDist.distanceKm),
+    );
+    const durationText = t(
+      duration.unit === "second"
+        ? "lightDurationSecond"
+        : duration.unit === "minute"
+          ? "lightDurationMinute"
+          : "lightDurationHour",
+      { value: duration.value },
+    );
+    const distanceText = `${numFmt({ notation: "compact", maximumFractionDigits: 2 }).format(data.magDist.distanceKm)} km · ${numFmt({ maximumFractionDigits: 2 }).format(data.magDist.distanceAu)} AU`;
+    lightBox = {
+      main: t("lightTimeBody", { name, duration: durationText }),
+      sub: t("lightDistanceNow", { distance: distanceText }),
+    };
+  } else if (
+    entry.type === "star" &&
+    entry.distanceLy !== undefined &&
+    starYearsText !== null
+  ) {
+    const era = lightDepartureEra(entry.distanceLy, viewedTime);
+    lightBox = {
+      main: era
+        ? t("lightTimeStarEra", {
+            name,
+            years: starYearsText,
+            century: isEnglish
+              ? centuryOrdinalEn(era.century)
+              : String(era.century),
+          })
+        : t("lightTimeStar", { name, years: starYearsText }),
+      sub:
+        t("lightDistanceStar", { ly: starYearsText }) +
+        (entry.distanceApprox ? ` · ${t("lightDistanceApproxNote")}` : ""),
+    };
+  }
+
   const stats: Array<{ label: string; value: string }> = [];
   if (data && altitude !== null && compass) {
     stats.push({ label: t("statAltitude"), value: fmtDegrees(altitude) });
@@ -156,6 +239,16 @@ export function ObjectPanel({
       value: report.culmination
         ? `${fmtEventTime(tz, report.culmination.time, locale, viewedTime)} · ${fmtDegrees(report.culmination.altitudeDeg)}`
         : "—",
+    });
+    // Cấp sao + khoảng cách sống của thiên thể: `magDist` đã được tính
+    // và truyền vào từ lâu nhưng trước đây không hiện ở đâu cả.
+    stats.push({
+      label: t("statMagnitude"),
+      value: data.magDist.magnitude.toFixed(2),
+    });
+    stats.push({
+      label: t("statDistance"),
+      value: `${numFmt({ maximumFractionDigits: 2 }).format(data.magDist.distanceAu)} AU`,
     });
   }
   if (entry.type === "moon" && moon) {
@@ -186,6 +279,24 @@ export function ObjectPanel({
       value: entry.magnitude.toFixed(2),
     });
   }
+  if (entry.type === "star" && starYearsText !== null) {
+    stats.push({
+      label: t("statDistance"),
+      value: `${entry.distanceApprox ? "≈ " : ""}${starYearsText} ${t("unitLightYears")}`,
+    });
+  }
+  if (entry.type === "star" && entry.spectralType) {
+    stats.push({
+      label: t("statSpectral"),
+      value: entry.spectralType,
+    });
+  }
+  if (entry.type === "star" && hostConstellation) {
+    stats.push({
+      label: t("statConstellation"),
+      value: isEnglish ? hostConstellation.nameEn : hostConstellation.nameVi,
+    });
+  }
   if (entry.type === "constellation" && entry.brightestStar) {
     stats.push({
       label: t("statBrightest"),
@@ -193,21 +304,19 @@ export function ObjectPanel({
     });
   }
 
-  const hostConstellation =
-    entry.type === "star" && entry.constellationId
-      ? findCatalogEntry(entry.constellationId)
-      : undefined;
-
   const description =
-    entry.type === "star" && hostConstellation
-      ? t("starInConstellation", {
-          name: isEnglish ? hostConstellation.nameEn : hostConstellation.nameVi,
-        })
+    entry.type === "star"
+      ? (storyText ??
+        (hostConstellation
+          ? t("starInConstellation", {
+              name: isEnglish
+                ? hostConstellation.nameEn
+                : hostConstellation.nameVi,
+            })
+          : undefined))
       : entry.type === "constellation"
         ? t("constellationNote")
-        : isEnglish
-          ? entry.descriptionEn
-          : entry.descriptionVi;
+        : storyText;
 
   const isBody = entry.type === "sun" || entry.type === "moon" || entry.type === "planet";
 
@@ -258,6 +367,27 @@ export function ObjectPanel({
         </p>
       ) : (
         <>
+          {description && (
+            <p
+              className={`mt-4 text-sm leading-relaxed ${
+                hasStory ? "" : "text-muted-foreground"
+              }`}
+            >
+              {description}
+            </p>
+          )}
+
+          {lightBox && (
+            <div className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.07] px-3.5 py-3">
+              <p className="text-sm leading-relaxed font-medium">
+                {lightBox.main}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {lightBox.sub}
+              </p>
+            </div>
+          )}
+
           <dl className="mt-4 grid grid-cols-2 gap-3">
             {stats.map((stat) => (
               <div
@@ -272,48 +402,42 @@ export function ObjectPanel({
 
           <p className="mt-4 text-sm leading-relaxed">{feasibility()}</p>
 
-          {description && (
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          )}
-
+          {/* Hàng hành động của thẻ câu chuyện: "Soi sâu" chỉ hiện khi
+              thiên thể có đích thật bên Bản đồ bầu trời sâu; thiên thể
+              hệ Mặt Trời lấy mô hình 3D làm hành động chính; "Đọc thêm"
+              luôn trỏ về tìm bài viết như đường cũ. */}
           <div className="mt-5 border-t pt-4">
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {t("exploreNext")}
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-sm">
-              {isBody ? (
-                <li>
-                  <Link
-                    href="/solar-system"
-                    className="inline-flex items-center gap-1 font-medium text-primary-strong underline-offset-4 hover:underline"
-                  >
-                    {t("linkSolarSystem")}
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </li>
-              ) : (
-                <li>
-                  <Link
-                    href="/space-map"
-                    className="inline-flex items-center gap-1 font-medium text-primary-strong underline-offset-4 hover:underline"
-                  >
-                    {t("linkSpaceMap")}
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </li>
-              )}
-              <li>
+            <div className="flex flex-wrap items-center gap-2">
+              {deepTarget ? (
                 <Link
-                  href={`/search?q=${encodeURIComponent(name)}`}
-                  className="inline-flex items-center gap-1 font-medium text-primary-strong underline-offset-4 hover:underline"
+                  href={`/space-map?object=${deepTarget}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
                 >
-                  {t("linkArticles", { name })}
-                  <ArrowUpRight className="size-3.5" />
+                  {t("linkDeepSky")}
+                  <ArrowUpRight className="size-4" />
                 </Link>
-              </li>
-            </ul>
+              ) : isBody ? (
+                <Link
+                  href="/solar-system"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+                >
+                  {t("linkSolarSystem")}
+                  <ArrowUpRight className="size-4" />
+                </Link>
+              ) : null}
+              <Link
+                href={`/search?q=${encodeURIComponent(name)}`}
+                className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition hover:bg-accent"
+              >
+                {t("linkReadMore")}
+                <ArrowUpRight className="size-4" />
+              </Link>
+            </div>
+            {deepTarget && (
+              <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                {t("deepSkyCaption", { name })}
+              </p>
+            )}
           </div>
         </>
       )}
