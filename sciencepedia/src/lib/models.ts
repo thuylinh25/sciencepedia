@@ -170,7 +170,7 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     href: "/periodic-table",
     copyKey: "periodicTable",
     descKey: "subtitle",
-    image: assetUrl("category/hoa-hoc.jpg"),
+    image: assetUrl("explore/periodic-table.jpg"),
     color: "#fb923c",
   },
 ];

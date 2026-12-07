@@ -271,13 +271,13 @@ const CARDS: ExploreCard[] = [
     accent: "#f59e0b",
   },
   {
-    /* Thẻ khái niệm (2026-12-04). Ảnh ngọn lửa thử màu của bìa Hoá học. */
+    /* Công cụ thật từ 2026-12-07 (PR #254). Ảnh thẻ là ảnh chụp chính lưới
+       bảng tuần hoàn của trang /periodic-table, không dùng ảnh bìa danh mục. */
     id: "periodicTable",
     world: "micro",
     span: 12,
-    soon: true,
     href: "/periodic-table",
-    image: assetUrl("category/hoa-hoc.jpg"),
+    image: assetUrl("explore/periodic-table.jpg"),
     emoji: "⚛️",
     accent: "#fb923c",
   },
