@@ -134,9 +134,17 @@ export function Hero({
           thước gốc, nên khai `sizes` lớn hơn tệp cũng chỉ trả về tệp gốc. Muốn
           dải cao hơn mà vẫn nét thì phải có tệp lớn hơn — chọn tệp theo TỈ LỆ
           3:1 trước, rồi mới tới số điểm ảnh. */}
+      {/* Sửa mobile 2026-12-07 (sau PR C): dưới `sm` dải neo vào ĐÁY hero
+          thay vì `top-[49%]`. Phần trăm đó chỉnh từ đời hero ngắn; hero nay
+          dài thêm eyebrow hành trình + chip thang + dải kính năm số (gói ba
+          hàng ở 375px) nên điểm 49% rơi đúng vào thẻ số liệu và thẻ kính
+          `backdrop-blur` phủ kín lõi thiên hà — Linh báo từ ảnh chụp iPhone
+          SE. Neo đáy + đệm dưới `pb-[19rem]` ở khối nội dung (xem dưới) để
+          thẻ số kết thúc phía trên dải; từ `sm` trở lên khôi phục nguyên
+          `top-[49%]` vì ở các bề ngang đó hình học cũ vẫn đúng. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute top-[49%] right-0 h-[17.5rem] w-[26rem] [mask-image:radial-gradient(20rem_10rem_at_76%_50%,#000_24%,rgba(0,0,0,0.5)_52%,transparent_78%)] lg:inset-0 lg:top-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
+        className="pointer-events-none absolute right-0 bottom-0 h-[17.5rem] w-[26rem] [mask-image:radial-gradient(20rem_10rem_at_76%_50%,#000_24%,rgba(0,0,0,0.5)_52%,transparent_78%)] sm:top-[49%] sm:bottom-auto lg:inset-0 lg:top-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
       >
         <AssetImage
           src={assetUrl("hero-galaxy.jpg")}
@@ -185,7 +193,7 @@ export function Hero({
           dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid min-h-[min(70svh,42rem)] items-center gap-8 pt-10 pb-6 text-star lg:pb-3 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid min-h-[min(70svh,42rem)] items-center gap-8 pt-10 pb-[19rem] text-star sm:pb-6 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Dưới `lg` thiên hà là một lớp `absolute`, và trong CSS phần tử đã
