@@ -511,7 +511,6 @@ function constellationCandidate(
 function showerCandidate(
   shower: TonightShowerInput,
   darkness: TonightDarkness,
-  formatTime: (d: Date) => string,
 ): TonightEntry {
   const peakNight = Math.abs(shower.daysToPeak) <= 1;
   const building = shower.daysToPeak > 1;
@@ -676,7 +675,7 @@ export function buildTonightFeed(
 
   let showerEntry: TonightEntry | null = null;
   if (input.shower) {
-    showerEntry = showerCandidate(input.shower, darkness, formatTime);
+    showerEntry = showerCandidate(input.shower, darkness);
     candidates.push(showerEntry);
   }
 
