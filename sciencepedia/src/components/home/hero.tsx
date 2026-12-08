@@ -39,9 +39,12 @@ export function Hero() {
 
   return (
     <section className="bg-cosmos starfield relative isolate flex flex-col overflow-hidden">
-      {/* Ảnh nền hero — hai bố cục, cắt ở lg.
+      {/* Ảnh nền hero — một bố cục phủ kín ở mọi bề ngang (từ chiều
+          2026-12-08, xem mục "ảnh nền phủ kín" ở cuối ghi chú này).
+          Phần dưới đây là lịch sử của bố cục dải trong luồng mà nó thay
+          thế — giữ lại vì bài học `sizes` ở giữa vẫn còn nguyên giá trị.
 
-          ## Dưới lg: một DẢI trong luồng, tràn hết bề ngang hero
+          ## (Lịch sử) Dưới lg: một DẢI trong luồng, tràn hết bề ngang hero
 
           Từ 2026-12-08 dải thiên hà không còn là lớp `absolute`: nó là một
           khối trong luồng, đứng ngay dưới khối chữ (section là flex-col,
@@ -99,17 +102,29 @@ export function Hero() {
           bình ~6–9/255 ở hai decile ngoài cùng, đo trên tệp gốc) nên hoà
           vào nền vũ trụ mà không cần mặt nạ.
 
-          ## Lớp phủ gradient chỉ còn từ lg
+          ## Từ chiều 2026-12-08: ảnh nền phủ kín ở MỌI bề ngang
 
-          Nó sinh ra để cứu chữ trắng nằm ĐÈ lên ảnh. Dưới lg chữ không còn nằm
-          trên ảnh, mà một gradient dọc bên trong dải thì tự nó vẽ
-          ra hai vệt tối ở mép — đúng thứ mặt nạ vừa xoá đi.
+          Bố cục dải trong luồng ở trên chỉ sống được vài giờ: Linh xem bản
+          thật trên điện thoại và chốt "ảnh vũ trụ vẫn quá thấp, tôi muốn
+          ảnh hiển thị ở background phía sau text". Mockup nền phủ kín được
+          duyệt cùng ngày ("Duyệt, làm theo mẫu này") và dải bị dỡ: ảnh là
+          lớp `absolute inset-0` ở mọi bề ngang, chữ nằm trên ảnh khắp nơi —
+          tức bố cục vốn chỉ có ở lg nay áp cho cả mobile.
 
-          ## lg trở lên: giữ nguyên ảnh phủ kín khung
+          Hai lớp phủ theo hướng khác nhau, mỗi cái hiện ở một phía của mốc
+          lg: dưới lg là gradient DỌC (đậm trên 85% → nhạt dưới 30%) vì khối
+          chữ chiếm gần hết bề ngang và cần tối đều sau lưng; từ lg giữ
+          gradient NGANG cũ (đậm trái, trong suốt phải) vì ở đó chữ nằm
+          CẠNH thiên hà chứ không đè lên, và thiên hà bên phải không bị hạ
+          sáng. Mặt nạ dọc của dải cũ bị bỏ hẳn — ảnh phủ kín thì không còn
+          mép ảnh nào cần giấu, mép dưới đã có dải chuyển mềm sang nền
+          trang lo.
 
-          Ở đó chữ nằm CẠNH thiên hà chứ không đè lên, khung đủ rộng để tấm
-          3,06:1 gần như không bị cắt, và lớp phủ chạy ngang (đậm trái, trong
-          suốt phải) để thiên hà bên phải không bị hạ sáng.
+          Hệ quả cho `sizes`: dưới lg ảnh nay phủ theo CHIỀU CAO hero
+          (~480–560px CSS) chứ không còn là dải 208px, nên con số khai báo
+          phải đủ lớn để trình duyệt lấy đúng tệp gốc 1760 — khai 1600px,
+          theo đúng logic "khai lớn hơn tệp cũng chỉ trả về tệp gốc" ở
+          cuối ghi chú này.
 
           `priority`: đây là phần tử LCP của trang chủ.
 
@@ -119,15 +134,19 @@ export function Hero() {
           3:1 trước, rồi mới tới số điểm ảnh. */}
       <div
         aria-hidden
-        className="pointer-events-none relative order-2 mt-6 h-52 w-full [mask-image:linear-gradient(to_bottom,transparent,black_16%,black_84%,transparent)] sm:mt-8 sm:h-60 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
+        className="pointer-events-none absolute inset-0"
       >
         <AssetImage
           src={assetUrl("hero-galaxy.jpg")}
           alt=""
           priority
-          sizes="(min-width: 1024px) 100vw, 900px"
+          sizes="(min-width: 1024px) 100vw, 1600px"
           className="object-cover object-[66%_center] lg:object-center"
         />
+        {/* Lớp phủ dọc cho dưới lg: chữ chiếm gần hết bề ngang nên cần
+            tối đều sau lưng, đậm ở trên (sau tiêu đề) và nhạt dần xuống
+            dưới để đĩa thiên hà vẫn hiện rõ dưới chip thang. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-space-900/85 via-space-900/60 to-space-900/30 lg:hidden" />
         <div className="absolute inset-0 hidden bg-gradient-to-r from-space-900/90 via-space-900/40 to-transparent lg:block" />
       </div>
       {/* Quầng sáng nền, chuyển động rất chậm */}
@@ -164,16 +183,17 @@ export function Hero() {
           ngay dưới khối này nên hero cao theo nội dung, và một min-height
           ép sẵn chỉ tổ chèn khoảng chết giữa khối chữ và dải.
 
-          Đệm dưới: dưới lg là 0 — dải thiên hà trong luồng nối tiếp ngay
-          dưới khối chữ, khoảng cách do `mt-6`/`sm:mt-8` của dải quyết
-          định; ở lg giữ pb-3. Các đời đệm cũ (pb-14, pb-6, pb-[15rem])
+          Đệm dưới: từ 2026-12-08 dưới lg là pb-14/sm:pb-20 — ảnh đã thành
+          nền phủ kín sau chữ nên hero cần khoảng thở dưới chip thang để
+          đĩa thiên hà hiện ra dưới khối chữ (đúng mẫu Linh duyệt); ở lg
+          giữ pb-3. Các đời đệm cũ (pb-14, pb-6, pb-[15rem])
           đều để chừa chỗ cho một lớp absolute đã không còn: StatsBand
           -mt-10, rồi dải thiên hà neo đáy. Khối ngay dưới cũng đã đổi từ
           `section-gap` (5rem) xuống `mt-10`, vì hai khoảng trống cộng lại
           tạo ra dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-0 text-star lg:min-h-[min(70svh,42rem)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-14 text-star sm:pb-20 lg:min-h-[min(70svh,42rem)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Ở `lg` thiên hà là một lớp `absolute` phủ kín hero, và trong CSS
