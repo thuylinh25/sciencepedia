@@ -27,7 +27,14 @@ const PAD = { l: 46, r: 12, t: 12, b: 26 };
  * Bảng dữ liệu ẩn trực quan đi kèm mỗi biểu đồ (kiểm toán H6): cùng một
  * gói dữ liệu với đường cong SVG, trình bày dạng bảng để trình đọc màn
  * hình đọc được từng giá trị năm — biểu đồ SVG chỉ có một câu aria-label
- * tóm tắt. `sr-only` giữ nguyên giao diện hiển thị.
+ * tóm tắt.
+ *
+ * `sr-only` KHÔNG được đặt thẳng lên <table> (quét mobile 2026-12-08,
+ * H1): bề ngang thật của bảng (tới 953px) không co được theo hộp 1px của
+ * sr-only — hộp bảng tự phình và đội scrollWidth của cả tài liệu thêm
+ * ~620px trên điện thoại. Bọc bảng trong một div sr-only: div là hộp
+ * block thường, overflow:hidden cắt bảng bên trong nên bảng không còn
+ * ảnh hưởng layout, trình đọc màn hình vẫn đọc được nguyên bảng.
  */
 export function ChartDataTable({
   caption,
@@ -39,33 +46,35 @@ export function ChartDataTable({
   rows: (string | number)[][];
 }) {
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          {columns.map((c) => (
-            <th key={c} scope="col">
-              {c}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i}>
-            {r.map((v, j) =>
-              j === 0 ? (
-                <th key={j} scope="row">
-                  {v}
-                </th>
-              ) : (
-                <td key={j}>{v}</td>
-              ),
-            )}
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c} scope="col">
+                {c}
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((v, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row">
+                    {v}
+                  </th>
+                ) : (
+                  <td key={j}>{v}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

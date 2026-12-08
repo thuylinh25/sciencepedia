@@ -1250,3 +1250,17 @@ html.atlas-embed #atlas-viewer {
 html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
   display: none;
 }
+
+/* --------------------------------------------------------------------------
+   Tầng chạm cho thanh trượt (quét mobile 2026-12-08, H3): `input[type=range]`
+   trần chỉ cao 4–6px theo class từng trang đặt (h-1.5, h-6…) — trên điện
+   thoại ngón tay rơi xuống canvas kéo-xoay ngay bên dưới. Dưới lg, hộp của
+   thanh trượt cao tối thiểu 40px (rãnh vẫn mảnh ở giữa hộp nhờ render mặc
+   định của trình duyệt); desktop giữ nguyên. Luật đứng ngoài @layer nên
+   thắng utility `h-*` trong @layer utilities, đúng tiền lệ .article-prose.
+   -------------------------------------------------------------------------- */
+@media (max-width: 63.99rem) {
+  input[type="range"] {
+    min-height: 2.5rem;
+  }
+}

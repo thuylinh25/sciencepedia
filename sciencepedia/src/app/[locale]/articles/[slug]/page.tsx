@@ -477,12 +477,16 @@ export default async function ArticlePage({
       </header>
 
       {/* ------------------------------------------------------- Nội dung */}
-      <div className="container-page mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+      {/* Track cột đọc phải là minmax(0,1fr) ở MỌI bề ngang (quét mobile
+          2026-12-08, C1): trước đây chỉ đặt từ lg, nên dưới lg track tự
+          phình theo max-content của khối <pre> tới trần 672px và thân bài
+          bị cắt mất phía phải, không cuộn tới được. */}
+      <div className="container-page mt-10 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
         {/* Bản `/en` chưa dịch hiện nội dung tiếng Việt: `<html lang="en">`
             nói sai ngôn ngữ, nên đánh dấu lại ở vùng nội dung. */}
         <article
           lang={showFallbackNotice ? "vi" : undefined}
-          className="mx-auto w-full max-w-3xl"
+          className="mx-auto w-full max-w-3xl min-w-0"
         >
           {/* Quả cầu 3D — tự ẩn nếu bài không phải về một thiên thể trong
               Hệ Mặt Trời, nên gọi vô điều kiện ở đây là an toàn. */}

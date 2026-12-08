@@ -748,6 +748,8 @@
     "birthdayBlurb": "Đây là bầu trời lúc 21:00 ngày {date} tại nơi đang chọn — bầu trời của đêm đầu tiên trong đời bạn, dựng lại từ vị trí thật của Mặt Trăng và các hành tinh.",
     "birthdayCaptureHint": "Muốn giữ lại hay khoe khoảnh khắc này? Bấm Chia sẻ ảnh để gửi tấm thiệp bầu trời ngày sinh cho bạn bè, hoặc Chụp ảnh để lưu về máy.",
     "sheetToggle": "Mở rộng hoặc thu gọn panel",
+    "toolbarExpand": "Mở rộng thanh công cụ",
+    "toolbarCollapse": "Thu gọn thanh công cụ",
     "panelCollapse": "Thu gọn panel",
     "panelExpand": "Mở panel",
     "tonightCollapse": "Thu gọn thẻ Tối nay sẽ thấy",
