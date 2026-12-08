@@ -1450,19 +1450,26 @@ export default function AnatomyScene({
     /*
      * ## Chỉ tải khối của những mảnh đang VẼ (2026-10-01)
      *
-     * Hình học là 18 khối dùng chung (~44 MB nén; một cấu trúc nằm ở đúng một
-     * khối). Bản trước tải cả 18 khối ngay khi mở trang và chỉ bấm được khi xong
-     * hết — 45 MB, ~9 s. Nhưng khung mặc định là da ĐỤC: mọi lớp trong bị
-     * `underSkin` bỏ khỏi lượt vẽ, nên thứ người đọc thấy chỉ cần da + tai + mắt
-     * — khối 0, 10, 11 và da chia nhỏ, ~10 MB.
+     * Hình học nằm trong các khối dùng chung (một cấu trúc nằm ở đúng một
+     * khối). Bản trước tải mọi khối ngay khi mở trang và chỉ bấm được khi xong
+     * hết. Nên tập khối cần tải suy từ CHÍNH `isShown` của vòng vẽ (không một
+     * danh sách riêng dễ lệch): mỗi lần trạng thái đổi — kéo "Tách các lớp",
+     * bật hệ, mở góc nhìn, chọn một cấu trúc từ ô tìm — khối của mảnh vừa hiện
+     * được xếp lên đầu hàng đợi. Lưới góc nhìn mở thì tải nốt phần còn lại cho
+     * ảnh thu nhỏ. Khối đã tải không bao giờ gỡ; tệp trên R2 đệm `immutable`
+     * một năm.
      *
-     * Nên tập khối cần tải suy từ CHÍNH `isShown` của vòng vẽ (không một danh
-     * sách riêng dễ lệch): mỗi lần trạng thái đổi — kéo "Tách các lớp", bật hệ,
-     * mở góc nhìn, chọn một cấu trúc từ ô tìm — khối của mảnh vừa hiện được xếp
-     * lên đầu hàng đợi. Lưới góc nhìn mở thì tải nốt phần còn lại cho ảnh thu
-     * nhỏ. Khối đã tải không bao giờ gỡ; tệp trên R2 đệm `immutable` một năm.
+     * ## Khối gom theo HỆ (2026-12-08, kiểm toán C1)
      *
-     * `onProgress` báo tiến độ của tập ĐANG CẦN, không phải của cả 18 khối:
+     * Cơ chế theo nhu cầu chỉ phát huy khi khối không trộn hệ: 15 khối gốc là
+     * lát không gian, mảnh xương rải khắp 9 khối (~20 MB) và khối Z-Anatomy
+     * duy nhất (12 MB) chứa 6 mảnh xương tai — khung mặc định kéo ~32 MB,
+     * 35–45 giây màn hình tải. Dữ liệu đã được gom lại theo hệ
+     * (`scripts/rechunk-human-atlas.py`, `scripts/split-z-anatomy-chunk.py`;
+     * hình học giữ nguyên từng byte): khung mặc định giờ cần 2 khối xương
+     * (~4,7 MB) + khối xương của Z-Anatomy (0,26 MB).
+     *
+     * `onProgress` báo tiến độ của tập ĐANG CẦN, không phải của mọi khối:
      * 100% = mọi thứ đáng lẽ đang thấy đã có trên màn.
      */
     const chunkState = new Uint8Array(atlas.chunks.length); // 0 chưa · 1 đang tải · 2 xong
@@ -1556,7 +1563,7 @@ export default function AnatomyScene({
     };
     const reportProgress = () => {
       const done = wanted.filter((c) => chunkState[c] === 2).length;
-      // `floor`: 100% chỉ khi đủ thật — 17/18 khối không được hiện thành 100.
+      // `floor`: 100% chỉ khi đủ thật — thiếu một khối không được hiện thành 100.
       const percent = wanted.length ? Math.floor((done / wanted.length) * 100) : 100;
       if (percent === 100) interactive = true;
       if (percent !== lastPercent) {

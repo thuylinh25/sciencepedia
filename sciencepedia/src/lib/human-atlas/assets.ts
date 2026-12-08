@@ -1,8 +1,14 @@
 import { ASSET_BASE_URL } from "@/lib/asset";
 
 /**
- * Nơi phát dữ liệu giải phẫu (BodyParts3D 4.0, CC BY 4.0): `atlas.json` và 15
+ * Nơi phát dữ liệu giải phẫu (BodyParts3D 4.0, CC BY 4.0): `atlas.json` và 20
  * khối hình học, ~33 MB nén. Đẩy lên R2 bằng `scripts/upload-human-atlas.ts`.
+ *
+ * Từ 2026-12-08 (kiểm toán C1) các khối được GOM THEO HỆ bằng
+ * `scripts/rechunk-human-atlas.py`, không còn là 15 lát không gian trộn hệ
+ * như bản gốc: khung mặc định chỉ còn tải khối hệ xương (~4,7 MB thay vì
+ * ~20 MB). Nội dung hình học không đổi — script kiểm từng mảnh khớp từng
+ * byte với bản cũ trước khi ghi.
  *
  * ## Vì sao trình duyệt tải thẳng từ R2 — và điều kiện để nó chạy
  *
@@ -19,7 +25,7 @@ import { ASSET_BASE_URL } from "@/lib/asset";
  */
 
 /** Khoá thư mục trên R2 — dòng cuối của `upload-human-atlas.ts` in ra giá trị này. */
-export const HUMAN_ATLAS_DATA_VERSION = "bodyparts3d-4.0-23e4eb0d96";
+export const HUMAN_ATLAS_DATA_VERSION = "bodyparts3d-4.0-d3e11a7c6c";
 
 const BASE = (
   process.env.NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL ?? `${ASSET_BASE_URL}/human-atlas`
