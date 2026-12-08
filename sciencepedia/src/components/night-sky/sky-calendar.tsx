@@ -16,9 +16,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * luôn tên sự kiện trong ô, hàng cuối là ô giờ + nút "Bây giờ".
  *
  * Sự kiện KHÔNG có dữ liệu riêng ở đây: `eventsForMonth` do trang cha
- * cấp, chạy cùng module `upcomingSkyEvents` với hàng chip "Sự kiện
- * sắp tới" — lịch chỉ khác ở điểm dò (đầu tháng đang xem thay vì
- * "bây giờ" thật) để lật tới tháng nào cũng có tên sự kiện đúng.
+ * cấp, chạy module `upcomingSkyEvents` với điểm dò là đầu tháng đang
+ * xem để lật tới tháng nào cũng có tên sự kiện đúng.
  *
  * Mọi mốc ngày tính theo giờ tường tại múi giờ của nơi đang xem
  * (`utcToWallParts`), nhất quán với phần còn lại của trang: ngày
