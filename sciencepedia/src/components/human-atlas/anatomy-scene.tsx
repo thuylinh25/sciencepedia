@@ -12,6 +12,7 @@ import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import partGroups from "@/lib/human-atlas/part-groups.generated.json";
 import {
   GROUP_COLORS,
@@ -449,6 +450,8 @@ export default function AnatomyScene({
   thumbnailPriority,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const reducedMotionRef = useRef(false);
+  reducedMotionRef.current = usePrefersReducedMotion();
   const latest = useRef(state);
   const callbacks = useRef({ onSelect, onProgress, onError, labelFor, onThumbnail, thumbnailPriority });
   const themeRef = useRef<(dark: boolean) => void>(() => {});
@@ -1855,7 +1858,6 @@ export default function AnatomyScene({
     const TWEEN_MS = 320;
     /** Chuyển sang một góc nhìn: dài hơn đổi hướng thường, để mắt theo kịp chỗ mới. */
     const VIEW_TWEEN_MS = 650;
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const identity = new T.Quaternion();
     const step = new T.Quaternion();
 
@@ -1867,7 +1869,7 @@ export default function AnatomyScene({
       animate: boolean,
       ms = TWEEN_MS,
     ) => {
-      if (!animate || reducedMotion.matches) {
+      if (!animate || reducedMotionRef.current) {
         tween = null;
         applyOffset(offset[0], offset[1]);
         controls.target.copy(target);

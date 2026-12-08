@@ -23,6 +23,52 @@ const W = 560;
 const H = 240;
 const PAD = { l: 46, r: 12, t: 12, b: 26 };
 
+/**
+ * Bảng dữ liệu ẩn trực quan đi kèm mỗi biểu đồ (kiểm toán H6): cùng một
+ * gói dữ liệu với đường cong SVG, trình bày dạng bảng để trình đọc màn
+ * hình đọc được từng giá trị năm — biểu đồ SVG chỉ có một câu aria-label
+ * tóm tắt. `sr-only` giữ nguyên giao diện hiển thị.
+ */
+export function ChartDataTable({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string;
+  columns: string[];
+  rows: (string | number)[][];
+}) {
+  return (
+    <table className="sr-only">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          {columns.map((c) => (
+            <th key={c} scope="col">
+              {c}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            {r.map((v, j) =>
+              j === 0 ? (
+                <th key={j} scope="row">
+                  {v}
+                </th>
+              ) : (
+                <td key={j}>{v}</td>
+              ),
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 function pathFrom(data: YearValue[], sx: (x: number) => number, sy: (y: number) => number): string {
   return data.map(([x, y], i) => `${i === 0 ? "M" : "L"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(" ");
 }
@@ -94,7 +140,7 @@ export function SeriesChart({
             stroke="rgba(255,255,255,0.07)"
             strokeWidth={1}
           />
-          <text x={PAD.l - 6} y={sy(v) + 3} textAnchor="end" fontSize={10} fill="rgba(235,240,255,0.45)">
+          <text x={PAD.l - 6} y={sy(v) + 3} textAnchor="end" fontSize={10} fill="rgba(235,240,255,0.7)">
             {formatY(v)}
           </text>
         </g>
@@ -116,7 +162,7 @@ export function SeriesChart({
           y={H - 6}
           textAnchor="middle"
           fontSize={10}
-          fill="rgba(235,240,255,0.45)"
+          fill="rgba(235,240,255,0.7)"
         >
           {v}
         </text>

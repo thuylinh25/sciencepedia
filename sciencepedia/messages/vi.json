@@ -1189,7 +1189,16 @@
           "earthtexture": "Máy chủ ảnh của NASA (eoimages.gsfc.nasa.gov) không với tới được từ môi trường dựng trang, nên bản đồ ngày dựng từ dữ liệu Blue Marble — bản mà site đã dùng cho Hệ Mặt Trời — được lưu trữ lại thay thế."
         }
       },
-      "footerNote": "Số liệu trên trang này là dữ liệu đóng gói tĩnh từ các nguồn ở nút “Nguồn dữ liệu” phía trên — mọi con số đều tính lại được từ chính các tệp đó, và trang không gọi API bên ngoài nào khi bạn đọc."
+      "footerNote": "Số liệu trên trang này là dữ liệu đóng gói tĩnh từ các nguồn ở nút “Nguồn dữ liệu” phía trên — mọi con số đều tính lại được từ chính các tệp đó, và trang không gọi API bên ngoài nào khi bạn đọc.",
+      "dataTable": {
+        "year": "Năm",
+        "co2": "CO₂ (ppm)",
+        "temp": "Độ lệch nhiệt độ (°C so với 1951–1980)",
+        "sea": "Mực biển dâng (mm so với 1993)",
+        "iceSep": "Băng Bắc Cực tháng 9 (triệu km²)",
+        "iceAnnualN": "Băng Bắc Cực, trung bình năm (triệu km²)",
+        "iceAnnualS": "Băng Nam Cực, trung bình năm (triệu km²)"
+      }
     },
   "earthLive": {
     "title": "Trái Đất nhìn từ điểm L1",

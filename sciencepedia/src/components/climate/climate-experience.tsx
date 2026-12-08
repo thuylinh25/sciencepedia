@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { ArrowLeft, Database, Map as MapIcon, Snowflake, Thermometer } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
@@ -55,7 +55,7 @@ export function ClimateExperience() {
   const t = useTranslations("earthClimate");
   const tc = useTranslations("earthClimate.chapters");
   const fmt = useNumberFmt();
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = usePrefersReducedMotion();
 
   const [year, setYear] = useState(LAST_OBSERVED_YEAR);
   const [playing, setPlaying] = useState(false);
@@ -270,7 +270,7 @@ export function ClimateExperience() {
                 );
               })}
             </div>
-            <p className="pointer-events-none absolute right-5 bottom-4 hidden max-w-[38%] text-right text-[11px] leading-snug text-white/45 md:block">
+            <p className="pointer-events-none absolute right-5 bottom-4 hidden max-w-[38%] text-right text-[11px] leading-snug text-white/70 md:block">
               {LAYER_IDS.filter((id) => layers[id])
                 .map((id) => t(`layers.${id}.caption`))
                 .join(" ")}
@@ -288,7 +288,7 @@ export function ClimateExperience() {
               <p className="mt-2 text-sm leading-relaxed text-white/65">
                 {tc(`ch${activeChapter}.lead`)}
               </p>
-              <p className="mt-3 text-xs text-white/40">{t("dashboard.chapterHint")}</p>
+              <p className="mt-3 text-xs text-white/70">{t("dashboard.chapterHint")}</p>
             </div>
 
             {/* Số liệu + biểu đồ RIÊNG theo chương đang mở (StagePanel):
@@ -308,7 +308,7 @@ export function ClimateExperience() {
                     "flex-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none",
                     activeChapter === n
                       ? "border-sky-400/55 bg-sky-400/[0.14] text-white"
-                      : "border-white/10 bg-white/[0.03] text-white/45 hover:text-white",
+                      : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
                   )}
                 >
                   {n} · {tc(`ch${n}.short`)}
