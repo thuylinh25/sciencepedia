@@ -209,7 +209,9 @@
     "quickSearch": "Tìm nhanh",
     "loadMore": "Xem thêm",
     "startTypingHint": "Gõ ít nhất hai ký tự. Hoặc duyệt theo lĩnh vực bên dưới.",
-    "submit": "Tìm"
+    "submit": "Tìm",
+    "onlyInVi": "Bài này chỉ có bản tiếng Việt",
+    "onlyInEn": "Bài này chỉ có bản tiếng Anh"
   },
   "category": {
     "title": "Lĩnh vực khoa học",

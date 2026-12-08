@@ -91,3 +91,37 @@ export function buildHeadlineQuery(input: string): string | null {
   for (const token of unaccented) terms.add(`${token}:*`);
   return [...terms].join(" | ");
 }
+
+/** Hit tối thiểu cho bước ưu tiên ngôn ngữ (M3) — chỉ cần hai trường này. */
+export type LocaleMatchHit = {
+  matchedLocales: ("vi" | "en")[];
+  otherLanguageOnly: boolean;
+};
+
+/**
+ * Gắn cờ + ưu tiên ngôn ngữ đang xem (kiểm toán 2026-12-08, M3).
+ *
+ * Hit "chỉ khớp ngôn ngữ khác" = có khớp ở title/summary của ngôn ngữ
+ * còn lại nhưng không khớp ở ngôn ngữ đang xem (matchedLocales rỗng =
+ * chỉ khớp ở thân bài, không suy được ngôn ngữ → trung lập, không gắn
+ * cờ, không đẩy xuống). Partition ổn định, giữ thứ tự tương đối trong
+ * từng nhóm, và chỉ áp cho sort relevance — newest/popular là thứ tự
+ * người dùng chọn tường minh nên chỉ gắn cờ. Phạm vi partition là
+ * trang kết quả đã lấy về (limit/offset áp ở backend trước bước này).
+ */
+export function applyLocalePreference<T extends LocaleMatchHit>(
+  hits: T[],
+  locale: "vi" | "en" | undefined,
+  sort: "relevance" | "newest" | "popular",
+): T[] {
+  if (!locale) return hits;
+  for (const hit of hits) {
+    hit.otherLanguageOnly =
+      hit.matchedLocales.length > 0 && !hit.matchedLocales.includes(locale);
+  }
+  if (sort !== "relevance") return hits;
+  return [
+    ...hits.filter((h) => !h.otherLanguageOnly),
+    ...hits.filter((h) => h.otherLanguageOnly),
+  ];
+}

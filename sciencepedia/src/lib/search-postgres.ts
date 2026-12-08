@@ -34,6 +34,10 @@ export type SearchHitRow = {
   /** Đoạn tóm tắt đã bọc <mark> quanh từ khớp, do ts_headline sinh ra */
   headline: string | null;
   rank: number;
+  /** Truy vấn có khớp trong title/summary tiếng Việt không (kiểm toán M3) */
+  matchVi: boolean;
+  /** Truy vấn có khớp trong titleEn/summaryEn không (kiểm toán M3) */
+  matchEn: boolean;
 };
 
 /* Dựng tsquery nằm ở `@/lib/search-query` (module thuần, có test) — module
@@ -121,6 +125,18 @@ async function runSearch(
         to_tsquery('simple', $2),
         'StartSel=<mark>, StopSel=</mark>, MaxWords=40, MinWords=15, ShortWord=2, MaxFragments=1, HighlightAll=FALSE'
       ) AS "headline",
+      -- Cờ khớp theo ngôn ngữ (kiểm toán 2026-12-08, M3): vector gộp
+      -- searchVector trộn cả hai ngôn ngữ nên không biết một hit nổi lên
+      -- nhờ bản nào. Dựng lại tsvector riêng cho title+summary của từng
+      -- ngôn ngữ (cùng hàm unaccent + cùng tsquery $1) để tầng trên biết
+      -- hit nào CHỈ khớp ở ngôn ngữ còn lại — các hit đó vẫn hiện nhưng
+      -- bị đẩy sau và gắn chip VI/EN thay vì trộn thầm như trước.
+      ((to_tsvector('simple', sciencepedia_unaccent(coalesce(a."title", ''))) ||
+        to_tsvector('simple', sciencepedia_unaccent(coalesce(a."summary", ''))))
+        @@ to_tsquery('simple', $1)) AS "matchVi",
+      ((to_tsvector('simple', sciencepedia_unaccent(coalesce(a."titleEn", ''))) ||
+        to_tsvector('simple', sciencepedia_unaccent(coalesce(a."summaryEn", ''))))
+        @@ to_tsquery('simple', $1)) AS "matchEn",
       -- ts_rank_cd (cover density) + normalization 2 (chia theo độ dài tài liệu).
       -- ts_rank thường cộng dồn mọi lần khớp, nên một bài dài nhắc "sao" và
       -- "hoa" rải rác hàng chục lần vượt lên trên bài có đúng "Sao Hoả" ở tiêu

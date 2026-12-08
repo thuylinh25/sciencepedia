@@ -21,4 +21,8 @@ export type SearchHit = {
   /** Đã thoát HTML, chỉ còn lại thẻ <mark> — an toàn để render */
   titleHtml: string;
   summaryHtml: string;
+  /** Ngôn ngữ khớp trong title/summary (M3); rỗng = chỉ khớp ở thân bài */
+  matchedLocales: ("vi" | "en")[];
+  /** Chỉ khớp ở ngôn ngữ khác ngôn ngữ đang xem — UI gắn chip VI/EN */
+  otherLanguageOnly: boolean;
 };

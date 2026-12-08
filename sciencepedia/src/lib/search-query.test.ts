@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildHeadlineQuery, toTokens, toTsQueries } from "./search-query";
+import {
+  applyLocalePreference,
+  buildHeadlineQuery,
+  toTokens,
+  toTsQueries,
+  type LocaleMatchHit,
+} from "./search-query";
 
 test("toTsQueries: AND chính xác trước, OR phủ rộng sau, đều có tiền tố", () => {
   const queries = toTsQueries("vũ trụ");
@@ -36,4 +42,47 @@ test("buildHeadlineQuery khi gõ không dấu thì không bịa dạng có dấu
 test("buildHeadlineQuery rỗng khi truy vấn không còn token nào dùng được", () => {
   assert.equal(buildHeadlineQuery("?"), null);
   assert.equal(buildHeadlineQuery(""), null);
+});
+
+const hit = (matchedLocales: LocaleMatchHit["matchedLocales"]) => ({
+  matchedLocales,
+  otherLanguageOnly: false,
+});
+
+test("applyLocalePreference: hit chỉ khớp ngôn ngữ khác bị gắn cờ và xếp sau (relevance)", () => {
+  const hits = [hit(["en"]), hit(["vi"]), hit(["vi", "en"]), hit([])];
+  const out = applyLocalePreference(hits, "vi", "relevance");
+  assert.deepEqual(
+    out.map((h) => h.matchedLocales.join("+")),
+    ["vi", "vi+en", "", "en"],
+  );
+  assert.equal(out[3].otherLanguageOnly, true);
+  assert.equal(out[0].otherLanguageOnly, false);
+  // matchedLocales rỗng (chỉ khớp thân bài) là trung lập: không cờ
+  assert.equal(out[2].otherLanguageOnly, false);
+});
+
+test("applyLocalePreference: newest/popular chỉ gắn cờ, giữ nguyên thứ tự", () => {
+  const hits = [hit(["en"]), hit(["vi"])];
+  const out = applyLocalePreference(hits, "vi", "newest");
+  assert.deepEqual(
+    out.map((h) => h.matchedLocales.join("+")),
+    ["en", "vi"],
+  );
+  assert.equal(out[0].otherLanguageOnly, true);
+});
+
+test("applyLocalePreference: không truyền locale thì giữ nguyên, không gắn cờ", () => {
+  const hits = [hit(["en"])];
+  const out = applyLocalePreference(hits, undefined, "relevance");
+  assert.equal(out[0].otherLanguageOnly, false);
+});
+
+test("applyLocalePreference: chiều ngược — người xem en, hit chỉ khớp vi bị đẩy xuống", () => {
+  const hits = [hit(["vi"]), hit(["en"])];
+  const out = applyLocalePreference(hits, "en", "relevance");
+  assert.deepEqual(
+    out.map((h) => h.matchedLocales.join("+")),
+    ["en", "vi"],
+  );
 });

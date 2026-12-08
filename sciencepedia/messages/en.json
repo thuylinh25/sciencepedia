@@ -209,7 +209,9 @@
     "quickSearch": "Quick search",
     "loadMore": "Load more",
     "startTypingHint": "Type at least two characters, or browse by field below.",
-    "submit": "Search"
+    "submit": "Search",
+    "onlyInVi": "This article is only available in Vietnamese",
+    "onlyInEn": "This article is only available in English"
   },
   "category": {
     "title": "Fields of science",
