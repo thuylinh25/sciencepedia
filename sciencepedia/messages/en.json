@@ -999,6 +999,39 @@
         "title": "Global temperature anomaly (°C)",
         "source": "NASA GISTEMP · vs the 1951–1980 average"
       },
+      "panel": {
+        "ch1": {
+          "tempLabel": "temperature anomaly in {year} vs 1880–1900 · NASA GISS",
+          "tempScenarioLabel": "{year} under {name} · vs 1880–1900",
+          "tempMissing": "after 2025: pick a scenario in Chapter 4 to continue",
+          "co2Label": "mean CO₂ in {year} · NOAA Mauna Loa",
+          "co2Missing": "CO₂ data only covers {from}–{to} · NOAA Mauna Loa",
+          "seaLabel": "sea-level rise from {from} to {year} · NOAA satellites",
+          "seaMissing": "satellite sea level only covers {from}–{to} · NOAA",
+          "iceLabel": "Arctic September sea ice in {year}, million km² · NSIDC",
+          "iceMissing": "September sea ice only covers {from}–{to} · NSIDC"
+        },
+        "ch2": {
+          "growthLabel": "CO₂ growth rate, yearly average {from}–{to} · NOAA Mauna Loa",
+          "note": "The ice trend follows NSIDC's method (vs the 1981–2010 average); CO₂ figures are annual means of years with a full 12 months of data."
+        },
+        "ch3": {
+          "rateLabel": "warming rate per decade, {from}–{to} · NASA GISS",
+          "warmestLabel": "warmest year on record: {year} · vs 1880–1900 · NASA GISS",
+          "latestLabel": "latest observed year: {year} · vs 1880–1900 · NASA GISS",
+          "chartTitle": "Temperature anomaly since 1970 (°C)"
+        },
+        "ch4": {
+          "cardLabel": "{name} · {year} vs 1880–1900"
+        },
+        "ch5": {
+          "gap2100Label": "the 2100 warming gap between the two scenarios — the part our choices decide",
+          "gap2050Label": "the 2050 gap — where the two paths start to diverge",
+          "chartTitle": "The gap between two futures (°C)",
+          "bandNote": "The amber band is the gap between the two scenario paths."
+        },
+        "scenarioNote": "Scenario paths are anchored to IPCC AR6 assessed values, rebased to GISTEMP's 1880–1900 mean — scenarios, not forecasts."
+      },
       "dashboard": {
         "chapterHint": "Tap a chapter to view it right here — the timeline below travels with you."
       },

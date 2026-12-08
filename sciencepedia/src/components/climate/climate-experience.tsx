@@ -9,10 +9,8 @@ import { Link } from "@/i18n/navigation";
 import {
   FINAL_YEAR,
   FORK_YEAR,
-  HEADLINE_STATS,
   ICE_ARCTIC_SEPTEMBER,
   LAST_OBSERVED_YEAR,
-  TEMP_SERIES,
   iceMonthSeries,
   scenarioTempAt,
   tempVsPreIndustrial,
@@ -20,7 +18,7 @@ import {
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
 import { GlobeViewer } from "./globe-viewer";
-import { SeriesChart } from "./charts";
+import { StagePanel } from "./stage-panel";
 import { TimeMachineBar, type Speed } from "./time-machine-bar";
 import { ClimateChapters, type ClimateCtx } from "./chapters";
 import { SourceDrawer } from "./source-drawer";
@@ -29,8 +27,9 @@ import { loadBirthYear, saveBirthYear } from "./birth-year";
 
 /**
  * Trải nghiệm "Khí hậu Trái Đất": một đồng hồ duy nhất (năm 1880–2100 +
- * kịch bản sau 2025) kéo theo quả địa cầu, bốn số liệu tiêu đề, mọi biểu
- * đồ của năm chương bên dưới. Bố cục theo mockup đã duyệt: sân khấu địa
+ * kịch bản sau 2025) kéo theo quả địa cầu, khối số liệu + biểu đồ của
+ * panel sân khấu (riêng theo chương — xem stage-panel.tsx), mọi biểu đồ
+ * của năm chương bên dưới. Bố cục theo mockup đã duyệt: sân khấu địa
  * cầu trái, cột chương + số liệu phải, thanh thời gian dính đáy.
  */
 
@@ -182,8 +181,6 @@ export function ClimateExperience() {
     onBirthYearChange: handleBirthYearChange,
   };
 
-  const stats = HEADLINE_STATS;
-
   return (
     <div className="relative rounded-[28px] border border-white/10 bg-[#020617] text-slate-100 shadow-2xl">
       <div
@@ -294,78 +291,11 @@ export function ClimateExperience() {
               <p className="mt-3 text-xs text-white/40">{t("dashboard.chapterHint")}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3">
-                <p className="text-[22px] font-extrabold text-red-400 tabular-nums">
-                  {stats.warming !== null
-                    ? `${fmt.signedExplicit(stats.warming, 1)} °C`
-                    : "—"}
-                </p>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-white/55">
-                  {t("stats.warmingLabel", {
-                    from: stats.warmingFromYear,
-                    to: stats.warmingToYear,
-                  })}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3">
-                <p className="text-[22px] font-extrabold text-purple-300 tabular-nums">
-                  {fmt.num(stats.co2Ppm, 1)} ppm
-                </p>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-white/55">
-                  {t("stats.co2Label", { year: stats.co2Year })}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3">
-                <p className="text-[22px] font-extrabold text-sky-400 tabular-nums">
-                  {stats.seaLevelRise !== null
-                    ? `+${fmt.num(stats.seaLevelRise, 0)} mm`
-                    : "—"}
-                </p>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-white/55">
-                  {t("stats.seaLevelLabel", {
-                    from: stats.seaLevelFromYear,
-                    to: stats.seaLevelToYear,
-                  })}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3">
-                <p className="text-[22px] font-extrabold text-sky-300 tabular-nums">
-                  {stats.arcticSeptemberTrendPctPerDecade !== null
-                    ? `${fmt.signed(stats.arcticSeptemberTrendPctPerDecade, 1)} %`
-                    : "—"}
-                </p>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-white/55">
-                  {t("stats.iceLabel")}
-                </p>
-              </div>
-            </div>
-
-            {/* Một dòng mốc so sánh ngay dưới khối số liệu đầu trang (kiểm
-                toán 2026-12-08, H3): trang từng hiện ba con số ấm lên trên
-                ba mốc khác nhau mà không nói mốc nào là chuẩn chung — dòng
-                này chốt mốc chung và nêu ngoại lệ biểu đồ GISTEMP, cho tới
-                khi việc hợp nhất mốc hiển thị làm xong. */}
-            <p className="px-1 text-[11px] leading-snug text-white/40">
-              {t("stats.baselineNote")}
-            </p>
-
-            <div className="rounded-3xl border border-white/10 bg-[#0f172a]/70 p-4 backdrop-blur-md">
-              <p className="text-[13px] font-semibold text-white">{t("miniChart.title")}</p>
-              <SeriesChart
-                ariaLabel={t("miniChart.title")}
-                series={[{ data: TEMP_SERIES, color: "#f87171", width: 2, area: true }]}
-                xDomain={[1880, 2026]}
-                yDomain={[-0.6, 1.5]}
-                yTicks={[0, 1]}
-                xTicks={[1900, 2000]}
-                progressYear={Math.min(year, FORK_YEAR)}
-                zeroLine
-                formatY={(v) => fmt.signed(v)}
-                height={104}
-              />
-              <p className="text-[11px] text-white/40">{t("miniChart.source")}</p>
-            </div>
+            {/* Số liệu + biểu đồ RIÊNG theo chương đang mở (StagePanel):
+                chương 1 đọc theo năm của thanh thời gian, chương 2–5 là
+                giá trị tham chiếu của từng chương — thay cho khối số liệu
+                chung cả năm chương trước 2026-12-08. */}
+            <StagePanel chapter={activeChapter} year={year} scenario={scenario} />
 
             <div className="flex gap-1.5">
               {[1, 2, 3, 4, 5].map((n) => (
