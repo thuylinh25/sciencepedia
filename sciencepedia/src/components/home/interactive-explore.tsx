@@ -247,7 +247,12 @@ const CARDS: ExploreCard[] = [
        động vật đã xử lý (khoá explore/micro-world.jpg — cùng ảnh thẻ
        của hub). Đứng cạnh thẻ chủ lực, thay Hành trình thu phóng ở cột
        phải: hai thẻ đầu tiên người đọc thấy sau thẻ chủ lực phải có
-       một thẻ không phải thiên văn, đúng mục tiêu cân bằng của brief. */
+       một thẻ không phải thiên văn, đúng mục tiêu cân bằng của brief.
+       Tiêu đề thẻ ("Tế bào & phân tử 3D", khoá `explore.cards.
+       microWorld.title`) CỐ Ý khác tên đích: đầu mục thế giới ngay trên
+       nó đã mang tên "Thế giới vi mô", để thẻ trùng tên là hai dòng chữ
+       giống hệt nhau chồng lên nhau (chủ sản phẩm chốt đổi 2026-12-08).
+       Tên đích ở menu Công cụ và trên chính trang hub KHÔNG đổi. */
     id: "microWorld",
     world: "micro",
     span: 7,
