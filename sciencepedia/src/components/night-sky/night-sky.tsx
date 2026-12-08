@@ -131,6 +131,16 @@ import {
 } from "@/components/night-sky/sky-canvas";
 import { SkyDeck } from "@/components/night-sky/sky-deck";
 import { SkyCalendar } from "@/components/night-sky/sky-calendar";
+import { SkyHints } from "@/components/night-sky/sky-hints";
+import {
+  advanceSkyHints,
+  angularDeltaDeg,
+  currentSkyHint,
+  loadSkyHintsState,
+  persistSkyHintsDone,
+  type SkyHintEvent,
+  type SkyHintsState,
+} from "@/lib/night-sky/hints";
 import { ObjectSearch } from "@/components/night-sky/object-search";
 import { VisiblePanel } from "@/components/night-sky/visible-panel";
 import {
@@ -449,6 +459,84 @@ export function NightSky() {
   const requestFov = useCallback((fovDeg: number) => {
     setFovRequest({ fovDeg, nonce: Date.now() });
   }, []);
+
+  /* ---------------- Gợi ý khám phá lần đầu (Top 10, mục 9) ----------------
+     Chuỗi ba gợi ý dạy kéo trời / thu/phóng / chọn thiên thể (máy
+     trạng thái thuần ở `lib/night-sky/hints.ts`). Cờ `hintsLoaded`
+     chặn cả hai đầu: gợi ý chỉ hiện sau khi đã đọc cờ localStorage
+     (không chớp nhoáng ở lần dựng đầu), và cờ chỉ được GHI khi
+     trạng thái "xong" đến từ dữ liệu đã đọc thật — ghi ở trạng
+     thái khởi tạo sẽ tự khoá chuỗi gợi ý của chính người mới ngay
+     lần mở đầu tiên. */
+  const [skyHints, setSkyHints] = useState<SkyHintsState>({
+    stepIndex: 0,
+    done: false,
+  });
+  const [hintsLoaded, setHintsLoaded] = useState(false);
+  const hintBaselineRef = useRef<{
+    stepIndex: number;
+    azimuth: number | null;
+    fov: number | null;
+  }>({ stepIndex: -1, azimuth: null, fov: null });
+
+  useEffect(() => {
+    setSkyHints(loadSkyHintsState(window.localStorage));
+    setHintsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (hintsLoaded && skyHints.done) {
+      persistSkyHintsDone(window.localStorage);
+    }
+  }, [hintsLoaded, skyHints.done]);
+
+  const fireHint = useCallback((event: SkyHintEvent) => {
+    setSkyHints((state) => advanceSkyHints(state, event));
+  }, []);
+
+  /* Nhận biết thao tác thật qua chính các kênh trạng thái trang đã
+     có: phương vị tâm khung đổi ≥ 3° so với lúc gợi ý hiện lên là
+     một cú kéo trời; góc nhìn đổi ≥ 1,5° là một lần thu/phóng; có
+     thiên thể đang chọn là đã chạm vào một thiên thể. Mốc so sánh
+     chốt lại mỗi khi bước gợi ý đổi, để chuyển động của bước trước
+     không tính trộm cho bước sau. */
+  useEffect(() => {
+    if (skyHints.done || !ready || !hintsLoaded) return;
+    const hint = currentSkyHint(skyHints);
+    if (!hint) return;
+    const base = hintBaselineRef.current;
+    if (base.stepIndex !== skyHints.stepIndex) {
+      hintBaselineRef.current = {
+        stepIndex: skyHints.stepIndex,
+        azimuth: viewAzimuth,
+        fov: viewFov,
+      };
+      return;
+    }
+    if (
+      hint === "pan" &&
+      viewAzimuth !== null &&
+      base.azimuth !== null &&
+      angularDeltaDeg(viewAzimuth, base.azimuth) >= 3
+    ) {
+      fireHint("pan");
+    } else if (
+      hint === "zoom" &&
+      viewFov !== null &&
+      base.fov !== null &&
+      Math.abs(viewFov - base.fov) >= 1.5
+    ) {
+      fireHint("zoom");
+    }
+  }, [skyHints, ready, hintsLoaded, viewAzimuth, viewFov, fireHint]);
+
+  /* Có thiên thể đang chọn là đã chạm vào một thiên thể. Phụ thuộc
+     cả bước gợi ý: tới bước "chạm" mà thiên thể đã chọn sẵn từ bước
+     trước thì tính luôn, không bắt chọn lại. */
+  useEffect(() => {
+    if (selected) fireHint("pick");
+  }, [selected, fireHint, skyHints.stepIndex]);
+
   const [hudDimmed, setHudDimmed] = useState(false);
   const hudTimerRef = useRef<number | null>(null);
   /* Nấc khởi đầu là "peek": sheet chỉ nhô tay cầm + tiêu đề ở đáy,
@@ -1611,6 +1699,9 @@ export function NightSky() {
 
   const startTour = useCallback(() => {
     if (!report) return;
+    /* Tour là trải nghiệm có dẫn dắt riêng — chuỗi gợi ý lần đầu
+       nhường chỗ hẳn (đánh dấu đã xong, không hiện lại). */
+    fireHint("dismiss");
     setPlaying(false);
     /* Dựng tour từ ĐÚNG báo cáo panel đang hiển thị qua
        `buildTourForView` — ban ngày là báo cáo hoàng hôn, không phải
@@ -1638,7 +1729,7 @@ export function NightSky() {
       playback: startPlayback(tourAutoPlayAllowed()),
     });
     setSheetSnap("peek");
-  }, [report, eveningReport, setViewedTime]);
+  }, [report, eveningReport, setViewedTime, fireHint]);
 
   /* Sau cú nhảy hoàng hôn theo lời đề nghị của tour: báo cáo mới về thì
      dựng tour từ chính báo cáo đó. */
@@ -1812,6 +1903,12 @@ export function NightSky() {
   /* Giờ tường của thời điểm đang xem — nhãn nút mở lịch
      (dd/MM/yyyy HH:mm) và trạng thái của lịch đọc từ đây. */
   const timeWall = utcToWallParts(tz, time);
+
+  /* Gợi ý lần đầu đang hiện: chỉ khi engine đã sẵn sàng, cờ kho đã
+     đọc xong và tour không chạy (tour có dẫn dắt riêng và đã tắt
+     chuỗi gợi ý). */
+  const activeHint =
+    ready && hintsLoaded && !tour ? currentSkyHint(skyHints) : null;
 
   const tourStop: TourStop | undefined = tour?.stops[tour.playback.index];
   const tourLiveBody =
@@ -2830,6 +2927,18 @@ export function NightSky() {
                     );
                   })()}
                 </div>
+              )}
+
+              {/* Viên gợi ý lần đầu (Top 10, mục 9): nổi trong vùng
+                  trời; vị trí theo breakpoint do SkyHints tự lo
+                  (desktop trên sàn, điện thoại dưới thanh công cụ). */}
+              {activeHint && (
+                <SkyHints
+                  hint={activeHint}
+                  stepIndex={skyHints.stepIndex}
+                  onNext={() => fireHint("next")}
+                  onDismiss={() => fireHint("dismiss")}
+                />
               )}
             </div>
 

@@ -166,6 +166,17 @@ export type SkyPhotoView = {
   latDeg: number;
 };
 
+/** Typography của nhãn trong canvas (PATCH-SCIENCEPEDIA-12 của
+    engine): stack font ghi tường minh thay vì kế thừa mơ hồ từ CSS
+    của trang, cỡ chữ nhãn to hơn 15% so với thang gốc của engine để
+    đọc rõ trên nền ảnh thật. Độ đậm theo lớp nhãn do engine tự áp:
+    nhãn thiên thể semibold 600, tên chòm sao medium 500 kèm giãn
+    chữ nhẹ 0,35px. Đổi hai hằng số này là đổi toàn bộ chữ trong
+    khung trời — đừng sửa rải rác trong engine. */
+const SKY_LABEL_FONT_FAMILY =
+  '"Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+const SKY_LABEL_SIZE_SCALE = 1.15;
+
 const ENGINE_ID = "night-sky-starmap";
 const ENGINE_SCRIPTS = [
   "/night-sky/stuquery.min.js",
@@ -263,6 +274,8 @@ async function createSkyEngine(
     live: false,
     transparent: true,
     photoMode: options.photoMode,
+    labelfont: SKY_LABEL_FONT_FAMILY,
+    labelscale: SKY_LABEL_SIZE_SCALE,
     keyboard: false,
     lang: options.lang,
     // Trang tự lo phần chữ: dòng ngày giờ + toạ độ engine vẽ ở góc

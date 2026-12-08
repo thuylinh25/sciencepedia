@@ -212,6 +212,30 @@ thuộc, `src/lib/night-sky/label-filter.ts`) khi khung hẹp dưới
 640px, và gỡ (null) ở khung rộng. Không đặt thuộc tính thì hành vi y
 hệt bản gốc.
 
+## PATCH-SCIENCEPEDIA-12 — typography nhãn trong canvas (2026-12-08)
+
+Lớp chữ của engine bị chê là "cũ" so với nền trời ảnh thật (bản phê
+bình thiết kế Top 10, mục 8): mọi nhãn cùng một độ đậm regular, cỡ
+chữ theo thang gốc, font kế thừa mơ hồ từ CSS của trang. Bản vá đưa
+typography về một điểm nghẽn duy nhất là `setFont` — mọi lô nhãn
+(chòm sao, hành tinh/sao qua `drawLabel`, mưa sao băng, điểm phương
+hướng) đều đi qua nó:
+
+- Hai tuỳ chọn instance mới: `labelfont` (stack font tường minh;
+  null = kế thừa như bản gốc) và `labelscale` (hệ số nhân cỡ chữ,
+  mặc định 1). Hàm mới `labelsize()` = `fontsize()` × `labelscale`
+  (làm tròn, sàn 9px) — `fontsize()` gốc giữ nguyên vì nó còn là
+  thước đo bố cục (vị trí ghi công, cỡ chữ container), nhân ở đó sẽ
+  tự khuếch đại qua vòng lặp đọc-lại-cỡ-container.
+- `setFont(weight)` nhận thêm độ đậm: nhãn thiên thể (`drawLabel`)
+  semibold 600; tên chòm sao medium 500 kèm `letterSpacing` 0,35px
+  (chỉ nơi hỗ trợ thuộc tính này; `setFont` luôn đặt lại 0px để
+  khoảng giãn không rò sang nhãn khác); nhãn mưa sao băng 600.
+- Phía trang (`sky-canvas.tsx`) truyền `labelfont` = stack Inter/
+  system và `labelscale` = 1,15 qua hai hằng số
+  `SKY_LABEL_FONT_FAMILY` / `SKY_LABEL_SIZE_SCALE` — đổi chữ trong
+  khung trời là đổi hai hằng số đó, không sửa rải rác trong engine.
+
 ## astronomy-engine — thư viện tính toán thiên văn (Phase 2)
 
 Cùng thư mục này chứa `astronomy.browser.js`: bản dựng trình duyệt của
