@@ -135,7 +135,16 @@
     "aiNotice": "Do AI viết lại từ định nghĩa đã thẩm định, có thể chưa chính xác. Định nghĩa phía trên mới là bản chuẩn.",
     "aiRateLimited": "Bạn đã hỏi khá nhiều trong một phút — đợi một lát rồi thử lại.",
     "aiBusy": "Dịch vụ AI đang quá tải. Thử lại sau ít phút nhé.",
-    "aiNotConfigured": "Tính năng giải thích bằng AI chưa được bật."
+    "aiNotConfigured": "Tính năng giải thích bằng AI chưa được bật.",
+    "indexHeading": "Từ điển thuật ngữ khoa học",
+    "indexIntro": "Mọi khái niệm khoa học được giải thích trong các bài viết của Sciencepedia, xếp theo bảng chữ cái. Chọn một thuật ngữ để xem định nghĩa đầy đủ của nó.",
+    "indexDescription": "Tra cứu các thuật ngữ khoa học trên Sciencepedia: định nghĩa ngắn gọn, dễ hiểu cho mọi khái niệm xuất hiện trong các bài viết.",
+    "searchPlaceholder": "Tìm thuật ngữ…",
+    "searchLabel": "Tìm trong từ điển thuật ngữ",
+    "letterNavLabel": "Nhảy tới chữ cái",
+    "termCount": "{count} thuật ngữ",
+    "noResults": "Không có thuật ngữ nào khớp với “{query}”.",
+    "empty": "Từ điển đang được biên soạn — hiện chưa có thuật ngữ nào để hiển thị."
   },
   "article": {
     "atlasEmbed": {

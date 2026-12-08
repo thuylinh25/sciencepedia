@@ -439,6 +439,42 @@ export function toolJsonLd(input: {
   };
 }
 
+/**
+ * JSON-LD cho một trang MỤC LỤC nội dung (`CollectionPage` + danh sách các
+ * trang con) — trang đầu tiên cần tới là `/glossary` (kiểm toán 2026-12-08,
+ * M1). Cùng luật với `articleJsonLd`/`toolJsonLd`: chỉ khai những gì thật
+ * sự hiện trên trang — tên, mô tả và từng đường dẫn con đều là thứ người
+ * đọc nhìn thấy, theo đúng thứ tự hiển thị.
+ */
+export function collectionPageJsonLd(input: {
+  name: string;
+  description: string;
+  url: string;
+  locale: Locale;
+  items: { name: string; url: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": input.url,
+    url: input.url,
+    name: input.name,
+    description: input.description,
+    inLanguage: input.locale,
+    isPartOf: { "@id": websiteId(input.locale) },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: input.items.length,
+      itemListElement: input.items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        item: item.url,
+      })),
+    },
+  };
+}
+
 export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   return {
     "@context": "https://schema.org",

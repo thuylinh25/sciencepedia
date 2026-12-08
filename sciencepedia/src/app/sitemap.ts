@@ -51,7 +51,7 @@ function entry(
  * (trang chủ, /articles, /categories, /tags) đổi nội dung. Không có (CSDL
  * không với tới) thì để trống.
  */
-function staticEntries(latest?: Date): MetadataRoute.Sitemap {
+function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Sitemap {
   return [
     ...entry("/", {
       changeFrequency: "daily",
@@ -65,6 +65,12 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     }),
     ...entry("/categories", { priority: 0.8, lastModified: latest }),
     ...entry("/tags", { priority: 0.5, lastModified: latest }),
+
+    /* Mục lục từ điển. Trang chi tiết từng thuật ngữ được liệt kê riêng ở
+       khối glossary của hàm chính; bản thân trang mục lục thuộc nhóm tĩnh
+       này, với `lastModified` là mốc sửa của thuật ngữ mới nhất — thứ thật
+       sự làm nội dung của nó đổi (kiểm toán 2026-12-08, M1). */
+    ...entry("/glossary", { priority: 0.7, lastModified: glossaryLatest }),
 
     /* Mọi công cụ trong registry `SITE_TOOLS` — suy ra từ registry qua
        `TOOL_SITEMAP_ENTRIES` (xem `src/lib/sitemap-tools.ts`), KHÔNG viết
@@ -165,6 +171,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn("[sitemap] không đọc được thuật ngữ:", error.message);
     return [];
   });
+  const glossaryLatest = glossary.reduce<Date | undefined>(
+    (max, term) => (!max || term.updatedAt > max ? term.updatedAt : max),
+    undefined,
+  );
 
   return [
     ...glossary.flatMap((term) =>
@@ -175,7 +185,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ),
 
-    ...staticEntries(latest),
+    ...staticEntries(latest, glossaryLatest),
 
     ...articles.flatMap((article) =>
       entry(`/articles/${article.slug}`, {

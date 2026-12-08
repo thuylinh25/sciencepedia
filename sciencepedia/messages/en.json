@@ -135,7 +135,16 @@
     "aiNotice": "Rephrased by AI from the verified definition and may be inaccurate. The definition above is the reference.",
     "aiRateLimited": "You have asked a lot in the last minute — wait a moment and try again.",
     "aiBusy": "The AI service is overloaded right now. Please try again in a few minutes.",
-    "aiNotConfigured": "AI explanations are not enabled."
+    "aiNotConfigured": "AI explanations are not enabled.",
+    "indexHeading": "Science Glossary",
+    "indexIntro": "Every science concept explained across Sciencepedia's articles, listed alphabetically. Select a term to read its full definition.",
+    "indexDescription": "Look up science terms on Sciencepedia: short, plain-language definitions for every concept that appears in the articles.",
+    "searchPlaceholder": "Search terms…",
+    "searchLabel": "Search the glossary",
+    "letterNavLabel": "Jump to a letter",
+    "termCount": "{count} terms",
+    "noResults": "No terms match “{query}”.",
+    "empty": "The glossary is still being compiled — there are no terms to show yet."
   },
   "article": {
     "atlasEmbed": {

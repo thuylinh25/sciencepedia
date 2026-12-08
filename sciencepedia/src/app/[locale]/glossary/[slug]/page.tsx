@@ -79,11 +79,18 @@ export default async function GlossaryTermPage({
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+          { name: t("title"), url: absoluteUrl(`/${locale}/glossary`) },
           { name: detail.term, url },
         ])}
       />
 
-      <Breadcrumb items={[{ label: tCommon("home"), href: "/" }, { label: detail.term }]} />
+      <Breadcrumb
+        items={[
+          { label: tCommon("home"), href: "/" },
+          { label: t("title"), href: "/glossary" },
+          { label: detail.term },
+        ]}
+      />
 
       <article className="mt-6">
         {/* Nhãn loại trang viết thường, danh mục để trong ngoặc (Hallmark
