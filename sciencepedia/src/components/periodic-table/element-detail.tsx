@@ -45,11 +45,11 @@ export function ConfigText({ config }: { config: string }) {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border bg-card/60 px-3 py-2.5">
-      <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+    <div className="min-w-0 rounded-xl border bg-card/60 px-3 py-2.5">
+      <dt className="text-[11px] font-medium tracking-wide break-words text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="mt-0.5 text-sm font-semibold">{children}</dd>
+      <dd className="mt-0.5 text-sm font-semibold break-words">{children}</dd>
     </div>
   );
 }
@@ -85,7 +85,7 @@ export function ElementDetail({
   const hasApplications = Boolean(uses?.length || bio);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5">
       {/* Đầu panel: ký hiệu lớn + tên + nhãn nhóm */}
       <div className="flex items-start gap-4">
         <div
@@ -118,14 +118,14 @@ export function ElementDetail({
 
       <Tabs defaultValue="overview">
         <TabsList className="w-full">
-          <TabsTrigger value="overview" className="flex-1">
+          <TabsTrigger value="overview" className="min-w-0 flex-1 truncate">
             {t("detail.overview")}
           </TabsTrigger>
-          <TabsTrigger value="atom" className="flex-1">
+          <TabsTrigger value="atom" className="min-w-0 flex-1 truncate">
             {t("detail.atomTab")}
           </TabsTrigger>
           {hasApplications && (
-            <TabsTrigger value="uses" className="flex-1">
+            <TabsTrigger value="uses" className="min-w-0 flex-1 truncate">
               {t("detail.uses")}
             </TabsTrigger>
           )}
