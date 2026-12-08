@@ -14,7 +14,7 @@ import {
   emphasisedMeshes,
   type DnaFocus,
 } from "@/lib/cell/dna-experience";
-import type { PartBoundsMap } from "../part-model";
+import type { PartBoundsMap } from "@/components/model-viewer/part-model";
 
 const BASE_KEY = /^s[12]-\d+$/;
 
