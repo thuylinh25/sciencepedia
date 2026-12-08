@@ -249,6 +249,12 @@ const STAR_DATA: Record<
     distanceLy: number;
     approx?: boolean;
     spectralType: string;
+    /** Đoạn kể biên tập 2–3 câu cho thẻ câu chuyện — chỉ viết cho sao
+        thật sự có đất diễn (hiện: Betelgeuse, sao duy nhất nối được
+        sang Bản đồ bầu trời sâu); sao chưa có thì panel dùng câu ghép
+        trung tính từ dữ kiện như cũ. */
+    descriptionVi?: string;
+    descriptionEn?: string;
   }
 > = {
   sirius: { designation: "Alpha Canis Majoris", designationShort: "α CMa · 9 CMa", catalogIds: "HD 48915 · HR 2491", distanceLy: 8.61, spectralType: "A1V" },
@@ -258,7 +264,7 @@ const STAR_DATA: Record<
   capella: { designation: "Alpha Aurigae", designationShort: "α Aur · 13 Aur", catalogIds: "HD 34029 · HR 1708", distanceLy: 42.92, spectralType: "G8 III" },
   rigel: { designation: "Beta Orionis", designationShort: "β Ori · 19 Ori", catalogIds: "HD 34085 · HR 1713", distanceLy: 848, approx: true, spectralType: "B8 Ia" },
   procyon: { designation: "Alpha Canis Minoris", designationShort: "α CMi · 10 CMi", catalogIds: "HD 61421 · HR 2943", distanceLy: 11.46, spectralType: "F5 IV–V" },
-  betelgeuse: { designation: "Alpha Orionis", designationShort: "α Ori · 58 Ori", catalogIds: "HD 39801 · HR 2061", distanceLy: 548, approx: true, spectralType: "M1–M2 Ia–ab" },
+  betelgeuse: { designation: "Alpha Orionis", designationShort: "α Ori · 58 Ori", catalogIds: "HD 39801 · HR 2061", distanceLy: 548, approx: true, spectralType: "M1–M2 Ia–ab", descriptionVi: "Betelgeuse là ngôi sao ở vai chòm Lạp Hộ — một trong những sao lớn nhất từng biết: nếu đặt vào chỗ của Mặt Trời, bề mặt nó sẽ vượt qua cả quỹ đạo Sao Mộc. Nó là sao biến quang, độ sáng lên xuống theo chu kỳ vài trăm ngày, và một ngày nào đó sẽ kết thúc đời mình bằng một vụ nổ siêu tân tinh — chỉ là không ai biết khi nào.", descriptionEn: "Betelgeuse marks the shoulder of Orion the Hunter — one of the largest stars known: placed where the Sun sits, its surface would reach past the orbit of Jupiter. It is a variable star, swelling and dimming over cycles of a few hundred days, and one day it will end its life in a supernova — though no one knows when." },
   achernar: { designation: "Alpha Eridani", designationShort: "α Eri", catalogIds: "HD 10144 · HR 472", distanceLy: 139, spectralType: "B3 Vpe" },
   hadar: { designation: "Beta Centauri", designationShort: "β Cen", catalogIds: "HD 122451 · HR 5267", distanceLy: 361, spectralType: "B1 III" },
   altair: { designation: "Alpha Aquilae", designationShort: "α Aql · 53 Aql", catalogIds: "HD 187642 · HR 7557", distanceLy: 16.73, spectralType: "A7V" },
@@ -286,7 +292,11 @@ const STAR_ENTRIES: CatalogEntry[] = STARS.map(
     raHours,
     decDeg,
     magnitude,
-    constellationId,
+    // Id đầy đủ của mục chòm sao (`const-…`) để `findCatalogEntry`
+    // tra được — bảng STARS ghi slug trần cho gọn, tới đây mới nối
+    // tiền tố. (Trước 2026-12-07 trường này mang slug trần nên panel
+    // sao không bao giờ tra được chòm chứa.)
+    constellationId: `const-${constellationId}`,
     ...(STAR_DATA[id]
       ? {
           designation: STAR_DATA[id].designation,
@@ -295,6 +305,12 @@ const STAR_ENTRIES: CatalogEntry[] = STARS.map(
           distanceLy: STAR_DATA[id].distanceLy,
           distanceApprox: STAR_DATA[id].approx,
           spectralType: STAR_DATA[id].spectralType,
+          ...(STAR_DATA[id].descriptionVi
+            ? {
+                descriptionVi: STAR_DATA[id].descriptionVi,
+                descriptionEn: STAR_DATA[id].descriptionEn,
+              }
+            : {}),
         }
       : {}),
   }),

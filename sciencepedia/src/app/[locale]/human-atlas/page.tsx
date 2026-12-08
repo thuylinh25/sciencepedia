@@ -23,7 +23,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
-import { AboutCopy, HumanAtlas } from "@/components/human-atlas/human-atlas";
+import { HumanAtlas, SourcesCard } from "@/components/human-atlas/human-atlas";
 import { SystemCardLink } from "@/components/human-atlas/system-card-link";
 
 /**
@@ -266,17 +266,7 @@ export default async function HumanAtlasPage({
             <p className="mt-2 text-xs text-muted-foreground">{t("page.disclaimer")}</p>
           </div>
 
-          <aside
-            aria-labelledby="atlas-attribution"
-            className="h-fit rounded-2xl border bg-card p-6"
-          >
-            <h2 id="atlas-attribution" className="font-display text-xl font-bold tracking-tight">
-              {t("page.attributionHeading")}
-            </h2>
-            <div className="mt-4">
-              <AboutCopy />
-            </div>
-          </aside>
+          <SourcesCard />
         </div>
       </div>
     </>
