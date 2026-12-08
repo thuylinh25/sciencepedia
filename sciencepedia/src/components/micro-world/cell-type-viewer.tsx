@@ -132,14 +132,17 @@ export function CellTypeViewer({
               <CellLoaderOverlay label={t("loadingModel")} />
             </>
           ) : null}
+        </div>
 
-          <div className="absolute inset-x-0 bottom-0 max-h-[54%] lg:hidden">
-            <CellTypePanel
-              type={type}
-              selected={selected}
-              onSelect={setSelected}
-            />
-          </div>
+        {/* Mobile: panel xếp DƯỚI khung 3D theo dòng chảy thường — bản cũ
+            phủ absolute lên đáy canvas che mất nửa dưới mô hình (chủ sở
+            hữu báo 2026-12-08 trên trang DNA). Desktop dùng cột phải. */}
+        <div className="mt-4 lg:hidden">
+          <CellTypePanel
+            type={type}
+            selected={selected}
+            onSelect={setSelected}
+          />
         </div>
 
         <div className="hidden w-[364px] shrink-0 lg:block lg:h-[640px]">

@@ -6,6 +6,7 @@ import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
+import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
 import { PartModel, type GroupBounds, type PartBoundsMap } from "./part-model";
 
 /** Hướng nhìn nhà: khớp góc đã kiểm chứng khi render ảnh thẻ của mô hình. */
@@ -38,7 +39,7 @@ function CameraRig({
   spin: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(
     null,
   );
@@ -63,6 +64,34 @@ function CameraRig({
     });
   }
 
+  // Khoảng cách khớp khung theo hình chiếu thật tại tỉ lệ khung hiện
+  // tại. Hệ số cầu bao bên dưới được tinh chỉnh trên canvas desktop khổ
+  // ngang; sang canvas mobile khổ dọc nó cắt mô hình ở hai bên (audit
+  // 2026-12-08: 27/27 trang tràn khung). Chỉ lấy max() — không bao giờ
+  // lại gần hơn khung hình đã duyệt, chỉ lùi thêm khi mô hình thật sự
+  // không lọt khung. Ưu tiên đám điểm đỉnh (hình chiếu thật); hộp bao
+  // phồng ở góc rỗng nên chỉ là dự phòng.
+  const fitFor = (b: GroupBounds, dir: THREE.Vector3) => {
+    const fovDeg = (camera as THREE.PerspectiveCamera).fov ?? 38;
+    const aspect = size.width / Math.max(size.height, 1);
+    return b.points && b.points.length >= 3
+      ? pointsFitDistance({
+          points: b.points,
+          pivot: b.center,
+          dir,
+          fovDeg,
+          aspect,
+        })
+      : boxFitDistance({
+          size: b.size,
+          center: b.center,
+          pivot: b.center,
+          dir,
+          fovDeg,
+          aspect,
+        });
+  };
+
   const flyHome = (h: GroupBounds) => {
     // Mô hình thuôn dài (elongation > 4, vd tinh trùng) gần như lấp đầy
     // đường kính cầu bao khi nằm chéo — hệ số 2.05 sẽ cắt mất đầu đuôi
@@ -70,7 +99,12 @@ function CameraRig({
     // Các mô hình này lùi về hệ số vừa khít cầu bao; mô hình gọn giữ
     // nguyên khung hình đã duyệt.
     const factor = (h.elongation ?? 1) > 4 ? 3.1 : 2.05;
-    const dist = THREE.MathUtils.clamp(h.radius * factor, 3.5, 30);
+    const heuristic = THREE.MathUtils.clamp(h.radius * factor, 3.5, 30);
+    const dist = THREE.MathUtils.clamp(
+      Math.max(heuristic, fitFor(h, HOME_DIR)),
+      3.5,
+      44,
+    );
     goal.current = {
       pos: h.center.clone().add(HOME_DIR.clone().multiplyScalar(dist)),
       target: h.center.clone(),
@@ -90,7 +124,11 @@ function CameraRig({
     lastFocus.current = focus;
     if (focus) {
       const dir = camera.position.clone().sub(focus.center).normalize();
-      const dist = THREE.MathUtils.clamp(focus.radius * 3.2, 1.2, 10);
+      const dist = THREE.MathUtils.clamp(
+        Math.max(focus.radius * 3.2, fitFor(focus, dir)),
+        1.2,
+        44,
+      );
       goal.current = {
         pos: focus.center.clone().add(dir.multiplyScalar(dist)),
         target: focus.center.clone(),
@@ -180,7 +218,7 @@ export function CellTypeScene({
         enableDamping
         dampingFactor={0.08}
         minDistance={1}
-        maxDistance={34}
+        maxDistance={44}
       />
       <CameraRig
         home={bounds.__all ?? null}
