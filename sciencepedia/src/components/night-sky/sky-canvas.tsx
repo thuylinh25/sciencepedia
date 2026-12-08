@@ -12,6 +12,7 @@ import {
   NARROW_SKY_WIDTH_PX,
   PROMINENT_CONSTELLATION_LABELS,
 } from "@/lib/night-sky/label-filter";
+import { METEOR_SHOWERS } from "@/lib/night-sky/showers";
 import {
   PhotoLayer,
   type PhotoViewState,
@@ -70,6 +71,12 @@ type VirtualSkyInstance = {
       IAU) — đặt thì chỉ các chòm trong danh sách mới được in nhãn;
       null/không đặt = in tất cả như bản gốc. */
   labelfilter?: string[] | null;
+  /** PATCH-SCIENCEPEDIA-13: danh sách trắng điểm phát xạ (mã IAU) —
+      đặt thì chỉ các trận trong danh sách mới được vẽ; null/không
+      đặt = vẽ tất cả như bản gốc. */
+  showerfilter?: string[] | null;
+  /** PATCH-SCIENCEPEDIA-13: tiền tố nhãn điểm phát xạ theo ngôn ngữ. */
+  showerlabelprefix?: string;
   /** Kích thước canvas theo điểm CSS — phép chiếu cần để tính px. */
   wide: number;
   tall: number;
@@ -177,6 +184,16 @@ const SKY_LABEL_FONT_FAMILY =
   '"Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 const SKY_LABEL_SIZE_SCALE = 1.15;
 
+/** Điểm phát xạ mưa sao băng (PATCH-SCIENCEPEDIA-13): engine chỉ vẽ
+    8 trận lớn trong `lib/night-sky/showers.ts` — tệp dữ liệu của
+    engine còn nhiều trận nhỏ tên chưa Việt hoá. Tiền tố nhãn đi theo
+    ngôn ngữ của engine (engine được tạo lại khi đổi ngôn ngữ). */
+const SKY_SHOWER_CODES = METEOR_SHOWERS.map((shower) => shower.code);
+const SKY_SHOWER_LABEL_PREFIX = {
+  vi: "Điểm phát xạ ",
+  en: "Radiant · ",
+} as const;
+
 const ENGINE_ID = "night-sky-starmap";
 const ENGINE_SCRIPTS = [
   "/night-sky/stuquery.min.js",
@@ -276,6 +293,12 @@ async function createSkyEngine(
     photoMode: options.photoMode,
     labelfont: SKY_LABEL_FONT_FAMILY,
     labelscale: SKY_LABEL_SIZE_SCALE,
+    meteorshowers: true,
+    showerfilter: SKY_SHOWER_CODES,
+    showerlabelprefix:
+      SKY_SHOWER_LABEL_PREFIX[
+        options.lang === "en" ? "en" : "vi"
+      ],
     keyboard: false,
     lang: options.lang,
     // Trang tự lo phần chữ: dòng ngày giờ + toạ độ engine vẽ ở góc

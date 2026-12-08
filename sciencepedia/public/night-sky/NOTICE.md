@@ -236,6 +236,30 @@ hướng) đều đi qua nó:
   `SKY_LABEL_FONT_FAMILY` / `SKY_LABEL_SIZE_SCALE` — đổi chữ trong
   khung trời là đổi hai hằng số đó, không sửa rải rác trong engine.
 
+## PATCH-SCIENCEPEDIA-13 — điểm phát xạ mưa sao băng trên khung (2026-12-08)
+
+Engine đã có sẵn `meteorshowers` + `showers.json` (dữ liệu IMO) nhưng
+trang chưa từng bật; bản vá chuẩn bị đường cho trang bật tính năng
+(Top 10, mục 7):
+
+- Hai tuỳ chọn instance mới: `showerfilter` (mảng mã IAU được vẽ;
+  null = vẽ tất cả như bản gốc) và `showerlabelprefix` (tiền tố
+  nhãn, trang đặt "Điểm phát xạ " / "Radiant · " theo ngôn ngữ).
+  Trang chỉ bật 8 trận lớn — tệp dữ liệu còn nhiều trận nhỏ mà tên
+  chưa được Việt hoá, vẽ hết sẽ rối khung và lệch giọng trang.
+- Sửa lỗi mùa vắt qua năm mới ở `drawMeteorShowers`: bản gốc chỉ
+  dời mốc bắt đầu về năm trước khi đồng hồ ở đầu năm, nên một trận
+  có cửa sổ qua giao thừa (Quadrantids 30/12 → 10/1) biến mất đúng
+  hai ngày cuối tháng 12. Bản vá dời mốc kết thúc sang năm sau
+  trong đúng trường hợp còn lại. Phía trang (`lib/night-sky/
+  showers.ts`) liệt kê mùa theo năm bắt đầu — hai phía cho cùng
+  một đáp án, kể cả ở những ngày cuối tháng 12.
+- Dấu điểm phát xạ: màu mặc định trong bảng màu đổi từ xanh lá
+  `rgba(100,255,100,0.8)` sang vàng `rgba(255,216,77,0.9)` (bảng
+  in/âm bản giữ nguyên đen); thêm vòng tròn r=7 bao quanh chấm r=2
+  để dấu đọc như một điểm ngắm thay vì một ngôi sao nữa; nhãn có
+  quầng tối như nhãn thiên thể của PATCH-SCIENCEPEDIA-9.
+
 ## astronomy-engine — thư viện tính toán thiên văn (Phase 2)
 
 Cùng thư mục này chứa `astronomy.browser.js`: bản dựng trình duyệt của

@@ -148,6 +148,16 @@ import {
   type SelectedObjectData,
 } from "@/components/night-sky/object-panel";
 import {
+  ShowerPanel,
+  type SelectedShowerData,
+} from "@/components/night-sky/shower-panel";
+import {
+  activeShowersAt,
+  findShower,
+  showerActivityAt,
+  type ShowerActivity,
+} from "@/lib/night-sky/showers";
+import {
   fmtDayMonth,
   fmtDecDm,
   fmtDegrees,
@@ -291,6 +301,12 @@ export function NightSky() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [engine, setEngine] = useState<RawAstronomy | null>(null);
   const [selected, setSelected] = useState<CatalogEntry | null>(null);
+  /* Mưa sao băng đang chọn (PR-F): điểm phát xạ không phải một mục
+     danh mục — nó là một hoạt động theo thời gian trong
+     `lib/night-sky/showers.ts`, nên trạng thái chọn đi kênh riêng
+     song song với `selected`; hai kênh loại trừ lẫn nhau. */
+  const [selectedShower, setSelectedShower] =
+    useState<ShowerActivity | null>(null);
   const [focusRequest, setFocusRequest] = useState<{
     azimuthDeg: number;
     altitudeDeg?: number;
@@ -858,6 +874,26 @@ export function NightSky() {
       );
       push(entry.id, pos.altitudeDeg, pos.azimuthDeg);
     }
+    /* Điểm phát xạ mưa sao băng đang hoạt động (PR-F): engine vẽ
+       dấu ở đúng vị trí nội suy trong `showers.ts`, trang đưa cùng
+       vị trí đó vào danh sách ứng viên bấm chọn với id riêng
+       `shower:<id>` — hai phía dùng chung một phép nội suy nên dấu
+       vẽ và vùng bấm không bao giờ lệch nhau. */
+    for (const activity of activeShowersAt(reportTime)) {
+      const pos = equatorialAltAz(
+        engine,
+        activity.radiantRaDeg / 15,
+        activity.radiantDecDeg,
+        observer.lat,
+        observer.lon,
+        reportTime,
+      );
+      push(
+        `shower:${activity.shower.id}`,
+        pos.altitudeDeg,
+        pos.azimuthDeg,
+      );
+    }
     return out;
   }, [engine, report, observer.lat, observer.lon, reportTime]);
   /* Ranh giới IAU của 88 chòm sao — nạp một lần từ chính tệp dữ liệu
@@ -1030,6 +1066,41 @@ export function NightSky() {
       : { altDeg: selectedData.altitudeDeg, azDeg: selectedData.azimuthDeg };
   }, [selectedData]);
 
+  /* Điểm phát xạ đang chọn (PR-F): vị trí sống tại giờ đang xem —
+     cùng phép chiếu `equatorialAltAz` như ứng viên bấm chọn, nên
+     vòng ngắm và panel bám đúng dấu engine vẽ. (Xích kinh/xích vĩ
+     của hoạt động chốt tại lúc chọn; điểm phát xạ trôi ~0,06° mỗi
+     giờ nên độ lệch trong một buổi xem là không đáng kể.) */
+  const selectedShowerData = useMemo<SelectedShowerData | null>(() => {
+    if (!engine || !selectedShower) return null;
+    const pos = equatorialAltAz(
+      engine,
+      selectedShower.radiantRaDeg / 15,
+      selectedShower.radiantDecDeg,
+      observer.lat,
+      observer.lon,
+      reportTime,
+    );
+    const compass = compassFor(pos.azimuthDeg);
+    return {
+      altitudeDeg: pos.altitudeDeg,
+      azimuthDeg: pos.azimuthDeg,
+      compassVi: compass.vi,
+      compassEn: compass.en,
+    };
+  }, [engine, selectedShower, observer.lat, observer.lon, reportTime]);
+
+  /* Đích vòng ngắm hiệu lực: mưa sao băng đang chọn thì là điểm
+     phát xạ, ngoài ra giữ đích của thiên thể danh mục. */
+  const activeSelectionTarget = selectedShower
+    ? selectedShowerData
+      ? {
+          altDeg: selectedShowerData.altitudeDeg,
+          azDeg: selectedShowerData.azimuthDeg,
+        }
+      : null
+    : selectionTarget;
+
   /* Thiên thể đang chọn mà ở DƯỚI chân trời: khung trời không xoay
      tới (xoay cũng không thấy gì — xem selectObject) nên trước đây
      người đọc chọn xong chỉ thấy... không có gì xảy ra, lời giải
@@ -1085,6 +1156,7 @@ export function NightSky() {
   const selectObject = useCallback(
     (entry: CatalogEntry, options?: { focus?: boolean }) => {
       setSelected(entry);
+      setSelectedShower(null);
       // Ô tìm kiếm và danh sách nằm ở cột phải, thường phải cuộn xuống
       // mới với tới — chọn xong mà khung trời (nơi thẻ nổi + vòng ngắm
       // hiện) còn nằm ngoài tầm nhìn thì người đọc tưởng không có gì
@@ -1132,15 +1204,38 @@ export function NightSky() {
   const selectObjectRef = useRef(selectObject);
   selectObjectRef.current = selectObject;
 
+  /* Chọn một điểm phát xạ (PR-F): cùng nghi thức trang như chọn
+     thiên thể — kéo khung lên đầu tầm nhìn, nâng sheet trên điện
+     thoại — nhưng không xoay khung (điểm phát xạ đã ở ngay điểm
+     bấm) và không qua danh mục: hoạt động được tính lại tại đúng
+     giờ đang xem để panel và vòng ngắm khớp dấu engine đang vẽ. */
+  const selectShower = useCallback(
+    (showerId: string) => {
+      const shower = findShower(showerId);
+      if (!shower) return;
+      const activity = showerActivityAt(shower, time);
+      if (!activity) return;
+      setSelected(null);
+      setSelectedShower(activity);
+      frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
+    },
+    [time],
+  );
+
   /* Bấm thẳng lên khung trời: SkyCanvas đã khớp được id thiên thể
      gần điểm bấm nhất — đi đúng đường chọn như tìm kiếm, trừ việc
      KHÔNG xoay khung tới thiên thể (nó đã ở ngay điểm bấm). */
   const handlePick = useCallback(
     (id: string) => {
+      if (id.startsWith("shower:")) {
+        selectShower(id.slice("shower:".length));
+        return;
+      }
       const entry = findCatalogEntry(id);
       if (entry) selectObject(entry, { focus: false });
     },
-    [selectObject],
+    [selectObject, selectShower],
   );
 
   const useMyLocation = useCallback(() => {
@@ -2376,7 +2471,7 @@ export function NightSky() {
                 onPick={handlePick}
                 markerTarget={markerTarget}
                 onMarkerPos={setMarkerPos}
-                selectionTarget={selectionTarget}
+                selectionTarget={activeSelectionTarget}
                 onSelectionPos={setSelectionPos}
                 photoMode={!photoFailed}
                 photoView={photoView}
@@ -2572,10 +2667,10 @@ export function NightSky() {
                   sao không có vòng ngắm — tâm chòm không phải một
                   điểm sáng. */}
               {selectionPos &&
-                selected &&
-                selected.type !== "constellation" &&
-                selectionTarget &&
-                selectionTarget.altDeg > 0 &&
+                (selectedShower ||
+                  (selected && selected.type !== "constellation")) &&
+                activeSelectionTarget &&
+                activeSelectionTarget.altDeg > 0 &&
                 selectionPos.xPct >= -2 &&
                 selectionPos.xPct <= 102 &&
                 selectionPos.yPct >= -2 &&
@@ -3052,7 +3147,11 @@ export function NightSky() {
                 ? isEnglish
                   ? selected.nameEn
                   : selected.nameVi
-                : t("visibleNow")}
+                : selectedShower
+                  ? isEnglish
+                    ? selectedShower.shower.nameEn
+                    : selectedShower.shower.nameVi
+                  : t("visibleNow")}
             </span>
           </button>
 
@@ -3072,6 +3171,12 @@ export function NightSky() {
                   tz={tz}
                   viewedTime={time}
                   onBack={() => setSelected(null)}
+                />
+              ) : selectedShower ? (
+                <ShowerPanel
+                  activity={selectedShower}
+                  data={selectedShowerData}
+                  onBack={() => setSelectedShower(null)}
                 />
               ) : (
                 <VisiblePanel
