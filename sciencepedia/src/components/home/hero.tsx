@@ -269,10 +269,13 @@ export function Hero() {
               duy nhất nêu BỀ RỘNG thật của hành trình — 10⁻¹⁰ m tới 10²⁶ m
               là đúng khoảng mà công cụ Hành trình thu phóng chạy được, và
               mọi trạm ở giữa đều có công cụ thật. Không phải con số quảng
-              cáo: nó là mục lục của thanh hành trình ngay dưới hero. */}
+              cáo: nó là mục lục của thanh hành trình ngay dưới hero.
+              Từ 2026-12-08 (quét mobile, mục hero): bỏ dạng viên thuốc
+              (viền + nền) — nó trông như nút bấm mà không bấm được; nay là
+              một dòng chữ trơn có icon, đúng vai trò chú thích. */}
           <motion.p
             {...rise(0.2)}
-            className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/75 backdrop-blur-sm"
+            className="mt-4 flex w-fit items-center gap-2 text-[13px] font-medium text-white/75"
           >
             <Scaling aria-hidden className="size-4 shrink-0 text-primary" />
             {t("heroScaleChip")}

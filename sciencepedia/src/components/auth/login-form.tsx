@@ -359,7 +359,7 @@ export function LoginForm({
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-primary-strong hover:underline"
+              className="inline-flex min-h-10 items-center text-xs font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-primary-strong hover:underline"
             >
               {t("forgotLink")}
             </Link>
@@ -417,7 +417,7 @@ export function LoginForm({
         {t("noAccount")}{" "}
         <Link
           href="/register"
-          className="font-semibold text-primary-strong underline-offset-4 hover:underline"
+          className="-my-2.5 inline-block py-2.5 font-semibold text-primary-strong underline-offset-4 hover:underline"
         >
           {t("register")}
         </Link>

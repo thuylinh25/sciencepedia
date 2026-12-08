@@ -66,7 +66,7 @@ export default async function ContactPage({
       ) : (
         <>
           <p>{t("aboutText")}</p>
-          <h2>Liên hệ</h2>
+          <h2>Liên hệ với chúng tôi</h2>
           <ul>
             <li>
               Thông tin chung —{" "}

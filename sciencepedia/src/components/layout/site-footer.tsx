@@ -102,7 +102,7 @@ export async function SiteFooter() {
      ở mọi hàng thành nhiễu thị giác. Dấu hiệu hover là đổi màu chữ. Không
      thêm gạch chân — nó kéo chiều cao dòng lệch khỏi lưới. */
   const linkClass =
-    "flex items-center gap-4 text-sm leading-7 text-muted-foreground transition-colors hover:text-primary-strong";
+    "flex min-h-10 items-center gap-4 py-1.5 text-sm leading-6 text-muted-foreground transition-colors hover:text-primary-strong";
 
   /* Icon đứng trước tiêu đề cột.
 
@@ -206,7 +206,7 @@ export async function SiteFooter() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md"
+                  className="inline-flex min-h-10 items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md"
                 >
                   <Mail className="size-4" aria-hidden />
                   {CONTACT_EMAIL}
@@ -222,7 +222,7 @@ export async function SiteFooter() {
                   href={FACEBOOK_PAGE_URL}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md"
+                  className="inline-flex min-h-10 items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md"
                 >
                   <Facebook className="size-4" aria-hidden />
                   {t("followFacebook")}

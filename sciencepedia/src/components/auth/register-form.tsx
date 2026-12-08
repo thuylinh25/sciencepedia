@@ -142,7 +142,7 @@ export function RegisterForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         {t("hasAccount")}{" "}
-        <Link href="/login" className="font-medium text-primary-strong">
+        <Link href="/login" className="-my-2.5 inline-block py-2.5 font-medium text-primary-strong">
           {t("login")}
         </Link>
       </p>

@@ -58,7 +58,7 @@ export function UserMenu() {
          trong `site-header` về nút có nền riêng bị ép chữ trắng. */
       <Link
         href="/login"
-        className="ml-1 shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="ml-1 inline-flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         {t("login")}
       </Link>

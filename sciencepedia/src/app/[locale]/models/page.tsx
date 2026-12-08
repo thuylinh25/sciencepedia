@@ -99,9 +99,9 @@ export default async function ModelsPage({
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <h2 className="font-display text-xl font-bold group-hover:text-primary-strong">
+                <h3 className="font-display text-xl font-bold group-hover:text-primary-strong">
                   {tNav(step.navKey)}
-                </h2>
+                </h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                   {loc === "en" ? step.blurbEn : step.blurb}
                 </p>
