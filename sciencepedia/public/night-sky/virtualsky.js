@@ -273,6 +273,8 @@ function VirtualSky(input){
 	this.cardinalpoints = true;			// Display N, E, S and W.
 	this.constellation = { lines: false, boundaries: false, labels: false };	// Display constellations
 	this.meteorshowers = false;			// Display meteor shower radiants
+	this.showerfilter = null;				// PATCH-SCIENCEPEDIA-13: IAU shower codes to draw; null = every shower in the data file
+	this.showerlabelprefix = "";			// PATCH-SCIENCEPEDIA-13: text before a radiant's name (the page sets "Điểm phát xạ " / "Radiant · ")
 	this.negative = false;				// Invert colours to make it better for printing
 	this.showgalaxy = false;			// Display the Milky Way
 	this.showstars = true;				// Display current positions of the stars
@@ -871,7 +873,7 @@ function VirtualSky(input){
 			'cardinal':'rgba(163,228,255, 1)',
 			'constellation':"rgba(180,180,255,0.8)",
 			'constellationboundary':"rgba(255,255,100,0.6)",
-			'showers':"rgba(100,255,100,0.8)",
+			'showers':"rgba(255,216,77,0.9)",
 			'galaxy':"rgba(100,200,255,0.5)",
 			'az':"rgba(100,100,255,0.4)",
 			'eq':"rgba(255,100,100,0.4)",
@@ -1021,6 +1023,8 @@ VirtualSky.prototype.init = function(d){
 		cardinalpoints: b,
 		negative: b,
 		meteorshowers: b,
+		showerfilter: o,
+		showerlabelprefix: s,
 		showstars: b,
 		scalestars: n,
 		showstarlabels: b,
@@ -3272,14 +3276,21 @@ VirtualSky.prototype.drawMeteorShowers = function(colour){
 	var fs = this.labelsize();
 	this.setFont(600); // PATCH-SCIENCEPEDIA-12: shower labels semibold like other object labels
 	var y = this.clock.getFullYear();
+	var rings = [];
 	this.lookup.meteorshower = [];
 	for(var s in this.showers){
 		if(this.showers[s]){
+			// PATCH-SCIENCEPEDIA-13: the page whitelists the major showers; the data file also carries minor ones with untranslated names
+			if(this.showerfilter && this.showerfilter.indexOf(s) < 0) continue;
 			d = this.showers[s].date;
 			p = this.showers[s].pos;
 			start = new Date(y,d[0][0]-1,d[0][1]);
 			end = new Date(y,d[1][0]-1,d[1][1]);
-			if(start > end && this.clock < start) start = new Date(y-1,d[0][0]-1,d[0][1]);
+			if(start > end){
+				// PATCH-SCIENCEPEDIA-13: season crossing New Year — early in the year the start belongs to last year, but late in December the END belongs to next year; upstream only moved the start, so a wrapped shower (e.g. Quadrantids) vanished on the last days of December
+				if(this.clock < start) start = new Date(y-1,d[0][0]-1,d[0][1]);
+				else end = new Date(y+1,d[1][0]-1,d[1][1]);
+			}
 			if(this.clock > start && this.clock < end){
 				dra = (p[1][0]-p[0][0]);
 				ddc = (p[1][1]-p[0][1]);
@@ -3287,17 +3298,29 @@ VirtualSky.prototype.drawMeteorShowers = function(colour){
 				pos = this.radec2xy((this.showers[s].pos[0][0]+(dra*f))*this.d2r,(this.showers[s].pos[0][1]+(ddc*f))*this.d2r);
 
 				if(this.isVisible(pos.el)){
-					label = this.htmlDecode(this.showers[s].name);
+					label = (this.showerlabelprefix || "") + this.htmlDecode(this.showers[s].name);
 					xoff = (c.measureText) ? -c.measureText(label).width/2 : 0;
 					c.moveTo(pos.x+2,pos.y);
 					c.arc(pos.x,pos.y,2,0,Math.PI*2,true);
+					rings.push(pos);
+					// PATCH-SCIENCEPEDIA-13: dark halo behind the label, same treatment as PATCH-SCIENCEPEDIA-9 object labels
+					if(!this.negative){ c.shadowColor = "rgba(2,6,18,0.85)"; c.shadowBlur = 3; }
 					c.fillText(label,pos.x+xoff,pos.y-fs/2);
+					if(!this.negative) c.shadowBlur = 0;
 					this.lookup.meteorshower.push({'ra':(this.showers[s].pos[0][0]+(dra*f))*this.d2r,'dec':(this.showers[s].pos[0][1]+(ddc*f))*this.d2r,'label':label});
 				}
 			}
 		}
 	}
 	c.fill();
+	if(rings.length){
+		// PATCH-SCIENCEPEDIA-13: a ring around the radiant dot, so it reads as a target marker rather than another star
+		c.beginPath();
+		for(var ri = 0; ri < rings.length; ri++){ c.moveTo(rings[ri].x+7,rings[ri].y); c.arc(rings[ri].x,rings[ri].y,7,0,Math.PI*2,true); }
+		c.globalAlpha = 0.55;
+		c.stroke();
+		c.globalAlpha = 1;
+	}
 	return this;
 };
 
