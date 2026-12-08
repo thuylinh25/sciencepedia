@@ -377,11 +377,18 @@ export function ZoomJourney() {
      vài giây đầu — lúc các cảnh 3D còn đang dựng và nạp texture — khung
      chỉ là một màn đen trống với thẻ "Cấp 1/4", đọc như trang hỏng. Các
      cảnh không có callback sẵn sàng riêng, nên tín hiệu dùng là canvas
-     đầu tiên xuất hiện trong khung; lớp chờ mờ đi ngay khi có. */
+     đầu tiên xuất hiện trong khung. Lớp chờ ở lại tối thiểu 800ms: đo
+     thăm dò cho thấy canvas hiện gần như ngay lập tức trong khi khung
+     hình đầu tiên có nội dung còn cách vài giây — nhường chỗ theo
+     canvas thôi thì người xem vẫn gặp màn đen, chỉ muộn hơn một nhịp. */
   useEffect(() => {
     if (webgl !== true || sceneReady) return;
+    const startedAt = Date.now();
     const timer = window.setInterval(() => {
-      if (frameRef.current?.querySelector("canvas")) {
+      if (
+        Date.now() - startedAt >= 800 &&
+        frameRef.current?.querySelector("canvas")
+      ) {
         setSceneReady(true);
       }
     }, 150);
