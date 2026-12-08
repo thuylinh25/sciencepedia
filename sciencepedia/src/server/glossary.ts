@@ -11,6 +11,7 @@ import {
   type GlossaryDetail,
   type GlossaryMap,
 } from "@/lib/glossary";
+import type { GlossaryIndexEntry } from "@/lib/glossary-index";
 
 /**
  * Mục từ cho mọi `[[...]]` trong một bài — gọi LÚC RENDER TRÊN SERVER.
@@ -97,6 +98,50 @@ export const getGlossaryTermTitles = cache(async () => {
     return [];
   }
 });
+
+/**
+ * Mọi mục từ cho trang mục lục `/glossary` (kiểm toán 2026-12-08, M1: trước
+ * đây route mục lục không tồn tại, `/glossary` trả 200 rỗng — một
+ * soft-404 — và 75 mục từ chỉ tới được qua link trực tiếp).
+ *
+ * Cùng bảng, cùng luật chọn ngôn ngữ (`pick`) với `getGlossaryDetail`, để
+ * mục lục và trang chi tiết không bao giờ lệch nhau về tên hay định nghĩa.
+ * `termAlt` là tên ở locale còn lại, để ô lọc trên mục lục khớp được cả hai
+ * cách gọi như tìm kiếm của site vẫn làm.
+ *
+ * Lỗi thì trả mảng rỗng, cùng luật với các hàm từ điển khác: trang khi đó
+ * hiện trạng thái trống thay vì sập.
+ */
+export const getGlossaryIndex = cache(
+  async (locale: Locale): Promise<GlossaryIndexEntry[]> => {
+    try {
+      const rows = await prisma.glossaryTerm.findMany({
+        select: {
+          slug: true,
+          term: true,
+          termEn: true,
+          shortDef: true,
+          shortDefEn: true,
+          category: true,
+        },
+        orderBy: { term: "asc" },
+      });
+      return rows.map((row) => ({
+        slug: row.slug,
+        term: pick(locale, row.term, row.termEn),
+        termAlt: locale === "vi" ? (row.termEn ?? row.term) : row.term,
+        shortDef: pick(locale, row.shortDef, row.shortDefEn),
+        category: row.category,
+      }));
+    } catch (error) {
+      console.error(
+        "[glossary] không đọc được mục lục:",
+        (error as Error).message,
+      );
+      return [];
+    }
+  },
+);
 
 const RELATED_LIMIT = 5;
 
