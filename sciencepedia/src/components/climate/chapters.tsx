@@ -21,7 +21,7 @@ import {
   type ScenarioKey,
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
-import { SeriesChart } from "./charts";
+import { ChartDataTable, SeriesChart } from "./charts";
 import { useNumberFmt } from "./format";
 
 /**
@@ -80,7 +80,7 @@ function ChapterHead({ n }: { n: number }) {
 
 function SourceLine({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2.5 text-[11.5px] leading-relaxed text-white/40">{children}</p>
+    <p className="mt-2.5 text-[11.5px] leading-relaxed text-white/70">{children}</p>
   );
 }
 
@@ -126,7 +126,7 @@ function Chapter1() {
               <p className="mt-2 text-sm font-bold text-white">
                 {g.id} · {t(`groups.${g.id}.name`)}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-white/55">
+              <p className="mt-1 text-xs leading-relaxed text-white/70">
                 {t(`groups.${g.id}.desc`)}
               </p>
             </li>
@@ -142,6 +142,7 @@ function Chapter1() {
 
 function Chapter2({ ctx }: { ctx: ClimateCtx }) {
   const t = useTranslations("earthClimate.chapters.ch2");
+  const tData = useTranslations("earthClimate.dataTable");
   const fmt = useNumberFmt();
   const { year, birthYear, onBirthYearChange } = ctx;
 
@@ -178,6 +179,11 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
             markerYear={birthYear}
             formatY={(v) => fmt.num(v)}
           />
+          <ChartDataTable
+            caption={t("co2.title")}
+            columns={[tData("year"), tData("co2")]}
+            rows={CO2_ANNUAL_FULL.map(([y, v]) => [y, fmt.num(v, 2)])}
+          />
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <label className="text-sm text-white/70">
               {t("co2.birthLabel")}
@@ -201,7 +207,7 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
                   {t("co2.birthResult", { year: birthYear, value: fmt.num(birthValue, 1) })}
                 </p>
               ) : (
-                <p className="text-sm text-white/50">{t("co2.birthOutOfRange")}</p>
+                <p className="text-sm text-white/70">{t("co2.birthOutOfRange")}</p>
               ))}
           </div>
           <SourceLine>{t("co2.source")}</SourceLine>
@@ -231,6 +237,19 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
             progressYear={year}
             formatY={(v) => fmt.num(v)}
           />
+          <ChartDataTable
+            caption={t("ice.title")}
+            columns={[tData("year"), tData("iceSep"), tData("iceAnnualN"), tData("iceAnnualS")]}
+            rows={(() => {
+              const sep = new Map(ICE_ARCTIC_SEPTEMBER);
+              const annN = new Map(ICE_ARCTIC_ANNUAL);
+              const annS = new Map(ICE_ANTARCTIC_ANNUAL);
+              const years = [...new Set([...sep.keys(), ...annN.keys(), ...annS.keys()])].sort((a, b) => a - b);
+              const cell = (m: Map<number, number>, y: number) =>
+                m.has(y) ? fmt.num(m.get(y) as number, 2) : "—";
+              return years.map((y) => [y, cell(sep, y), cell(annN, y), cell(annS, y)]);
+            })()}
+          />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
             <li><span className="mr-1.5 inline-block h-[3px] w-4 rounded bg-[#7dd3fc] align-middle" />{t("ice.seriesSep")}</li>
             <li><span className="mr-1.5 inline-block h-[3px] w-4 rounded bg-[#38bdf8] align-middle" />{t("ice.seriesAnnualN")}</li>
@@ -247,6 +266,7 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
 
 function Chapter3({ ctx }: { ctx: ClimateCtx }) {
   const t = useTranslations("earthClimate.chapters.ch3");
+  const tData = useTranslations("earthClimate.dataTable");
   const fmt = useNumberFmt();
   const { year } = ctx;
   const observedYear = Math.min(year, FORK_YEAR);
@@ -287,6 +307,11 @@ function Chapter3({ ctx }: { ctx: ClimateCtx }) {
             formatY={(v) => fmt.signed(v, 1)}
             height={250}
           />
+          <ChartDataTable
+            caption={t("temp.title")}
+            columns={[tData("year"), tData("temp")]}
+            rows={TEMP_SERIES.map(([y, v]) => [y, fmt.signedExplicit(v, 2)])}
+          />
           <SourceLine>{t("temp.source")}</SourceLine>
         </div>
 
@@ -309,6 +334,11 @@ function Chapter3({ ctx }: { ctx: ClimateCtx }) {
             xTicks={[1995, 2005, 2015, 2025]}
             progressYear={observedYear}
             formatY={(v) => fmt.num(v)}
+          />
+          <ChartDataTable
+            caption={t("sea.title")}
+            columns={[tData("year"), tData("sea")]}
+            rows={seaSeries.map(([y, v]) => [y, fmt.num(v, 1)])}
           />
           <SourceLine>{t("sea.source")}</SourceLine>
         </div>
@@ -366,13 +396,13 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
                 </span>
                 <span className="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <span className="rounded-xl bg-black/25 px-3 py-2">
-                    <span className="block text-[11px] text-white/45">{t("at2050")}</span>
+                    <span className="block text-[11px] text-white/70">{t("at2050")}</span>
                     <span className="font-bold text-white">
                       {fmt.signedExplicit(scenarioAnchor(key, 2050), 1)} °C
                     </span>
                   </span>
                   <span className="rounded-xl bg-black/25 px-3 py-2">
-                    <span className="block text-[11px] text-white/45">{t("at2100")}</span>
+                    <span className="block text-[11px] text-white/70">{t("at2100")}</span>
                     <span className="font-bold text-white">
                       {fmt.signedExplicit(scenarioAnchor(key, 2100), 1)} °C
                     </span>

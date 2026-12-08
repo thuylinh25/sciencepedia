@@ -182,7 +182,7 @@ export function TimeMachineBar({
         {/* Hàng nhãn năm: cùng hộp với rãnh ở trên nên % hai bên khớp
             nhau tuyệt đối — bản trước để nhãn ở hàng riêng với lề trái
             viết tay, nhãn 2025 lệch hẳn khỏi điểm rẽ trên rãnh. */}
-        <div className="relative mt-0.5 h-4 text-[11px] text-white/40">
+        <div className="relative mt-0.5 h-4 text-[11px] text-white/70">
           {LABEL_YEARS.map((y) => (
             <span
               key={y}
@@ -221,7 +221,7 @@ export function TimeMachineBar({
                 "rounded-full px-2.5 py-1 text-xs font-semibold transition",
                 speed === s
                   ? "bg-sky-400/25 text-sky-200"
-                  : "text-white/55 hover:text-white",
+                  : "text-white/70 hover:text-white",
               )}
             >
               {s}×

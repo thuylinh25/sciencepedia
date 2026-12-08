@@ -1189,7 +1189,16 @@
           "earthtexture": "NASA's own image host (eoimages.gsfc.nasa.gov) was unreachable from the build environment, so the Blue-Marble-based day map the site already uses for the Solar System was re-hosted instead."
         }
       },
-      "footerNote": "The figures on this page are static bundles from the sources listed under “Data sources” above — every number can be recomputed from those very files, and the page calls no external API while you read it."
+      "footerNote": "The figures on this page are static bundles from the sources listed under “Data sources” above — every number can be recomputed from those very files, and the page calls no external API while you read it.",
+      "dataTable": {
+        "year": "Year",
+        "co2": "CO₂ (ppm)",
+        "temp": "Temperature anomaly (°C vs 1951–1980)",
+        "sea": "Sea level rise (mm since 1993)",
+        "iceSep": "Arctic sea ice, September (million km²)",
+        "iceAnnualN": "Arctic sea ice, annual mean (million km²)",
+        "iceAnnualS": "Antarctic sea ice, annual mean (million km²)"
+      }
     },
   "earthLive": {
     "title": "Earth from the L1 point",

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Pause, Play, RotateCw } from "lucide-react";
 
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -33,6 +34,7 @@ export function AtomViewer({ element }: { element: ChemElement }) {
   const [mode, setMode] = useState<AtomMode>("bohr");
   const [playing, setPlaying] = useState(true);
   const [spin, setSpin] = useState(true);
+  const reducedMotion = usePrefersReducedMotion();
   const neutrons = Math.max(0, Math.round(element.mass) - element.number);
 
   return (
@@ -42,8 +44,8 @@ export function AtomViewer({ element }: { element: ChemElement }) {
           key={`${element.number}-${mode}`}
           element={element}
           mode={mode}
-          playing={playing}
-          spin={spin}
+          playing={playing && !reducedMotion}
+          spin={spin && !reducedMotion}
         />
         <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/85 backdrop-blur">
           {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}

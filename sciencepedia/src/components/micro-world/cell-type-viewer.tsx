@@ -8,6 +8,7 @@ import { ArrowLeft, Loader2, Pause, Play, RotateCcw } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import type { CellType } from "@/lib/cell/cell-types";
 import { Button } from "@/components/ui/button";
 import { CellLoaderOverlay } from "@/components/animal-cell/cell-scene";
@@ -59,6 +60,7 @@ export function CellTypeViewer({
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [autoRotate, setAutoRotate] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
   const [homeSignal, setHomeSignal] = useState(0);
 
   useEffect(() => {
@@ -124,7 +126,7 @@ export function CellTypeViewer({
                 partIds={partIds}
                 accentById={accentById}
                 selected={selected}
-                autoRotate={autoRotate}
+                autoRotate={autoRotate && !reducedMotion}
                 homeSignal={homeSignal}
                 onSelect={setSelected}
                 modelRotationY={detailAngle}
