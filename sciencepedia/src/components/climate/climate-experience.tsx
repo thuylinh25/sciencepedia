@@ -117,31 +117,19 @@ export function ClimateExperience() {
   /**
    * `activeChapter` là nguồn sự thật duy nhất cho cả thẻ chương trên bảng
    * điều khiển lẫn chip được tô sáng. Hai đường cùng ghi vào nó:
-   *  - bấm chip → ghi NGAY (panel đổi tại chỗ) rồi mới cuộn tới mục;
+   *  - bấm chip → ghi NGAY, panel đổi tại chỗ, trang KHÔNG cuộn (yêu cầu rõ
+   *    của chủ sở hữu 2026-12-08: bấm chip mà trang nhảy xuống mục chương
+   *    ở dưới là lỗi);
    *  - cuộn tay → IntersectionObserver ghi chương đang nằm trong dải đọc.
-   * Trước đây chip chỉ cuộn và để observer tự suy ra chương: cuộn bị ngắt
-   * giữa chừng, hoặc cuộn ngược lên qua chương khác, là panel kẹt ở chương
-   * cũ/trung gian — đúng lỗi "bấm chương 2 mà panel không chuyển".
+   * Không cơ chế nào ghi đè lựa chọn của chip khi người dùng đang ở đầu
+   * trang: ở đó không mục [data-chapter] nào lọt vào dải đọc nên observer
+   * không tự bắn ngược về chương 1.
+   * (Đời trước chip vừa ghi vừa cuộn tới mục, kèm vòng chờ cuộn lắng rồi
+   * đồng bộ lại theo vị trí thăm dò — cuộn bị ngắt là panel kẹt hoặc bị
+   * revert, đúng lỗi "bấm chương 2 mà panel không chuyển".)
    */
-  const scrollTargetRef = useRef<number | null>(null);
-  const scrollSettleRef = useRef<number | null>(null);
-
   const activateChapter = useCallback((n: number) => {
     setActiveChapter(n);
-  }, []);
-
-  /** Chương đang chứa đường thăm dò 40% chiều cao khung nhìn (giữa dải đọc
-   *  -35%/--55% của observer), hoặc null nếu đang ở vùng bảng điều khiển. */
-  const chapterAtProbe = useCallback((): number | null => {
-    const probe = window.innerHeight * 0.4;
-    const sections = document.querySelectorAll<HTMLElement>("[data-chapter]");
-    for (const s of sections) {
-      const r = s.getBoundingClientRect();
-      if (r.top <= probe && r.bottom >= probe) {
-        return Number(s.getAttribute("data-chapter")) || null;
-      }
-    }
-    return null;
   }, []);
 
   useEffect(() => {
@@ -152,10 +140,6 @@ export function ClimateExperience() {
           if (!entry.isIntersecting) continue;
           const n = Number(entry.target.getAttribute("data-chapter"));
           if (!n) continue;
-          // Đang nhảy bằng chip: các chương lướt qua dải đọc trên đường đi
-          // không được ghi đè lựa chọn — chỉ chương đích mới được ghi.
-          if (scrollTargetRef.current !== null && n !== scrollTargetRef.current)
-            continue;
           activateChapter(n);
         }
       },
@@ -164,44 +148,6 @@ export function ClimateExperience() {
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, [activateChapter]);
-
-  useEffect(
-    () => () => {
-      if (scrollSettleRef.current !== null)
-        window.clearInterval(scrollSettleRef.current);
-    },
-    [],
-  );
-
-  const scrollToChapter = (n: number) => {
-    activateChapter(n);
-    scrollTargetRef.current = n;
-    document
-      .getElementById(`climate-ch${n}`)
-      ?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-    // Theo dõi tới khi cuộn lắng: nhả khoá, rồi đồng bộ theo vị trí thật —
-    // nếu người dùng ngắt cuộn giữa chừng và dừng ở chương khác, panel
-    // theo chương đang đọc thật, không kẹt ở chương đã bấm.
-    if (scrollSettleRef.current !== null)
-      window.clearInterval(scrollSettleRef.current);
-    let lastY = window.scrollY;
-    let still = 0;
-    const started = Date.now();
-    scrollSettleRef.current = window.setInterval(() => {
-      const y = window.scrollY;
-      still = y === lastY ? still + 1 : 0;
-      lastY = y;
-      if (still >= 5 || Date.now() - started > 4000) {
-        if (scrollSettleRef.current !== null)
-          window.clearInterval(scrollSettleRef.current);
-        scrollSettleRef.current = null;
-        const target = scrollTargetRef.current;
-        scrollTargetRef.current = null;
-        const found = chapterAtProbe();
-        if (found !== null && found !== target) activateChapter(found);
-      }
-    }, 100);
-  };
 
   /* ---------------------------------------------------------- giá trị theo đồng hồ */
 
@@ -426,7 +372,7 @@ export function ClimateExperience() {
                 <button
                   key={n}
                   type="button"
-                  onClick={() => scrollToChapter(n)}
+                  onClick={() => activateChapter(n)}
                   aria-current={activeChapter === n}
                   className={cn(
                     "flex-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none",
