@@ -38,7 +38,7 @@ import {
   type Hotspot,
 } from "@/lib/cell/dna-experience";
 import { Button } from "@/components/ui/button";
-import { CellLoaderOverlay } from "@/components/animal-cell/cell-scene";
+import { ModelLoaderOverlay } from "@/components/model-viewer/model-viewer-shell";
 import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
 
@@ -474,7 +474,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                 onHotspot={(h) => openHotspot(h)}
                 onIntroReady={() => setIntroReady(true)}
               />
-              <CellLoaderOverlay label={t("loadingModel")} />
+              <ModelLoaderOverlay label={t("loadingModel")} />
 
               {/* Chú thích màu thường trực */}
               {!inIntro && (

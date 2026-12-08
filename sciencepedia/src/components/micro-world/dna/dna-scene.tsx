@@ -16,7 +16,10 @@ import {
   type DnaFocus,
   type Hotspot,
 } from "@/lib/cell/dna-experience";
-import type { GroupBounds, PartBoundsMap } from "../part-model";
+import type {
+  GroupBounds,
+  PartBoundsMap,
+} from "@/components/model-viewer/part-model";
 import { DnaModel } from "./dna-model";
 
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
