@@ -1825,8 +1825,12 @@ export function NightSky() {
           trang — phòng tối để ngắm sao. */}
       <div
         ref={stackRef}
-        className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-[min(740px,calc(100%-396px))]"
+        className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-fit lg:max-w-[calc(100%-396px)]"
       >
+      {/* lg: khung ôm theo nội dung (w-fit) thay vì giãn cố định 740px —
+          Linh chụp màn hình 2026-12-08 thấy nửa phải của thẻ trống không.
+          Trần max-w giữ nguyên để không chạm panel phải (24rem + lề);
+          khoảng đệm flex-1 ở hàng đầu tự xẹp khi khung ôm nội dung. */}
       {/* Thẻ công cụ duy nhất kiểu Linear/Arc: hàng đầu là nơi + nút
           giờ (mở lịch chọn ngày — thay ô datetime-local từ 2026-12-07)
           và menu tràn (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép
