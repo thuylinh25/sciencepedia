@@ -1,4 +1,8 @@
-import { type BodyName, type SkyReport } from "@/lib/night-sky/astro";
+import {
+  isMoonFaint,
+  type BodyName,
+  type SkyReport,
+} from "@/lib/night-sky/astro";
 
 /**
  * Tour dẫn "ngắm sao" — hàm thuần trên một ảnh chụp báo cáo bầu trời
@@ -36,7 +40,13 @@ const MIN_OBJECT_STOPS = 2;
 export function buildTourStops(report: SkyReport): BuiltTour {
   const picked: BodyName[] = [];
 
-  if (report.moon.altitudeDeg > 0) picked.push("Moon");
+  /* Trăng trên chân trời nhưng phần sáng dưới ngưỡng mờ
+     (`MOON_FAINT_ILLUMINATION`, ~5%) thì KHÔNG thành điểm dừng: một
+     lưỡi liềm trăng non gần như vô hình không phải thứ để dẫn khách
+     tới xem — QA production 2026-12-08 bắt được tour mở đầu bằng
+     Trăng non 1% giữa trời sáng. */
+  if (report.moon.altitudeDeg > 0 && !isMoonFaint(report.moon.illumFraction))
+    picked.push("Moon");
   const planetsUp = report.planets
     .filter((planet) => planet.altitudeDeg > 0)
     .sort((a, b) => b.altitudeDeg - a.altitudeDeg);
@@ -56,4 +66,25 @@ export function buildTourStops(report: SkyReport): BuiltTour {
         ]
       : [],
   };
+}
+
+/**
+ * Tour cho khung đang xem — NGUỒN SỰ THẬT DUY NHẤT của cả hai đầu:
+ * panel "Tối nay" đếm số thiên thể từ báo cáo nó hiển thị, và nút bắt
+ * đầu tour phải dựng tour từ đúng báo cáo đó.
+ *
+ * Ban ngày, panel hiển thị báo cáo HOÀNG HÔN (`eveningReport`) trong
+ * khi báo cáo giờ đang xem (`report`) là trời sáng — hai báo cáo cho
+ * hai tour khác nhau. Trước PR sửa 2026-12-08, panel đếm theo báo cáo
+ * hoàng hôn còn `startTour` dựng theo báo cáo giờ đang xem: số thiên
+ * thể hứa ở nút lệch số điểm dừng thật, và tour chạy ngay giữa trời
+ * sáng mà không nhảy tới hoàng hôn như đã hứa. Mọi đường bắt đầu tour
+ * từ giao diện đang xem đều đi qua hàm này; phía trang còn phải nhảy
+ * giờ đang xem tới mốc hoàng hôn khi `eveningReport` khác null.
+ */
+export function buildTourForView(
+  report: SkyReport,
+  eveningReport: SkyReport | null,
+): BuiltTour {
+  return buildTourStops(eveningReport ?? report);
 }

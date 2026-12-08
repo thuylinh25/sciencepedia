@@ -6,6 +6,8 @@ import {
   asAstronomy,
   compassFor,
   equatorialAltAz,
+  isMoonFaint,
+  MOON_FAINT_ILLUMINATION,
   moonPhaseName,
   skyReport,
 } from "./astro";
@@ -163,4 +165,15 @@ test("starReport: Polaris quanh cực — không mọc, không lặn, cao ~ vĩ 
   assert.equal(polaris.rise, null);
   assert.equal(polaris.set, null);
   assert.ok(Math.abs(polaris.altitudeDeg - HA_NOI.lat) < 2);
+});
+
+test("isMoonFaint: dưới 5% mặt sáng là mờ — quyết định của tour và panel", () => {
+  // Ngưỡng dùng chung: tour không lấy Trăng mờ làm điểm dừng, panel
+  // không hứa "nhìn rõ bằng mắt thường" cho Trăng mờ.
+  assert.equal(MOON_FAINT_ILLUMINATION, 0.05);
+  assert.equal(isMoonFaint(0.01), true); // trăng non QA 2026-12-08
+  assert.equal(isMoonFaint(0.049), true);
+  assert.equal(isMoonFaint(0.05), false);
+  assert.equal(isMoonFaint(0.5), false);
+  assert.equal(isMoonFaint(1), false);
 });

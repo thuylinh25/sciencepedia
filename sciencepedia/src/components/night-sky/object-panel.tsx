@@ -4,11 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Star } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import type {
-  BodyMagnitudeDistance,
-  BodyReport,
-  MoonReport,
-  StarReport,
+import {
+  isMoonFaint,
+  type BodyMagnitudeDistance,
+  type BodyReport,
+  type MoonReport,
+  type StarReport,
 } from "@/lib/night-sky/astro";
 import {
   findCatalogEntry,
@@ -132,6 +133,14 @@ export function ObjectPanel({
       case "sun":
         return t("feasibilitySun");
       case "moon":
+        /* Trăng non dưới ngưỡng mờ (~5% mặt sáng) thì không được hứa
+           "nhìn rõ bằng mắt thường": lưỡi liềm gần như vô hình dù
+           đang ở trên chân trời (QA production 2026-12-08). */
+        if (moon && isMoonFaint(moon.illumFraction)) {
+          return t("feasibilityMoonFaint", {
+            pct: Math.max(1, Math.round(moon.illumFraction * 100)),
+          });
+        }
         return t("feasibilityNakedEye");
       case "planet":
         if (entry.body === "Mercury") return t("feasibilityMercury");
