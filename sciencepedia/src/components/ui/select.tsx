@@ -25,7 +25,8 @@ function SelectTrigger({
         "flex w-full items-center justify-between gap-2 rounded-xl border border-input bg-transparent px-4 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none data-[placeholder]:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
-        size === "sm" ? "h-8" : "h-10",
+        /* Tầng chạm như ui/button: sm cao 40px dưới lg, 32px từ lg. */
+        size === "sm" ? "h-10 lg:h-8" : "h-10",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}

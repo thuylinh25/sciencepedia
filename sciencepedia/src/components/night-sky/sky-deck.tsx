@@ -53,8 +53,11 @@ export function SkyDeck({
   const t = useTranslations("nightSky");
   const locale = useLocale();
 
+  /* Tầng chạm (quét mobile 2026-12-08, H3): nút sàn cao/rộng 40px dưới
+     lg; desktop giữ 32px như cũ. Thanh trượt được luật chung
+     `input[type=range]` trong globals.css nâng hộp lên 40px dưới lg. */
   const ghostButton =
-    "inline-flex h-8 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70";
+    "inline-flex h-10 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 lg:h-8";
 
   return (
     <div
@@ -64,7 +67,7 @@ export function SkyDeck({
     >
       <button
         type="button"
-        className={cn(ghostButton, "w-8 text-sm font-semibold")}
+        className={cn(ghostButton, "w-10 text-sm font-semibold lg:w-8")}
         onClick={() => onStep(-15)}
         aria-label={t("deckStepBack")}
         title={t("deckStepBack")}
@@ -74,7 +77,7 @@ export function SkyDeck({
 
       <button
         type="button"
-        className={cn(ghostButton, "w-9 bg-white/10")}
+        className={cn(ghostButton, "w-10 bg-white/10 lg:w-9")}
         onClick={onTogglePlay}
         aria-label={playing ? t("deckPause") : t("deckPlay")}
         title={playing ? t("deckPause") : t("deckPlay")}
@@ -88,7 +91,7 @@ export function SkyDeck({
 
       <button
         type="button"
-        className={cn(ghostButton, "w-8 text-sm font-semibold")}
+        className={cn(ghostButton, "w-10 text-sm font-semibold lg:w-8")}
         onClick={() => onStep(15)}
         aria-label={t("deckStepForward")}
         title={t("deckStepForward")}
@@ -111,7 +114,7 @@ export function SkyDeck({
         value={speed}
         onChange={(event) => onSpeedChange(Number(event.target.value))}
         aria-label={t("deckSpeed")}
-        className="h-8 shrink-0 cursor-pointer rounded-full border border-white/15 bg-white/10 px-1.5 text-xs font-medium text-white [&>option]:text-black"
+        className="h-10 shrink-0 cursor-pointer rounded-full border border-white/15 bg-white/10 px-1.5 text-xs font-medium text-white [&>option]:text-black lg:h-8"
       >
         {[60, 300, 900].map((option) => (
           <option key={option} value={option}>
@@ -127,7 +130,7 @@ export function SkyDeck({
       {isFullscreen && (
         <button
           type="button"
-          className={cn(ghostButton, "w-8")}
+          className={cn(ghostButton, "w-10 lg:w-8")}
           onClick={onExitFullscreen}
           aria-label={t("exitFullscreen")}
           title={t("exitFullscreen")}

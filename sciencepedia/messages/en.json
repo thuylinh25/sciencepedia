@@ -748,6 +748,8 @@
     "birthdayBlurb": "This is the sky at 21:00 on {date} at the selected place — the sky of the first night of your life, rebuilt from the real positions of the Moon and the planets.",
     "birthdayCaptureHint": "Want to keep or show off this moment? Tap Share image to send the birthday-sky card to friends, or Capture to save it to your device.",
     "sheetToggle": "Expand or collapse the panel",
+    "toolbarExpand": "Expand the toolbar",
+    "toolbarCollapse": "Collapse the toolbar",
     "panelCollapse": "Collapse panel",
     "panelExpand": "Expand panel",
     "tonightCollapse": "Collapse the Tonight card",

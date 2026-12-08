@@ -19,6 +19,7 @@ import {
   Camera,
   Check,
   ChevronDown,
+  ChevronUp,
   Compass,
   ImageUp,
   Link2,
@@ -34,6 +35,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Star,
   Sunset,
   X,
@@ -467,6 +469,12 @@ export function NightSky() {
   const [birthdayOpen, setBirthdayOpen] = useState(false);
   const [birthdayDate, setBirthdayDate] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  /* Thẻ công cụ trên điện thoại mở đầu ở trạng thái THU GỌN (quét mobile
+     2026-12-08, H2): thẻ đầy đủ che ~24% sân khấu trời ngay từ khung đầu
+     tiên. Thanh gọn chỉ còn nơi quan sát + nút giờ + nút mở rộng; bấm mở
+     rộng thì thẻ đầy đủ hiện nguyên như cũ. Từ lg thẻ luôn hiện đầy đủ —
+     trạng thái này chỉ áp dụng qua class max-lg. */
+  const [toolbarOpen, setToolbarOpen] = useState(false);
   const [capturePulse, setCapturePulse] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [tourNotice, setTourNotice] = useState(false);
@@ -1827,6 +1835,68 @@ export function NightSky() {
         ref={stackRef}
         className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-fit lg:max-w-[calc(100%-396px)]"
       >
+      {/* Thanh công cụ GỌN cho điện thoại (quét mobile 2026-12-08, H2):
+          chỉ hiện dưới lg khi thẻ đầy đủ đang thu gọn — nơi quan sát +
+          nút giờ (vẫn mở lịch chọn ngày như cũ) + nút mở rộng. Mọi chức
+          năng của thẻ đầy đủ còn nguyên, cách đúng một chạm. */}
+      <div
+        className={cn(
+          "flex items-center gap-1.5 rounded-2xl border border-white/10 bg-[#0D1730]/90 p-1.5 shadow-2xl backdrop-blur-md lg:hidden",
+          toolbarOpen && "hidden",
+        )}
+      >
+        <Select
+          value={locationId}
+          onValueChange={(value) => {
+            setLocationId(value);
+            setActiveMoment(null);
+          }}
+        >
+          <SelectTrigger
+            aria-label={t("locationLabel")}
+            className="h-10 min-w-0 flex-1 rounded-full border-white/10 bg-white/5 px-3 text-xs text-slate-100"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="dark">
+            {SKY_LOCATIONS.map((location) => (
+              <SelectItem key={location.id} value={location.id}>
+                {isEnglish ? location.nameEn : location.name}
+              </SelectItem>
+            ))}
+            {custom && (
+              <SelectItem value="custom">{custom.label}</SelectItem>
+            )}
+          </SelectContent>
+        </Select>
+
+        <button
+          type="button"
+          aria-label={t("timeLabel")}
+          aria-expanded={calendarOpen}
+          aria-haspopup="dialog"
+          onClick={() => setCalendarOpen((open) => !open)}
+          className={cn(
+            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap tabular-nums transition-colors",
+            calendarOpen
+              ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
+              : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
+          )}
+        >
+          {`${String(timeWall.day).padStart(2, "0")}/${String(timeWall.month).padStart(2, "0")}/${timeWall.year} ${String(timeWall.hour).padStart(2, "0")}:${String(timeWall.minute).padStart(2, "0")}`}
+        </button>
+
+        <button
+          type="button"
+          aria-label={t("toolbarExpand")}
+          aria-expanded={toolbarOpen}
+          onClick={() => setToolbarOpen(true)}
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <SlidersHorizontal className="size-4" aria-hidden />
+        </button>
+      </div>
+
       {/* lg: khung ôm theo nội dung (w-fit) thay vì giãn cố định 740px —
           Linh chụp màn hình 2026-12-08 thấy nửa phải của thẻ trống không.
           Trần max-w giữ nguyên để không chạm panel phải (24rem + lề);
@@ -1836,8 +1906,14 @@ export function NightSky() {
           và menu tràn (•••) chứa Chụp ảnh / Chia sẻ ảnh / Sao chép
           liên kết / Toàn màn hình; hàng thứ hai là bốn mốc preset
           dạng segmented + chip "Ngày bạn sinh"; dưới cùng là hàng
-          chip sự kiện. */}
-      <div className="rounded-2xl border border-white/10 bg-[#0D1730]/90 p-2.5 shadow-2xl backdrop-blur-md">
+          chip sự kiện. Dưới lg thẻ mở đầu ở trạng thái thu gọn (thanh
+          gọn ở trên thay thế) cho tới khi người đọc bấm mở rộng (H2). */}
+      <div
+        className={cn(
+          "rounded-2xl border border-white/10 bg-[#0D1730]/90 p-2.5 shadow-2xl backdrop-blur-md",
+          !toolbarOpen && "max-lg:hidden",
+        )}
+      >
         <div className="flex flex-wrap items-center gap-2">
           <Select
             value={locationId}
@@ -1883,7 +1959,7 @@ export function NightSky() {
             aria-haspopup="dialog"
             onClick={() => setCalendarOpen((open) => !open)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
               calendarOpen
                 ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
                 : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
@@ -1950,6 +2026,17 @@ export function NightSky() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Nút thu gọn thẻ về thanh gọn — chỉ điện thoại; từ lg thẻ
+              luôn hiện đầy đủ nên không có nút này. */}
+          <button
+            type="button"
+            aria-label={t("toolbarCollapse")}
+            onClick={() => setToolbarOpen(false)}
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+          >
+            <ChevronUp className="size-4" aria-hidden />
+          </button>
         </div>
 
         {/* Hàng thứ hai của thẻ: nhóm mốc giờ + chip "Ngày bạn sinh"
@@ -2739,10 +2826,11 @@ export function NightSky() {
 
         {/* Sàn điều khiển: pill nổi ở đáy giữa khung (mockup
             2026-12-07). Dưới lg nó nổi ngay trên nấc peek của bottom
-            sheet (5,25rem) để không bị sheet che; sheet mở lên nửa/đầy
-            thì tạm che sàn, khép lại là sàn hiện lại. Lớp bọc không
-            bắt sự kiện, chỉ pill bên trong bắt. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center px-3 lg:bottom-3">
+            sheet (4,25rem — đã hạ từ 5,25rem ở lượt H2 2026-12-08) để
+            không bị sheet che; sheet mở lên nửa/đầy thì tạm che sàn,
+            khép lại là sàn hiện lại. Lớp bọc không bắt sự kiện, chỉ
+            pill bên trong bắt. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-[4.75rem] z-20 flex justify-center px-3 lg:bottom-3">
           <div className="pointer-events-auto w-full max-w-[620px]">
             <SkyDeck
               tz={tz}
@@ -2775,7 +2863,9 @@ export function NightSky() {
             "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:flex max-lg:flex-col",
             "max-lg:rounded-t-3xl max-lg:border-t max-lg:bg-background max-lg:shadow-[0_-12px_40px_rgba(0,0,0,0.4)]",
             "max-lg:transition-[height] max-lg:duration-300",
-            sheetSnap === "peek" && "max-lg:h-[5.25rem]",
+            /* Nấc peek hạ 5,25rem → 4,25rem (H2): tay cầm + tiêu đề vẫn
+               trọn, chỉ bớt phần nội dung nhô lên che trời. */
+            sheetSnap === "peek" && "max-lg:h-[4.25rem]",
             sheetSnap === "half" && "max-lg:h-[52dvh]",
             sheetSnap === "full" && "max-lg:h-[88dvh]",
           )}

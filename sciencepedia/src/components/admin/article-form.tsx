@@ -354,7 +354,9 @@ export function ArticleForm({
       className="space-y-8"
       noValidate
     >
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+      {/* minmax(0,1fr) ở mọi bề ngang như trang bài viết công khai (C1):
+          bản xem trước trong form cũng render ArticleContent có <pre>. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
         {/* ------------------------------------------------ Cột nội dung */}
         <div className="space-y-6">
           <div className="space-y-2">
