@@ -413,29 +413,49 @@ export function toolJsonLd(input: {
   /// Các bậc breadcrumb NHÌN THẤY được, từ gốc tới trang này (trang này là
   /// phần tử cuối). Tên bậc gốc luôn là "Sciencepedia" như các trang khác.
   breadcrumb: { name: string; url: string }[];
+  /// Loại tài nguyên học tập (schema.org `learningResourceType`, vd.
+  /// "Interactive simulation"). Khai thêm một node `LearningResource` —
+  /// kiểm toán M6: các công cụ là nội dung học tập cốt lõi của site nhưng
+  /// trước đây chỉ khai WebPage, máy tìm kiếm không thấy tính chất học
+  /// tập của chúng. Chỉ truyền khi trang đúng là công cụ học tương tác.
+  learningResourceType?: string;
 }) {
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "WebPage",
+      "@id": input.url,
+      url: input.url,
+      name: input.title,
+      description: input.description,
+      inLanguage: input.locale,
+      isPartOf: { "@id": websiteId(input.locale) },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: input.breadcrumb.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        item: item.url,
+      })),
+    },
+  ];
+  if (input.learningResourceType) {
+    graph.push({
+      "@type": "LearningResource",
+      "@id": `${input.url}#learning-resource`,
+      name: input.title,
+      description: input.description,
+      url: input.url,
+      inLanguage: input.locale,
+      learningResourceType: input.learningResourceType,
+      // Mọi công cụ trên site đều miễn phí, không cổng đăng nhập.
+      isAccessibleForFree: true,
+    });
+  }
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": input.url,
-        url: input.url,
-        name: input.title,
-        description: input.description,
-        inLanguage: input.locale,
-        isPartOf: { "@id": websiteId(input.locale) },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: input.breadcrumb.map((item, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name: item.name,
-          item: item.url,
-        })),
-      },
-    ],
+    "@graph": graph,
   };
 }
 

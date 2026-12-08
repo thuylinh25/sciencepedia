@@ -998,11 +998,10 @@
         "warmingLabel": "ấm lên: trung bình {from}–{to} so với 1880–1900 · NASA GISS",
         "co2Label": "CO₂ trung bình năm {year} · NOAA Mauna Loa",
         "seaLevelLabel": "mực biển dâng {from} → {to} · vệ tinh NOAA",
-        "iceLabel": "băng biển Bắc Cực tháng 9, mỗi thập kỷ · NSIDC",
-        "baselineNote": "Tất cả số liệu trang này tính so với 1880–1900, trừ biểu đồ GISTEMP (1951–1980)"
+        "iceLabel": "băng biển Bắc Cực tháng 9, mỗi thập kỷ · NSIDC"
       },
       "miniChart": {
-        "title": "Độ lệch nhiệt độ toàn cầu (°C)",
+        "title": "Độ lệch nhiệt độ toàn cầu (°C so với 1951–1980)",
         "source": "NASA GISTEMP · so với trung bình 1951–1980"
       },
       "panel": {
@@ -1025,7 +1024,7 @@
           "rateLabel": "tốc độ ấm lên mỗi thập kỷ, {from}–{to} · NASA GISS",
           "warmestLabel": "năm nóng nhất trong chuỗi: {year} · so với 1880–1900 · NASA GISS",
           "latestLabel": "năm quan trắc gần nhất: {year} · so với 1880–1900 · NASA GISS",
-          "chartTitle": "Độ lệch nhiệt độ từ 1970 (°C)"
+          "chartTitle": "Độ lệch nhiệt độ từ 1970 (°C so với 1951–1980)"
         },
         "ch4": {
           "cardLabel": "{name} · năm {year} so với 1880–1900"
@@ -1112,7 +1111,7 @@
           "title": "1880 → nay: đường cong đổi hướng",
           "lead": "Năm 1880 là thế giới của hơi nước và buồm. Kéo thanh thời gian về phía trước — và xem màu xanh rút dần khỏi đường cong.",
           "temp": {
-            "title": "Độ lệch nhiệt độ toàn cầu (°C)",
+            "title": "Độ lệch nhiệt độ toàn cầu (°C so với 1951–1980)",
             "readout": "Năm {year}: {value} °C so với trung bình 1951–1980",
             "source": "Nguồn: NASA GISS GISTEMP v4 — độ lệch nhiệt độ bề mặt toàn cầu so với trung bình 1951–1980."
           },
@@ -1178,6 +1177,8 @@
         "period": "Khoảng dữ liệu",
         "licence": "Giấy phép",
         "openSource": "Mở nguồn: {name}",
+        "baselineTitle": "Vì sao có hai mốc so sánh?",
+        "baselineBody": "Mọi con số nổi bật trên trang này tính so với trung bình 1880–1900 — mốc tiền công nghiệp. Riêng các biểu đồ nhiệt độ vẽ chuỗi GISTEMP đúng như NASA công bố: độ lệch so với trung bình 1951–1980, mốc gốc của chính bộ dữ liệu. Trung bình 1880–1900 thấp hơn trung bình 1951–1980 đúng {offset} °C, nên cùng một năm, con số trên biểu đồ luôn nhỏ hơn con số tiêu đề {offset} °C — hai con số không mâu thuẫn, chỉ khác điểm 0.",
         "notes": {
           "gistemp": "Độ lệch nhiệt độ theo năm so với trung bình 1951–1980 (cột J-D của tệp GLB.Ts+dSST.csv).",
           "co2": "Trung bình tháng đo tại chỗ ở Mauna Loa; giá trị năm là trung bình của các giá trị tháng.",

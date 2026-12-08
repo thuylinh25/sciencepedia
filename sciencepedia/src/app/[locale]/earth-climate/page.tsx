@@ -49,6 +49,7 @@ export default async function EarthClimatePage({
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
             { name: t("title"), url: absoluteUrl(`/${locale}/earth-climate`) },
           ],
+          learningResourceType: "Interactive simulation",
         })}
       />
       <ClimateExperience />

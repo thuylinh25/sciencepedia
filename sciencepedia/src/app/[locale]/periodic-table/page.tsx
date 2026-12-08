@@ -49,6 +49,7 @@ export default async function PeriodicTablePage({
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
             { name: t("title"), url: absoluteUrl(`/${locale}/periodic-table`) },
           ],
+          learningResourceType: "Interactive simulation",
         })}
       />
       <header className="mb-8">

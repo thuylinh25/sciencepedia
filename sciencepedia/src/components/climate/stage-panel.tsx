@@ -62,7 +62,7 @@ export function StagePanel({
   const stats = HEADLINE_STATS;
 
   let cards: StatCard[] = [];
-  let note: string = t("stats.baselineNote");
+  let note: string | null = null;
   let chartTitle = "";
   let chartSource: ReactNode = null;
   let chart: ReactNode = null;
@@ -404,9 +404,15 @@ export function StagePanel({
         ))}
       </div>
 
-      {/* Dòng mốc so sánh dưới khối số liệu: chốt mốc chung của chương
-          đang mở và nêu ngoại lệ nếu có (kiểm toán 2026-12-08, H3). */}
-      <p className="px-1 text-[11px] leading-snug text-white/40">{note}</p>
+      {/* Dòng ghi chú riêng của chương (phương pháp tính, tính chất kịch
+          bản) — chỉ chương nào có lưu ý riêng mới hiện. Mốc so sánh KHÔNG
+          nằm ở đây nữa: từ H3 (2026-12-08) mọi số liệu dùng chung mốc
+          1880–1900, còn biểu đồ nhiệt độ giữ mốc gốc 1951–1980 của
+          GISTEMP và tự khai mốc ngay ở tiêu đề trục; ngăn Nguồn dữ liệu
+          có mục "Vì sao có hai mốc?" giải thích chênh lệch. */}
+      {note && (
+        <p className="px-1 text-[11px] leading-snug text-white/40">{note}</p>
+      )}
 
       <div className="rounded-3xl border border-white/10 bg-[#0f172a]/70 p-4 backdrop-blur-md">
         <p className="text-[13px] font-semibold text-white">{chartTitle}</p>
