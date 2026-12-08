@@ -108,7 +108,10 @@ export function Universe() {
 
   return (
     <>
-      <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#02030a]">
+      {/* Dưới lg sân khấu thấp xuống 62dvh (quét mobile 2026-12-08, M3):
+          ở 100dvh − 5rem nó cao 762px, đẩy toàn bộ thanh điều khiển xuống
+          dưới fold. Desktop giữ nguyên khung lớn. */}
+      <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#02030a] max-lg:h-[62dvh] max-lg:min-h-[26rem]">
         {webgl === null ? (
           <div className="grid h-full place-items-center text-sm text-white/60">
             <Loader2 className="size-5 animate-spin" />
@@ -131,11 +134,11 @@ export function Universe() {
           </h2>
           <dl className="mt-2 space-y-1 text-[11px]">
             <div className="flex justify-between gap-3">
-              <dt className="text-white/50">{t("fieldRadius")}</dt>
+              <dt className="text-white/65">{t("fieldRadius")}</dt>
               <dd className="font-mono text-white/85">480 Mly</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-white/50">{t("fieldKind")}</dt>
+              <dt className="text-white/65">{t("fieldKind")}</dt>
               <dd className="text-right text-white/85">{t("kindSimulated")}</dd>
             </div>
           </dl>
@@ -327,7 +330,7 @@ export function Universe() {
                   type="button"
                   onClick={() => setUnit(key)}
                   className={cn(
-                    "rounded-full px-2 py-0.5 font-mono text-[11px] transition-colors",
+                    "rounded-full px-2 py-0.5 font-mono text-[11px] transition-colors max-lg:min-h-10 max-lg:px-2.5",
                     unit === key
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground",

@@ -137,7 +137,11 @@ export function MilkyWay() {
 
   return (
     <>
-      <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#04060e]">
+      {/* Dưới lg sân khấu thấp xuống 62dvh (quét mobile 2026-12-08, M3):
+          ở 100dvh − 5rem nó cao 762px, đẩy toàn bộ thanh điều khiển xuống
+          dưới fold — phải cuộn qua gần hết mô hình mới chạm được nút của
+          chính nó. Desktop giữ nguyên khung lớn. */}
+      <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#04060e] max-lg:h-[62dvh] max-lg:min-h-[26rem]">
         {webgl === null ? (
           <div className="grid h-full place-items-center text-sm text-white/60">
             <Loader2 className="size-5 animate-spin" />
@@ -158,17 +162,17 @@ export function MilkyWay() {
         {!selected && (
           <dl className="pointer-events-none absolute top-4 right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-xl sm:block">
             <div className="flex items-baseline justify-between gap-6">
-              <dt className="text-white/55">{t("dashStars")}</dt>
+              <dt className="text-white/70">{t("dashStars")}</dt>
               <dd className="font-mono text-white/90">
                 100–400 {t("billion")}
               </dd>
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-6">
-              <dt className="text-white/55">{t("dashPlanets")}</dt>
+              <dt className="text-white/70">{t("dashPlanets")}</dt>
               <dd className="font-mono text-white/90">~1 {t("trillion")}</dd>
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-6">
-              <dt className="text-white/55">{t("scaleSunLabel")}</dt>
+              <dt className="text-white/70">{t("scaleSunLabel")}</dt>
               <dd className="font-mono text-yellow-300">
                 {SUN_LY_FROM_CENTRE.toLocaleString(locale)} ly
               </dd>
@@ -230,7 +234,7 @@ export function MilkyWay() {
                     key={fact.labelEn}
                     className="flex items-baseline justify-between gap-4"
                   >
-                    <dt className="text-white/55">
+                    <dt className="text-white/70">
                       {locale === "en" ? fact.labelEn : fact.label}
                     </dt>
                     <dd className="text-right font-mono text-white/90">
@@ -324,7 +328,7 @@ export function MilkyWay() {
               type="button"
               onClick={() => update("view", view as CameraView)}
               className={cn(
-                "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-full px-2.5 py-1 text-xs font-medium transition-colors max-lg:min-h-10 max-lg:px-3",
                 settings.view === view
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",

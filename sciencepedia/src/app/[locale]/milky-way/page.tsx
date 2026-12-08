@@ -58,7 +58,15 @@ export default async function MilkyWayPage({
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}
         </h1>
-        <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
+        {/* Hướng dẫn theo loại con trỏ (quét mobile 2026-12-08, L10): bản
+            chuột nói "chuột phải / cuộn" — thứ không tồn tại trên điện
+            thoại; bản cảm ứng hiện đúng ở thiết bị pointer: coarse. */}
+        <p className="mt-2 text-muted-foreground [@media(pointer:coarse)]:hidden">
+          {t("subtitle")}
+        </p>
+        <p className="mt-2 hidden text-muted-foreground [@media(pointer:coarse)]:block">
+          {t("subtitleTouch")}
+        </p>
       </header>
 
       <MilkyWay />

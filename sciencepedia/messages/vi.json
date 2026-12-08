@@ -519,6 +519,7 @@
   "galaxy": {
     "title": "Ngân Hà",
     "subtitle": "Kéo trái để xoay · Cuộn để phóng to · Giữ chuột phải (hoặc hai ngón) để rê",
+    "subtitleTouch": "Kéo để xoay · Chụm hai ngón để phóng to · Hai ngón để rê",
     "showSun": "Mặt Trời & quỹ đạo",
     "factsTitle": "Ngân Hà bằng số liệu",
     "close": "Đóng",
@@ -553,6 +554,7 @@
   "universe": {
     "title": "Vũ trụ",
     "subtitle": "Kéo để xoay · Cuộn để phóng to · Mạng vũ trụ ở quy mô hàng trăm triệu năm ánh sáng",
+    "subtitleTouch": "Kéo để xoay · Chụm hai ngón để phóng to · Mạng vũ trụ ở quy mô hàng trăm triệu năm ánh sáng",
     "showFilaments": "Hiện sợi nối",
     "showScales": "Bậc thang kích thước",
     "scalesTitle": "Từ Ngân Hà tới chân trời vũ trụ",

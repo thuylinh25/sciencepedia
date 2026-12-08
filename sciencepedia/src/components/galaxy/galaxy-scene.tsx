@@ -275,7 +275,7 @@ function Galaxy({
                 onPointerOver={() => (document.body.style.cursor = "pointer")}
                 onPointerOut={() => (document.body.style.cursor = "auto")}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap backdrop-blur transition-colors",
+                  "rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap backdrop-blur transition-colors",
                   isSun
                     ? "border-yellow-300/70 bg-yellow-300/15 hover:border-yellow-200"
                     : "border-white/25 bg-black/60 hover:border-white/70",
