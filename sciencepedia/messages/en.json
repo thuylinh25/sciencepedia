@@ -1354,7 +1354,8 @@
     "subtitle": "Structures too small for the naked eye — from cells down to molecules — built as 3D models you can touch.",
     "metaDescription": "Explore the microscopic world through interactive 3D models: an animal cell with clickable organelles, and DNA on the way.",
     "openModel": "Open model",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "furtherReading": "Further reading"
   },
   "cell": {
     "title": "Animal Cell 3D",

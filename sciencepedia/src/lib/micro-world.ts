@@ -35,6 +35,15 @@ export type MicroModel = {
   blurbEn: string;
   image?: string;
   color: string;
+  /**
+   * Điều kiện khớp bài viết "Đọc thêm" (kiểm toán M7): slug danh mục +
+   * thẻ mà chủ đề của mô hình này thuộc về. Bài khớp thật được tính từ
+   * CSDL lúc dựng trang (xem `pickRelated` ở `src/lib/related-articles.ts`);
+   * mô hình không khai thì trang của nó không có khối đọc thêm — kho bài
+   * hiện tại không có bài nào đủ liên quan là chuyện bình thường, không
+   * lấp bằng bài lạc đề.
+   */
+  articleMatch?: { categories: string[]; tags: string[] };
   /** Góc xoay Y ban đầu (rad) của mô hình 3D trên thẻ hub, khi góc mặc
    *  định không phải góc đẹp nhất của mô hình đó */
   cardAngle?: number;
@@ -80,6 +89,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "white-blood-cell",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
     href: "/micro-world/white-blood-cell",
     status: "live",
@@ -112,6 +122,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "lymphocyte",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
     href: "/micro-world/lymphocyte",
     status: "live",
@@ -128,6 +139,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "monocyte",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
     href: "/micro-world/monocyte",
     status: "live",
@@ -144,6 +156,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "eosinophil",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
     href: "/micro-world/eosinophil",
     status: "live",
@@ -160,6 +173,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "basophil",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
     href: "/micro-world/basophil",
     status: "live",
@@ -176,6 +190,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "macrophage",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
     href: "/micro-world/macrophage",
     status: "live",
@@ -192,6 +207,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "neuron",
+    articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
     href: "/micro-world/neuron",
     status: "live",
@@ -224,6 +240,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "cardiac-muscle",
+    articleMatch: { categories: [], tags: ["van-dong"] },
     group: "muscle-bone-reproduction",
     href: "/micro-world/cardiac-muscle",
     status: "live",
@@ -245,6 +262,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "skeletal-muscle",
+    articleMatch: { categories: [], tags: ["van-dong"] },
     group: "muscle-bone-reproduction",
     href: "/micro-world/skeletal-muscle",
     status: "live",
@@ -261,6 +279,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "smooth-muscle",
+    articleMatch: { categories: [], tags: ["van-dong"] },
     group: "muscle-bone-reproduction",
     href: "/micro-world/smooth-muscle",
     status: "live",
@@ -293,6 +312,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "sperm",
+    articleMatch: { categories: ["di-truyen"], tags: ["dna"] },
     group: "muscle-bone-reproduction",
     href: "/micro-world/sperm",
     status: "live",
@@ -309,6 +329,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "egg-cell",
+    articleMatch: { categories: ["di-truyen"], tags: ["dna"] },
     group: "muscle-bone-reproduction",
     href: "/micro-world/egg-cell",
     status: "live",
@@ -325,6 +346,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "dna",
+    articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
     href: "/micro-world/dna",
     status: "live",
@@ -373,6 +395,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "antibody",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "molecules",
     href: "/micro-world/antibody",
     status: "live",
@@ -391,6 +414,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "spike-protein",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "molecules",
     href: "/micro-world/spike-protein",
     status: "live",
@@ -439,6 +463,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "nucleosome",
+    articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
     href: "/micro-world/nucleosome",
     status: "live",
@@ -455,6 +480,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "astrocyte",
+    articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
     href: "/micro-world/astrocyte",
     status: "live",
@@ -471,6 +497,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "oligodendrocyte",
+    articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
     href: "/micro-world/oligodendrocyte",
     status: "live",
