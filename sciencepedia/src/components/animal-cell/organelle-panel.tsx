@@ -49,14 +49,18 @@ export function OrganellePanel({
         </p>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto px-4 py-3 lg:flex-wrap lg:overflow-visible">
+      {/* Dưới lg hàng chip cuộn ngang mà không có dấu hiệu nào: mép phải
+          mờ dần (cùng mẫu với hàng mốc giờ của night-sky) để lộ là còn
+          chip phía sau — quét mobile 2026-12-08, L11. Chip cũng lên
+          min-h-10 ở tầng chạm này (đo cũ: 30px). */}
+      <div className="flex gap-2 overflow-x-auto px-4 py-3 max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] lg:flex-wrap lg:overflow-visible">
         {ORGANELLES.map((o) => (
           <button
             key={o.id}
             type="button"
             onClick={() => onSelect(o.id === selected ? null : o.id)}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40",
+              "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40 max-lg:min-h-10",
               o.id === selected
                 ? "border-transparent bg-foreground text-background"
                 : "bg-background/60",

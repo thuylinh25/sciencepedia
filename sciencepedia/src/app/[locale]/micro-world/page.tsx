@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Clock3 } from "lucide-react";
 
@@ -17,6 +16,7 @@ import {
   type MicroModel,
 } from "@/lib/micro-world";
 import { HubCard3D } from "@/components/micro-world/hub-card-3d";
+import { CardImage } from "@/components/micro-world/card-image";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { cn } from "@/lib/utils";
 
@@ -55,16 +55,7 @@ function ModelCard({
     <>
       <div className="relative aspect-[8/5] overflow-hidden bg-[#030817]">
         {model.image ? (
-          <Image
-            src={model.image}
-            alt={name}
-            fill
-            sizes="(max-width: 768px) 100vw, 560px"
-            className={cn(
-              "object-cover",
-              live && "transition-transform duration-500 group-hover:scale-105",
-            )}
-          />
+          <CardImage src={model.image} name={name} color={model.color} live={!!live} />
         ) : (
           <div
             className="grid h-full place-items-center"
