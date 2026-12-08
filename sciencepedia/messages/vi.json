@@ -1649,6 +1649,18 @@
       "attributionHeading": "Nguồn dữ liệu",
       "sourcesViewDetails": "Xem chi tiết",
       "disclaimer": "Nội dung mang tính giáo dục, không thay thế tư vấn y khoa."
+    },
+    "coach": {
+      "ariaLabel": "Gợi ý khám phá bản đồ cơ thể",
+      "tapTitle": "Chạm vào một cấu trúc",
+      "tapBody": "Bấm vào bất kỳ xương, cơ hay cơ quan nào trên mô hình để xem tên gọi, mô tả và cách nó nối với phần còn lại của cơ thể.",
+      "systemsTitle": "Bật thêm các hệ cơ thể",
+      "systemsBody": "Mặc định bản đồ chỉ hiện hệ xương. Từ panel Hệ cơ thể, bạn bật thêm được hệ cơ, hệ thần kinh, hệ tim mạch và nhiều hệ khác — từng hệ nạp riêng khi cần.",
+      "explodeTitle": "Tách các lớp cơ thể",
+      "explodeBody": "Thanh trượt ở đáy màn hình tách mọi cấu trúc ra xa nhau, để lộ những phần nằm sâu mà góc nhìn thường không thấy.",
+      "next": "Tiếp",
+      "done": "Đã hiểu",
+      "skip": "Bỏ qua"
     }
   }
 }
