@@ -305,6 +305,8 @@ export function ObjectPanel({
     });
   }
 
+  const isBody = entry.type === "sun" || entry.type === "moon" || entry.type === "planet";
+
   const description =
     entry.type === "star"
       ? (storyText ??
