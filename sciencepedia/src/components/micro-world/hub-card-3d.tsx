@@ -60,15 +60,34 @@ export function HubCard3D({
     setFinePointer(window.matchMedia("(pointer: fine)").matches);
     const el = wrapRef.current;
     if (!el) return;
+    /* Gỡ cảnh khi thẻ rời hẳn vùng quan sát (trễ 1,5s chống gỡ/lắp liên
+       tục khi cuộn qua lại): trước đây `mounted` chốt true vĩnh viễn nên
+       cuộn hết hub là 27 ngữ cảnh WebGL cùng sống — trình duyệt di động
+       có giới hạn ngữ cảnh và sẽ giết các ngữ cảnh cũ nhất (audit 7.3,
+       quét mobile 2026-12-08). Ảnh tĩnh ở dưới hiện lại trong lúc gỡ;
+       GLB đã có trong cache của loader nên lắp lại nhanh. */
+    let unmountTimer: number | undefined;
     const io = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
-        if (entry.isIntersecting) setMounted(true);
+        if (entry.isIntersecting) {
+          window.clearTimeout(unmountTimer);
+          setMounted(true);
+        } else {
+          window.clearTimeout(unmountTimer);
+          unmountTimer = window.setTimeout(() => {
+            setMounted(false);
+            setReady(false);
+          }, 1500);
+        }
       },
       { rootMargin: "300px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      window.clearTimeout(unmountTimer);
+      io.disconnect();
+    };
   }, []);
 
   return (
