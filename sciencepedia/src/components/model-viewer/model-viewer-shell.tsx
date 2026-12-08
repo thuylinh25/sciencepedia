@@ -10,6 +10,15 @@ import {
   WebGLGate,
 } from "@/components/tools/shell-kit";
 
+/**
+ * Tên cũ của lớp phủ tải trang mô hình — giữ làm bí danh của biến thể
+ * skeleton trong shell kit để các trang đã quen dùng (DNA) không phải
+ * đổi; bản thân vỏ xem mô hình dùng thẳng `SceneLoadOverlay`.
+ */
+export function ModelLoaderOverlay({ label }: { label: string }) {
+  return <SceneLoadOverlay label={label} variant="skeleton" />;
+}
+
 export type ModelViewerLabels = {
   back: string;
   autoRotate: string;
