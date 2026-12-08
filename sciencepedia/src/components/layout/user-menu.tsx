@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -32,7 +31,7 @@ function initials(name?: string | null, email?: string | null) {
     .join("");
 }
 
-export function UserMenu({ onDark = false }: { onDark?: boolean }) {
+export function UserMenu() {
   const t = useTranslations("auth");
   const tAdmin = useTranslations("nav");
   const { data: session, status } = useSession();
@@ -43,26 +42,23 @@ export function UserMenu({ onDark = false }: { onDark?: boolean }) {
 
   if (!session?.user) {
     return (
-      /* "Đăng nhập" là LINK CHỮ, không còn viên thuốc vàng (brief Bento
-         2026-12-07): vàng là màu của hành động chính — viên thuốc "Khám
-         phá" ở nav — và hai viên thuốc vàng trên cùng một thanh là hai
-         hành động chính tranh nhau. Đăng nhập là lối vào phụ nên nó ngồi
-         yên như một mục chữ thường.
+      /* "Đăng nhập" là VIÊN THUỐC VÀNG — quyết định của chủ sở hữu
+         2026-12-08, đảo ngược brief Bento 2026-12-07: màu nhấn rời khỏi
+         "Khám phá" (nay là mục nav chữ thường như "Công cụ") và chuyển
+         sang đây, vì đăng nhập mới là hành động header muốn kéo người
+         dùng tới. Bộ class dưới đây là ĐÚNG bộ viên thuốc "Khám phá"
+         từng mang — cùng màu, bo góc, bóng và hover — để ngôn ngữ thị
+         giác của header không đổi, chỉ đổi vật mang màu nhấn.
 
-         Vì không còn nền riêng để tự mang màu chữ, nó phải mượn đúng luật
-         hai trạng thái của header như các mục nav chữ: trên hero tối là
-         chữ trắng mờ, ngoài ra là mực mờ của theme. `UserMenu` không tự
-         biết header đang ở trạng thái nào nên `site-header` truyền
-         `onDark` xuống — khác hẳn nút vàng cũ, vốn tự đúng ở mọi trạng
-         thái nên không cần biết. */
+         Vì có nền riêng tự mang màu chữ (`text-primary-foreground`),
+         viên thuốc tự đúng ở mọi trạng thái nền — trên hero tối lẫn
+         ngoài hero — nên `UserMenu` không cần biết header đang ở trạng
+         thái nào nữa: prop `onDark` đã gỡ cùng đợt này. Đừng quét thêm
+         màu mực lên nó từ container: xem bài học ở cụm nút bên phải
+         trong `site-header` về nút có nền riêng bị ép chữ trắng. */
       <Link
         href="/login"
-        className={cn(
-          "ml-1 shrink-0 rounded-sm px-1 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
-          onDark
-            ? "text-white/80 hover:text-white"
-            : "text-muted-foreground hover:text-foreground",
-        )}
+        className="ml-1 shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         {t("login")}
       </Link>
