@@ -13,7 +13,8 @@ import {
 
 import type { SkyReport } from "@/lib/night-sky/astro";
 import { findCatalogEntry, type CatalogEntry } from "@/lib/night-sky/catalog";
-import { buildTourStops } from "@/lib/night-sky/tour";
+import { buildTourStops, type TourStop } from "@/lib/night-sky/tour";
+import { tourApproxMinutes } from "@/lib/night-sky/tour-player";
 import type {
   TonightEntry,
   TonightEntryKind,
@@ -82,6 +83,16 @@ export function VisiblePanel({
     const entry = findCatalogEntry(body.toLowerCase());
     return entry ? (isEnglish ? entry.nameEn : entry.nameVi) : body;
   });
+  /* Số phút hứa ở khối tour = tổng thời lượng máy phát sẽ chạy thật
+     (tour-player.ts), không còn ước lượng "mỗi thiên thể một phút". */
+  const tourMinutes = tour
+    ? tourApproxMinutes(tour.stops, (stop: TourStop) => {
+        if (stop.kind !== "object") return 0;
+        const entry = findCatalogEntry(stop.body.toLowerCase());
+        if (!entry) return 0;
+        return (isEnglish ? entry.factEn : entry.factVi)?.length ?? 0;
+      })
+    : 0;
 
   const selectByCatalogId = (catalogId: string | null) => {
     if (!onSelectEntry || !catalogId) return;
@@ -199,7 +210,7 @@ export function VisiblePanel({
                 ? t("feedTourPreviewMeta", { count: tour.objectBodies.length })
                 : t("feedTourMeta", {
                     count: tour.objectBodies.length,
-                    minutes: tour.objectBodies.length,
+                    minutes: tourMinutes,
                   })}
               {!tonightMode && tourNames.length > 0 && (
                 <>
