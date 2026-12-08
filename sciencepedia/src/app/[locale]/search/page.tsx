@@ -5,9 +5,13 @@ import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
 import { search } from "@/lib/search";
+import { SITE_TOOLS } from "@/lib/site-tools";
+import { matchDestinations } from "@/lib/search-destinations";
 import { getAllCategories } from "@/server/queries";
+import { getGlossaryTermTitles } from "@/server/glossary";
 import { formatNumber } from "@/lib/utils";
 import { escapeHtml } from "@/lib/highlight";
+import { ArrowRight, BookOpen } from "lucide-react";
 
 import { SearchBar } from "@/components/search/search-bar";
 import { SearchFilters } from "@/components/search/search-filters";
@@ -90,6 +94,58 @@ export default async function SearchPage({
   const total = result.total;
   const failed = result.backend === "none";
 
+  /* Đích tĩnh (kiểm toán 2026-12-08, C3): công cụ + khái niệm thuật ngữ
+     không nằm trong index bài viết, nên khớp tĩnh ngay tại đây từ registry
+     và tiêu đề thuật ngữ — không index mới, không đổi hành vi phân trang
+     của kết quả bài viết. Nhãn công cụ lấy ở CẢ hai ngôn ngữ để người đọc
+     /en gõ tiếng Anh vẫn khớp thẻ tiếng Việt và ngược lại. */
+  let destinations: {
+    href: string;
+    title: string;
+    kind: "tool" | "glossary";
+    icon?: (typeof SITE_TOOLS)[number]["icon"];
+  }[] = [];
+  if (query.length >= 2) {
+    const [tNavVi, tNavEn, termTitles] = await Promise.all([
+      getTranslations({ locale: "vi", namespace: "nav" }),
+      getTranslations({ locale: "en", namespace: "nav" }),
+      getGlossaryTermTitles(),
+    ]);
+    const toolMatches = matchDestinations(
+      query,
+      SITE_TOOLS.map((tool) => ({
+        href: tool.href,
+        titleVi: tNavVi(tool.navKey),
+        titleEn: tNavEn(tool.navKey),
+      })),
+    );
+    const iconByHref = new Map<string, (typeof SITE_TOOLS)[number]["icon"]>(
+      SITE_TOOLS.map((tool) => [tool.href, tool.icon]),
+    );
+    const glossaryMatches = matchDestinations(
+      query,
+      termTitles.map((term) => ({
+        href: `/glossary/${term.slug}`,
+        titleVi: term.term,
+        titleEn: term.termEn,
+      })),
+      Math.max(0, 8 - toolMatches.length),
+    );
+    destinations = [
+      ...toolMatches.map((match) => ({
+        href: match.href,
+        title: loc === "en" ? (match.titleEn ?? match.titleVi) : match.titleVi,
+        kind: "tool" as const,
+        icon: iconByHref.get(match.href),
+      })),
+      ...glossaryMatches.map((match) => ({
+        href: match.href,
+        title: loc === "en" ? (match.titleEn ?? match.titleVi) : match.titleVi,
+        kind: "glossary" as const,
+      })),
+    ];
+  }
+
   return (
     <div className="container-page page-pad">
       <h1 className="font-display text-4xl font-bold tracking-tight">
@@ -115,6 +171,46 @@ export default async function SearchPage({
       />
 
       <div className="mt-8">
+        {destinations.length > 0 && (
+          <section aria-label={t("destinationsTitle")} className="mb-10">
+            <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+              {t("destinationsTitle")}
+            </h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {destinations.map((destination) => {
+                const Icon = destination.icon ?? BookOpen;
+                return (
+                  <li key={destination.href}>
+                    <Link
+                      href={destination.href}
+                      className="group flex items-center gap-3 rounded-xl border p-3.5 transition-colors hover:bg-muted/50"
+                    >
+                      <Icon
+                        aria-hidden
+                        className="size-5 shrink-0 text-muted-foreground"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium group-hover:text-primary-strong">
+                          {destination.title}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {destination.kind === "tool"
+                            ? t("destinationTool")
+                            : t("destinationGlossary")}
+                        </span>
+                      </span>
+                      <ArrowRight
+                        aria-hidden
+                        className="ml-auto size-4 shrink-0 text-muted-foreground"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         {query.length < 2 ? (
           // Màn hình chưa nhập gì cũng là một trạng thái rỗng, không phải một
           // dòng chữ trần: nó phải mời đi tiếp, giống hệt khi không có kết quả.
@@ -138,9 +234,18 @@ export default async function SearchPage({
             locale={loc}
           />
         ) : hits.length === 0 ? (
+          // Có đích tĩnh khớp mà không có bài viết: đừng tuyên bố "không tìm
+          // thấy kết quả nào" ngay dưới chính các kết quả vừa hiện — nói đúng
+          // phần còn thiếu (bài viết) và chỉ lên nhóm đích ở trên.
           <SearchDeadEnd
-            title={t("noResults")}
-            hint={t("noResultsHint")}
+            title={
+              destinations.length > 0 ? t("noArticleResults") : t("noResults")
+            }
+            hint={
+              destinations.length > 0
+                ? t("noArticleResultsHint")
+                : t("noResultsHint")
+            }
             browseLabel={t("noResultsBrowse")}
             allLabel={t("noResultsAll")}
             categories={categories}
