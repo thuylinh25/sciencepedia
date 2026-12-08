@@ -140,3 +140,106 @@ test("chòm dưới chân trời không bao giờ được chọn", () => {
     null,
   );
 });
+
+import { readFileSync } from "node:fs";
+import { parseBoundariesJson } from "./boundaries";
+import { findCatalogEntry } from "./catalog";
+
+/**
+ * Hồi quy bằng DỮ LIỆU THẬT (tệp ranh giới + neo danh mục): dựng hình
+ * cho một vùng trời từ chính `parseBoundariesJson` rồi bấm thử.
+ * Không gian kiểm là mặt phẳng (xích kinh, xích vĩ) — phép chiếu giả
+ * tuyến tính 3px/độ; quan hệ chứa của đa giác trong vùng nhỏ này
+ * không đổi dưới phép chiếu thật của trang. Bán kính neo đặt 0 để
+ * mọi điểm thăm dò (trừ chính điểm neo) chỉ có thể trúng bằng đường
+ * ĐA GIÁC — đường neo không được phép che lỗi vùng.
+ */
+function realShapes(ids: readonly string[]): ConstellationShape[] {
+  const raw = JSON.parse(
+    readFileSync("public/night-sky/boundaries.json", "utf8"),
+  );
+  const wanted = new Set(ids);
+  return parseBoundariesJson(raw)
+    .filter((p) => wanted.has(p.id))
+    .map((p) => {
+      const entry = findCatalogEntry(p.id)!;
+      return {
+        id: p.id,
+        anchor: { altDeg: entry.decDeg!, azDeg: entry.raHours! * 15 },
+        vertices: p.verticesRaDec.map((v) => ({
+          altDeg: v.decDeg,
+          azDeg: v.raDeg,
+        })),
+      };
+    });
+}
+const projectRaDec = (altDeg: number, azDeg: number) => ({
+  xPx: azDeg * 3,
+  yPx: altDeg * 3,
+});
+const RADEC_BOUNDS = { width: 1400, height: 1200 };
+function pickRaDec(
+  shapes: ConstellationShape[],
+  raDeg: number,
+  decDeg: number,
+): string | null {
+  return constellationPickAtPoint(
+    shapes,
+    projectRaDec,
+    raDeg * 3,
+    decDeg * 3,
+    RADEC_BOUNDS,
+    0,
+  );
+}
+const anchorOf = (id: string) => {
+  const e = findCatalogEntry(id)!;
+  return { raDeg: e.raHours! * 15, decDeg: e.decDeg! };
+};
+
+test("hồi quy Thiên Tiễn/Hồ Ly: bấm vào Thiên Tiễn không ra Hồ Ly", () => {
+  const shapes = realShapes([
+    "const-sagitta",
+    "const-vulpecula",
+    "const-delphinus",
+    "const-equuleus",
+    "const-aquila",
+    "const-scutum",
+    "const-cygnus",
+    "const-lyra",
+    "const-hercules",
+  ]);
+  // Điểm bấm trong ảnh Linh báo (tooltip: 19h16m, +19°13′) — trước
+  // khi sửa kỷ nguyên, điểm này rơi vào đa giác Hồ Ly.
+  assert.equal(pickRaDec(shapes, 289.0, 19.217), "const-sagitta");
+  // Các sao của chính Thiên Tiễn và điểm neo của nó.
+  assert.equal(pickRaDec(shapes, 299.6, 19.49), "const-sagitta"); // γ Sge
+  assert.equal(pickRaDec(shapes, 295.05, 18.01), "const-sagitta"); // α Sge
+  const sge = anchorOf("const-sagitta");
+  assert.equal(pickRaDec(shapes, sge.raDeg, sge.decDeg), "const-sagitta");
+  // Chiều ngược lại: Hồ Ly vẫn là Hồ Ly, kể cả sao sáng nhất của nó
+  // (Anser nằm sát Thiên Tiễn về phía tây).
+  const vul = anchorOf("const-vulpecula");
+  assert.equal(pickRaDec(shapes, vul.raDeg, vul.decDeg), "const-vulpecula");
+  assert.equal(pickRaDec(shapes, 292.08, 24.66), "const-vulpecula"); // α Vul
+  // Các chòm kề còn lại tự chọn chính mình tại điểm neo.
+  for (const id of ["const-delphinus", "const-aquila", "const-cygnus"]) {
+    const a = anchorOf(id);
+    assert.equal(pickRaDec(shapes, a.raDeg, a.decDeg), id, `neo ${id}`);
+  }
+});
+
+test("hồi quy chòm lớn: Đại Hùng tự chọn chính mình", () => {
+  const shapes = realShapes([
+    "const-ursa-major",
+    "const-ursa-minor",
+    "const-draco",
+    "const-camelopardalis",
+    "const-lynx",
+    "const-canes-venatici",
+    "const-bootes",
+    "const-leo",
+  ]);
+  const uma = anchorOf("const-ursa-major");
+  assert.equal(pickRaDec(shapes, uma.raDeg, uma.decDeg), "const-ursa-major");
+});
