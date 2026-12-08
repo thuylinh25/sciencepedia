@@ -21,6 +21,7 @@ import {
   type ScenarioKey,
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
+import { panelDark } from "@/components/tools/shell-kit";
 import { ChartDataTable, SeriesChart } from "./charts";
 import { useNumberFmt } from "./format";
 
@@ -38,8 +39,7 @@ export type ClimateCtx = {
   onBirthYearChange: (y: number | null) => void;
 };
 
-const PANEL =
-  "rounded-3xl border border-white/10 bg-[#0f172a]/70 p-5 backdrop-blur-md sm:p-6";
+const PANEL = panelDark("p-5 sm:p-6");
 
 function Section({
   n,

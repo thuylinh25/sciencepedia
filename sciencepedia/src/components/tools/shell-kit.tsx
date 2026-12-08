@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useProgress } from "@react-three/drei";
+import { Loader2 } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+export { PANEL } from "@/components/human-atlas/panel";
+
+/**
+ * Bộ vỏ công cụ dùng chung (audit H4): trước đây mỗi công cụ flagship tự
+ * chế sân khấu, panel nổi, cổng WebGL và lớp phủ tải — một sửa chữa về
+ * tương phản/khả năng truy cập phải làm chín lần. Kit này gom các mảnh
+ * đó về một chỗ: hằng lớp cho sân khấu/panel/thanh đáy, cổng WebGL và
+ * lớp phủ tiến độ tải. Panel sáng chuẩn của site vẫn là `PANEL` (gốc ở
+ * `human-atlas/panel.ts`, xuất lại tại đây để có một cửa nhập duy nhất).
+ */
+
+/** Panel kính tối trên sân khấu tối (Earth Climate): thẻ chương + số liệu. */
+export const PANEL_DARK =
+  "rounded-3xl border border-white/10 bg-[#0f172a]/70 backdrop-blur-md";
+
+/** Khung sân khấu tối toàn công cụ (Earth Climate). */
+export const STAGE_DARK =
+  "relative rounded-[28px] border border-white/10 bg-[#020617] text-slate-100 shadow-2xl";
+
+/** Thanh điều khiển dính đáy khi cuộn (thanh thời gian của Earth Climate). */
+export const BOTTOM_BAR_STICKY = "sticky bottom-3 z-30";
+
+/** Mặt của chính thanh đáy: đặc và mờ đục hơn panel thường để nội dung
+ * cuộn qua bên dưới không xuyên thấu gây khó đọc. */
+export const BOTTOM_BAR_PANEL =
+  "rounded-3xl border border-white/10 bg-[#0f172a]/85 shadow-lg backdrop-blur-xl";
+
+export function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** null = chưa kiểm tra (SSR/khung đầu), true/false = đã biết. */
+export function useWebGLSupport(): boolean | null {
+  const [webgl, setWebgl] = useState<boolean | null>(null);
+  useEffect(() => {
+    setWebgl(supportsWebGL());
+  }, []);
+  return webgl;
+}
+
+/**
+ * Cổng WebGL: chưa biết thì chưa vẽ gì, không hỗ trợ thì hiện dòng báo
+ * thay cho canvas. Mọi trang 3D đi qua cổng này thay vì tự kiểm tra.
+ */
+export function WebGLGate({
+  unsupportedLabel,
+  fallbackClassName,
+  children,
+}: {
+  unsupportedLabel: string;
+  fallbackClassName?: string;
+  children: ReactNode;
+}) {
+  const webgl = useWebGLSupport();
+  if (webgl === null) return null;
+  if (webgl === false) {
+    return (
+      <div
+        className={
+          fallbackClassName ??
+          "grid h-full place-items-center px-6 text-center text-sm text-white/70"
+        }
+      >
+        {unsupportedLabel}
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
+/**
+ * Lớp phủ tiến độ tải của cảnh 3D, hai biến thể theo ngôn ngữ giao diện
+ * đã duyệt của từng công cụ: "skeleton" (khung xương + phần trăm, trang
+ * mô hình) và "pill" (viên thuốc nhỏ giữa sân khấu, Earth Climate).
+ */
+export function SceneLoadOverlay({
+  label,
+  variant,
+}: {
+  label: string;
+  variant: "skeleton" | "pill";
+}) {
+  const { active, progress } = useProgress();
+  if (!active) return null;
+  if (variant === "pill") {
+    return (
+      <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
+        <span className="flex items-center gap-2 rounded-full bg-black/55 px-3.5 py-1.5 text-xs text-white/75 backdrop-blur-md">
+          <Loader2 className="size-3.5 animate-spin" />
+          {label} {Math.round(progress)}%
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="absolute inset-0 z-10 grid place-items-center bg-[#030817]">
+      <div className="w-56 space-y-3">
+        <div className="h-3 w-3/4 animate-pulse rounded bg-white/15" />
+        <div className="h-3 w-full animate-pulse rounded bg-white/10" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
+        <p className="flex items-center gap-2 pt-2 text-sm text-white/60">
+          <Loader2 className="size-4 animate-spin" />
+          {label} {Math.round(progress)}%
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Gộp lớp tuỳ chọn vào lớp nền của kit — tiện cho các thẻ panel. */
+export function panelDark(extra?: string): string {
+  return cn(PANEL_DARK, extra);
+}
