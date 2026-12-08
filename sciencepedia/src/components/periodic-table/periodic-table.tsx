@@ -170,8 +170,10 @@ export function PeriodicTableExplorer() {
           </div>
         </div>
 
-        {/* Chú thích màu = bộ lọc theo nhóm */}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("filterCategory")}>
+        {/* Chú thích màu = bộ lọc theo nhóm. Chỉ hiện từ `sm` trở lên: dưới
+            `sm`, danh sách theo danh mục đã có chip nhảy nhóm kèm số lượng
+            (PeriodicGrid) đóng vai trò chú thích màu, hiện cả hai là trùng. */}
+        <div className="hidden flex-wrap items-center gap-1.5 sm:flex" role="group" aria-label={t("filterCategory")}>
           {CATEGORY_ORDER.map((cat) => {
             const active = category === cat;
             return (
