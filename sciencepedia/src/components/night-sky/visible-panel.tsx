@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ChevronDown,
   Moon,
   Orbit,
   Play,
@@ -25,6 +27,12 @@ import {
   fmtDayMonth,
   fmtEventTime,
 } from "@/components/night-sky/sky-format";
+import { cn } from "@/lib/utils";
+
+/** Khoá localStorage ghi nhớ lựa chọn xổ/thu của thẻ "Tối nay sẽ
+ *  thấy" — chỉ nằm ở máy người xem. Vắng khoá (lần đầu ghé) = thu
+ *  gọn, để bầu trời được rộng ngay từ đầu. */
+const TONIGHT_OPEN_KEY = "night-sky-tonight-open";
 
 /**
  * Thẻ đầu cột panel: "Tối nay sẽ thấy" — pha Trăng của đêm, khối
@@ -42,6 +50,12 @@ import {
  *
  * Mọi con số trong thẻ đều từ engine qua `tonight.ts`; panel chỉ
  * định dạng giờ/ngày theo múi giờ của nơi đang xem.
+ *
+ * Thẻ tự thu gọn được (yêu cầu của Linh 2026-12-08): mặc định THU —
+ * chỉ hàng tiêu đề + nút tour gọn — và người xem bấm vào hàng tiêu
+ * đề để xổ ra toàn bộ nội dung như cũ; lựa chọn được nhớ ở
+ * localStorage (`night-sky-tonight-open`). Nút tour luôn hiện ở cả
+ * hai trạng thái để bắt đầu tour không cần xổ thẻ trước.
  */
 export function VisiblePanel({
   report,
@@ -77,6 +91,37 @@ export function VisiblePanel({
   const t = useTranslations("nightSky");
   const locale = useLocale();
   const isEnglish = locale === "en";
+
+  /* Xổ/thu của chính thẻ này (khác nút thu CỘT panel ở trang): mặc
+     định THU — chỉ còn hàng tiêu đề + nút tour gọn — để khung trời
+     thoáng; lựa chọn của người xem ghi vào localStorage. `settled`
+     chỉ bật sau lần đọc đầu để lần khôi phục trạng thái đã lưu không
+     chạy hiệu ứng chuyển động ngay khi trang vừa tải. */
+  const [tonightOpen, setTonightOpen] = useState(false);
+  const [tonightSettled, setTonightSettled] = useState(false);
+  const tonightBodyId = useId();
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(TONIGHT_OPEN_KEY) === "1") {
+        setTonightOpen(true);
+      }
+    } catch {
+      // localStorage bị chặn — giữ mặc định thu gọn trong phiên này.
+    }
+    const raf = requestAnimationFrame(() => setTonightSettled(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const toggleTonightOpen = () => {
+    setTonightOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(TONIGHT_OPEN_KEY, next ? "1" : "0");
+      } catch {
+        // Không lưu được thì lựa chọn chỉ sống trong phiên — chấp nhận được.
+      }
+      return next;
+    });
+  };
 
   const tour = report ? buildTourStops(report) : null;
   const tourNames = (tour?.objectBodies ?? []).map((body) => {
@@ -128,13 +173,42 @@ export function VisiblePanel({
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#0D1730] p-4">
-      <div className="flex items-start justify-between gap-2.5">
+      {/* Hàng tiêu đề = nút xổ/thu của thẻ: bấm vào nút chevron hoặc
+          bất cứ đâu trên hàng đều đảo trạng thái (nút chặn nổi bọt để
+          một cú bấm không đảo hai lần). */}
+      <div
+        className="flex cursor-pointer items-start justify-between gap-2.5"
+        onClick={toggleTonightOpen}
+      >
         <h2 className="text-[13px] font-semibold tracking-[0.08em] uppercase">
-          {tonightMode
-            ? t("visibleTonight")
-            : isNow
-              ? t("visibleNow")
-              : t("visibleAtTime")}
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleTonightOpen();
+            }}
+            aria-expanded={tonightOpen}
+            aria-controls={tonightBodyId}
+            aria-label={
+              tonightOpen ? t("tonightCollapse") : t("tonightExpand")
+            }
+            className="flex items-center gap-1.5 text-left"
+          >
+            <span>
+              {tonightMode
+                ? t("visibleTonight")
+                : isNow
+                  ? t("visibleNow")
+                  : t("visibleAtTime")}
+            </span>
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "size-4 shrink-0 text-slate-300 transition-transform duration-300",
+                tonightOpen && "rotate-180",
+              )}
+            />
+          </button>
         </h2>
         {feed && (
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap text-slate-100">
@@ -154,6 +228,11 @@ export function VisiblePanel({
         )}
       </div>
 
+      <CollapsibleRegion
+        id={tonightBodyId}
+        open={tonightOpen}
+        settled={tonightSettled}
+      >
       {dayNote && (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-100/90">
           <Sunrise className="size-3.5 shrink-0" />
@@ -192,6 +271,7 @@ export function VisiblePanel({
           ))}
         </ul>
       )}
+      </CollapsibleRegion>
 
       {onStartTour &&
         (tour?.enough ? (
@@ -205,20 +285,26 @@ export function VisiblePanel({
               <Play className="size-4 fill-current" />
               {tourButtonLabel}
             </button>
-            <p className="mt-2 text-center text-[11.5px] leading-relaxed text-[#D8C98F]">
-              {tonightMode
-                ? t("feedTourPreviewMeta", { count: tour.objectBodies.length })
-                : t("feedTourMeta", {
-                    count: tour.objectBodies.length,
-                    minutes: tourMinutes,
-                  })}
-              {!tonightMode && tourNames.length > 0 && (
-                <>
-                  <br />
-                  {tourNames.join(" → ")}
-                </>
-              )}
-            </p>
+            {/* Dòng phụ của nút tour chỉ hiện khi thẻ đang xổ — thu
+                gọn thì chỉ còn nút bấm. */}
+            <CollapsibleRegion open={tonightOpen} settled={tonightSettled}>
+              <p className="mt-2 text-center text-[11.5px] leading-relaxed text-[#D8C98F]">
+                {tonightMode
+                  ? t("feedTourPreviewMeta", {
+                      count: tour.objectBodies.length,
+                    })
+                  : t("feedTourMeta", {
+                      count: tour.objectBodies.length,
+                      minutes: tourMinutes,
+                    })}
+                {!tonightMode && tourNames.length > 0 && (
+                  <>
+                    <br />
+                    {tourNames.join(" → ")}
+                  </>
+                )}
+              </p>
+            </CollapsibleRegion>
           </div>
         ) : (
           <button
@@ -233,21 +319,56 @@ export function VisiblePanel({
         ))}
 
       {!tonightMode && feed && feed.entries.length > 0 && (
-        <ul className="mt-[13px]">
-          {feed.entries.map((entry) => (
-            <FeedRow
-              key={entry.id}
-              entry={entry}
-              isEnglish={isEnglish}
-              tz={tz}
-              locale={locale}
-              viewedTime={viewedTime}
-              onSelect={selectByCatalogId}
-            />
-          ))}
-        </ul>
+        <CollapsibleRegion open={tonightOpen} settled={tonightSettled}>
+          <ul className="mt-[13px]">
+            {feed.entries.map((entry) => (
+              <FeedRow
+                key={entry.id}
+                entry={entry}
+                isEnglish={isEnglish}
+                tz={tz}
+                locale={locale}
+                viewedTime={viewedTime}
+                onSelect={selectByCatalogId}
+              />
+            ))}
+          </ul>
+        </CollapsibleRegion>
       )}
     </section>
+  );
+}
+
+/**
+ * Vùng nội dung xổ/thu của thẻ "Tối nay sẽ thấy": kỹ thuật lưới
+ * 0fr → 1fr cho chuyển động chiều cao mượt mà không cần đo pixel.
+ * Khi thu, vùng mang `inert` để nội dung ẩn không còn bấm hay tab
+ * tới được. `settled` tắt hiệu ứng ở lần khôi phục trạng thái từ
+ * localStorage lúc tải trang (không chạy animation thừa).
+ */
+function CollapsibleRegion({
+  id,
+  open,
+  settled,
+  children,
+}: {
+  id?: string;
+  open: boolean;
+  settled: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      id={id}
+      inert={!open}
+      className={cn(
+        "grid",
+        settled && "transition-[grid-template-rows] duration-300 ease-in-out",
+        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
   );
 }
 

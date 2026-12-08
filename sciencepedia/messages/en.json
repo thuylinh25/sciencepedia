@@ -750,6 +750,8 @@
     "sheetToggle": "Expand or collapse the panel",
     "panelCollapse": "Collapse panel",
     "panelExpand": "Expand panel",
+    "tonightCollapse": "Collapse the Tonight card",
+    "tonightExpand": "Expand the Tonight card",
     "tourStart": "Guided tour",
     "tourIntroTitle": "The sky tour begins",
     "tourIntroBody": "We will visit the brightest objects currently above the horizon, starting with the highest one. Each stop lingers a while for you to look — touch the sky at any time to take over.",
