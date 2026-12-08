@@ -81,6 +81,11 @@ def main():
             np_["chunk"] = ci
             np_["positions"] = len(buf); buf += pos
             np_["normals"] = len(buf);   buf += nor
+            # Quy ước đóng gói gốc: khối indices bắt đầu ở biên 4 byte
+            # (đệm 0–2 byte 0 sau normals) — loader dựng Uint32Array
+            # trực tiếp trên buffer, lệch biên sẽ ném RangeError.
+            while len(buf) % 4:
+                buf += b"\x00"
             np_["indices"] = len(buf);   buf += idx
             new_parts[i] = np_
         gz = gzip.compress(bytes(buf), compresslevel=9, mtime=0)
@@ -94,6 +99,7 @@ def main():
         ob = part_bytes(src, old)
         nb = part_bytes(new_raw[new["chunk"]], new)
         assert all(hashlib.sha256(a).digest() == hashlib.sha256(b).digest() for a, b in zip(ob, nb)), old["id"]
+        assert new["positions"] % 4 == 0 and new["normals"] % 2 == 0 and new["indices"] % 4 == 0, old["id"]
     json.dump({"chunks": chunk_meta, "parts": new_parts}, open(os.path.join(args.out, "split-result.json"), "w"))
     print(f"ĐÃ KIỂM: mọi mảnh khớp từng byte. Ghi {len(new_chunks)} khối + split-result.json vào {args.out}.")
 

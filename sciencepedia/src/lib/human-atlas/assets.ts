@@ -25,7 +25,7 @@ import { ASSET_BASE_URL } from "@/lib/asset";
  */
 
 /** Khoá thư mục trên R2 — dòng cuối của `upload-human-atlas.ts` in ra giá trị này. */
-export const HUMAN_ATLAS_DATA_VERSION = "bodyparts3d-4.0-8588385172";
+export const HUMAN_ATLAS_DATA_VERSION = "bodyparts3d-4.0-d3e11a7c6c";
 
 const BASE = (
   process.env.NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL ?? `${ASSET_BASE_URL}/human-atlas`

@@ -84,6 +84,11 @@ def main():
             np_["chunk"] = ci
             np_["positions"] = len(buf); buf += pos
             np_["normals"] = len(buf);   buf += nor
+            # Quy ước đóng gói gốc: khối indices bắt đầu ở biên 4 byte
+            # (đệm 0–2 byte 0 sau normals) — loader dựng Uint32Array
+            # trực tiếp trên buffer, lệch biên sẽ ném RangeError.
+            while len(buf) % 4:
+                buf += b"\x00"
             np_["indices"] = len(buf);   buf += idx
             new_parts[i] = np_
         gz = gzip.compress(bytes(buf), compresslevel=9, mtime=0)
@@ -112,6 +117,7 @@ def main():
         ob = part_bytes(raw_chunks[old["chunk"]], old)
         nb = part_bytes(new_raw[new["chunk"]], new)
         assert all(hashlib.sha256(a).digest() == hashlib.sha256(b).digest() for a, b in zip(ob, nb)), old["id"]
+        assert new["positions"] % 4 == 0 and new["normals"] % 2 == 0 and new["indices"] % 4 == 0, old["id"]
     assert [p["id"] for p in new_parts] == [p["id"] for p in atlas["parts"]]
     assert new_atlas["triangles"] == atlas["triangles"]
     skel_gz = sum(chunk_meta[c]["gzipBytes"] for c, (label, _) in enumerate(new_chunks) if label == "skeletal")
