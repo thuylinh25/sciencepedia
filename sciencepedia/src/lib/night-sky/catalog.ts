@@ -9,21 +9,42 @@
  * - **Sao sáng**: toạ độ J2000 và cấp sao biểu kiến là giá trị danh mục
  *   chuẩn (sao sáng ít biến động, tra cứu ổn định) — ghi tại đây như dữ
  *   liệu tham chiếu, không phải số đo tại thời điểm xem.
+ * - **Thiên thể sâu** (8 thiên thể Messier): toạ độ J2000, cấp sao và
+ *   khoảng cách là giá trị danh mục chuẩn công bố (xem DSOS/DSO_DATA);
+ *   toạ độ trùng khớp với chính các đích tương ứng trong `sky-data.ts`
+ *   để nút "Soi sâu" và khung trời không bao giờ lệch nhau.
  * - **Chòm sao**: tên tiếng Việt dùng lại đúng bản dịch của Sciencepedia
  *   trong `public/night-sky/lang/vi.json` (engine đang hiển thị những tên
  *   đó — hai nơi nói khác nhau về cùng một chòm là lỗi); toạ độ là tâm
  *   gần đúng của chòm, chỉ để tính độ cao/phương vị tham khảo.
  *
- * Mô tả biên tập chỉ viết cho các thiên thể hệ Mặt Trời, bằng các dữ kiện
- * đã ổn định lâu năm (thứ tự từ Mặt Trời, chu kỳ quỹ đạo, đặc điểm vật lý
- * nổi tiếng). Sao và chòm sao không có mô tả tự do: panel ghép câu trung
+ * Mô tả biên tập viết cho các thiên thể hệ Mặt Trời và 8 thiên thể sâu,
+ * bằng các dữ kiện đã ổn định lâu năm (thứ tự từ Mặt Trời, chu kỳ quỹ
+ * đạo, đặc điểm vật lý nổi tiếng; với thiên thể sâu: sự kiện làm nên tên
+ * tuổi của chúng — siêu tân tinh năm 1054, bức ảnh hố đen năm 2019…).
+ * Mọi con số trong mô tả đều khớp với dữ kiện danh mục ghi cùng mục.
+ * Sao và chòm sao không có mô tả tự do: panel ghép câu trung
  * tính từ chính dữ liệu danh mục (cấp sao, chòm chứa, sao sáng nhất) để
  * không một câu nào là bịa.
  */
 
 import type { BodyName } from "@/lib/night-sky/astro";
 
-export type SkyObjectType = "sun" | "moon" | "planet" | "star" | "constellation";
+export type SkyObjectType =
+  | "sun"
+  | "moon"
+  | "planet"
+  | "star"
+  | "constellation"
+  | "dso";
+
+/** Loại hình của thiên thể sâu — panel dịch qua khoá `type*` tương ứng. */
+export type DsoKind =
+  | "galaxy"
+  | "nebula"
+  | "open-cluster"
+  | "globular-cluster"
+  | "supernova-remnant";
 
 export type CatalogEntry = {
   id: string;
@@ -32,10 +53,10 @@ export type CatalogEntry = {
   nameEn: string;
   /** Thiên thể hệ Mặt Trời: khoá của astronomy-engine. */
   body?: BodyName;
-  /** Sao và chòm sao: xích kinh J2000 (giờ) và xích vĩ (độ). */
+  /** Sao, chòm sao và thiên thể sâu: xích kinh J2000 (giờ) và xích vĩ (độ). */
   raHours?: number;
   decDeg?: number;
-  /** Sao: cấp sao biểu kiến trong danh mục chuẩn. */
+  /** Sao và thiên thể sâu: cấp sao biểu kiến trong danh mục chuẩn. */
   magnitude?: number;
   /** Sao: tên Bayer đầy đủ, ví dụ "Alpha Lyrae" — xem STAR_DATA. */
   designation?: string;
@@ -43,16 +64,25 @@ export type CatalogEntry = {
   designationShort?: string;
   /** Sao: số danh mục HD · HR, ví dụ "HD 172167 · HR 7001". */
   catalogIds?: string;
-  /** Sao: khoảng cách (năm ánh sáng) theo thị sai — xem STAR_DATA. */
+  /** Sao và thiên thể sâu: khoảng cách (năm ánh sáng) — sao theo thị
+      sai, thiên thể sâu theo các phép đo chuẩn (xem STAR_DATA / DSO_DATA). */
   distanceLy?: number;
-  /** Sao: khoảng cách có độ bất định đáng kể — giao diện hiện dấu "≈". */
+  /** Sao và thiên thể sâu: khoảng cách có độ bất định đáng kể — giao
+      diện hiện dấu "≈". */
   distanceApprox?: boolean;
   /** Sao: loại phổ MK của sao chính, ví dụ "A0V". */
   spectralType?: string;
-  /** Sao: chòm sao chứa nó (id trong cùng danh mục này). */
+  /** Sao và thiên thể sâu: chòm sao chứa nó (id trong cùng danh mục này). */
   constellationId?: string;
+  /** Thiên thể sâu: loại hình (thiên hà / tinh vân / cụm sao…). */
+  dsoKind?: DsoKind;
+  /** Thiên thể sâu: đường kính biểu kiến lớn nhất (phút cung). */
+  angularSizeArcmin?: number;
   /** Chòm sao: sao sáng nhất, khi thuộc nhóm được biết nhiều nhất. */
   brightestStar?: { vi: string; en: string };
+  /** Tên gọi khác để tìm kiếm gặp được (số Messier/NGC của thiên thể
+      sâu, tên thông dụng) — tìm kiếm khớp trên cả các tên này. */
+  aliases?: string[];
   descriptionVi?: string;
   descriptionEn?: string;
   /** Thiên thể hệ Mặt Trời: một dòng sự kiện ngắn cho thẻ tour dẫn — nén từ
@@ -317,6 +347,173 @@ const STAR_ENTRIES: CatalogEntry[] = STARS.map(
 );
 
 /**
+ * [slug (= id đích trong SKY_TARGETS của Bản đồ bầu trời sâu), tên Anh,
+ * RA J2000 (giờ), Dec (độ), cấp sao, slug chòm chứa]
+ *
+ * 8 thiên thể Messier sáng và nổi tiếng nhất — cũng là đúng 8 đích thiên
+ * thể sâu đã có trong `sky-data.ts`, nên mỗi mục ở đây đều nối được nút
+ * "Soi sâu" (ánh xạ trong `story.ts`). Toạ độ đổi từ chính chuỗi RA/Dec
+ * J2000 của các đích đó: hai danh mục dùng cùng một vị trí, không thể
+ * lệch nhau.
+ */
+const DSOS: ReadonlyArray<
+  readonly [string, string, number, number, number, string]
+> = [
+  ["m31", "Andromeda Galaxy", 0.7123, 41.2687, 3.4, "andromeda"],
+  ["m42", "Orion Nebula", 5.588, -5.3875, 4.0, "orion"],
+  ["m45", "Pleiades", 3.7734, 24.1139, 1.6, "taurus"],
+  ["m13", "Hercules Globular Cluster", 16.6949, 36.4613, 5.8, "hercules"],
+  ["m51", "Whirlpool Galaxy", 13.4979, 47.1953, 8.4, "canes-venatici"],
+  ["m104", "Sombrero Galaxy", 12.6665, -11.6231, 8.0, "virgo"],
+  ["m1", "Crab Nebula", 5.5755, 22.0175, 8.4, "taurus"],
+  ["m87", "Messier 87", 12.5137, 12.3911, 8.6, "virgo"],
+];
+
+/**
+ * Dữ kiện tra cứu cho đúng 8 thiên thể trong DSOS: tên tiếng Việt (dùng
+ * lại đúng tên của các đích tương ứng trong `sky-data.ts` — hai nơi nói
+ * khác nhau về cùng một thiên thể là lỗi), loại hình, khoảng cách,
+ * đường kính biểu kiến lớn nhất và đoạn kể biên tập 2–3 câu.
+ *
+ * Nguồn: hộp thông tin của bài Wikipedia tiếng Anh cho từng thiên thể
+ * (vốn trích SIMBAD / NED và các phép đo công bố theo từng trường), đối
+ * chiếu danh mục Messier của SEDS, tra cứu ngày 08/12/2026. Khoảng cách
+ * thiên thể sâu vốn là ước lượng theo thang khoảng cách vũ trụ — các
+ * nguồn uy tín trải một khoảng quanh mỗi con số (M51: 23 ± 4 triệu năm
+ * ánh sáng; M87: 16,4 ± 0,5 Mpc) — nên cả 8 mục đều mang cờ `approx` để
+ * giao diện hiện "≈" thay vì một con số trông chính xác giả. Riêng M51:
+ * trang Bản đồ bầu trời sâu của chính Sciencepedia còn ghi ~31 triệu
+ * năm ánh sáng (ước lượng cũ theo RC3); con số 23 triệu ở đây là ước
+ * lượng hiện hành từ siêu tân tinh SN 2011dh và các phép đo gần đây.
+ */
+const DSO_DATA: Record<
+  string,
+  {
+    nameVi: string;
+    kind: DsoKind;
+    distanceLy: number;
+    angularSizeArcmin: number;
+    aliases: string[];
+    descriptionVi: string;
+    descriptionEn: string;
+  }
+> = {
+  m31: {
+    nameVi: "Thiên hà Andromeda",
+    kind: "galaxy",
+    distanceLy: 2_500_000,
+    angularSizeArcmin: 178,
+    aliases: ["M31", "Messier 31", "NGC 224"],
+    descriptionVi:
+      "Thiên hà xoắn ốc lớn gần Ngân Hà nhất, cách khoảng 2,5 triệu năm ánh sáng — ánh sáng của nó đã lên đường từ rất lâu trước khi loài người xuất hiện. Andromeda đang tiến về phía Ngân Hà với tốc độ khoảng 110 km/s, và hai thiên hà dự kiến sẽ chạm trán rồi hợp nhất trong vài tỉ năm nữa.",
+    descriptionEn:
+      "The nearest large spiral galaxy to the Milky Way, about 2.5 million light-years away — its light set out long before humans existed. Andromeda is approaching the Milky Way at about 110 km/s, and the two galaxies are expected to collide and merge a few billion years from now.",
+  },
+  m42: {
+    nameVi: "Tinh vân Orion",
+    kind: "nebula",
+    distanceLy: 1344,
+    angularSizeArcmin: 85,
+    aliases: ["M42", "Messier 42", "NGC 1976"],
+    descriptionVi:
+      "Vùng tạo sao gần Trái Đất nhất, cách khoảng 1.344 năm ánh sáng, nằm trong “thanh kiếm” treo dưới thắt lưng chòm Lạp Hộ — mắt thường đã thấy nó như một vệt mờ. Bên trong là hàng nghìn ngôi sao trẻ vừa chào đời, và ở tâm là cụm Trapezium gồm những ngôi sao mới vài trăm nghìn năm tuổi.",
+    descriptionEn:
+      "The closest region of massive star formation to Earth, about 1,344 light-years away, hanging in Orion's sword below the Hunter's belt — the naked eye already sees it as a fuzzy patch. Inside, thousands of young stars have just been born, and at its heart sits the Trapezium cluster, only a few hundred thousand years old.",
+  },
+  m45: {
+    nameVi: "Cụm sao Pleiades",
+    kind: "open-cluster",
+    distanceLy: 444,
+    angularSizeArcmin: 110,
+    aliases: ["M45", "Messier 45", "Seven Sisters", "Thất Nữ", "Tua Rua"],
+    descriptionVi:
+      "Cụm sao phân tán gồm những ngôi sao xanh nóng mới khoảng 100 triệu năm tuổi, cách khoảng 444 năm ánh sáng trong chòm Kim Ngưu. Mắt thường thường đếm được sáu đến bảy ngôi — “Thất Nữ” trong thần thoại Hy Lạp — còn ống nhòm hé ra hàng trăm ngôi sao nữa.",
+    descriptionEn:
+      "An open cluster of hot blue stars only about 100 million years old, some 444 light-years away in Taurus. The naked eye usually picks out six or seven of them — the “Seven Sisters” of Greek myth — while binoculars reveal hundreds more.",
+  },
+  m13: {
+    nameVi: "Cụm sao cầu Hercules",
+    kind: "globular-cluster",
+    distanceLy: 22_200,
+    angularSizeArcmin: 20,
+    aliases: ["M13", "Messier 13", "NGC 6205"],
+    descriptionVi:
+      "Cụm sao cầu sáng nhất bầu trời phía bắc: vài trăm nghìn ngôi sao già — nhiều ngôi hơn 11 tỉ năm tuổi — chen chúc trong một quả cầu rộng khoảng 145 năm ánh sáng, cách ta khoảng 22.200 năm ánh sáng. Năm 1974, đài thiên văn Arecibo đã gửi thông điệp vô tuyến nổi tiếng của nhân loại về phía cụm này.",
+    descriptionEn:
+      "The brightest globular cluster in the northern sky: several hundred thousand old stars — many more than 11 billion years old — packed into a ball about 145 light-years across, some 22,200 light-years away. In 1974 the Arecibo observatory beamed humanity's famous radio message towards this cluster.",
+  },
+  m51: {
+    nameVi: "Thiên hà Whirlpool",
+    kind: "galaxy",
+    distanceLy: 23_000_000,
+    angularSizeArcmin: 11.2,
+    aliases: ["M51", "Messier 51", "NGC 5194"],
+    descriptionVi:
+      "Thiên hà xoắn ốc nhìn thẳng mặt trong chòm Lạp Khuyển, cách khoảng 23 triệu năm ánh sáng — thiên hà đầu tiên được nhận ra là có cấu trúc xoắn ốc, vào năm 1845. Nó đang tương tác với thiên hà nhỏ NGC 5195 nằm ngay sau một nhánh xoắn, và chính cuộc gặp gỡ hấp dẫn đó làm các nhánh của nó nổi bật.",
+    descriptionEn:
+      "A face-on spiral galaxy in Canes Venatici, about 23 million light-years away — the first galaxy recognised to have spiral structure, in 1845. It is interacting with the smaller galaxy NGC 5195, tucked behind one of its spiral arms, and that gravitational encounter is what makes its arms so prominent.",
+  },
+  m104: {
+    nameVi: "Thiên hà Sombrero",
+    kind: "galaxy",
+    distanceLy: 29_000_000,
+    angularSizeArcmin: 9,
+    aliases: ["M104", "Messier 104", "NGC 4594"],
+    descriptionVi:
+      "Thiên hà xoắn ốc nhìn gần như nghiêng cạnh trong chòm Xử Nữ, cách khoảng 29 triệu năm ánh sáng, mang hình dáng chiếc mũ rộng vành đã đặt tên cho nó. Phần phình sáng ở tâm chứa một hố đen siêu khối lượng nặng khoảng một tỉ lần Mặt Trời — một trong những hố đen lớn nhất vùng lân cận của Ngân Hà.",
+    descriptionEn:
+      "A spiral galaxy seen almost exactly edge-on in Virgo, about 29 million light-years away, wearing the shape of the wide-brimmed hat that gave it its name. Its bright central bulge holds a supermassive black hole of about a billion solar masses — one of the largest in the Milky Way's neighbourhood.",
+  },
+  m1: {
+    nameVi: "Tinh vân Crab",
+    kind: "supernova-remnant",
+    distanceLy: 6500,
+    angularSizeArcmin: 7,
+    aliases: ["M1", "Messier 1", "NGC 1952"],
+    descriptionVi:
+      "Tàn dư của siêu tân tinh mà các nhà thiên văn Trung Hoa ghi lại năm 1054 — khi ấy một “sao khách” sáng tới mức thấy được cả ban ngày trong hơn ba tuần. Đám mây khí vẫn đang giãn nở với tốc độ khoảng 1.500 km/s, và ở tâm là một sao neutron quay khoảng 30 vòng mỗi giây.",
+    descriptionEn:
+      "The remnant of the supernova Chinese astronomers recorded in 1054 — a “guest star” bright enough to be seen in daylight for over three weeks. The cloud of gas is still expanding at about 1,500 km/s, and at its centre a neutron star spins about 30 times every second.",
+  },
+  m87: {
+    nameVi: "Thiên hà M87",
+    kind: "galaxy",
+    distanceLy: 53_500_000,
+    angularSizeArcmin: 8.3,
+    aliases: ["M87", "Messier 87", "NGC 4486", "Virgo A"],
+    descriptionVi:
+      "Thiên hà elip khổng lồ ở tâm cụm thiên hà Xử Nữ, cách khoảng 53,5 triệu năm ánh sáng và chứa vài nghìn tỉ ngôi sao. Nó nổi tiếng vì hố đen siêu khối lượng ở tâm — nặng khoảng 6,5 tỉ lần Mặt Trời — là hố đen đầu tiên được chụp ảnh trực tiếp, công bố năm 2019.",
+    descriptionEn:
+      "A giant elliptical galaxy at the heart of the Virgo Cluster, about 53.5 million light-years away and home to several trillion stars. It is famous for the supermassive black hole at its centre — about 6.5 billion solar masses — the first black hole ever imaged directly, published in 2019.",
+  },
+};
+
+const DSO_ENTRIES: CatalogEntry[] = DSOS.map(
+  ([slug, nameEn, raHours, decDeg, magnitude, constellationSlug]) => {
+    const data = DSO_DATA[slug];
+    return {
+      id: `dso-${slug}`,
+      type: "dso" as const,
+      nameVi: data.nameVi,
+      nameEn,
+      raHours,
+      decDeg,
+      magnitude,
+      // Như sao: bảng DSOS ghi slug trần cho gọn, tới đây mới nối tiền
+      // tố `const-` để `findCatalogEntry` tra được chòm chứa.
+      constellationId: `const-${constellationSlug}`,
+      distanceLy: data.distanceLy,
+      distanceApprox: true,
+      dsoKind: data.kind,
+      angularSizeArcmin: data.angularSizeArcmin,
+      aliases: data.aliases,
+      descriptionVi: data.descriptionVi,
+      descriptionEn: data.descriptionEn,
+    };
+  },
+);
+
+/**
  * [id, tên La-tinh (IAU), tên Việt, RA tâm (giờ), Dec tâm (độ), sao sáng nhất?]
  * Tâm chòm là toạ độ gần đúng theo các bảng tâm chòm sao chuẩn — chỉ dùng để
  * tính độ cao/phương vị tham khảo và xoay khung trời tới, không phải ranh giới.
@@ -436,6 +633,7 @@ const CONSTELLATION_ENTRIES: CatalogEntry[] = CONSTELLATIONS.map(
 export const SKY_CATALOG: CatalogEntry[] = [
   ...BODIES,
   ...STAR_ENTRIES,
+  ...DSO_ENTRIES,
   ...CONSTELLATION_ENTRIES,
 ];
 
@@ -465,7 +663,11 @@ export function searchCatalog(query: string): CatalogEntry[] {
   const starts: CatalogEntry[] = [];
   const contains: CatalogEntry[] = [];
   for (const entry of SKY_CATALOG) {
-    const names = [normalizeSearchText(entry.nameVi), normalizeSearchText(entry.nameEn)];
+    const names = [
+      normalizeSearchText(entry.nameVi),
+      normalizeSearchText(entry.nameEn),
+      ...(entry.aliases ?? []).map(normalizeSearchText),
+    ];
     if (names.some((name) => name.startsWith(needle))) starts.push(entry);
     else if (names.some((name) => name.includes(needle))) contains.push(entry);
   }

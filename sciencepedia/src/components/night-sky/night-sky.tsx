@@ -688,7 +688,9 @@ export function NightSky() {
      sao không nằm trong danh sách điểm này — chúng là VÙNG, chọn qua
      kênh riêng `pickConstellationAt` ở dưới theo ranh giới IAU. Sao
      chổi Halley không nằm trong danh sách — nó không thuộc danh mục
-     chọn bằng tìm kiếm. */
+     chọn bằng tìm kiếm. Thiên thể sâu (từ 2026-12-08) vào danh sách
+     điểm như sao: vị trí của chúng trong ảnh khảo sát là thật, khớp
+     trong không gian màn hình nên bấm trúng là chọn được. */
   const pickCandidates = useMemo<PickCandidate[]>(() => {
     if (!engine || !report) return [];
     const out: PickCandidate[] = [];
@@ -702,7 +704,7 @@ export function NightSky() {
     }
     for (const entry of SKY_CATALOG) {
       if (
-        entry.type !== "star" ||
+        (entry.type !== "star" && entry.type !== "dso") ||
         entry.raHours === undefined ||
         entry.decDeg === undefined
       ) {
@@ -844,7 +846,7 @@ export function NightSky() {
       };
     }
     if (selected.raHours !== undefined && selected.decDeg !== undefined) {
-      if (selected.type === "star") {
+      if (selected.type === "star" || selected.type === "dso") {
         const star = starReport(
           engine,
           selected.raHours,
