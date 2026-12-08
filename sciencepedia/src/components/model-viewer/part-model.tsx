@@ -41,11 +41,12 @@ type TaggedMaterial = {
 };
 
 /**
- * Mô hình tế bào người đã xử lý: mỗi node gốc trong GLB mang tên một "phần"
- * (`fibers`, `nuclei`, `body`, `nucleus`, hoặc `cell` khi mô hình là một
- * khối liền). Mesh nhiều primitive được three.js nạp thành Group con — gán
- * phần bằng cách ĐI LÊN cây cha tới node có tên khớp, như `cell-model.tsx`
- * của trang Tế bào động vật.
+ * Mô hình 3D đã xử lý dùng chung cho trang Tế bào động vật và các trang
+ * loại tế bào: mỗi node gốc trong GLB mang tên một "phần" (`fibers`,
+ * `nuclei`, `body`, `nucleus`, tên bào quan như `nucleus`/`golgi`, hoặc
+ * `cell` khi mô hình là một khối liền). Mesh nhiều primitive được three.js
+ * nạp thành Group con — gán phần bằng cách ĐI LÊN cây cha tới node có tên
+ * khớp trong `partIds`.
  *
  * Vật liệu được clone theo từng mesh trước khi sửa (GLB dùng chung material
  * giữa các primitive; sửa trực tiếp sẽ làm highlight rò sang phần khác).
