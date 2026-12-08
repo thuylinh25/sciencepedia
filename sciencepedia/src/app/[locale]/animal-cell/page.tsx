@@ -13,6 +13,8 @@ import {
 } from "@/lib/cell/organelles";
 import { getPublishedArticleTitles } from "@/server/queries";
 import { AnimalCell } from "@/components/animal-cell/animal-cell";
+import { ContinueExploringRail } from "@/components/micro-world/continue-rail";
+import { MarkVisited } from "@/components/micro-world/visited";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
 /** Danh sách bài liên quan lấy từ DB — dựng lại theo nhịp của Human Atlas. */
@@ -88,7 +90,14 @@ export default async function AnimalCellPage({
         </p>
       </header>
 
+      <MarkVisited modelId="animal-cell" />
       <AnimalCell articles={articles} />
+
+      <ContinueExploringRail
+        modelId="animal-cell"
+        locale={locale}
+        heading={tHub("continueExploring")}
+      />
     </div>
   );
 }

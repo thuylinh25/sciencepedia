@@ -17,6 +17,14 @@ import {
 } from "@/lib/micro-world";
 import { HubCard3D } from "@/components/micro-world/hub-card-3d";
 import { CardImage } from "@/components/micro-world/card-image";
+import { JourneysRail } from "@/components/micro-world/journeys-rail";
+import {
+  ExploredCounter,
+  VisitedChip,
+} from "@/components/micro-world/visited";
+import { JOURNEYS } from "@/lib/journeys";
+import { SITE_TOOLS } from "@/lib/site-tools";
+import { getPublishedArticleTitles } from "@/server/queries";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { cn } from "@/lib/utils";
 
@@ -86,6 +94,7 @@ function ModelCard({
         <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
           {scale}
         </span>
+        {live && <VisitedChip modelId={model.id} />}
       </div>
       <div className="p-5">
         <h2 className="font-display text-2xl font-bold">{name}</h2>
@@ -155,10 +164,38 @@ export default async function MicroWorldPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("microWorld");
+  const tNav = await getTranslations("nav");
   const soonLabel = t("comingSoon");
   // Thẻ mở đầu đứng một mình, không header nhóm; phần còn lại theo 4
   // nhóm chủ đề của MICRO_GROUPS (thành viên + thứ tự do nhóm chốt).
   const lead = MICRO_MODELS.find((m) => m.id === "animal-cell");
+  const liveCount = MICRO_MODELS.filter(
+    (m) => m.status === "live" && m.href,
+  ).length;
+
+  // Hành trình khám phá (H5): bước bài viết chỉ hiện khi bài ĐÃ XUẤT
+  // BẢN — lọc slug ứng viên qua DB ở đây, như trang Tế bào động vật.
+  const journeyArticleSlugs = [
+    ...new Set(
+      JOURNEYS.flatMap((j) =>
+        j.steps
+          .filter((s) => s.kind === "article")
+          .map((s) => (s.kind === "article" ? s.slug : "")),
+      ).filter(Boolean),
+    ),
+  ];
+  const journeyArticleRows = await getPublishedArticleTitles(
+    journeyArticleSlugs,
+  );
+  const journeyArticleTitles = new Map(
+    journeyArticleRows.map((row) => [
+      row.slug,
+      locale === "en" ? (row.titleEn ?? row.title) : row.title,
+    ]),
+  );
+  const journeyToolLabels = new Map(
+    SITE_TOOLS.map((tool) => [tool.href as string, tNav(tool.navKey)]),
+  );
 
   return (
     <div className="container-page py-8">
@@ -182,6 +219,7 @@ export default async function MicroWorldPage({
           {t("title")}
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
+        <ExploredCounter total={liveCount} />
       </header>
 
       {lead && (
@@ -189,6 +227,13 @@ export default async function MicroWorldPage({
           <ModelCard model={lead} locale={locale} soonLabel={soonLabel} />
         </div>
       )}
+
+      <JourneysRail
+        locale={locale}
+        heading={t("journeysTitle")}
+        articleTitles={journeyArticleTitles}
+        toolLabels={journeyToolLabels}
+      />
 
       {MICRO_GROUPS.map((group) => (
         <section key={group.id} className="mt-14">
