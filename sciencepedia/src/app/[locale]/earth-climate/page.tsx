@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
+import { absoluteUrl } from "@/lib/utils";
+import { JsonLd } from "@/components/json-ld";
 import { ClimateExperience } from "@/components/climate/climate-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -32,9 +34,23 @@ export default async function EarthClimatePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const t = await getTranslations("earthClimate");
+
   return (
     <div className="container-page py-6 lg:py-8">
       <ToolViewTracker toolId="earth-climate" />
+      <JsonLd
+        data={toolJsonLd({
+          title: t("title"),
+          description: t("metaDescription"),
+          url: absoluteUrl(`/${locale}/earth-climate`),
+          locale: locale as Locale,
+          breadcrumb: [
+            { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            { name: t("title"), url: absoluteUrl(`/${locale}/earth-climate`) },
+          ],
+        })}
+      />
       <ClimateExperience />
     </div>
   );

@@ -5,24 +5,16 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  Aperture,
   ArrowLeft,
   ChevronDown,
-  Disc3,
-  Globe,
   Menu,
-  Microscope,
-  MoonStar,
-  Orbit,
-  PersonStanding,
-  Scaling,
   Search,
   Newspaper,
-  Telescope,
 } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { SITE_TOOLS } from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
 import { isFocusedRoute } from "@/lib/auth-routes";
 import { Button } from "@/components/ui/button";
@@ -55,33 +47,12 @@ export type NavCategory = {
 };
 
 /**
- * Ba mô hình 3D gom vào một menu xổ. Xếp ngang cả ba cùng "Khám phá" thì
- * thanh nav vượt bề ngang khả dụng ở breakpoint lg, và danh sách này còn
- * dài ra khi thêm mô hình mới.
+ * Menu "Công cụ" dựng từ registry `SITE_TOOLS` — cùng nguồn với footer và
+ * sitemap. Bản viết tay ở đây (`MODELS`, 9 mục) đã để sót hai công cụ mới
+ * nhất là Khí hậu Trái Đất và Bảng tuần hoàn (kiểm toán 2026-12-08, H2):
+ * mỗi danh sách chép tay là một chỗ công cụ mới rơi mất lặng lẽ. Thứ tự
+ * hiển thị là thứ tự của registry — cũng là thứ tự footer dùng.
  */
-const MODELS = [
-  { href: "/solar-system", key: "solarSystem" as const, icon: Orbit },
-  { href: "/milky-way", key: "milkyWay" as const, icon: Disc3 },
-  { href: "/universe", key: "universe" as const, icon: Aperture },
-  { href: "/zoom", key: "zoom" as const, icon: Scaling },
-  // Bản đồ bầu trời không phải một bậc của thang kích thước như ba mô hình
-  // trên, nhưng nó đứng cùng nhóm "nhìn vũ trụ bằng mắt" nên vào cùng menu.
-  { href: "/space-map", key: "spaceMap" as const, icon: Telescope },
-  // Cặp với Bản đồ bầu trời ngay trên: trang kia soi sâu bằng ảnh khảo sát,
-  // trang này là bầu trời theo người quan sát — ở đâu, lúc nào, thấy gì.
-  { href: "/night-sky", key: "nightSky" as const, icon: MoonStar },
-  // Không phải mô hình dựng bằng hình học như bốn mục trên: đây là ảnh thật
-  // chụp vài giờ trước. Vẫn cùng menu vì nó trả lời cùng một câu hỏi — nhìn
-  // thấy cái gì và nó trông thế nào.
-  { href: "/earth-live", key: "earthLive" as const, icon: Globe },
-  // Không thuộc nhóm "nhìn vũ trụ", nhưng cùng loại: mô hình 3D xoay được,
-  // dựng từ dữ liệu khoa học thật. Tách thành menu riêng khi có mô hình thứ
-  // hai ngoài thiên văn.
-  { href: "/human-atlas", key: "humanAtlas" as const, icon: PersonStanding },
-  // Mô hình ngoài thiên văn thứ hai — đứng ngay sau Human Atlas thành cặp
-  // sinh học trong cùng menu, chưa tách menu riêng.
-  { href: "/micro-world", key: "microWorld" as const, icon: Microscope },
-];
 
 /**
  * Thanh nav nay còn hai menu xổ: Khám phá · Công cụ.
@@ -292,18 +263,18 @@ export function SiteHeader({
                 className={cn(
                   "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
-                  MODELS.some((item) => isActive(item.href)) && navActive,
+                  SITE_TOOLS.some((item) => isActive(item.href)) && navActive,
                 )}
               >
                 {t("models")}
                 <ChevronDown className="size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56">
-                {MODELS.map((item) => (
+                {SITE_TOOLS.map((item) => (
                   <DropdownMenuItem key={item.href} asChild>
                     <Link href={item.href}>
                       <item.icon className="size-4" />
-                      {t(item.key)}
+                      {t(item.navKey)}
                     </Link>
                   </DropdownMenuItem>
                 ))}
@@ -503,7 +474,7 @@ export function SiteHeader({
                     >
                       {t("modelsLibrary")}
                     </Link>
-                    {MODELS.map((item) => (
+                    {SITE_TOOLS.map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}
@@ -514,7 +485,7 @@ export function SiteHeader({
                         )}
                       >
                         <item.icon className="size-4" />
-                        {t(item.key)}
+                        {t(item.navKey)}
                       </Link>
                     ))}
 
