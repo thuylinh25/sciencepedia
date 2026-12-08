@@ -49,7 +49,7 @@ export function SearchCommand({
     const controller = new AbortController();
     setLoading(true);
 
-    fetch(`/api/search?q=${encodeURIComponent(term)}&limit=6`, {
+    fetch(`/api/search?q=${encodeURIComponent(term)}&limit=6&locale=${locale}`, {
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
@@ -63,7 +63,7 @@ export function SearchCommand({
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [debounced]);
+  }, [debounced, locale]);
 
   function go(slug: string) {
     onOpenChange(false);
@@ -153,6 +153,19 @@ export function SearchCommand({
                           <Badge variant="soft" className="shrink-0">
                             {category}
                           </Badge>
+                          {hit.otherLanguageOnly && (
+                            <Badge
+                              variant="outline"
+                              className="shrink-0"
+                              title={t(
+                                hit.matchedLocales.includes("en")
+                                  ? "onlyInEn"
+                                  : "onlyInVi",
+                              )}
+                            >
+                              {hit.matchedLocales.includes("en") ? "EN" : "VI"}
+                            </Badge>
+                          )}
                         </span>
                         <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
                           {summary}

@@ -6,6 +6,7 @@ import {
   type SearchHitRow,
 } from "@/lib/search-postgres";
 import { escapeHtml } from "@/lib/highlight";
+import { applyLocalePreference } from "@/lib/search-query";
 
 /**
  * Một cửa duy nhất cho mọi tìm kiếm trong ứng dụng.
@@ -37,6 +38,18 @@ export type UnifiedHit = {
   titleHtml: string;
   /** Tóm tắt đã bọc <mark>, đã thoát HTML — an toàn để render */
   summaryHtml: string;
+  /**
+   * Ngôn ngữ mà truy vấn khớp trong title/summary (kiểm toán M3). Rỗng
+   * khi hit chỉ khớp ở thân bài — không suy được ngôn ngữ, coi như trung
+   * lập (không gắn chip, không bị đẩy xuống).
+   */
+  matchedLocales: ("vi" | "en")[];
+  /**
+   * Hit chỉ khớp ở ngôn ngữ KHÁC ngôn ngữ đang xem: vẫn hiển thị nhưng
+   * gắn chip VI/EN và (ở thứ hạng relevance) xếp sau các hit khớp ở
+   * ngôn ngữ đang xem. Chỉ tính khi caller truyền `locale`.
+   */
+  otherLanguageOnly: boolean;
 };
 
 export type UnifiedSearchResult = {
@@ -80,6 +93,11 @@ function fromPostgres(row: SearchHitRow): UnifiedHit {
     // Postgres chỉ highlight phần summary; tiêu đề để nguyên
     titleHtml: escapeHtml(row.title),
     summaryHtml: safeHighlight(row.headline, row.summary),
+    matchedLocales: [
+      ...(row.matchVi ? ["vi" as const] : []),
+      ...(row.matchEn ? ["en" as const] : []),
+    ],
+    otherLanguageOnly: false,
   };
 }
 
@@ -122,6 +140,22 @@ function fromMeili(hit: MeiliHit): UnifiedHit {
     publishedAt: hit.publishedAt,
     titleHtml: safeHighlight(hit._formatted?.title ?? null, hit.title),
     summaryHtml: safeHighlight(hit._formatted?.summary ?? null, hit.summary),
+    // Meilisearch highlight trường nào thì trường đó có <mark> trong
+    // _formatted — suy ra ngôn ngữ khớp từ đó. Lưu ý: toDocument sao
+    // title/summary tiếng Việt sang trường En khi bài chưa có bản dịch,
+    // nên bài VI-only có thể bị tính là khớp cả "en" ở backend này; cờ
+    // khớp theo ngôn ngữ chuẩn xác ở backend Postgres (titleEn NULL).
+    matchedLocales: [
+      ...(hit._formatted?.title?.includes("<mark>") ||
+      hit._formatted?.summary?.includes("<mark>")
+        ? ["vi" as const]
+        : []),
+      ...(hit._formatted?.titleEn?.includes("<mark>") ||
+      hit._formatted?.summaryEn?.includes("<mark>")
+        ? ["en" as const]
+        : []),
+    ],
+    otherLanguageOnly: false,
   };
 }
 
@@ -131,6 +165,13 @@ export type SearchInput = {
   limit?: number;
   offset?: number;
   sort?: "relevance" | "newest" | "popular";
+  /**
+   * Ngôn ngữ đang xem (kiểm toán M3). Có truyền: hit chỉ khớp ở ngôn ngữ
+   * còn lại bị đánh dấu `otherLanguageOnly` và — với sort relevance —
+   * xếp sau các hit khớp ở ngôn ngữ này (ổn định trong từng nhóm, trong
+   * phạm vi trang kết quả đã lấy). Không truyền: hành vi cũ.
+   */
+  locale?: "vi" | "en";
 };
 
 export async function search({
@@ -139,6 +180,7 @@ export async function search({
   limit = 20,
   offset = 0,
   sort = "relevance",
+  locale,
 }: SearchInput): Promise<UnifiedSearchResult> {
   if (query.trim().length < 2) {
     return { hits: [], total: 0, backend: meiliConfigured() ? "meilisearch" : "postgres" };
@@ -155,7 +197,11 @@ export async function search({
       });
 
       return {
-        hits: (result.hits as unknown as MeiliHit[]).map(fromMeili),
+        hits: applyLocalePreference(
+          (result.hits as unknown as MeiliHit[]).map(fromMeili),
+          locale,
+          sort,
+        ),
         total: result.estimatedTotalHits ?? result.hits.length,
         backend: "meilisearch",
       };
@@ -177,7 +223,7 @@ export async function search({
       sort,
     });
     return {
-      hits: result.hits.map(fromPostgres),
+      hits: applyLocalePreference(result.hits.map(fromPostgres), locale, sort),
       total: result.total,
       backend: "postgres",
     };

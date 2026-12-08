@@ -74,6 +74,7 @@ export default async function SearchPage({
       limit: PER_PAGE,
       offset: (target - 1) * PER_PAGE,
       sort,
+      locale: loc,
     });
 
   let result =
@@ -281,6 +282,18 @@ export default async function SearchPage({
                     >
                       <span className="flex flex-wrap items-center gap-2">
                         <Badge variant="soft">{category}</Badge>
+                        {hit.otherLanguageOnly && (
+                          <Badge
+                            variant="outline"
+                            title={t(
+                              hit.matchedLocales.includes("en")
+                                ? "onlyInEn"
+                                : "onlyInVi",
+                            )}
+                          >
+                            {hit.matchedLocales.includes("en") ? "EN" : "VI"}
+                          </Badge>
+                        )}
                         {/* `readingTime` là một con số phút. In trần ra thì
                             dòng meta đọc thành "7 · 1,2 N" — vô nghĩa. */}
                         <span className="text-xs text-muted-foreground">

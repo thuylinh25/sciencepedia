@@ -26,12 +26,16 @@ export async function GET(request: NextRequest) {
   const sort =
     sortParam === "newest" || sortParam === "popular" ? sortParam : "relevance";
 
+  const localeParam = params.get("locale");
   const result = await search({
     query,
     categorySlug: params.get("category") ?? undefined,
     limit,
     offset: (page - 1) * limit,
     sort,
+    // M3: hộp tìm nhanh truyền ngôn ngữ đang xem để hit chỉ khớp ở ngôn
+    // ngữ còn lại được gắn chip thay vì trộn thầm. Thiếu param = hành vi cũ.
+    locale: localeParam === "en" || localeParam === "vi" ? localeParam : undefined,
   });
 
   if (result.backend === "none") {
