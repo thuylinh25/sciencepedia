@@ -1,0 +1,51 @@
+name: Visual check
+
+# Kiểm tra sức khoẻ hình ảnh của năm trang flagship (kiểm toán 2026-12-08,
+# M4): render /, /human-atlas, /micro-world, /periodic-table,
+# /earth-climate ở 390px và 1440px trên site ĐANG CHẠY (mặc định là
+# production) và khẳng định các điều kiện cấu trúc — không trống, có mốc
+# nội dung, có canvas thật, không tràn ngang, không lỗi console.
+#
+# Chạy tay (workflow_dispatch) chứ không gắn vào mỗi PR: render WebGL
+# trên máy CI chậm và ảnh chụp chỉ để người xem lại (so điểm ảnh không
+# làm cổng). Ảnh chụp được tải lên làm artifact của lượt chạy.
+#
+# Không cần secret: mọi URL đều công khai, script không đọc CSDL.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site cần kiểm tra"
+        required: false
+        default: "https://sciencepedia-sciencepedia.vercel.app"
+
+permissions:
+  contents: read
+
+jobs:
+  visual-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cài puppeteer-core + Chrome for Testing
+        working-directory: sciencepedia
+        run: |
+          npm i --no-save puppeteer-core @puppeteer/browsers
+          npx @puppeteer/browsers install chrome@stable
+      - name: Chạy kiểm tra hình ảnh
+        working-directory: sciencepedia
+        run: |
+          CHROME_PATH=$(find "$HOME/.cache/puppeteer" -name "chrome" -type f | head -1)
+          VISUAL_CHECK_CHROME="$CHROME_PATH" node scripts/visual-check.mjs "${{ inputs.base_url }}"
+      - name: Tải ảnh chụp lên artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-screenshots
+          path: sciencepedia/visual-check-out/
+          if-no-files-found: ignore
