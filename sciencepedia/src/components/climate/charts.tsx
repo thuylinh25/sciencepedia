@@ -29,6 +29,7 @@ function pathFrom(data: YearValue[], sx: (x: number) => number, sy: (y: number) 
 
 export function SeriesChart({
   series,
+  band,
   xDomain,
   yDomain,
   progressYear,
@@ -42,6 +43,8 @@ export function SeriesChart({
   ariaLabel,
 }: {
   series: ChartSeries[];
+  /** Vùng tô giữa hai đường cùng lưới năm (khoảng cách hai kịch bản, Chương 5). */
+  band?: { upper: YearValue[]; lower: YearValue[]; color: string; opacity?: number };
   xDomain: [number, number];
   yDomain: [number, number];
   /** Vẽ đậm phần dữ liệu tới năm này; phần còn lại (nếu có) hiện mờ. */
@@ -118,6 +121,30 @@ export function SeriesChart({
           {v}
         </text>
       ))}
+
+      {band &&
+        (() => {
+          const lowerByYear = new Map(band.lower);
+          const upperPts = band.upper.filter(([x]) => lowerByYear.has(x));
+          if (upperPts.length < 2) return null;
+          const top = upperPts.map(
+            ([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`,
+          );
+          const bottom = [...upperPts]
+            .reverse()
+            .map(
+              ([x]) =>
+                `${sx(x).toFixed(1)},${sy(lowerByYear.get(x) as number).toFixed(1)}`,
+            );
+          return (
+            <polygon
+              points={[...top, ...bottom].join(" ")}
+              fill={band.color}
+              opacity={band.opacity ?? 0.16}
+              stroke="none"
+            />
+          );
+        })()}
 
       {series.map((s, i) => {
         const d = pathFrom(s.data, sx, sy);

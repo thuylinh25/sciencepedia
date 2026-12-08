@@ -1008,6 +1008,39 @@
         "title": "Độ lệch nhiệt độ toàn cầu (°C)",
         "source": "NASA GISTEMP · so với trung bình 1951–1980"
       },
+      "panel": {
+        "ch1": {
+          "tempLabel": "độ lệch nhiệt năm {year} so với 1880–1900 · NASA GISS",
+          "tempScenarioLabel": "năm {year} theo {name} · so với 1880–1900",
+          "tempMissing": "sau 2025: chọn một kịch bản ở Chương 4 để xem tiếp",
+          "co2Label": "CO₂ trung bình năm {year} · NOAA Mauna Loa",
+          "co2Missing": "CO₂ chỉ có dữ liệu {from}–{to} · NOAA Mauna Loa",
+          "seaLabel": "mực biển dâng từ {from} tới {year} · vệ tinh NOAA",
+          "seaMissing": "mực biển vệ tinh chỉ có {from}–{to} · NOAA",
+          "iceLabel": "băng biển Bắc Cực tháng 9 năm {year}, triệu km² · NSIDC",
+          "iceMissing": "băng biển tháng 9 chỉ có {from}–{to} · NSIDC"
+        },
+        "ch2": {
+          "growthLabel": "tốc độ tăng CO₂, trung bình mỗi năm {from}–{to} · NOAA Mauna Loa",
+          "note": "Xu hướng băng tính theo phép của NSIDC (so với trung bình 1981–2010); CO₂ là trung bình năm của những năm đủ 12 tháng số liệu."
+        },
+        "ch3": {
+          "rateLabel": "tốc độ ấm lên mỗi thập kỷ, {from}–{to} · NASA GISS",
+          "warmestLabel": "năm nóng nhất trong chuỗi: {year} · so với 1880–1900 · NASA GISS",
+          "latestLabel": "năm quan trắc gần nhất: {year} · so với 1880–1900 · NASA GISS",
+          "chartTitle": "Độ lệch nhiệt độ từ 1970 (°C)"
+        },
+        "ch4": {
+          "cardLabel": "{name} · năm {year} so với 1880–1900"
+        },
+        "ch5": {
+          "gap2100Label": "khoảng cách ấm lên năm 2100 giữa hai kịch bản — phần do lựa chọn quyết định",
+          "gap2050Label": "khoảng cách năm 2050 — hai đường mới bắt đầu tách nhau",
+          "chartTitle": "Khoảng cách giữa hai tương lai (°C)",
+          "bandNote": "Vùng tô vàng là khoảng cách giữa hai đường kịch bản."
+        },
+        "scenarioNote": "Đường kịch bản neo theo các mốc đánh giá của IPCC AR6, quy về mốc 1880–1900 của GISTEMP — là kịch bản, không phải dự báo."
+      },
       "dashboard": {
         "chapterHint": "Bấm một chương để xem ngay tại đây — thanh thời gian ở dưới luôn đi cùng bạn."
       },
