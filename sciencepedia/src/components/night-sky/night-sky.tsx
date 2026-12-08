@@ -94,7 +94,11 @@ import {
   upcomingSkyEvents,
   type SkyEvent,
 } from "@/lib/night-sky/events";
-import { buildTourStops, type TourStop } from "@/lib/night-sky/tour";
+import {
+  buildTourForView,
+  buildTourStops,
+  type TourStop,
+} from "@/lib/night-sky/tour";
 import {
   remainingMs,
   startPlayback,
@@ -1557,19 +1561,33 @@ export function NightSky() {
   const startTour = useCallback(() => {
     if (!report) return;
     setPlaying(false);
-    const built = buildTourStops(report);
+    /* Dựng tour từ ĐÚNG báo cáo panel đang hiển thị qua
+       `buildTourForView` — ban ngày là báo cáo hoàng hôn, không phải
+       báo cáo giờ đang xem: số thiên thể panel hứa phải là số điểm
+       dừng tour chạy thật. Trước đây hàm này luôn dựng từ `report`
+       nên ban ngày tour chạy ngay giữa trời sáng, mở đầu bằng bất cứ
+       thiên thể nào đang ở trên chân trời lúc đó (kể cả Trăng non),
+       và lệch số với panel (QA production 2026-12-08). */
+    const built = buildTourForView(report, eveningReport);
     if (!built.enough) {
       setTour(null);
       setTourNotice(true);
       return;
     }
     setTourNotice(false);
+    /* Ban ngày: nhảy giờ đang xem tới đúng mốc hoàng hôn mà báo cáo
+       tối được tính tại đó — lời hứa "nhảy tới hoàng hôn" của nút xem
+       trước, và khung trời khớp với tour vừa dựng. Ban đêm
+       (`eveningReport` null) giữ nguyên giờ đang xem như trước. */
+    if (eveningReport && report.sun.sunset) {
+      setViewedTime(report.sun.sunset);
+    }
     setTour({
       stops: built.stops,
       playback: startPlayback(tourAutoPlayAllowed()),
     });
     setSheetSnap("peek");
-  }, [report]);
+  }, [report, eveningReport, setViewedTime]);
 
   /* Sau cú nhảy hoàng hôn theo lời đề nghị của tour: báo cáo mới về thì
      dựng tour từ chính báo cáo đó. */
