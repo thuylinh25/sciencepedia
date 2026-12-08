@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -141,6 +141,57 @@ function Earth({
   );
 }
 
+/**
+ * Tỉ lệ đường kính đĩa địa cầu so với cạnh NHỎ hơn của khung hình. 0,88 →
+ * chừa lề ≈6% mỗi phía ở cả hai chiều.
+ */
+const FIT_FRACTION = 0.88;
+
+/** Trần khoảng cách camera: phải đủ xa để CameraFit vừa cả sân khấu hẹp. */
+const MAX_DISTANCE = 4.8;
+
+/**
+ * Đóng khung quả cầu theo cạnh hẹp hơn của canvas.
+ *
+ * Trước đây camera đứng yên ở khoảng cách cố định với fov dọc 42°: đĩa luôn
+ * chiếm ~93% CHIỀU CAO canvas, bất kể chiều rộng. Sân khấu địa cầu là cột
+ * 1.25fr nhưng chiều cao lại do cột phải (nội dung chương) quyết định, nên
+ * ở nhiều cỡ cửa sổ sân khấu hẹp hơn mức đó — đĩa tràn ngang và bị
+ * overflow-hidden của sân khấu cắt mất hai bên. CameraFit đặt lại khoảng
+ * cách camera mỗi khi canvas đổi kích thước (và lúc dựng) sao cho toàn bộ
+ * đĩa lọt vào cả hai chiều với lề đều, giữ nguyên hướng nhìn hiện tại.
+ */
+function CameraFit({
+  controls,
+}: {
+  controls: React.RefObject<OrbitControlsImpl | null>;
+}) {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const halfVertical = THREE.MathUtils.degToRad(cam.fov) / 2;
+    const halfHorizontal = Math.atan(
+      Math.tan(halfVertical) * (size.width / size.height),
+    );
+    const halfFit = Math.min(halfVertical, halfHorizontal);
+    const alpha = Math.atan(FIT_FRACTION * Math.tan(halfFit));
+    const distance = THREE.MathUtils.clamp(
+      1 / Math.sin(alpha),
+      1.55,
+      MAX_DISTANCE,
+    );
+    const target = controls.current?.target ?? new THREE.Vector3();
+    const direction = cam.position.clone().sub(target).normalize();
+    cam.position.copy(target).addScaledVector(direction, distance);
+    cam.updateProjectionMatrix();
+    controls.current?.update();
+  }, [camera, size, controls]);
+
+  return null;
+}
+
 export function GlobeScene(props: {
   tempVsPI: number | null;
   showTemp: boolean;
@@ -176,6 +227,7 @@ export function GlobeScene(props: {
       <Suspense fallback={null}>
         <Earth {...props} spin={spin} />
       </Suspense>
+      <CameraFit controls={controls} />
       <OrbitControls
         ref={controls}
         enablePan={false}
@@ -184,7 +236,7 @@ export function GlobeScene(props: {
         rotateSpeed={0.55}
         zoomSpeed={0.55}
         minDistance={1.55}
-        maxDistance={4.2}
+        maxDistance={MAX_DISTANCE}
         onStart={handleStart}
         onEnd={handleEnd}
       />
