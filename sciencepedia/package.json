@@ -45,6 +45,7 @@
     "rename:slug": "tsx --env-file-if-exists=.env scripts/rename-slug.ts",
     "slugs:rename": "tsx --env-file-if-exists=.env scripts/rename-article-slugs.ts",
     "check:covers": "tsx --env-file-if-exists=.env scripts/check-covers.ts",
+    "check:images": "tsx scripts/check-image-links.ts",
     "covers:replace": "tsx --env-file-if-exists=.env scripts/replace-dead-covers.ts",
     "covers:upgrade": "tsx --env-file-if-exists=.env scripts/upgrade-wikimedia-covers.ts",
     "covers:bodies": "tsx --env-file-if-exists=.env scripts/build-body-covers.ts",

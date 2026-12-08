@@ -1,0 +1,40 @@
+name: Image link check
+
+# Rà soát link ảnh toàn site mỗi tuần (kiểm toán 2026-12-08, H8).
+#
+# Vì sao cần lịch riêng: sự cố 2026-09-11 — 4/5 ảnh bìa trang chủ chết
+# lặng (NoSuchKey) mà không hệ thống nào báo. `check-covers.ts` chỉ rà
+# khi có người nhớ chạy và chỉ nhìn CSDL; script mới
+# (`npm run check:images`) đi từ sitemap của site đang chạy nên bắt cả
+# ảnh trong cấu hình thẻ và og:image, và THẤT BẠI (exit 1) khi có link
+# chết để lượt chạy báo đỏ thay vì chìm vào log.
+#
+# Không cần secret: mọi URL đều công khai, script không đọc CSDL.
+
+on:
+  schedule:
+    # Thứ Hai 02:00 UTC = 09:00 giờ Việt Nam — đầu tuần làm việc, đủ sớm
+    # để sửa trước giờ đọc cao điểm mà không giành tài nguyên cuối tuần.
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: sciencepedia/package-lock.json
+      - name: Cài phụ thuộc
+        working-directory: sciencepedia
+        run: npm ci --ignore-scripts
+      - name: Rà link ảnh trên production
+        working-directory: sciencepedia
+        run: npm run check:images
