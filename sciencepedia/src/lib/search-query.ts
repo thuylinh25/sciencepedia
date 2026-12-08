@@ -12,9 +12,9 @@ import { cleanQuery } from "@/lib/query-text";
  * `searchVector` (vốn cũng dựng từ văn bản đã bỏ dấu).
  *
  * Không dùng `websearch_to_tsquery` với chuỗi thô: nó hiểu cả toán tử OR/-/""
- * mà người dùng không có ý dùng, và một từ sai chính tả sẽ làm rỗng kết quả vì
- * mọi từ được AND với nhau. Ở đây tự dựng truy vấn OR có tiền tố (`:*`) để
- * "vu tru" khớp cả "vũ trụ" lẫn "vũ trụ học".
+ * mà người dùng không có ý dùng. Ở đây tự tách token rồi dựng tsquery theo
+ * tầng ở `buildTierQueries` (AND nguyên từ là chính; tiền tố chỉ là tầng
+ * nới cuối cho token dài).
  *
  * Bỏ dấu bằng chính hàm dùng cho cột searchVector, nếu không hai bên lệch nhau.
  */
@@ -43,52 +43,122 @@ export function toRawTokens(input: string): string[] {
     .slice(0, 12);
 }
 
-/**
- * Dựng hai biến thể tsquery, dùng theo thứ tự:
- *
- *   AND (`&`) — chính xác: mọi từ phải xuất hiện. "gut & microbiome"
- *   OR  (`|`) — phủ rộng : chỉ cần một từ. Dùng khi AND không ra gì.
- *
- * Vì sao cần cả hai: chỉ dùng OR thì "vu tru" khớp 17/17 bài (bất kỳ bài nào
- * có "vu" hoặc "tru"), làm số kết quả vô nghĩa. Chỉ dùng AND thì một từ gõ sai
- * hoặc một từ đệm còn sót lại sẽ làm rỗng toàn bộ.
- *
- * `:*` cho khớp tiền tố, nhờ đó "vu tru" khớp cả "vu tru hoc".
- */
-export function toTsQueries(input: string): { and: string; or: string } | null {
-  const tokens = toTokens(input);
-  if (tokens.length === 0) return null;
+/** Token có mang dấu tiếng Việt không (so với bản đã bỏ dấu của chính nó). */
+export function hasDiacritics(token: string): boolean {
+  return stripDiacritics(token) !== token;
+}
 
-  const prefixed = tokens.map((token) => `${token}:*`);
-  return { and: prefixed.join(" & "), or: prefixed.join(" | ") };
+type TokenPair = { raw: string; folded: string };
+
+/**
+ * Cặp token (giữ dấu / bỏ dấu) thẳng hàng theo vị trí — nền cho các truy vấn
+ * theo tầng bên dưới. Lọc theo độ dài bản bỏ dấu như `toTokens` vẫn làm.
+ */
+function tokenPairs(input: string): TokenPair[] {
+  return toRawTokens(input)
+    .map((raw) => ({ raw, folded: stripDiacritics(raw) }))
+    .filter((pair) => pair.folded.length >= 2);
 }
 
 /**
- * Tsquery riêng cho `ts_headline` — mang CẢ hai dạng của mỗi token: có dấu
- * (như người dùng gõ) và không dấu.
+ * Các tsquery theo TẦNG cho full-text Postgres (thay cho cặp AND/OR cũ).
  *
- * Vì sao cần: headline nay chạy trên văn bản gốc CÓ DẤU (sửa kiểm toán
- * 2026-12-08, C2 — bản cũ chạy trên văn bản đã bỏ dấu nên trích đoạn mất hết
- * dấu tiếng Việt). Nhưng `ts_headline` khớp theo lexeme của cấu hình
- * 'simple' — lexeme giữ dấu — nên tsquery không dấu ("te:*") không bao giờ
- * khớp từ có dấu ("tế") trong văn bản: mất toàn bộ <mark>. Đưa cả hai dạng
- * vào một tsquery OR thì:
- *   - người gõ có dấu → dạng có dấu khớp, highlight đúng từ gốc;
- *   - người gõ không dấu → không dạng nào khớp lexeme có dấu, headline rơi
- *     về đầu đoạn (vẫn nguyên dấu, nguyên từ) thay vì hiện chữ mất dấu.
+ * Vì sao bỏ thiết kế cũ (mọi token đều gắn `:*`, AND rồi OR):
+ *   - Tiền tố trên token đã bỏ dấu biến mỗi âm tiết thành một gốc từ lỏng:
+ *     "hồ" -> `ho:*` khớp cả hoạt/hoàn/học, "đen" -> `den:*` khớp cả "đến".
+ *     Truy vấn "Hồ Ly" vì thế ra 96 kết quả, đầu bảng là bài hố đen — "ly:*"
+ *     khớp "lý" trong "vật lý", "ho:*" khớp "hố". Đo trên kho thật
+ *     2026-12-08: "Hồ Ly" 96, "hố đen" 106, "Sao Hỏa" 102.
+ *   - Tầng OR làm một từ vô nghĩa cũng không cứu được độ nhiễu: bất kỳ bài
+ *     nào chứa MỘT từ phổ biến là lọt.
+ *
+ * Thiết kế mới — mọi tầng đều là AND theo từng token:
+ *   A. Tôn trọng dấu: token CÓ dấu phải khớp lexeme ĐÚNG dấu trong văn bản
+ *      gốc ("hồ" không khớp "hố"); token không dấu khớp bản bỏ dấu. Thêm
+ *      lối thoát theo CỤM: cụm bỏ dấu xuất hiện liền nhau trong tiêu đề
+ *      cũng tính là khớp tầng A — cứu chính tả cũ "Sao Hoả" khi người dùng
+ *      gõ "Sao Hỏa" (bài Sao Hoả không chứa lexeme "hỏa" đúng dấu).
+ *   B. Bỏ dấu, khớp nguyên từ: "ho den" vẫn tìm ra "hố đen" nhờ tầng này.
+ *   C. Nới tiền tố: chỉ token bỏ dấu dài >= 3 ký tự mới được `:*` (âm tiết
+ *      tiếng Việt 2 ký tự gần như luôn là từ trọn vẹn; cho nó tiền tố là
+ *      gốc của vụ tràn kết quả). Vẫn AND — một token vô nghĩa làm rỗng
+ *      kết quả thay vì xả lũ như OR cũ.
+ */
+export type SearchTierQueries = {
+  /** Tầng B: AND các token bỏ dấu, khớp lexeme nguyên vẹn */
+  foldedExact: string;
+  /** Tầng C: như foldedExact nhưng token dài >= 3 ký tự được gắn `:*` */
+  foldedRelaxed: string;
+  /**
+   * Tầng A: AND chỉ các token CÓ dấu, giữ nguyên dấu — khớp trên tsvector
+   * dựng từ văn bản gốc. null khi truy vấn không có token nào mang dấu.
+   */
+  accentedAnd: string | null;
+  /**
+   * Cụm bỏ dấu cho lối thoát theo cụm ở tầng A: "ho <-> ly".
+   * null khi truy vấn còn dưới 2 token.
+   */
+  foldedTitlePhrase: string | null;
+  /** AND mọi token giữ nguyên dấu như người dùng gõ — dùng cho boost xếp hạng */
+  rawAnd: string;
+};
+
+export function buildTierQueries(input: string): SearchTierQueries | null {
+  const pairs = tokenPairs(input);
+  if (pairs.length === 0) return null;
+
+  const accented = pairs
+    .filter((pair) => hasDiacritics(pair.raw))
+    .map((pair) => pair.raw);
+
+  return {
+    foldedExact: pairs.map((pair) => pair.folded).join(" & "),
+    foldedRelaxed: pairs
+      .map((pair) =>
+        pair.folded.length >= 3 ? `${pair.folded}:*` : pair.folded,
+      )
+      .join(" & "),
+    accentedAnd: accented.length > 0 ? accented.join(" & ") : null,
+    foldedTitlePhrase:
+      pairs.length >= 2
+        ? pairs.map((pair) => pair.folded).join(" <-> ")
+        : null,
+    rawAnd: pairs.map((pair) => pair.raw).join(" & "),
+  };
+}
+
+/**
+ * Tsquery riêng cho `ts_headline` — CHỈ mang dạng giữ dấu của mỗi token.
+ *
+ * Vì sao bỏ dạng không dấu (đổi so với bản kiểm toán 2026-12-08, C2):
+ * headline chạy trên văn bản gốc CÓ DẤU và khớp theo lexeme giữ dấu, nên
+ * một term bỏ dấu gắn tiền tố ("ho:*") khớp theo TIỀN TỐ KÝ TỰ với mọi
+ * lexeme mở đầu bằng "ho" — "hoạt", "hoàn" — và `ts_headline` bọc <mark>
+ * quanh đúng mẩu ký tự đó: trang kết quả từng hiện "hoạ" được tô đậm nằm
+ * giữa từ "hoạt động" cho truy vấn "Hồ Ly". Term bỏ dấu trong headline
+ * không giúp khớp thêm được từ nào trọn vẹn (lexeme có dấu không bao giờ
+ * bằng term bỏ dấu), chỉ gây tô đậm mảnh từ sai.
+ *
+ * Vì sao token ngắn không còn `:*`: tiền tố ký tự trên token giữ dấu vẫn
+ * có thể bắt nhầm từ kề (vd "sao:*" bắt cả "sào", "sáo" khi chọn đoạn).
+ * Chỉ giữ `:*` cho token dài >= 4 ký tự (thường là từ dài hoặc từ ngoại
+ * lai gõ dở, vd "astronom"), nơi tiền tố hiếm khi bắt nhầm từ khác.
+ *
+ * Hệ quả giữ nguyên từ C2: người gõ có dấu → highlight đúng từ gốc; người
+ * gõ không dấu → term không khớp lexeme có dấu, headline rơi về đầu đoạn
+ * (vẫn nguyên dấu, nguyên từ) thay vì hiện chữ mất dấu.
  *
  * OR chứ không AND: headline chỉ cần tập từ ứng viên để chọn đoạn và bọc
- * <mark>; thứ hạng kết quả do tsquery khớp chính (AND/OR ở `toTsQueries`)
- * quyết định, không phải headline.
+ * <mark>; thứ hạng do các tầng khớp chính (`buildTierQueries`) quyết định.
  */
 export function buildHeadlineQuery(input: string): string | null {
   const raw = toRawTokens(input);
-  const unaccented = toTokens(input);
-  if (raw.length === 0 && unaccented.length === 0) return null;
+  if (raw.length === 0) return null;
 
   const terms = new Set<string>();
-  for (const token of raw) terms.add(`${token}:*`);
-  for (const token of unaccented) terms.add(`${token}:*`);
+  for (const token of raw) {
+    terms.add(token.length >= 4 ? `${token}:*` : token);
+  }
   return [...terms].join(" | ");
 }
 

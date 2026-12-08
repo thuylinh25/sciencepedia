@@ -4,15 +4,63 @@ import assert from "node:assert/strict";
 import {
   applyLocalePreference,
   buildHeadlineQuery,
+  buildTierQueries,
   toTokens,
-  toTsQueries,
   type LocaleMatchHit,
 } from "./search-query";
 
-test("toTsQueries: AND chính xác trước, OR phủ rộng sau, đều có tiền tố", () => {
-  const queries = toTsQueries("vũ trụ");
-  assert.equal(queries?.and, "vu:* & tru:*");
-  assert.equal(queries?.or, "vu:* | tru:*");
+/**
+ * Hồi quy cho vụ "Hồ Ly" (2026-12-08): thiết kế cũ gắn `:*` cho MỌI token
+ * đã bỏ dấu và có tầng OR dự phòng, nên "Hồ Ly" ra 96 kết quả đầu bảng là
+ * bài hố đen (`ho:*` khớp hoạt/hoàn/hố, `ly:*` khớp "lý"). Các test dưới
+ * giữ đúng hợp đồng mới: mọi tầng đều AND; tiền tố chỉ ở tầng nới và chỉ
+ * cho token dài; token có dấu có tsquery đúng dấu riêng.
+ */
+test("buildTierQueries: 'Hồ Ly' — tầng đúng dấu chỉ gồm token mang dấu", () => {
+  const tiers = buildTierQueries("Hồ Ly");
+  assert.ok(tiers);
+  assert.equal(tiers.foldedExact, "ho & ly");
+  // Cả hai token đều ngắn (< 3) nên tầng nới không thêm tiền tố nào
+  assert.equal(tiers.foldedRelaxed, "ho & ly");
+  // "ly" không mang dấu nên không vào tsquery đúng dấu
+  assert.equal(tiers.accentedAnd, "hồ");
+  assert.equal(tiers.foldedTitlePhrase, "ho <-> ly");
+  assert.equal(tiers.rawAnd, "hồ & ly");
+});
+
+test("buildTierQueries: 'hố đen' — cả hai token đều vào tầng đúng dấu", () => {
+  const tiers = buildTierQueries("hố đen");
+  assert.ok(tiers);
+  assert.equal(tiers.accentedAnd, "hố & đen");
+  assert.equal(tiers.foldedExact, "ho & den");
+});
+
+test("buildTierQueries: 'ho den' gõ không dấu — không có tầng đúng dấu", () => {
+  const tiers = buildTierQueries("ho den");
+  assert.ok(tiers);
+  assert.equal(tiers.accentedAnd, null);
+  assert.equal(tiers.foldedExact, "ho & den");
+});
+
+test("buildTierQueries: tiền tố chỉ ở tầng nới và chỉ cho token dài >= 3", () => {
+  const tiers = buildTierQueries("vũ trụ");
+  assert.ok(tiers);
+  assert.equal(tiers.foldedExact, "vu & tru");
+  // "vu" (2 ký tự) giữ nguyên từ; "tru" (3 ký tự) mới được tiền tố
+  assert.equal(tiers.foldedRelaxed, "vu & tru:*");
+  assert.equal(tiers.accentedAnd, "vũ & trụ");
+});
+
+test("buildTierQueries: truy vấn một token thì không có cụm tiêu đề", () => {
+  const tiers = buildTierQueries("DNA");
+  assert.ok(tiers);
+  assert.equal(tiers.foldedExact, "dna");
+  assert.equal(tiers.foldedTitlePhrase, null);
+});
+
+test("buildTierQueries: rỗng khi không còn token nào dùng được", () => {
+  assert.equal(buildTierQueries("?"), null);
+  assert.equal(buildTierQueries(""), null);
 });
 
 test("toTokens bỏ dấu và lọc từ đệm như cột searchVector", () => {
@@ -25,18 +73,29 @@ test("toTokens bỏ dấu và lọc từ đệm như cột searchVector", () => 
  * văn bản gốc, và truy vấn headline PHẢI mang dạng có dấu của token — nếu
  * không, lexeme có dấu trong văn bản không bao giờ khớp và highlight biến
  * mất. Test này giữ đúng điều kiện đó.
+ *
+ * Cập nhật cùng ngày (vụ "Hồ Ly"): dạng KHÔNG dấu bị loại khỏi truy vấn
+ * headline — term bỏ dấu gắn tiền tố ("ho:*") khớp tiền tố ký tự với
+ * "hoạt"/"hoàn" và ts_headline từng tô đậm mẩu "hoạ" nằm giữa "hoạt
+ * động". Token ngắn cũng thôi tiền tố; chỉ token >= 4 ký tự mới giữ `:*`.
  */
-test("buildHeadlineQuery mang cả dạng có dấu lẫn không dấu của mỗi token", () => {
-  const query = buildHeadlineQuery("tế bào");
-  assert.ok(query, "phải có truy vấn headline");
-  for (const term of ["tế:*", "bào:*", "te:*", "bao:*"]) {
-    assert.ok(query.includes(term), `thiếu ${term} trong ${query}`);
-  }
+test("buildHeadlineQuery chỉ mang dạng có dấu, token ngắn khớp nguyên từ", () => {
+  assert.equal(buildHeadlineQuery("tế bào"), "tế | bào");
 });
 
-test("buildHeadlineQuery khi gõ không dấu thì không bịa dạng có dấu", () => {
-  const query = buildHeadlineQuery("te bao");
-  assert.equal(query, "te:* | bao:*");
+test("buildHeadlineQuery: 'Hồ Ly' không sinh term bắt mảnh từ", () => {
+  const query = buildHeadlineQuery("Hồ Ly");
+  assert.equal(query, "hồ | ly");
+  assert.ok(!query.includes("ho"), `term bỏ dấu lọt vào headline: ${query}`);
+  assert.ok(!query.includes(":*"), `token ngắn bị gắn tiền tố: ${query}`);
+});
+
+test("buildHeadlineQuery: token dài >= 4 ký tự được giữ tiền tố", () => {
+  assert.equal(buildHeadlineQuery("astronomy"), "astronomy:*");
+});
+
+test("buildHeadlineQuery khi gõ không dấu thì giữ nguyên dạng đã gõ", () => {
+  assert.equal(buildHeadlineQuery("te bao"), "te | bao");
 });
 
 test("buildHeadlineQuery rỗng khi truy vấn không còn token nào dùng được", () => {
