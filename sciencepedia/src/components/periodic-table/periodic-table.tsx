@@ -13,6 +13,7 @@ import {
   type ChemElement,
   type ElementCategory,
 } from "@/lib/periodic-table/elements";
+import { FLOATING_TRAY } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -224,7 +225,7 @@ export function PeriodicTableExplorer() {
 
       {/* Khay so sánh nổi */}
       {compare.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85">
+        <div className={FLOATING_TRAY}>
           <Scale className="size-4 flex-none text-muted-foreground" aria-hidden />
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {compare.map((e) => (

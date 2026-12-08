@@ -1329,7 +1329,8 @@
       "electrons": "electrons",
       "nucleusNote": "Nucleus: {p} protons · {n} neutrons (most common isotope)",
       "quantumNote": "Electron cloud: the region where electrons are most likely to be found, instead of fixed orbits.",
-      "loading": "Building the atom…"
+      "loading": "Building the atom…",
+      "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed."
     },
     "flame": {
       "title": "Flame Test Laboratory",

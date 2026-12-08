@@ -1329,7 +1329,8 @@
       "electrons": "electron",
       "nucleusNote": "Hạt nhân: {p} proton · {n} neutron (đồng vị phổ biến nhất)",
       "quantumNote": "Đám mây electron: vùng không gian electron có khả năng xuất hiện cao nhất, thay cho quỹ đạo cố định.",
-      "loading": "Đang dựng nguyên tử…"
+      "loading": "Đang dựng nguyên tử…",
+      "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D."
     },
     "flame": {
       "title": "Phòng thí nghiệm thử lửa",
