@@ -35,11 +35,35 @@ export const SYSTEM_IDS = [
 export type SystemId = (typeof SYSTEM_IDS)[number];
 
 /**
- * Số mảnh của bộ dữ liệu đang phát (`HUMAN_ATLAS_DATA_VERSION`), để chữ có
- * số ngay trong HTML đầu tiên — trước khi `atlas.json` tải về. Dựng lại dữ
- * liệu thì sửa cả con số này.
+ * Số mảnh của RIÊNG tệp BodyParts3D đang phát (`HUMAN_ATLAS_DATA_VERSION`):
+ * đúng `parts.length` của `atlas.json` gốc (kiểm 2026-12-08 trên tệp đang
+ * phát: 2.234 mảnh, 3.432 khái niệm). Chỉ dùng ở những chỗ nói về riêng
+ * BodyParts3D — dòng meta ở tiêu đề viewer, thẻ trang chủ, phần ghi công.
+ * Số mảnh trình xem thật sự nạp (gồm phần bổ sung) là `TOTAL_PART_COUNT` —
+ * hai con số đếm hai thứ khác nhau và KHÔNG được thay nhau (kiểm toán
+ * 2026-12-08, H1: loader từng rơi về con số này trước khi dữ liệu về, nên
+ * cùng một trang hiện 2.234 ở đầu và 2.898 ở loader như thể cùng một đại
+ * lượng). Dựng lại dữ liệu thì sửa cả con số này.
  */
 export const PIECE_COUNT = 2234;
+
+/**
+ * Tổng số mảnh CHỌN ĐƯỢC trong trình xem sau khi nạp đủ — con số loader và
+ * bảng hệ phải hiện. Đếm bằng cách chạy đúng pipeline nạp của viewer trên
+ * tệp đang phát (kiểm 2026-12-08):
+ *
+ *   2.234 mảnh BodyParts3D gốc
+ *   −  10 qua `correctSystems` (gộp 4 mảnh alias, bỏ mảnh trùng hình học
+ *      và mảnh thuộc khái niệm bị loại) → 2.224
+ *   + 674 ròng qua `withSupplements` (Z-Anatomy 611, Allen HRA 26,
+ *      Neudorfer 26, UMCG 10 sau khi bỏ hạch, CIT168 4, da chia nhỏ thay
+ *      thế tại chỗ; trừ các mảnh gốc bị thay) → 2.898
+ *
+ * (Khái niệm có tên lúc chạy là 3.811 — khác `CONCEPT_COUNT`, vốn là số
+ * khái niệm của riêng tệp BodyParts3D.) Đổi phiên bản dữ liệu hoặc thêm
+ * phần bổ sung thì đếm lại bằng pipeline thật, đừng cộng tay.
+ */
+export const TOTAL_PART_COUNT = 2898;
 
 /**
  * Số khái niệm có tên (`concepts` của `atlas.json`) — lớn hơn số mảnh vì

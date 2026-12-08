@@ -992,7 +992,8 @@
         "warmingLabel": "of warming: the {from}–{to} average vs 1880–1900 · NASA GISS",
         "co2Label": "mean CO₂ in {year} · NOAA Mauna Loa",
         "seaLevelLabel": "of sea-level rise, {from} → {to} · NOAA satellites",
-        "iceLabel": "Arctic September sea ice lost per decade · NSIDC"
+        "iceLabel": "Arctic September sea ice lost per decade · NSIDC",
+        "baselineNote": "All figures on this page are relative to 1880–1900, except the GISTEMP chart (1951–1980)"
       },
       "miniChart": {
         "title": "Global temperature anomaly (°C)",
@@ -1456,7 +1457,7 @@
     "credits": "Source & credits",
     "catalogLoading": "Loading the anatomy catalogue…",
     "loading": "Loading the 3D body model…",
-    "loadingDetail": "{percent}% · {count} pieces",
+    "loadingDetail": "{percent}% · {count} selectable parts",
     "loadingMore": "Loading more anatomy… {percent}%",
     "error": "The 3D model could not be loaded. Please try again.",
     "webglError": "This browser could not start the 3D viewer. Please try a browser with WebGL enabled.",
