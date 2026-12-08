@@ -29,8 +29,10 @@ import { FlameLab } from "./flame-lab";
 import { PeriodicGrid } from "./periodic-grid";
 import { StoriesSection } from "./stories-section";
 
+/* h-10 dưới lg theo tầng chạm của site (quét mobile 2026-12-08, phần H3
+   còn lại): select trần không qua ui/select nên phải tự giữ sàn 40px. */
 const selectClass =
-  "h-9 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none";
+  "h-10 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:h-9";
 
 /**
  * Khối khám phá chính của trang Bảng tuần hoàn: tìm kiếm + lọc tức thì
@@ -183,7 +185,7 @@ export function PeriodicTableExplorer() {
                 aria-pressed={active}
                 onClick={() => setCategory(active ? "" : cat)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all duration-200",
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-all duration-200",
                   "hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none",
                   active && "ring-2 ring-white/80",
                 )}
@@ -238,13 +240,16 @@ export function PeriodicTableExplorer() {
                 <span className="hidden font-normal text-muted-foreground sm:inline">
                   {elementName(e, locale)}
                 </span>
+                {/* Vùng bấm 40px (p-3 + icon 16) nhưng -m-2 kéo hộp luồng
+                    về gần cỡ cũ: khay nổi không phình theo vùng chạm
+                    (quét mobile 2026-12-08, H3 còn lại — nút xoá ~16px). */}
                 <button
                   type="button"
                   onClick={() => toggleCompare(e)}
                   aria-label={t("compare.remove", { symbol: e.symbol })}
-                  className="rounded-full p-0.5 hover:bg-white/15"
+                  className="-m-2 rounded-full p-3 hover:bg-white/15"
                 >
-                  <X className="size-3" />
+                  <X className="size-4" />
                 </button>
               </span>
             ))}

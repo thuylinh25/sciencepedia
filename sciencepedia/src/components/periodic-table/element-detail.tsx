@@ -117,15 +117,17 @@ export function ElementDetail({
       </div>
 
       <Tabs defaultValue="overview">
+        {/* Ở 360px ba nhãn tab bị ép/truncate (quét mobile 2026-12-08, L1):
+            dưới sm thu đệm ngang + cỡ chữ một bậc để nhãn nằm trọn trong ô. */}
         <TabsList className="w-full">
-          <TabsTrigger value="overview" className="min-w-0 flex-1 truncate">
+          <TabsTrigger value="overview" className="min-w-0 flex-1 truncate max-sm:px-1.5 max-sm:text-xs">
             {t("detail.overview")}
           </TabsTrigger>
-          <TabsTrigger value="atom" className="min-w-0 flex-1 truncate">
+          <TabsTrigger value="atom" className="min-w-0 flex-1 truncate max-sm:px-1.5 max-sm:text-xs">
             {t("detail.atomTab")}
           </TabsTrigger>
           {hasApplications && (
-            <TabsTrigger value="uses" className="min-w-0 flex-1 truncate">
+            <TabsTrigger value="uses" className="min-w-0 flex-1 truncate max-sm:px-1.5 max-sm:text-xs">
               {t("detail.uses")}
             </TabsTrigger>
           )}

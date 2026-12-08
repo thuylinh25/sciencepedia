@@ -129,7 +129,7 @@ export function CompareDialog({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-6"
+                        className="size-10 lg:size-8"
                         onClick={() => onRemove(e)}
                         aria-label={t("compare.remove", { symbol: e.symbol })}
                       >
