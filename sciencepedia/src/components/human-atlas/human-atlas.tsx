@@ -44,6 +44,7 @@ import {
   effectivePeel,
   peelToExplode,
   PIECE_COUNT,
+  TOTAL_PART_COUNT,
   SYSTEM_IDS,
   atlasSchema,
   correctSystems,
@@ -1003,7 +1004,7 @@ export function HumanAtlas({
         counts={counts}
         visible={state.visible}
         visibleCount={visibleCount}
-        totalCount={atlas?.parts.length ?? PIECE_COUNT}
+        totalCount={atlas?.parts.length ?? TOTAL_PART_COUNT}
         locale={locale}
         presets={{ all: activeSystems, skeleton: ["skeletal"], organs: ORGAN_PRESET }}
         onClose={() => setPanel(null)}
@@ -1331,7 +1332,7 @@ export function HumanAtlas({
             <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
               {t("loadingDetail", {
                 percent: progress,
-                count: (atlas?.parts.length ?? PIECE_COUNT).toLocaleString(locale),
+                count: (atlas?.parts.length ?? TOTAL_PART_COUNT).toLocaleString(locale),
               })}
             </p>
             <div

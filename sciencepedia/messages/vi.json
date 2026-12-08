@@ -991,7 +991,8 @@
         "warmingLabel": "ấm lên: trung bình {from}–{to} so với 1880–1900 · NASA GISS",
         "co2Label": "CO₂ trung bình năm {year} · NOAA Mauna Loa",
         "seaLevelLabel": "mực biển dâng {from} → {to} · vệ tinh NOAA",
-        "iceLabel": "băng biển Bắc Cực tháng 9, mỗi thập kỷ · NSIDC"
+        "iceLabel": "băng biển Bắc Cực tháng 9, mỗi thập kỷ · NSIDC",
+        "baselineNote": "Tất cả số liệu trang này tính so với 1880–1900, trừ biểu đồ GISTEMP (1951–1980)"
       },
       "miniChart": {
         "title": "Độ lệch nhiệt độ toàn cầu (°C)",
@@ -1455,7 +1456,7 @@
     "credits": "Nguồn & ghi công",
     "catalogLoading": "Đang tải danh mục giải phẫu…",
     "loading": "Đang tải mô hình cơ thể 3D…",
-    "loadingDetail": "{percent}% · {count} mảnh",
+    "loadingDetail": "{percent}% · {count} mảnh chọn được",
     "loadingMore": "Đang tải thêm lớp giải phẫu… {percent}%",
     "error": "Không thể tải mô hình 3D. Vui lòng thử lại.",
     "webglError": "Trình duyệt này không khởi động được trình xem 3D. Hãy thử một trình duyệt có bật WebGL.",

@@ -395,6 +395,15 @@ export function ClimateExperience() {
               </div>
             </div>
 
+            {/* Một dòng mốc so sánh ngay dưới khối số liệu đầu trang (kiểm
+                toán 2026-12-08, H3): trang từng hiện ba con số ấm lên trên
+                ba mốc khác nhau mà không nói mốc nào là chuẩn chung — dòng
+                này chốt mốc chung và nêu ngoại lệ biểu đồ GISTEMP, cho tới
+                khi việc hợp nhất mốc hiển thị làm xong. */}
+            <p className="px-1 text-[11px] leading-snug text-white/40">
+              {t("stats.baselineNote")}
+            </p>
+
             <div className="rounded-3xl border border-white/10 bg-[#0f172a]/70 p-4 backdrop-blur-md">
               <p className="text-[13px] font-semibold text-white">{t("miniChart.title")}</p>
               <SeriesChart
