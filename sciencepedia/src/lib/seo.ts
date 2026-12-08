@@ -389,6 +389,56 @@ export function definedTermJsonLd(input: {
   };
 }
 
+/**
+ * JSON-LD cho một trang CÔNG CỤ tương tác — một `@graph` gồm trang
+ * (`WebPage`) và đường dẫn (`BreadcrumbList`), cùng khuôn với
+ * `articleJsonLd`.
+ *
+ * Vì sao cần helper riêng: trước kiểm toán 2026-12-08 (M6) chỉ vài công cụ
+ * tự viết JSON-LD (human-atlas, night-sky, earth-live, space-map), còn
+ * bảng tuần hoàn, khí hậu và các trang tế bào không phát gì ngoài khối
+ * WebSite/Organization toàn site — đúng những trang là thế mạnh của site
+ * lại là những trang máy tìm kiếm biết ít nhất. Mọi trang công cụ từ nay
+ * đi qua helper này để khối khai báo không trôi theo từng trang.
+ *
+ * Chỉ khai những gì thật sự hiện trên trang (cùng luật với `articleJsonLd`):
+ * tên và mô tả lấy đúng từ metadata của trang, breadcrumb khớp điều hướng
+ * nhìn thấy được.
+ */
+export function toolJsonLd(input: {
+  title: string;
+  description: string;
+  url: string;
+  locale: Locale;
+  /// Các bậc breadcrumb NHÌN THẤY được, từ gốc tới trang này (trang này là
+  /// phần tử cuối). Tên bậc gốc luôn là "Sciencepedia" như các trang khác.
+  breadcrumb: { name: string; url: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": input.url,
+        url: input.url,
+        name: input.title,
+        description: input.description,
+        inLanguage: input.locale,
+        isPartOf: { "@id": websiteId(input.locale) },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: input.breadcrumb.map((item, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: item.name,
+          item: item.url,
+        })),
+      },
+    ],
+  };
+}
+
 export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   return {
     "@context": "https://schema.org",

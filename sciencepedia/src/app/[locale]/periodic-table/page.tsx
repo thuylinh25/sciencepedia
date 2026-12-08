@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
+import { absoluteUrl } from "@/lib/utils";
+import { JsonLd } from "@/components/json-ld";
 import { PeriodicTableExplorer } from "@/components/periodic-table/periodic-table";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -37,6 +39,18 @@ export default async function PeriodicTablePage({
   return (
     <div className="container-page py-8">
       <ToolViewTracker toolId="periodic-table" />
+      <JsonLd
+        data={toolJsonLd({
+          title: t("title"),
+          description: t("metaDescription"),
+          url: absoluteUrl(`/${locale}/periodic-table`),
+          locale: locale as Locale,
+          breadcrumb: [
+            { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            { name: t("title"), url: absoluteUrl(`/${locale}/periodic-table`) },
+          ],
+        })}
+      />
       <header className="mb-8">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}
