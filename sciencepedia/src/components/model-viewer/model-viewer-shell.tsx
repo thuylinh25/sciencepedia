@@ -1,42 +1,14 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { useProgress } from "@react-three/drei";
-import { ArrowLeft, Loader2, Pause, Play, RotateCcw } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, Pause, Play, RotateCcw } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-
-/** Lớp phủ tiến độ tải — skeleton theo đúng cam kết giao diện đã duyệt. */
-export function ModelLoaderOverlay({ label }: { label: string }) {
-  const { active, progress } = useProgress();
-  if (!active) return null;
-  return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-[#030817]">
-      <div className="w-56 space-y-3">
-        <div className="h-3 w-3/4 animate-pulse rounded bg-white/15" />
-        <div className="h-3 w-full animate-pulse rounded bg-white/10" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
-        <p className="flex items-center gap-2 pt-2 text-sm text-white/60">
-          <Loader2 className="size-4 animate-spin" />
-          {label} {Math.round(progress)}%
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
-}
+import {
+  SceneLoadOverlay,
+  WebGLGate,
+} from "@/components/tools/shell-kit";
 
 export type ModelViewerLabels = {
   back: string;
@@ -80,14 +52,9 @@ export function ModelViewerShell({
   renderPanel: (state: ModelViewerPanelState) => ReactNode;
   footerNote?: ReactNode;
 }) {
-  const [webgl, setWebgl] = useState<boolean | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [autoRotate, setAutoRotate] = useState(false);
   const [homeSignal, setHomeSignal] = useState(0);
-
-  useEffect(() => {
-    setWebgl(supportsWebGL());
-  }, []);
 
   const resetView = () => {
     setSelected(null);
@@ -127,16 +94,10 @@ export function ModelViewerShell({
 
       <div className="lg:flex lg:items-stretch lg:gap-4">
         <div className="relative h-[62vh] min-h-[420px] flex-1 overflow-hidden rounded-3xl border bg-[#030817] lg:h-[640px]">
-          {webgl === false ? (
-            <div className="grid h-full place-items-center px-6 text-center text-sm text-white/70">
-              {labels.webglUnsupported}
-            </div>
-          ) : webgl ? (
-            <>
-              {renderScene({ selected, autoRotate, homeSignal, onSelect: setSelected })}
-              <ModelLoaderOverlay label={labels.loadingModel} />
-            </>
-          ) : null}
+          <WebGLGate unsupportedLabel={labels.webglUnsupported}>
+            {renderScene({ selected, autoRotate, homeSignal, onSelect: setSelected })}
+            <SceneLoadOverlay label={labels.loadingModel} variant="skeleton" />
+          </WebGLGate>
         </div>
 
         {/* Mobile: panel xếp DƯỚI khung 3D theo dòng chảy thường — bản cũ

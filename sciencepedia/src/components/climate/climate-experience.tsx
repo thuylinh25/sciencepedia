@@ -17,6 +17,11 @@ import {
   type ScenarioKey,
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
+import {
+  BOTTOM_BAR_STICKY,
+  PANEL_DARK,
+  STAGE_DARK,
+} from "@/components/tools/shell-kit";
 import { GlobeViewer } from "./globe-viewer";
 import { StagePanel } from "./stage-panel";
 import { TimeMachineBar, type Speed } from "./time-machine-bar";
@@ -182,7 +187,7 @@ export function ClimateExperience() {
   };
 
   return (
-    <div className="relative rounded-[28px] border border-white/10 bg-[#020617] text-slate-100 shadow-2xl">
+    <div className={STAGE_DARK}>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[28px]"
@@ -278,7 +283,7 @@ export function ClimateExperience() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-3xl border border-white/10 bg-[#0f172a]/70 p-5 backdrop-blur-md">
+            <div className={cn(PANEL_DARK, "p-5")}>
               <p className="text-[11.5px] font-extrabold tracking-[0.16em] text-sky-400">
                 {tc(`ch${activeChapter}.kicker`)}
               </p>
@@ -319,7 +324,7 @@ export function ClimateExperience() {
         </div>
 
         {/* Thanh thời gian — dính đáy khi đọc các chương */}
-        <div className="sticky bottom-3 z-30 mt-5">
+        <div className={cn(BOTTOM_BAR_STICKY, "mt-5")}>
           <TimeMachineBar
             year={year}
             onYearChange={setYear}

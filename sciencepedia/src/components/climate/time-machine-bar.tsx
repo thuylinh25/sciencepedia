@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 import { FINAL_YEAR, FIRST_YEAR, FORK_YEAR, type ScenarioKey } from "@/lib/climate";
 import { cn } from "@/lib/utils";
+import { BOTTOM_BAR_PANEL } from "@/components/tools/shell-kit";
 
 /**
  * Thanh thời gian 1880 → 2100 — điều khiển duy nhất của cả trang. Sau
@@ -68,7 +69,7 @@ export function TimeMachineBar({
   const forkPct = pct(FORK_YEAR);
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#0f172a]/85 px-4 py-3.5 shadow-lg backdrop-blur-xl sm:px-5">
+    <div className={cn(BOTTOM_BAR_PANEL, "px-4 py-3.5 sm:px-5")}>
       <div className="flex items-center gap-3 sm:gap-4">
         <button
           type="button"

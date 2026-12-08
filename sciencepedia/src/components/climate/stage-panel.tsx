@@ -27,6 +27,7 @@ import {
   yearSnapshot,
 } from "@/lib/climate/panel";
 import { cn } from "@/lib/utils";
+import { panelDark } from "@/components/tools/shell-kit";
 import { SeriesChart } from "./charts";
 import { useNumberFmt } from "./format";
 
@@ -414,7 +415,7 @@ export function StagePanel({
         <p className="px-1 text-[11px] leading-snug text-white/70">{note}</p>
       )}
 
-      <div className="rounded-3xl border border-white/10 bg-[#0f172a]/70 p-4 backdrop-blur-md">
+      <div className={panelDark("p-4")}>
         <p className="text-[13px] font-semibold text-white">{chartTitle}</p>
         {chart}
         <p className="text-[11px] text-white/70">{chartSource}</p>
