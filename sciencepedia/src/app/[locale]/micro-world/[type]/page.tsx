@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
+import { getRelatedArticlesForModel } from "@/server/queries";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { assetUrl } from "@/lib/asset";
 import { absoluteUrl } from "@/lib/utils";
@@ -51,7 +53,14 @@ export default async function CellTypePage({
 
   // Góc mở đầu riêng của mô hình (nếu có) khai trong registry hub — cùng
   // nguồn với `cardAngle` của thẻ, để thẻ và trang chi tiết mở cùng một góc.
-  const detailAngle = MICRO_MODELS.find((m) => m.id === type)?.detailAngle;
+  const hubModel = MICRO_MODELS.find((m) => m.id === type);
+  const detailAngle = hubModel?.detailAngle;
+
+  // Bài "Đọc thêm" (kiểm toán M7): chỉ các mô hình có khai articleMatch
+  // và có bài đã xuất bản đủ liên quan mới hiện khối này.
+  const related = hubModel?.articleMatch
+    ? await getRelatedArticlesForModel(hubModel.articleMatch)
+    : [];
 
   return (
     <div className="container-page py-8">
@@ -82,6 +91,31 @@ export default async function CellTypePage({
       </header>
 
       <CellTypeViewer type={cellType} detailAngle={detailAngle} />
+
+      {related.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {tHub("furtherReading")}
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  href={`/articles/${a.slug}`}
+                  className="group block h-full rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:bg-white/[0.06]"
+                >
+                  <span className="text-[11px] font-medium tracking-wide text-white/60 uppercase">
+                    {locale === "en" ? a.categoryNameEn : a.categoryName}
+                  </span>
+                  <span className="mt-1.5 block font-medium text-white group-hover:underline">
+                    {locale === "en" ? (a.titleEn ?? a.title) : a.title}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -7,6 +7,11 @@ import { z } from "zod";
 
 import { TOOL_VIEW_IDS } from "@/lib/models";
 import { prisma } from "@/lib/prisma";
+import {
+  pickRelated,
+  type ArticleMatchSpec,
+  type RelatedCandidate,
+} from "@/lib/related-articles";
 
 /** Trường tối thiểu để dựng thẻ bài viết — tránh kéo cả `content`. */
 export const articleCardSelect = {
@@ -787,6 +792,72 @@ export const getPublishedArticleTitles = cache(
       });
     } catch (error) {
       console.error("[getPublishedArticleTitles] không truy vấn được:", error);
+      return [];
+    }
+  },
+);
+
+/**
+ * Bài "Đọc thêm" cho một trang mô hình Thế giới vi mô (kiểm toán M7):
+ * lấy mọi bài ĐÃ XUẤT BẢN thuộc danh mục hoặc mang thẻ mà mô hình khai
+ * trong `articleMatch`, rồi để `pickRelated` chấm điểm và cắt tối đa 3.
+ * Cùng lối nuốt lỗi với `getPublishedArticleTitles`: mất CSDL thì khối
+ * đọc thêm biến mất, trang vẫn dựng được.
+ */
+export const getRelatedArticlesForModel = cache(
+  async (
+    spec: ArticleMatchSpec,
+  ): Promise<
+    {
+      slug: string;
+      title: string;
+      titleEn: string | null;
+      categoryName: string;
+      categoryNameEn: string;
+    }[]
+  > => {
+    if (spec.categories.length === 0 && spec.tags.length === 0) return [];
+    try {
+      const rows = await prisma.article.findMany({
+        where: {
+          ...PUBLISHED,
+          OR: [
+            ...(spec.categories.length > 0
+              ? [{ category: { slug: { in: spec.categories } } }]
+              : []),
+            ...(spec.tags.length > 0
+              ? [{ tags: { some: { tag: { slug: { in: spec.tags } } } } }]
+              : []),
+          ],
+        },
+        select: {
+          slug: true,
+          title: true,
+          titleEn: true,
+          views: true,
+          category: { select: { slug: true, name: true, nameEn: true } },
+          tags: { select: { tag: { select: { slug: true } } } },
+        },
+      });
+      const bySlug = new Map(rows.map((r) => [r.slug, r]));
+      const candidates: RelatedCandidate[] = rows.map((r) => ({
+        slug: r.slug,
+        views: r.views,
+        categorySlug: r.category.slug,
+        tagSlugs: r.tags.map((t) => t.tag.slug),
+      }));
+      return pickRelated(candidates, spec).map((c) => {
+        const r = bySlug.get(c.slug);
+        return {
+          slug: c.slug,
+          title: r?.title ?? c.slug,
+          titleEn: r?.titleEn ?? null,
+          categoryName: r?.category.name ?? "",
+          categoryNameEn: r?.category.nameEn ?? "",
+        };
+      });
+    } catch (error) {
+      console.error("[getRelatedArticlesForModel] không truy vấn được:", error);
       return [];
     }
   },
