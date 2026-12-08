@@ -13,13 +13,22 @@ import { SKY_TARGETS } from "../sky-data";
  * đích bên bản đồ sâu mới được vào bảng này — nút "Soi sâu" chỉ hiện
  * cho các mục ở đây, tuyệt đối không suy đoán đường dẫn theo tên.
  *
- * Hiện chỉ có Betelgeuse giao nhau giữa hai danh mục: bên mô phỏng nó
- * là `star-betelgeuse`, bên bản đồ sâu là đích `betelgeuse`. Các đích
- * sâu còn lại (m31, m42, m45…) chưa có mục tương ứng trong danh mục
- * mô phỏng — khi danh mục có thêm DSO, bổ sung ánh xạ tại đây.
+ * Betelgeuse là sao duy nhất giao nhau giữa hai danh mục (`star-…` bên
+ * mô phỏng, `betelgeuse` bên bản đồ sâu). 8 thiên thể sâu mang id
+ * `dso-<slug>` bên mô phỏng và ánh xạ thẳng sang đích cùng slug trong
+ * `SKY_TARGETS` — slug hai bên giống nhau vì danh mục mô phỏng lấy
+ * đúng các đích đã có của bản đồ sâu.
  */
 export const DEEP_SKY_TARGET_BY_CATALOG_ID: Readonly<Record<string, string>> = {
   "star-betelgeuse": "betelgeuse",
+  "dso-m31": "m31",
+  "dso-m42": "m42",
+  "dso-m45": "m45",
+  "dso-m13": "m13",
+  "dso-m51": "m51",
+  "dso-m104": "m104",
+  "dso-m1": "m1",
+  "dso-m87": "m87",
 };
 
 /**
