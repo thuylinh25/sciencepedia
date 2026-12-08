@@ -161,7 +161,7 @@ export function SiteHeader({
               trở lên đủ chỗ cho cả hai. */}
           <Link
             href="/"
-            className="shrink-0 [&_[data-wordmark]]:hidden min-[400px]:[&_[data-wordmark]]:flex"
+            className="-m-1 shrink-0 p-1 [&_[data-wordmark]]:hidden min-[400px]:[&_[data-wordmark]]:flex"
             aria-label="Sciencepedia"
           >
             <Logo tone={onDark ? "onDark" : "auto"} />

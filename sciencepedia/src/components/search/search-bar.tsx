@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
@@ -31,6 +31,18 @@ export function SearchBar({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [value, setValue] = useState(defaultValue);
+  /* Dưới sm, placeholder dài bị nút submit ép cắt cụt ("Tìm bài viết,
+     khái niệ…") — quét mobile 2026-12-08, L2. Bản ngắn có sẵn trong
+     messages (shortPlaceholder) nhưng chưa nơi nào dùng. Mặc định render
+     bản dài (khớp SSR), rồi đổi sau khi đo bề ngang thật. */
+  const [shortHint, setShortHint] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setShortHint(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Bộ lọc đang có trong URL phải đi kèm khi submit không-JS, nếu không mỗi lần
   // tìm lại sẽ âm thầm xoá lĩnh vực và cách sắp xếp người đọc vừa chọn.
@@ -59,13 +71,13 @@ export function SearchBar({
         name="q"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder={t("placeholder")}
+        placeholder={shortHint ? t("shortPlaceholder") : t("placeholder")}
         aria-label={t("title")}
-        className="h-14 w-full rounded-full border bg-card pe-32 ps-13 text-base shadow-sm outline-none transition-shadow focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="h-14 w-full rounded-full border bg-card pe-28 ps-13 text-base shadow-sm outline-none transition-shadow focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:pe-32"
       />
       <Button
         type="submit"
-        className="absolute top-1/2 end-2 -translate-y-1/2"
+        className="absolute top-1/2 end-2 -translate-y-1/2 px-3 sm:px-4"
       >
         {t("title")}
       </Button>

@@ -74,7 +74,7 @@ export function GlossaryIndex({
             <a
               key={group.letter}
               href={`#${anchorId(group.letter)}`}
-              className="inline-flex min-w-9 items-center justify-center rounded-full border px-2.5 py-1.5 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-2.5 py-1.5 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {group.letter}
             </a>

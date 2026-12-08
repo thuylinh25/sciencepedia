@@ -40,7 +40,16 @@ export async function Breadcrumb({
           const last = index === items.length - 1;
 
           return (
-            <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
+            <li
+              key={`${item.label}-${index}`}
+              className={cn(
+                "flex items-center gap-1.5",
+                /* min-w-0 + w-full BẮT BUỘC đi cùng basis-full: thiếu chúng,
+                   mục cuối phình theo bề ngang chưa cắt của tiêu đề (đo
+                   harness: <li> 508px trên máy 390px, tràn tài liệu +138). */
+                last && "max-sm:w-full max-sm:min-w-0 max-sm:basis-full",
+              )}
+            >
               {index > 0 && (
                 <ChevronRight
                   className="size-3.5 shrink-0 text-muted-foreground/60"
@@ -71,7 +80,10 @@ export async function Breadcrumb({
                   /* Tiêu đề bài viết có thể rất dài; đường dẫn không được xuống
                      ba dòng trên máy 390px chỉ vì mục cuối. */
                   className={cn(
-                    "max-w-[24ch] truncate sm:max-w-[40ch]",
+                    /* Dưới sm mục cuối chiếm cả hàng riêng (xem `basis-full`
+                       ở <li>) nên được dùng hết bề ngang thay vì 24ch —
+                       quét mobile 2026-12-08, L7. */
+                    "max-w-full min-w-0 truncate sm:max-w-[40ch]",
                     last && "font-medium text-foreground",
                   )}
                 >
