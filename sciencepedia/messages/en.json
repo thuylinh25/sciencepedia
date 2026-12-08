@@ -1364,7 +1364,11 @@
     "metaDescription": "Explore the microscopic world through interactive 3D models: an animal cell with clickable organelles, and DNA on the way.",
     "openModel": "Open model",
     "comingSoon": "Coming soon",
-    "furtherReading": "Further reading"
+    "furtherReading": "Further reading",
+    "exploredCount": "You have explored {count} of {total} models",
+    "exploredBadge": "Explored",
+    "continueExploring": "Continue exploring",
+    "journeysTitle": "Exploration journeys"
   },
   "cell": {
     "title": "Animal Cell 3D",
