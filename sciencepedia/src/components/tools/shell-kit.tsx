@@ -33,6 +33,12 @@ export const BOTTOM_BAR_STICKY = "sticky bottom-3 z-30";
 export const BOTTOM_BAR_PANEL =
   "rounded-3xl border border-white/10 bg-[#0f172a]/85 shadow-lg backdrop-blur-xl";
 
+/** Khay nổi dính đáy giữa màn hình trên trang cuộn (khay so sánh của
+ * Bảng tuần hoàn): cùng họ kính với `PANEL` nhưng bóng sâu hơn và nền
+ * đặc hơn một nấc vì nó trôi trên nội dung đang cuộn. */
+export const FLOATING_TRAY =
+  "fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85";
+
 export function supportsWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");

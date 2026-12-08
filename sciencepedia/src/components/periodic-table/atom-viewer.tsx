@@ -7,6 +7,7 @@ import { Loader2, Pause, Play, RotateCw } from "lucide-react";
 
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import type { ChemElement } from "@/lib/periodic-table/elements";
+import { WebGLGate } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -40,17 +41,19 @@ export function AtomViewer({ element }: { element: ChemElement }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/10">
-        <AtomScene
-          key={`${element.number}-${mode}`}
-          element={element}
-          mode={mode}
-          playing={playing && !reducedMotion}
-          spin={spin && !reducedMotion}
-        />
-        <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/85 backdrop-blur">
-          {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}
-          {element.shells.reduce((a, b) => a + b, 0)} {t("electrons")}
-        </span>
+        <WebGLGate unsupportedLabel={t("webglUnsupported")}>
+          <AtomScene
+            key={`${element.number}-${mode}`}
+            element={element}
+            mode={mode}
+            playing={playing && !reducedMotion}
+            spin={spin && !reducedMotion}
+          />
+          <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/85 backdrop-blur">
+            {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}
+            {element.shells.reduce((a, b) => a + b, 0)} {t("electrons")}
+          </span>
+        </WebGLGate>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
