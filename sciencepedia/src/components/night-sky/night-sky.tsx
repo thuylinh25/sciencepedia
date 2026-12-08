@@ -582,14 +582,6 @@ export function NightSky() {
         : null,
     [engine, observer.lat, observer.lon, reportTime],
   );
-  /* Sự kiện sắp tới (S4): tính từ "bây giờ" thật, theo múi giờ của
-     nơi đang chọn — không bám giờ đang xem của máy thời gian. Hàng
-     chip trên thanh công cụ chỉ hiện 3 sự kiện gần nhất. */
-  const skyEvents = useMemo(
-    () => (engine ? upcomingSkyEvents(engine, tz, new Date(), 12) : []),
-    [engine, tz],
-  );
-
   /* Gợi ý "Tối nay sẽ thấy" cho panel (tonight.ts): xếp hạng từ
      chính báo cáo mà panel hiển thị — ban ngày là báo cáo hoàng
      hôn. Cấp sao, báo cáo sao và tâm chòm chỉ cần độ phân giải GIỜ:
@@ -707,10 +699,9 @@ export function NightSky() {
     tz,
     locale,
   ]);
-  /* Sự kiện theo THÁNG cho lịch chọn ngày (SkyCalendar): cùng module
-     upcomingSkyEvents với hàng chip ở trên, chỉ khác điểm dò — chip
-     dò từ "bây giờ" thật, lịch dò từ đầu tháng đang lật xem để tháng
-     nào cũng có tên sự kiện của tháng đó. Lọc lại đúng tháng theo
+  /* Sự kiện theo THÁNG cho lịch chọn ngày (SkyCalendar): dùng module
+     upcomingSkyEvents, dò từ đầu tháng đang lật xem để tháng nào
+     cũng có tên sự kiện của tháng đó. Lọc lại đúng tháng theo
      giờ tường của nơi đang xem trước khi trả cho lịch. */
   const eventsForMonth = useCallback(
     (year: number, month: number): SkyEvent[] => {
@@ -1001,7 +992,7 @@ export function NightSky() {
       // Ô tìm kiếm và danh sách nằm ở cột phải, thường phải cuộn xuống
       // mới với tới — chọn xong mà khung trời (nơi thẻ nổi + vòng ngắm
       // hiện) còn nằm ngoài tầm nhìn thì người đọc tưởng không có gì
-      // xảy ra. Kéo khung lên đầu tầm nhìn như jumpToEvent vẫn làm;
+      // xảy ra. Kéo khung lên đầu tầm nhìn;
       // scroll-mt-24 trên khung giữ nó dừng dưới header dính.
       frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       // Trên điện thoại panel là bottom sheet: chọn thiên thể thì nâng
@@ -1588,34 +1579,6 @@ export function NightSky() {
     [t],
   );
 
-  /* Nhảy tới một sự kiện sắp tới: đích là hoàng hôn của ngày sự
-     kiện tại nơi đang chọn (lúc bầu trời bắt đầu xem được), riêng
-     điểm chí/phân nhảy thẳng tới đúng mốc. Cuộn khung trời lên đầu
-     tầm nhìn vì khu vực sự kiện nằm dưới khung. */
-  const jumpToEvent = useCallback(
-    (event: SkyEvent) => {
-      setPlaying(false);
-      setActiveMoment(null);
-      setBirthdayOpen(false);
-      if (engine && event.kind !== "season") {
-        const parts = utcToWallParts(tz, event.instant);
-        const noon = wallTimeToUtc(tz, {
-          year: parts.year,
-          month: parts.month,
-          day: parts.day,
-          hour: 12,
-          minute: 0,
-        });
-        const dayReport = skyReport(engine, observer.lat, observer.lon, noon);
-        setTime(dayReport.sun.sunset ?? event.instant);
-      } else {
-        setTime(event.instant);
-      }
-      frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    },
-    [engine, observer.lat, observer.lon, tz],
-  );
-
   const applyBirthday = useCallback(() => {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdayDate);
     if (!match) return;
@@ -2048,43 +2011,6 @@ export function NightSky() {
           )}
         </div>
 
-        {/* Hàng sự kiện sắp tới — chuyển từ thẻ ở cột panel lên đây
-            theo mẫu Linh duyệt 2026-12-04: đúng kiểu chip vàng của
-            chip mưa sao băng trước đây, chỉ 3 sự kiện gần nhất, bấm
-            vào chip thì nhảy giờ xem tới sự kiện. KHÔNG có "Xem thêm"
-            (Linh bỏ) nên drawer timeline + chuông nhắc đã gỡ theo;
-            API nhắc sự kiện ở phía server giữ nguyên. Neo
-            #su-kien-sap-toi chuyển theo lên hàng này — fanpage và
-            bài viết liên kết về đúng khu vực này. */}
-        {skyEvents.length > 0 && (
-          <div
-            id="su-kien-sap-toi"
-            className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-2.5"
-          >
-            <span className="text-[11px] font-semibold tracking-[0.09em] text-slate-400 uppercase">
-              {t("eventsTitle")}
-            </span>
-            {skyEvents.slice(0, 3).map((event) => {
-              const parts = utcToWallParts(tz, event.instant);
-              return (
-                <button
-                  key={event.id}
-                  type="button"
-                  onClick={() => jumpToEvent(event)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#FFD84D]/25 bg-[#FFD84D]/[0.08] px-3 py-1.5 text-xs font-medium text-[#FFE9A8] transition-colors hover:bg-[#FFD84D]/15"
-                >
-                  <span className="size-1.5 shrink-0 rounded-full bg-[#FFD84D] shadow-[0_0_8px_2px_rgba(255,216,77,0.55)]" />
-                  {isEnglish ? event.nameEn : event.nameVi}
-                  <span className="font-semibold text-[#FFD84D]/80">
-                    {"· "}
-                    {String(parts.day).padStart(2, "0")}/
-                    {String(parts.month).padStart(2, "0")}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* Lịch chọn ngày/giờ: mở ngay dưới thẻ công cụ khi bấm nút
