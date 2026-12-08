@@ -355,9 +355,9 @@ export const MICRO_MODELS: MicroModel[] = [
     scale: "~2 nm bề rộng",
     scaleEn: "~2 nm wide",
     blurb:
-      "Chuỗi xoắn kép ở cấp độ phân tử: hai dải ruy-băng là khung đường–phosphate, các que ở giữa là từng cặp base — xoay quanh chúng và xem thông tin di truyền được ghi lại như thế nào.",
+      "Chuỗi xoắn kép ở cấp độ phân tử, dựng lại từ dữ liệu PDB 1BNA: khung đường–phosphate ôm lấy 12 cặp base được tô màu theo loại — bấm vào từng base và xem quy tắc bắt cặp A–T, G–C.",
     blurbEn:
-      "The double helix at molecular scale: two ribbons form the sugar–phosphate backbone and the sticks between them are the base pairs — orbit around them and see how genetic information is written.",
+      "The double helix at molecular scale, rebuilt from PDB 1BNA data: a sugar–phosphate backbone around 12 base pairs coloured by base type — click individual bases and explore the A–T / G–C pairing rules.",
     image: assetUrl("explore/dna.jpg"),
     color: "#f472b6",
   },

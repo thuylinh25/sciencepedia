@@ -555,10 +555,10 @@
     {
       "accent": "#f472b6",
       "credit": {
-        "author": "gvsu-chem",
-        "license": "CC BY 4.0",
-        "title": "B-DNA ribbon (backbone) + sticks (bases)",
-        "url": "https://sketchfab.com/3d-models/84919dbce27b46309e71e75ad9c64c90"
+        "author": "Drew, Wing, Takano, Broka, Tanaka, Itakura & Dickerson (1981) — via RCSB PDB",
+        "license": "Public domain (CC0)",
+        "title": "B-DNA dodecamer, PDB entry 1BNA",
+        "url": "https://www.rcsb.org/structure/1BNA"
       },
       "facts": [
         {
@@ -589,10 +589,77 @@
         "en": "DNA",
         "vi": "DNA"
       },
-      "parts": [],
+      "parts": [
+        {
+          "id": "backbone",
+          "name": {
+            "en": "Sugar–phosphate backbone",
+            "vi": "Khung đường–phosphate"
+          },
+          "note": {
+            "en": "The two twisting rails of the ladder, built from alternating deoxyribose sugars and phosphate groups. This is the durable frame that keeps the strand from breaking; the genetic information lives in the bases attached to it.",
+            "vi": "Hai dải xoắn song song — “tay vịn” của chiếc thang xoắn — làm từ đường deoxyribose và nhóm phosphate xen kẽ. Đây là phần bền vững giữ cho sợi DNA không đứt gãy; thông tin di truyền nằm ở các base bám vào khung này."
+          }
+        },
+        {
+          "id": "type-a",
+          "name": {
+            "en": "Adenine bases (A)",
+            "vi": "Base Adenine (A)"
+          },
+          "note": {
+            "en": "Adenine is a two-ring purine base. In this model it sits at positions 5 and 6 of each strand — and it always pairs with Thymine (T) through 2 hydrogen bonds.",
+            "vi": "Adenine là base purine hai vòng. Trong mô hình này, A nằm ở vị trí 5 và 6 của mỗi mạch — và luôn bắt cặp với Thymine (T) bằng 2 liên kết hydro."
+          }
+        },
+        {
+          "id": "type-t",
+          "name": {
+            "en": "Thymine bases (T)",
+            "vi": "Base Thymine (T)"
+          },
+          "note": {
+            "en": "Thymine is a single-ring pyrimidine base found only in DNA (RNA uses Uracil instead). In this model it sits at positions 7 and 8 of each strand — and it always pairs with Adenine (A) through 2 hydrogen bonds.",
+            "vi": "Thymine là base pyrimidine một vòng, chỉ có ở DNA (RNA dùng Uracil thay thế). Trong mô hình này, T nằm ở vị trí 7 và 8 của mỗi mạch — và luôn bắt cặp với Adenine (A) bằng 2 liên kết hydro."
+          }
+        },
+        {
+          "id": "type-g",
+          "name": {
+            "en": "Guanine bases (G)",
+            "vi": "Base Guanine (G)"
+          },
+          "note": {
+            "en": "Guanine is a two-ring purine base. In this model it sits at positions 2, 4, 10 and 12 of each strand — and it always pairs with Cytosine (C) through 3 hydrogen bonds, one more than an A–T pair.",
+            "vi": "Guanine là base purine hai vòng. Trong mô hình này, G nằm ở vị trí 2, 4, 10 và 12 của mỗi mạch — và luôn bắt cặp với Cytosine (C) bằng 3 liên kết hydro, bền hơn cặp A–T một liên kết."
+          }
+        },
+        {
+          "id": "type-c",
+          "name": {
+            "en": "Cytosine bases (C)",
+            "vi": "Base Cytosine (C)"
+          },
+          "note": {
+            "en": "Cytosine is a single-ring pyrimidine base. In this model it sits at positions 1, 3, 9 and 11 of each strand — and it always pairs with Guanine (G) through 3 hydrogen bonds.",
+            "vi": "Cytosine là base pyrimidine một vòng. Trong mô hình này, C nằm ở vị trí 1, 3, 9 và 11 của mỗi mạch — và luôn bắt cặp với Guanine (G) bằng 3 liên kết hydro."
+          }
+        },
+        {
+          "id": "hbonds",
+          "name": {
+            "en": "Hydrogen bonds",
+            "vi": "Liên kết hydro"
+          },
+          "note": {
+            "en": "The “velcro” holding the two strands together: this 12-pair segment has exactly 32 hydrogen bonds — 2 from each A–T pair, 3 from each G–C pair. Strong enough to hold the information, weak enough for the cell to “unzip” when copying. The dashes here are computed from the real coordinates of structure 1BNA.",
+            "vi": "“Khoá dán” giữ hai mạch với nhau: đoạn DNA 12 cặp base này có đúng 32 liên kết hydro — mỗi cặp A–T góp 2, mỗi cặp G–C góp 3. Đủ bền để giữ thông tin, đủ yếu để tế bào “mở khoá” khi cần sao chép. Các vạch đứt ở đây được tính từ tọa độ thật của cấu trúc 1BNA."
+          }
+        }
+      ],
       "presentationNote": {
-        "en": "How to read the model: the two twisting ribbons (salmon and magenta) are the sugar–phosphate backbones of the two strands; the coloured sticks between them are the paired nitrogen bases — coloured by atom, in the style of the VMD software the author used.",
-        "vi": "Cách đọc mô hình: hai dải ruy-băng xoắn (hồng nhạt và đỏ tươi) là khung đường–phosphate của hai mạch; các que nhiều màu ở giữa là các base nitơ đang bắt cặp — màu tô theo nguyên tử, theo phong cách phần mềm VMD mà tác giả dùng để dựng mô hình."
+        "en": "This model was rebuilt from the coordinate data of PDB 1BNA — a 12-base-pair DNA segment with the sequence CGCGAATTCGCG (the classic Drew–Dickerson dodecamer). The bases are coloured BY BASE TYPE for learning — A green, T red, G yellow, C blue — not by atom as in the previous model. The hydrogen bonds are computed from the structure's coordinates (2 per A–T pair, 3 per G–C pair) and drawn as pale-yellow dashes. The molecular surface is split into parts by nearest atom — the same method as this site's other molecule models.",
+        "vi": "Mô hình này được dựng lại từ dữ liệu tọa độ của PDB 1BNA — đoạn DNA 12 cặp base với trình tự CGCGAATTCGCG (dodecamer Drew–Dickerson kinh điển). Các base được tô màu THEO LOẠI BASE để dễ học — A xanh lá, T đỏ, G vàng, C xanh dương — chứ không tô theo nguyên tử như mô hình cũ. Liên kết hydro được tính từ tọa độ của cấu trúc (mỗi cặp A–T có 2 liên kết, mỗi cặp G–C có 3) và vẽ thành các vạch đứt màu vàng nhạt. Bề mặt phân tử được chia phần theo nguyên tử gần nhất — cùng phương pháp với các mô hình phân tử khác của trang này."
       },
       "role": {
         "en": "Stores genetic information as a sequence of four bases — the blueprint from which the cell builds every protein.",
