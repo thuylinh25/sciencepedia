@@ -38,70 +38,71 @@ export function Hero() {
   });
 
   return (
-    <section className="bg-cosmos starfield relative isolate overflow-hidden">
+    <section className="bg-cosmos starfield relative isolate flex flex-col overflow-hidden">
       {/* Ảnh nền hero — hai bố cục, cắt ở lg.
 
-          ## Dưới lg: một DẢI ghim bên phải, không phải ảnh phủ kín khung
+          ## Dưới lg: một DẢI trong luồng, tràn hết bề ngang hero
 
-          Đây là lượt sửa thứ tư của cùng một chỗ. Ba lượt trước lần lượt hạ độ
-          mờ xuống 60%, nâng lên 80%, rồi đổi lớp phủ — cả ba đều chữa triệu
-          chứng, vì nguyên nhân là HÌNH HỌC chứ không phải độ mờ.
+          Từ 2026-12-08 dải thiên hà không còn là lớp `absolute`: nó là một
+          khối trong luồng, đứng ngay dưới khối chữ (section là flex-col,
+          dải mang `order-2`), rộng bằng toàn bộ hero, cao 13rem (15rem từ
+          `sm`), và hai mép trên/dưới tan vào nền bằng mặt nạ gradient dọc —
+          không cạnh thẳng nào của tấm ảnh lộ ra, nên ảnh đọc như bầu trời
+          của hero chứ không như một tấm ảnh dán vào.
 
-          Ảnh là tấm 1760×576, tỉ lệ 3,06:1. Khung dọc của điện thoại phủ kín
-          bằng `object-cover` sẽ kéo ảnh cho CHIỀU CAO vừa khung: cao 600 CSS px
-          trên màn DPR 3 nghĩa là 1800 điểm ảnh thật lấy từ 576 điểm ảnh gốc —
-          phóng hơn ba lần. Không có mức độ mờ nào chữa được phép phóng đó.
+          Bố cục trước (dải 26rem × 17.5rem neo đáy, lệch phải, mặt nạ
+          ê-líp) sinh ra để né dải kính năm số liệu; dải số ấy bị bỏ hẳn
+          chiều 2026-12-07 mà phép neo đáy còn ở lại, nên đĩa thiên hà bị
+          bỏ lửng ở phần dưới hero, tách hẳn khỏi khối chữ — Linh báo từ
+          ảnh chụp điện thoại "ảnh đang lơ lửng ở giữa". Đưa dải vào luồng
+          thì chiều cao hero do nội dung quyết định: hết khoảng chết phía
+          trên lẫn phía dưới dải ở mọi bề ngang dưới lg.
 
-          Nên chiều cao dải là con số ĐƯỢC TÍNH: hệ số phóng trên DPR 3 bằng
-          `3 × chiều_cao_CSS / 576`, tức 280px cho hệ số 1,46 — và trên DPR 2 thì
-          0,97, tức ảnh còn được thu nhỏ. Muốn dải cao hơn thì phải có tệp gốc
-          cao hơn; đổi số ở đây mà không đổi tệp là mua lại đúng vết mờ cũ.
+          Chiều cao dải vẫn là con số ĐƯỢC TÍNH từ tệp gốc 1760×576, tỉ lệ
+          3,06:1: hệ số phóng trên DPR 3 bằng `3 × chiều_cao_CSS / 576`,
+          tức 13rem (208px) cho hệ số 1,08 — gần như không phóng; ở `sm`
+          dải 15rem trên DPR 2 cần 480 điểm ảnh thật, dưới 576, nên còn
+          được thu nhỏ. Muốn dải cao hơn mà vẫn nét thì phải có tệp gốc
+          cao hơn; đổi số ở đây mà không đổi tệp là mua lại vết mờ cũ.
+
+          `object-[66%_center]` giữ nguyên: lõi đĩa trong tệp gốc nằm ở
+          ~66–70% bề ngang (đo trực tiếp trên tệp 1760×576), và ở dải tràn
+          ngang thì `object-cover` khớp theo chiều cao nên cửa sổ nhìn
+          thấy luôn chứa trọn đĩa theo chiều dọc.
 
           ## `sizes` — cái bẫy đã suýt làm hỏng cả phép tính trên
 
           `sizes="100vw"` là SAI ở đây, và sai lặng lẽ. Nó khai với trình duyệt
           rằng ảnh rộng bằng khung nhìn, nên ở 390px × DPR 2 trình duyệt xin
           780px và Next trả về tệp 828×271. Nhưng `object-cover` khớp theo CHIỀU
-          CAO: 271px ấy phải phủ 560 điểm ảnh thật, tức phóng 2,07 lần — trên
-          DPR 3 là 3,1 lần. Đo bằng `img.currentSrc` mới thấy; nhìn ảnh chụp màn
-          hình DPR 2 thì không, vì bản thân thiên hà đã mềm sẵn.
+          CAO: 271px ấy phải phủ 416 điểm ảnh thật (208 CSS px × DPR 2), tức
+          phóng 1,54 lần — trên DPR 3 là 2,3 lần. Đo bằng `img.currentSrc` mới
+          thấy; nhìn ảnh chụp màn hình DPR 2 thì không, vì bản thân thiên hà đã
+          mềm sẵn.
 
           Con số đúng suy ra từ chiều cao, không từ bề ngang: cần
-          `3,06 × 280 = 857` CSS px bề ngang ảnh. Khai 900px thì ở DPR 2 trình
-          duyệt xin 1800 và nhận đúng tệp gốc 1760 — hệ số phóng trở lại 0,97.
+          `3,06 × 208 ≈ 637` CSS px bề ngang ảnh. Khai 900px thì ở DPR 2 trình
+          duyệt xin 1800 và nhận đúng tệp gốc 1760 — dư điểm ảnh theo cả hai
+          chiều.
 
-          ## Vì sao bề ngang dải tính bằng rem chứ không bằng %
-
-          Mặt nạ ở dưới dùng bán kính theo rem, mà bán kính rem trên một khung
-          rộng theo % thì hình học đổi theo bề ngang màn hình: chỉnh cho vừa ở
-          390px là hở mép ở 768px. Đã thấy thật — ở 768px hiện rõ một hình chữ
-          nhật sáng hơn nền, đúng thứ mặt nạ sinh ra để xoá. Khung rộng cố định
-          26rem giữ cho mọi bề ngang dưới lg cùng một hình học.
-
-          ## Vì sao nằm bên phải chứ không dưới đáy
-
-          Bản trước đặt dải này dưới đáy hero. Nó nét, nhưng bỏ trống đúng vùng
-          lớn nhất còn lại của màn hình: khoảng bên phải hàng chip lĩnh vực.
-          Chuyển sang phải thì hero không còn khoảng chết, và dải vẫn giữ nguyên
-          chiều cao nên vẫn nét.
+          Mặt nạ gradient dọc tính theo % chiều cao của chính dải nên hình
+          học không đổi theo bề ngang màn hình — khác hẳn mặt nạ ê-líp theo
+          rem của bố cục cũ, thứ từng hở mép ở 768px thành một hình chữ
+          nhật sáng hơn nền, đúng thứ mặt nạ sinh ra để xoá.
 
           ## Mặt nạ, không phải viền
 
-          Một khối ảnh chữ nhật đặt giữa nền vũ trụ để lộ bốn cạnh thẳng thì đọc
-          ra như ảnh dán vào chứ không như bầu trời. `mask-image` hình ê-líp,
-          tâm lệch về 76% bề ngang, làm ảnh tan hết TRƯỚC khi chạm mép: bán kính
-          20rem so với tâm cách mép trái 19,8rem, nên mép trái đã ở ngoài vùng
-          nhìn thấy. Đó là điều kiện, không phải thẩm mỹ — mặt nạ chỉ cần còn
-          6% độ đục ở mép là cạnh hiện ra.
-
-          Mặt nạ cũng từng là thứ cho phép gỡ trần `max-w` của hàng chip
-          lĩnh vực (đã bỏ hẳn 2026-12-04): phần ảnh nằm dưới chip đã gần
-          trong suốt.
+          Một khối ảnh chữ nhật đặt giữa nền vũ trụ để lộ cạnh thẳng thì đọc
+          ra như ảnh dán vào chứ không như bầu trời. Mặt nạ gradient dọc làm
+          ảnh tan hết TRƯỚC khi chạm mép trên và mép dưới của dải; hai mép
+          ngang còn lại là vùng trời tối của chính tấm ảnh (độ sáng trung
+          bình ~6–9/255 ở hai decile ngoài cùng, đo trên tệp gốc) nên hoà
+          vào nền vũ trụ mà không cần mặt nạ.
 
           ## Lớp phủ gradient chỉ còn từ lg
 
           Nó sinh ra để cứu chữ trắng nằm ĐÈ lên ảnh. Dưới lg chữ không còn nằm
-          trên ảnh, mà một gradient dọc bên trong một dải cao 280px thì tự nó vẽ
+          trên ảnh, mà một gradient dọc bên trong dải thì tự nó vẽ
           ra hai vệt tối ở mép — đúng thứ mặt nạ vừa xoá đi.
 
           ## lg trở lên: giữ nguyên ảnh phủ kín khung
@@ -116,32 +117,9 @@ export function Hero() {
           thước gốc, nên khai `sizes` lớn hơn tệp cũng chỉ trả về tệp gốc. Muốn
           dải cao hơn mà vẫn nét thì phải có tệp lớn hơn — chọn tệp theo TỈ LỆ
           3:1 trước, rồi mới tới số điểm ảnh. */}
-      {/* Sửa mobile 2026-12-07 (sau PR C): dưới `sm` dải neo vào ĐÁY hero
-          thay vì `top-[49%]`. Phần trăm đó chỉnh từ đời hero ngắn; hero
-          dài thêm eyebrow hành trình + chip thang + (khi đó) dải kính năm
-          số nên điểm 49% rơi đúng vào vùng nội dung và thẻ kính
-          `backdrop-blur` phủ kín lõi thiên hà — Linh báo từ ảnh chụp
-          iPhone SE. Neo đáy + đệm dưới ở khối nội dung (xem dưới) để khối
-          chữ kết thúc phía trên dải. Từ `sm` trở lên khôi phục nguyên
-          `top-[49%]` vì ở các bề ngang đó hình học cũ vẫn đúng.
-
-          Đệm dưới: 19rem → 15rem (tối 2026-12-07, sau khi dải số liệu bị
-          bỏ hẳn). 19rem được cỡ cho hero CÒN dải kính năm số; bỏ dải số
-          mà giữ đệm thì phép neo đáy đẩy đĩa thiên hà xuống xa chip thang
-          một khoảng tối đo được ~80px tới mép sáng của đĩa (~108px tới
-          lõi) — Linh báo từ ảnh chụp điện thoại "ảnh vũ trụ bị thấp quá".
-          Giảm đệm 4rem thì dải (vẫn neo đáy, vẫn cao 17.5rem) dâng lên
-          4rem: mép sáng của đĩa còn cách chip ~16px, hero ngắn đi đúng
-          4rem đó và không còn khoảng chết. Đầu trên của dải trượt lên sau
-          khối chữ ~2.5rem — an toàn vì vùng đó của dải là ảnh tối đã bị
-          mặt nạ làm mờ gần hết (đo: độ sáng tối đa ~70/255, lõi đĩa bắt
-          đầu ở 55px tính từ đỉnh dải), và khối chữ là `relative z-10` vẽ
-          trên dải; cùng nguyên tắc với việc `top-[49%]` ở `sm` cho dải
-          chồng lên vùng nội dung. Đừng tăng đệm lại nếu chưa đo lại vị
-          trí đĩa trong dải. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute right-0 bottom-0 h-[17.5rem] w-[26rem] [mask-image:radial-gradient(20rem_10rem_at_76%_50%,#000_24%,rgba(0,0,0,0.5)_52%,transparent_78%)] sm:top-[49%] sm:bottom-auto lg:inset-0 lg:top-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
+        className="pointer-events-none relative order-2 mt-6 h-52 w-full [mask-image:linear-gradient(to_bottom,transparent,black_16%,black_84%,transparent)] sm:mt-8 sm:h-60 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto lg:w-auto lg:[mask-image:none]"
       >
         <AssetImage
           src={assetUrl("hero-galaxy.jpg")}
@@ -181,22 +159,29 @@ export function Hero() {
           hero nay mang thêm nút + hàng số liệu nên cần chỗ, nhưng trần
           70svh giữ đúng yêu cầu của brief — mở trang vẫn thấy đầu mục
           "Khám phá tương tác" ló lên dưới nếp gấp, và một khối bị cắt dở
-          nói "còn nữa" mạnh hơn bất kỳ mũi tên cuộn nào.
+          nói "còn nữa" mạnh hơn bất kỳ mũi tên cuộn nào. Từ 2026-12-08
+          trần đó chỉ còn áp ở lg: dưới lg dải thiên hà nằm trong luồng
+          ngay dưới khối này nên hero cao theo nội dung, và một min-height
+          ép sẵn chỉ tổ chèn khoảng chết giữa khối chữ và dải.
 
-          Đệm dưới giảm từ pb-14 xuống pb-6. Khoảng dư cũ chỉ để chừa chỗ cho
-          StatsBand thụt lên đè vào đáy hero bằng -mt-10, mà thanh ấy nay đã bỏ
-          hẳn — nên nó không còn chừa cho ai cả. Khối ngay dưới cũng đã đổi từ
-          `section-gap` (5rem) xuống `mt-10`, vì hai khoảng trống cộng lại tạo ra
-          dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
+          Đệm dưới: dưới lg là 0 — dải thiên hà trong luồng nối tiếp ngay
+          dưới khối chữ, khoảng cách do `mt-6`/`sm:mt-8` của dải quyết
+          định; ở lg giữ pb-3. Các đời đệm cũ (pb-14, pb-6, pb-[15rem])
+          đều để chừa chỗ cho một lớp absolute đã không còn: StatsBand
+          -mt-10, rồi dải thiên hà neo đáy. Khối ngay dưới cũng đã đổi từ
+          `section-gap` (5rem) xuống `mt-10`, vì hai khoảng trống cộng lại
+          tạo ra dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid min-h-[min(70svh,42rem)] items-center gap-8 pt-10 pb-[15rem] text-star sm:pb-6 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-0 text-star lg:min-h-[min(70svh,42rem)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
-            Dưới `lg` thiên hà là một lớp `absolute`, và trong CSS phần tử đã
-            định vị luôn vẽ SAU phần tử tĩnh bất kể thứ tự trong DOM. Bỏ z-10 ở
-            đây thì thiên hà nằm đè lên tiêu đề và ô tìm kiếm. Đúng cái bẫy đã
-            ghi trong docs/design-system.md, mục "Ba cái bẫy CSS đã cắn thật". */}
+            Ở `lg` thiên hà là một lớp `absolute` phủ kín hero, và trong CSS
+            phần tử đã định vị luôn vẽ SAU phần tử tĩnh bất kể thứ tự trong
+            DOM. Bỏ z-10 ở đây thì thiên hà nằm đè lên tiêu đề và ô tìm kiếm.
+            Đúng cái bẫy đã ghi trong docs/design-system.md, mục "Ba cái bẫy
+            CSS đã cắn thật". (Dưới lg dải nằm trong luồng, không chồng lên
+            khối chữ, nhưng z-10 giữ chung cho cả hai chế độ.) */}
         <div className="relative z-10 flex flex-col justify-center">
           {/* KHÔNG còn pill nhãn trên tiêu đề (gỡ ở lượt Hallmark polish
               2026-10-28). Pill cũ — chữ hoa giãn ký tự “Bách khoa toàn thư
