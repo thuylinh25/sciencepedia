@@ -33,7 +33,6 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Share2,
   Star,
   Sunset,
   X,
@@ -493,7 +492,6 @@ export function NightSky() {
           };
         })();
   const tz = observer.tz;
-  const browserTz = browserTimeZone();
 
   /* Đọc trạng thái từ URL một lần lúc mount: liên kết chia sẻ phải mở
      đúng nơi + lúc người gửi đang xem. */
@@ -1247,13 +1245,11 @@ export function NightSky() {
     }
   }, [buildCaptureCanvas, captureName]);
 
-  const [cardCopied, setCardCopied] = useState(false);
-
   /* Chia sẻ TẤM THIỆP (ảnh PNG có dải thương hiệu) — vòng lặp chia
      sẻ quanh "Bầu trời ngày bạn sinh": máy chia sẻ được tệp (Web
      Share mức 2, phần lớn điện thoại) thì gửi thẳng ảnh kèm lời
      nhắn + liên kết về đúng khung cảnh; không thì lùi xuống chia
-     sẻ liên kết, rồi chép liên kết như nút Chia sẻ. Người đọc tự
+     sẻ liên kết, rồi chép liên kết vào clipboard. Người đọc tự
      huỷ hộp chia sẻ của hệ điều hành (AbortError) thì im lặng. */
   const shareCard = useCallback(async () => {
     const out = buildCaptureCanvas();
@@ -1302,8 +1298,6 @@ export function NightSky() {
     }
     try {
       await navigator.clipboard.writeText(url);
-      setCardCopied(true);
-      window.setTimeout(() => setCardCopied(false), 2000);
     } catch {
       // Không chép được: URL trên thanh địa chỉ đã mang đúng khung
       // cảnh nhờ replaceState — người đọc vẫn tự chép được.
@@ -1837,25 +1831,6 @@ export function NightSky() {
 
           <div className="flex-1" />
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => void shareCard()}
-            disabled={!captureOk}
-            className={cn(
-              "rounded-full border border-[#FFD84D]/50 text-[#FFD84D] hover:bg-[#FFD84D]/10 hover:text-[#FFD84D]",
-              capturePulse && "animate-pulse ring-2 ring-[#FFD84D]",
-            )}
-          >
-            {cardCopied ? (
-              <Check className="size-4" />
-            ) : (
-              <Share2 className="size-4" />
-            )}
-            {cardCopied ? t("copied") : t("share")}
-          </Button>
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -1915,7 +1890,8 @@ export function NightSky() {
 
         {/* Hàng thứ hai của thẻ: nhóm mốc giờ + chip "Ngày bạn sinh"
             — Linh yêu cầu tách xuống dòng riêng 2026-12-04 để hàng
-            đầu chỉ còn nơi + giờ + Chia sẻ, đỡ chật. */}
+            đầu đỡ chật (nút Chia sẻ ở hàng đầu đã bỏ 2026-12-07;
+            chia sẻ thiệp vẫn còn trong menu "…" cạnh đó). */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <div
             role="group"
@@ -2074,25 +2050,22 @@ export function NightSky() {
         </div>
       )}
 
-      <p
-        className="px-1 text-[11px] leading-snug text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
-        aria-live="polite"
-      >
-        {observer.label} · {formatDateTimeInTz(tz, time, locale)} ·{" "}
-        {gmtOffsetLabel(tz, time)}
-        {browserTz !== tz && (
-          <span className="mt-0.5 block">
-            {t("statusBrowserTime", {
-              when: formatDateTimeInTz(browserTz, time, locale),
-            })}
-          </span>
-        )}
-        {geoNote && <span className="mt-0.5 block">{geoNote}</span>}
-        {sensorNote && <span className="mt-0.5 block">{sensorNote}</span>}
-        {sensorOn && !sensorNote && (
-          <span className="mt-0.5 block">{t("sensorHint")}</span>
-        )}
-      </p>
+      {/* Hai dòng readout giờ (nơi · giờ · GMT + "Theo giờ của bạn")
+          đã bỏ theo yêu cầu của Linh 2026-12-07 — khối này chỉ còn
+          mang các ghi chú phản hồi xuất hiện khi cần: lỗi định vị,
+          trạng thái cảm biến la bàn. */}
+      {(geoNote || sensorNote || (sensorOn && !sensorNote)) && (
+        <p
+          className="px-1 text-[11px] leading-snug text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
+          aria-live="polite"
+        >
+          {geoNote && <span className="mt-0.5 block">{geoNote}</span>}
+          {sensorNote && <span className="mt-0.5 block">{sensorNote}</span>}
+          {sensorOn && !sensorNote && (
+            <span className="mt-0.5 block">{t("sensorHint")}</span>
+          )}
+        </p>
+      )}
       </div>
 
       {/* ------------------------------------------- khung trời + panel */}

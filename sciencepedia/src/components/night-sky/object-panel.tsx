@@ -365,6 +365,8 @@ export function ObjectPanel({
     });
   }
 
+  const isBody = entry.type === "sun" || entry.type === "moon" || entry.type === "planet";
+
   const description =
     entry.type === "star"
       ? (storyText ??
@@ -378,8 +380,6 @@ export function ObjectPanel({
       : entry.type === "constellation"
         ? t("constellationNote")
         : storyText;
-
-  const isBody = entry.type === "sun" || entry.type === "moon" || entry.type === "planet";
 
   return (
     <section className="rounded-2xl border bg-card p-4">
