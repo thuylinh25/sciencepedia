@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, toolJsonLd } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/utils";
+import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/models";
 import { ScaleLadder } from "@/components/models/scale-ladder";
 import { tryGetPlanetPositions } from "@/lib/horizons";
@@ -48,6 +50,20 @@ export default async function SolarSystemPage({
   return (
     <div className="container-page py-8">
       <ToolViewTracker toolId="solar-system" />
+      <JsonLd
+        data={toolJsonLd({
+          title: t("title"),
+          description: t("subtitle"),
+          url: absoluteUrl(`/${locale}/solar-system`),
+          locale: locale as Locale,
+          breadcrumb: [
+            { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            { name: t("title"), url: absoluteUrl(`/${locale}/solar-system`) },
+          ],
+          learningResourceType: "Interactive simulation",
+        })}
+      />
+
       <header className="mb-5">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}

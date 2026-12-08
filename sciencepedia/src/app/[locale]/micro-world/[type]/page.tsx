@@ -69,6 +69,7 @@ export default async function CellTypePage({
             { name: tHub("title"), url: absoluteUrl(`/${locale}/micro-world`) },
             { name, url: absoluteUrl(`/${locale}/micro-world/${type}`) },
           ],
+          learningResourceType: "Interactive simulation",
         })}
       />
       <header className="mb-5">

@@ -998,11 +998,10 @@
         "warmingLabel": "of warming: the {from}–{to} average vs 1880–1900 · NASA GISS",
         "co2Label": "mean CO₂ in {year} · NOAA Mauna Loa",
         "seaLevelLabel": "of sea-level rise, {from} → {to} · NOAA satellites",
-        "iceLabel": "Arctic September sea ice lost per decade · NSIDC",
-        "baselineNote": "All figures on this page are relative to 1880–1900, except the GISTEMP chart (1951–1980)"
+        "iceLabel": "Arctic September sea ice lost per decade · NSIDC"
       },
       "miniChart": {
-        "title": "Global temperature anomaly (°C)",
+        "title": "Global temperature anomaly (°C vs 1951–1980)",
         "source": "NASA GISTEMP · vs the 1951–1980 average"
       },
       "panel": {
@@ -1025,7 +1024,7 @@
           "rateLabel": "warming rate per decade, {from}–{to} · NASA GISS",
           "warmestLabel": "warmest year on record: {year} · vs 1880–1900 · NASA GISS",
           "latestLabel": "latest observed year: {year} · vs 1880–1900 · NASA GISS",
-          "chartTitle": "Temperature anomaly since 1970 (°C)"
+          "chartTitle": "Temperature anomaly since 1970 (°C vs 1951–1980)"
         },
         "ch4": {
           "cardLabel": "{name} · {year} vs 1880–1900"
@@ -1112,7 +1111,7 @@
           "title": "1880 → today: the curve changes direction",
           "lead": "1880 was a world of steam and sail. Drag the timeline forward — and watch the blue drain out of the curve.",
           "temp": {
-            "title": "Global temperature anomaly (°C)",
+            "title": "Global temperature anomaly (°C vs 1951–1980)",
             "readout": "Year {year}: {value} °C vs the 1951–1980 average",
             "source": "Source: NASA GISS GISTEMP v4 — global surface temperature anomalies vs the 1951–1980 average."
           },
@@ -1178,6 +1177,8 @@
         "period": "Coverage",
         "licence": "Licence",
         "openSource": "Open source: {name}",
+        "baselineTitle": "Why two baselines?",
+        "baselineBody": "Every headline figure on this page is measured against the 1880–1900 average — the pre-industrial reference. The temperature charts alone plot NASA's GISTEMP series exactly as published: anomalies relative to the 1951–1980 average, the dataset's own reference period. The 1880–1900 average sits exactly {offset} °C below the 1951–1980 average, so for the same year the chart's value is always {offset} °C lower than the headline figure — the two numbers do not disagree; they simply start from a different zero.",
         "notes": {
           "gistemp": "Annual temperature anomalies vs the 1951–1980 average (the J-D column of GLB.Ts+dSST.csv).",
           "co2": "Monthly in-situ means at Mauna Loa; annual values are means of the monthly values.",

@@ -3,7 +3,12 @@
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 
-import { CLIMATE_DATASETS, CLIMATE_DATA_GENERATED_AT } from "@/lib/climate";
+import {
+  CLIMATE_DATASETS,
+  CLIMATE_DATA_GENERATED_AT,
+  PRE_INDUSTRIAL_OFFSET,
+} from "@/lib/climate";
+import { useNumberFmt } from "./format";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +31,7 @@ export function SourceDrawer({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("earthClimate.sources");
+  const fmt = useNumberFmt();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -65,6 +71,19 @@ export function SourceDrawer({
             </li>
           ))}
         </ul>
+
+        {/* Vì sao trang có hai mốc so sánh (kiểm toán H3): số nổi bật theo
+            1880–1900, biểu đồ GISTEMP giữ mốc gốc 1951–1980 và tự khai ở
+            tiêu đề trục. Độ lệch giữa hai mốc tính từ chính chuỗi đã đóng
+            gói (PRE_INDUSTRIAL_OFFSET), không viết tay vào bản dịch. */}
+        <div className="mt-2 border-t border-border/60 pt-5">
+          <h3 className="font-semibold leading-snug">{t("baselineTitle")}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t("baselineBody", {
+              offset: fmt.num(Math.abs(PRE_INDUSTRIAL_OFFSET), 2),
+            })}
+          </p>
+        </div>
       </DialogContent>
     </Dialog>
   );

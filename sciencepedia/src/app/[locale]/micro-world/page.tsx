@@ -5,7 +5,9 @@ import { Clock3 } from "lucide-react";
 
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, toolJsonLd } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/utils";
+import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/models";
 import {
   MICRO_GROUPS,
@@ -170,6 +172,20 @@ export default async function MicroWorldPage({
   return (
     <div className="container-page py-8">
       <ToolViewTracker toolId="micro-world" />
+      <JsonLd
+        data={toolJsonLd({
+          title: t("title"),
+          description: t("metaDescription"),
+          url: absoluteUrl(`/${locale}/micro-world`),
+          locale: locale as Locale,
+          breadcrumb: [
+            { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            { name: t("title"), url: absoluteUrl(`/${locale}/micro-world`) },
+          ],
+          learningResourceType: "Interactive simulation",
+        })}
+      />
+
       <header className="mb-8">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}
