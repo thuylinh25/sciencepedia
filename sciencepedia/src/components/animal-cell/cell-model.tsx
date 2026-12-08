@@ -11,6 +11,13 @@ import { ORGANELLE_IDS, organelleById } from "@/lib/cell/organelles";
 export type GroupBounds = {
   center: THREE.Vector3;
   radius: number;
+  /** Kích thước đầy đủ của hộp bao — camera khớp khung theo hộp thật
+   * (xem `boxFitDistance` ở lib/camera-fit), không chỉ theo cầu bao. */
+  size: THREE.Vector3;
+  /** Đám điểm đỉnh lấy mẫu (toạ độ world, xyz nối tiếp) — hình chiếu
+   * thật của mô hình, chặt hơn hộp bao; camera ưu tiên khớp theo điểm
+   * (xem `pointsFitDistance`). */
+  points?: Float32Array;
 };
 
 export type CellBoundsMap = Record<string, GroupBounds> & {
@@ -73,14 +80,21 @@ export function CellModel({
       return null;
     };
 
+    const meshesByGroup = new Map<string, THREE.Mesh[]>();
+    const allMeshes: THREE.Mesh[] = [];
+
     root.traverse((obj) => {
       const groupId = resolveGroup(obj);
       if (groupId && obj === root.getObjectByName(groupId)) {
         groupRoots.set(groupId, obj);
       }
       if (obj instanceof THREE.Mesh) {
+        allMeshes.push(obj);
         const gid = resolveGroup(obj);
         if (!gid) return;
+        const list = meshesByGroup.get(gid) ?? [];
+        list.push(obj);
+        meshesByGroup.set(gid, list);
         const mat = (obj.material as THREE.MeshStandardMaterial).clone();
         obj.material = mat;
         obj.userData.groupId = gid;
@@ -107,13 +121,41 @@ export function CellModel({
     bounds.__all = {
       center: allCenter,
       radius: all.getSize(new THREE.Vector3()).length() / 2,
+      size: all.getSize(new THREE.Vector3()),
     };
     for (const [gid, groupRoot] of groupRoots) {
       const box = new THREE.Box3().setFromObject(groupRoot);
+      const partSize = box.getSize(new THREE.Vector3());
       bounds[gid] = {
         center: box.getCenter(new THREE.Vector3()),
-        radius: Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.35),
+        radius: Math.max(partSize.length() / 2, 0.35),
+        size: partSize,
       };
+    }
+
+    // Đám điểm cho khớp khung theo hình chiếu thật — cùng cách làm với
+    // PartModel của Thế giới vi mô (chỉ đỉnh thật, không cộng góc hộp).
+    const samplePoints = (meshes: THREE.Mesh[], budget: number) => {
+      let total = 0;
+      for (const m of meshes) total += m.geometry.attributes.position.count;
+      const stride = Math.max(1, Math.floor(total / budget));
+      const out: number[] = [];
+      const v = new THREE.Vector3();
+      for (const m of meshes) {
+        const pos = m.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i += stride) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          out.push(v.x, v.y, v.z);
+        }
+      }
+      return new Float32Array(out);
+    };
+    bounds.__all.points = samplePoints(allMeshes, 6000);
+    for (const gid of groupRoots.keys()) {
+      const meshes = meshesByGroup.get(gid);
+      if (meshes && bounds[gid]) {
+        bounds[gid].points = samplePoints(meshes, 2000);
+      }
     }
     // Báo lên ngoài trong effect riêng — không gọi setState của cha giữa render
     queueMicrotask(() => onBounds(bounds));

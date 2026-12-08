@@ -7,6 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { Loader2 } from "lucide-react";
 
+import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
 import { CellModel, type CellBoundsMap, type GroupBounds } from "./cell-model";
 
 /** Vị trí nhà: khớp khung hình đã kiểm chứng khi dựng ảnh thẻ của mô hình. */
@@ -27,21 +28,24 @@ const SPIN_RAD_PER_SEC = 0.1;
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 function CameraRig({
+  home,
   focus,
   homeSignal,
   spin,
   controls,
 }: {
+  home: GroupBounds | null;
   focus: GroupBounds | null;
   homeSignal: number;
   spin: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(
     null,
   );
   const lastHome = useRef(homeSignal);
+  const lastHomeBounds = useRef<GroupBounds | null>(null);
   const lastFocus = useRef<GroupBounds | null>(null);
   const interacting = useRef(false);
   const attachedTo = useRef<OrbitControlsImpl | null>(null);
@@ -61,16 +65,60 @@ function CameraRig({
     });
   }
 
+  // Khớp khung theo hình chiếu thật (đám điểm đỉnh; hộp bao là dự
+  // phòng) tại tỉ lệ khung hiện tại, quanh một pivot cho trước.
+  const fitFor = (b: GroupBounds, pivot: THREE.Vector3, dir: THREE.Vector3) => {
+    const fovDeg = (camera as THREE.PerspectiveCamera).fov ?? 38;
+    const aspect = size.width / Math.max(size.height, 1);
+    return b.points && b.points.length >= 3
+      ? pointsFitDistance({ points: b.points, pivot, dir, fovDeg, aspect })
+      : boxFitDistance({
+          size: b.size,
+          center: b.center,
+          pivot,
+          dir,
+          fovDeg,
+          aspect,
+        });
+  };
+
+  // Đích "về nhà": giữ nguyên hướng + tâm ngắm đã duyệt, nhưng khoảng
+  // cách lấy max(cự ly nhà cố định, cự ly khớp hình chiếu thật tại tỉ
+  // lệ khung hiện tại). Cự ly cố định được căn trên canvas desktop khổ
+  // ngang — sang mobile khổ dọc tế bào tràn hai bên (audit 2026-12-08).
+  const homeGoal = () => {
+    const dir = HOME_POSITION.clone().sub(HOME_TARGET).normalize();
+    let dist = HOME_POSITION.distanceTo(HOME_TARGET);
+    if (home) {
+      dist = Math.max(dist, fitFor(home, HOME_TARGET, dir));
+    }
+    return {
+      pos: HOME_TARGET.clone().add(
+        dir.multiplyScalar(THREE.MathUtils.clamp(dist, 3, 40)),
+      ),
+      target: HOME_TARGET.clone(),
+    };
+  };
+
+  if (home && home !== lastHomeBounds.current) {
+    lastHomeBounds.current = home;
+    goal.current = homeGoal();
+  }
   if (homeSignal !== lastHome.current) {
     lastHome.current = homeSignal;
-    goal.current = { pos: HOME_POSITION.clone(), target: HOME_TARGET.clone() };
+    goal.current = homeGoal();
   }
   if (focus !== lastFocus.current) {
     const hadFocus = lastFocus.current !== null;
     lastFocus.current = focus;
     if (focus) {
       const dir = camera.position.clone().sub(focus.center).normalize();
-      const dist = THREE.MathUtils.clamp(focus.radius * 3.2, 1.6, 8);
+      const fit = fitFor(focus, focus.center, dir);
+      const dist = THREE.MathUtils.clamp(
+        Math.max(focus.radius * 3.2, fit),
+        1.6,
+        40,
+      );
       goal.current = {
         pos: focus.center.clone().add(dir.multiplyScalar(dist)),
         target: focus.center.clone(),
@@ -79,7 +127,7 @@ function CameraRig({
       // Bỏ chọn một bào quan: bay về khung toàn cảnh mặc định (cùng đích
       // với nút "Về toàn cảnh") — thiếu nhánh này camera đứng yên ở cự
       // ly gần sau khi bỏ chọn (Linh báo 2026-12-04).
-      goal.current = { pos: HOME_POSITION.clone(), target: HOME_TARGET.clone() };
+      goal.current = homeGoal();
     }
   }
 
@@ -173,10 +221,11 @@ export function CellScene({
         enableDamping
         dampingFactor={0.08}
         minDistance={1.2}
-        maxDistance={22}
+        maxDistance={40}
         target={HOME_TARGET.toArray()}
       />
       <CameraRig
+        home={bounds.__all ?? null}
         focus={selected ? (bounds[selected] ?? null) : null}
         homeSignal={homeSignal}
         spin={autoRotate && !selected}
