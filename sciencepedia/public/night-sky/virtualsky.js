@@ -294,6 +294,8 @@ function VirtualSky(input){
 	this.fullscreen = false;			// Should it take up the full browser window
 	this.transparent = false;			// Show the sky background or not
 	this.photoMode = false;			// PATCH-SCIENCEPEDIA-10: photo backdrop mode (see NOTICE.md)
+	this.labelfont = null;			// PATCH-SCIENCEPEDIA-12: label font stack override (null = inherit canvas CSS)
+	this.labelscale = 1;			// PATCH-SCIENCEPEDIA-12: label size multiplier on top of fontsize()
 	this.fps = 10;						// Number of frames per second when animating
 	this.credit = (location.host == "lco.global" && location.href.indexOf("/embed") < 0) ? false : true;
 	this.callback = { geo:'', mouseenter:'', mouseout:'', contextmenu: '', cursor: '', click:'' };
@@ -1045,6 +1047,8 @@ VirtualSky.prototype.init = function(d){
 		credit: b,
 		transparent: b,
 		photoMode: b,
+		labelfont: s,
+		labelscale: n,
 		plugins: o,
 		lang: s
 	};
@@ -2283,7 +2287,23 @@ VirtualSky.prototype.vectorMultiply = function(A,B){
 		else return [(A[0][0]*B[0] + A[0][1]*B[1] + A[0][2]*B[2]),(A[1][0]*B[0] + A[1][1]*B[1] + A[1][2]*B[2]),(A[2][0]*B[0] + A[2][1]*B[1] + A[2][2]*B[2])];
 	}
 };
-VirtualSky.prototype.setFont = function(){ this.ctx.font = this.fontsize()+"px "+this.canvas.css('font-family'); };
+// PATCH-SCIENCEPEDIA-12 (NOTICE.md): label typography — setFont is the
+// single choke point every canvas label batch goes through, so the
+// premium treatment lives here: an explicit font stack when the page
+// sets `labelfont`, a size scaled by `labelscale`, and an optional
+// weight per label class (object labels semibold, constellation names
+// medium — see the call sites). letterSpacing is reset here so the
+// constellation tracking never leaks into other labels.
+VirtualSky.prototype.setFont = function(weight){
+	var fam = this.labelfont || this.canvas.css('font-family');
+	this.ctx.font = (weight ? weight+" " : "")+this.labelsize()+"px "+fam;
+	if('letterSpacing' in this.ctx) this.ctx.letterSpacing = "0px";
+};
+VirtualSky.prototype.labelsize = function(){
+	var s = this.fontsize();
+	if(this.labelscale && this.labelscale !== 1) s = Math.max(9, Math.round(s*this.labelscale));
+	return s;
+};
 VirtualSky.prototype.fontsize = function(){
 	if(this.fntsze) return parseInt(this.fntsze);
 	var m = Math.min(this.wide,this.tall);
@@ -3006,6 +3026,7 @@ VirtualSky.prototype.drawText = function(txt,x,y){
 VirtualSky.prototype.drawLabel = function(x,y,d,colour,label){
 	if(label===undefined) return this;
 	var c = this.ctx;
+	this.setFont(600); // PATCH-SCIENCEPEDIA-12: object labels are semibold
 	if(colour.length > 0) c.fillStyle = colour;
 	c.lineWidth = 1.5;
 	var xoff = d;
@@ -3029,8 +3050,9 @@ VirtualSky.prototype.drawConstellationLines = function(colour){
 	x.strokeStyle = fancy ? "rgba(168,199,255,0.85)" : colour;
 	x.fillStyle = fancy ? "rgba(233,241,255,0.97)" : colour;
 	x.lineWidth = fancy ? Math.max(1.1, this.constellation.lineWidth || 0.75) : (this.constellation.lineWidth || 0.75);
-	var fontsize = this.fontsize();
-	this.setFont();
+	var fontsize = this.labelsize();
+	this.setFont(500); // PATCH-SCIENCEPEDIA-12: constellation names medium weight
+	if('letterSpacing' in x) x.letterSpacing = "0.35px"; // PATCH-SCIENCEPEDIA-12: slight tracking on constellation names
 	if(typeof this.lines!=="object") return this;
 	var pos,posa,posb,a,b,l,idx1,idx2,s;
 	var maxl = this.maxLine();
@@ -3247,8 +3269,8 @@ VirtualSky.prototype.drawMeteorShowers = function(colour){
 	c.strokeStyle = colour;
 	c.fillStyle = colour;
 	c.lineWidth = (this.grid.lineWidth || 0.75);
-	var fs = this.fontsize();
-	this.setFont();
+	var fs = this.labelsize();
+	this.setFont(600); // PATCH-SCIENCEPEDIA-12: shower labels semibold like other object labels
 	var y = this.clock.getFullYear();
 	this.lookup.meteorshower = [];
 	for(var s in this.showers){
