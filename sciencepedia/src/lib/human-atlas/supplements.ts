@@ -24,8 +24,18 @@ type Supplement = {
   license: string;
   /** Mảnh BodyParts3D mà khối này THAY bằng mảnh mang mã khác (tiểu não → các tiểu thuỳ Z-Anatomy). */
   replaces?: string[];
-  chunk: Atlas["chunks"][number];
-  parts: (Omit<Atlas["parts"][number], "chunk"> & { nameVi?: string })[];
+  /** Một khối duy nhất (mọi nguồn trừ Z-Anatomy). */
+  chunk?: Atlas["chunks"][number];
+  /**
+   * Nhiều khối — Z-Anatomy (2026-12-08, kiểm toán C1): khối đơn 22,9 MB của nó
+   * chứa 611 mảnh thuộc 8 hệ, trong đó 6 mảnh xương (xương tai, 0,46 MB) khiến
+   * khung mặc định (hệ xương) kéo cả khối về. Đã chia theo hệ bằng
+   * `scripts/split-z-anatomy-chunk.py`; `chunk` của mỗi mảnh là chỉ số khối
+   * CỤC BỘ trong mảng này. Chạy lại `import-z-anatomy.ts` sẽ sinh manifest một
+   * khối như cũ — phải chạy script chia sau đó.
+   */
+  chunks?: Atlas["chunks"];
+  parts: (Omit<Atlas["parts"][number], "chunk"> & { nameVi?: string; chunk?: number })[];
   /** `partOf`: mã FMA của cha, cho khái niệm ngoài FMA (`ZA-…`) kế thừa nội dung Level 2. */
   concepts: (Atlas["concepts"][number] & { partOf?: string })[];
 };
@@ -80,9 +90,11 @@ export function withSupplements(atlas: Atlas, { keepReplaced = false }: { keepRe
     .map((c) => ({ ...c, elements: c.elements.filter((id) => !removed.has(id)) }))
     .filter((c) => c.elements.length > 0);
   for (const s of SUPPLEMENTS) {
-    const chunk = chunks.length;
-    chunks.push(s.chunk);
-    for (const { nameVi: _vi, ...p } of s.parts) parts.push({ ...p, chunk });
+    const own = s.chunks ?? (s.chunk ? [s.chunk] : []);
+    const base = chunks.length;
+    chunks.push(...own);
+    for (const { nameVi: _vi, chunk: local, ...p } of s.parts)
+      parts.push({ ...p, chunk: base + (local ?? 0) });
     for (const { partOf: _p, ...c } of s.concepts) {
       const existing = concepts.find((x) => x.id === c.id);
       if (existing) existing.elements.push(...c.elements);
