@@ -57,7 +57,15 @@ export default async function UniversePage({
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}
         </h1>
-        <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
+        {/* Hướng dẫn theo loại con trỏ (quét mobile 2026-12-08, L10): bản
+            chuột nói "cuộn để phóng to" — trên điện thoại thao tác là chụm
+            hai ngón; bản cảm ứng hiện đúng ở thiết bị pointer: coarse. */}
+        <p className="mt-2 text-muted-foreground [@media(pointer:coarse)]:hidden">
+          {t("subtitle")}
+        </p>
+        <p className="mt-2 hidden text-muted-foreground [@media(pointer:coarse)]:block">
+          {t("subtitleTouch")}
+        </p>
       </header>
 
       <Universe />
