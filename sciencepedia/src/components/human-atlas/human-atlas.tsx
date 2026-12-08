@@ -83,6 +83,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { AtlasErrorBoundary } from "@/components/human-atlas/atlas-error-boundary";
+import { AtlasCoachMarks } from "@/components/human-atlas/coach-marks";
 import { FpsMeter } from "@/components/human-atlas/fps-meter";
 import { PANEL } from "@/components/human-atlas/panel";
 import { StructureSearch } from "@/components/human-atlas/structure-search";
@@ -1302,6 +1303,10 @@ export function HumanAtlas({
           </span>
         </p>
       )}
+
+      {/* Gợi ý khám phá lần đầu (audit M8): chỉ khi sân khấu đã dùng được,
+          không panel nào đang mở đè lên, và người xem chưa từng đóng nó. */}
+      {usable && !failure && panel === null && !about && <AtlasCoachMarks />}
 
       {/* -------------------------------------------- đang tải / lỗi */}
       {!failure && usable && progress < 100 && (

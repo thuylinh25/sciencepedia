@@ -1664,6 +1664,18 @@
       "attributionHeading": "Data sources",
       "sourcesViewDetails": "View details",
       "disclaimer": "Educational content; not a substitute for medical advice."
+    },
+    "coach": {
+      "ariaLabel": "Human atlas exploring tips",
+      "tapTitle": "Tap any structure",
+      "tapBody": "Click any bone, muscle or organ on the model to see its name, a description, and how it connects to the rest of the body.",
+      "systemsTitle": "Turn on more body systems",
+      "systemsBody": "The atlas starts with just the skeleton. From the Systems panel you can add the muscular, nervous, cardiovascular and other systems — each loads on its own when needed.",
+      "explodeTitle": "Separate the body layers",
+      "explodeBody": "The slider at the bottom of the screen pulls every structure apart, revealing deep parts that a normal view never shows.",
+      "next": "Next",
+      "done": "Got it",
+      "skip": "Skip"
     }
   }
 }
