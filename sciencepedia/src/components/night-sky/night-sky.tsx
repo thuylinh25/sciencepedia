@@ -2090,13 +2090,18 @@ export function NightSky() {
       {/* Lịch chọn ngày/giờ: mở ngay dưới thẻ công cụ khi bấm nút
           giờ, cùng mẫu với form ngày sinh ở dưới. "Bây giờ" trong
           lịch đi qua đúng applyPreset("now") — trả cả khung về mặc
-          định như chip preset — rồi đóng lịch. */}
+          định như chip preset — rồi đóng lịch. Chọn ngày cũng đóng
+          lịch ngay: chọn xong là để nhìn bầu trời của ngày đó, sửa
+          giờ thì mở lại. */}
       {calendarOpen && (
         <SkyCalendar
           tz={tz}
           time={time}
           eventsForMonth={eventsForMonth}
-          onPickDay={pickCalendarDay}
+          onPickDay={(year, month, day) => {
+            pickCalendarDay(year, month, day);
+            setCalendarOpen(false);
+          }}
           onPickTime={pickCalendarTime}
           onNow={() => {
             applyPreset("now");
