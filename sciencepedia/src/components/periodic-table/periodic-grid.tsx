@@ -53,7 +53,7 @@ function Tile({
         } as React.CSSProperties
       }
     >
-      <span className="flex items-start justify-between text-[9px] leading-none text-white/65">
+      <span className="flex items-start justify-between text-[10px] leading-none text-white/65">
         <span>{element.number}</span>
         {inCompare && (
           <span className="size-1.5 rounded-full bg-white" aria-hidden />
@@ -62,7 +62,7 @@ function Tile({
       <span className="text-center font-display text-[15px] leading-none font-bold text-white sm:text-base">
         {element.symbol}
       </span>
-      <span className="truncate text-center text-[8px] leading-tight text-white/70">
+      <span className="truncate text-center text-[10px] leading-tight text-white/70">
         {name}
       </span>
       {/* Tooltip preview khi rê chuột */}
@@ -150,14 +150,14 @@ function MobileTile({
         } as React.CSSProperties
       }
     >
-      <span className="flex items-start justify-between text-[10px] leading-none text-white/65">
+      <span className="flex items-start justify-between text-[11px] leading-none text-white/65">
         <span>{element.number}</span>
         {inCompare && <span className="size-1.5 rounded-full bg-white" aria-hidden />}
       </span>
       <span className="font-display text-lg leading-none font-bold text-white">
         {element.symbol}
       </span>
-      <span className="truncate text-[10px] leading-tight text-white/70">{name}</span>
+      <span className="truncate text-[11px] leading-tight text-white/70">{name}</span>
     </button>
   );
 }
@@ -220,7 +220,7 @@ export function PeriodicGrid({
             <a
               key={category}
               href={`#pt-cat-${category}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/85"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/85"
             >
               <span
                 aria-hidden
