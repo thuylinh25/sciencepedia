@@ -14,14 +14,14 @@ import {
   type ElementCategory,
 } from "@/lib/periodic-table/elements";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { CompareDialog } from "./compare-dialog";
 import { ElementDetail } from "./element-detail";
@@ -268,32 +268,29 @@ export function PeriodicTableExplorer() {
         onRemove={toggleCompare}
       />
 
-      {/* Panel chi tiết */}
-      <Sheet
+      {/* Panel chi tiết — hộp thoại căn giữa (trước đây là ngăn kéo dính phải;
+          chủ sở hữu phản ánh thông tin "bị lệch sang bên phải" nên đổi vị trí,
+          nội dung giữ nguyên) */}
+      <Dialog
         open={selected != null}
         onOpenChange={(open) => {
           if (!open) setSelected(null);
         }}
       >
-        <SheetContent
-          side="right"
-          className="w-full overflow-y-auto sm:max-w-md"
-        >
-          <SheetHeader className="sr-only">
-            <SheetTitle>{selected ? elementName(selected, locale) : ""}</SheetTitle>
-            <SheetDescription>{selected?.symbol}</SheetDescription>
-          </SheetHeader>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[680px]">
+          <DialogHeader className="sr-only">
+            <DialogTitle>{selected ? elementName(selected, locale) : ""}</DialogTitle>
+            <DialogDescription>{selected?.symbol}</DialogDescription>
+          </DialogHeader>
           {selected && (
-            <div className="px-4 pb-6">
-              <ElementDetail
-                element={selected}
-                inCompare={compareNumbers.has(selected.number)}
-                onToggleCompare={toggleCompare}
-              />
-            </div>
+            <ElementDetail
+              element={selected}
+              inCompare={compareNumbers.has(selected.number)}
+              onToggleCompare={toggleCompare}
+            />
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

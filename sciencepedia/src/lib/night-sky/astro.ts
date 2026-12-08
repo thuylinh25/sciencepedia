@@ -82,6 +82,18 @@ export type MoonReport = BodyReport & {
   nextNewMoon: Date | null;
 };
 
+/** Ngưỡng phần sáng của Mặt Trăng mà dưới đó vệt sáng chỉ còn là một
+    lưỡi liềm mảnh: trên trời thật gần như không thấy được, nhất là lúc
+    chạng vạng — Trăng non 1% mà panel QA 2026-12-08 gặp là ví dụ. Một
+    sự thật vật lý thì một ngưỡng duy nhất: tour dùng để không lấy
+    Trăng mờ làm điểm dừng, panel dùng để không hứa "nhìn rõ bằng mắt
+    thường" cho một mặt trăng như vậy. */
+export const MOON_FAINT_ILLUMINATION = 0.05;
+
+export function isMoonFaint(illumFraction: number): boolean {
+  return illumFraction < MOON_FAINT_ILLUMINATION;
+}
+
 export type SkyReport = {
   sun: SunReport;
   moon: MoonReport;

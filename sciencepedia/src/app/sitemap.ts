@@ -9,6 +9,7 @@ import {
   getUntranslatedSlugs,
 } from "@/server/queries";
 import { getGlossarySlugs } from "@/server/glossary";
+import { TOOL_SITEMAP_ENTRIES } from "@/lib/sitemap-tools";
 
 /**
  * Sinh cả hai bản ngôn ngữ cho mỗi đường dẫn, kèm hreflang alternates.
@@ -64,20 +65,19 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
     }),
     ...entry("/categories", { priority: 0.8, lastModified: latest }),
     ...entry("/tags", { priority: 0.5, lastModified: latest }),
-    ...entry("/solar-system", { changeFrequency: "monthly", priority: 0.8 }),
-    ...entry("/space-map", { changeFrequency: "monthly", priority: 0.7 }),
 
-    /* Các công cụ còn lại. Chúng bị bỏ sót chứ không bị loại: cùng hạng với
-       /solar-system và /space-map ngay trên, cùng là trang tĩnh có chữ, và
-       cùng được liệt kê trong menu Công cụ lẫn ở footer. Một trang nằm trong
-       điều hướng mà vắng mặt trong sitemap là một mâu thuẫn tự mình tạo ra. */
-    ...entry("/milky-way", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/universe", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/zoom", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/human-atlas", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/micro-world", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/periodic-table", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/earth-climate", { changeFrequency: "monthly", priority: 0.7 }),
+    /* Mọi công cụ trong registry `SITE_TOOLS` — suy ra từ registry qua
+       `TOOL_SITEMAP_ENTRIES` (xem `src/lib/sitemap-tools.ts`), KHÔNG viết
+       tay ở đây nữa. Bản viết tay đã bỏ sót `/night-sky` (kiểm toán
+       2026-12-08, C4): một trang nằm trong điều hướng mà vắng mặt trong
+       sitemap là một mâu thuẫn tự mình tạo ra, và danh sách chép tay thứ
+       hai thì sớm muộn cũng lệch khỏi registry. */
+    ...TOOL_SITEMAP_ENTRIES.flatMap(({ href, changeFrequency, priority }) =>
+      entry(href, { changeFrequency, priority }),
+    ),
+
+    /* Trang vệ tinh của hub Thế giới vi mô: không đứng một mình trong
+       registry công cụ nên vẫn liệt kê tay ở đây và ngay dưới. */
     ...entry("/animal-cell", { changeFrequency: "monthly", priority: 0.7 }),
     ...entry("/micro-world/red-blood-cell", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/neuron", { changeFrequency: "monthly", priority: 0.6 }),
@@ -111,9 +111,8 @@ function staticEntries(latest?: Date): MetadataRoute.Sitemap {
        một trong ba trang mà bên xét duyệt ứng dụng đi tìm — cùng nhóm với
        /privacy và /terms bên dưới. */
     ...entry("/contact", { changeFrequency: "yearly", priority: 0.4 }),
-    // Nội dung đổi mỗi ngày theo dữ liệu NASA, nên changeFrequency là daily
-    // dù bản thân trang là static.
-    ...entry("/earth-live", { changeFrequency: "daily", priority: 0.7 }),
+    // `/earth-live` nằm trong khối công cụ suy ra ở trên (daily — xem
+    // `sitemap-tools.ts`), không khai lại ở đây để khỏi trùng URL.
 
     /* KHÔNG có trong sitemap, và đó là chủ ý:
          /login /register /forgot-password /reset-password — đã noindex

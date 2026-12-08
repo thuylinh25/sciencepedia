@@ -1,8 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { stripDiacritics } from "@/lib/utils";
-import { cleanQuery } from "@/lib/query-text";
+import {
+  buildHeadlineQuery,
+  toTsQueries,
+} from "@/lib/search-query";
 
 /**
  * Full-text search bằng Postgres — phương án dự phòng khi không có Meilisearch.
@@ -34,47 +36,8 @@ export type SearchHitRow = {
   rank: number;
 };
 
-/**
- * Chuyển câu người dùng gõ thành tsquery.
- *
- * Không dùng `websearch_to_tsquery` với chuỗi thô: nó hiểu cả toán tử OR/-/""
- * mà người dùng không có ý dùng, và một từ sai chính tả sẽ làm rỗng kết quả vì
- * mọi từ được AND với nhau. Ở đây tự dựng truy vấn OR có tiền tố (`:*`) để
- * "vu tru" khớp cả "vũ trụ" lẫn "vũ trụ học".
- *
- * Bỏ dấu bằng chính hàm dùng cho cột searchVector, nếu không hai bên lệch nhau.
- */
-function toTokens(input: string): string[] {
-  // cleanQuery bỏ từ đệm/ra lệnh. Bắt buộc ở đây vì Postgres AND toàn bộ các
-  // từ — chỉ một từ đệm như "tra loi ngan" là đủ làm rỗng kết quả.
-  return stripDiacritics(cleanQuery(input))
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
-    .filter((token) => token.length >= 2)
-    // Giới hạn 12 từ: dài hơn chỉ làm chậm mà không tăng chất lượng
-    .slice(0, 12);
-}
-
-/**
- * Dựng hai biến thể tsquery, dùng theo thứ tự:
- *
- *   AND (`&`) — chính xác: mọi từ phải xuất hiện. "gut & microbiome"
- *   OR  (`|`) — phủ rộng : chỉ cần một từ. Dùng khi AND không ra gì.
- *
- * Vì sao cần cả hai: chỉ dùng OR thì "vu tru" khớp 17/17 bài (bất kỳ bài nào
- * có "vu" hoặc "tru"), làm số kết quả vô nghĩa. Chỉ dùng AND thì một từ gõ sai
- * hoặc một từ đệm còn sót lại sẽ làm rỗng toàn bộ.
- *
- * `:*` cho khớp tiền tố, nhờ đó "vu tru" khớp cả "vu tru hoc".
- */
-function toTsQueries(input: string): { and: string; or: string } | null {
-  const tokens = toTokens(input);
-  if (tokens.length === 0) return null;
-
-  const prefixed = tokens.map((token) => `${token}:*`);
-  return { and: prefixed.join(" & "), or: prefixed.join(" | ") };
-}
+/* Dựng tsquery nằm ở `@/lib/search-query` (module thuần, có test) — module
+   này chỉ còn phần chạm CSDL. */
 
 export type PostgresSearchParams = {
   query: string;
@@ -90,15 +53,20 @@ export async function searchPostgres(
   const queries = toTsQueries(params.query);
   if (!queries) return { hits: [], total: 0 };
 
+  // Truy vấn headline riêng: mang cả dạng có dấu của token để ts_headline
+  // khớp được lexeme có dấu trong văn bản gốc (xem `search-query.ts`).
+  const headlineQuery = buildHeadlineQuery(params.query) ?? queries.or;
+
   // Chính xác trước, phủ rộng sau — chỉ chạy lượt OR khi AND không ra gì
-  const strict = await runSearch(queries.and, params);
+  const strict = await runSearch(queries.and, headlineQuery, params);
   if (strict.total > 0) return strict;
 
-  return runSearch(queries.or, params);
+  return runSearch(queries.or, headlineQuery, params);
 }
 
 async function runSearch(
   tsQuery: string,
+  headlineQuery: string,
   {
     categorySlug,
     limit = 20,
@@ -115,10 +83,10 @@ async function runSearch(
         : `rank DESC, a."views" DESC`;
 
   const categoryFilter = categorySlug
-    ? `AND (c."slug" = $4 OR parent."slug" = $4)`
+    ? `AND (c."slug" = $5 OR parent."slug" = $5)`
     : "";
 
-  const params: unknown[] = [tsQuery, limit, offset];
+  const params: unknown[] = [tsQuery, headlineQuery, limit, offset];
   if (categorySlug) params.push(categorySlug);
 
   const hits = await prisma.$queryRawUnsafe<SearchHitRow[]>(
@@ -137,11 +105,21 @@ async function runSearch(
       a."readingTime",
       a."views",
       a."publishedAt",
+      -- Headline chạy trên văn bản gốc CÓ DẤU (kiểm toán 2026-12-08, C2):
+      -- bản cũ chạy trên sciencepedia_unaccent(summary) nên trích đoạn mất
+      -- hết dấu tiếng Việt. Dạng không dấu chỉ còn dùng để KHỚP (cột
+      -- searchVector + tsquery $1), không còn để HIỂN THỊ. Truy vấn headline
+      -- ($2) mang cả hai dạng token — xem buildHeadlineQuery ở search-query.
+      -- Hai lớp replace lột ký hiệu Markdown in đậm/backtick khỏi trích
+      -- đoạn: tóm tắt biên tập có chứa ký hiệu đó và nguyên văn từng lộ
+      -- thẳng ra trang kết quả. Chỉ lột ở đầu vào của headline, dữ liệu gốc
+      -- không đổi. MaxFragments=1: một đoạn liền mạch duy nhất, không ghép
+      -- nhiều mẩu cách nhau bằng dấu ba chấm lên thẻ kết quả.
       ts_headline(
         'simple',
-        sciencepedia_unaccent(coalesce(a."summary", '')),
-        to_tsquery('simple', $1),
-        'StartSel=<mark>, StopSel=</mark>, MaxWords=40, MinWords=15, ShortWord=2, HighlightAll=FALSE'
+        replace(replace(coalesce(a."summary", ''), '**', ''), chr(96), ''),
+        to_tsquery('simple', $2),
+        'StartSel=<mark>, StopSel=</mark>, MaxWords=40, MinWords=15, ShortWord=2, MaxFragments=1, HighlightAll=FALSE'
       ) AS "headline",
       -- ts_rank_cd (cover density) + normalization 2 (chia theo độ dài tài liệu).
       -- ts_rank thường cộng dồn mọi lần khớp, nên một bài dài nhắc "sao" và
@@ -155,7 +133,7 @@ async function runSearch(
       AND a."searchVector" @@ to_tsquery('simple', $1)
       ${categoryFilter}
     ORDER BY ${orderBy}
-    LIMIT $2 OFFSET $3
+    LIMIT $3 OFFSET $4
     `,
     ...params,
   );

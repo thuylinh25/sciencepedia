@@ -33,12 +33,18 @@ import { Button } from "@/components/ui/button";
  *  3. Không đặt `required`: submit rỗng đi tới `/search?q=` và rơi vào
  *     `SearchDeadEnd` — một trạng thái đã thiết kế, không phải lỗi.
  *
- * ## Vì sao nút vàng thay cho nhãn phím tắt
+ * ## Vì sao nút chữ thay cho nhãn phím tắt
  *
  * Nhãn "Ctrl K" chỉ có nghĩa với người đã biết bảng lệnh tồn tại, và nó chiếm
- * đúng chỗ dễ thấy nhất của ô. Một nút "Khám phá" màu vàng nói được việc phải
- * làm, và trên di động — nơi không có phím tắt nào — nó là thứ duy nhất bấm
- * được.
+ * đúng chỗ dễ thấy nhất của ô. Một nút chữ nói được việc phải làm, và trên di
+ * động — nơi không có phím tắt nào — nó là thứ duy nhất bấm được.
+ *
+ * Nhãn nút là `search.submit` ("Tìm"), KHÔNG mượn `home.heroSearchCta`
+ * ("Khám phá") như bản trước: "Khám phá" đã là tên của menu điều hướng đứng
+ * ngay cạnh trong cùng header, và hai hành động khác nhau mang cùng một nhãn
+ * là va chạm nhãn (kiểm toán 2026-12-08, M9). "Khám phá" dành cho nút mở đầu
+ * hành trình đọc trên hero (`SearchHeroForm`) — cùng lý do ở đó: nút lọc/tìm
+ * lại danh sách thì mang nhãn của thao tác tìm.
  *
  * Dùng `primary` (vàng) chứ không `accent` (xanh) trên nền hero tối: vàng là
  * màu duy nhất trong hệ token bật hẳn lên khỏi nền vũ trụ. Không ghi đè màu
@@ -58,7 +64,6 @@ import { Button } from "@/components/ui/button";
 export async function SearchHeaderForm({ locale }: { locale: Locale }) {
   const t = await getTranslations("nav");
   const ts = await getTranslations("search");
-  const th = await getTranslations("home");
 
   return (
     <form
@@ -117,7 +122,7 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
           variant="secondary"
           className="absolute end-1.5 top-1/2 h-8 -translate-y-1/2 rounded-full px-4 text-sm font-semibold"
         >
-          {th("heroSearchCta")}
+          {ts("submit")}
         </Button>
       </div>
     </form>

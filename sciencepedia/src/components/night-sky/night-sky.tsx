@@ -28,7 +28,10 @@ import {
   MoreHorizontal,
   PanelRightClose,
   PanelRightOpen,
+  Pause,
+  Play,
   Plus,
+  RotateCcw,
   Search,
   Star,
   Sunset,
@@ -90,7 +93,20 @@ import {
   upcomingSkyEvents,
   type SkyEvent,
 } from "@/lib/night-sky/events";
-import { buildTourStops, type TourStop } from "@/lib/night-sky/tour";
+import {
+  buildTourForView,
+  buildTourStops,
+  type TourStop,
+} from "@/lib/night-sky/tour";
+import {
+  remainingMs,
+  startPlayback,
+  stepPlayback,
+  stopFraction,
+  tourDwells,
+  type TourPlayback,
+  type TourPlaybackEvent,
+} from "@/lib/night-sky/tour-player";
 import {
   buildTonightFeed,
   type TonightFeed,
@@ -181,11 +197,24 @@ const SHEET_ORDER: readonly SheetSnap[] = ["peek", "half", "full"];
     bạn sinh.) */
 type ActiveMoment = { dateText: string };
 
-/** Tour đang chạy: các điểm dừng + vị trí hiện tại. */
+/** Tour đang chạy: các điểm dừng + trạng thái máy phát (xem
+ *  `tour-player.ts`: tự lướt theo thời lượng từng điểm, dừng khi
+ *  người đọc chạm vào khung trời, kết thúc ở điểm cuối). */
 type TourState = {
   stops: TourStop[];
-  index: number;
+  playback: TourPlayback;
 };
+
+/** Người đọc có chọn giảm chuyển động ở hệ điều hành không — nếu có,
+ *  tour KHÔNG tự phát: mở màn ở trạng thái dừng, người đọc bấm Tiếp
+ *  thủ công hoặc chủ động bấm Chạy tiếp (tôn trọng prefers-reduced-motion). */
+function tourAutoPlayAllowed(): boolean {
+  return !(
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 /**
  * Số phút GIỜ TƯỜNG trôi qua từ `from` tới `to` tại `tz` — thước đo của
@@ -686,7 +715,9 @@ export function NightSky() {
      sao không nằm trong danh sách điểm này — chúng là VÙNG, chọn qua
      kênh riêng `pickConstellationAt` ở dưới theo ranh giới IAU. Sao
      chổi Halley không nằm trong danh sách — nó không thuộc danh mục
-     chọn bằng tìm kiếm. */
+     chọn bằng tìm kiếm. Thiên thể sâu (từ 2026-12-08) vào danh sách
+     điểm như sao: vị trí của chúng trong ảnh khảo sát là thật, khớp
+     trong không gian màn hình nên bấm trúng là chọn được. */
   const pickCandidates = useMemo<PickCandidate[]>(() => {
     if (!engine || !report) return [];
     const out: PickCandidate[] = [];
@@ -700,7 +731,7 @@ export function NightSky() {
     }
     for (const entry of SKY_CATALOG) {
       if (
-        entry.type !== "star" ||
+        (entry.type !== "star" && entry.type !== "dso") ||
         entry.raHours === undefined ||
         entry.decDeg === undefined
       ) {
@@ -842,7 +873,7 @@ export function NightSky() {
       };
     }
     if (selected.raHours !== undefined && selected.decDeg !== undefined) {
-      if (selected.type === "star") {
+      if (selected.type === "star" || selected.type === "dso") {
         const star = starReport(
           engine,
           selected.raHours,
@@ -1524,16 +1555,33 @@ export function NightSky() {
   const startTour = useCallback(() => {
     if (!report) return;
     setPlaying(false);
-    const built = buildTourStops(report);
+    /* Dựng tour từ ĐÚNG báo cáo panel đang hiển thị qua
+       `buildTourForView` — ban ngày là báo cáo hoàng hôn, không phải
+       báo cáo giờ đang xem: số thiên thể panel hứa phải là số điểm
+       dừng tour chạy thật. Trước đây hàm này luôn dựng từ `report`
+       nên ban ngày tour chạy ngay giữa trời sáng, mở đầu bằng bất cứ
+       thiên thể nào đang ở trên chân trời lúc đó (kể cả Trăng non),
+       và lệch số với panel (QA production 2026-12-08). */
+    const built = buildTourForView(report, eveningReport);
     if (!built.enough) {
       setTour(null);
       setTourNotice(true);
       return;
     }
     setTourNotice(false);
-    setTour({ stops: built.stops, index: 0 });
+    /* Ban ngày: nhảy giờ đang xem tới đúng mốc hoàng hôn mà báo cáo
+       tối được tính tại đó — lời hứa "nhảy tới hoàng hôn" của nút xem
+       trước, và khung trời khớp với tour vừa dựng. Ban đêm
+       (`eveningReport` null) giữ nguyên giờ đang xem như trước. */
+    if (eveningReport && report.sun.sunset) {
+      setViewedTime(report.sun.sunset);
+    }
+    setTour({
+      stops: built.stops,
+      playback: startPlayback(tourAutoPlayAllowed()),
+    });
     setSheetSnap("peek");
-  }, [report]);
+  }, [report, eveningReport, setViewedTime]);
 
   /* Sau cú nhảy hoàng hôn theo lời đề nghị của tour: báo cáo mới về thì
      dựng tour từ chính báo cáo đó. */
@@ -1543,28 +1591,81 @@ export function NightSky() {
     setTourPendingSunset(false);
     if (built.enough) {
       setTourNotice(false);
-      setTour({ stops: built.stops, index: 0 });
+      setTour({
+        stops: built.stops,
+        playback: startPlayback(tourAutoPlayAllowed()),
+      });
       setSheetSnap("peek");
     }
     // Vẫn không đủ (vùng cực, ngày trắng…): giữ nguyên thẻ đề nghị.
   }, [report, tourPendingSunset]);
 
   /* Vào một điểm dừng thiên thể = chọn thiên thể đó: panel nạp dữ liệu
-     của nó và khung trời xoay tới, như người đọc tự chọn trong danh sách. */
-  const tourIndex = tour?.index;
+     của nó và khung trời xoay tới, như người đọc tự chọn trong danh sách.
+     Hiệu ứng chỉ chạy theo SỐ THỨ TỰ điểm dừng (không theo từng nhịp
+     tick của máy phát) — đọc stops qua ref để tick 100 ms không kích
+     lại việc chọn. */
+  const tourStopsRef = useRef<TourStop[]>([]);
+  tourStopsRef.current = tour?.stops ?? [];
+  const tourIndex = tour?.playback.index;
   useEffect(() => {
-    if (!tour || tourIndex === undefined) return;
-    const stop = tour.stops[tourIndex];
+    if (tourIndex === undefined) return;
+    const stop = tourStopsRef.current[tourIndex];
     if (stop?.kind === "object") {
       const entry = findCatalogEntry(stop.body.toLowerCase());
       if (entry) selectObjectRef.current(entry);
     }
-  }, [tour, tourIndex]);
+  }, [tourIndex]);
 
   const endTour = useCallback(() => {
     setTour(null);
     setSelected(null);
   }, []);
+
+  /* ---------------- Máy phát tour (PR-D) ----------------
+     Mọi chuyển đổi phát/dừng/nhảy điểm đi qua một cửa `dispatchTour`
+     để component không tự cộng trừ thời gian: máy thuần ở
+     `tour-player.ts` quyết định, component chỉ bơm tick + vẽ. */
+  const tourFactLengthOf = useCallback(
+    (stop: TourStop): number => {
+      if (stop.kind !== "object") return 0;
+      const entry = findCatalogEntry(stop.body.toLowerCase());
+      if (!entry) return 0;
+      return (isEnglish ? entry.factEn : entry.factVi)?.length ?? 0;
+    },
+    [isEnglish],
+  );
+
+  const dispatchTour = useCallback(
+    (event: TourPlaybackEvent) => {
+      setTour((current) => {
+        if (!current) return current;
+        const playback = stepPlayback(
+          current.playback,
+          event,
+          tourDwells(current.stops, tourFactLengthOf),
+        );
+        return playback === current.playback
+          ? current
+          : { ...current, playback };
+      });
+    },
+    [tourFactLengthOf],
+  );
+
+  const tourPlaying = tour?.playback.phase === "playing";
+  useEffect(() => {
+    if (!tourPlaying) return;
+    const id = window.setInterval(
+      () => dispatchTour({ type: "tick", dtMs: 100 }),
+      100,
+    );
+    return () => window.clearInterval(id);
+  }, [tourPlaying, dispatchTour]);
+
+  const currentTourDwells = tour
+    ? tourDwells(tour.stops, tourFactLengthOf)
+    : [];
 
   /* ---------------- S1: yêu thích thiên thể ----------------
      Chỉ người đã đăng nhập mới có dữ liệu phía server; khách thì
@@ -1651,7 +1752,7 @@ export function NightSky() {
     </Button>
   );
 
-  const tourStop: TourStop | undefined = tour?.stops[tour.index];
+  const tourStop: TourStop | undefined = tour?.stops[tour.playback.index];
   const tourLiveBody =
     tourStop?.kind === "object" && report
       ? tourStop.body === "Moon"
@@ -1976,12 +2077,32 @@ export function NightSky() {
       <div
         ref={frameRef}
         onPointerMove={wakeHud}
-        onPointerDown={() => {
+        onPointerDown={(event) => {
           // Người đọc kéo tay thì cảm biến nhường 3 giây, không
           // giành lại hướng nhìn ngay giữa thao tác.
           if (sensorStateRef.current)
             sensorStateRef.current.suspendedUntil =
               performance.now() + 3000;
+          // Tour đang tự phát mà người đọc chạm vào CHÍNH khung trời
+          // (canvas của engine, id night-sky-starmap) để kéo/zoom/
+          // chọn thiên thể: tour nhường quyền ngay — dừng tự phát,
+          // chỉ chạy tiếp khi người đọc bấm Chạy tiếp trên thẻ tour.
+          // Chạm vào thẻ công cụ/thẻ tour/sàn điều khiển không tính.
+          if (
+            tourPlaying &&
+            (event.target as HTMLElement).closest?.("#night-sky-starmap")
+          ) {
+            dispatchTour({ type: "grab" });
+          }
+        }}
+        onWheel={(event) => {
+          // Zoom bằng bánh xe cũng là giành quyền điều khiển trời.
+          if (
+            tourPlaying &&
+            (event.target as HTMLElement).closest?.("#night-sky-starmap")
+          ) {
+            dispatchTour({ type: "grab" });
+          }
         }}
         className="absolute inset-0 flex scroll-mt-16 flex-col overflow-hidden bg-gradient-to-b from-[#0a1030] via-[#060a20] to-[#03040c] shadow-[inset_0_0_120px_rgba(0,0,0,0.55)] lg:scroll-mt-20"
       >
@@ -2347,112 +2468,221 @@ export function NightSky() {
                 </div>
               )}
 
-              {/* Thẻ tour: lời dẫn từng điểm dừng + trắc nghiệm cuối tour. */}
+              {/* Thẻ tour điện ảnh (PR-D): tên + fact của điểm dừng
+                  hiện tại trình bày lớn, thanh tiến độ theo thời
+                  lượng điểm dừng, đồng hồ tự lướt do máy phát ở
+                  `tour-player.ts` điều khiển. Đếm điểm dừng theo
+                  THIÊN THỂ như panel "Tối nay" — điểm mở đầu ghi
+                  nhãn riêng, không tính vào số điểm dừng. */}
               {tour && tourStop && (
-                <div className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-xs overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-medium tracking-wide text-white/70 uppercase">
-                      {t("tourStopOf", {
-                        k: tour.index + 1,
-                        n: tour.stops.length,
-                      })}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={endTour}
-                      aria-label={t("tourEnd")}
-                      className="rounded-full p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-                    >
-                      <X className="size-4" aria-hidden />
-                    </button>
-                  </div>
+                <div className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
+                  {(() => {
+                    const objectCount = tour.stops.length - 1;
+                    const playback = tour.playback;
+                    const isDone = playback.phase === "done";
+                    const remain = remainingMs(playback, currentTourDwells);
+                    const remainLabel =
+                      remain >= 90_000
+                        ? t("tourRemainingMin", {
+                            minutes: Math.round(remain / 60_000),
+                          })
+                        : t("tourRemainingSec", {
+                            seconds: Math.max(1, Math.round(remain / 1000)),
+                          });
+                    return (
+                      <>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[11px] font-medium tracking-wide text-white/70 uppercase">
+                            {isDone
+                              ? t("tourStart")
+                              : tourStop.kind === "intro"
+                                ? t("tourIntroStep", { count: objectCount })
+                                : t("tourStopOf", {
+                                    k: playback.index,
+                                    n: objectCount,
+                                  })}
+                          </span>
+                          <span className="flex items-center gap-2">
+                            {!isDone && (
+                              <span className="text-[11px] font-medium text-white/55 tabular-nums">
+                                {remainLabel}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={endTour}
+                              aria-label={t("tourEnd")}
+                              className="rounded-full p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                            >
+                              <X className="size-4" aria-hidden />
+                            </button>
+                          </span>
+                        </div>
 
-                  {tourStop.kind === "intro" && (
-                    <div className="mt-2">
-                      <h3 className="font-display text-base font-bold">
-                        {t("tourIntroTitle")}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-white/85">
-                        {t("tourIntroBody")}
-                      </p>
-                    </div>
-                  )}
+                        {isDone ? (
+                          <div className="mt-2">
+                            <h3 className="font-display text-xl font-bold">
+                              {t("tourDoneTitle")}
+                            </h3>
+                            <p className="mt-1 text-sm leading-relaxed text-white/85">
+                              {t("tourDoneBody", { count: objectCount })}
+                            </p>
+                          </div>
+                        ) : tourStop.kind === "intro" ? (
+                          <div className="mt-2">
+                            <h3 className="font-display text-xl font-bold">
+                              {t("tourIntroTitle")}
+                            </h3>
+                            <p className="mt-1 text-sm leading-relaxed text-white/85">
+                              {t("tourIntroBody")}
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="mt-2">
+                            <h3 className="font-display text-xl font-bold">
+                              {(() => {
+                                const entry = findCatalogEntry(
+                                  tourStop.body.toLowerCase(),
+                                );
+                                return entry
+                                  ? isEnglish
+                                    ? entry.nameEn
+                                    : entry.nameVi
+                                  : tourStop.body;
+                              })()}
+                            </h3>
+                            <p className="mt-1 text-sm leading-relaxed text-white/85">
+                              {(() => {
+                                const entry = findCatalogEntry(
+                                  tourStop.body.toLowerCase(),
+                                );
+                                return entry
+                                  ? isEnglish
+                                    ? entry.factEn
+                                    : entry.factVi
+                                  : "";
+                              })()}
+                            </p>
+                            {tourLiveBody && (
+                              <p className="mt-2 text-xs font-medium text-white/70">
+                                {t("tourLiveLine", {
+                                  alt: fmtDegrees(tourLiveBody.altitudeDeg),
+                                  dir: isEnglish
+                                    ? tourLiveBody.compassEn
+                                    : tourLiveBody.compassVi,
+                                })}
+                              </p>
+                            )}
+                          </div>
+                        )}
 
-                  {tourStop.kind === "object" && (
-                    <div className="mt-2">
-                      <h3 className="font-display text-base font-bold">
-                        {(() => {
-                          const entry = findCatalogEntry(
-                            tourStop.body.toLowerCase(),
-                          );
-                          return entry
-                            ? isEnglish
-                              ? entry.nameEn
-                              : entry.nameVi
-                            : tourStop.body;
-                        })()}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-white/85">
-                        {(() => {
-                          const entry = findCatalogEntry(
-                            tourStop.body.toLowerCase(),
-                          );
-                          return entry
-                            ? isEnglish
-                              ? entry.factEn
-                              : entry.factVi
-                            : "";
-                        })()}
-                      </p>
-                      {tourLiveBody && (
-                        <p className="mt-2 text-xs font-medium text-white/70">
-                          {t("tourLiveLine", {
-                            alt: fmtDegrees(tourLiveBody.altitudeDeg),
-                            dir: isEnglish
-                              ? tourLiveBody.compassEn
-                              : tourLiveBody.compassVi,
-                          })}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                        {playback.phase === "paused" && (
+                          <p className="mt-2 text-xs leading-relaxed text-amber-100/85">
+                            {t("tourPausedNote")}
+                          </p>
+                        )}
 
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      disabled={tour.index === 0}
-                      onClick={() =>
-                        setTour((current) =>
-                          current
-                            ? { ...current, index: current.index - 1 }
-                            : current,
-                        )
-                      }
-                    >
-                      {t("tourPrev")}
-                    </Button>
-                    {tour.index >= tour.stops.length - 1 ? (
-                      <Button type="button" size="sm" onClick={endTour}>
-                        {t("tourEnd")}
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() =>
-                          setTour((current) =>
-                            current
-                              ? { ...current, index: current.index + 1 }
-                              : current,
-                          )
-                        }
-                      >
-                        {t("tourNext")}
-                      </Button>
-                    )}
-                  </div>
+                        <div
+                          className="mt-3 h-1 overflow-hidden rounded-full bg-white/15"
+                          role="progressbar"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.round(
+                            stopFraction(playback, currentTourDwells) * 100,
+                          )}
+                        >
+                          <div
+                            className="h-full rounded-full bg-amber-300 transition-[width] duration-150 ease-linear"
+                            style={{
+                              width: `${Math.round(stopFraction(playback, currentTourDwells) * 100)}%`,
+                            }}
+                          />
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            disabled={playback.index === 0 && !isDone}
+                            onClick={() => dispatchTour({ type: "prev" })}
+                          >
+                            {t("tourPrev")}
+                          </Button>
+                          {isDone ? (
+                            <>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  dispatchTour({
+                                    type: "restart",
+                                    auto: tourAutoPlayAllowed(),
+                                  })
+                                }
+                              >
+                                <RotateCcw className="size-4" />
+                                {t("tourRestart")}
+                              </Button>
+                              <Button type="button" size="sm" onClick={endTour}>
+                                {t("tourEnd")}
+                              </Button>
+                            </>
+                          ) : (
+                            <>
+                              {playback.phase === "playing" ? (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() =>
+                                    dispatchTour({ type: "pause" })
+                                  }
+                                >
+                                  <Pause className="size-4" />
+                                  {t("tourPause")}
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() =>
+                                    dispatchTour({ type: "resume" })
+                                  }
+                                >
+                                  <Play className="size-4" />
+                                  {t("tourResume")}
+                                </Button>
+                              )}
+                              {playback.index >= tour.stops.length - 1 ? (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() =>
+                                    dispatchTour({ type: "next" })
+                                  }
+                                >
+                                  {t("tourFinish")}
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() =>
+                                    dispatchTour({ type: "next" })
+                                  }
+                                >
+                                  {t("tourNext")}
+                                </Button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               )}
             </div>

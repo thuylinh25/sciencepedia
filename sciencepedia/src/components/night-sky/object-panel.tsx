@@ -4,12 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Star } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-
-import type {
-  BodyMagnitudeDistance,
-  BodyReport,
-  MoonReport,
-  StarReport,
+import {
+  isMoonFaint,
+  type BodyMagnitudeDistance,
+  type BodyReport,
+  type MoonReport,
+  type StarReport,
 } from "@/lib/night-sky/astro";
 import {
   findCatalogEntry,
@@ -30,8 +30,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 /** Dữ liệu đã tính cho thiên thể đang chọn: thiên thể hệ Mặt Trời đi qua
-    báo cáo mọc/lặn của `astro.ts`; sao và chòm sao chỉ có độ cao/phương vị
-    của điểm cố định (tâm chòm / vị trí sao). */
+    báo cáo mọc/lặn của `astro.ts`; sao, thiên thể sâu và chòm sao chỉ có
+    độ cao/phương vị của điểm cố định (tâm chòm / vị trí thiên thể). */
 export type SelectedObjectData =
   | { kind: "body"; report: BodyReport; magDist: BodyMagnitudeDistance }
   | {
@@ -40,9 +40,9 @@ export type SelectedObjectData =
       azimuthDeg: number;
       compassVi: string;
       compassEn: string;
-      /** Sao cố định có thêm báo cáo đầy đủ (toạ độ theo thời điểm +
-          mọc/lặn qua kinh tuyến) cho thẻ thông tin; tâm chòm sao thì
-          chỉ có độ cao/phương vị như cũ. */
+      /** Sao và thiên thể sâu có thêm báo cáo đầy đủ (toạ độ theo thời
+          điểm + mọc/lặn qua kinh tuyến) cho thẻ thông tin; tâm chòm
+          sao thì chỉ có độ cao/phương vị như cũ. */
       star?: StarReport;
     };
 
@@ -101,7 +101,19 @@ export function ObjectPanel({
           ? t("typePlanet")
           : entry.type === "star"
             ? t("typeStar")
-            : t("typeConstellation");
+            : entry.type === "dso"
+              ? t(
+                  entry.dsoKind === "galaxy"
+                    ? "typeGalaxy"
+                    : entry.dsoKind === "nebula"
+                      ? "typeNebula"
+                      : entry.dsoKind === "open-cluster"
+                        ? "typeOpenCluster"
+                        : entry.dsoKind === "globular-cluster"
+                          ? "typeGlobularCluster"
+                          : "typeSupernovaRemnant",
+                )
+              : t("typeConstellation");
 
   const feasibility = (): string => {
     if (!data || altitude === null) return "";
@@ -121,6 +133,14 @@ export function ObjectPanel({
       case "sun":
         return t("feasibilitySun");
       case "moon":
+        /* Trăng non dưới ngưỡng mờ (~5% mặt sáng) thì không được hứa
+           "nhìn rõ bằng mắt thường": lưỡi liềm gần như vô hình dù
+           đang ở trên chân trời (QA production 2026-12-08). */
+        if (moon && isMoonFaint(moon.illumFraction)) {
+          return t("feasibilityMoonFaint", {
+            pct: Math.max(1, Math.round(moon.illumFraction * 100)),
+          });
+        }
         return t("feasibilityNakedEye");
       case "planet":
         if (entry.body === "Mercury") return t("feasibilityMercury");
@@ -133,6 +153,17 @@ export function ObjectPanel({
         if (mag <= 2.5) return t("feasibilityStar");
         return t("feasibilityStarFaint");
       }
+      case "dso": {
+        // Thiên thể sâu là vật thể MỞ RỘNG: cùng một cấp sao tích phân
+        // khó thấy hơn sao điểm, nên các mốc nới hơn thang của sao —
+        // M45 (1,6) và M31/M42 (3,4–4,0) thấy bằng mắt thường ở trời
+        // tối, M13 (5,8) là đất của ống nhòm, phần còn lại cần kính.
+        const mag = entry.magnitude ?? 9;
+        if (mag <= 2) return t("feasibilityNakedEye");
+        if (mag <= 4.5) return t("feasibilityStar");
+        if (mag <= 6.5) return t("feasibilityBinoculars");
+        return t("feasibilityTelescope");
+      }
       case "constellation":
         return t("feasibilityConstellation");
       default:
@@ -143,25 +174,33 @@ export function ObjectPanel({
   const numFmt = (opts?: Intl.NumberFormatOptions) =>
     new Intl.NumberFormat(isEnglish ? "en-US" : "vi-VN", opts);
 
-  /** Khoảng cách của sao theo năm ánh sáng, định dạng một lần để ô
-      thống kê và hộp thời gian ánh sáng dùng chung một con số. Sao gần
-      giữ nhiều chữ số lẻ (Sirius 8,61), sao xa làm tròn nguyên (548). */
-  const starYearsText =
-    entry.type === "star" && entry.distanceLy !== undefined
+  /** Sao và thiên thể sâu đều mang khoảng cách danh mục theo năm ánh
+      sáng (khác hẳn khoảng cách SỐNG của thiên thể hệ Mặt Trời). */
+  const catalogDistanceLy =
+    entry.type === "star" || entry.type === "dso"
+      ? entry.distanceLy
+      : undefined;
+
+  /** Khoảng cách danh mục, định dạng một lần để ô thống kê và hộp thời
+      gian ánh sáng dùng chung một con số. Thiên thể gần giữ nhiều chữ
+      số lẻ (Sirius 8,61), thiên thể xa làm tròn nguyên (548). */
+  const distanceYearsText =
+    catalogDistanceLy !== undefined
       ? numFmt({
           maximumFractionDigits:
-            entry.distanceLy < 20 ? 2 : entry.distanceLy < 100 ? 1 : 0,
-        }).format(entry.distanceLy)
+            catalogDistanceLy < 20 ? 2 : catalogDistanceLy < 100 ? 1 : 0,
+        }).format(catalogDistanceLy)
       : null;
 
   const hostConstellation =
-    entry.type === "star" && entry.constellationId
+    (entry.type === "star" || entry.type === "dso") && entry.constellationId
       ? findCatalogEntry(entry.constellationId)
       : undefined;
 
-  /** Đoạn kể biên tập của chính thiên thể (9 thiên thể hệ Mặt Trời có
-      sẵn; sao mới có cho sao đã viết riêng — đầu tiên là Betelgeuse).
-      Sao chưa có đoạn kể thì thẻ dùng câu ghép trung tính như cũ. */
+  /** Đoạn kể biên tập của chính thiên thể (9 thiên thể hệ Mặt Trời và
+      8 thiên thể sâu có sẵn; sao mới có cho sao đã viết riêng — đầu
+      tiên là Betelgeuse). Sao chưa có đoạn kể thì thẻ dùng câu ghép
+      trung tính như cũ. */
   const storyText = isEnglish ? entry.descriptionEn : entry.descriptionVi;
   const hasStory =
     Boolean(storyText) && entry.type !== "constellation";
@@ -172,9 +211,10 @@ export function ObjectPanel({
 
   /**
    * Hộp thời gian ánh sáng: với thiên thể hệ Mặt Trời là khoảng cách
-   * SỐNG tại thời điểm đang xem quy ra thời gian ánh sáng; với sao là
-   * khoảng cách danh mục (năm ánh sáng = số năm ánh sáng đã đi), kèm
-   * khung thế kỷ khi năm khởi hành đủ xa và còn trong Công nguyên.
+   * SỐNG tại thời điểm đang xem quy ra thời gian ánh sáng; với sao và
+   * thiên thể sâu là khoảng cách danh mục (năm ánh sáng = số năm ánh
+   * sáng đã đi), kèm khung thế kỷ khi năm khởi hành đủ xa và còn trong
+   * Công nguyên.
    */
   let lightBox: { main: string; sub: string } | null = null;
   if (data?.kind === "body") {
@@ -194,25 +234,23 @@ export function ObjectPanel({
       main: t("lightTimeBody", { name, duration: durationText }),
       sub: t("lightDistanceNow", { distance: distanceText }),
     };
-  } else if (
-    entry.type === "star" &&
-    entry.distanceLy !== undefined &&
-    starYearsText !== null
-  ) {
-    const era = lightDepartureEra(entry.distanceLy, viewedTime);
+  } else if (catalogDistanceLy !== undefined && distanceYearsText !== null) {
+    const era = lightDepartureEra(catalogDistanceLy, viewedTime);
     lightBox = {
       main: era
         ? t("lightTimeStarEra", {
             name,
-            years: starYearsText,
+            years: distanceYearsText,
             century: isEnglish
               ? centuryOrdinalEn(era.century)
               : String(era.century),
           })
-        : t("lightTimeStar", { name, years: starYearsText }),
+        : t("lightTimeStar", { name, years: distanceYearsText }),
       sub:
-        t("lightDistanceStar", { ly: starYearsText }) +
-        (entry.distanceApprox ? ` · ${t("lightDistanceApproxNote")}` : ""),
+        t("lightDistanceStar", { ly: distanceYearsText }) +
+        (entry.distanceApprox
+          ? ` · ${t(entry.type === "dso" ? "lightDistanceApproxNoteDso" : "lightDistanceApproxNote")}`
+          : ""),
     };
   }
 
@@ -274,16 +312,22 @@ export function ObjectPanel({
       });
     }
   }
-  if (entry.type === "star" && entry.magnitude !== undefined) {
+  if (
+    (entry.type === "star" || entry.type === "dso") &&
+    entry.magnitude !== undefined
+  ) {
     stats.push({
       label: t("statMagnitude"),
       value: entry.magnitude.toFixed(2),
     });
   }
-  if (entry.type === "star" && starYearsText !== null) {
+  if (
+    (entry.type === "star" || entry.type === "dso") &&
+    distanceYearsText !== null
+  ) {
     stats.push({
       label: t("statDistance"),
-      value: `${entry.distanceApprox ? "≈ " : ""}${starYearsText} ${t("unitLightYears")}`,
+      value: `${entry.distanceApprox ? "≈ " : ""}${distanceYearsText} ${t("unitLightYears")}`,
     });
   }
   if (entry.type === "star" && entry.spectralType) {
@@ -292,7 +336,23 @@ export function ObjectPanel({
       value: entry.spectralType,
     });
   }
-  if (entry.type === "star" && hostConstellation) {
+  if (entry.type === "dso" && entry.angularSizeArcmin !== undefined) {
+    // Đường kính biểu kiến lớn nhất: từ 90′ trở lên đọc theo độ cho
+    // trực quan (M31 ≈ 3,0° — gấp sáu lần Trăng tròn), dưới đó giữ
+    // phút cung như các danh mục vẫn ghi.
+    const size = entry.angularSizeArcmin;
+    stats.push({
+      label: t("statAngularSize"),
+      value:
+        size >= 90
+          ? `${numFmt({ maximumFractionDigits: 1 }).format(size / 60)}°`
+          : `${numFmt({ maximumFractionDigits: Number.isInteger(size) ? 0 : 1 }).format(size)}′`,
+    });
+  }
+  if (
+    (entry.type === "star" || entry.type === "dso") &&
+    hostConstellation
+  ) {
     stats.push({
       label: t("statConstellation"),
       value: isEnglish ? hostConstellation.nameEn : hostConstellation.nameVi,

@@ -52,7 +52,9 @@ type WorldId = "micro" | "earth" | "cosmos";
 
 type ExploreCard = {
   id: string;
-  href: string;
+  /** Đích của thẻ. Chỉ vắng ở thẻ khái niệm (`soon`): chưa có trang thì
+   * không khai đích — xem ghi chú ở thẻ earthquake và `CardLink`. */
+  href?: string;
   /** Ảnh nền, đã cắt sẵn 16:10 — xem `scripts` trong ghi chú commit */
   image: string;
   emoji: string;
@@ -327,7 +329,10 @@ const CARDS: ExploreCard[] = [
     world: "earth",
     span: 6,
     soon: true,
-    href: "/earthquakes",
+    // KHÔNG khai href: route /earthquakes chưa tồn tại. Thẻ "sắp có" render
+    // tĩnh nên href chết không lộ ra hôm nay, nhưng nó là ngòi nổ — ai lật
+    // cờ `soon` mà quên sửa đích là trang chủ có link chết (kiểm toán
+    // 2026-12-08, M10). Khi công cụ ra mắt thật, thêm href đúng route.
     image: assetUrl("earth-bluemarble.jpg"),
     emoji: "🌋",
     accent: "#34d399",
@@ -453,7 +458,7 @@ function CardLink({
   className?: string;
   children: ReactNode;
 }) {
-  if (card.soon) {
+  if (card.soon || !card.href) {
     return <div className={className}>{children}</div>;
   }
   if (card.external) {

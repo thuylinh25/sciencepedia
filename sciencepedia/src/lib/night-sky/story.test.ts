@@ -18,7 +18,7 @@ import {
  * ~8,3 phút, Sao Thổ ~75 phút, Sao Hải Vương ~4,2 giờ).
  */
 
-test("ánh xạ Soi sâu: Betelgeuse là mục giao nhau duy nhất hiện nay", () => {
+test("ánh xạ Soi sâu: Betelgeuse và 8 thiên thể sâu nối được, còn lại thì không", () => {
   assert.equal(skyTargetForCatalogId("star-betelgeuse"), "betelgeuse");
   // Các mục không có đích sâu thật thì không được có nút.
   assert.equal(skyTargetForCatalogId("star-sirius"), null);
@@ -26,6 +26,19 @@ test("ánh xạ Soi sâu: Betelgeuse là mục giao nhau duy nhất hiện nay",
   assert.equal(skyTargetForCatalogId("moon"), null);
   assert.equal(skyTargetForCatalogId("const-orion"), null);
   assert.equal(skyTargetForCatalogId("không-tồn-tại"), null);
+});
+
+test("ánh xạ Soi sâu phủ đúng 8 thiên thể sâu đã duyệt, đích cùng slug", () => {
+  const approved = ["m31", "m42", "m45", "m13", "m51", "m104", "m1", "m87"];
+  for (const slug of approved) {
+    assert.equal(skyTargetForCatalogId(`dso-${slug}`), slug);
+  }
+  // Toàn bảng: 1 sao (Betelgeuse) + 8 thiên thể sâu, không mục thứ mười
+  // nào lọt vào — thêm đích mới phải là quyết định tường minh.
+  assert.deepEqual(
+    Object.keys(DEEP_SKY_TARGET_BY_CATALOG_ID).sort(),
+    ["star-betelgeuse", ...approved.map((slug) => `dso-${slug}`)].sort(),
+  );
 });
 
 test("mọi đích trong bảng ánh xạ đều còn tồn tại trong SKY_TARGETS", () => {

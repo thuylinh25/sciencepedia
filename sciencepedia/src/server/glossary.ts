@@ -74,6 +74,30 @@ export const getGlossarySlugs = cache(async () =>
   }),
 );
 
+/**
+ * Tiêu đề mọi mục từ — cho nhóm "Công cụ & khái niệm" trên trang kết quả
+ * tìm kiếm (kiểm toán 2026-12-08, C3): tìm kiếm bài viết không chạm được
+ * tới thuật ngữ, nên trang /search khớp tĩnh ngay lúc render.
+ *
+ * Lỗi thì trả mảng rỗng, cùng luật với `getGlossaryForMarkdown`: từ điển là
+ * lớp phụ, hỏng thì nhóm đích chỉ thiếu phần khái niệm — trang tìm kiếm
+ * không được sập theo.
+ */
+export const getGlossaryTermTitles = cache(async () => {
+  try {
+    return await prisma.glossaryTerm.findMany({
+      select: { slug: true, term: true, termEn: true },
+      orderBy: { term: "asc" },
+    });
+  } catch (error) {
+    console.error(
+      "[glossary] không đọc được tiêu đề thuật ngữ:",
+      (error as Error).message,
+    );
+    return [];
+  }
+});
+
 const RELATED_LIMIT = 5;
 
 /**
