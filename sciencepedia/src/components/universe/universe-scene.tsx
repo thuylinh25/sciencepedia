@@ -205,6 +205,14 @@ function Landmarks({
       {COSMIC_LANDMARKS.map((landmark) => {
         const position = landmarkPosition(landmark);
         const home = landmark.tier === "home";
+        /* Trong hành trình thu phóng (có targetRef), vòng bấm của hành
+           trình ngồi đúng điểm nhà với đường kính 44px trên màn hình:
+           nhãn "Ngân Hà" ở độ cao thường sẽ dính sát vào vòng đó, trông
+           như hai điều khiển dính làm một (quét mobile 2026-12-08, L13).
+           Nâng nhãn nhà thêm 0,5 đơn vị chỉ trong ngữ cảnh này — trang
+           Vũ trụ độc lập giữ nguyên. */
+        const labelY =
+          landmarkLabelY(home) + (home && targetRef ? 0.5 : 0);
         const color =
           landmark.tier === "home"
             ? "#fde047"
@@ -245,9 +253,9 @@ function Landmarks({
 
                 {/* Cuống nối chấm với nhãn. Không có nó thì cái nhãn chỉ là
                     một viên thuốc lơ lửng gần đó, không chỉ đích xác chấm nào. */}
-                <mesh position={[0, landmarkLabelY(true) / 2 + 0.14, 0]} renderOrder={10}>
+                <mesh position={[0, labelY / 2 + 0.14, 0]} renderOrder={10}>
                   <cylinderGeometry
-                    args={[0.014, 0.014, landmarkLabelY(true) - 0.28, 6]}
+                    args={[0.014, 0.014, labelY - 0.28, 6]}
                   />
                   <meshBasicMaterial
                     color="#fde047"
@@ -278,7 +286,7 @@ function Landmarks({
 
             {showLabels && !hiddenLabels.has(landmark.id) && (
               <Html
-                position={[0, landmarkLabelY(home), 0]}
+                position={[0, labelY, 0]}
                 center
                 distanceFactor={LANDMARK_FACTOR}
                 zIndexRange={[20, 0]}

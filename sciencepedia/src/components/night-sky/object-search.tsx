@@ -103,7 +103,7 @@ export function ObjectSearch({
                 key={id}
                 type="button"
                 onClick={() => pick(entry)}
-                className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-10 items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:min-h-0"
               >
                 {locale === "en" ? entry.nameEn : entry.nameVi}
               </button>

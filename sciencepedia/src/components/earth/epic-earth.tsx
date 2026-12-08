@@ -351,13 +351,12 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
   return (
     <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a1730] via-[#050a18] to-[#02030a] p-6 sm:p-8">
       <header className="max-w-2xl">
-        {/* Không emoji trong tiêu đề (Hallmark gate 30a, polish 2026-10-28):
-            emoji thay icon bị cấm, và ở đây nó đứng trong chính H2. Ảnh EPIC
-            thật ngay dưới là hình ảnh của mục này. */}
-        <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          {vi ? "Trái Đất nhìn từ điểm L1" : "Earth from the L1 point"}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-white/65">
+        {/* Không còn h2 ở đây (quét mobile 2026-12-08, L9): nó lặp nguyên
+            văn H1 của trang ("Trái Đất nhìn từ điểm L1") ngay dưới đoạn mở
+            đầu. Trang đã có H1; đoạn mô tả dưới tự đứng được. Không emoji
+            trong tiêu đề (Hallmark gate 30a) — ảnh EPIC thật ngay dưới là
+            hình ảnh của mục này. */}
+        <p className="text-sm leading-relaxed text-white/65">
           {vi
             ? "Hình ảnh toàn cảnh Trái Đất do camera EPIC trên vệ tinh DSCOVR ghi lại từ điểm Lagrange L1, cách đây 1,5 triệu km."
             : "Full-disk images of Earth from the EPIC camera aboard DSCOVR, taken from the L1 Lagrange point 1.5 million km away."}
@@ -474,9 +473,13 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
           {status === "error" ? (
             <div className="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-5">
               <p className="text-sm leading-relaxed text-white/75">
+                {/* Không khẳng định nguyên nhân (quét mobile 2026-12-08,
+                    L9): bản cũ đổ chắc cho hạn mức DEMO_KEY kể cả khi lỗi
+                    thật là mất mạng — request còn chưa gửi được. Nay nói
+                    cả hai khả năng và khuyên thử lại. */}
                 {vi
-                  ? "Không tải được dữ liệu từ NASA. Cổng api.nasa.gov giới hạn 30 lượt mỗi giờ cho mỗi địa chỉ IP khi dùng khoá DEMO_KEY."
-                  : "Could not load data from NASA. The api.nasa.gov gateway allows 30 requests per hour per IP address on the DEMO_KEY."}
+                  ? "Không tải được dữ liệu từ NASA. Có thể do kết nối mạng, hoặc cổng api.nasa.gov đang giới hạn lượt truy cập (30 lượt mỗi giờ cho mỗi địa chỉ IP khi dùng khoá DEMO_KEY) — hãy thử lại sau ít phút."
+                  : "Could not load data from NASA. This may be a network problem, or the api.nasa.gov gateway may be rate-limiting requests (30 per hour per IP address on the DEMO_KEY) — please try again in a few minutes."}
               </p>
               <button
                 type="button"

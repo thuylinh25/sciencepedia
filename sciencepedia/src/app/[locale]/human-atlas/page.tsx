@@ -203,7 +203,7 @@ export default async function HumanAtlasPage({
                     <div className="mt-auto flex items-center justify-between gap-3 pt-3">
                       {description && (
                         <details className="relative z-10 text-sm">
-                          <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+                          <summary className="cursor-pointer py-2.5 text-xs text-muted-foreground hover:text-foreground">
                             {t("page.systemDetails")}
                           </summary>
                           <p className="mt-2 leading-relaxed text-muted-foreground">
