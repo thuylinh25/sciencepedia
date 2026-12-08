@@ -2044,10 +2044,14 @@ export function NightSky() {
             đầu đỡ chật (nút Chia sẻ ở hàng đầu đã bỏ 2026-12-07;
             chia sẻ thiệp vẫn còn trong menu "…" cạnh đó). */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          {/* Mờ dần mép phải dưới lg (quét mobile 2026-12-08, M2): hàng
+              chip cuộn ngang mà không có dấu hiệu còn nội dung — chip
+              cuối "Bình minh mai" bị cắt 14px trông như lỗi cắt chữ.
+              Lớp mờ nói "còn nữa, vuốt tiếp" thay cho thanh cuộn đã ẩn. */}
           <div
             role="group"
             aria-label={t("timeLabel")}
-            className="flex max-w-full min-w-0 overflow-x-auto rounded-full bg-black/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex max-w-full min-w-0 overflow-x-auto rounded-full bg-black/30 p-1 [scrollbar-width:none] max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] [&::-webkit-scrollbar]:hidden"
           >
             {(
               [
@@ -2079,10 +2083,15 @@ export function NightSky() {
                 onClick={() => applyPreset(preset.key)}
                 aria-pressed={preset.active}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40",
+                  /* Chip cao 40px dưới lg theo tầng chạm (quét mobile
+                     2026-12-08, H3 sót). Mực của chip CHƯA chọn nâng từ
+                     slate-400 lên slate-200 (L14): trước đây chip chưa
+                     chọn và chip bị disabled (chờ engine, mờ 40%) trông
+                     giống hệt nhau — nay chỉ chip disabled mới mờ. */
+                  "rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40 max-lg:min-h-10",
                   preset.active
                     ? "bg-[#1E2C4F] text-white shadow"
-                    : "text-slate-400 hover:text-white",
+                    : "text-slate-200 hover:text-white",
                 )}
               >
                 {preset.label}

@@ -211,7 +211,12 @@ export function ClimateExperience() {
             <ArrowLeft className="size-4" />
             Sciencepedia
           </Link>
-          <h1 className="min-w-0 truncate text-xs font-extrabold tracking-[0.18em] text-white uppercase sm:text-sm">
+          {/* Không truncate (quét mobile 2026-12-08, M1): "KHÍ HẬU TRÁI
+              ĐẤT" bị cắt thành "KHÍ HẬU TRÁI Đ…" ở cả 390 và 360 vì
+              tracking 0.18em làm chữ cần 146px trong khung 138px. Dưới sm
+              thu tracking còn 0.08em và bỏ truncate — thà xuống dòng còn
+              hơn mất chữ của chính tiêu đề trang. */}
+          <h1 className="min-w-0 text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:tracking-[0.18em] sm:text-sm">
             {t("title")}
           </h1>
           <button

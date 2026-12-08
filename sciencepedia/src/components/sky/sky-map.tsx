@@ -352,7 +352,7 @@ export function SkyMap() {
             onClick={() => setKind(null)}
             aria-pressed={kind === null}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              "inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
               kind === null
                 ? "border-accent bg-accent/10 text-foreground"
                 : "text-muted-foreground hover:border-accent/60 hover:text-foreground",
@@ -368,7 +368,7 @@ export function SkyMap() {
               onClick={() => setKind(item === kind ? null : item)}
               aria-pressed={kind === item}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
                 kind === item
                   ? "border-accent bg-accent/10 text-foreground"
                   : "text-muted-foreground hover:border-accent/60 hover:text-foreground",

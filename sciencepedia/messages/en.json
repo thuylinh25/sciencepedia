@@ -604,7 +604,8 @@
     "nextIsSmaller": "The next level is about {factor} times smaller",
     "frameLabel": "Zoom viewer",
     "levels": "Scale levels",
-    "hint": "Scroll or use ← → to change level"
+    "hint": "Scroll or use ← → to change level",
+    "loading": "Loading the 3D scene…"
   },
   "nightSky": {
     "title": "Sky Simulator",
@@ -790,7 +791,8 @@
     "title": "Deep Sky Map",
     "subtitle": "Real sky imagery from astronomical surveys. Drag to pan, scroll to zoom, type an object name to fly there.",
     "loading": "Loading the sky map…",
-    "error": "The sky map could not be loaded. The CDS servers may be busy, or your browser may not support WebGL2.",
+    "errorWebgl": "Your browser does not support WebGL2, so the sky map cannot be displayed. Please try a newer browser.",
+    "errorLoad": "The sky map could not be loaded. The CDS servers may be busy or the connection was interrupted — please try again.",
     "stalled": "The sky imagery is loading very slowly. The CDS image server (France) may be busy, or the connection to it is interrupted — if the server responds again, the imagery will appear on its own; you can also retry now.",
     "retry": "Try again",
     "open": "Open the map",

@@ -368,8 +368,25 @@ export function ZoomJourney() {
     ZOOM_LEVELS[0].id,
   ]);
   const [reducedMotion, setReducedMotion] = useState(false);
+  /* Cảnh đầu tiên đã có canvas thật chưa — cho lớp chờ M4 ở dưới. */
+  const [sceneReady, setSceneReady] = useState(false);
   const timer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+
+  /* Lớp chờ của sân khấu (quét mobile 2026-12-08, M4): trước đây trong
+     vài giây đầu — lúc các cảnh 3D còn đang dựng và nạp texture — khung
+     chỉ là một màn đen trống với thẻ "Cấp 1/4", đọc như trang hỏng. Các
+     cảnh không có callback sẵn sàng riêng, nên tín hiệu dùng là canvas
+     đầu tiên xuất hiện trong khung; lớp chờ mờ đi ngay khi có. */
+  useEffect(() => {
+    if (webgl !== true || sceneReady) return;
+    const timer = window.setInterval(() => {
+      if (frameRef.current?.querySelector("canvas")) {
+        setSceneReady(true);
+      }
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, [webgl, sceneReady]);
 
   /* Một hộp đích cho mỗi cấp, cảnh của cấp đó ghi toạ độ màn hình của cấp
      kế tiếp vào hộp của mình (xem `target-tracker.tsx`). Tạo một lần rồi giữ
@@ -752,6 +769,26 @@ export function ZoomJourney() {
           </>
         )}
 
+        {/* Lớp chờ tới khi canvas đầu tiên hiện (M4): xương chờ + nhãn
+            đang tải, mờ dần khi cảnh sẵn sàng. pointer-events-none để
+            nếu cảnh lỗi không ra canvas, lớp chờ không nuốt thao tác. */}
+        {!sceneReady && webgl === true && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-[#02030a]"
+          >
+            <div className="flex flex-col items-center gap-3 px-6 text-center">
+              <Loader2 className="size-6 animate-spin text-white/70" />
+              <p className="text-sm text-white/70">{t("loading")}</p>
+              <div className="mt-1 flex gap-1.5">
+                <span className="h-1.5 w-10 animate-pulse rounded-full bg-white/25" />
+                <span className="h-1.5 w-10 animate-pulse rounded-full bg-white/15 [animation-delay:150ms]" />
+                <span className="h-1.5 w-10 animate-pulse rounded-full bg-white/10 [animation-delay:300ms]" />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* ------------------------------------------------ Cấp hiện tại (HUD)
             Trong khung, góc trên-trái. Trước đây cả khối nằm dưới khung để
             khỏi che cảnh, nhưng khung cao gần một màn hình nên ở màn laptop
@@ -785,7 +822,7 @@ export function ZoomJourney() {
 
         <p
           id="zoom-hint"
-          className="pointer-events-none absolute top-4 right-4 hidden text-right text-xs text-white/45 sm:block"
+          className="pointer-events-none absolute top-4 right-4 hidden text-right text-xs text-white/65 sm:block"
         >
           {t("hint")}
         </p>
@@ -808,7 +845,7 @@ export function ZoomJourney() {
             onClick={() => requestGo(index - 1)}
             disabled={index === 0}
             aria-label={t("zoomOut")}
-            className="h-9 gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
+            className="h-10 gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 lg:h-9"
           >
             <ZoomOut className="size-4" />
             <span className="hidden sm:inline">{t("zoomOut")}</span>
@@ -826,7 +863,7 @@ export function ZoomJourney() {
                   aria-label={name(step)}
                   aria-current={i === index ? "step" : undefined}
                   className={cn(
-                    "flex min-h-9 flex-col items-center justify-center rounded-full px-2 leading-none transition-colors sm:px-3",
+                    "flex min-h-11 min-w-11 flex-col items-center justify-center rounded-full px-2 leading-none transition-colors sm:px-3",
                     i === index
                       ? "bg-white text-[#02030a]"
                       : "text-white/70 hover:bg-white/15 hover:text-white",
@@ -840,7 +877,7 @@ export function ZoomJourney() {
                   >
                     {locale === "en" ? step.shortNameEn : step.shortName}
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] whitespace-nowrap opacity-70">
+                  <span className="mt-0.5 font-mono text-[11px] whitespace-nowrap opacity-70">
                     <PowerOfTen exp={magnitude(step)} />
                     <span className={cn(i !== index && "hidden sm:inline")}>
                       {" "}m
@@ -857,7 +894,7 @@ export function ZoomJourney() {
             onClick={() => requestGo(index + 1)}
             disabled={index === ZOOM_LEVELS.length - 1}
             aria-label={t("zoomIn")}
-            className="h-9 gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
+            className="h-10 gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 lg:h-9"
           >
             <span className="hidden sm:inline">{t("zoomIn")}</span>
             <ZoomIn className="size-4" />
@@ -874,7 +911,7 @@ export function ZoomJourney() {
           {level.href && (
             <Link
               href={level.href}
-              className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+              className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
             >
               {t("openFull")}
               <ExternalLink className="size-3.5" />

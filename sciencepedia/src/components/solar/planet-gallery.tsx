@@ -223,7 +223,12 @@ export async function PlanetGallery() {
         {t("galleryNote")}
       </p>
 
-      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Dưới sm: hàng vuốt ngang snap thay cho lưới một cột (quét mobile
+          2026-12-08, M5). Mười thẻ xếp dọc làm trang dài 19.029px — thiên
+          thể cuối gần như không tới được. Hàng vuốt giữ nguyên nội dung
+          từng thẻ, thẻ sau ló 15% làm dấu hiệu còn nội dung; từ sm trở
+          lên vẫn là lưới như cũ. */}
+      <ul className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] max-sm:-mx-5 max-sm:px-5 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
         {BODIES.map((body) => {
           const rank = orbitalRank(body.id);
           const description = isEnglish
@@ -261,7 +266,7 @@ export async function PlanetGallery() {
                 Viền và bóng đổ không tạo containing block, nên hiệu ứng nổi
                 khối vẫn làm được bằng hai thứ đó.
               */
-              className="group flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow] duration-300 hover:border-sky-400/45 hover:shadow-[0_18px_50px_-20px_rgba(56,189,248,0.45)]"
+              className="group flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow] duration-300 hover:border-sky-400/45 hover:shadow-[0_18px_50px_-20px_rgba(56,189,248,0.45)] max-sm:w-[85%] max-sm:shrink-0 max-sm:snap-start"
             >
               {body.surface ? (
                 <PlanetSurface

@@ -29,6 +29,14 @@ export type SkyView = {
 
 export type AladinStatus = "idle" | "loading" | "ready" | "error";
 
+/**
+ * Vì sao khung chết — tách hai nguyên nhân mà thông báo lỗi cũ gộp chung
+ * (quét mobile 2026-12-08, L15): thiếu WebGL2 thì thử lại bao nhiêu lần
+ * cũng không được và người dùng cần biết phải đổi trình duyệt; lỗi tải
+ * script/máy chủ thì ngược lại, thử lại là đúng thuốc.
+ */
+export type AladinErrorKind = "webgl" | "load";
+
 /** Nền của khung bản đồ. Trùng `bg-[#04060e]` trong `aladin-viewer.tsx` và
  *  `.aladin-fullscreen` trong `globals.css` — ba chỗ phải cùng một màu. */
 const ALADIN_BACKGROUND = "rgb(4, 6, 14)";
@@ -302,6 +310,7 @@ export function useAladin({
   const classObserverRef = useRef<MutationObserver | null>(null);
 
   const [status, setStatus] = useState<AladinStatus>("idle");
+  const [errorKind, setErrorKind] = useState<AladinErrorKind | null>(null);
   /** Máy chủ ảnh đang nghẽn theo nghĩa của `shouldShowStall` — xem ở trên. */
   const [stalled, setStalled] = useState(false);
   /** Mốc lần đổi khung nhìn gần nhất (nạp lần đầu, `goTo`, đổi khảo sát). */
@@ -324,11 +333,13 @@ export function useAladin({
     if (!container) return;
 
     if (!supportsWebGL2()) {
+      setErrorKind("webgl");
       setStatus("error");
       return;
     }
 
     let cancelled = false;
+    setErrorKind(null);
     setStatus("loading");
 
     loadAladin()
@@ -465,7 +476,10 @@ export function useAladin({
         }
       })
       .catch(() => {
-        if (!cancelled) setStatus("error");
+        if (!cancelled) {
+          setErrorKind("load");
+          setStatus("error");
+        }
       });
 
     return () => {
@@ -636,6 +650,7 @@ export function useAladin({
   return {
     containerRef,
     status,
+    errorKind,
     stalled,
     isFullscreen,
     toggleFullscreen,

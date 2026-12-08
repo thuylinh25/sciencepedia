@@ -275,7 +275,7 @@ export function SkyObjectPanel({
 }
 
 const ctaClass =
-  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent";
+  "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent";
 
 function Row({
   term,

@@ -604,7 +604,8 @@
     "nextIsSmaller": "Cấp sau nhỏ hơn khoảng {factor} lần",
     "frameLabel": "Khung thu phóng",
     "levels": "Các cấp quy mô",
-    "hint": "Cuộn chuột hoặc phím ← → để đổi cấp"
+    "hint": "Cuộn chuột hoặc phím ← → để đổi cấp",
+    "loading": "Đang tải cảnh 3D…"
   },
   "nightSky": {
     "title": "Mô phỏng bầu trời",
@@ -790,7 +791,8 @@
     "title": "Bản đồ bầu trời sâu",
     "subtitle": "Ảnh bầu trời thật từ các khảo sát thiên văn. Kéo để đi, cuộn để phóng to, gõ tên thiên thể để bay tới.",
     "loading": "Đang tải bản đồ bầu trời…",
-    "error": "Không tải được bản đồ bầu trời. Có thể máy chủ của CDS đang bận, hoặc trình duyệt của bạn không hỗ trợ WebGL2.",
+    "errorWebgl": "Trình duyệt của bạn không hỗ trợ WebGL2 nên không hiển thị được bản đồ bầu trời. Hãy thử một trình duyệt mới hơn.",
+    "errorLoad": "Không tải được bản đồ bầu trời. Máy chủ của CDS có thể đang bận hoặc kết nối bị gián đoạn — hãy thử lại.",
     "stalled": "Ảnh bầu trời đang tải rất chậm. Máy chủ ảnh của CDS (Pháp) có thể đang bận, hoặc kết nối tới đó đang gián đoạn — nếu máy chủ đáp ứng trở lại, ảnh sẽ tự hiện; bạn cũng có thể thử lại ngay.",
     "retry": "Thử lại",
     "open": "Mở bản đồ",

@@ -97,6 +97,7 @@ export function AladinCanvas({
   const {
     containerRef,
     status,
+    errorKind,
     stalled,
     isFullscreen,
     toggleFullscreen,
@@ -508,18 +509,24 @@ export function AladinCanvas({
               className="mx-auto size-6 text-amber-400"
               aria-hidden
             />
+            {/* Hai nguyên nhân, hai thông báo (quét mobile 2026-12-08,
+                L15): thiếu WebGL2 thì ẩn nút thử lại — bấm bao nhiêu lần
+                cũng không đổi kết quả, và câu chữ phải nói thẳng là cần
+                trình duyệt mới hơn; lỗi tải thì giữ nút thử lại. */}
             <p className="mt-3 text-sm leading-relaxed text-white/70">
-              {t("error")}
+              {errorKind === "webgl" ? t("errorWebgl") : t("errorLoad")}
             </p>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={retry}
-              className="mt-4 gap-2"
-            >
-              <RotateCcw className="size-4" />
-              {t("retry")}
-            </Button>
+            {errorKind !== "webgl" && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={retry}
+                className="mt-4 gap-2"
+              >
+                <RotateCcw className="size-4" />
+                {t("retry")}
+              </Button>
+            )}
           </div>
         </div>
       )}
