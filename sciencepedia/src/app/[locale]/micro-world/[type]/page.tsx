@@ -12,6 +12,7 @@ import { CELL_TYPE_IDS, cellTypeById } from "@/lib/cell/cell-types";
 import { MICRO_MODELS } from "@/lib/micro-world";
 import { JsonLd } from "@/components/json-ld";
 import { CellTypeViewer } from "@/components/micro-world/cell-type-viewer";
+import { DnaExperience } from "@/components/micro-world/dna/dna-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
 export function generateStaticParams() {
@@ -90,7 +91,11 @@ export default async function CellTypePage({
         </p>
       </header>
 
-      <CellTypeViewer type={cellType} detailAngle={detailAngle} />
+      {type === "dna" ? (
+        <DnaExperience type={cellType} />
+      ) : (
+        <CellTypeViewer type={cellType} detailAngle={detailAngle} />
+      )}
 
       {related.length > 0 && (
         <section className="mt-10">
