@@ -1480,7 +1480,20 @@
     "roleLabel": "Vai trò",
     "factsLabel": "Điểm đặc biệt",
     "sourceLabel": "Nguồn",
-    "creditBy": "Mô hình 3D:"
+    "creditBy": "Mô hình 3D:",
+    "dnaModelDetails": {
+      "line": "Nguồn mô hình: PDB 1BNA (RCSB PDB) • Công khai (CC0)",
+      "viewDetails": "Xem chi tiết",
+      "title": "Chi tiết mô hình",
+      "coordinatesTitle": "Tọa độ cấu trúc",
+      "coordinates": "Mô hình này được dựng lại từ dữ liệu tọa độ của PDB 1BNA — đoạn DNA 12 cặp base với trình tự CGCGAATTCGCG (dodecamer Drew–Dickerson kinh điển). Liên kết hydro được tính từ tọa độ của cấu trúc (mỗi cặp A–T có 2 liên kết, mỗi cặp G–C có 3) và vẽ thành các vạch đứt màu vàng nhạt. Bề mặt phân tử được chia phần theo nguyên tử gần nhất — cùng phương pháp với các mô hình phân tử khác của trang này.",
+      "authorsTitle": "Tác giả",
+      "colouringTitle": "Cách tô màu",
+      "colouring": "Các base được tô màu theo loại base để dễ học — A xanh lá, T đỏ, G vàng, C xanh dương — chứ không tô theo nguyên tử như mô hình cũ.",
+      "pdbLinkTitle": "Liên kết PDB",
+      "licenceTitle": "Giấy phép",
+      "licence": "Công khai (CC0), RCSB PDB."
+    }
   },
   "humanAtlas": {
     "title": "Bản đồ cơ thể người 3D",
