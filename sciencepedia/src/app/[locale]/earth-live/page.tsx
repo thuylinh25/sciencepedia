@@ -8,6 +8,7 @@ import { buildMetadata } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
 import { absoluteUrl } from "@/lib/utils";
 import { EpicEarth } from "@/components/earth/epic-earth";
+import { JourneyCard } from "@/components/journey-card";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -311,6 +312,12 @@ export default async function EarthLivePage({
           </section>
         </div>
       </div>
+
+      {/* Cuối trang, dưới cả lưới hai cột: thẻ hành trình thang bậc —
+          trang này là trạm Trái Đất (xem `components/journey-card.tsx`).
+          Mục "Tiếp theo" trỏ /zoom ở trên là CTA riêng của trang, giữ
+          nguyên; thẻ này là điều hướng chuỗi dùng chung. */}
+      <JourneyCard current="earth" />
     </div>
   );
 }

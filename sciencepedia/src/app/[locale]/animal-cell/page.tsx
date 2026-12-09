@@ -13,6 +13,7 @@ import {
 } from "@/lib/cell/organelles";
 import { getPublishedArticleTitles } from "@/server/queries";
 import { AnimalCell } from "@/components/animal-cell/animal-cell";
+import { JourneyCard } from "@/components/journey-card";
 import { ContinueExploringRail } from "@/components/micro-world/continue-rail";
 import { MarkVisited } from "@/components/micro-world/visited";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
@@ -98,6 +99,12 @@ export default async function AnimalCellPage({
         locale={locale}
         heading={tHub("continueExploring")}
       />
+
+      {/* Sau dải mô hình liên quan: thẻ hành trình thang bậc — trang
+          này thuộc trạm Tế bào, và trạm SAU của nó là Cơ thể người:
+          đúng cây cầu Tế bào → Atlas mà kiểm toán 2026-12-09 (§3) chỉ
+          ra là còn thiếu ở các trang tế bào. */}
+      <JourneyCard current="cell" />
     </div>
   );
 }

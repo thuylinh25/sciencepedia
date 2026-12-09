@@ -964,6 +964,12 @@
     "exitFullscreen": "Exit full screen"
   },
   "journey": {
+    "card": {
+      "heading": "The scale journey",
+      "position": "Station {current} of {total}",
+      "previous": "Previous station · smaller",
+      "next": "Next station · larger"
+    },
     "railTitle": "The scale journey",
     "railSubtitle": "Tap a station to jump straight to the experience at that scale — or travel the whole journey in \u201cThe Zoom Journey\u201d.",
     "nodes": {

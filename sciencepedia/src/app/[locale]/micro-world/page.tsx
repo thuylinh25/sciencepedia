@@ -15,6 +15,7 @@ import {
   type MicroGroup,
   type MicroModel,
 } from "@/lib/micro-world";
+import { JourneyCard } from "@/components/journey-card";
 import { HubCard3D } from "@/components/micro-world/hub-card-3d";
 import { CardImage } from "@/components/micro-world/card-image";
 import { JourneysRail } from "@/components/micro-world/journeys-rail";
@@ -250,6 +251,12 @@ export default async function MicroWorldPage({
           </div>
         </section>
       ))}
+
+      {/* Cuối hub: thẻ hành trình thang bậc — hub này là trạm Tế bào
+          (xem `components/journey-card.tsx`). Khác với JourneysRail ở
+          đầu trang (ba hành trình biên tập riêng của hub): thẻ này đi
+          theo CHUỖI THANG BẬC dùng chung toàn site. */}
+      <JourneyCard current="cell" />
     </div>
   );
 }

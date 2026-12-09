@@ -6,6 +6,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/models";
+import { JourneyCard } from "@/components/journey-card";
 import { ScaleLadder } from "@/components/models/scale-ladder";
 import { tryGetPlanetPositions } from "@/lib/horizons";
 import { SolarSystem } from "@/components/solar/solar-system";
@@ -82,6 +83,11 @@ export default async function SolarSystemPage({
       <SolarSystem positions={positions} />
 
       <ScaleLadder current="solar-system" />
+
+      {/* Sau bậc thang mô hình vũ trụ ở trên (thang RIÊNG của các mô
+          hình không gian): thẻ hành trình thang bậc dùng chung — trang
+          này là trạm Hệ Mặt Trời (xem `components/journey-card.tsx`). */}
+      <JourneyCard current="solar" />
     </div>
   );
 }

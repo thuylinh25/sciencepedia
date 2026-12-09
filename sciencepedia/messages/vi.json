@@ -964,6 +964,12 @@
     "exitFullscreen": "Thoát toàn màn hình"
   },
   "journey": {
+    "card": {
+      "heading": "Hành trình kích thước",
+      "position": "Trạm {current}/{total}",
+      "previous": "Trạm trước · nhỏ hơn",
+      "next": "Trạm sau · lớn hơn"
+    },
     "railTitle": "Hành trình kích thước",
     "railSubtitle": "Chạm vào một trạm để nhảy thẳng tới trải nghiệm ở tầng kích thước đó — hoặc đi trọn hành trình trong \u201cHành trình thu phóng\u201d.",
     "nodes": {
