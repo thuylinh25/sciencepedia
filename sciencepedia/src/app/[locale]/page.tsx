@@ -11,7 +11,6 @@ import {
 } from "@/server/queries";
 
 import { Hero } from "@/components/home/hero";
-import { ContinueExplore } from "@/components/home/continue-explore";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { InteractiveTools } from "@/components/home/interactive-tools";
@@ -79,12 +78,12 @@ export default async function HomePage({
 
       <Hero />
 
-      {/* Rail "Tiếp tục khám phá" (2026-12-09, Medium #6): chỉ render
-          khi máy người xem có tiến độ thật trong kho tổng quát
-          (`lib/progress.ts`) — người mới không thấy gì ở đây, người
-          quay lại thấy đúng việc đang dở. Client component, tự ẩn
-          trong HTML tĩnh. Xem `continue-explore.tsx`. */}
-      <ContinueExplore />
+      {/* Rail "Tiếp tục khám phá" từng đứng ở đây (2026-12-09,
+          Medium #6): chủ sản phẩm ra lệnh gỡ khỏi trang chủ cùng
+          ngày. Chỉ gỡ bề mặt trang chủ — kho tiến độ
+          (`lib/progress.ts`), `lib/continue-explore.ts` và các bề
+          mặt khác dùng chúng (hub vi mô, JourneyCard, học chòm sao)
+          giữ nguyên. */}
 
       {/* Thanh hành trình kích thước — CTA thật của hero không nút: tám
           trạm, mỗi trạm một cửa vào trải nghiệm ở tầng kích thước đó.

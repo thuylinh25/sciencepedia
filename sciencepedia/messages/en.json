@@ -100,7 +100,6 @@
     "heroTitle": "Explore science from DNA to galaxies",
     "heroSubtitle": "One continuous journey from the microscopic to the cosmic: interact with 3D models, real data and science maps at every layer of reality.",
     "heroEyebrow": "ONE JOURNEY — EVERY SCALE OF REALITY",
-    "heroScaleChip": "Journey from 10⁻¹⁰ m to 10²⁶ m",
     "heroSearchPlaceholder": "Search \"black hole\", \"CRISPR\", \"dark matter\"…",
     "featured": "Featured",
     "featuredSubtitle": "Our most carefully edited pieces this week",
@@ -130,27 +129,7 @@
     "solarSubtitle": "A Solar System model with true orbital ratios — rotate and zoom right in your browser.",
     "solarCta": "Open the 3D model",
     "heroSearchCta": "Explore",
-    "seeAllArticles": "See all articles",
-    "continue": {
-      "title": "Continue exploring",
-      "badge": "NEW",
-      "lessonsTitle": "Learn the constellations",
-      "lessonsProgress": "Lesson {n} of {total} · {name}",
-      "lessonsIntro": "Intro lesson · {name}",
-      "lessonsNext": "{done} of {total} lessons learned · Next: {name}",
-      "lessonsComplete": "All {total} lessons learned",
-      "lessonsCta": "Continue learning",
-      "lessonsCtaDone": "Open the night sky",
-      "atlasTitle": "Human Body Atlas",
-      "atlasProgress": "{system} · {count} of {total} systems explored",
-      "atlasProgressNoSystem": "{count} of {total} systems explored",
-      "atlasCta": "Open Atlas",
-      "modelsProgress": "Explored {count} of {total} models",
-      "modelsCta": "Open model",
-      "articlesTitle": "Most recent article",
-      "articlesProgress": "{count, plural, one {# article read} other {# articles read}}",
-      "articlesCta": "Read again"
-    }
+    "seeAllArticles": "See all articles"
   },
   "glossary": {
     "title": "Glossary",
