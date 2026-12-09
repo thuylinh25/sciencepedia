@@ -110,12 +110,12 @@ export default async function HomePage({
           />
 
           <Reveal>
-            <ArticleCard
-              article={heroArticle}
-              locale={locale as Locale}
-              variant="hero"
-              priority
-            />
+            {/* Không `priority` (Major #5d, 2026-12-09): thẻ này nằm dưới
+                hero + thanh hành trình + lưới 12 công cụ — ngoài màn hình
+                đầu tiên. `priority` từng khiến Next preload ảnh bìa này với
+                fetchPriority high, tranh băng thông với ảnh hero (LCP
+                thật). Ảnh vẫn lazy theo mặc định của CoverImage. */}
+            <ArticleCard article={heroArticle} locale={locale as Locale} variant="hero" />
           </Reveal>
 
           {restFeatured.length > 0 && (
@@ -147,14 +147,15 @@ export default async function HomePage({
           title={t("browseCategories")}
           subtitle={t("browseCategoriesSubtitle")}
         />
+        {/* Không thẻ nào ở đây được `priority` (Major #5d): mục này ở gần
+            cuối trang, preload ảnh bìa của nó chỉ tranh tải với hero. */}
         <StaggerGroup className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category, index) => (
+          {categories.map((category) => (
             <StaggerItem key={category.id} className="h-full">
               <CategoryFeatureCard
                 category={category}
                 coverImage={categoryCovers[category.slug]}
                 locale={locale as Locale}
-                priority={index === 0}
                 className="h-full"
               />
             </StaggerItem>
