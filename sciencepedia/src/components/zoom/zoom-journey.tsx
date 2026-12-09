@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink, Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  ArrowDown,
+  ExternalLink,
+  Loader2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { EARTH_CLOUDS_TEXTURE, PLANETS } from "@/lib/solar-data";
@@ -13,6 +19,7 @@ import {
   stepRatio,
   type ZoomLevel,
 } from "@/lib/zoom-levels";
+import { classifyZoomSwipe } from "@/lib/zoom-swipe";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { WarpTransition } from "@/components/zoom/warp-transition";
@@ -629,6 +636,106 @@ export function ZoomJourney() {
       frame.removeEventListener("wheel", onWheel, { capture: true });
   }, [webgl]);
 
+  /* Vuốt hai ngón đổi cấp (quét mobile 2026-12-09, M-5): trên điện thoại,
+     trước đây đổi cấp chỉ có nút/thanh cấp/vòng đích — không có cử chỉ nào.
+
+     Vì sao hai ngón mà không một ngón: cả bốn cảnh đều để OrbitControls
+     `ONE: ROTATE` — một ngón kéo là xoay cảnh, giành nó cho vuốt thì mất
+     cử chỉ cảm ứng chính. Hai ngón thì OrbitControls dùng cho DOLLY_PAN:
+     chụm/xòe đẩy camera, kéo lê là pan. Cử chỉ vuốt ở đây là hai ngón trượt
+     SONG SONG: `classifyZoomSwipe` (lib/zoom-swipe.ts) chỉ nhận khi trọng
+     tâm hai ngón đi đủ 48px theo chiều dọc trong ≤600 ms mà khoảng cách
+     hai ngón gần như không đổi — chụm/xòe bị loại bởi chính thay đổi
+     khoảng cách, pan chậm bị loại bởi giới hạn thời gian, xoay một ngón
+     không bao giờ vào được mạch này. Nghe trộm chứ không chặn sự kiện:
+     OrbitControls vẫn nhận đủ touch cho tới khoảnh khắc vuốt được nhận
+     diện (lệch pan vài chục px đầu bị lớp chuyển cấp che ngay sau đó).
+
+     Chiều theo cùng quy ước con lăn ở trên: vuốt lên (deltaY âm) là Thu
+     vào, vuốt xuống là Lùi ra. Qua `requestGo` như mọi thao tác khác, và
+     khoá tới hết lượt chuyển như con lăn — một cú vuốt chỉ đổi đúng một
+     cấp, kể cả khi ngón còn trượt tiếp. */
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    let start: {
+      x: number;
+      y: number;
+      distance: number;
+      at: number;
+    } | null = null;
+    let fired = false;
+    let lockedUntil = 0;
+
+    const centroid = (touches: TouchList) => ({
+      x: (touches[0].clientX + touches[1].clientX) / 2,
+      y: (touches[0].clientY + touches[1].clientY) / 2,
+    });
+    const distance = (touches: TouchList) =>
+      Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY,
+      );
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) {
+        /* Ngón thứ ba chạm xuống (hoặc nhấc bớt) thì cử chỉ không còn là
+           một cú vuốt sạch — bỏ theo dõi, chờ nhấc hết ngón làm lại. */
+        if (event.touches.length > 2) start = null;
+        return;
+      }
+      const point = centroid(event.touches);
+      start = {
+        x: point.x,
+        y: point.y,
+        distance: distance(event.touches),
+        at: performance.now(),
+      };
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!start || fired || event.touches.length !== 2) return;
+      const now = performance.now();
+      if (now < lockedUntil) return;
+      const point = centroid(event.touches);
+      const direction = classifyZoomSwipe({
+        deltaY: point.y - start.y,
+        deltaX: point.x - start.x,
+        startDistance: start.distance,
+        distance: distance(event.touches),
+        durationMs: now - start.at,
+      });
+      if (!direction) return;
+      const step = direction === "in" ? 1 : -1;
+      const target = indexRef.current + step;
+      if (target < 0 || target >= ZOOM_LEVELS.length) return;
+      fired = true;
+      /* Khoá đến hết lượt chuyển, cộng thời gian trượt camera của chiều
+         vào — như khoá của con lăn. */
+      lockedUntil = now + FADE_MS + (step > 0 ? CENTER_MS + 60 : 0);
+      goRef.current(target);
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length === 0) {
+        start = null;
+        fired = false;
+      }
+    };
+
+    frame.addEventListener("touchstart", onTouchStart, { passive: true });
+    frame.addEventListener("touchmove", onTouchMove, { passive: true });
+    frame.addEventListener("touchend", onTouchEnd, { passive: true });
+    frame.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    return () => {
+      frame.removeEventListener("touchstart", onTouchStart);
+      frame.removeEventListener("touchmove", onTouchMove);
+      frame.removeEventListener("touchend", onTouchEnd);
+      frame.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [webgl]);
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const keys: Record<string, number> = {
       ArrowRight: index + 1,
@@ -831,10 +938,9 @@ export function ZoomJourney() {
             của khung vẫn trỏ đúng. Trước đây gợi ý ẩn hẳn dưới `sm`
             (quét mobile 2026-12-09, H-4) — nay hiện ở mọi bề ngang, và
             nội dung tách theo loại con trỏ như các trang khác: bản
-            chuột nói "cuộn chuột / phím", bản cảm ứng nói đúng hai
-            cách đổi cấp thật trên điện thoại (nút Thu vào / Lùi ra và
-            thanh cấp bên dưới — khung không có cử chỉ vuốt/chụm để
-            đổi cấp). */}
+            chuột nói "cuộn chuột / phím", bản cảm ứng nói vuốt hai
+            ngón (cử chỉ đổi cấp trên điện thoại, M-5) và nút Thu vào /
+            Lùi ra. */}
         <div
           id="zoom-hint"
           className="pointer-events-none absolute top-4 right-4 text-right text-xs text-white/65"
@@ -933,6 +1039,20 @@ export function ZoomJourney() {
             >
               {t("openFull")}
               <ExternalLink className="size-3.5" />
+            </Link>
+          )}
+          {/* Cấp Trái Đất là điểm dừng của hành trình (xem ghi chú trong
+              lib/zoom-levels.ts) — nhưng trục tỉ lệ của trang chủ đi tiếp
+              xuống tế bào. Ở đúng chỗ các cấp khác đặt link "mở mô hình
+              đầy đủ", cấp cuối đặt lối xuống thế giới vi mô, để hai nửa
+              của câu chuyện tỉ lệ nối nhau (quét mobile 2026-12-09, §3). */}
+          {level.id === "earth" && (
+            <Link
+              href="/micro-world"
+              className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
+            >
+              {t("continueDown")}
+              <ArrowDown className="size-3.5" />
             </Link>
           )}
         </div>

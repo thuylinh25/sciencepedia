@@ -609,7 +609,8 @@
     "frameLabel": "Khung thu phóng",
     "levels": "Các cấp quy mô",
     "hint": "Cuộn chuột hoặc phím ← → để đổi cấp",
-    "hintTouch": "Dùng nút Thu vào / Lùi ra, hoặc chạm vào một cấp ở thanh bên dưới",
+    "hintTouch": "Vuốt hai ngón lên để thu vào, xuống để lùi ra · hoặc dùng nút Thu vào / Lùi ra",
+    "continueDown": "Tiếp tục xuống: Tế bào",
     "loading": "Đang tải cảnh 3D…"
   },
   "nightSky": {
