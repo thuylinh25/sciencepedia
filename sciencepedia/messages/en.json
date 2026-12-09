@@ -104,8 +104,15 @@
     "heroSearchPlaceholder": "Search \"black hole\", \"CRISPR\", \"dark matter\"…",
     "featured": "Featured",
     "featuredSubtitle": "Our most carefully edited pieces this week",
-    "latest": "New in the library",
     "latestSubtitle": "Freshly added to the library",
+    "toolsTitle": "Explore by interacting",
+    "toolsSubtitle": "Drive 3D models, explore visual data and experience science interactively.",
+    "toolChips": {
+      "model3d": "3D model",
+      "map3d": "3D map",
+      "simulation": "Simulation",
+      "interactiveTable": "Interactive table"
+    },
     "browseCategories": "Browse by field",
     "browseCategoriesSubtitle": "Pick a field and go deep",
     "discoverTitle": "Explore today",
