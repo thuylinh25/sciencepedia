@@ -17,6 +17,7 @@
     "admin": "Quản trị",
     "menu": "Menu",
     "skipToContent": "Bỏ qua tới nội dung chính",
+    "bottomNav": "Điều hướng chính",
     "close": "Đóng",
     "milkyWay": "Dải Ngân Hà 3D",
     "universe": "Bản đồ Vũ trụ 3D",
@@ -33,6 +34,10 @@
     "periodicTable": "Bảng tuần hoàn tương tác",
     "earthClimate": "Khí hậu Trái Đất",
     "reactionLab": "Phòng thí nghiệm phản ứng hoá học"
+  },
+  "tools": {
+    "title": "Công cụ",
+    "subtitle": "{count} công cụ tương tác của Sciencepedia, nhóm theo ba thế giới — vũ trụ, vi mô, và sự sống & Trái Đất."
   },
   "auth": {
     "login": "Đăng nhập",

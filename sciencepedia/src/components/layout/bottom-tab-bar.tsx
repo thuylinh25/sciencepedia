@@ -1,0 +1,120 @@
+"use client";
+
+import { BookOpen, Compass, Home, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import { Link, usePathname } from "@/i18n/navigation";
+import { isFocusedRoute } from "@/lib/auth-routes";
+import { SITE_TOOLS } from "@/lib/site-tools";
+import { cn } from "@/lib/utils";
+
+/**
+ * Thanh tab dưới đáy — điều hướng cố định trên điện thoại (kiểm toán UX
+ * di động 2026-12-09, Medium #1 / §1 / §13.3; mockup đã duyệt
+ * `medium-tabbar-home.html` khung A).
+ *
+ * Trước PR này site không có điều hướng cố định nào trên điện thoại:
+ * layout chỉ render header → main → footer, nên mọi lần chuyển công cụ
+ * đều phải mở ngăn kéo hamburger toàn màn hình rồi cuộn qua ~20 hàng.
+ * Bốn tab ở đây là bốn đích người dùng điện thoại cần tới được bằng một
+ * chạm ở MỌI trang: Trang chủ, Công cụ (`/tools` — mục lục nhóm theo
+ * thế giới), Bài viết, Tìm kiếm (trang `/search` sẵn có).
+ *
+ * ## Tab đang active
+ *
+ * - Trang chủ: chỉ đúng `/`.
+ * - Công cụ: `/tools` HOẶC bất kỳ route công cụ nào trong `SITE_TOOLS`
+ *   (so khớp tiền tố theo href) — đang ở trong một công cụ thì tab Công
+ *   cụ vẫn sáng, vì đó là "họ" điều hướng của trang hiện tại (§13.3:
+ *   "active tab = current tool family"). Danh sách lấy từ registry chứ
+ *   không chép tay, nên thêm công cụ mới là tab tự nhận diện.
+ * - Bài viết: `/articles` và mọi trang chi tiết bài viết dưới nó.
+ * - Tìm kiếm: `/search`.
+ *
+ * ## Hai chi tiết cấu trúc
+ *
+ * - Component render kèm một khoảng đệm trong luồng trang (phần tử đầu
+ *   tiên): thanh tab là `fixed` nên không tự chiếm chỗ, và không có đệm
+ *   thì nó che mất cuối footer trên điện thoại. Cả thanh lẫn đệm đều
+ *   `lg:hidden` — trên màn hình rộng điều hướng đã có header.
+ * - Trên các route xác thực (`isFocusedRoute`, cùng danh sách khiến
+ *   footer rút đi ở `FooterSlot`) cả hai đều không render: những trang
+ *   ấy là khung một việc duy nhất, tự có footer pháp lý riêng.
+ */
+export function BottomTabBar() {
+  const t = useTranslations("nav");
+  const pathname = usePathname();
+
+  if (isFocusedRoute(pathname)) return null;
+
+  const isToolRoute = SITE_TOOLS.some(
+    (tool) => pathname === tool.href || pathname.startsWith(`${tool.href}/`),
+  );
+
+  const tabs = [
+    {
+      id: "home",
+      href: "/",
+      label: t("home"),
+      icon: Home,
+      active: pathname === "/",
+    },
+    {
+      id: "tools",
+      href: "/tools",
+      label: t("models"),
+      icon: Compass,
+      active: pathname === "/tools" || pathname.startsWith("/tools/") || isToolRoute,
+    },
+    {
+      id: "articles",
+      href: "/articles",
+      label: t("articles"),
+      icon: BookOpen,
+      active: pathname === "/articles" || pathname.startsWith("/articles/"),
+    },
+    {
+      id: "search",
+      href: "/search",
+      label: t("search"),
+      icon: Search,
+      active: pathname === "/search" || pathname.startsWith("/search/"),
+    },
+  ] as const;
+
+  return (
+    <>
+      {/* Khoảng đệm trong luồng: cao đúng bằng thanh tab (56px) cộng
+          vùng an toàn dưới đáy máy, để cuối footer không bị thanh che. */}
+      <div
+        aria-hidden
+        className="lg:hidden"
+        style={{ height: "calc(3.5rem + env(safe-area-inset-bottom))" }}
+      />
+      <nav
+        aria-label={t("bottomNav")}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <div className="flex">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.id}
+              href={tab.href}
+              aria-current={tab.active ? "page" : undefined}
+              className={cn(
+                "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 text-meta leading-tight transition-colors",
+                tab.active
+                  ? "font-bold text-primary-strong"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <tab.icon className="size-5" aria-hidden />
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+    </>
+  );
+}

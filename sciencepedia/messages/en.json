@@ -17,6 +17,7 @@
     "admin": "Admin",
     "menu": "Menu",
     "skipToContent": "Skip to main content",
+    "bottomNav": "Primary navigation",
     "close": "Close",
     "milkyWay": "The Milky Way in 3D",
     "universe": "Map of the Universe in 3D",
@@ -33,6 +34,10 @@
     "periodicTable": "Interactive Periodic Table",
     "earthClimate": "Earth Climate",
     "reactionLab": "Chemical Reaction Lab"
+  },
+  "tools": {
+    "title": "Tools",
+    "subtitle": "Sciencepedia's {count} interactive tools, grouped by three worlds — the cosmos, the microscopic world, and life & Earth."
   },
   "auth": {
     "login": "Sign in",
