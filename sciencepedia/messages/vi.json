@@ -1765,6 +1765,7 @@
       "systemCount": "{count, number} cấu trúc",
       "systemDetails": "Mô tả đầy đủ",
       "systemExplore": "Khám phá",
+      "cellScaleLabel": "Xem ở cấp tế bào",
       "systemsHeading": "Các hệ trong mô hình",
       "linkHint": "Có thể dẫn thẳng tới một cấu trúc bằng đường dẫn, ví dụ",
       "attributionHeading": "Nguồn dữ liệu",

@@ -1765,6 +1765,7 @@
       "systemCount": "{count, number} structures",
       "systemDetails": "Full description",
       "systemExplore": "Explore",
+      "cellScaleLabel": "See at cell scale",
       "systemsHeading": "Systems in the model",
       "linkHint": "You can link straight to a structure, for example",
       "attributionHeading": "Data sources",
