@@ -10,103 +10,8 @@ import {
   type ChemElement,
 } from "@/lib/periodic-table/elements";
 import { cn } from "@/lib/utils";
-
-function Tile({
-  element,
-  dimmed,
-  selected,
-  inCompare,
-  onSelect,
-}: {
-  element: ChemElement;
-  dimmed: boolean;
-  selected: boolean;
-  inCompare: boolean;
-  onSelect: (e: ChemElement) => void;
-}) {
-  const locale = useLocale();
-  const t = useTranslations("periodicTable");
-  const color = CATEGORY_COLORS[element.category];
-  const name = elementName(element, locale);
-
-  return (
-    <button
-      type="button"
-      data-number={element.number}
-      onClick={() => onSelect(element)}
-      aria-label={`${element.number} · ${element.symbol} · ${name} · ${t(`categories.${element.category}`)}`}
-      aria-pressed={selected}
-      title={`${name} (${element.symbol})`}
-      className={cn(
-        "group relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-[7px] border p-1 text-left transition-all duration-300 ease-out",
-        "hover:z-10 hover:scale-[1.14] hover:shadow-[0_0_22px_-2px_var(--tile)] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none",
-        dimmed && "opacity-25 saturate-50",
-        selected && "ring-2 ring-white",
-      )}
-      style={
-        {
-          "--tile": color,
-          borderColor: `${color}90`,
-          background: `linear-gradient(155deg, ${color}38 0%, rgba(15,23,42,0.92) 62%)`,
-          gridColumn: element.xpos,
-          gridRow: element.ypos,
-        } as React.CSSProperties
-      }
-    >
-      <span className="flex items-start justify-between text-[10px] leading-none text-white/70">
-        <span>{element.number}</span>
-        {inCompare && (
-          <span className="size-1.5 rounded-full bg-white" aria-hidden />
-        )}
-      </span>
-      <span className="text-center font-display text-[15px] leading-none font-bold text-white sm:text-base">
-        {element.symbol}
-      </span>
-      <span className="truncate text-center text-[10px] leading-tight text-white/70">
-        {name}
-      </span>
-      {/* Tooltip preview khi rê chuột */}
-      <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-32 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0b1530]/97 px-2.5 py-2 text-center shadow-xl group-hover:block">
-        <span className="block text-xs font-bold text-white">{name}</span>
-        <span className="mt-0.5 block text-[10px] text-white/70">
-          {element.mass} u · {t(`states.${element.phase}`)}
-        </span>
-        <span className="mt-0.5 block text-[10px]" style={{ color }}>
-          {t(`categories.${element.category}`)}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function Placeholder({
-  col,
-  row,
-  label,
-  color,
-}: {
-  col: number;
-  row: number;
-  label: string;
-  color: string;
-}) {
-  return (
-    <div
-      aria-hidden
-      className="flex aspect-square w-full flex-col items-center justify-center rounded-[7px] border border-dashed p-1 text-center"
-      style={{
-        borderColor: `${color}70`,
-        background: `${color}14`,
-        gridColumn: col,
-        gridRow: row,
-      }}
-    >
-      <span className="text-[10px] leading-tight font-semibold" style={{ color }}>
-        {label}
-      </span>
-    </div>
-  );
-}
+import { PeriodicMap } from "./periodic-map";
+import { Placeholder, Tile } from "./periodic-tile";
 
 /**
  * Ô nguyên tố cho chế độ di động (kiểm toán H6): khổ chạm lớn (≥ 64 px),
@@ -166,8 +71,12 @@ function MobileTile({
  * Lưới bảng tuần hoàn 18 cột: bảng chính 7 chu kỳ + dãy Lantan/Actini tách
  * xuống dưới (hàng 9/10 trong dữ kiện, hiển thị ở hàng 8/9 sau một khe hở).
  * Ô không khớp bộ lọc bị làm mờ thay vì biến mất — giữ nguyên hình bảng.
- * Dưới `sm`, lưới 18 cột bị ép cuộn ngang rất khó chạm: thay bằng danh
- * sách theo nhóm danh mục + chip nhảy nhóm (H6); lưới lớn giữ nguyên.
+ * Ba chế độ theo bề ngang (kiểm toán UX di động 2026-12-09):
+ * dưới `sm` là danh sách theo nhóm danh mục + chip nhảy nhóm (H6);
+ * `sm` → dưới `xl` là chế độ bản đồ chụm/kéo + minimap (Major 4, xem
+ * `periodic-map.tsx`) — ở `lg` khung chứa chỉ còn 928px nên ô fluid
+ * ~48px là quá chật, bản đồ chạy tiếp tới `xl`; từ `xl` lưới fluid
+ * theo khung chứa (nội dung 1184px, ô ~62px), không cuộn ngang nữa.
  */
 export function PeriodicGrid({
   matches,
@@ -258,11 +167,18 @@ export function PeriodicGrid({
         ))}
       </div>
 
-    <div className="hidden overflow-x-auto pb-2 sm:block">
+    <PeriodicMap
+      matches={matches}
+      selectedNumber={selectedNumber}
+      compareNumbers={compareNumbers}
+      onSelect={onSelect}
+    />
+
+    <div className="hidden xl:block">
       <div
         ref={gridRef}
         onKeyDown={onKeyDown}
-        className="grid min-w-[1020px] gap-1"
+        className="grid w-full gap-1"
         style={gridStyle}
         role="grid"
         aria-label="Periodic table"

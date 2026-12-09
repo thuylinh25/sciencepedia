@@ -100,12 +100,18 @@
     "heroTitle": "Khám phá khoa học từ ADN đến các thiên hà",
     "heroSubtitle": "Một hành trình liền mạch từ vi mô đến vĩ mô: tương tác với mô hình 3D, dữ liệu thật và bản đồ khoa học ở mọi tầng của thực tại.",
     "heroEyebrow": "MỘT HÀNH TRÌNH — MỌI TẦNG KÍCH THƯỚC",
-    "heroScaleChip": "Hành trình từ 10⁻¹⁰ m đến 10²⁶ m",
     "heroSearchPlaceholder": "Tìm \"hố đen\", \"CRISPR\", \"vật chất tối\"…",
     "featured": "Bài viết nổi bật",
     "featuredSubtitle": "Những chủ đề được biên tập kỹ lưỡng nhất tuần này",
-    "latest": "Mới trong kho tri thức",
     "latestSubtitle": "Kiến thức vừa được bổ sung vào kho",
+    "toolsTitle": "Khám phá bằng tương tác",
+    "toolsSubtitle": "Điều khiển mô hình 3D, khám phá dữ liệu trực quan và trải nghiệm khoa học theo cách tương tác.",
+    "toolChips": {
+      "model3d": "Mô hình 3D",
+      "map3d": "Bản đồ 3D",
+      "simulation": "Mô phỏng",
+      "interactiveTable": "Bảng tương tác"
+    },
     "browseCategories": "Duyệt theo lĩnh vực",
     "browseCategoriesSubtitle": "Chọn một lĩnh vực để đi sâu",
     "discoverTitle": "Khám phá hôm nay",
@@ -123,27 +129,7 @@
     "solarSubtitle": "Mô hình Hệ Mặt Trời theo tỉ lệ quỹ đạo thực, xoay và phóng to được ngay trên trình duyệt.",
     "solarCta": "Mở mô hình 3D",
     "heroSearchCta": "Khám phá",
-    "seeAllArticles": "Xem tất cả bài viết",
-    "continue": {
-      "title": "Tiếp tục khám phá",
-      "badge": "MỚI",
-      "lessonsTitle": "Học chòm sao",
-      "lessonsProgress": "Bài {n}/{total} · {name}",
-      "lessonsIntro": "Bài mở đầu · {name}",
-      "lessonsNext": "Đã học {done}/{total} bài · Tiếp theo: {name}",
-      "lessonsComplete": "Đã học hết {total}/{total} bài",
-      "lessonsCta": "Học tiếp",
-      "lessonsCtaDone": "Mở bầu trời đêm",
-      "atlasTitle": "Atlas cơ thể người",
-      "atlasProgress": "{system} · đã xem {count}/{total} hệ",
-      "atlasProgressNoSystem": "Đã xem {count}/{total} hệ",
-      "atlasCta": "Mở Atlas",
-      "modelsProgress": "Đã khám phá {count}/{total} mô hình",
-      "modelsCta": "Mở mô hình",
-      "articlesTitle": "Bài viết gần nhất",
-      "articlesProgress": "Đã đọc {count} bài",
-      "articlesCta": "Đọc lại"
-    }
+    "seeAllArticles": "Xem tất cả bài viết"
   },
   "glossary": {
     "title": "Thuật ngữ",
@@ -528,23 +514,31 @@
     "about": "Về Sciencepedia",
     "aboutText": "Sciencepedia – bách khoa toàn thư khoa học, nơi kiến thức chính xác được kể lại một cách đẹp đẽ và dễ hiểu.",
     "explore": "Khám phá",
-    "legal": "Pháp lý",
     "privacy": "Chính sách bảo mật",
     "terms": "Điều khoản sử dụng",
     "contact": "Liên hệ",
-    "tools": "Công cụ",
-    "topics": "Chủ đề",
-    "fields": "Các lĩnh vực",
-    "contactTitle": "Liên hệ",
-    "followFacebook": "Facebook",
+    "topics": "Chủ đề khoa học",
+    "fields": "Lĩnh vực khoa học",
+    "followFacebook": "Theo dõi Facebook",
+    "ctaTitle": "Khám phá khoa học mỗi tuần",
+    "ctaText": "Mô phỏng tương tác, bài viết chuyên sâu và kiến thức khoa học được cập nhật liên tục.",
+    "ctaUpdates": "Nhận cập nhật mới",
+    "newestArticles": "Bài viết mới",
+    "featuredArticles": "Bài viết nổi bật",
+    "mostRead": "Đọc nhiều nhất",
+    "simulations": "Mô phỏng tương tác",
+    "community": "Cộng đồng",
+    "feedback": "Gửi góp ý",
+    "viewAllTools": "Xem tất cả công cụ",
     "statsTitle": "Khám phá khoa học mở",
     "statArticles": "Bài viết khoa học",
     "statTools": "Công cụ tương tác",
+    "statModels": "Mô hình tế bào 3D",
     "statFields": "Lĩnh vực nghiên cứu",
     "statTopics": "Chủ đề khám phá",
     "copyright": "© {year} Sciencepedia.",
-    "sourcesLabel": "Nguồn dữ liệu và hình ảnh",
-    "sources": "NASA, ESA, Aladin, NOIRLab, Wikimedia Commons, Các nguồn mở khác"
+    "sourcesLabel": "Nguồn tham khảo",
+    "sources": "NASA, ESA, WHO, NIH, Nature"
   },
   "galaxy": {
     "title": "Ngân Hà",
@@ -1088,7 +1082,8 @@
         "metaB": "Dữ liệu NASA · NOAA",
         "cta": "Khám phá"
       }
-    }
+    },
+    "soonBadge": "SẮP CÓ"
   },
     "earthClimate": {
       "title": "Khí hậu Trái Đất",
@@ -1468,6 +1463,22 @@
       "max": "Tối đa 3 nguyên tố.",
       "atomicNumber": "Số hiệu nguyên tử",
       "remove": "Bỏ {symbol}"
+    },
+    "map": {
+      "jumpTo": "Nhảy tới:",
+      "families": {
+        "alkali": "Kim loại kiềm",
+        "alkaline-earth": "Kim loại kiềm thổ",
+        "transition": "Kim loại chuyển tiếp",
+        "halogen": "Halogen",
+        "noble": "Khí hiếm",
+        "lanthanide": "Lanthanide",
+        "actinide": "Actinide"
+      },
+      "minimapLabel": "Bản đồ thu nhỏ của bảng",
+      "viewingGroups": "Bạn đang xem: nhóm {from}–{to}",
+      "viewportLabel": "Bản đồ bảng tuần hoàn: kéo để di chuyển, chụm hai ngón tay để phóng to hoặc thu nhỏ",
+      "hint": "Chụm hai ngón tay để phóng to hoặc thu nhỏ, kéo một ngón để di chuyển trong bảng, chạm vào một ô để xem chi tiết nguyên tố đó."
     }
   },
   "microWorld": {
@@ -1570,6 +1581,7 @@
       "openLabel": "Mở góc nhìn theo vùng và theo hệ",
       "title": "Góc nhìn",
       "close": "Đóng góc nhìn",
+      "backToAtlas": "Bản đồ cơ thể 3D",
       "tabRegional": "Theo vùng",
       "tabSystem": "Theo hệ",
       "section": {
@@ -1650,6 +1662,7 @@
     "loading": "Đang tải mô hình cơ thể 3D…",
     "loadingDetail": "{percent}% · {count} mảnh chọn được",
     "loadingMore": "Đang tải thêm lớp giải phẫu… {percent}%",
+    "dataUsage": "Dữ liệu 3D: lần tải đầu khoảng 5,2 MB; xem hết mọi hệ cơ quan khoảng 52 MB.",
     "error": "Không thể tải mô hình 3D. Vui lòng thử lại.",
     "webglError": "Trình duyệt này không khởi động được trình xem 3D. Hãy thử một trình duyệt có bật WebGL.",
     "contextLost": "Thiết bị đã tạm dừng phiên 3D. Bấm Thử lại để tiếp tục.",

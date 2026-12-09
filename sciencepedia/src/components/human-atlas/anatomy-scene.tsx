@@ -27,12 +27,19 @@ import {
   type SceneState,
   type SystemId,
 } from "@/lib/human-atlas/anatomy";
-import { HUMAN_ATLAS_DATA_VERSION, atlasDataUrl } from "@/lib/human-atlas/assets";
+import { atlasDataUrl } from "@/lib/human-atlas/assets";
 import { createExplosionLayout } from "@/lib/human-atlas/explosion-layout";
 import { decodeModelResponse } from "@/lib/human-atlas/model-download";
 import { PointerTap } from "@/lib/human-atlas/pointer-tap";
 import { sectionCap } from "@/lib/human-atlas/section";
-import { THUMB_STYLE, fingerprint, prebakedThumbnail, readThumbnails, writeThumbnail } from "@/lib/human-atlas/thumbnail-cache";
+import {
+  THUMB_STYLE,
+  computeAtlasPrint,
+  fingerprint,
+  prebakedThumbnail,
+  readThumbnails,
+  writeThumbnail,
+} from "@/lib/human-atlas/thumbnail-cache";
 import { ATLAS_VIEWS, hasCard, isSystemView, viewById, viewParts, type ViewDirection } from "@/lib/human-atlas/views";
 
 /**
@@ -1900,10 +1907,12 @@ export default function AnatomyScene({
       if (id) thumbQueue.splice(thumbQueue.indexOf(id), 1);
       return id;
     };
-    /** Khoá đệm của một góc nhìn — đổi dữ liệu, định nghĩa hay mã mảnh là khoá đổi. */
-    const atlasPrint = fingerprint(
-      JSON.stringify([HUMAN_ATLAS_DATA_VERSION, parts.length, atlas.chunks.map((c) => [c.url, c.gzip, c.bytes])]),
-    );
+    /**
+     * Khoá đệm của một góc nhìn — đổi nội dung dữ liệu, định nghĩa hay mã
+     * mảnh là khoá đổi; đổi cách đóng gói khối thì không (xem
+     * `computeAtlasPrint`, sự cố 2026-12-09).
+     */
+    const atlasPrint = computeAtlasPrint(parts);
     const thumbKey = (id: string) => {
       const def = viewById(id);
       return def ? `${THUMB_STYLE}:${atlasPrint}:${fingerprint(JSON.stringify([def, viewParts(id)]))}` : null;

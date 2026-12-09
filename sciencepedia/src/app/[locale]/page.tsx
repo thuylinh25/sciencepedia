@@ -5,20 +5,18 @@ import { buildMetadata } from "@/lib/seo";
 import {
   getDailyPick,
   getFeaturedArticles,
-  getLatestArticles,
   getPopularArticles,
   getCategoryCovers,
   getRootCategories,
 } from "@/server/queries";
 
 import { Hero } from "@/components/home/hero";
-import { ContinueExplore } from "@/components/home/continue-explore";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
+import { InteractiveTools } from "@/components/home/interactive-tools";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleCard } from "@/components/article/article-card";
-import { ArticleGrid } from "@/components/article/article-grid";
 import { CategoryFeatureCard } from "@/components/category/category-feature-card";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 
@@ -55,10 +53,9 @@ export default async function HomePage({
   setRequestLocale(locale);
 
   const t = await getTranslations("home");
-  const [featured, latest, categories, dailyPick, popularRaw, categoryCovers] =
+  const [featured, categories, dailyPick, popularRaw, categoryCovers] =
     await Promise.all([
       getFeaturedArticles(5),
-      getLatestArticles(6),
       getRootCategories(),
       getDailyPick(),
       // Lấy dư một bài để còn chỗ loại bài của hôm nay ra: cùng một bài xuất hiện
@@ -81,28 +78,30 @@ export default async function HomePage({
 
       <Hero />
 
-      {/* Rail "Tiếp tục khám phá" (2026-12-09, Medium #6): chỉ render
-          khi máy người xem có tiến độ thật trong kho tổng quát
-          (`lib/progress.ts`) — người mới không thấy gì ở đây, người
-          quay lại thấy đúng việc đang dở. Client component, tự ẩn
-          trong HTML tĩnh. Xem `continue-explore.tsx`. */}
-      <ContinueExplore />
+      {/* Rail "Tiếp tục khám phá" từng đứng ở đây (2026-12-09,
+          Medium #6): chủ sản phẩm ra lệnh gỡ khỏi trang chủ cùng
+          ngày. Chỉ gỡ bề mặt trang chủ — kho tiến độ
+          (`lib/progress.ts`), `lib/continue-explore.ts` và các bề
+          mặt khác dùng chúng (hub vi mô, JourneyCard, học chòm sao)
+          giữ nguyên. */}
 
       {/* Thanh hành trình kích thước — CTA thật của hero không nút: tám
           trạm, mỗi trạm một cửa vào trải nghiệm ở tầng kích thước đó.
           Xem `scale-rail.tsx`. */}
       <ScaleRail />
 
-      {/* "Trải nghiệm nổi bật": từ 2026-12-09 (Medium #5) khối này chỉ
-          còn một thẻ chủ lực mỗi thế giới ở dạng compact — thanh hành
-          trình ngay trên là chỉ mục công cụ duy nhất của trang chủ,
-          mục lục đầy đủ nằm ở trang `/tools`. Xem
-          `interactive-explore.tsx`. */}
+      {/* "Khám phá tương tác": lưới bento đầy đủ 12 công cụ theo ba
+          thế giới. PR #339 (Medium #5) từng rút xuống 3 thẻ nổi bật;
+          chủ sản phẩm xem bản live desktop 2026-12-09 và ra lệnh khôi
+          phục lưới đầy đủ — xem `interactive-explore.tsx`. */}
       <InteractiveExplore />
 
       {/* ---------------------------------------------------- Nổi bật */}
       {heroArticle && (
-        <section className="container-page section-gap">
+        /* `id="featured"`: footer trỏ "Bài viết nổi bật" về đúng mục này
+           (/#featured) — trước đây không có neo, nên liên kết đó không có
+           đích thật nào ngoài trang bài viết vốn xếp theo ngày. */
+        <section id="featured" className="container-page section-gap">
           <SectionHeading
             title={t("featured")}
             subtitle={t("featuredSubtitle")}
@@ -163,16 +162,12 @@ export default async function HomePage({
         </StaggerGroup>
       </section>
 
-      {/* --------------------------------------------------- Mới xuất bản */}
-      <section className="container-page section-gap">
-        <SectionHeading
-          title={t("latest")}
-          subtitle={t("latestSubtitle")}
-          href="/articles"
-          linkLabel={t("featured")}
-        />
-        <ArticleGrid articles={latest} locale={locale as Locale} />
-      </section>
+      {/* ------------------------------------- Khám phá bằng tương tác */}
+      {/* Section cuối trang (2026-12-09): thay "Mới trong kho tri thức"
+          — trang chủ đã có ba khu vực bài viết phía trên, thêm một lưới
+          bài nữa là trùng lặp; vị trí chốt trang thuộc về hệ sinh thái
+          công cụ tương tác. Xem `interactive-tools.tsx`. */}
+      <InteractiveTools />
     </>
   );
 }

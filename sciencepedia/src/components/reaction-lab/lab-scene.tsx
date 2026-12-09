@@ -8,6 +8,8 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import { ELEMENT_BY_SYMBOL } from "@/lib/periodic-table/elements";
+import { orbitFitDistance, spheresBox } from "@/lib/camera-fit";
+import type { Vec3Like } from "@/lib/camera-fit";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
 import type { BondOrder } from "@/lib/reaction-lab/build";
 
@@ -443,13 +445,52 @@ function SharedPairs({
 }
 
 /* ------------------------------------------------------------------ */
+/*  Hộp đường morph: hợp nhất AABB của mọi trạng thái hoạt cảnh        */
+/* ------------------------------------------------------------------ */
+
+/** Chuyển kết quả thuần của `spheresBox` sang THREE.Box3. */
+function boxFromSpheres(
+  spheres: { center: Vec3Like; radius: number }[],
+): THREE.Box3 | null {
+  const b = spheresBox(spheres);
+  if (!b) return null;
+  return new THREE.Box3(
+    new THREE.Vector3(b.min.x, b.min.y, b.min.z),
+    new THREE.Vector3(b.max.x, b.max.y, b.max.z),
+  );
+}
+
+/**
+ * Hộp đường đi của một cảnh morph: hợp nhất hộp (đã cộng bán kính
+ * nguyên tử + đệm 0,05) tại điểm đầu và điểm cuối của mọi nguyên tử.
+ * Nguyên tử lerp thẳng nên đoạn di chuyển nằm trọn trong hợp nhất
+ * này; trụ liên kết (bán kính 0,075, lệch tối đa 0,09 ở liên kết đôi)
+ * và chấm cặp electron dùng chung (lệch 0,185 quanh trung điểm) đều
+ * nhỏ hơn bán kính nguyên tử nhỏ nhất (H = 0,3) nên cũng nằm gọn
+ * trong hộp. Rig dùng hộp này để khớp khung ĐÚNG ngay từ khung hình
+ * đầu của hoạt cảnh.
+ */
+function morphPathBox(atoms: MorphAtom[]): THREE.Box3 {
+  const spheres: { center: Vec3Like; radius: number }[] = [];
+  for (const atom of atoms) {
+    const r = radiusOf(atom.symbol) + 0.05;
+    spheres.push(
+      { center: { x: atom.from[0], y: atom.from[1], z: atom.from[2] }, radius: r },
+      { center: { x: atom.to[0], y: atom.to[1], z: atom.to[2] }, radius: r },
+    );
+  }
+  return boxFromSpheres(spheres) ?? new THREE.Box3();
+}
+
+/* ------------------------------------------------------------------ */
 /*  Định nghĩa các cảnh morph theo phương trình cân bằng               */
 /* ------------------------------------------------------------------ */
 
-function waterMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+function waterMorphWith(
+  m1: Vec3,
+  m2: Vec3,
+): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   // 2H₂ + O₂ → 2H₂O. Nguyên tử: H×4 (0-3), O×2 (4-5).
-  const m1: Vec3 = [-1.05, -0.1, 0];
-  const m2: Vec3 = [1.35, 0.25, -0.4];
   const [m1h1, m1h2] = waterHydrogens(m1);
   const [m2h1, m2h2] = waterHydrogens(m2);
   const atoms: MorphAtom[] = [
@@ -470,6 +511,27 @@ function waterMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
     { a: 5, b: 3, side: "product" },
   ];
   return { atoms, bonds };
+}
+
+function waterMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  return waterMorphWith([-1.05, -0.1, 0], [1.35, 0.25, -0.4]);
+}
+
+/**
+ * Bản morph riêng cho bước 5 (phương trình cân bằng) của bài học.
+ * Cùng phía chất tham gia như bản sandbox, nhưng hai phân tử nước
+ * sản phẩm đặt ĐỐI XỨNG hai bên, cùng mặt phẳng z = 0, tâm O cách
+ * nhau 3,1 (bản sandbox: 2,44, lệch sâu −0,4 và lệch cao 0,35). Cặp
+ * sản phẩm của bản sandbox tách bạch ở phương vị nhà — nơi ảnh kiểm
+ * sandbox được chụp — nhưng vì khoảng tách nằm gần như dọc trục
+ * nhìn, khi camera tự xoay trong lúc người học đi qua 5 bước, hai
+ * phân tử liên tục tới phương vị chiếu chồng thành một cụm giữa
+ * khung (2 O + 4 H trong cùng một cụm — ảnh kiểm production
+ * 2026-12-09). Bố cục đối xứng đồng phẳng giãn rộng này giữ hai
+ * phân tử đọc tách bạch ở phương vị nhà và dải phương vị quanh nó.
+ */
+function waterEquationMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  return waterMorphWith([-1.55, -0.05, 0], [1.55, 0.05, 0]);
 }
 
 function co2Morph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
@@ -527,6 +589,96 @@ function ammoniaMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
 /*  Cảnh muối: chuyển electron + mạng tinh thể                         */
 /* ------------------------------------------------------------------ */
 
+/** Các mốc then chốt của cảnh muối — nguồn sự thật duy nhất cho cả
+ * hoạt cảnh trong SaltScene lẫn hộp đường đi `saltPathBox`. */
+const SALT_NA_FROM: Vec3[] = [
+  [-2.5, 0.85, 0],
+  [-2.5, -0.85, 0],
+];
+const SALT_CL_FROM: Vec3[] = [
+  [1.55, 0.35, 0],
+  [2.25, 0.35, 0],
+];
+/** Vị trí cặp ion giữa đường (thứ tự: Na1, Na2, Cl1, Cl2) — sau
+ * giai đoạn tiến lại, trước khi trượt vào vị trí mạng. */
+const SALT_PAIR_POS: Vec3[] = [
+  [-0.55, 0.42, 0],
+  [0.62, -0.42, 0],
+  [0.28, 0.42, 0],
+  [1.45, -0.42, 0],
+];
+/** Đường bay của hai electron bị chuyển (Na → Cl). */
+const SALT_ELECTRON_PATHS: { from: Vec3; to: Vec3 }[] = [
+  { from: [-2.0, 0.85, 0], to: [1.35, 0.5, 0] },
+  { from: [-2.0, -0.85, 0], to: [2.05, 0.2, 0] },
+];
+
+function saltLatticePoints(): { symbol: string; pos: Vec3 }[] {
+  const pts: { symbol: string; pos: Vec3 }[] = [];
+  // Khoảng cách mạng phải ≥ tổng bán kính hai ion kề nhau (Na 0,50 + Cl
+  // 0,52) thì khối mới đọc được là mạng tinh thể thay vì một cục dính.
+  const s = 1.06;
+  for (let i = 0; i < 2; i++)
+    for (let j = 0; j < 2; j++)
+      for (let k = 0; k < 2; k++)
+        pts.push({
+          symbol: (i + j + k) % 2 === 0 ? "Na" : "Cl",
+          pos: [(i - 0.5) * s + 0.4, (j - 0.5) * s, (k - 0.5) * s],
+        });
+  return pts;
+}
+
+/**
+ * Hộp đường đi của cảnh muối: 4 ion gốc tại cả ba mốc (điểm đầu →
+ * vị trí cặp → vị trí mạng), 4 ion mạng phụ, và đường bay electron
+ * gồm cả ĐỈNH CUNG (điểm giữa nhô lên 0,3 theo y — cực trị mà hợp
+ * nhất hai trạng thái yên bỏ sót, xem test của `spheresBox`).
+ */
+function saltPathBox(): THREE.Box3 {
+  const spheres: { center: Vec3Like; radius: number }[] = [];
+  const push = (pos: Vec3, symbol: string) =>
+    spheres.push({
+      center: { x: pos[0], y: pos[1], z: pos[2] },
+      radius: radiusOf(symbol) + 0.05,
+    });
+  const lattice = saltLatticePoints();
+  const naIdx = lattice
+    .map((l, i) => (l.symbol === "Na" ? i : -1))
+    .filter((i) => i >= 0);
+  const clIdx = lattice
+    .map((l, i) => (l.symbol === "Cl" ? i : -1))
+    .filter((i) => i >= 0);
+  push(SALT_NA_FROM[0], "Na");
+  push(SALT_PAIR_POS[0], "Na");
+  push(lattice[naIdx[0]].pos, "Na");
+  push(SALT_NA_FROM[1], "Na");
+  push(SALT_PAIR_POS[1], "Na");
+  push(lattice[naIdx[1]].pos, "Na");
+  push(SALT_CL_FROM[0], "Cl");
+  push(SALT_PAIR_POS[2], "Cl");
+  push(lattice[clIdx[0]].pos, "Cl");
+  push(SALT_CL_FROM[1], "Cl");
+  push(SALT_PAIR_POS[3], "Cl");
+  push(lattice[clIdx[1]].pos, "Cl");
+  for (const pt of lattice) push(pt.pos, pt.symbol);
+  for (const p of SALT_ELECTRON_PATHS) {
+    const r = 0.07 + 0.05;
+    spheres.push(
+      { center: { x: p.from[0], y: p.from[1], z: p.from[2] }, radius: r },
+      { center: { x: p.to[0], y: p.to[1], z: p.to[2] }, radius: r },
+      {
+        center: {
+          x: (p.from[0] + p.to[0]) / 2,
+          y: (p.from[1] + p.to[1]) / 2 + 0.3,
+          z: (p.from[2] + p.to[2]) / 2,
+        },
+        radius: r,
+      },
+    );
+  }
+  return boxFromSpheres(spheres) ?? new THREE.Box3();
+}
+
 function SaltScene({
   progressRef,
   showElectrons,
@@ -548,28 +700,9 @@ function SaltScene({
   const pairRef = useRef<THREE.Group>(null);
   const [phase, setPhase] = useState(0);
 
-  const NA_FROM: Vec3[] = [
-    [-2.5, 0.85, 0],
-    [-2.5, -0.85, 0],
-  ];
-  const CL_FROM: Vec3[] = [
-    [1.55, 0.35, 0],
-    [2.25, 0.35, 0],
-  ];
-  const lattice = useMemo(() => {
-    const pts: { symbol: string; pos: Vec3 }[] = [];
-    // Khoảng cách mạng phải ≥ tổng bán kính hai ion kề nhau (Na 0,50 + Cl
-    // 0,52) thì khối mới đọc được là mạng tinh thể thay vì một cục dính.
-    const s = 1.06;
-    for (let i = 0; i < 2; i++)
-      for (let j = 0; j < 2; j++)
-        for (let k = 0; k < 2; k++)
-          pts.push({
-            symbol: (i + j + k) % 2 === 0 ? "Na" : "Cl",
-            pos: [(i - 0.5) * s + 0.4, (j - 0.5) * s, (k - 0.5) * s],
-          });
-    return pts;
-  }, []);
+  const NA_FROM = SALT_NA_FROM;
+  const CL_FROM = SALT_CL_FROM;
+  const lattice = useMemo(() => saltLatticePoints(), []);
   // 4 ion gốc chiếm 4 vị trí mạng đúng ký hiệu của chúng; 4 vị trí còn lại
   // hiện dần sau (sự lặp lại của mạng tinh thể).
   const { naTargets, clTargets, usedLatticeIdx } = useMemo(() => {
@@ -599,10 +732,10 @@ function SaltScene({
       const end = lerp3(mid, latticePos, settle);
       g.position.set(...end);
     };
-    setGroup(na1.current, NA_FROM[0], [-0.55, 0.42, 0], lattice[naTargets[0]].pos);
-    setGroup(na2.current, NA_FROM[1], [0.62, -0.42, 0], lattice[naTargets[1]].pos);
-    setGroup(cl1.current, CL_FROM[0], [0.28, 0.42, 0], lattice[clTargets[0]].pos);
-    setGroup(cl2.current, CL_FROM[1], [1.45, -0.42, 0], lattice[clTargets[1]].pos);
+    setGroup(na1.current, NA_FROM[0], SALT_PAIR_POS[0], lattice[naTargets[0]].pos);
+    setGroup(na2.current, NA_FROM[1], SALT_PAIR_POS[1], lattice[naTargets[1]].pos);
+    setGroup(cl1.current, CL_FROM[0], SALT_PAIR_POS[2], lattice[clTargets[0]].pos);
+    setGroup(cl2.current, CL_FROM[1], SALT_PAIR_POS[3], lattice[clTargets[1]].pos);
 
     const fly = (mesh: THREE.Mesh | null, from: Vec3, to: Vec3) => {
       if (!mesh) return;
@@ -613,8 +746,8 @@ function SaltScene({
       // để chấm vàng lơ lửng cạnh khối mạng trông như hạt lạ.
       mesh.visible = showElectrons && p > 0.2 && p < 0.85;
     };
-    fly(e1.current, [-2.0, 0.85, 0], [1.35, 0.5, 0]);
-    fly(e2.current, [-2.0, -0.85, 0], [2.05, 0.2, 0]);
+    fly(e1.current, SALT_ELECTRON_PATHS[0].from, SALT_ELECTRON_PATHS[0].to);
+    fly(e2.current, SALT_ELECTRON_PATHS[1].from, SALT_ELECTRON_PATHS[1].to);
 
     if (latticeRef.current) {
       latticeRef.current.visible = settle > 0.25;
@@ -701,6 +834,67 @@ function SaltScene({
 /*  Cảnh gỉ sắt: lớp gỉ phủ dần lên thanh sắt                          */
 /* ------------------------------------------------------------------ */
 
+/** Vị trí các phân tử lơ lửng của cảnh gỉ — nguồn sự thật duy nhất
+ * cho cả RustScene lẫn hộp đường đi `rustPathBox`. */
+const RUST_O2_A: Vec3 = [-1.5, 1.35, 0.2];
+const RUST_O2_B: Vec3 = [1.7, 1.3, -0.2];
+const RUST_H2O_POS: Vec3 = [0.1, 1.5, 0.5];
+/** Kích thước đầy đủ của thanh sắt (boxGeometry trong RustScene). */
+const RUST_BAR_SIZE: Vec3 = [3.3, 0.55, 1.15];
+
+function rustBlobPoints(): { pos: Vec3; scale: number; delay: number }[] {
+  const pts: { pos: Vec3; scale: number; delay: number }[] = [];
+  const rand = (seed: number) => {
+    const x = Math.sin(seed * 127.1) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  for (let i = 0; i < 16; i++) {
+    pts.push({
+      pos: [-1.45 + rand(i + 1) * 2.9, 0.32 + rand(i + 40) * 0.1, -0.42 + rand(i + 80) * 0.84],
+      scale: 0.16 + rand(i + 120) * 0.2,
+      delay: rand(i + 200) * 0.55,
+    });
+  }
+  return pts;
+}
+
+/**
+ * Hộp đường đi của cảnh gỉ: thanh sắt + mọi blob gỉ ở cỡ TỐI ĐA
+ * (blob chỉ lớn dần tới cỡ này nên trạng thái yên cuối là cực trị)
+ * + hai phân tử O₂ và phân tử H₂O lơ lửng phía trên.
+ */
+function rustPathBox(): THREE.Box3 {
+  const spheres: { center: Vec3Like; radius: number }[] = [];
+  const push = (pos: Vec3, radius: number) =>
+    spheres.push({
+      center: { x: pos[0], y: pos[1], z: pos[2] },
+      radius: radius + 0.05,
+    });
+  for (const o2 of [RUST_O2_A, RUST_O2_B]) {
+    push(o2, radiusOf("O"));
+    push([o2[0] + 0.62, o2[1], o2[2]], radiusOf("O"));
+  }
+  push(RUST_H2O_POS, radiusOf("O"));
+  for (const h of waterHydrogens(RUST_H2O_POS)) push(h, radiusOf("H"));
+  for (const blob of rustBlobPoints()) push(blob.pos, blob.scale);
+  const box = boxFromSpheres(spheres) ?? new THREE.Box3();
+  box.union(
+    new THREE.Box3(
+      new THREE.Vector3(
+        -RUST_BAR_SIZE[0] / 2,
+        -RUST_BAR_SIZE[1] / 2,
+        -RUST_BAR_SIZE[2] / 2,
+      ),
+      new THREE.Vector3(
+        RUST_BAR_SIZE[0] / 2,
+        RUST_BAR_SIZE[1] / 2,
+        RUST_BAR_SIZE[2] / 2,
+      ),
+    ),
+  );
+  return box;
+}
+
 function RustScene({
   progressRef,
   showLabels,
@@ -713,21 +907,7 @@ function RustScene({
   const blobsRef = useRef<(THREE.Mesh | null)[]>([]);
   const [done, setDone] = useState(false);
 
-  const blobs = useMemo(() => {
-    const pts: { pos: Vec3; scale: number; delay: number }[] = [];
-    const rand = (seed: number) => {
-      const x = Math.sin(seed * 127.1) * 43758.5453;
-      return x - Math.floor(x);
-    };
-    for (let i = 0; i < 16; i++) {
-      pts.push({
-        pos: [-1.45 + rand(i + 1) * 2.9, 0.32 + rand(i + 40) * 0.1, -0.42 + rand(i + 80) * 0.84],
-        scale: 0.16 + rand(i + 120) * 0.2,
-        delay: rand(i + 200) * 0.55,
-      });
-    }
-    return pts;
-  }, []);
+  const blobs = useMemo(() => rustBlobPoints(), []);
 
   useFrame(() => {
     const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
@@ -743,16 +923,16 @@ function RustScene({
     if (p < 1 && done) setDone(false);
   });
 
-  const o2a: Vec3 = [-1.5, 1.35, 0.2];
-  const o2b: Vec3 = [1.7, 1.3, -0.2];
-  const h2oPos: Vec3 = [0.1, 1.5, 0.5];
+  const o2a = RUST_O2_A;
+  const o2b = RUST_O2_B;
+  const h2oPos = RUST_H2O_POS;
   const [hh1, hh2] = waterHydrogens(h2oPos);
 
   return (
     <group>
       {/* Thanh sắt */}
       <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[3.3, 0.55, 1.15]} />
+        <boxGeometry args={RUST_BAR_SIZE} />
         <meshStandardMaterial color="#9AA3B2" metalness={0.85} roughness={0.38} />
       </mesh>
       {showLabels && (
@@ -1320,6 +1500,7 @@ export function LabScene({
   onBuildAtomMove?: (id: number, position: Vec3) => void;
 }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
+  const sceneGroupRef = useRef<THREE.Group>(null);
   const progressRef = useRef(0);
 
   // Mỗi lần đổi cảnh morph / bấm chạy lại: progress về 0 (hoặc 1 nếu reduced motion).
@@ -1333,9 +1514,48 @@ export function LabScene({
     if (morphKey) progressRef.current = reducedMotion ? 1 : 0;
   }, [morphKey, reducedMotion]);
 
-  useEffect(() => {
-    if (resetSignal > 0) controlsRef.current?.reset();
-  }, [resetSignal]);
+  // Khoá nhận diện cảnh cho rig khớp khung: đổi cảnh (kể cả thêm/bớt
+  // nguyên tử ở sandbox) là rig đo lại hộp bao và khớp lại camera.
+  const fitKey =
+    stage.kind === "reaction"
+      ? `reaction-${stage.reactionId}-${stage.runId}`
+      : stage.kind === "lesson-equation"
+        ? `lesson-eq-${stage.runId}`
+        : stage.kind === "idle"
+          ? `idle-${JSON.stringify(stage.counts)}`
+          : stage.kind;
+  const isMorphStage =
+    stage.kind === "reaction" || stage.kind === "lesson-equation";
+  // Chú thích dạng Html (không có hình học nên Box3 không thấy) treo dưới
+  // cảnh muối/gỉ — điểm neo cộng thêm vào hộp bao để chú thích không bị
+  // khung khớp cắt mất.
+  const extraFitPoints: Vec3[] =
+    stage.kind === "reaction" && stage.reactionId === "salt"
+      ? [[0.4, -1.85, 0]]
+      : stage.kind === "reaction" && stage.reactionId === "rust"
+        ? [[0, -1.85, 0]]
+        : [];
+
+  // Dữ kiện morph của cảnh hiện tại (null nếu cảnh không phải morph)
+  // và hộp đường đi tương ứng — tính một lần cho mỗi cảnh để rig khớp
+  // khung phủ toàn bộ hoạt cảnh ngay từ khung hình đầu.
+  const morph = useMemo(() => {
+    if (stage.kind === "lesson-equation") return waterEquationMorph();
+    if (stage.kind === "reaction") {
+      if (stage.reactionId === "water") return waterMorph();
+      if (stage.reactionId === "carbon-dioxide") return co2Morph();
+      if (stage.reactionId === "ammonia") return ammoniaMorph();
+    }
+    return null;
+  }, [stage]);
+  const pathBox = useMemo(() => {
+    if (morph) return morphPathBox(morph.atoms);
+    if (stage.kind === "reaction" && stage.reactionId === "salt")
+      return saltPathBox();
+    if (stage.kind === "reaction" && stage.reactionId === "rust")
+      return rustPathBox();
+    return null;
+  }, [morph, stage]);
 
   const oxygen = ELEMENT_BY_SYMBOL.get("O");
   const hydrogen = ELEMENT_BY_SYMBOL.get("H");
@@ -1351,7 +1571,7 @@ export function LabScene({
       <directionalLight position={[5, 6, 4]} intensity={1.6} />
       <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
       <ProgressDriver progressRef={progressRef} active={morphKey !== null} />
-      <group>
+      <group ref={sceneGroupRef}>
         {stage.kind === "lesson-atoms" && oxygen && hydrogen && (
           <group>
             <AtomFigure
@@ -1386,39 +1606,15 @@ export function LabScene({
             angleLabel={angleLabel}
           />
         )}
-        {stage.kind === "lesson-equation" && (
+        {morph && (
           <MorphScene
-            {...waterMorph()}
+            {...morph}
             progressRef={progressRef}
             showElectrons={showElectrons}
             showLabels={showLabels}
           />
         )}
         {stage.kind === "idle" && <IdleAtoms counts={stage.counts} showLabels={showLabels} />}
-        {stage.kind === "reaction" && stage.reactionId === "water" && (
-          <MorphScene
-            {...waterMorph()}
-            progressRef={progressRef}
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-          />
-        )}
-        {stage.kind === "reaction" && stage.reactionId === "carbon-dioxide" && (
-          <MorphScene
-            {...co2Morph()}
-            progressRef={progressRef}
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-          />
-        )}
-        {stage.kind === "reaction" && stage.reactionId === "ammonia" && (
-          <MorphScene
-            {...ammoniaMorph()}
-            progressRef={progressRef}
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-          />
-        )}
         {stage.kind === "reaction" && stage.reactionId === "salt" && (
           <SaltScene
             progressRef={progressRef}
@@ -1444,6 +1640,16 @@ export function LabScene({
           />
         )}
       </group>
+      <SceneFitRig
+        sceneRef={sceneGroupRef}
+        controlsRef={controlsRef}
+        fitKey={fitKey}
+        isMorph={isMorphStage}
+        progressRef={progressRef}
+        resetSignal={resetSignal}
+        extraPoints={extraFitPoints}
+        pathBox={pathBox}
+      />
       <OrbitControls
         ref={controlsRef}
         enablePan={false}
@@ -1455,6 +1661,259 @@ export function LabScene({
       />
     </Canvas>
   );
+}
+
+/** Hướng camera "nhà" ban đầu của Lab — nút Đặt lại gốc quay về đây. */
+const HOME_DIR = new THREE.Vector3(0, 0.7, 7.4).normalize();
+
+/**
+ * Rig khớp khung theo hộp bao THẬT của cảnh đang hiện.
+ *
+ * Trước đây camera đứng cố định ở [0, 0.7, 7.4] với maxDistance 11 — cự
+ * ly đó chỉ vừa một phân tử đơn; cảnh hai phân tử (2H₂O) hay đầu morph
+ * phía chất tham gia rộng hơn khung ở hầu hết tỉ lệ canvas nên mô hình
+ * bị cắt hai mép (chủ sở hữu báo 2026-12-09). Rig này, theo đúng mẫu
+ * CameraRig của model-viewer:
+ *
+ * - Đo `Box3` trực tiếp trên nhóm cảnh, gộp liên tục suốt hoạt cảnh
+ *   morph → hộp hợp nhất phủ cả phía chất tham gia lẫn sản phẩm (vị trí
+ *   nội suy luôn nằm giữa hai đầu mút nên hộp hai đầu phủ mọi trạng
+ *   thái trung gian).
+ * - Với cảnh morph, hộp hợp nhất được MỒI sẵn bằng hộp đường đi tính
+ *   từ dữ kiện cảnh (`morphPathBox`/`saltPathBox`/`rustPathBox`) —
+ *   bản đầu của rig chỉ áp fit của khung hình đầu (phía chất tham
+ *   gia) rồi chờ morph xong mới áp hộp hợp nhất, nên suốt ~3,4s morph
+ *   các cực trị chỉ xuất hiện muộn (đỉnh phía sản phẩm, đỉnh cung
+ *   electron, mạng tinh thể) nằm ngoài khung đã khớp và mô hình bị
+ *   cắt giữa hoạt cảnh (báo 2026-12-09). Nay fit có hiệu lực từ khung
+ *   hình đầu tiên cho toàn bộ đường đi.
+ * - `applyFit` đẩy camera ra ngay (snap theo hướng nhìn) nếu nó đang
+ *   gần hơn cự ly khớp, và một sàn cự ly được ép MỖI khung hình theo
+ *   hộp đã khớp ở hướng nhìn hiện tại — đường bay lerp cắt cung và
+ *   autoRotate không còn đường nào kéo camera vào vùng bị cắt giữa
+ *   hai lần áp fit.
+ * - Khớp lại khi cảnh yên (morph xong / cảnh tĩnh sau ~0,4s) bằng hộp
+ *   hợp nhất đã đo (phòng khi hình học thật vượt hộp đường đi), và
+ *   khớp lại khi canvas đổi kích thước.
+ * - Khoảng cách lấy từ `orbitFitDistance` — max trên 12 phương vị — để
+ *   khung giữ đúng trong lúc autoRotate xoay qua mọi góc, không chỉ ở
+ *   hướng nhìn lúc tính.
+ * - Người dùng kéo/xoay là rig thả tay ngay (sự kiện "start" của
+ *   OrbitControls); nút Đặt lại gốc bay về khung nhà đã khớp thay vì
+ *   vị trí cứng cũ.
+ */
+function SceneFitRig({
+  sceneRef,
+  controlsRef,
+  fitKey,
+  isMorph,
+  progressRef,
+  resetSignal,
+  extraPoints,
+  pathBox,
+}: {
+  sceneRef: React.RefObject<THREE.Group | null>;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  fitKey: string;
+  isMorph: boolean;
+  progressRef: React.MutableRefObject<number>;
+  resetSignal: number;
+  extraPoints: Vec3[];
+  /** Hộp đường đi tính sẵn từ dữ kiện cảnh morph (null với cảnh tĩnh). */
+  pathBox: THREE.Box3 | null;
+}) {
+  const { camera, size } = useThree();
+  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(
+    null,
+  );
+  const unionBox = useRef<THREE.Box3 | null>(null);
+  const lastBox = useRef<THREE.Box3 | null>(null);
+  /** Hộp của lần áp fit gần nhất — căn cứ cho sàn cự ly mỗi khung. */
+  const fittedBox = useRef<THREE.Box3 | null>(null);
+  const tmpBox = useRef(new THREE.Box3());
+  const seenKey = useRef<string | null>(null);
+  const stageStart = useRef(0);
+  const initialFit = useRef(false);
+  const settled = useRef(false);
+  const userDrove = useRef(false);
+  const attachedTo = useRef<OrbitControlsImpl | null>(null);
+  const lastSize = useRef<{ w: number; h: number } | null>(null);
+  const lastReset = useRef(resetSignal);
+
+  const currentDir = (): THREE.Vector3 => {
+    const target = controlsRef.current?.target ?? new THREE.Vector3();
+    const dir = camera.position.clone().sub(target);
+    return dir.lengthSq() > 1e-6 ? dir.normalize() : HOME_DIR.clone();
+  };
+
+  const applyFit = (box: THREE.Box3, dir: THREE.Vector3) => {
+    const center = box.getCenter(new THREE.Vector3());
+    const sz = box.getSize(new THREE.Vector3());
+    if (sz.lengthSq() === 0) return;
+    const fovDeg = (camera as THREE.PerspectiveCamera).fov ?? 40;
+    const aspect = size.width / Math.max(size.height, 1);
+    const dist = orbitFitDistance({
+      size: sz,
+      center,
+      pivot: center,
+      dir,
+      fovDeg,
+      aspect,
+      margin: 1.12,
+    });
+    fittedBox.current = box.clone();
+    goal.current = {
+      pos: center.clone().add(dir.clone().multiplyScalar(dist)),
+      target: center,
+    };
+    // Không bao giờ để camera ở gần hơn cự ly vừa khớp: nếu nó đang
+    // gần hơn (vừa đổi cảnh từ một khung hình nhỏ, hoặc hộp vừa lớn
+    // lên), đẩy thẳng ra theo hướng nhìn hiện tại ngay trong lần áp
+    // fit này. Chỉ lerp thì đường bay cắt cung sẽ đi qua vùng bị cắt
+    // suốt gần một giây đầu của hoạt cảnh.
+    const rel = camera.position.clone().sub(center);
+    const relLen = rel.length();
+    if (relLen > 1e-6 && relLen < dist) {
+      camera.position.copy(center).add(rel.setLength(dist));
+    }
+    // Trần zoom-out phải nới theo cự ly khớp — trần cứng 11 cũ thấp hơn
+    // cự ly cần cho cảnh rộng ở khung hẹp, controls sẽ tự kẹp camera
+    // lại vào vùng bị cắt.
+    const ctrl = controlsRef.current;
+    if (ctrl) {
+      ctrl.maxDistance = Math.max(11, dist * 1.5);
+      ctrl.minDistance = Math.min(4, Math.max(1.2, dist * 0.35));
+    }
+  };
+
+  useFrame((state, delta) => {
+    const ctrl = controlsRef.current;
+    // Người dùng bắt đầu kéo là rig thả tay ngay (mẫu model-viewer).
+    if (ctrl && attachedTo.current !== ctrl) {
+      attachedTo.current = ctrl;
+      ctrl.addEventListener("start", () => {
+        userDrove.current = true;
+        goal.current = null;
+      });
+    }
+
+    if (seenKey.current !== fitKey) {
+      seenKey.current = fitKey;
+      unionBox.current = null;
+      lastBox.current = null;
+      fittedBox.current = null;
+      initialFit.current = false;
+      settled.current = false;
+      userDrove.current = false;
+      stageStart.current = state.clock.elapsedTime;
+      // Cảnh morph: mồi hộp hợp nhất bằng hộp đường đi và khớp khung
+      // NGAY — không chờ đo được trạng thái cuối của hoạt cảnh.
+      if (pathBox) {
+        unionBox.current = pathBox.clone();
+        for (const p of extraPoints) {
+          unionBox.current.expandByPoint(new THREE.Vector3(...p));
+        }
+        initialFit.current = true;
+        applyFit(unionBox.current, currentDir());
+      }
+    }
+
+    const group = sceneRef.current;
+    if (group && !settled.current && !userDrove.current) {
+      tmpBox.current.setFromObject(group);
+      if (!tmpBox.current.isEmpty()) {
+        if (!unionBox.current) {
+          unionBox.current = tmpBox.current.clone();
+          for (const p of extraPoints) {
+            unionBox.current.expandByPoint(new THREE.Vector3(...p));
+          }
+          if (!initialFit.current) {
+            initialFit.current = true;
+            applyFit(unionBox.current, currentDir());
+          }
+        } else {
+          unionBox.current.union(tmpBox.current);
+        }
+        // Hình học thật vượt hộp đã khớp (trạng thái giữa morph nhô
+        // ra ngoài hộp đường đi dự tính, hình học hiện muộn…) → khớp
+        // lại ngay giữa hoạt cảnh thay vì chờ tới khi cảnh yên.
+        if (
+          fittedBox.current &&
+          !fittedBox.current.containsBox(unionBox.current)
+        ) {
+          applyFit(unionBox.current, currentDir());
+        }
+        const elapsed = state.clock.elapsedTime - stageStart.current;
+        const morphDone = !isMorph || progressRef.current >= 1;
+        if ((morphDone && elapsed > 0.4) || elapsed > 4.5) {
+          settled.current = true;
+          lastBox.current = unionBox.current.clone();
+          applyFit(unionBox.current, currentDir());
+        }
+      }
+    }
+
+    // Canvas đổi kích thước (xoay máy, đổi chế độ làm cột trái co lại…)
+    // → khớp lại theo hộp đã đo ở tỉ lệ khung mới.
+    if (!lastSize.current) {
+      lastSize.current = { w: size.width, h: size.height };
+    } else if (
+      size.width !== lastSize.current.w ||
+      size.height !== lastSize.current.h
+    ) {
+      lastSize.current = { w: size.width, h: size.height };
+      const box = lastBox.current ?? unionBox.current;
+      if (box && !userDrove.current) applyFit(box, currentDir());
+    }
+
+    // Đặt lại gốc: bay về khung nhà ĐÃ KHỚP của cảnh hiện tại.
+    if (resetSignal !== lastReset.current) {
+      lastReset.current = resetSignal;
+      const box = lastBox.current ?? unionBox.current;
+      if (box) {
+        userDrove.current = false;
+        applyFit(box, HOME_DIR.clone());
+      }
+    }
+
+    if (ctrl && goal.current) {
+      const k = 1 - Math.exp(-delta * 3.2);
+      camera.position.lerp(goal.current.pos, k);
+      ctrl.target.lerp(goal.current.target, k);
+      ctrl.update();
+      if (camera.position.distanceTo(goal.current.pos) < 0.03) {
+        goal.current = null;
+      }
+    }
+
+    // Sàn cự ly mỗi khung hình: hướng nhìn đổi liên tục (autoRotate)
+    // và đường lerp cắt cung đều có thể kéo camera vào trong vùng bị
+    // cắt giữa hai lần áp fit — ép cự ly tối thiểu theo hộp đã khớp
+    // ở hướng nhìn hiện tại. Người dùng đã tự lái (userDrove) thì rig
+    // không can thiệp, như mọi hành vi còn lại của rig.
+    if (ctrl && fittedBox.current && !userDrove.current) {
+      const target = ctrl.target;
+      const rel = camera.position.clone().sub(target);
+      const dNow = rel.length();
+      if (dNow > 1e-6) {
+        const fb = fittedBox.current;
+        const need = orbitFitDistance({
+          size: fb.getSize(new THREE.Vector3()),
+          center: fb.getCenter(new THREE.Vector3()),
+          pivot: target,
+          dir: rel.normalize(),
+          fovDeg: (camera as THREE.PerspectiveCamera).fov ?? 40,
+          aspect: size.width / Math.max(size.height, 1),
+          margin: 1.12,
+        });
+        if (dNow < need - 1e-4) {
+          camera.position.copy(target).add(rel.multiplyScalar(need));
+        }
+      }
+    }
+  });
+
+  return null;
 }
 
 /** Đẩy progress của cảnh morph từ 0 → 1 trong ~3,4 giây. */

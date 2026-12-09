@@ -1370,6 +1370,17 @@ export function HumanAtlas({
                 style={{ transform: `scaleX(${progress / 100})` }}
               />
             </div>
+            {/* Lưu ý dữ liệu (Major #5c, kiểm toán 2026-12-09 §10): overlay
+                này là bề mặt ĐẦU TIÊN mọi người đọc thấy khi vào Atlas —
+                viewer tự tải ngay khi mở trang nên không bề mặt nào trên
+                trang "trước" được lần tải đầu; dòng này báo trước phần
+                nặng còn lại (các hệ tải theo nhu cầu) ngay từ giây đầu.
+                Số đo thật trên R2 2026-12-09 (HEAD Content-Length, bản
+                gzip trình duyệt thật tải): danh mục 213.476 B + 3 khối
+                xương khung mặc định 4.945.560 B ≈ 5,2 MB lần đầu; đủ 34
+                khối của mọi hệ 52.225.729 B ≈ 52 MB. Đổi dữ liệu atlas
+                thì đo lại trước khi sửa hai con số này. */}
+            <p className="mt-3 text-xs text-muted-foreground">{t("dataUsage")}</p>
           </div>
         </div>
       )}

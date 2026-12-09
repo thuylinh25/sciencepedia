@@ -100,12 +100,18 @@
     "heroTitle": "Explore science from DNA to galaxies",
     "heroSubtitle": "One continuous journey from the microscopic to the cosmic: interact with 3D models, real data and science maps at every layer of reality.",
     "heroEyebrow": "ONE JOURNEY — EVERY SCALE OF REALITY",
-    "heroScaleChip": "Journey from 10⁻¹⁰ m to 10²⁶ m",
     "heroSearchPlaceholder": "Search \"black hole\", \"CRISPR\", \"dark matter\"…",
     "featured": "Featured",
     "featuredSubtitle": "Our most carefully edited pieces this week",
-    "latest": "New in the library",
     "latestSubtitle": "Freshly added to the library",
+    "toolsTitle": "Explore by interacting",
+    "toolsSubtitle": "Drive 3D models, explore visual data and experience science interactively.",
+    "toolChips": {
+      "model3d": "3D model",
+      "map3d": "3D map",
+      "simulation": "Simulation",
+      "interactiveTable": "Interactive table"
+    },
     "browseCategories": "Browse by field",
     "browseCategoriesSubtitle": "Pick a field and go deep",
     "discoverTitle": "Explore today",
@@ -123,27 +129,7 @@
     "solarSubtitle": "A Solar System model with true orbital ratios — rotate and zoom right in your browser.",
     "solarCta": "Open the 3D model",
     "heroSearchCta": "Explore",
-    "seeAllArticles": "See all articles",
-    "continue": {
-      "title": "Continue exploring",
-      "badge": "NEW",
-      "lessonsTitle": "Learn the constellations",
-      "lessonsProgress": "Lesson {n} of {total} · {name}",
-      "lessonsIntro": "Intro lesson · {name}",
-      "lessonsNext": "{done} of {total} lessons learned · Next: {name}",
-      "lessonsComplete": "All {total} lessons learned",
-      "lessonsCta": "Continue learning",
-      "lessonsCtaDone": "Open the night sky",
-      "atlasTitle": "Human Body Atlas",
-      "atlasProgress": "{system} · {count} of {total} systems explored",
-      "atlasProgressNoSystem": "{count} of {total} systems explored",
-      "atlasCta": "Open Atlas",
-      "modelsProgress": "Explored {count} of {total} models",
-      "modelsCta": "Open model",
-      "articlesTitle": "Most recent article",
-      "articlesProgress": "{count, plural, one {# article read} other {# articles read}}",
-      "articlesCta": "Read again"
-    }
+    "seeAllArticles": "See all articles"
   },
   "glossary": {
     "title": "Glossary",
@@ -528,23 +514,31 @@
     "about": "About Sciencepedia",
     "aboutText": "Sciencepedia – a science encyclopedia where accurate knowledge is told beautifully and clearly.",
     "explore": "Explore",
-    "legal": "Legal",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "contact": "Contact",
-    "tools": "Tools",
-    "topics": "Topics",
-    "fields": "Fields",
-    "contactTitle": "Contact",
-    "followFacebook": "Facebook",
+    "topics": "Science topics",
+    "fields": "Science fields",
+    "followFacebook": "Follow on Facebook",
+    "ctaTitle": "Discover science every week",
+    "ctaText": "Interactive simulations, in-depth articles and science knowledge, updated continuously.",
+    "ctaUpdates": "Get the latest updates",
+    "newestArticles": "Newest articles",
+    "featuredArticles": "Featured articles",
+    "mostRead": "Most read",
+    "simulations": "Interactive simulations",
+    "community": "Community",
+    "feedback": "Send feedback",
+    "viewAllTools": "View all tools",
     "statsTitle": "Open science, explored",
     "statArticles": "Science articles",
     "statTools": "Interactive tools",
+    "statModels": "3D cell models",
     "statFields": "Fields of research",
     "statTopics": "Topics to explore",
     "copyright": "© {year} Sciencepedia.",
-    "sourcesLabel": "Data and image sources",
-    "sources": "NASA, ESA, Aladin, NOIRLab, Wikimedia Commons, Other open sources"
+    "sourcesLabel": "Reference sources",
+    "sources": "NASA, ESA, WHO, NIH, Nature"
   },
   "galaxy": {
     "title": "The Milky Way",
@@ -1088,7 +1082,8 @@
         "metaB": "NASA · NOAA data",
         "cta": "Explore"
       }
-    }
+    },
+    "soonBadge": "COMING SOON"
   },
     "earthClimate": {
       "title": "Earth Climate",
@@ -1468,6 +1463,22 @@
       "max": "Up to 3 elements.",
       "atomicNumber": "Atomic number",
       "remove": "Remove {symbol}"
+    },
+    "map": {
+      "jumpTo": "Jump to:",
+      "families": {
+        "alkali": "Alkali metals",
+        "alkaline-earth": "Alkaline earth metals",
+        "transition": "Transition metals",
+        "halogen": "Halogens",
+        "noble": "Noble gases",
+        "lanthanide": "Lanthanides",
+        "actinide": "Actinides"
+      },
+      "minimapLabel": "Minimap of the table",
+      "viewingGroups": "You are viewing: groups {from}–{to}",
+      "viewportLabel": "Periodic table map: drag to move around, pinch with two fingers to zoom in or out",
+      "hint": "Pinch with two fingers to zoom in or out, drag with one finger to move around the table, and tap a tile to see that element's details."
     }
   },
   "microWorld": {
@@ -1570,6 +1581,7 @@
       "openLabel": "Open regional and system views",
       "title": "Views",
       "close": "Close views",
+      "backToAtlas": "3D Human Body Atlas",
       "tabRegional": "By region",
       "tabSystem": "By system",
       "section": {
@@ -1650,6 +1662,7 @@
     "loading": "Loading the 3D body model…",
     "loadingDetail": "{percent}% · {count} selectable parts",
     "loadingMore": "Loading more anatomy… {percent}%",
+    "dataUsage": "3D data: about 5.2 MB on first load; about 52 MB if you explore every body system.",
     "error": "The 3D model could not be loaded. Please try again.",
     "webglError": "This browser could not start the 3D viewer. Please try a browser with WebGL enabled.",
     "contextLost": "Your device paused the 3D session. Press Try again to continue.",

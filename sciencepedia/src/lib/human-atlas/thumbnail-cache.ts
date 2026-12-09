@@ -7,15 +7,18 @@
  * đọc nhìn "Đang dựng ảnh…" hàng chục giây (2026-10-21). Đệm theo khoá nội
  * dung nên lần sau hiện ngay, không phải tải khối chỉ để chụp.
  *
- * Khoá = phiên bản dữ liệu + dấu vân danh mục khối + định nghĩa góc nhìn + mã
- * mảnh của nó: đổi một trong số đó thì ảnh cũ tự bị bỏ. Đổi CÁCH VẼ ảnh (vật
- * liệu, khung, cỡ) thì code không tự biết — tăng `THUMB_STYLE`.
+ * Khoá = phiên bản dữ liệu + dấu vân NỘI DUNG mô hình (`computeAtlasPrint`)
+ * + định nghĩa góc nhìn + mã mảnh của nó: đổi một trong số đó thì ảnh cũ tự
+ * bị bỏ. Đổi CÁCH VẼ ảnh (vật liệu, khung, cỡ) thì code không tự biết — tăng
+ * `THUMB_STYLE`.
  *
  * Mọi lỗi (chế độ riêng tư, chặn dữ liệu trang) đều nuốt: thiếu đệm chỉ là chụp lại.
  */
 
 import { assetUrl } from "@/lib/asset";
 
+import type { Part } from "./anatomy";
+import { HUMAN_ATLAS_DATA_VERSION } from "./assets";
 import prebaked from "./thumbnails.generated.json";
 
 /**
@@ -53,6 +56,34 @@ export function fingerprint(text: string): string {
     h = Math.imul(h, 0x01000193);
   }
   return (h >>> 0).toString(36);
+}
+
+/**
+ * Dấu vân NỘI DUNG của mô hình lắp ráp — đoạn giữa của `thumbKey`, tính
+ * chung một chỗ cho cảnh (`anatomy-scene`) và script kiểm (`check-thumb-keys`)
+ * để hai nơi không lệch nhau lần nữa.
+ *
+ * Chỉ gồm thứ quyết định HÌNH: mã mảnh, hệ (→ màu vật liệu), nhóm màu, số
+ * đỉnh/mặt và khung bao hình học của từng mảnh, cộng phiên bản dữ liệu và
+ * tổng số mảnh. KHÔNG gồm cách ĐÓNG GÓI phát hành — URL/dung lượng/độ nén
+ * của khối, số khối, vị trí mảnh trong khối: đóng gói lại mà hình học giữ
+ * nguyên thì ảnh cũ vẫn đúng.
+ *
+ * ## Vì sao (sự cố 2026-12-09)
+ *
+ * Công thức cũ cho URL + gzip + bytes của mọi khối vào dấu vân. Đợt gom
+ * khối theo hệ 2026-12-08 (kiểm toán C1) đổi cả ba thứ đó trong khi hình
+ * học từng mảnh khớp từng byte với bản cũ — dấu vân đổi theo, MỌI khoá lệch
+ * bản kê (kiểm bằng script: 0/214 khớp) và cả thư viện góc nhìn rơi về tự
+ * chụp ở client, ~1 ảnh/giây. Ảnh nướng sẵn vẫn đúng; chỉ khoá là sai.
+ */
+export function computeAtlasPrint(parts: readonly Part[]): string {
+  const identity = parts
+    .map((p) => [p.id, p.system, p.group ?? "", p.vertexCount, p.indexCount, p.bounds] as const)
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return fingerprint(
+    JSON.stringify([HUMAN_ATLAS_DATA_VERSION, parts.length, fingerprint(JSON.stringify(identity))]),
+  );
 }
 
 function open(): Promise<IDBDatabase> {

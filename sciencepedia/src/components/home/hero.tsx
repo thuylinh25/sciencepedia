@@ -1,13 +1,13 @@
 import { useTranslations } from "next-intl";
-import { ArrowRight, Scaling, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
-import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
- * Hero: tiêu đề + một câu giới thiệu + dòng thang kích thước (từ
- * 2026-12-09 là link chữ tới `/zoom` — xem ghi chú tại chính dòng đó).
+ * Hero: tiêu đề + một câu giới thiệu. (Dòng thang kích thước từng
+ * đứng dưới câu giới thiệu đã bị gỡ 2026-12-09 — xem ghi chú tại
+ * đúng vị trí cũ của nó.)
  *
  * Dải số liệu (năm con số đếm lên: bài viết, mô hình, nguyên tố, hành
  * tinh, lĩnh vực — tự tính từ dữ liệu thật, thành dải kính ở PR C của
@@ -266,30 +266,12 @@ export function Hero() {
             {t("heroSubtitle")}
           </p>
 
-          {/* Dòng thang kích thước (khung hành trình 2026-12-07): một dòng
-              duy nhất nêu BỀ RỘNG thật của hành trình — 10⁻¹⁰ m tới 10²⁶ m
-              là đúng khoảng mà công cụ Hành trình thu phóng chạy được, và
-              mọi trạm ở giữa đều có công cụ thật. Không phải con số quảng
-              cáo: nó là mục lục của thanh hành trình ngay dưới hero.
-              Từ 2026-12-08 (quét mobile, mục hero): bỏ dạng viên thuốc
-              (viền + nền) — nó trông như nút bấm mà không bấm được; khi ấy
-              nó là một dòng chữ trơn có icon, đúng vai trò chú thích.
-              Từ 2026-12-09 (kiểm toán UX di động §6.1/H-6, Medium #5,
-              mockup khung A đã duyệt): dòng này THÀNH LINK CHỮ tới
-              `/zoom` — gạch chân, màu link, KHÔNG kiểu nút. Đây là ngoại
-              lệ đã duyệt duy nhất của quy tắc "hero không nút": thứ người
-              đọc bấm vào chính là câu chữ mô tả hành trình, và đích của
-              nó là công cụ chạy trọn hành trình đó. */}
-          <p className="animate-hero-rise mt-4 w-fit" style={{ animationDelay: "200ms" }}>
-            <Link
-              href="/zoom"
-              className="inline-flex items-center gap-2 rounded-sm text-[13px] font-medium text-[#8fd0ff] underline decoration-[#8fd0ff]/60 underline-offset-4 transition-colors outline-none hover:text-[#bfe3ff] focus-visible:ring-[3px] focus-visible:ring-ring/40"
-            >
-              <Scaling aria-hidden className="size-4 shrink-0" />
-              {t("heroScaleChip")}
-              <ArrowRight aria-hidden className="size-3.5 shrink-0" />
-            </Link>
-          </p>
+          {/* Dòng thang kích thước từng đứng ở đây: chú thích
+              "Hành trình từ 10⁻¹⁰ m đến 10²⁶ m" (2026-12-07), thành
+              link chữ tới `/zoom` ngày 2026-12-09 — chủ sản phẩm ra
+              lệnh gỡ cùng ngày ("bỏ trong khung đỏ"). Thanh hành
+              trình kích thước ngay dưới hero vẫn là mục lục thang
+              bậc duy nhất của trang. */}
 
           {/* Lịch sử của khoảng trống này (đã rút gọn): bốn lượt thử lấp
               nó — nút lớn, chip, card công cụ, thẻ nội dung động — đều bị

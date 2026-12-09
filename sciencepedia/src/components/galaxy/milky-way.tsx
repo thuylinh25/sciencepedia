@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Pause, Play, Rocket, RotateCcw, X } from "lucide-react";
@@ -19,6 +19,7 @@ import {
 } from "@/lib/galaxy-data";
 import { cn } from "@/lib/utils";
 import { InfoSheet } from "@/components/tools/info-sheet";
+import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -49,25 +50,18 @@ const GalaxyScene = dynamic(
   },
 );
 
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
-}
-
 export function MilkyWay() {
   const t = useTranslations("galaxy");
   const tSolar = useTranslations("solar");
   const tCommon = useTranslations("common");
   const locale = useLocale();
 
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  /* Cổng WebGL lấy từ shell kit (trước đây trang tự chép hàm kiểm tra
+   * riêng). Khối báo lỗi bên dưới vẫn là của riêng trang vì nó THAY cả
+   * bố cục (trang rút còn một thẻ báo lỗi, không còn sân khấu lẫn thanh
+   * điều khiển), khác trường hợp sân khấu vẫn đứng và chỉ cảnh bị thay
+   * của `WebGLGate` — cùng cách Hệ Mặt Trời đã di trú. */
+  const webgl = useWebGLSupport();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /**
    * Mô hình LUÔN mở ra ở trạng thái đang chạy, kể cả khi người dùng bật
@@ -97,8 +91,6 @@ export function MilkyWay() {
   // Đổi key để dựng lại Canvas — vừa để đặt lại góc nhìn, vừa để đổi vị trí
   // camera khi bật/tắt chế độ nhìn ngang đĩa.
   const [sceneKey, setSceneKey] = useState(0);
-
-  useEffect(() => setWebgl(supportsWebGL()), []);
 
   /** Nhãn bấm được gồm cả mốc thiên hà lẫn tinh vân/cụm sao, nên tra cả hai */
   const selected = useMemo(() => {

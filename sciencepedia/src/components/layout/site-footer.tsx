@@ -1,43 +1,56 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import {
+  ArrowRight,
+  Bell,
   BookOpen,
+  Earth,
   Facebook,
-  FileText,
   FlaskConical,
   Mail,
-  Send,
-  Settings,
+  Users,
 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getNavigationCategories } from "@/server/queries";
+import { getNavigationCategories, getSiteStats } from "@/server/queries";
 import { CONTACT_EMAIL, FACEBOOK_PAGE_URL } from "@/lib/seo";
-import { SITE_TOOLS } from "@/lib/site-tools";
+import { INTERACTIVE_TOOL_COUNT, SITE_TOOLS } from "@/lib/site-tools";
+import { MICRO_MODELS } from "@/lib/micro-world";
 import { Logo } from "@/components/layout/logo";
-import { Separator } from "@/components/ui/separator";
+import { FooterNavGroup } from "@/components/layout/footer-nav-group";
 
 /**
- * Địa chỉ liên hệ, viết một chỗ để dòng chữ và link `mailto:` không lệch nhau.
- *
- * Hộp thư CÓ THẬT, do chủ dự án cung cấp. Giá trị trước đó
- * (`contact@sciencepedia.vn`) là địa chỉ tôi tự đặt ra và không ai nhận thư —
- * một địa chỉ như thế in ra footer còn tệ hơn không in gì, vì người đọc bỏ
- * công viết rồi im lặng.
- *
- * Dùng Gmail chứ không phải địa chỉ theo tên miền riêng là lựa chọn có ý thức
- * trong giai đoạn này: một hộp thư đọc được ngay hơn hẳn một địa chỉ đẹp mà
- * chưa cấu hình xong. Đổi sang tên miền riêng thì sửa đúng dòng dưới đây.
+ * Địa chỉ liên hệ sống trong `@/lib/seo` (`CONTACT_EMAIL`) vì hai trang
+ * pháp lý cũng in nó. Hộp thư CÓ THẬT, do chủ dự án cung cấp — địa chỉ tự
+ * đặt ra (`contact@sciencepedia.vn`) từng đứng ở đây và không ai nhận thư;
+ * một địa chỉ như thế in ra footer còn tệ hơn không in gì.
  */
-/* Địa chỉ này nay sống trong `@/lib/seo` vì hai trang pháp lý cũng in nó. */
+
+/**
+ * Sáu công cụ đưa lên footer, theo thứ tự chủ sản phẩm chốt 2026-12-09.
+ *
+ * Chỉ ghi HREF ở đây: nhãn, icon và đích thật đều tra từ `SITE_TOOLS` —
+ * registry là nguồn duy nhất, nên công cụ đổi tên/đổi đường dẫn thì footer
+ * tự theo, và một href gõ sai sẽ lọc ra thành "không có mục" thay vì thành
+ * link chết. Danh sách đầy đủ nằm ở trang `/tools`, footer chỉ giữ sáu mục
+ * chủ lực + một dòng "Xem tất cả công cụ".
+ */
+const FEATURED_TOOL_HREFS = [
+  "/solar-system",
+  "/universe",
+  "/night-sky",
+  "/human-atlas",
+  "/micro-world",
+  "/periodic-table",
+] as const;
 
 export async function SiteFooter() {
   const t = await getTranslations("footer");
   const tNav = await getTranslations("nav");
   const locale = (await getLocale()) as Locale;
   const year = new Date().getFullYear();
+  const numberFormat = new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN");
 
-  // Cùng lý do như thanh điều hướng: danh sách ghim cứng bỏ sót lĩnh vực mới.
   // Cùng query với thanh điều hướng — footer nằm trong layout chung, xem
   // `getNavigationCategories` về vì sao nó không được phụ thuộc bài viết.
   let categories: { slug: string; name: string; nameEn: string }[] = [];
@@ -47,24 +60,34 @@ export async function SiteFooter() {
     console.warn("[footer] không nạp được danh mục:", (error as Error).message);
   }
 
+  // Số bài lấy từ `getSiteStats` — CÙNG nguồn với dải số liệu của site,
+  // đếm đúng bài PUBLISHED, không làm tròn lên. Truy vấn có cache riêng
+  // (900 s) nên footer không kéo theo nhịp tái dựng của trang. Nạp hỏng thì
+  // bỏ con số đó khỏi dải, không để footer làm sập trang.
+  let articleCount: number | null = null;
+  try {
+    articleCount = (await getSiteStats()).articles;
+  } catch (error) {
+    console.warn("[footer] không nạp được số liệu:", (error as Error).message);
+  }
+
   /**
-   * Ba cột liên kết, mỗi cột trả lời một câu hỏi khác nhau.
-   *
-   * Bản trước dồn cả lĩnh vực, bốn mô hình 3D và trợ lý AI vào một cột dài
-   * mười mục — mắt đọc thành một danh sách phẳng không có thứ bậc.
-   *
-   * Lượt này tách tiếp một bậc nữa: "Khám phá" giữ ba lối vào toàn kho, còn
-   * các lĩnh vực xuống thành một nhóm RIÊNG có tiêu đề. Mười mục liền nhau
-   * dưới một tiêu đề đọc ra như bức tường chữ; ba mục rồi năm mục dưới hai
-   * tiêu đề thì mắt lướt được.
-   *
-   * Cột "Tài nguyên" (RSS · API · Nguồn dữ liệu · Roadmap · GitHub) đã được
-   * cân nhắc và **bỏ hẳn**: cả năm đều chưa tồn tại, dựng cột đó là dựng năm
-   * link chết. Thêm lại từng mục khi có thật.
+   * Năm khu vực (yêu cầu chủ sản phẩm 2026-12-09): khối thương hiệu +
+   * CTA, rồi bốn nhóm liên kết — Khám phá, Mô phỏng tương tác, Lĩnh vực
+   * khoa học, Cộng đồng. Bản trước có bốn cột nhưng cột "Công cụ" liệt kê
+   * đủ 12 công cụ thành cột cao gấp đôi các cột còn lại, và khối liên hệ
+   * dạng hai viên thuốc chìm trong cột thương hiệu. Lượt này: công cụ rút
+   * còn sáu mục chủ lực, CTA thành một thẻ riêng có hai nút, email xuống
+   * thành link chữ thường (không viên, không nền) — một dòng liên hệ đọc
+   * được và chép được, thay vì một nút bấm mở thẳng ứng dụng thư.
    */
   const explore = [
-    { href: "/articles", label: tNav("articles") },
-    { href: "/categories", label: tNav("categories") },
+    // Trang bài viết mặc định xếp mới nhất — "Bài viết mới" là chính nó.
+    { href: "/articles", label: t("newestArticles") },
+    // Neo tới đúng mục Nổi bật của trang chủ (mục đó mang `id="featured"`).
+    { href: "/#featured", label: t("featuredArticles") },
+    // `listArticles` có sẵn sort theo lượt xem — đây là đích thật của nó.
+    { href: "/articles?sort=popular", label: t("mostRead") },
     { href: "/tags", label: t("topics") },
   ];
 
@@ -73,210 +96,135 @@ export async function SiteFooter() {
     label: locale === "en" ? category.nameEn : category.name,
   }));
 
-  /*
-   * Công cụ mang icon, ba cột kia thì không.
-   *
-   * Đây là chỗ Sciencepedia khác một trang blog khoa học, nên nó được ưu tiên
-   * thị giác — nhưng ưu tiên bằng ICON chứ không bằng cỡ chữ hay màu: cỡ chữ
-   * khác nhau giữa các cột làm hàng chữ so le, còn màu thì phá bảng màu hiện
-   * tại. Icon thêm một tầng nhận diện mà không đụng tới hai thứ đó.
-   */
-  /* Danh sách nằm ở `@/lib/site-tools` vì trang Hồ sơ cũng đếm nó — xem chú
-     thích `INTERACTIVE_TOOL_COUNT` ở đó. */
-  const tools = SITE_TOOLS.map((tool) => ({
-    href: tool.href,
-    label: tNav(tool.navKey),
-    icon: tool.icon,
-  }));
+  const tools = FEATURED_TOOL_HREFS.map((href) =>
+    SITE_TOOLS.find((tool) => tool.href === href),
+  )
+    .filter((tool) => tool !== undefined)
+    .map((tool) => ({
+      href: tool.href,
+      label: tNav(tool.navKey),
+      icon: tool.icon,
+    }));
 
-  const legal = [
-    // Không còn "Về Sciencepedia": trang /about đã xoá theo yêu cầu chủ sản
-    // phẩm (2026-10-03).
-    { href: "/privacy", label: t("privacy") },
-    { href: "/terms", label: t("terms") },
+  const community = [
     { href: "/contact", label: t("contact") },
-  ] as const;
+    // Không có trang/form góp ý riêng: trang Liên hệ mang sẵn kênh báo lỗi
+    // nội dung, nên "Gửi góp ý" trỏ về đó thay vì dựng một đích không có thật.
+    { href: "/contact", label: t("feedback") },
+    { href: "/terms", label: t("terms") },
+    { href: "/privacy", label: t("privacy") },
+  ];
 
-  /* Không có mũi tên cuối hàng (đã bỏ theo yêu cầu, 2026-09-28): bốn cột
-     nằm trong footer, vốn đã được đọc là danh sách liên kết; mũi tên lặp lại
-     ở mọi hàng thành nhiễu thị giác. Dấu hiệu hover là đổi màu chữ. Không
-     thêm gạch chân — nó kéo chiều cao dòng lệch khỏi lưới. */
+  const stats = [
+    ...(articleCount !== null
+      ? [{ value: articleCount, label: t("statArticles") }]
+      : []),
+    { value: INTERACTIVE_TOOL_COUNT, label: t("statTools") },
+    {
+      value: MICRO_MODELS.filter((model) => model.href).length,
+      label: t("statModels"),
+    },
+  ];
+
+  /* Hàng liên kết: vùng chạm 44px dưới `lg` (sàn chạm), 36px ở desktop.
+     Màu chữ `foreground/75` — sáng hơn `muted-foreground` của bản trước
+     theo yêu cầu dễ đọc, và vẫn trên sàn tương phản trên nền tối (xem
+     `contrast-floor.test.ts`). Dấu hiệu hover là đổi màu sang vàng
+     `primary-strong`, không gạch chân. */
   const linkClass =
-    "flex min-h-10 items-center gap-4 py-1.5 text-sm leading-6 text-muted-foreground transition-colors hover:text-primary-strong";
-
-  /* Icon đứng trước tiêu đề cột.
-
-     Bốn tiêu đề trông rất giống nhau, nên mắt phải đọc HẾT chữ mới phân biệt
-     được cột. Một hình ở đầu mỗi tiêu đề cho người quay lại nhận ra cột mình
-     cần trước khi đọc. Cùng lý do đã cho cột "Công cụ" icon riêng từng mục.
-
-     Tiêu đề viết thường như câu, cỡ 14px (Hallmark gate 67, polish
-     2026-10-28): bản cũ là chữ hoa 12px giãn ký tự — mẫu nhãn “generated”.
-     Chuỗi trong messages vốn đã viết thường đúng dạng này, CSS cũ tự biến
-     chúng thành chữ hoa. */
-  const headingClass =
-    "flex items-center gap-2 text-sm font-semibold text-foreground/80";
+    "flex min-h-11 items-center gap-2.5 text-sm text-foreground/75 transition-colors hover:text-primary-strong lg:min-h-9";
 
   const headingIconClass = "size-4 shrink-0 text-primary-strong/70";
 
   return (
-    /* Lề trên 96px → 56px (72px từ sm).
-
-       96px là khoảng thở hợp lý sau một bài dài, nhưng nó là một con số CỐ
-       ĐỊNH áp cho mọi trang, kể cả những trang có nội dung ngắn. Trên trang
-       quản trị Người dùng — một bảng vài dòng — 96px lề cộng 40px padding của
-       khung thành gần 140px đen trước dải số liệu, và người xem đọc nó là
-       "trang bị thiếu nội dung" chứ không phải "bố cục thoáng".
-
-       56px vẫn tách được footer khỏi nội dung (nó còn có thêm đường viền trên
-       và nền khác màu để làm việc đó), mà không tạo ra lỗ hổng trên trang
-       ngắn. Nới lại ở sm trở lên vì màn hình rộng chịu được khoảng trống
-       lớn hơn trước khi nó đọc ra là thiếu sót. */
     <footer className="mt-14 border-t bg-muted/30 sm:mt-18">
-      {/* Dải số liệu kho KHÔNG còn ở đây.
-
-          Nó từng hiện cho mọi người, rồi bị thu về chỉ quản trị, và giờ rời
-          footer hẳn sang trang Hồ sơ (`LibraryStats`). Lý do là cùng một lý do
-          đã thu hẹp nó hai lần trước: con số kho là thông tin vận hành của
-          người quản trị, mà footer thì đứng dưới mọi trang — kể cả những trang
-          mà một dải số liệu không liên quan gì tới thứ người đọc vừa đọc.
-          Trang Hồ sơ là chỗ duy nhất người xem đang chủ động nhìn vào tài
-          khoản của chính mình, nên số liệu vận hành đứng ở đó mới đúng ngữ
-          cảnh. */}
-
-      {/* gap-10 → gap-x-12 gap-y-12: cột thưa hơn chừng 20% theo yêu cầu, và
-          khoảng cách dọc bằng khoảng cách ngang để lưới không lệch nhịp khi
-          xuống hai hàng trên tablet. */}
-      <div className="container-page py-14">
-        <div className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="md:col-span-2">
-            {/* Logo lớn hơn chừng 12% bằng `scale-110` gắn gốc trái.
-
-                `w-fit` là bắt buộc, không phải để cho gọn: khối này mặc định
-                rộng bằng cả cột, nên `scale-110` kéo mép phải của HỘP VẼ ra
-                thêm 10% bề rộng cột — đo được 15px tràn ngang trên khung
-                390px, tức trang cuộn ngang được. Thu về đúng bề rộng logo thì
-                phần phóng thêm chỉ là 10% của logo.
-
-                Dùng transform chứ không sửa component Logo: nó còn dùng ở
-                header và trong drawer, nơi kích thước hiện tại đã đúng. Phóng
-                tại chỗ dùng thì chỉ chỗ này đổi. */}
+      <div className="container-page py-10">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:gap-y-12">
+          {/* -------------------------------------------- Thương hiệu + CTA */}
+          <div className="lg:col-span-4">
+            {/* `w-fit` là bắt buộc với `scale-110`: thiếu nó, transform kéo
+                mép phải của hộp vẽ tràn ngang (đã đo 15px trên khung 390px
+                ở bản trước). Logo còn dùng ở header/drawer với cỡ gốc, nên
+                phóng tại chỗ dùng chứ không sửa component. */}
             <div className="w-fit origin-left scale-110">
               <Logo />
             </div>
 
-            {/* 15px và giới hạn 34rem. Cỡ cũ 14px với `max-w-sm` (24rem) cho
-                dòng quá ngắn, nên đoạn mô tả vỡ thành nhiều dòng cụt. */}
-            <p className="mt-6 max-w-[34rem] text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
               {t("aboutText")}
             </p>
 
-            {/* Địa chỉ email hiện THÀNH CHỮ, không phải một icon phong bì.
-
-                Bản trước chỉ có icon: người xem phải đoán nó là email, rồi bấm
-                vào mới biết địa chỉ — mà trên di động cú bấm ấy mở thẳng ứng
-                dụng thư, nên họ không bao giờ đọc được địa chỉ để chép đi nơi
-                khác. Một dòng liên hệ có thật là thứ phân biệt một tổ chức với
-                một trang cá nhân. */}
-            {/* Đường kẻ trên khối liên hệ.
-
-                Khối này là thứ DUY NHẤT trong cột trái mời người ta làm một
-                việc, nhưng nó đứng ngay sau đoạn mô tả nên đọc liền thành một
-                mạch. Một đường kẻ mảnh tách nó ra mà không cần thêm khoảng
-                trống — cột trái đã cao bằng bốn cột liên kết bên phải, nới
-                thêm nữa là footer dài hơn nội dung nó đỡ. */}
-            <div className="mt-8 border-t pt-6">
-              <div className="flex items-center gap-3">
-                {/* Huy hiệu tròn: cột trái không có icon nào khác, nên tiêu đề
-                    "LIÊN HỆ" trơ ra so với bốn tiêu đề cột bên phải vốn đã có
-                    hình. Đây là thứ kéo nó về cùng một ngôn ngữ thị giác. */}
-                <span
-                  aria-hidden
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full border bg-card/50 text-primary-strong"
-                >
-                  <Send className="size-4" />
-                </span>
-                <p className={headingClass}>{t("contactTitle")}</p>
-              </div>
-
-              {/* Hai viên liên hệ: chuyển động liệt kê tường minh, không
-                  `transition-all` (gate 10a), và hover dùng bóng có lệch
-                  `shadow-md` thay cho quầng phát sáng `0_0_18px` không lệch
-                  (gate 29) — cả hai sửa ở lượt Hallmark polish 2026-10-28. */}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex min-h-10 items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md"
-                >
-                  <Mail className="size-4" aria-hidden />
-                  {CONTACT_EMAIL}
-                </a>
-
-                {/* Nút theo dõi fanpage đứng CÙNG khối liên hệ, cùng dạng viên
-                    với nút email: khối này là chỗ duy nhất ở footer mời người
-                    đọc làm một việc, và theo dõi trang là việc thứ hai thuộc
-                    cùng loại đó — kênh để quay lại hằng ngày, cạnh kênh để
-                    viết thư khi cần. Không dựng mục "Mạng xã hội" riêng cho
-                    một liên kết duy nhất; có kênh thứ hai thật thì mới tách. */}
+            {/* Thẻ CTA: thứ duy nhất trong footer mời người đọc LÀM một
+                việc — quay lại mỗi tuần. Hai nút cùng trỏ về fanpage vì đó
+                là kênh cập nhật thật duy nhất hiện có: site không có
+                newsletter/mailing list, và dựng một nút "nhận cập nhật"
+                dẫn tới form không tồn tại là hứa hão. Có kênh đăng ký thật
+                thì đổi đích của nút thứ hai. */}
+            <div className="mt-6 rounded-2xl border bg-card/50 p-5">
+              <h2 className="text-base font-semibold text-foreground">
+                {t("ctaTitle")}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {t("ctaText")}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 <a
                   href={FACEBOOK_PAGE_URL}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex min-h-10 items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 lg:h-10"
                 >
                   <Facebook className="size-4" aria-hidden />
                   {t("followFacebook")}
                 </a>
+                <a
+                  href={FACEBOOK_PAGE_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md lg:h-10"
+                >
+                  <Bell className="size-4" aria-hidden />
+                  {t("ctaUpdates")}
+                </a>
               </div>
             </div>
+
+            {/* Email là LINK CHỮ thường: icon phong bì nhỏ và địa chỉ in
+                đầy đủ để đọc/chép được, không viên thuốc, không nền. */}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/75 transition-colors hover:text-primary-strong lg:min-h-8"
+            >
+              <Mail
+                className="size-4 shrink-0 text-primary-strong/70"
+                aria-hidden
+              />
+              {CONTACT_EMAIL}
+            </a>
           </div>
 
-          <nav aria-label={t("explore")}>
-            <h2 className={headingClass}>
-              <BookOpen aria-hidden className={headingIconClass} />
-              {t("explore")}
-            </h2>
-            <ul className="mt-4 space-y-1">
+          {/* ---------------------------------------------------- Khám phá */}
+          <FooterNavGroup
+            title={t("explore")}
+            icon={<BookOpen aria-hidden className={headingIconClass} />}
+          >
+            <ul className="mt-1 lg:mt-4">
               {explore.map((item) => (
-                <li key={item.href}>
+                <li key={item.label}>
                   <Link href={item.href} className={linkClass}>
                     <span>{item.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </nav>
+          </FooterNavGroup>
 
-          {/* "Các lĩnh vực" là cột RIÊNG, ngang hàng với "Khám phá".
-
-              Bản trước đặt nó làm tiêu đề thứ hai BÊN TRONG cột Khám phá, và
-              ở đó nó đọc ra như một mục con — trong khi lĩnh vực là trục phân
-              loại chính của cả kho, ngang vai với "Bài viết" và "Danh mục"
-              chứ không nằm dưới chúng. */}
-          {fields.length > 0 && (
-            <nav aria-label={t("fields")}>
-              <h2 className={headingClass}>
-                <FlaskConical aria-hidden className={headingIconClass} />
-                {t("fields")}
-              </h2>
-              <ul className="mt-4 space-y-1">
-                {fields.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className={linkClass}>
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-
-          <nav aria-label={t("tools")}>
-            <h2 className={headingClass}>
-              <Settings aria-hidden className={headingIconClass} />
-              {t("tools")}
-            </h2>
-            <ul className="mt-4 space-y-1">
+          {/* ------------------------------------------ Mô phỏng tương tác */}
+          <FooterNavGroup
+            title={t("simulations")}
+            icon={<FlaskConical aria-hidden className={headingIconClass} />}
+          >
+            <ul className="mt-1 lg:mt-4">
               {tools.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
@@ -290,64 +238,97 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/tools"
+                  className={`${linkClass} font-medium text-primary-strong`}
+                >
+                  <span>{t("viewAllTools")}</span>
+                  <ArrowRight className="size-4 shrink-0" aria-hidden />
+                </Link>
+              </li>
             </ul>
-          </nav>
+          </FooterNavGroup>
 
-          <nav aria-label={t("legal")}>
-            <h2 className={headingClass}>
-              <FileText aria-hidden className={headingIconClass} />
-              {t("legal")}
-            </h2>
-            <ul className="mt-4 space-y-1">
-              {legal.map((item) => (
-                <li key={item.href}>
+          {/* -------------------------------------------- Lĩnh vực khoa học */}
+          {fields.length > 0 && (
+            <FooterNavGroup
+              title={t("fields")}
+              icon={<Earth aria-hidden className={headingIconClass} />}
+            >
+              <ul className="mt-1 lg:mt-4">
+                {fields.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className={linkClass}>
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FooterNavGroup>
+          )}
+
+          {/* ---------------------------------------------------- Cộng đồng */}
+          <FooterNavGroup
+            title={t("community")}
+            icon={<Users aria-hidden className={headingIconClass} />}
+          >
+            <ul className="mt-1 lg:mt-4">
+              <li>
+                <a
+                  href={FACEBOOK_PAGE_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={linkClass}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Facebook
+                      className="size-4 shrink-0 text-primary-strong/70"
+                      aria-hidden
+                    />
+                    Facebook
+                  </span>
+                </a>
+              </li>
+              {community.map((item) => (
+                <li key={item.label}>
                   <Link href={item.href} className={linkClass}>
                     <span>{item.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </nav>
+          </FooterNavGroup>
         </div>
 
-        <Separator className="my-10" />
+        {/* Dải số liệu + nguồn: MỘT hàng ngang dưới lưới, không nằm trong
+            cột thương hiệu. Đặt trong cột thì cột đó cao gần gấp đôi bốn
+            cột liên kết — đúng thứ bố cục mới phải tránh. Số liệu ở đây là
+            thông tin tin cậy của cả site, không phải của riêng khối
+            thương hiệu, nên nó đứng ngang hàng dưới mọi cột.
 
-        {/* Bản quyền tách LÀM HAI khối, và đó là một đính chính chứ không phải
-            chuyện bố cục.
+            Về dòng nguồn: chân trang KHÔNG tuyên bố giấy phép (điều kiện
+            dùng lại nằm ở trang Điều khoản và dòng ghi công cạnh từng ảnh
+            — cả "CC BY-SA cho toàn site" lẫn "All rights reserved" đều
+            từng đứng ở đây và đều sai ngược chiều nhau). Dòng này chỉ KÊ
+            nguồn thật mà site dùng; dấu chấm tròn dựng ở đây thay vì nhét
+            "•" vào tệp ngôn ngữ, và danh sách là `<ul>` thật để trình đọc
+            màn hình không đọc ra "bullet" sáu lần. */}
+        <div className="mt-9 flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
+          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <dd className="text-xl font-bold leading-none text-foreground">
+                  {numberFormat.format(stat.value)}
+                </dd>
+                <dt className="mt-1.5 text-xs text-muted-foreground">
+                  {stat.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
 
-            Dòng cũ — "© 2026 Sciencepedia. Nội dung phát hành theo giấy phép
-            CC BY-SA 4.0." — đọc ra là TOÀN BỘ trang thuộc CC BY-SA. Không
-            đúng: ảnh NASA/ESA thuộc phạm vi công cộng, vài ảnh khác là CC BY
-            với điều kiện ghi công riêng, và mã nguồn giao diện không nằm dưới
-            giấy phép nội dung nào cả. Một lời tuyên bố giấy phép quá rộng vừa
-            sai vừa nguy hiểm: người đọc tin nó rồi dùng lại một bức ảnh theo
-            điều kiện không áp dụng cho bức ảnh đó.
-
-            Khối thứ hai vì thế KHÔNG tuyên bố giấy phép. Nó chỉ kê nguồn, và
-            giấy phép thật được ghi cạnh từng ảnh trên trang nội dung.
-
-            "All rights reserved." đã được thêm rồi GỠ, cùng ngày. Nó hỏng theo
-            đúng cách dòng CC BY-SA cũ hỏng, chỉ ngược chiều: thay vì cho đi
-            quyền không có, nó giành quyền không có. Ngay bên dưới nó là danh
-            sách nguồn gồm ảnh NASA/ESA thuộc phạm vi công cộng và ảnh Wikimedia
-            theo CC BY-SA — không thứ nào Sciencepedia giữ bản quyền được.
-
-            Rút ra: chân trang KHÔNG phải chỗ tuyên bố quyền, theo cả hai
-            chiều. Dấu © cho biết ai vận hành trang; điều kiện dùng lại nằm ở
-            trang Điều khoản và ở dòng ghi công cạnh từng ảnh, nơi chúng đúng
-            cho từng thứ một. Lần sau muốn thêm một câu quyền vào đây, sửa hai
-            chỗ kia trước.
-
-            Danh sách nguồn lưu thành MỘT chuỗi ngăn bằng dấu phẩy rồi dựng dấu
-            chấm tròn ở đây, không nhét "•" thẳng vào tệp ngôn ngữ. Hai lý do:
-            dấu phân cách là việc của giao diện chứ không phải của bản dịch, và
-            trình đọc màn hình gặp một chuỗi đầy "•" sẽ đọc ra sáu lần "bullet"
-            — nên dấu chấm mang `aria-hidden` và danh sách là `<ul>` thật. */}
-        {/* Không hạ opacity: `muted-foreground` ở 12px vừa đủ 4.5:1, bớt 15% là rơi xuống 3.9:1. */}
-        <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
-          <p>{t("copyright", { year })}</p>
-
-          <div className="max-w-3xl">
+          <div className="max-w-xl text-xs leading-relaxed text-muted-foreground">
             <p>{t("sourcesLabel")}:</p>
             <ul>
               {t("sources")
@@ -369,6 +350,10 @@ export async function SiteFooter() {
                 ))}
             </ul>
           </div>
+        </div>
+
+        <div className="mt-8 border-t pt-5 text-xs leading-relaxed text-muted-foreground">
+          <p>{t("copyright", { year })}</p>
         </div>
       </div>
     </footer>

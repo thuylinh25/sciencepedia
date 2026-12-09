@@ -481,7 +481,17 @@ export function ReactionLab() {
         </button>
       </div>
 
-      <div className="flex flex-col lg:grid lg:grid-cols-[248px_minmax(0,1fr)_336px] lg:grid-rows-[minmax(0,1fr)_auto_auto]">
+      <div
+        className={cn(
+          "flex flex-col lg:grid lg:grid-rows-[minmax(0,1fr)_auto_auto]",
+          // Chế độ bài học không có bảng nguyên tố (các bước tự cấp
+          // nguyên tử) — cột trái chỉ còn danh mục phản ứng nên thu hẹp
+          // lại, nhường bề ngang cho sân khấu 3D.
+          mode === "lesson"
+            ? "lg:grid-cols-[224px_minmax(0,1fr)_336px]"
+            : "lg:grid-cols-[248px_minmax(0,1fr)_336px]",
+        )}
+      >
         {/* Cột nguyên tố + danh mục */}
         {mode === "build" ? (
           <BuildStrip
@@ -492,6 +502,7 @@ export function ReactionLab() {
           />
         ) : (
           <ElementStrip
+            showPalette={mode === "sandbox"}
             search={search}
             onSearch={setSearch}
             onAdd={addElement}
@@ -861,12 +872,17 @@ export function ReactionLab() {
 /* ------------------------------------------------------------------ */
 
 function ElementStrip({
+  showPalette,
   search,
   onSearch,
   onAdd,
   activeReactionId,
   onLoadReaction,
 }: {
+  /** Bảng nguyên tố chỉ thuộc chế độ Tự do — ở chế độ bài học, các bước
+   * tự cấp nguyên tử nên bảng bị ẩn hẳn theo yêu cầu chủ sở hữu
+   * (2026-12-09); danh mục phản ứng phía dưới giữ nguyên ở cả hai chế độ. */
+  showPalette: boolean;
   search: string;
   onSearch: (value: string) => void;
   onAdd: (symbol: string) => void;
@@ -895,36 +911,38 @@ function ElementStrip({
         "bg-[#0D1730]/55",
       )}
     >
-      <div className="flex flex-col gap-3 p-3">
-        <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-[12.5px] text-slate-400 focus-within:border-cyan-300/50">
-          <Search className="size-3.5 flex-none" />
-          <input
-            value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            placeholder={t("searchPlaceholder")}
-            className="w-full bg-transparent text-slate-100 outline-none placeholder:text-slate-500"
-          />
-        </label>
-        <h3 className="text-label font-bold uppercase tracking-widest text-slate-400">
-          {t("elementsHeading")}
-        </h3>
-        <div className="flex gap-1.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
-          {tiles.map((element) => (
-            <ElementTile
-              key={element.number}
-              element={element}
-              onAdd={onAdd}
+      {showPalette && (
+        <div className="flex flex-col gap-3 p-3">
+          <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-[12.5px] text-slate-400 focus-within:border-cyan-300/50">
+            <Search className="size-3.5 flex-none" />
+            <input
+              value={search}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder={t("searchPlaceholder")}
+              className="w-full bg-transparent text-slate-100 outline-none placeholder:text-slate-500"
             />
-          ))}
-          {tiles.length === 0 && (
-            <p className="text-xs text-slate-500">—</p>
-          )}
+          </label>
+          <h3 className="text-label font-bold uppercase tracking-widest text-slate-400">
+            {t("elementsHeading")}
+          </h3>
+          <div className="flex gap-1.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
+            {tiles.map((element) => (
+              <ElementTile
+                key={element.number}
+                element={element}
+                onAdd={onAdd}
+              />
+            ))}
+            {tiles.length === 0 && (
+              <p className="text-xs text-slate-500">—</p>
+            )}
+          </div>
+          <p className="hidden text-label leading-relaxed text-slate-400 lg:block">
+            {t("stripHint")}
+          </p>
         </div>
-        <p className="hidden text-label leading-relaxed text-slate-400 lg:block">
-          {t("stripHint")}
-        </p>
-      </div>
-      <div className="border-t border-white/5 px-3 py-3">
+      )}
+      <div className={cn("px-3 py-3", showPalette && "border-t border-white/5")}>
         <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-slate-400">
           {t("catalogueHeading")}
         </h3>
@@ -940,7 +958,11 @@ function ElementStrip({
                 aria-pressed={active}
                 title={t("loadCatalogue")}
                 className={cn(
-                  "flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-300 transition-colors",
+                  // flex-wrap: ở cột bài học hẹp (224px), hàng "Gỉ sắt"
+                  // gồm icon + tên + phương trình + nhãn đơn giản hoá
+                  // không vừa một dòng — phương trình tự xuống dòng
+                  // thay vì bị cắt ở mép phải (báo 2026-12-09).
+                  "flex min-h-10 flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-300 transition-colors",
                   active
                     ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                     : "border border-transparent hover:bg-white/5 hover:text-white",
@@ -952,7 +974,7 @@ function ElementStrip({
                     ? REACTION_CONTENT[reaction.id].name.en
                     : REACTION_CONTENT[reaction.id].name.vi}
                 </span>
-                <span className="ml-auto hidden whitespace-nowrap text-meta text-slate-400 xl:inline">
+                <span className="ml-auto hidden text-meta text-slate-400 xl:inline">
                   <EquationLine reaction={reaction} />
                 </span>
                 {reaction.simplified && (

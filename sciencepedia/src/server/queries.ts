@@ -55,18 +55,6 @@ export const getFeaturedArticles = unstable_cache(
   { revalidate: 300, tags: ["articles"] },
 );
 
-export const getLatestArticles = unstable_cache(
-  async (take = 6) =>
-    prisma.article.findMany({
-      where: PUBLISHED,
-      select: articleCardSelect,
-      orderBy: { publishedAt: "desc" },
-      take,
-    }),
-  ["latest-articles"],
-  { revalidate: 120, tags: ["articles"] },
-);
-
 /**
  * ⚠ CẢNH BÁO: cột `views` hiện bằng 0 trên TOÀN BỘ bài viết (đo ngày
  * 2026-09-02: 35/35 bài PUBLISHED có views = 0).
@@ -97,7 +85,7 @@ export const getPopularArticles = unstable_cache(
 /**
  * Bài được sửa gần đây nhất — sắp theo `updatedAt`.
  *
- * ⚠ Khác `getLatestArticles` (sắp theo `publishedAt`) về mặt ngữ nghĩa, nhưng
+ * ⚠ Khác thứ tự mới nhất theo `publishedAt` về mặt ngữ nghĩa, nhưng
  * trên DỮ LIỆU HIỆN TẠI thì gần như vô nghĩa: 34/35 bài PUBLISHED dùng chung
  * đúng một mốc `updatedAt` (2026-09-02T11:59:35.264Z) vì `prisma/seed.ts`
  * upsert lại mọi bài trong một lần chạy, và `@updatedAt` bị đẩy lên đồng loạt.
