@@ -11,6 +11,7 @@ import { Providers } from "@/components/providers";
 import { SiteHeader, type NavCategory } from "@/components/layout/site-header";
 import { SearchHeaderForm } from "@/components/search/search-header-form";
 import { FooterSlot } from "@/components/layout/footer-slot";
+import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 import { HashScroll } from "@/components/layout/hash-scroll";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Toaster } from "@/components/ui/sonner";
@@ -135,6 +136,11 @@ export default async function LocaleLayout({
                 <SiteFooter />
               </FooterSlot>
             </div>
+            {/* Thanh tab dưới đáy (chỉ điện thoại): điều hướng cố định
+                duy nhất của site trên mobile — xem `bottom-tab-bar.tsx`.
+                Component tự render khoảng đệm trong luồng kèm theo để
+                cuối footer không bị thanh che. */}
+            <BottomTabBar />
             <Toaster />
           </Providers>
         </NextIntlClientProvider>
