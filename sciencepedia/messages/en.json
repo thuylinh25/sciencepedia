@@ -1581,6 +1581,7 @@
       "openLabel": "Open regional and system views",
       "title": "Views",
       "close": "Close views",
+      "backToAtlas": "3D Human Body Atlas",
       "tabRegional": "By region",
       "tabSystem": "By system",
       "section": {
