@@ -242,6 +242,7 @@
   "solar": {
     "title": "The Solar System",
     "subtitle": "Drag to rotate · Scroll to zoom · Click a planet for details",
+    "subtitleTouch": "Drag to rotate · Pinch to zoom · Tap a planet for details",
     "play": "Play",
     "pause": "Pause",
     "speed": "Speed",
@@ -606,6 +607,7 @@
     "frameLabel": "Zoom viewer",
     "levels": "Scale levels",
     "hint": "Scroll or use ← → to change level",
+    "hintTouch": "Use the Zoom in / Zoom out buttons, or tap a level in the bar below",
     "loading": "Loading the 3D scene…"
   },
   "nightSky": {
@@ -1474,6 +1476,7 @@
     "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed.",
     "selectHint": "Click a part of the model, or pick a chip below",
     "infoHint": "Drag to rotate, scroll to zoom — everything about this cell is in this panel",
+    "infoHintTouch": "Drag to rotate, pinch to zoom — everything about this cell is in this panel",
     "closeDetail": "Close detail",
     "whereLabel": "Where it lives",
     "sizeLabel": "Size",

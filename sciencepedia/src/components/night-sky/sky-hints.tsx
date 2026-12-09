@@ -76,11 +76,13 @@ export function SkyHints({
             })}
           </span>
         </button>
+        {/* Vùng chạm 40px bằng lớp giả -inset-2: viên gợi ý không
+            được phình theo nút (quét mobile 2026-12-09, H-1). */}
         <button
           type="button"
           onClick={onDismiss}
           aria-label={t("hintDismiss")}
-          className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          className="relative grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors after:absolute after:-inset-2 after:rounded-full after:content-[''] hover:bg-white/20"
         >
           <X className="size-3.5" aria-hidden />
         </button>

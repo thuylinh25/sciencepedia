@@ -182,11 +182,13 @@ export function Universe() {
               <h3 className="font-display text-base font-bold text-white">
                 {locale === "en" ? selected.nameEn : selected.name}
               </h3>
+              {/* Vùng chạm 40px bằng lớp giả -inset-2, hình nút giữ
+                  nguyên (quét mobile 2026-12-09, H-1). */}
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
                 aria-label={tSolar("reset")}
-                className="shrink-0 rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
+                className="relative shrink-0 rounded-full p-1 text-white/60 after:absolute after:-inset-2 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
               >
                 ✕
               </button>

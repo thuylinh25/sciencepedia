@@ -395,7 +395,14 @@ export function SiteHeader({
                     <Menu className="size-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-[85vw] max-w-[320px]">
+                {/* `[&>button]:p-2.5`: nút đóng có sẵn của SheetContent
+                    (con <button> trực tiếp duy nhất) từ 32px lên 40px —
+                    sàn mục tiêu chạm (quét mobile 2026-12-09, H-1).
+                    Vá tại điểm dùng này, không đổi ui/sheet dùng chung. */}
+                <SheetContent
+                  side="right"
+                  className="w-[85vw] max-w-[320px] [&>button]:p-2.5"
+                >
                   <SheetHeader>
                     <SheetTitle>
                       <Logo />
