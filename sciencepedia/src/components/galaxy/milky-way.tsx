@@ -19,6 +19,7 @@ import {
 } from "@/lib/galaxy-data";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import type {
@@ -271,9 +272,8 @@ export function MilkyWay() {
           >
             {tSolar("speed")}
           </Label>
-          <input
+          <Slider
             id="galaxy-speed"
-            type="range"
             min={0.1}
             max={5}
             step={0.1}

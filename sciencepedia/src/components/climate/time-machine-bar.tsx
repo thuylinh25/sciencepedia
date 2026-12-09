@@ -168,6 +168,11 @@ export function TimeMachineBar({
             )}
             style={{ left: `${pct(year)}%` }}
           />
+          {/* Input trượt GIỮ NGUYÊN trần, không qua ui/slider (Medium
+              #4): nó là lớp bắt chạm vô hình (opacity-0) phủ lên rãnh +
+              núm VẼ TAY ở trên (điểm rẽ kịch bản, núm phát sáng) — núm
+              24px của ui/slider sẽ đè lên núm vẽ tay và phá bố cục. Hộp
+              chạm vẫn theo luật toàn cục input[type=range] ở globals. */}
           <input
             type="range"
             min={FIRST_YEAR}

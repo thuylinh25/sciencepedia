@@ -24,15 +24,17 @@ const buttonVariants = cva(
           "glass text-foreground shadow-sm hover:bg-white/80 dark:hover:bg-white/10",
       },
       size: {
-        default: "h-10 px-5 py-2 has-[>svg]:px-4",
-        /* Tầng chạm (quét mobile 2026-12-08, H3): dưới lg mọi cỡ nút đều
-           cao tối thiểu 40px để đạt sàn mục tiêu chạm của site; từ lg giữ
-           nguyên mật độ desktop cũ (sm/icon-sm = 32px). */
-        sm: "h-10 gap-1.5 px-3.5 text-xs has-[>svg]:px-3 lg:h-8",
+        /* Tầng chạm (kiểm toán UX di động 2026-12-09, H-1/Medium #4):
+           dưới lg mọi cỡ nút đều cao tối thiểu 44px — sàn Apple HIG /
+           WCAG 2.5.5 — thay sàn 40px của đợt quét 2026-12-08; từ lg giữ
+           nguyên mật độ desktop cũ (default/icon = 40px, sm/icon-sm =
+           32px). lg/xl vốn đã ≥44px ở mọi bề rộng nên không đổi. */
+        default: "h-11 px-5 py-2 has-[>svg]:px-4 lg:h-10",
+        sm: "h-11 gap-1.5 px-3.5 text-xs has-[>svg]:px-3 lg:h-8",
         lg: "h-12 px-8 text-base has-[>svg]:px-6",
         xl: "h-14 px-10 text-base has-[>svg]:px-8",
-        icon: "size-10",
-        "icon-sm": "size-10 lg:size-8",
+        icon: "size-11 lg:size-10",
+        "icon-sm": "size-11 lg:size-8",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

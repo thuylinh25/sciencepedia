@@ -21,6 +21,7 @@ import {
 } from "@/lib/solar-data";
 import type { PlanetPositions } from "@/lib/horizons";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { PlanetPanel } from "@/components/solar/planet-panel";
@@ -275,9 +276,8 @@ export function SolarSystem({
           >
             {t("speed")}
           </Label>
-          <input
+          <Slider
             id="speed"
-            type="range"
             min={0.1}
             max={5}
             step={0.1}

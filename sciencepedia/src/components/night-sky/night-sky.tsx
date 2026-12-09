@@ -146,6 +146,7 @@ import {
 } from "@/lib/night-sky/tonight";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -2646,26 +2647,25 @@ export function NightSky() {
                 },
               ] as const
             ).map((preset) => (
-              <button
+              <Chip
                 key={preset.key}
-                type="button"
                 disabled={preset.disabled}
                 onClick={() => applyPreset(preset.key)}
-                aria-pressed={preset.active}
+                selected={preset.active}
                 className={cn(
-                  /* Chip cao 40px dưới lg theo tầng chạm (quét mobile
-                     2026-12-08, H3 sót). Mực của chip CHƯA chọn nâng từ
-                     slate-400 lên slate-200 (L14): trước đây chip chưa
-                     chọn và chip bị disabled (chờ engine, mờ 40%) trông
-                     giống hệt nhau — nay chỉ chip disabled mới mờ. */
-                  "rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40 max-lg:min-h-10",
+                  /* Chip dùng chung `ui/chip` (Medium #4): sàn chạm nay
+                     44px dưới lg. Giọng màu riêng của thanh công cụ trời
+                     đêm truyền đè qua className: không viền, chưa chọn =
+                     slate-200 trong suốt (L14: chỉ chip disabled mới mờ
+                     40%), đã chọn = nền #1E2C4F đặc. */
+                  "border-transparent whitespace-nowrap transition-colors hover:border-transparent disabled:opacity-40",
                   preset.active
                     ? "bg-[#1E2C4F] text-white shadow"
-                    : "text-slate-200 hover:text-white",
+                    : "bg-transparent text-slate-200 hover:text-white",
                 )}
               >
                 {preset.label}
-              </button>
+              </Chip>
             ))}
           </div>
 

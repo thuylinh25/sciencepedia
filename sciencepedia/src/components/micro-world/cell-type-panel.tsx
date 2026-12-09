@@ -6,6 +6,7 @@ import { Activity, Lightbulb, MapPin, Ruler, X } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import type { CellType } from "@/lib/cell/cell-types";
 import { PANEL } from "@/components/human-atlas/panel";
+import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 
 function text(field: { vi: string; en: string }, locale: string) {
@@ -62,25 +63,19 @@ export function CellTypePanel({
           <div className="border-b px-4 py-3">
             <div className="flex flex-wrap gap-2">
               {type.parts.map((part) => (
-                <button
+                <Chip
                   key={part.id}
-                  type="button"
+                  selected={part.id === selected}
                   onClick={() =>
                     onSelect(part.id === selected ? null : part.id)
                   }
-                  className={cn(
-                    "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40 max-lg:min-h-10",
-                    part.id === selected
-                      ? "border-transparent bg-foreground text-background"
-                      : "bg-background/60",
-                  )}
                 >
                   <span
                     className="size-2.5 rounded-full"
                     style={{ backgroundColor: type.accent }}
                   />
                   {text(part.name, locale)}
-                </button>
+                </Chip>
               ))}
             </div>
 

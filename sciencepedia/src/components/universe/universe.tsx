@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { DistanceUnit } from "@/lib/universe-data";
 import { Label } from "@/components/ui/label";
@@ -227,9 +228,8 @@ export function Universe() {
           >
             {tSolar("speed")}
           </Label>
-          <input
+          <Slider
             id="universe-speed"
-            type="range"
             min={0.1}
             max={5}
             step={0.1}
@@ -345,9 +345,8 @@ export function Universe() {
           </div>
         </div>
 
-        <input
+        <Slider
           id="universe-scale"
-          type="range"
           min={0}
           max={SCALE_STEPS.length - 1}
           step={1}
