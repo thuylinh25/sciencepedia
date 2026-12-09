@@ -15,6 +15,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   Wind,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import {
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import {
   REACTIONS,
+  REACTION_BY_ID,
   SANDBOX_ELEMENTS,
   atomTotals,
   matchReaction,
@@ -36,8 +38,25 @@ import type { Reaction, ReactionId } from "@/lib/reaction-lab/reactions";
 import {
   REACTION_CONTENT,
   WATER_LESSON_STEPS,
+  BUILD_MOLECULE_CONTENT,
+  BUILD_VALENCE_TEXT,
 } from "@/lib/reaction-lab/content";
 import type { DepthLevel, LocalizedText } from "@/lib/reaction-lab/content";
+import {
+  BUILD_ELEMENTS,
+  BUILD_TARGETS,
+  KNOWN_BY_ID,
+  canonicalLayout,
+  evaluateBuild,
+  tryBond,
+  usedBonds,
+  valenceCapacity,
+} from "@/lib/reaction-lab/build";
+import type {
+  BondOrder,
+  BuildStatus,
+  KnownMoleculeId,
+} from "@/lib/reaction-lab/build";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
   SceneLoadOverlay,
@@ -118,13 +137,31 @@ export function EquationLine({
   );
 }
 
+type LabMode = "lesson" | "sandbox" | "build";
+
+interface PlacedAtom {
+  id: number;
+  symbol: string;
+  pos: [number, number, number];
+}
+
+interface BuildRefusal {
+  atomId: number;
+  symbol: string;
+  capacity: number;
+  otherSymbol: string;
+  key: number;
+}
+
+const MAX_BUILD_ATOMS = 14;
+
 export function ReactionLab() {
   const t = useTranslations("reactionLab");
   const locale = useLocale();
   const reducedMotion = usePrefersReducedMotion();
   const L = (text: LocalizedText) => (locale === "en" ? text.en : text.vi);
 
-  const [mode, setMode] = useState<"lesson" | "sandbox">("lesson");
+  const [mode, setMode] = useState<LabMode>("lesson");
   const [lessonStep, setLessonStep] = useState(0);
   const [lessonRunId, setLessonRunId] = useState(0);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -134,6 +171,140 @@ export function ReactionLab() {
   const [resetSignal, setResetSignal] = useState(0);
   const [runId, setRunId] = useState(0);
   const [search, setSearch] = useState("");
+
+  /* ---- Build the Molecule (P2) ---- */
+  const [buildAtoms, setBuildAtoms] = useState<PlacedAtom[]>([]);
+  const [buildBonds, setBuildBonds] = useState<
+    { a: number; b: number; order: BondOrder }[]
+  >([]);
+  const [buildTargetId, setBuildTargetId] = useState<string>("free");
+  const [bondOrder, setBondOrder] = useState<BondOrder>(1);
+  const [selectedAtomId, setSelectedAtomId] = useState<number | null>(null);
+  const [refusal, setRefusal] = useState<BuildRefusal | null>(null);
+  const [builtDone, setBuiltDone] = useState<Set<KnownMoleculeId>>(new Set());
+  const nextAtomId = useRef(1);
+
+  const buildStatus: BuildStatus = useMemo(
+    () =>
+      evaluateBuild(
+        buildAtoms.map((a) => ({ id: a.id, symbol: a.symbol })),
+        buildBonds,
+      ),
+    [buildAtoms, buildBonds],
+  );
+
+  // Trạng thái từ chối giữ nguyên (vòng đỏ + giải thích ở panel) cho tới
+  // thao tác thành công tiếp theo — như mockup khung 2, không tự biến mất
+  // giữa lúc người học đang đọc.
+
+  // Vừa hoàn thành một phân tử đã biết → chụp vị trí về hình học chuẩn của
+  // nó (H₂O 104,5°, CO₂ thẳng…) và ghi dấu ✓ cho phiên này.
+  const prevBuildStatus = useRef<BuildStatus["type"]>("empty");
+  useEffect(() => {
+    if (buildStatus.type === "complete-known") {
+      const molecule = buildStatus.molecule;
+      if (prevBuildStatus.current !== "complete-known") {
+        const layout = canonicalLayout(
+          molecule,
+          buildAtoms.map((a) => ({ id: a.id, symbol: a.symbol })),
+          buildBonds,
+        );
+        setBuildAtoms((prev) =>
+          prev.map((a) => {
+            const pos = layout.get(a.id);
+            return pos ? { ...a, pos } : a;
+          }),
+        );
+      }
+      setBuiltDone((prev) =>
+        prev.has(molecule.id) ? prev : new Set(prev).add(molecule.id),
+      );
+    }
+    prevBuildStatus.current = buildStatus.type;
+  }, [buildStatus, buildAtoms, buildBonds]);
+
+  const clearBuild = () => {
+    setBuildAtoms([]);
+    setBuildBonds([]);
+    setSelectedAtomId(null);
+    setRefusal(null);
+  };
+
+  const selectBuildTarget = (targetId: string) => {
+    setBuildTargetId(targetId);
+    clearBuild();
+  };
+
+  const addBuildAtom = (symbol: string) => {
+    setBuildAtoms((prev) => {
+      if (prev.length >= MAX_BUILD_ATOMS) return prev;
+      const idx = prev.length;
+      const angle = idx * 2.39996;
+      const r = 0.85 * Math.sqrt(idx + 1);
+      const id = nextAtomId.current++;
+      return [
+        ...prev,
+        {
+          id,
+          symbol,
+          pos: [
+            Math.cos(angle) * r,
+            Math.sin(angle) * r * 0.72,
+            0,
+          ] as [number, number, number],
+        },
+      ];
+    });
+    setRefusal(null);
+  };
+
+  const removeBuildAtom = (id: number) => {
+    setBuildAtoms((prev) => prev.filter((a) => a.id !== id));
+    setBuildBonds((prev) => prev.filter((b) => b.a !== id && b.b !== id));
+    if (selectedAtomId === id) setSelectedAtomId(null);
+    setRefusal(null);
+  };
+
+  const removeLastBuildOf = (symbol: string) => {
+    const last = [...buildAtoms].reverse().find((a) => a.symbol === symbol);
+    if (last) removeBuildAtom(last.id);
+  };
+
+  const handleBuildAtomTap = (id: number) => {
+    if (selectedAtomId === null) {
+      setSelectedAtomId(id);
+      return;
+    }
+    if (selectedAtomId === id) {
+      setSelectedAtomId(null);
+      return;
+    }
+    const atoms = buildAtoms.map((a) => ({ id: a.id, symbol: a.symbol }));
+    const attempt = tryBond(atoms, buildBonds, selectedAtomId, id, bondOrder);
+    if (attempt.ok) {
+      setBuildBonds(attempt.bonds);
+      setRefusal(null);
+    } else if (attempt.reason === "exceeds") {
+      const other =
+        attempt.atomId === selectedAtomId
+          ? buildAtoms.find((a) => a.id === id)
+          : buildAtoms.find((a) => a.id === selectedAtomId);
+      setRefusal({
+        atomId: attempt.atomId,
+        symbol: attempt.symbol,
+        capacity: attempt.capacity,
+        otherSymbol: other?.symbol ?? "",
+        key: Date.now(),
+      });
+    }
+    setSelectedAtomId(null);
+  };
+
+  const handleBuildAtomMove = (id: number, pos: [number, number, number]) => {
+    setBuildAtoms((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, pos } : a)),
+    );
+  };
 
   const match = useMemo(() => matchReaction(counts), [counts]);
   const matchedId = match.type === "match" ? match.reaction.id : null;
@@ -151,6 +322,31 @@ export function ReactionLab() {
   }, [mode, lessonStep]);
 
   const stage: StageSpec = useMemo(() => {
+    if (mode === "build") {
+      return {
+        kind: "build",
+        atoms: buildAtoms.map((a) => ({
+          id: a.id,
+          symbol: a.symbol,
+          position: a.pos,
+          capacity: valenceCapacity(a.symbol),
+          used: usedBonds(buildBonds, a.id),
+        })),
+        bonds: buildBonds,
+        selectedId: selectedAtomId,
+        refusedId: refusal?.atomId ?? null,
+        completed:
+          buildStatus.type === "complete-known" ||
+          buildStatus.type === "complete-unknown",
+        badges:
+          buildStatus.type === "incomplete"
+            ? buildStatus.lacking.map((l) => ({
+                atomId: l.atomId,
+                text: t("buildMissingLine", { symbol: l.symbol, n: l.missing }),
+              }))
+            : [],
+      };
+    }
     if (mode === "lesson") {
       switch (lessonStep) {
         case 0:
@@ -169,7 +365,20 @@ export function ReactionLab() {
       return { kind: "reaction", reactionId: match.reaction.id, runId };
     }
     return { kind: "idle", counts };
-  }, [mode, lessonStep, lessonRunId, match, runId, counts]);
+  }, [
+    mode,
+    lessonStep,
+    lessonRunId,
+    match,
+    runId,
+    counts,
+    buildAtoms,
+    buildBonds,
+    buildStatus,
+    selectedAtomId,
+    refusal,
+    t,
+  ]);
 
   const totalAtoms = Object.values(counts).reduce((a, b) => a + b, 0);
 
@@ -256,21 +465,44 @@ export function ReactionLab() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setMode("build")}
+          aria-pressed={mode === "build"}
+          className={cn(
+            "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-bold transition-colors",
+            mode === "build"
+              ? "bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 shadow"
+              : "border border-amber-300/50 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20",
+          )}
+        >
+          <Sparkles className="size-3.5" />
+          {t("buildChip")}
+        </button>
       </div>
 
       <div className="flex flex-col lg:grid lg:grid-cols-[248px_minmax(0,1fr)_336px] lg:grid-rows-[minmax(0,1fr)_auto_auto]">
         {/* Cột nguyên tố + danh mục */}
-        <ElementStrip
-          search={search}
-          onSearch={setSearch}
-          onAdd={addElement}
-          activeReactionId={
-            match.type === "match" || match.type === "partial"
-              ? match.reaction.id
-              : null
-          }
-          onLoadReaction={loadReaction}
-        />
+        {mode === "build" ? (
+          <BuildStrip
+            targetId={buildTargetId}
+            onSelectTarget={selectBuildTarget}
+            onAdd={addBuildAtom}
+            builtDone={builtDone}
+          />
+        ) : (
+          <ElementStrip
+            search={search}
+            onSearch={setSearch}
+            onAdd={addElement}
+            activeReactionId={
+              match.type === "match" || match.type === "partial"
+                ? match.reaction.id
+                : null
+            }
+            onLoadReaction={loadReaction}
+          />
+        )}
 
         {/* Sân khấu 3D */}
         <section
@@ -300,6 +532,8 @@ export function ReactionLab() {
                 latticeCaption={t("latticeCaption")}
                 rustCaption={t("rustCaption")}
                 angleLabel={locale === "en" ? "104.5°" : "104,5°"}
+                onBuildAtomTap={handleBuildAtomTap}
+                onBuildAtomMove={handleBuildAtomMove}
               />
               <SceneLoadOverlay label={t("loadingScene")} variant="pill" />
             </WebGLGate>
@@ -394,22 +628,133 @@ export function ReactionLab() {
               </button>
             </div>
 
+            {/* Khay nguyên tử đã đặt ở chế độ ghép */}
+            {mode === "build" && buildAtoms.length > 0 && (
+              <div className="absolute left-3 top-3 z-10 flex max-w-[75%] flex-wrap items-center gap-1.5">
+                <span className="text-label font-bold uppercase tracking-wider text-slate-400">
+                  {t("buildPlacedLabel")}
+                </span>
+                {BUILD_ELEMENTS.filter(
+                  (symbol) => buildAtoms.some((a) => a.symbol === symbol),
+                ).map((symbol) => {
+                  const n = buildAtoms.filter((a) => a.symbol === symbol).length;
+                  return (
+                    <span
+                      key={symbol}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D1730]/90 py-1 pl-1.5 pr-2 text-[12.5px] font-semibold"
+                    >
+                      <span
+                        className="grid size-5 place-items-center rounded-full text-meta font-extrabold"
+                        style={{
+                          background: ELEMENT_COLORS[symbol] ?? "#94a3b8",
+                          color:
+                            symbol === "H" || symbol === "Cl" ? "#0B1020" : "#fff",
+                        }}
+                      >
+                        {symbol}
+                      </span>
+                      {symbol} ×{n}
+                      <button
+                        type="button"
+                        aria-label={t("removeElement", { symbol })}
+                        onClick={() => removeLastBuildOf(symbol)}
+                        className="grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+                      >
+                        <Minus className="size-3" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t("addElement", { symbol })}
+                        onClick={() => addBuildAtom(symbol)}
+                        className="grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+                      >
+                        <Plus className="size-3" />
+                      </button>
+                    </span>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={clearBuild}
+                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-[#0D1730]/90 px-2.5 text-[12px] font-medium text-slate-300 hover:text-white"
+                >
+                  <Trash2 className="size-3.5" />
+                  {t("clearAll")}
+                </button>
+              </div>
+            )}
+
+            {/* Chọn bậc liên kết — overlay desktop ở chế độ ghép */}
+            {mode === "build" && (
+              <div className="absolute right-3 top-16 z-10 hidden items-center gap-1.5 lg:flex">
+                <span className="text-label font-bold uppercase tracking-wider text-slate-400">
+                  {t("bondOrderLabel")}
+                </span>
+                <BondOrderControl value={bondOrder} onChange={setBondOrder} />
+              </div>
+            )}
+
+            {/* Chú thích chấm hoá trị */}
+            {mode === "build" && buildAtoms.length > 0 && showLabels && (
+              <div className="absolute bottom-3 left-3 z-10 hidden items-center gap-3.5 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-label text-slate-300 sm:flex">
+                <span>
+                  <span className="mr-1.5 inline-block size-2 rounded-full bg-amber-300 align-[-1px]" />
+                  {t("buildLegendFilled")}
+                </span>
+                <span>
+                  <span className="mr-1.5 inline-block size-2 rounded-full border-[1.5px] border-dashed border-slate-300 align-[-1px]" />
+                  {t("buildLegendOpen")}
+                </span>
+              </div>
+            )}
+
+            {mode === "build" && buildAtoms.length === 0 && (
+              <div className="pointer-events-none absolute bottom-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-dashed border-cyan-300/55 bg-black/60 px-3.5 py-1.5 text-[12.5px] font-semibold text-cyan-100">
+                {t("buildDragHint")}
+              </div>
+            )}
+
             {mode === "sandbox" && totalAtoms === 0 && (
               <div className="pointer-events-none absolute bottom-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-dashed border-cyan-300/55 bg-black/60 px-3.5 py-1.5 text-[12.5px] font-semibold text-cyan-100">
                 {t("dragHint")}
               </div>
             )}
           </div>
+
+          {/* Hàng chọn bậc liên kết ở mobile — nằm dưới canvas, trên panel */}
+          {mode === "build" && (
+            <div className="border-t border-white/10 bg-[#0D1730]/70 px-3.5 py-2.5 lg:hidden">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-label font-bold uppercase tracking-wider text-slate-400">
+                  {t("bondOrderLabel")}
+                </span>
+                <BondOrderControl value={bondOrder} onChange={setBondOrder} />
+                <span className="w-full text-label leading-relaxed text-slate-400">
+                  {t("bondRowNote")}
+                </span>
+              </div>
+              <p className="mt-2 border-t border-cyan-300/20 pt-2 text-label font-semibold uppercase tracking-wider text-cyan-200">
+                ↓ {t("buildPanelBelowNote")}
+              </p>
+            </div>
+          )}
         </section>
 
-        {/* Thanh phương trình */}
+        {/* Thanh phương trình / trạng thái ghép */}
         <div
           className={cn(
             "order-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t px-4 py-3 lg:col-span-3 lg:row-start-2",
             STAGE_BAR_DARK,
           )}
         >
-          {barReaction ? (
+          {mode === "build" ? (
+            <BuildStatusBar
+              targetId={buildTargetId}
+              status={buildStatus}
+              refusal={refusal}
+              bonds={buildBonds}
+            />
+          ) : barReaction ? (
             <>
               <EquationLine
                 reaction={barReaction}
@@ -447,6 +792,22 @@ export function ReactionLab() {
           counts={counts}
           onReplay={() => setRunId((r) => r + 1)}
           onLessonReplay={() => setLessonRunId((r) => r + 1)}
+          onGoBuild={() => setMode("build")}
+          buildStatus={buildStatus}
+          buildRefusal={refusal}
+          buildBondOrder={bondOrder}
+          buildSelectedAtom={
+            selectedAtomId !== null
+              ? (buildAtoms.find((a) => a.id === selectedAtomId) ?? null)
+              : null
+          }
+          onBuildRestart={clearBuild}
+          onBuildAnother={() => selectBuildTarget("free")}
+          onBuildSeeReaction={(reaction: Reaction) => loadReaction(reaction)}
+          onBuildRemoveSelected={() => {
+            if (selectedAtomId !== null) removeBuildAtom(selectedAtomId);
+          }}
+          onBuildCancelSelect={() => setSelectedAtomId(null)}
         />
 
         {/* Timeline bài học */}
@@ -666,8 +1027,18 @@ function EducationPanel({
   counts,
   onReplay,
   onLessonReplay,
+  onGoBuild,
+  buildStatus,
+  buildRefusal,
+  buildBondOrder,
+  buildSelectedAtom,
+  onBuildRestart,
+  onBuildAnother,
+  onBuildSeeReaction,
+  onBuildRemoveSelected,
+  onBuildCancelSelect,
 }: {
-  mode: "lesson" | "sandbox";
+  mode: LabMode;
   lessonStep: number;
   onStepChange: (step: number) => void;
   depth: DepthLevel;
@@ -676,6 +1047,16 @@ function EducationPanel({
   counts: Record<string, number>;
   onReplay: () => void;
   onLessonReplay: () => void;
+  onGoBuild: () => void;
+  buildStatus: BuildStatus;
+  buildRefusal: BuildRefusal | null;
+  buildBondOrder: BondOrder;
+  buildSelectedAtom: PlacedAtom | null;
+  onBuildRestart: () => void;
+  onBuildAnother: () => void;
+  onBuildSeeReaction: (reaction: Reaction) => void;
+  onBuildRemoveSelected: () => void;
+  onBuildCancelSelect: () => void;
 }) {
   const t = useTranslations("reactionLab");
 
@@ -725,9 +1106,29 @@ function EducationPanel({
           depth={depth}
           onStepChange={onStepChange}
           onLessonReplay={onLessonReplay}
+          onGoBuild={onGoBuild}
+        />
+      ) : mode === "build" ? (
+        <BuildPanelBody
+          status={buildStatus}
+          refusal={buildRefusal}
+          depth={depth}
+          bondOrder={buildBondOrder}
+          selectedAtom={buildSelectedAtom}
+          onRestart={onBuildRestart}
+          onAnother={onBuildAnother}
+          onSeeReaction={onBuildSeeReaction}
+          onRemoveSelected={onBuildRemoveSelected}
+          onCancelSelect={onBuildCancelSelect}
         />
       ) : (
-        <SandboxPanelBody match={match} counts={counts} depth={depth} onReplay={onReplay} />
+        <SandboxPanelBody
+          match={match}
+          counts={counts}
+          depth={depth}
+          onReplay={onReplay}
+          onGoBuild={onGoBuild}
+        />
       )}
       <p className="mt-auto hidden pt-4 text-meta leading-relaxed text-slate-400 lg:block">
         {t("balancedNote")}
@@ -741,11 +1142,13 @@ function LessonPanelBody({
   depth,
   onStepChange,
   onLessonReplay,
+  onGoBuild,
 }: {
   step: number;
   depth: DepthLevel;
   onStepChange: (step: number) => void;
   onLessonReplay: () => void;
+  onGoBuild: () => void;
 }) {
   const t = useTranslations("reactionLab");
   const locale = useLocale();
@@ -822,6 +1225,16 @@ function LessonPanelBody({
           </button>
         )}
       </div>
+      {isLast && (
+        <button
+          type="button"
+          onClick={onGoBuild}
+          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-300/[.06] px-3 text-[13px] font-semibold text-amber-200 transition-colors hover:bg-amber-300/[.12]"
+        >
+          <Sparkles className="size-4" />
+          {t("buildEntryButton")}
+        </button>
+      )}
     </div>
   );
 }
@@ -831,11 +1244,13 @@ function SandboxPanelBody({
   counts,
   depth,
   onReplay,
+  onGoBuild,
 }: {
   match: ReturnType<typeof matchReaction>;
   counts: Record<string, number>;
   depth: DepthLevel;
   onReplay: () => void;
+  onGoBuild: () => void;
 }) {
   const t = useTranslations("reactionLab");
   const locale = useLocale();
@@ -850,6 +1265,16 @@ function SandboxPanelBody({
         <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
           {t("emptyBody")}
         </p>
+        <div className="mt-auto pt-4">
+          <button
+            type="button"
+            onClick={onGoBuild}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-300/[.06] px-3 text-[13px] font-semibold text-amber-200 transition-colors hover:bg-amber-300/[.12]"
+          >
+            <Sparkles className="size-4" />
+            {t("buildEntryButton")}
+          </button>
+        </div>
       </div>
     );
   }
@@ -931,6 +1356,496 @@ function SandboxPanelBody({
             </button>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Build the Molecule (P2)                                            */
+/* ------------------------------------------------------------------ */
+
+function BondOrderControl({
+  value,
+  onChange,
+}: {
+  value: BondOrder;
+  onChange: (order: BondOrder) => void;
+}) {
+  const t = useTranslations("reactionLab");
+  const options = [
+    { order: 1 as BondOrder, label: t("bondSingle") },
+    { order: 2 as BondOrder, label: t("bondDouble") },
+    { order: 3 as BondOrder, label: t("bondTriple") },
+  ];
+  return (
+    <div
+      className="inline-flex rounded-lg border border-white/15 bg-[#0D1730]/85 p-0.5"
+      role="group"
+      aria-label={t("bondOrderLabel")}
+    >
+      {options.map((option) => (
+        <button
+          key={option.order}
+          type="button"
+          aria-pressed={value === option.order}
+          onClick={() => onChange(option.order)}
+          className={cn(
+            "min-h-9 rounded-md px-2.5 text-label font-semibold transition-colors",
+            value === option.order
+              ? "bg-cyan-400 text-cyan-950"
+              : "text-slate-300 hover:text-white",
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function BuildStrip({
+  targetId,
+  onSelectTarget,
+  onAdd,
+  builtDone,
+}: {
+  targetId: string;
+  onSelectTarget: (targetId: string) => void;
+  onAdd: (symbol: string) => void;
+  builtDone: Set<KnownMoleculeId>;
+}) {
+  const t = useTranslations("reactionLab");
+  const locale = useLocale();
+  const L = (text: LocalizedText) => (locale === "en" ? text.en : text.vi);
+
+  return (
+    <aside className="order-1 border-b border-white/10 bg-[#0D1730]/55 lg:col-start-1 lg:row-start-1 lg:border-b-0 lg:border-r">
+      <div className="flex flex-col gap-3 p-3">
+        <h3 className="text-label font-bold uppercase tracking-widest text-slate-400">
+          {t("targetsHeading")}
+        </h3>
+        <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+          {BUILD_TARGETS.map((target) => {
+            const molecule = target.moleculeId
+              ? KNOWN_BY_ID.get(target.moleculeId)!
+              : null;
+            const content = molecule ? BUILD_MOLECULE_CONTENT[molecule.id] : null;
+            const active = targetId === target.id;
+            const done = molecule ? builtDone.has(molecule.id) : false;
+            return (
+              <button
+                key={target.id}
+                type="button"
+                onClick={() => onSelectTarget(target.id)}
+                aria-pressed={active}
+                className={cn(
+                  "flex min-w-[9.5rem] items-start gap-2 rounded-lg px-2.5 py-2 text-left transition-colors lg:min-w-0",
+                  active
+                    ? "border border-amber-300/40 bg-amber-300/[.08]"
+                    : "border border-transparent hover:bg-white/5",
+                )}
+              >
+                <span className="min-w-10 pt-px text-[13.5px] font-extrabold text-white">
+                  {molecule ? <Formula formula={molecule.formula} /> : "✦"}
+                </span>
+                <span className="min-w-0">
+                  <span
+                    className={cn(
+                      "block text-[12.5px] font-semibold leading-snug",
+                      active ? "text-amber-100" : "text-slate-200",
+                    )}
+                  >
+                    {content ? L(content.name) : t("freeBuildName")}
+                    {target.outsideSandbox && (
+                      <span className="ml-1.5 inline-block rounded-full border border-amber-300/45 bg-amber-300/[.08] px-1.5 py-px align-middle text-meta font-bold uppercase tracking-wide text-amber-200">
+                        {t("outsideSandboxTag")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-meta leading-snug text-slate-400">
+                    {content ? L(content.pattern) : t("freeBuildPattern")}
+                  </span>
+                </span>
+                {done && (
+                  <span
+                    className="ml-auto pt-0.5 font-extrabold text-emerald-300"
+                    title={t("buildDoneMark")}
+                    aria-label={t("buildDoneMark")}
+                  >
+                    ✓
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <h3 className="text-label font-bold uppercase tracking-widest text-slate-400">
+          {t("buildAtomsHeading")}
+        </h3>
+        <div className="flex gap-1.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
+          {BUILD_ELEMENTS.map((symbol) => {
+            const element = ELEMENT_BY_SYMBOL.get(symbol)!;
+            return (
+              <button
+                key={symbol}
+                type="button"
+                onClick={() => onAdd(symbol)}
+                aria-label={t("addElement", { symbol })}
+                title={t("addElement", { symbol })}
+                className="relative w-14 flex-none cursor-pointer rounded-lg border border-white/10 px-1 pb-1 pt-1.5 text-center lg:w-auto"
+                style={{
+                  background: ELEMENT_COLORS[symbol],
+                  color: symbol === "H" || symbol === "Cl" ? "#0B1020" : "#ffffff",
+                }}
+              >
+                <span className="absolute left-1 top-0.5 text-meta font-semibold opacity-80">
+                  {element.number}
+                </span>
+                <span className="block text-base font-bold leading-tight">{symbol}</span>
+                <span className="block truncate text-meta opacity-85">
+                  {t("elementNeeds", { n: valenceCapacity(symbol) })}
+                </span>
+              </button>
+            );
+          })}
+          {["Na", "Fe"].map((symbol) => {
+            const element = ELEMENT_BY_SYMBOL.get(symbol)!;
+            return (
+              <div
+                key={symbol}
+                aria-disabled="true"
+                className="relative w-14 flex-none rounded-lg border border-white/5 bg-white/[.03] px-1 pb-1 pt-1.5 text-center text-slate-600 lg:w-auto"
+              >
+                <span className="absolute left-1 top-0.5 text-meta font-semibold opacity-80">
+                  {element.number}
+                </span>
+                <span className="block text-base font-bold leading-tight">{symbol}</span>
+                <span className="block truncate text-meta opacity-85">
+                  {symbol === "Na" ? t("elementIonic") : t("elementMetal")}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="hidden text-label leading-relaxed text-slate-400 lg:block">
+          {t("buildStripHint")}
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+function BuildStatusBar({
+  targetId,
+  status,
+  refusal,
+  bonds,
+}: {
+  targetId: string;
+  status: BuildStatus;
+  refusal: BuildRefusal | null;
+  bonds: { a: number; b: number; order: BondOrder }[];
+}) {
+  const t = useTranslations("reactionLab");
+  const locale = useLocale();
+  const L = (text: LocalizedText) => (locale === "en" ? text.en : text.vi);
+
+  const target = BUILD_TARGETS.find((x) => x.id === targetId);
+  const molecule = target?.moleculeId ? KNOWN_BY_ID.get(target.moleculeId)! : null;
+  const content = molecule ? BUILD_MOLECULE_CONTENT[molecule.id] : null;
+
+  let pill: { text: string; className: string };
+  if (refusal) {
+    pill = {
+      text: t("buildStatusExceeded"),
+      className: "border-red-300/40 bg-red-300/10 text-red-200",
+    };
+  } else if (status.type === "empty") {
+    pill = {
+      text: t("buildStatusEmpty"),
+      className: "border-white/15 bg-white/5 text-slate-300",
+    };
+  } else if (status.type === "incomplete") {
+    pill = {
+      text: t("buildStatusIncomplete"),
+      className: "border-amber-300/40 bg-amber-300/10 text-amber-200",
+    };
+  } else if (status.type === "complete-known") {
+    pill = {
+      text: t("buildStatusKnown"),
+      className: "border-emerald-300/35 bg-emerald-300/10 text-emerald-200",
+    };
+  } else {
+    pill = {
+      text: t("buildStatusUnknown"),
+      className: "border-violet-300/40 bg-violet-300/10 text-violet-200",
+    };
+  }
+
+  let note: string | null = null;
+  if (refusal) {
+    note = `${refusal.symbol}: ${usedBonds(bonds, refusal.atomId)}/${refusal.capacity}`;
+  } else if (status.type === "incomplete") {
+    if (status.components > 1) {
+      note = t("buildComponentsNote", { n: status.components });
+    } else if (status.lacking.length > 0) {
+      const first = status.lacking[0];
+      note = t("buildMissingLine", { symbol: first.symbol, n: first.missing });
+    }
+  } else if (status.type === "complete-known") {
+    const total = status.molecule.atoms.reduce(
+      (acc, symbol) => acc + valenceCapacity(symbol),
+      0,
+    );
+    note = t("buildBondsCount", {
+      done: bonds.reduce((acc, b) => acc + b.order, 0),
+      total: total / 2,
+    });
+  }
+
+  return (
+    <>
+      <span className="text-[15px] font-bold tracking-wide">
+        {molecule && content ? (
+          <>
+            {t("buildStatusTargetLead")}{" "}
+            <Formula formula={molecule.formula} /> · {L(content.name)}
+          </>
+        ) : (
+          t("buildStatusFree")
+        )}
+      </span>
+      <span
+        className={cn(
+          "rounded-full border px-2.5 py-0.5 text-meta font-bold",
+          pill.className,
+        )}
+      >
+        {pill.text}
+      </span>
+      {note && <span className="text-xs text-slate-400">{note}</span>}
+    </>
+  );
+}
+
+/** Phân tử đã biết nào có phản ứng tương ứng trong Sandbox — để nối hai chế độ. */
+const MOLECULE_TO_REACTION: Partial<Record<KnownMoleculeId, ReactionId>> = {
+  h2o: "water",
+  co2: "carbon-dioxide",
+  nh3: "ammonia",
+};
+
+function BuildPanelBody({
+  status,
+  refusal,
+  depth,
+  bondOrder,
+  selectedAtom,
+  onRestart,
+  onAnother,
+  onSeeReaction,
+  onRemoveSelected,
+  onCancelSelect,
+}: {
+  status: BuildStatus;
+  refusal: BuildRefusal | null;
+  depth: DepthLevel;
+  bondOrder: BondOrder;
+  selectedAtom: PlacedAtom | null;
+  onRestart: () => void;
+  onAnother: () => void;
+  onSeeReaction: (reaction: Reaction) => void;
+  onRemoveSelected: () => void;
+  onCancelSelect: () => void;
+}) {
+  const t = useTranslations("reactionLab");
+  const locale = useLocale();
+  const L = (text: LocalizedText) => (locale === "en" ? text.en : text.vi);
+
+  const boxClass = {
+    warn: "border-amber-300 bg-amber-300/[.07] text-amber-100",
+    bad: "border-red-300 bg-red-300/[.08] text-red-100",
+    ok: "border-emerald-300 bg-emerald-300/[.08] text-emerald-50",
+    unk: "border-violet-300 bg-violet-300/[.08] text-violet-100",
+    info: "border-cyan-300 bg-cyan-300/[.07] text-cyan-50",
+  } as const;
+
+  const box = (kind: keyof typeof boxClass, children: React.ReactNode) => (
+    <div
+      className={cn(
+        "mt-3 rounded-r-xl border-l-[3px] px-3 py-2.5 text-[12.5px] leading-relaxed",
+        boxClass[kind],
+      )}
+    >
+      {children}
+    </div>
+  );
+
+  let body: React.ReactNode;
+  if (refusal) {
+    body = (
+      <>
+        <h2 className="font-display mt-3.5 text-[21px] font-bold leading-snug">
+          {t("buildExceededTitle")}
+        </h2>
+        <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+          {t("buildExceededBody", {
+            symbol: refusal.symbol,
+            capacity: refusal.capacity,
+          })}
+        </p>
+        {box(
+          "bad",
+          <>
+            <strong>{t("buildStatusExceeded")}.</strong>{" "}
+            {refusal.symbol}: {refusal.capacity}/{refusal.capacity}
+          </>,
+        )}
+        {refusal.symbol === "O" && refusal.otherSymbol === "H" &&
+          box("info", t("buildHydroniumNote"))}
+      </>
+    );
+  } else if (status.type === "empty") {
+    body = (
+      <>
+        <h2 className="font-display mt-3.5 text-[21px] font-bold leading-snug">
+          {t("buildEmptyTitle")}
+        </h2>
+        <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+          {t("buildEmptyBody")}
+        </p>
+        <h3 className="mt-4 text-[13px] font-bold text-slate-100">
+          {L(BUILD_VALENCE_TEXT[depth].title)}
+        </h3>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+          {L(BUILD_VALENCE_TEXT[depth].body)}
+        </p>
+      </>
+    );
+  } else if (status.type === "incomplete") {
+    body = (
+      <>
+        <h2 className="font-display mt-3.5 text-[21px] font-bold leading-snug">
+          {L(BUILD_VALENCE_TEXT[depth].title)}
+        </h2>
+        <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+          {L(BUILD_VALENCE_TEXT[depth].body)}
+        </p>
+        {box(
+          "warn",
+          <>
+            <strong>{t("buildIncompleteTitle")}:</strong>{" "}
+            {status.lacking.length > 0
+              ? status.lacking
+                  .slice(0, 3)
+                  .map((l) =>
+                    t("buildMissingLine", { symbol: l.symbol, n: l.missing }),
+                  )
+                  .join(" · ")
+              : t("buildComponentsNote", { n: status.components })}
+          </>,
+        )}
+        {status.lacking.length > 0 && status.components > 1 &&
+          box("warn", t("buildComponentsNote", { n: status.components }))}
+      </>
+    );
+  } else if (status.type === "complete-known") {
+    const molecule = status.molecule;
+    const content = BUILD_MOLECULE_CONTENT[molecule.id];
+    const reactionId = MOLECULE_TO_REACTION[molecule.id];
+    const reaction = reactionId ? REACTION_BY_ID.get(reactionId) : undefined;
+    body = (
+      <>
+        <p className="mt-3 text-label font-bold uppercase tracking-widest text-emerald-300">
+          {t("buildStatusKnown")}
+        </p>
+        <h2 className="font-display mt-1.5 text-[21px] font-bold leading-snug">
+          {t("buildKnownTitle", { name: L(content.name) })}{" "}
+          <span className="text-slate-400">
+            (<Formula formula={molecule.formula} />)
+          </span>
+        </h2>
+        <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+          {L(content.fact)}
+        </p>
+        {box("ok", t("buildKnownBody"))}
+        {depth !== "simple" &&
+          box("info", L(content.shape))}
+        <div className="mt-auto flex flex-col gap-2 pt-4">
+          <button
+            type="button"
+            onClick={onAnother}
+            className="min-h-11 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-[13.5px] font-bold text-amber-950"
+          >
+            {t("buildAnother")} →
+          </button>
+          {reaction && (
+            <button
+              type="button"
+              onClick={() => onSeeReaction(reaction)}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-cyan-300/45 bg-cyan-300/[.06] px-3 text-[13px] font-semibold text-cyan-100 transition-colors hover:bg-cyan-300/[.12]"
+            >
+              {t("buildSeeReaction", { name: L(content.name) })}
+            </button>
+          )}
+        </div>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <h2 className="font-display mt-3.5 text-[21px] font-bold leading-snug text-violet-100">
+          {t("buildUnknownTitle")}
+        </h2>
+        <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+          {t("buildUnknownBody")}
+        </p>
+        {box("unk", t("buildStatusUnknown"))}
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-1 flex-col">
+      {body}
+      {selectedAtom && !refusal && (
+        <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-[12.5px] leading-relaxed text-cyan-50">
+          <p>
+            {t("buildSelectedNote", {
+              symbol: selectedAtom.symbol,
+              order: bondOrder,
+            })}
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={onCancelSelect}
+              className="min-h-9 flex-1 rounded-lg border border-white/15 px-2 text-xs font-semibold text-slate-100 hover:bg-white/5"
+            >
+              {t("buildCancelSelect")}
+            </button>
+            <button
+              type="button"
+              onClick={onRemoveSelected}
+              className="min-h-9 flex-1 rounded-lg border border-red-300/40 px-2 text-xs font-semibold text-red-200 hover:bg-red-300/10"
+            >
+              {t("buildRemoveSelected")}
+            </button>
+          </div>
+        </div>
+      )}
+      {status.type !== "empty" && status.type !== "complete-known" && (
+        <div className="mt-auto pt-4">
+          <button
+            type="button"
+            onClick={onRestart}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-white/5"
+          >
+            <RotateCcw className="size-4" />
+            {t("buildRestart")}
+          </button>
+        </div>
       )}
     </div>
   );

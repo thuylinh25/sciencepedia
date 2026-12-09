@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -9,6 +9,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import { ELEMENT_BY_SYMBOL } from "@/lib/periodic-table/elements";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
+import type { BondOrder } from "@/lib/reaction-lab/build";
 
 /**
  * Sân khấu 3D của Reaction Lab.
@@ -1021,6 +1022,257 @@ function IdleAtoms({
 }
 
 /* ------------------------------------------------------------------ */
+/*  Cảnh ghép phân tử (Build the Molecule — P2)                        */
+/* ------------------------------------------------------------------ */
+
+export interface BuildAtomView {
+  id: number;
+  symbol: string;
+  position: Vec3;
+  /** Số liên kết tối đa (sức chứa hoá trị) — để vẽ chấm hoá trị. */
+  capacity: number;
+  /** Tổng bậc liên kết đã dùng tại nguyên tử này. */
+  used: number;
+}
+
+export interface BuildBondView {
+  a: number;
+  b: number;
+  order: BondOrder;
+}
+
+/**
+ * Workspace ghép phân tử: nguyên tử nằm trong mặt phẳng z của chính nó,
+ * kéo để sắp xếp, chạm để chọn/nối (xử lý chạm ở component cha qua
+ * onBuildAtomTap). Vị trí đích do cha quản; ở đây mỗi nhóm nguyên tử trượt
+ * (lerp) về vị trí đích — nguyên tử đang bị kéo thì bám đích ngay lập tức
+ * để liên kết không bị lệch khỏi đầu mút.
+ */
+function BuildScene({
+  atoms,
+  bonds,
+  selectedId,
+  refusedId,
+  completed,
+  badges,
+  showLabels,
+  onAtomTap,
+  onAtomMove,
+}: {
+  atoms: BuildAtomView[];
+  bonds: BuildBondView[];
+  selectedId: number | null;
+  refusedId: number | null;
+  completed: boolean;
+  badges: { atomId: number; text: string }[];
+  showLabels: boolean;
+  onAtomTap: (id: number) => void;
+  onAtomMove: (id: number, position: Vec3) => void;
+}) {
+  const groupRefs = useRef(new Map<number, THREE.Group>());
+  const targetsRef = useRef(new Map<number, Vec3>());
+  targetsRef.current = new Map(atoms.map((a) => [a.id, a.position] as const));
+  const dragRef = useRef<{ id: number; planeZ: number } | null>(null);
+  const pendingPos = useRef<Vec3 | null>(null);
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+
+  // Kéo nguyên tử: chiếu tia chuột/chạm lên mặt phẳng z của nguyên tử đó.
+  useEffect(() => {
+    const raycaster = new THREE.Raycaster();
+    const onMove = (e: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const rect = gl.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const { origin, direction } = raycaster.ray;
+      if (Math.abs(direction.z) < 1e-6) return;
+      const t = (drag.planeZ - origin.z) / direction.z;
+      if (t < 0) return;
+      const point = origin.clone().add(direction.clone().multiplyScalar(t));
+      pendingPos.current = [
+        THREE.MathUtils.clamp(point.x, -3.4, 3.4),
+        THREE.MathUtils.clamp(point.y, -2.2, 2.2),
+        drag.planeZ,
+      ];
+    };
+    const onUp = () => {
+      if (dragRef.current) {
+        dragRef.current = null;
+        pendingPos.current = null;
+        if (controls) controls.enabled = true;
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [camera, gl, controls]);
+
+  useFrame((_, delta) => {
+    if (dragRef.current && pendingPos.current) {
+      onAtomMove(dragRef.current.id, pendingPos.current);
+    }
+    const k = 1 - Math.exp(-14 * delta);
+    for (const atom of atoms) {
+      const group = groupRefs.current.get(atom.id);
+      const target = targetsRef.current.get(atom.id);
+      if (!group || !target) continue;
+      if (dragRef.current?.id === atom.id) {
+        group.position.set(...target);
+      } else {
+        group.position.lerp(new THREE.Vector3(...target), k);
+      }
+    }
+  });
+
+  const positionOf = (id: number): Vec3 =>
+    targetsRef.current.get(id) ?? [0, 0, 0];
+
+  // Vòng sáng vàng quanh cấu trúc khi hoàn thành (như mockup khung 3).
+  const centroid = useMemo<Vec3>(() => {
+    if (atoms.length === 0) return [0, 0, 0];
+    const sum = atoms.reduce<Vec3>(
+      (acc, a) => [acc[0] + a.position[0], acc[1] + a.position[1], acc[2] + a.position[2]],
+      [0, 0, 0],
+    );
+    return [sum[0] / atoms.length, sum[1] / atoms.length, sum[2] / atoms.length];
+  }, [atoms]);
+  const glowRadius = useMemo(() => {
+    if (atoms.length === 0) return 1;
+    let max = 0;
+    for (const a of atoms) {
+      const d = Math.hypot(
+        a.position[0] - centroid[0],
+        a.position[1] - centroid[1],
+        a.position[2] - centroid[2],
+      );
+      max = Math.max(max, d);
+    }
+    return max + radiusOf(atoms[0].symbol) + 0.45;
+  }, [atoms, centroid]);
+
+  return (
+    <group>
+      {bonds.map((bond) => (
+        <Bond
+          key={`${bond.a}-${bond.b}`}
+          from={positionOf(bond.a)}
+          to={positionOf(bond.b)}
+          order={bond.order}
+        />
+      ))}
+      {atoms.map((atom) => {
+        const r = radiusOf(atom.symbol);
+        const isSelected = atom.id === selectedId;
+        const isRefused = atom.id === refusedId;
+        const badge = badges.find((b) => b.atomId === atom.id);
+        return (
+          <group
+            key={atom.id}
+            ref={(g) => {
+              if (g) groupRefs.current.set(atom.id, g);
+              else groupRefs.current.delete(atom.id);
+            }}
+            position={atom.position}
+          >
+            <mesh
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                dragRef.current = { id: atom.id, planeZ: atom.position[2] };
+                if (controls) controls.enabled = false;
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (e.delta <= 6) onAtomTap(atom.id);
+              }}
+            >
+              <sphereGeometry args={[r, 28, 28]} />
+              <meshStandardMaterial color={colorOf(atom.symbol)} roughness={0.32} metalness={0.08} />
+            </mesh>
+            {showLabels && <SymbolLabel symbol={atom.symbol} position={[0, 0, 0]} />}
+            {/* Chấm hoá trị quanh nguyên tử: vàng đặc = đã dùng, vòng nét = còn trống. */}
+            {Array.from({ length: atom.capacity }, (_, i) => {
+              const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(atom.capacity, 1);
+              const dotPos: Vec3 = [
+                Math.cos(angle) * (r + 0.21),
+                Math.sin(angle) * (r + 0.21),
+                0,
+              ];
+              const filled = i < atom.used;
+              return (
+                <mesh key={i} position={dotPos}>
+                  <sphereGeometry args={[0.055, 10, 10]} />
+                  {filled ? (
+                    <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" roughness={0.35} />
+                  ) : (
+                    <meshStandardMaterial
+                      color="#FFD84D"
+                      wireframe
+                      transparent
+                      opacity={0.85}
+                      roughness={0.35}
+                    />
+                  )}
+                </mesh>
+              );
+            })}
+            {isSelected && (
+              <mesh>
+                <torusGeometry args={[r + 0.14, 0.022, 10, 48]} />
+                <meshBasicMaterial color="#22D3EE" />
+              </mesh>
+            )}
+            {isRefused && (
+              <mesh>
+                <torusGeometry args={[r + 0.2, 0.028, 10, 48]} />
+                <meshBasicMaterial color="#F87171" />
+              </mesh>
+            )}
+            {showLabels && badge && (
+              <Html
+                position={[0, -(r + 0.5), 0]}
+                center
+                zIndexRange={[10, 0]}
+                pointerEvents="none"
+              >
+                <span
+                  style={{
+                    color: "#FFE9A8",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    whiteSpace: "nowrap",
+                    background: "rgba(255,216,77,.13)",
+                    border: "1px solid rgba(255,216,77,.55)",
+                    padding: "3px 9px",
+                    borderRadius: 999,
+                  }}
+                >
+                  {badge.text}
+                </span>
+              </Html>
+            )}
+          </group>
+        );
+      })}
+      {completed && atoms.length > 0 && (
+        <mesh position={centroid}>
+          <torusGeometry args={[glowRadius, 0.016, 8, 72]} />
+          <meshBasicMaterial color="#FFD84D" transparent opacity={0.4} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  Sân khấu chính                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -1031,7 +1283,16 @@ export type StageSpec =
   | { kind: "lesson-molecule" }
   | { kind: "lesson-equation"; runId: number }
   | { kind: "idle"; counts: Record<string, number> }
-  | { kind: "reaction"; reactionId: ReactionId; runId: number };
+  | { kind: "reaction"; reactionId: ReactionId; runId: number }
+  | {
+      kind: "build";
+      atoms: BuildAtomView[];
+      bonds: BuildBondView[];
+      selectedId: number | null;
+      refusedId: number | null;
+      completed: boolean;
+      badges: { atomId: number; text: string }[];
+    };
 
 export function LabScene({
   stage,
@@ -1043,6 +1304,8 @@ export function LabScene({
   latticeCaption,
   rustCaption,
   angleLabel,
+  onBuildAtomTap,
+  onBuildAtomMove,
 }: {
   stage: StageSpec;
   showElectrons: boolean;
@@ -1053,6 +1316,8 @@ export function LabScene({
   latticeCaption: string;
   rustCaption: string;
   angleLabel: string;
+  onBuildAtomTap?: (id: number) => void;
+  onBuildAtomMove?: (id: number, position: Vec3) => void;
 }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const progressRef = useRef(0);
@@ -1165,13 +1430,26 @@ export function LabScene({
         {stage.kind === "reaction" && stage.reactionId === "rust" && (
           <RustScene progressRef={progressRef} showLabels={showLabels} rustCaption={rustCaption} />
         )}
+        {stage.kind === "build" && (
+          <BuildScene
+            atoms={stage.atoms}
+            bonds={stage.bonds}
+            selectedId={stage.selectedId}
+            refusedId={stage.refusedId}
+            completed={stage.completed}
+            badges={stage.badges}
+            showLabels={showLabels}
+            onAtomTap={onBuildAtomTap ?? (() => {})}
+            onAtomMove={onBuildAtomMove ?? (() => {})}
+          />
+        )}
       </group>
       <OrbitControls
         ref={controlsRef}
         enablePan={false}
         minDistance={4}
         maxDistance={11}
-        autoRotate={!reducedMotion}
+        autoRotate={!reducedMotion && stage.kind !== "build"}
         autoRotateSpeed={0.55}
         makeDefault
       />

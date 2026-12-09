@@ -219,3 +219,160 @@ export const WATER_LESSON_STEPS: LessonStepContent[] = [
     },
   },
 ];
+
+/* ------------------------------------------------------------------ */
+/*  Build the Molecule (P2)                                            */
+/* ------------------------------------------------------------------ */
+
+import type { KnownMoleculeId } from "./build";
+
+export interface BuildMoleculeContent {
+  name: LocalizedText;
+  /** Mẫu liên kết cần tạo, hiện dưới tên đích ở cột trái. */
+  pattern: LocalizedText;
+  /** Dữ kiện thật của phân tử khi hoàn thành — chỉ số đo/dữ kiện học đường chuẩn. */
+  fact: LocalizedText;
+  /** Vì sao phân tử có hình dạng đó — hiện ở mức Trung cấp/Nâng cao khi hoàn thành. */
+  shape: LocalizedText;
+}
+
+/**
+ * Nội dung của 8 phân tử đã kiểm chứng ở chế độ ghép. Mọi con số đều là số
+ * đo cấu trúc chuẩn đã dùng ở P1 (H₂O 104,5°, CO₂ 180°, NH₃ ~107°) hoặc dữ
+ * kiện học đường phổ thông (N₂ chiếm ~78% khí quyển, liên kết ba rất bền…).
+ */
+export const BUILD_MOLECULE_CONTENT: Record<KnownMoleculeId, BuildMoleculeContent> = {
+  h2: {
+    name: { vi: "Hiđro", en: "Hydrogen" },
+    pattern: { vi: "H–H · 1 liên kết đơn", en: "H–H · 1 single bond" },
+    fact: {
+      vi: "H₂ là phân tử nhẹ nhất tồn tại. Mỗi hiđro chỉ có 1 electron nên hai nguyên tử góp chung đúng một cặp — liên kết đơn là đủ cho cả hai cùng “đủ 2”.",
+      en: "H₂ is the lightest molecule there is. Each hydrogen has only 1 electron, so the two atoms share exactly one pair — a single bond completes both shells at once.",
+    },
+    shape: {
+      vi: "Chỉ hai nguyên tử nên không có góc liên kết để nói — H₂ là một đoạn thẳng quay tự do trong không gian.",
+      en: "With only two atoms there is no bond angle to speak of — H₂ is a short segment spinning freely in space.",
+    },
+  },
+  o2: {
+    name: { vi: "Oxi", en: "Oxygen" },
+    pattern: { vi: "O=O · 1 liên kết đôi", en: "O=O · 1 double bond" },
+    fact: {
+      vi: "Mỗi oxi cần thêm 2 electron, nên hai oxi dùng chung HAI cặp electron — liên kết đôi. Nếu chỉ nối đơn, mỗi oxi vẫn thiếu 1 liên kết và Lab chưa tính là hoàn thành.",
+      en: "Each oxygen needs 2 more electrons, so the two oxygens share TWO electron pairs — a double bond. A single bond would leave each oxygen one bond short, and the Lab will not count it as complete.",
+    },
+    shape: {
+      vi: "O₂ chiếm khoảng 21% không khí bạn đang thở. Liên kết đôi ngắn và bền hơn liên kết đơn giữa hai nguyên tử cùng loại.",
+      en: "O₂ makes up about 21% of the air you are breathing. A double bond is shorter and stronger than a single bond between the same two atoms.",
+    },
+  },
+  n2: {
+    name: { vi: "Nitơ", en: "Nitrogen" },
+    pattern: { vi: "N≡N · 1 liên kết ba", en: "N≡N · 1 triple bond" },
+    fact: {
+      vi: "Mỗi nitơ cần thêm 3 electron — hai nitơ dùng chung BA cặp electron thành liên kết ba, bậc liên kết cao nhất trong chế độ ghép này.",
+      en: "Each nitrogen needs 3 more electrons — the two nitrogens share THREE electron pairs in a triple bond, the highest bond order in this building mode.",
+    },
+    shape: {
+      vi: "Liên kết ba N≡N thuộc loại bền nhất trong hoá học, nên N₂ (khoảng 78% khí quyển) rất trơ — đó là vì sao phản ứng làm amoniac ở Sandbox cần điều kiện khắc nghiệt mới phá được nó.",
+      en: "The N≡N triple bond is one of the strongest in chemistry, so N₂ (about 78% of the atmosphere) is very inert — which is why the ammonia reaction in the Sandbox needs harsh conditions to break it.",
+    },
+  },
+  h2o: {
+    name: { vi: "Nước", en: "Water" },
+    pattern: { vi: "2 liên kết đơn H–O", en: "2 single H–O bonds" },
+    fact: {
+      vi: "Phân tử nước gấp khúc với góc H–O–H 104,5° — chính là phân tử bạn đã xem ở Bài học nước và ở phản ứng đầu tiên của Sandbox.",
+      en: "The water molecule is bent, with an H–O–H angle of 104.5° — the very molecule from the Water lesson and the Sandbox's first reaction.",
+    },
+    shape: {
+      vi: "Oxi còn hai cặp electron tự do chiếm chỗ và ép hai liên kết lại, nên góc chỉ còn 104,5° thay vì 109,5°. Oxi trong nước đã đủ 2 liên kết — không nối thêm H thứ ba được ở mô hình cộng hoá trị này.",
+      en: "Oxygen's two lone pairs take up room and squeeze the two bonds together, leaving a 104.5° angle instead of 109.5°. Oxygen in water already has its 2 bonds — a third H cannot attach in this covalent model.",
+    },
+  },
+  co2: {
+    name: { vi: "Cacbon đioxit", en: "Carbon dioxide" },
+    pattern: { vi: "2 liên kết đôi C=O", en: "2 double bonds C=O" },
+    fact: {
+      vi: "Cacbon dùng cả 4 liên kết của nó vào hai liên kết đôi, mỗi oxi đủ 2/2. CO₂ là sản phẩm của phản ứng C + O₂ → CO₂ trong Sandbox — ở đó bạn xem nó hình thành, ở đây bạn tự ghép nó.",
+      en: "Carbon spends all 4 of its bonds on two double bonds, and each oxygen reaches 2/2. CO₂ is the product of the Sandbox reaction C + O₂ → CO₂ — there you watched it form; here you built it yourself.",
+    },
+    shape: {
+      vi: "Hai liên kết đôi nằm đối nhau nên phân tử thẳng hàng, góc O=C=O đúng 180° — khác hẳn phân tử nước gấp khúc.",
+      en: "The two double bonds point in opposite directions, so the molecule is linear with an O=C=O angle of exactly 180° — nothing like bent water.",
+    },
+  },
+  nh3: {
+    name: { vi: "Amoniac", en: "Ammonia" },
+    pattern: { vi: "3 liên kết đơn N–H", en: "3 single N–H bonds" },
+    fact: {
+      vi: "Nitơ dùng 3 trong 5 electron hoá trị cho ba liên kết với hiđro; 2 electron còn lại thành một cặp tự do. NH₃ là sản phẩm của phản ứng N₂ + 3H₂ → 2NH₃ trong Sandbox.",
+      en: "Nitrogen uses 3 of its 5 valence electrons for three bonds to hydrogen; the remaining 2 form a lone pair. NH₃ is the product of the Sandbox reaction N₂ + 3H₂ → 2NH₃.",
+    },
+    shape: {
+      vi: "Cặp electron tự do đẩy ba liên kết N–H xuống một phía, tạo hình tháp tam giác với góc H–N–H khoảng 107°.",
+      en: "The lone pair pushes the three N–H bonds to one side, giving a trigonal-pyramidal shape with an H–N–H angle of about 107°.",
+    },
+  },
+  ch4: {
+    name: { vi: "Metan", en: "Methane" },
+    pattern: { vi: "4 liên kết đơn C–H", en: "4 single C–H bonds" },
+    fact: {
+      vi: "Cacbon dùng hết 4 liên kết cho bốn hiđro — bài tập hoá trị kinh điển cho cacbon. Lưu ý: metan KHÔNG nằm trong 5 phản ứng sandbox của Lab; nó có mặt ở đây thuần tuý như một cấu trúc để luyện hoá trị.",
+      en: "Carbon spends all 4 of its bonds on four hydrogens — the classic valence exercise for carbon. Note: methane is NOT one of the Lab's 5 sandbox reactions; it appears here purely as a structure for practising valence.",
+    },
+    shape: {
+      vi: "Bốn liên kết C–H hướng về bốn đỉnh của một tứ diện đều, góc H–C–H đều bằng 109,5° — cách bốn “tay” của cacbon tránh xa nhau nhất có thể.",
+      en: "The four C–H bonds point to the corners of a regular tetrahedron, every H–C–H angle 109.5° — the way carbon's four “hands” stay as far apart as possible.",
+    },
+  },
+  hcl: {
+    name: { vi: "Hiđro clorua", en: "Hydrogen chloride" },
+    pattern: { vi: "H–Cl · 1 liên kết đơn", en: "H–Cl · 1 single bond" },
+    fact: {
+      vi: "Clo có 7 electron hoá trị nên chỉ cần thêm đúng 1 — một liên kết đơn với hiđro là đủ cho cả hai. Đây là đích duy nhất ở chế độ ghép dùng đến clo.",
+      en: "Chlorine has 7 valence electrons, so it needs exactly 1 more — a single bond with hydrogen completes both atoms. This is the only target in build mode that uses chlorine.",
+    },
+    shape: {
+      vi: "HCl là khí; khi tan vào nước nó tạo dung dịch axit clohiđric — axit có trong dịch vị dạ dày của bạn.",
+      en: "HCl is a gas; dissolved in water it forms hydrochloric acid — the acid present in your stomach juices.",
+    },
+  },
+};
+
+/** Giải thích hoá trị ở panel theo 3 mức sâu — dùng chung cho mọi trạng thái ghép. */
+export const BUILD_VALENCE_TEXT: Record<
+  DepthLevel,
+  { title: LocalizedText; body: LocalizedText }
+> = {
+  simple: {
+    title: {
+      vi: "Hoá trị — mỗi nguyên tử có mấy “tay”?",
+      en: "Valence — how many “hands” does each atom have?",
+    },
+    body: {
+      vi: "Một nguyên tử tạo đủ số liên kết để lớp electron ngoài cùng đủ 8 (hiđro chỉ cần đủ 2). Cacbon lớp ngoài có 4 electron nên có 4 “tay”; hiđro có đúng 1 tay. Ghép sao cho mọi nguyên tử đều dùng hết tay — không thiếu, không thừa — là đúng hoá trị.",
+      en: "An atom forms enough bonds to fill its outer shell to 8 (hydrogen only needs 2). Carbon has 4 outer electrons, so it has 4 “hands”; hydrogen has exactly 1. Build so that every atom uses all of its hands — none missing, none extra — and the valence is satisfied.",
+    },
+  },
+  intermediate: {
+    title: {
+      vi: "Quy tắc bát tử và bậc liên kết",
+      en: "The octet rule and bond order",
+    },
+    body: {
+      vi: "Mỗi cặp electron dùng chung đếm cho cả hai nguyên tử. Liên kết đôi là hai cặp dùng chung nên tính 2, liên kết ba tính 3 — cho cả hai đầu. Vì vậy oxi (cần 2) có thể nối đôi với một oxi khác, còn cacbon (cần 4) thường chia ra: hai liên kết đôi như CO₂, hoặc bốn liên kết đơn như CH₄.",
+      en: "Each shared electron pair counts for both atoms. A double bond is two shared pairs, so it counts as 2; a triple bond counts as 3 — at both ends. That is why oxygen (needing 2) can double-bond to another oxygen, while carbon (needing 4) splits its share: two double bonds as in CO₂, or four single bonds as in CH₄.",
+    },
+  },
+  advanced: {
+    title: {
+      vi: "Cặp electron tự do và hình học phân tử",
+      en: "Lone pairs and molecular shape",
+    },
+    body: {
+      vi: "Không phải electron hoá trị nào cũng đi liên kết: oxi trong nước giữ 2 cặp tự do, nitơ trong amoniac giữ 1 cặp. Các cặp tự do này không vẽ thành đối tượng ghép nhưng chúng quyết định hình học — ép góc H–O–H xuống 104,5° và đẩy NH₃ thành hình tháp ~107°. Chế độ ghép chỉ mô hình hoá liên kết cộng hoá trị; cơ chế ion (như H₃O⁺) nằm ngoài phạm vi.",
+      en: "Not every valence electron bonds: oxygen in water keeps 2 lone pairs, nitrogen in ammonia keeps 1. These lone pairs are not building pieces here, but they decide the geometry — squeezing the H–O–H angle to 104.5° and pushing NH₃ into a pyramid of about 107°. Build mode models covalent bonding only; ionic mechanisms (such as H₃O⁺) are out of scope.",
+    },
+  },
+};
