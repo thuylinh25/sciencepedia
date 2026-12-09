@@ -242,6 +242,7 @@
   "solar": {
     "title": "Hệ Mặt Trời",
     "subtitle": "Kéo để xoay · Cuộn để phóng to · Nhấp vào hành tinh để xem thông tin",
+    "subtitleTouch": "Kéo để xoay · Chụm để phóng to · Chạm vào hành tinh để xem thông tin",
     "play": "Chạy",
     "pause": "Tạm dừng",
     "speed": "Tốc độ",
@@ -606,6 +607,7 @@
     "frameLabel": "Khung thu phóng",
     "levels": "Các cấp quy mô",
     "hint": "Cuộn chuột hoặc phím ← → để đổi cấp",
+    "hintTouch": "Dùng nút Thu vào / Lùi ra, hoặc chạm vào một cấp ở thanh bên dưới",
     "loading": "Đang tải cảnh 3D…"
   },
   "nightSky": {
@@ -1481,6 +1483,7 @@
     "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D.",
     "selectHint": "Bấm vào một phần trong mô hình, hoặc chọn chip bên dưới",
     "infoHint": "Kéo để xoay, cuộn để phóng to — thông tin của tế bào ở ngay trong panel này",
+    "infoHintTouch": "Kéo để xoay, chụm để phóng to — thông tin của tế bào ở ngay trong panel này",
     "closeDetail": "Đóng chi tiết",
     "whereLabel": "Nơi có trong cơ thể",
     "sizeLabel": "Kích thước",

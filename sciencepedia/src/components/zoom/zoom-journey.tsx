@@ -827,12 +827,23 @@ export function ZoomJourney() {
           {note && <p className="mt-1 text-xs text-amber-200/90">{note}</p>}
         </div>
 
-        <p
+        {/* Gợi ý đổi cấp: `id` nằm ở khung ngoài để `aria-describedby`
+            của khung vẫn trỏ đúng. Trước đây gợi ý ẩn hẳn dưới `sm`
+            (quét mobile 2026-12-09, H-4) — nay hiện ở mọi bề ngang, và
+            nội dung tách theo loại con trỏ như các trang khác: bản
+            chuột nói "cuộn chuột / phím", bản cảm ứng nói đúng hai
+            cách đổi cấp thật trên điện thoại (nút Thu vào / Lùi ra và
+            thanh cấp bên dưới — khung không có cử chỉ vuốt/chụm để
+            đổi cấp). */}
+        <div
           id="zoom-hint"
-          className="pointer-events-none absolute top-4 right-4 hidden text-right text-xs text-white/65 sm:block"
+          className="pointer-events-none absolute top-4 right-4 text-right text-xs text-white/65"
         >
-          {t("hint")}
-        </p>
+          <p className="[@media(pointer:coarse)]:hidden">{t("hint")}</p>
+          <p className="hidden [@media(pointer:coarse)]:block">
+            {t("hintTouch")}
+          </p>
+        </div>
 
         {/* Đọc tên cấp mới cho trình đọc màn hình — HUD ở trên đổi chữ nhưng
             không phải vùng live, nên tự nó không được đọc. */}

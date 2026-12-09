@@ -38,7 +38,22 @@ export function CellTypePanel({
           {text(type.name, locale)}
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {type.parts.length > 0 ? t("selectHint") : t("infoHint")}
+          {type.parts.length > 0 ? (
+            t("selectHint")
+          ) : (
+            <>
+              {/* Hướng dẫn theo loại con trỏ (quét mobile 2026-12-09,
+                  H-4): bản chuột nói "cuộn" — thứ không tồn tại trên
+                  điện thoại; bản cảm ứng hiện đúng ở thiết bị
+                  pointer: coarse. */}
+              <span className="[@media(pointer:coarse)]:hidden">
+                {t("infoHint")}
+              </span>
+              <span className="hidden [@media(pointer:coarse)]:block">
+                {t("infoHintTouch")}
+              </span>
+            </>
+          )}
         </p>
       </div>
 
@@ -54,7 +69,7 @@ export function CellTypePanel({
                     onSelect(part.id === selected ? null : part.id)
                   }
                   className={cn(
-                    "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40",
+                    "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40 max-lg:min-h-10",
                     part.id === selected
                       ? "border-transparent bg-foreground text-background"
                       : "bg-background/60",

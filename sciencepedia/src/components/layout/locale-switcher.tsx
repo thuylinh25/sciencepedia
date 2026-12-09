@@ -61,8 +61,8 @@ export function LocaleToggle() {
             onClick={() => switchTo(code)}
             className={
               code === locale
-                ? "rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-                : "rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                ? "min-h-10 rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+                : "min-h-10 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             }
           >
             {LABEL[code]}

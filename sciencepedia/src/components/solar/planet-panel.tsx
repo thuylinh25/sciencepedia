@@ -68,10 +68,12 @@ export function PlanetPanel({
                   {locale === "en" ? planet.name : planet.nameEn}
                 </p>
               </div>
+              {/* Vùng chạm 40px bằng lớp giả -inset-1.5, hình nút giữ
+                  nguyên (quét mobile 2026-12-09, H-1). */}
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full p-1.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
                 aria-label="Đóng"
               >
                 <X className="size-4" />

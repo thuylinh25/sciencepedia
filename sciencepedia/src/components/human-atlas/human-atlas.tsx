@@ -1041,10 +1041,13 @@ export function HumanAtlas({
           )}
         >
           <span>{t("atlasViews.chip", { name: viewName })}</span>
+          {/* Vùng chạm 40px bằng lớp giả -inset-1.5: chip giữ nguyên
+              chiều cao, nút không được phình theo (quét mobile
+              2026-12-09, H-1). */}
           <Button
             variant="ghost"
             size="icon-sm"
-            className="size-7 rounded-full"
+            className="relative size-7 rounded-full after:absolute after:-inset-1.5 after:rounded-full after:content-['']"
             onClick={clearView}
             aria-label={t("atlasViews.clear", { name: viewName })}
           >

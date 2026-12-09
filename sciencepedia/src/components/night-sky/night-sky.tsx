@@ -2952,12 +2952,14 @@ export function NightSky() {
               {/* Cụm thu phóng: cạnh phải, giữa chiều cao khung — góc
                   trên-phải đã có nút toàn màn hình, dưới-phải có đồng hồ.
                   Số giữa là góc nhìn hiện tại (độ), engine kẹp [1, 60]
-                  nên hai đầu mút thì nút tương ứng mờ đi. */}
+                  nên hai đầu mút thì nút tương ứng mờ đi. Nút 40px (sàn
+                  mục tiêu chạm của site, quét mobile 2026-12-09, H-1);
+                  đệm thanh co lại một nấc để thanh không phình. */}
               {ready && viewFov !== null && (
                 <div
                   role="group"
                   aria-label={t("zoomLabel")}
-                  className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1.5 py-2 text-white shadow-lg backdrop-blur-md lg:right-[24rem]"
+                  className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1 py-1.5 text-white shadow-lg backdrop-blur-md lg:right-[24rem]"
                 >
                   <button
                     type="button"
@@ -2965,7 +2967,7 @@ export function NightSky() {
                     disabled={Math.round(viewFov) <= 1}
                     aria-label={t("zoomIn")}
                     title={t("zoomIn")}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
                   >
                     <Plus className="size-4" />
                   </button>
@@ -2978,7 +2980,7 @@ export function NightSky() {
                     disabled={Math.round(viewFov) >= 60}
                     aria-label={t("zoomOut")}
                     title={t("zoomOut")}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
                   >
                     <Minus className="size-4" />
                   </button>
