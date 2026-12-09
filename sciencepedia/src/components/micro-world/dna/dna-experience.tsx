@@ -41,6 +41,7 @@ import { ModelLoaderOverlay } from "@/components/model-viewer/model-viewer-shell
 import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
 import { DnaModelDetails } from "./dna-model-details";
+import { DnaModeSwitch } from "./dna-mode-switch";
 
 /**
  * Màn chờ khi chunk cảnh 3D đang tải: dùng đúng lớp phủ tải của trang
@@ -380,6 +381,11 @@ export function DnaExperience({ type }: { type: CellType }) {
 
   return (
     <div>
+      {/* Hàng chuyển chế độ dùng chung của cụm DNA: [Chuỗi ADN] [Gen]
+          [Nhiễm sắc thể] — tab Gen trỏ về ?mode=gen (chế độ Gen do PR
+          tiếp theo xây), tab Nhiễm sắc thể sang trang trải nghiệm riêng. */}
+      <DnaModeSwitch active="dna" />
+
       {/* Hàng nút Bắt đầu khám phá — ngay dưới tiêu đề trang */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         {!started ? (
@@ -641,7 +647,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         <h2 className="font-display text-2xl font-bold tracking-tight">
           {txt(DNA_UI.exploreNextTitle)}
         </h2>
-        <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
+        <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
           <div className="w-44 shrink-0 rounded-3xl border border-amber-300/50 bg-amber-400/10 p-4 lg:w-auto">
             <p className="text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
               {txt(DNA_UI.youAreHere)}
@@ -662,6 +668,19 @@ export function DnaExperience({ type }: { type: CellType }) {
               {en
                 ? "A DNA segment that “means” something — glossary term"
                 : "Một đoạn DNA có “nghĩa” — thuật ngữ"}
+            </p>
+          </Link>
+          <Link
+            href="/micro-world/chromosome"
+            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
+          >
+            <p className="font-display text-lg font-bold group-hover:underline">
+              {en ? "Chromosome" : "Nhiễm sắc thể"}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {en
+                ? "How DNA is packed through 5 levels — the packing journey"
+                : "DNA được gói gọn qua 5 cấp — hành trình cuốn gói"}
             </p>
           </Link>
           <Link
