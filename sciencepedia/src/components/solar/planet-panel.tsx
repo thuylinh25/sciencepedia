@@ -7,6 +7,7 @@ import { ArrowRight, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Planet } from "@/lib/solar-data";
 import { Button } from "@/components/ui/button";
+import { InfoSheet } from "@/components/tools/info-sheet";
 
 function formatKm(value: number, locale: string) {
   return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
@@ -25,111 +26,144 @@ export function PlanetPanel({
   locale: string;
 }) {
   const t = useTranslations("solar");
+  const tCommon = useTranslations("common");
+
+  const rows = planet
+    ? [
+        {
+          label: t("diameter"),
+          value: `${formatKm(planet.realRadiusKm * 2, locale)} km`,
+        },
+        {
+          label: t("distance"),
+          value: `${formatKm(planet.realDistanceKm, locale)} km`,
+        },
+        {
+          label: t("orbitalPeriod"),
+          value:
+            planet.orbitalPeriodDays >= 365
+              ? `${(planet.orbitalPeriodDays / 365.25).toFixed(1)} ${locale === "en" ? "years" : "năm"}`
+              : `${planet.orbitalPeriodDays} ${locale === "en" ? "days" : "ngày"}`,
+        },
+        {
+          label: t("dayLength"),
+          value: `${planet.dayLengthHours.toLocaleString(locale === "vi" ? "vi-VN" : "en-US")} h`,
+        },
+        { label: t("moons"), value: String(planet.moons) },
+        {
+          label: t("temperature"),
+          value: `${planet.temperatureC}°C`,
+        },
+        { label: t("gravity"), value: `${planet.gravity} m/s²` },
+      ]
+    : [];
+
+  /**
+   * Thân thẻ hành tinh đã chọn (tên phụ + mô tả + bảng số đo + nút đọc
+   * bài viết), dùng NGUYÊN VĂN ở cả hai nơi hiển thị: panel nổi desktop
+   * (từ lg) và InfoSheet di động (dưới lg) — một nội dung, hai khuôn,
+   * không chép tay hai bản lệch nhau (di trú Medium #2 phần 2, kiểm
+   * toán 2026-12-09 §4/§5/H-3).
+   */
+  const planetBody = planet ? (
+    <>
+      <p className="mt-0.5 text-xs text-white/70">
+        {locale === "en" ? planet.name : planet.nameEn}
+      </p>
+
+      <p className="mt-3 text-sm leading-relaxed text-white/75">
+        {locale === "en" ? planet.descriptionEn : planet.descriptionVi}
+      </p>
+
+      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <dt className="text-[11px] text-white/70">{row.label}</dt>
+            <dd className="mt-0.5 font-medium">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <Button asChild size="sm" variant="accent" className="mt-5 w-full">
+        <Link href={`/articles/${planet.articleSlug}`}>
+          {t("readMore")}
+          <ArrowRight className="size-4" />
+        </Link>
+      </Button>
+    </>
+  ) : null;
+
+  /** Dòng dữ kiện chính cho nấc peek của InfoSheet: hàng số đo ĐẦU TIÊN
+   * của panel (đường kính) — cùng quy ước với Dải Ngân Hà ở đợt 1, nơi
+   * peek lấy facts[0]. Đường kính là con số định danh hành tinh mà
+   * người xem so sánh đầu tiên, và nó đã đứng đầu bảng sẵn. */
+  const peekFact =
+    rows.length > 0 ? `${rows[0].label}: ${rows[0].value}` : null;
 
   return (
-    <AnimatePresence>
-      {planet && (
-        <motion.aside
-          key={planet.id}
-          initial={{ opacity: 0, x: 32 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 32 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          /* Dưới `sm` là một tấm trượt ở ĐÁY, không phải bảng ở góc trên trái.
+    <>
+      <AnimatePresence>
+        {planet && (
+          <motion.aside
+            key={planet.id}
+            initial={{ opacity: 0, x: 32 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 32 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            /* Desktop (từ lg): panel góc trên trái như cũ — đây là khuôn
+               duy nhất panel nổi này còn phục vụ. Dưới lg panel ẩn hẳn
+               (`max-lg:hidden`) và InfoSheet ngay dưới đảm nhiệm: tấm
+               trượt đáy cũ ở mobile neo bằng một offset ma thuật bù cho
+               thanh điều khiển của hai đời bố cục trước (kiểm toán L-4)
+               và nút đóng ~28px của nó (H-1) biến mất cùng tấm trượt —
+               sheet đóng bằng kéo xuống quá peek hoặc chọn rỗng. */
+            className="absolute top-4 left-4 w-[min(22rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-black/55 text-white backdrop-blur-xl max-lg:hidden"
+          >
+            <div
+              className="h-1.5 w-full"
+              style={{ backgroundColor: planet.color }}
+            />
 
-             Bảng cũ rộng `calc(100% - 2rem)` và neo `top-4`, nên trên máy 360px
-             nó phủ gần trọn bề ngang khung và chừng nửa chiều cao — đúng giữa
-             chỗ các hành tinh đang chạy. Trên màn hình rộng thì không sao vì
-             bảng chỉ chiếm 22rem ở lề trái còn mô hình nằm giữa; trên điện
-             thoại không có "lề" nào để mà nép vào.
-
-             `bottom-24` để nằm TRÊN thanh điều khiển (thanh đó neo `bottom-4`
-             và cao chừng 60px). `max-h-[42dvh]` cộng cuộn dọc: mô hình giữ
-             được hơn nửa khung, và nội dung dài thì cuộn trong chính tấm trượt
-             chứ không đẩy nó cao thêm.
-
-             Từ `sm` trở lên giữ nguyên bảng góc trên trái như cũ. */
-          className="absolute inset-x-4 bottom-24 max-h-[42dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 text-white backdrop-blur-xl sm:inset-x-auto sm:top-4 sm:bottom-auto sm:left-4 sm:max-h-none sm:w-[min(22rem,calc(100%-2rem))] sm:overflow-hidden sm:bg-black/55"
-        >
-          <div
-            className="h-1.5 w-full"
-            style={{ backgroundColor: planet.color }}
-          />
-
-          {/* Đệm hẹp hơn dưới `sm`: ở đó tấm trượt bị giới hạn 42dvh, nên mỗi
-              4px đệm cắt đi là 8px nội dung đọc được thêm. */}
-          <div className="p-4 sm:p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-3">
                 <h2 className="font-display text-2xl font-bold tracking-tight">
                   {locale === "en" ? planet.nameEn : planet.name}
                 </h2>
-                <p className="mt-0.5 text-xs text-white/70">
-                  {locale === "en" ? planet.name : planet.nameEn}
-                </p>
+                {/* Vùng chạm 40px bằng lớp giả -inset-1.5, hình nút giữ
+                    nguyên (quét mobile 2026-12-09, H-1). Chỉ còn ở
+                    desktop — bản di động đóng bằng cử chỉ của sheet. */}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
+                  aria-label="Đóng"
+                >
+                  <X className="size-4" />
+                </button>
               </div>
-              {/* Vùng chạm 40px bằng lớp giả -inset-1.5, hình nút giữ
-                  nguyên (quét mobile 2026-12-09, H-1). */}
-              <button
-                type="button"
-                onClick={onClose}
-                className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
-                aria-label="Đóng"
-              >
-                <X className="size-4" />
-              </button>
+
+              {planetBody}
             </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
-            <p className="mt-3 text-sm leading-relaxed text-white/75">
-              {locale === "en" ? planet.descriptionEn : planet.descriptionVi}
-            </p>
-
-            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-              {[
-                {
-                  label: t("diameter"),
-                  value: `${formatKm(planet.realRadiusKm * 2, locale)} km`,
-                },
-                {
-                  label: t("distance"),
-                  value: `${formatKm(planet.realDistanceKm, locale)} km`,
-                },
-                {
-                  label: t("orbitalPeriod"),
-                  value:
-                    planet.orbitalPeriodDays >= 365
-                      ? `${(planet.orbitalPeriodDays / 365.25).toFixed(1)} ${locale === "en" ? "years" : "năm"}`
-                      : `${planet.orbitalPeriodDays} ${locale === "en" ? "days" : "ngày"}`,
-                },
-                {
-                  label: t("dayLength"),
-                  value: `${planet.dayLengthHours.toLocaleString(locale === "vi" ? "vi-VN" : "en-US")} h`,
-                },
-                { label: t("moons"), value: String(planet.moons) },
-                {
-                  label: t("temperature"),
-                  value: `${planet.temperatureC}°C`,
-                },
-                { label: t("gravity"), value: `${planet.gravity} m/s²` },
-              ].map((row) => (
-                <div key={row.label}>
-                  <dt className="text-[11px] text-white/70">
-                    {row.label}
-                  </dt>
-                  <dd className="mt-0.5 font-medium">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <Button asChild size="sm" variant="accent" className="mt-5 w-full">
-              <Link href={`/articles/${planet.articleSlug}`}>
-                {t("readMore")}
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          </div>
-        </motion.aside>
-      )}
-    </AnimatePresence>
+      {/* Dưới lg: thẻ hành tinh đã chọn vào InfoSheet dùng chung —
+          peek = tên hành tinh + đường kính, expanded = thân panel cũ
+          đầy đủ; đổi hành tinh thì sheet về peek qua `resetKey`. */}
+      <InfoSheet
+        open={Boolean(planet)}
+        onClose={onClose}
+        resetKey={planet?.id}
+        title={
+          planet ? (locale === "en" ? planet.nameEn : planet.name) : ""
+        }
+        peekFact={peekFact}
+        expandLabel={tCommon("expandDetails")}
+        collapseLabel={tCommon("collapseDetails")}
+      >
+        {planetBody}
+      </InfoSheet>
+    </>
   );
 }

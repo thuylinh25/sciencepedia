@@ -43,10 +43,11 @@ test("InfoSheet: tôn trọng reduced-motion + nội dung expanded cuộn độc
   assert.ok(sheet.includes("aria-expanded"), "nút đầu sheet khai báo trạng thái mở");
 });
 
-test("Milky Way + Universe: thẻ đã chọn di trú vào InfoSheet, thẻ nổi chỉ còn desktop", () => {
+test("Milky Way + Universe + Solar: thẻ đã chọn di trú vào InfoSheet, thẻ nổi chỉ còn desktop", () => {
   for (const rel of [
     "src/components/galaxy/milky-way.tsx",
     "src/components/universe/universe.tsx",
+    "src/components/solar/planet-panel.tsx",
   ]) {
     const src = read(rel);
     assert.ok(src.includes("InfoSheet"), `${rel} phải dùng InfoSheet`);
@@ -57,6 +58,22 @@ test("Milky Way + Universe: thẻ đã chọn di trú vào InfoSheet, thẻ nổ
       `${rel}: thẻ nổi cũ phải ẩn dưới lg (chỉ còn desktop)`,
     );
   }
+});
+
+test("Solar: offset bottom-24 của panel cũ đã gỡ hẳn (L-4), peek là đường kính", () => {
+  const panel = read("src/components/solar/planet-panel.tsx");
+  assert.ok(
+    !panel.includes("bottom-24"),
+    "panel không còn offset bottom-24 bù thanh điều khiển cũ",
+  );
+  assert.ok(
+    panel.includes("resetKey"),
+    "đổi hành tinh phải đưa sheet về peek qua resetKey",
+  );
+  assert.ok(
+    panel.includes("rows[0]"),
+    "peekFact lấy hàng số đo đầu tiên (đường kính) như quy ước facts[0] của Dải Ngân Hà",
+  );
 });
 
 test("InfoSheet: nhãn mở/thu gọn có ở cả hai messages (parity)", () => {
