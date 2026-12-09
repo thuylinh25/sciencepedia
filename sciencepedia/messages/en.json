@@ -1036,6 +1036,13 @@
         "metaB": "Chemistry",
         "cta": "Explore"
       },
+      "reactionLab": {
+        "title": "Chemical Reaction Lab",
+        "body": "Drag elements into a 3D workspace, watch electrons move and bonds form — then build the molecule yourself.",
+        "metaA": "{count} verified reactions",
+        "metaB": "A guided water lesson, step by step",
+        "cta": "Explore"
+      },
       "earthquake": {
         "title": "Live Earthquake Map",
         "body": "Earthquakes around the globe, updated continuously from the USGS seismic network.",
