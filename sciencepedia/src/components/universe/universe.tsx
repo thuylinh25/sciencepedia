@@ -16,6 +16,7 @@ import {
   UNIVERSE_SCALES,
 } from "@/lib/universe-data";
 import { cn } from "@/lib/utils";
+import { InfoSheet } from "@/components/tools/info-sheet";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -58,6 +59,7 @@ export function Universe() {
   const t = useTranslations("universe");
   const tSolar = useTranslations("solar");
   const tZoom = useTranslations("zoom");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -98,6 +100,34 @@ export function Universe() {
     key: K,
     value: UniverseSettings[K],
   ) => setSettings((previous) => ({ ...previous, [key]: value }));
+
+  /**
+   * Thân thẻ mốc đang chọn (khoảng cách + ghi chú), dùng NGUYÊN VĂN ở
+   * cả thẻ nổi desktop (từ lg) lẫn InfoSheet di động (dưới lg) — một
+   * nội dung, hai khuôn (di trú Medium #2, kiểm toán 2026-12-09 §5/H-3).
+   */
+  const selectedBody = selected ? (
+    <>
+      {selected.distanceMly > 0 && (
+        <p className="mt-1 font-mono text-xs text-white/70">
+          {formatDistance(selected.distanceMly, unit, locale)}
+        </p>
+      )}
+      <p className="mt-2 text-sm leading-relaxed text-white/75">
+        {locale === "en" ? selected.noteEn : selected.note}
+      </p>
+    </>
+  ) : null;
+
+  /** Dòng dữ kiện chính cho nấc peek: khoảng cách là con số người xem
+   * tìm đầu tiên; mốc tại gốc (0 Mly) thì dùng chính câu ghi chú. */
+  const selectedPeekFact = selected
+    ? selected.distanceMly > 0
+      ? formatDistance(selected.distanceMly, unit, locale)
+      : locale === "en"
+        ? selected.noteEn
+        : selected.note
+    : null;
 
   if (webgl === false) {
     return (
@@ -176,9 +206,14 @@ export function Universe() {
           </ul>
         </div>
 
-        {/* --------------------------------------------- Mốc đang chọn */}
+        {/* --------------------------------------------- Mốc đang chọn
+            Desktop (từ lg): thẻ nổi đáy-phải như cũ, nút đóng của nó
+            giữ nguyên ở khuôn này. Dưới lg thẻ ẩn — InfoSheet ngay
+            dưới đảm nhiệm, và nút "✕" ~24px của thẻ cũ biến mất cùng
+            thẻ (sheet đóng bằng kéo xuống quá peek hoặc chọn rỗng,
+            kiểm toán §5/§13.5). */}
         {selected && (
-          <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/10 bg-black/65 p-4 backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:max-w-sm">
+          <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/10 bg-black/65 p-4 backdrop-blur-xl max-lg:hidden sm:inset-x-auto sm:right-4 sm:max-w-sm">
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-display text-base font-bold text-white">
                 {locale === "en" ? selected.nameEn : selected.name}
@@ -194,16 +229,29 @@ export function Universe() {
                 ✕
               </button>
             </div>
-            {selected.distanceMly > 0 && (
-              <p className="mt-1 font-mono text-xs text-white/70">
-                {formatDistance(selected.distanceMly, unit, locale)}
-              </p>
-            )}
-            <p className="mt-2 text-sm leading-relaxed text-white/75">
-              {locale === "en" ? selected.noteEn : selected.note}
-            </p>
+            {selectedBody}
           </div>
         )}
+
+        {/* Dưới lg: mốc đang chọn vào InfoSheet dùng chung — peek =
+            tên + khoảng cách, expanded = thân thẻ cũ đầy đủ. */}
+        <InfoSheet
+          open={Boolean(selected)}
+          onClose={() => setSelectedId(null)}
+          resetKey={selectedId}
+          title={
+            selected
+              ? locale === "en"
+                ? selected.nameEn
+                : selected.name
+              : ""
+          }
+          peekFact={selectedPeekFact}
+          expandLabel={tCommon("expandDetails")}
+          collapseLabel={tCommon("collapseDetails")}
+        >
+          {selectedBody}
+        </InfoSheet>
       </div>
 
       {/* Thanh điều khiển nằm dưới khung cảnh chứ không đè lên nó */}

@@ -18,6 +18,7 @@ import {
   VERTICAL_EXAGGERATION,
 } from "@/lib/galaxy-data";
 import { cn } from "@/lib/utils";
+import { InfoSheet } from "@/components/tools/info-sheet";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -63,6 +64,7 @@ function supportsWebGL(): boolean {
 export function MilkyWay() {
   const t = useTranslations("galaxy");
   const tSolar = useTranslations("solar");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -127,6 +129,50 @@ export function MilkyWay() {
     key: K,
     value: GalaxySettings[K],
   ) => setSettings((previous) => ({ ...previous, [key]: value }));
+
+  /**
+   * Thân thẻ vật thể đã chọn (mô tả + bảng số đo), dùng NGUYÊN VĂN ở cả
+   * hai nơi hiển thị: thẻ nổi desktop (từ lg) và InfoSheet di động
+   * (dưới lg) — một nội dung, hai khuôn, không chép tay hai bản lệch
+   * nhau (di trú Medium #2, kiểm toán 2026-12-09 §5/H-3).
+   */
+  const selectedBody = selected ? (
+    <>
+      <p className="mt-2.5 text-sm leading-relaxed text-white/75">
+        {locale === "en" ? selected.textEn : selected.text}
+      </p>
+
+      {/* Số đo đứng tách khỏi câu mô tả: đọc một bảng nhanh hơn đọc
+          một câu có bốn con số nhét vào giữa. */}
+      {selected.facts && (
+        <dl className="mt-3 space-y-1 border-t border-white/10 pt-3 text-xs">
+          {selected.facts.map((fact) => (
+            <div
+              key={fact.labelEn}
+              className="flex items-baseline justify-between gap-4"
+            >
+              <dt className="text-white/70">
+                {locale === "en" ? fact.labelEn : fact.label}
+              </dt>
+              <dd className="text-right font-mono text-white/90">
+                {locale === "en" ? fact.valueEn : fact.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </>
+  ) : null;
+
+  /** Dòng dữ kiện chính cho nấc peek của InfoSheet: số đo đầu tiên nếu
+   * có, không thì chính câu mô tả (CSS cắt đúng một dòng). */
+  const selectedPeekFact = selected
+    ? selected.facts?.[0]
+      ? `${locale === "en" ? selected.facts[0].labelEn : selected.facts[0].label}: ${locale === "en" ? selected.facts[0].valueEn : selected.facts[0].value}`
+      : locale === "en"
+        ? selected.textEn
+        : selected.text
+    : null;
 
   if (webgl === false) {
     return (
@@ -203,9 +249,13 @@ export function MilkyWay() {
           </div>
         )}
 
-        {/* ------------------------------------------------ Bảng thông tin */}
+        {/* ------------------------------------------------ Bảng thông tin
+            Desktop (từ lg): thẻ nổi góc trên-phải như cũ. Dưới lg thẻ
+            nổi này ẩn — InfoSheet ở ngay dưới đảm nhiệm (trước đây thẻ
+            trải gần hết bề ngang sân khấu ở phía trên, che mô hình và
+            mỗi trang một vị trí khác nhau; kiểm toán §5). */}
         {selected && (
-          <div className="absolute top-4 right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl sm:left-auto">
+          <div className="absolute top-4 right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl max-lg:hidden sm:left-auto">
             <div className="flex items-start justify-between gap-3">
               <h2
                 className="font-display text-xl font-bold"
@@ -222,31 +272,31 @@ export function MilkyWay() {
                 <X className="size-4" />
               </button>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-white/75">
-              {locale === "en" ? selected.textEn : selected.text}
-            </p>
-
-            {/* Số đo đứng tách khỏi câu mô tả: đọc một bảng nhanh hơn đọc
-                một câu có bốn con số nhét vào giữa. */}
-            {selected.facts && (
-              <dl className="mt-3 space-y-1 border-t border-white/10 pt-3 text-xs">
-                {selected.facts.map((fact) => (
-                  <div
-                    key={fact.labelEn}
-                    className="flex items-baseline justify-between gap-4"
-                  >
-                    <dt className="text-white/70">
-                      {locale === "en" ? fact.labelEn : fact.label}
-                    </dt>
-                    <dd className="text-right font-mono text-white/90">
-                      {locale === "en" ? fact.valueEn : fact.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
+            {selectedBody}
           </div>
         )}
+
+        {/* Dưới lg: thẻ vật thể đã chọn vào InfoSheet dùng chung —
+            peek = tên + dữ kiện chính, expanded = thân thẻ cũ đầy đủ;
+            đóng bằng kéo xuống quá peek hoặc chọn rỗng. */}
+        <InfoSheet
+          open={Boolean(selected)}
+          onClose={() => setSelectedId(null)}
+          resetKey={selectedId}
+          title={
+            selected
+              ? locale === "en"
+                ? selected.nameEn
+                : selected.name
+              : ""
+          }
+          titleStyle={selected ? { color: selected.color } : undefined}
+          peekFact={selectedPeekFact}
+          expandLabel={tCommon("expandDetails")}
+          collapseLabel={tCommon("collapseDetails")}
+        >
+          {selectedBody}
+        </InfoSheet>
       </div>
 
       {/* Thanh điều khiển nằm dưới khung cảnh chứ không đè lên: trên màn hình
