@@ -41,7 +41,8 @@ import { ModelLoaderOverlay } from "@/components/model-viewer/model-viewer-shell
 import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
 import { DnaModelDetails } from "./dna-model-details";
-import { DnaModeSwitch } from "./dna-mode-switch";
+import { DnaModeSwitch, type DnaMode } from "./dna-mode-switch";
+import { GeneExperience } from "./gene-experience";
 
 /**
  * Màn chờ khi chunk cảnh 3D đang tải: dùng đúng lớp phủ tải của trang
@@ -95,6 +96,39 @@ export function DnaExperience({ type }: { type: CellType }) {
     [en],
   );
 
+  // Chế độ của trang: "dna" (trải nghiệm 3D mặc định) | "gene" (sơ đồ
+  // gen + ví dụ HBB). Trang được TĨNH hoá (SSG) nên KHÔNG đọc
+  // searchParams phía server và không dùng useSearchParams (sẽ làm mất
+  // SSG): tham số `mode` được đọc phía client trong effect dưới đây —
+  // cùng khuôn với các khởi tạo chỉ-client sẵn có (kiểm tra WebGL,
+  // localStorage của intro).
+  const [mode, setMode] = useState<"dna" | "gene">("dna");
+
+  useEffect(() => {
+    const read = () =>
+      setMode(
+        new URLSearchParams(window.location.search).get("mode") === "gen"
+          ? "gene"
+          : "dna",
+      );
+    read();
+    // Nút Back/Forward của trình duyệt cũng phải đổi đúng chế độ.
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+
+  const selectMode = useCallback((m: DnaMode) => {
+    if (m === "chromosome") return; // tab này là liên kết, không vào đây
+    const next = m === "gene" ? "gene" : "dna";
+    setMode(next);
+    // Đồng bộ URL không tải lại trang để liên kết ?mode=gen vẫn chia sẻ được.
+    window.history.pushState(
+      null,
+      "",
+      next === "gene" ? "?mode=gen" : window.location.pathname,
+    );
+  }, []);
+
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [started, setStarted] = useState(false);
   const [explored, setExplored] = useState<ReadonlySet<string>>(new Set());
@@ -127,7 +161,11 @@ export function DnaExperience({ type }: { type: CellType }) {
     } catch {
       seen = true;
     }
-    if (seen || reducedMotion) {
+    // Hạ cánh thẳng vào chế độ Gen (?mode=gen) thì intro điện ảnh của
+    // chế độ Chuỗi ADN KHÔNG chạy — người đọc đến vì gen, không vì 3D.
+    const geneLanding =
+      new URLSearchParams(window.location.search).get("mode") === "gen";
+    if (seen || reducedMotion || geneLanding) {
       setIntroPhase("off");
     } else {
       setIntroPhase("playing");
@@ -379,12 +417,121 @@ export function DnaExperience({ type }: { type: CellType }) {
     </button>
   );
 
+  // ---- Dải Khám phá tiếp — dùng cho cả hai chế độ; thẻ của chế độ
+  // đang mở mang nhãn “Bạn đang ở đây”, thẻ còn lại là liên kết ----
+  const exploreNext = (current: "dna" | "gene") => (
+    <section className="mt-10">
+      <h2 className="font-display text-2xl font-bold tracking-tight">
+        {txt(DNA_UI.exploreNextTitle)}
+      </h2>
+      <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
+        {current === "dna" ? (
+          <div className="w-44 shrink-0 rounded-3xl border border-amber-300/50 bg-amber-400/10 p-4 lg:w-auto">
+            <p className="text-label font-semibold tracking-wider text-amber-300 uppercase">
+              {txt(DNA_UI.youAreHere)}
+            </p>
+            <p className="mt-1.5 font-display text-lg font-bold">DNA</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {en ? "The double helix carrying the code" : "Chuỗi xoắn kép mang mã di truyền"}
+            </p>
+          </div>
+        ) : (
+          <Link
+            href="/micro-world/dna"
+            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
+          >
+            <p className="font-display text-lg font-bold group-hover:underline">DNA</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {en ? "The double helix carrying the code" : "Chuỗi xoắn kép mang mã di truyền"}
+            </p>
+          </Link>
+        )}
+        {current === "gene" ? (
+          <div className="w-44 shrink-0 rounded-3xl border border-amber-300/50 bg-amber-400/10 p-4 lg:w-auto">
+            <p className="text-label font-semibold tracking-wider text-amber-300 uppercase">
+              {txt(DNA_UI.youAreHere)}
+            </p>
+            <p className="mt-1.5 font-display text-lg font-bold">
+              {en ? "Gene" : "Gen"}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {en
+                ? "A gene diagram + the real HBB example — you are in Gene mode"
+                : "Sơ đồ một gen + ví dụ thật HBB — bạn đang ở chế độ Gen"}
+            </p>
+          </div>
+        ) : (
+          <Link
+            href="/micro-world/dna?mode=gen"
+            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
+          >
+            <p className="font-display text-lg font-bold group-hover:underline">
+              {en ? "Gene" : "Gen"}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {en
+                ? "A gene diagram + the real HBB example — opens Gene mode on this page (the glossary entry lives there too)"
+                : "Sơ đồ một gen + ví dụ thật HBB — mở chế độ Gen ngay trên trang này (mục thuật ngữ “gen” cũng nằm trong đó)"}
+            </p>
+          </Link>
+        )}
+        <Link
+          href="/micro-world/chromosome"
+          className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
+        >
+          <p className="font-display text-lg font-bold group-hover:underline">
+            {en ? "Chromosome" : "Nhiễm sắc thể"}
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            {en
+              ? "How DNA is packed through 5 levels — the packing journey"
+              : "DNA được gói gọn qua 5 cấp — hành trình cuốn gói"}
+          </p>
+        </Link>
+        <Link
+          href="/animal-cell"
+          className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
+        >
+          <p className="font-display text-lg font-bold group-hover:underline">
+            {en ? "Cell nucleus" : "Nhân tế bào"}
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            {en
+              ? "The “library” holding the DNA — inside the Animal Cell page"
+              : "“Thư viện” chứa DNA — trong trang Tế bào động vật"}
+          </p>
+        </Link>
+        <Link
+          href="/animal-cell"
+          className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
+        >
+          <p className="font-display text-lg font-bold group-hover:underline">
+            {en ? "Cell" : "Tế bào"}
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            {en
+              ? "Animal Cell 3D — every organelle clickable"
+              : "Tế bào động vật 3D — bấm được từng bào quan"}
+          </p>
+        </Link>
+      </div>
+    </section>
+  );
+
   return (
     <div>
       {/* Hàng chuyển chế độ dùng chung của cụm DNA: [Chuỗi ADN] [Gen]
-          [Nhiễm sắc thể] — tab Gen trỏ về ?mode=gen (chế độ Gen do PR
-          tiếp theo xây), tab Nhiễm sắc thể sang trang trải nghiệm riêng. */}
-      <DnaModeSwitch active="dna" />
+          [Nhiễm sắc thể] — hai tab đầu chuyển chế độ ngay trong trang
+          (onSelect), tab Nhiễm sắc thể sang trang trải nghiệm riêng. */}
+      <DnaModeSwitch active={mode} onSelect={selectMode} />
+
+      {mode === "gene" ? (
+        <>
+          <GeneExperience />
+          {exploreNext("gene")}
+        </>
+      ) : (
+        <>
 
       {/* Hàng nút Bắt đầu khám phá — ngay dưới tiêu đề trang */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -642,77 +789,11 @@ export function DnaExperience({ type }: { type: CellType }) {
         </div>
       </section>
 
-      {/* Khám phá tiếp */}
-      <section className="mt-10">
-        <h2 className="font-display text-2xl font-bold tracking-tight">
-          {txt(DNA_UI.exploreNextTitle)}
-        </h2>
-        <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
-          <div className="w-44 shrink-0 rounded-3xl border border-amber-300/50 bg-amber-400/10 p-4 lg:w-auto">
-            <p className="text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
-              {txt(DNA_UI.youAreHere)}
-            </p>
-            <p className="mt-1.5 font-display text-lg font-bold">DNA</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {en ? "The double helix carrying the code" : "Chuỗi xoắn kép mang mã di truyền"}
-            </p>
-          </div>
-          <Link
-            href="/glossary/gen"
-            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
-          >
-            <p className="font-display text-lg font-bold group-hover:underline">
-              {en ? "Gene" : "Gen"}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {en
-                ? "A DNA segment that “means” something — glossary term"
-                : "Một đoạn DNA có “nghĩa” — thuật ngữ"}
-            </p>
-          </Link>
-          <Link
-            href="/micro-world/chromosome"
-            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
-          >
-            <p className="font-display text-lg font-bold group-hover:underline">
-              {en ? "Chromosome" : "Nhiễm sắc thể"}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {en
-                ? "How DNA is packed through 5 levels — the packing journey"
-                : "DNA được gói gọn qua 5 cấp — hành trình cuốn gói"}
-            </p>
-          </Link>
-          <Link
-            href="/animal-cell"
-            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
-          >
-            <p className="font-display text-lg font-bold group-hover:underline">
-              {en ? "Cell nucleus" : "Nhân tế bào"}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {en
-                ? "The “library” holding the DNA — inside the Animal Cell page"
-                : "“Thư viện” chứa DNA — trong trang Tế bào động vật"}
-            </p>
-          </Link>
-          <Link
-            href="/animal-cell"
-            className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
-          >
-            <p className="font-display text-lg font-bold group-hover:underline">
-              {en ? "Cell" : "Tế bào"}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {en
-                ? "Animal Cell 3D — every organelle clickable"
-                : "Tế bào động vật 3D — bấm được từng bào quan"}
-            </p>
-          </Link>
-        </div>
-      </section>
+      {exploreNext("dna")}
 
       <DnaModelDetails type={type} />
+        </>
+      )}
     </div>
   );
 }

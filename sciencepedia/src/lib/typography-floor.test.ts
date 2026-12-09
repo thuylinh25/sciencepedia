@@ -73,7 +73,7 @@ const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {
   "human-atlas/human-atlas.tsx": { "10": 1 },
   "human-atlas/views-gallery.tsx": { "10": 2 },
   "layout/logo.tsx": { "10": 1 },
-  "micro-world/dna/dna-experience.tsx": { "10": 7 },
+  "micro-world/dna/dna-experience.tsx": { "10": 6 },
   "micro-world/dna/dna-panel.tsx": { "10": 2 },
   "models/scale-ladder.tsx": { "10": 2 },
   "night-sky/learn-panel.tsx": { "10": 1 },
@@ -90,7 +90,7 @@ const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {
 
 /** Nợ dòng uppercase + tracking dưới 12px theo tệp. Chỉ được co lại. */
 const LEGACY_UPPER_TRACKED: Record<string, number> = {
-  "micro-world/dna/dna-experience.tsx": 3,
+  "micro-world/dna/dna-experience.tsx": 2,
   "night-sky/learn-panel.tsx": 3,
   "night-sky/night-sky.tsx": 2,
   "periodic-table/element-detail.tsx": 1,
