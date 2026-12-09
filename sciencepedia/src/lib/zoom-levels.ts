@@ -7,6 +7,11 @@
  * phải minh hoạ bằng ảnh chụp, nên đoạn cuối đổi hẳn chất liệu giữa chừng. Kết
  * thúc ở hành tinh của mình là một cái kết trọn vẹn hơn là đuối dần.
  *
+ * Dừng ở đây không có nghĩa là ngõ cụt: ở cấp Trái Đất, trang đặt một lối
+ * xuống hub thế giới vi mô ("Tiếp tục xuống: Tế bào", xem `zoom-journey.tsx`)
+ * — là link rời hành trình chứ không phải cấp thứ năm, danh sách cấp này
+ * vẫn đúng bốn.
+ *
  * Mỗi cấp là một cảnh 3D riêng chứ không phải một cảnh duy nhất phóng to liên
  * tục. Dải tỉ lệ ở đây là khoảng 19 bậc độ lớn, vượt xa độ chính xác của số
  * thực 32-bit mà WebGL dùng, nên ép vào cùng một cảnh thì hình học sẽ rã. Cảm

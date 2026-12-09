@@ -609,7 +609,8 @@
     "frameLabel": "Zoom viewer",
     "levels": "Scale levels",
     "hint": "Scroll or use ← → to change level",
-    "hintTouch": "Use the Zoom in / Zoom out buttons, or tap a level in the bar below",
+    "hintTouch": "Swipe two fingers up to zoom in, down to zoom out · or use the Zoom in / Zoom out buttons",
+    "continueDown": "Continue down: The cell",
     "loading": "Loading the 3D scene…"
   },
   "nightSky": {
