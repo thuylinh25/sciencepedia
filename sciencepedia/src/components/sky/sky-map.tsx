@@ -219,11 +219,11 @@ export function SkyMap() {
             */
             <div className="space-y-4">
               <div className="pr-6">
-                <p className="text-[11px] text-white/60">
+                <p className="text-[11px] text-white/70">
                   {t("centeredOn")}
                 </p>
                 <p className="font-display text-base font-semibold">{label}</p>
-                <p className="mt-0.5 font-mono text-xs text-white/55">
+                <p className="mt-0.5 font-mono text-xs text-white/70">
                   {formatCoordinates(view.ra, view.dec)}
                 </p>
               </div>
@@ -240,7 +240,7 @@ export function SkyMap() {
                 {/* Không đặt `aria-live` ở bản này: dòng chú giải dưới khung
                     vẫn nằm trong DOM khi toàn màn hình, và hai vùng live cùng
                     đọc một nội dung thì trình đọc màn hình nói hai lần. */}
-                <p className="mt-2 text-xs leading-relaxed text-white/60">
+                <p className="mt-2 text-xs leading-relaxed text-white/70">
                   <span className="font-medium text-white">
                     {active.fullName}
                   </span>
@@ -250,7 +250,7 @@ export function SkyMap() {
               </div>
 
               <div>
-                <p className="text-[11px] text-white/60">
+                <p className="text-[11px] text-white/70">
                   {t("catalogTitle")}
                 </p>
                 <ul className="-mx-2 mt-1.5">
@@ -272,7 +272,7 @@ export function SkyMap() {
                         <span className="truncate">
                           {nameOf(target, locale)}
                         </span>
-                        <span className="shrink-0 font-mono text-[10px] text-white/40">
+                        <span className="shrink-0 font-mono text-[10px] text-white/70">
                           {target.catalogId}
                         </span>
                       </button>
@@ -555,7 +555,7 @@ function SurveySwitcher({
                 overlay
                   ? selected
                     ? "bg-white text-slate-900"
-                    : "text-white/60 hover:bg-white/10 hover:text-white"
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
                   : selected
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-background hover:text-foreground",

@@ -64,7 +64,7 @@ export function PlanetPanel({
                 <h2 className="font-display text-2xl font-bold tracking-tight">
                   {locale === "en" ? planet.nameEn : planet.name}
                 </h2>
-                <p className="mt-0.5 text-xs text-white/60">
+                <p className="mt-0.5 text-xs text-white/70">
                   {locale === "en" ? planet.name : planet.nameEn}
                 </p>
               </div>
@@ -113,7 +113,7 @@ export function PlanetPanel({
                 { label: t("gravity"), value: `${planet.gravity} m/s²` },
               ].map((row) => (
                 <div key={row.label}>
-                  <dt className="text-[11px] text-white/55">
+                  <dt className="text-[11px] text-white/70">
                     {row.label}
                   </dt>
                   <dd className="mt-0.5 font-medium">{row.value}</dd>

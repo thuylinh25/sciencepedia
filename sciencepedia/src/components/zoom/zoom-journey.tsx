@@ -681,7 +681,7 @@ export function ZoomJourney() {
         className="relative h-[calc(100dvh-18rem)] min-h-[24rem] w-full sm:h-[calc(100dvh-14rem)] sm:min-h-[28rem] overflow-hidden rounded-2xl border bg-[#02030a] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
       >
         {webgl === null ? (
-          <div className="grid h-full place-items-center text-sm text-white/60">
+          <div className="grid h-full place-items-center text-sm text-white/70">
             <Loader2 className="size-5 animate-spin" />
           </div>
         ) : (
@@ -814,13 +814,13 @@ export function ZoomJourney() {
           </h2>
           <p className="font-mono text-sm text-white/80">
             {locale === "en" ? level.sizeEn : level.size}
-            <span className="text-white/50">
+            <span className="text-white/70">
               {" · "}
               <PowerOfTen exp={magnitude(level)} /> m
             </span>
           </p>
           {factor && (
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-white/70">
               {t("nextIsSmaller", { factor })}
             </p>
           )}
@@ -837,7 +837,7 @@ export function ZoomJourney() {
             đổi cấp). */}
         <div
           id="zoom-hint"
-          className="pointer-events-none absolute top-4 right-4 text-right text-xs text-white/65"
+          className="pointer-events-none absolute top-4 right-4 text-right text-xs text-white/70"
         >
           <p className="[@media(pointer:coarse)]:hidden">{t("hint")}</p>
           <p className="hidden [@media(pointer:coarse)]:block">

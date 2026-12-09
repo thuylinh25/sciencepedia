@@ -38,7 +38,7 @@ export function GlobeViewer({
   return (
     <WebGLGate
       unsupportedLabel={webglUnsupportedLabel}
-      fallbackClassName="grid h-full place-items-center px-6 text-center text-sm text-white/65"
+      fallbackClassName="grid h-full place-items-center px-6 text-center text-sm text-white/70"
     >
       <div className="relative h-full w-full">
         <GlobeScene {...sceneProps} />

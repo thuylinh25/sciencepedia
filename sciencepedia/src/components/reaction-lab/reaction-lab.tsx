@@ -50,7 +50,7 @@ const LabScene = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-full w-full place-items-center">
-        <span className="flex items-center gap-3 text-sm text-white/60">
+        <span className="flex items-center gap-3 text-sm text-white/70">
           <Loader2 className="size-4 animate-spin" />
           …
         </span>
@@ -203,11 +203,11 @@ export function ReactionLab() {
         </span>
         <div className="text-[15px] font-bold leading-tight">
           Chemical Reaction Lab
-          <small className="block text-[11px] font-medium text-slate-400">
+          <small className="block text-meta font-medium text-slate-400">
             {t("title")}
           </small>
         </div>
-        <span className="rounded-full border border-cyan-300/35 bg-cyan-300/10 px-2.5 py-0.5 text-[11px] text-cyan-100">
+        <span className="rounded-full border border-cyan-300/35 bg-cyan-300/10 px-2.5 py-0.5 text-meta text-cyan-100">
           /reaction-lab
         </span>
         <span className="flex-1" />
@@ -288,7 +288,7 @@ export function ReactionLab() {
             {/* Khay nguyên tử đã chọn */}
             {mode === "sandbox" && totalAtoms > 0 && (
               <div className="absolute left-3 top-3 z-10 flex max-w-[75%] flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-label font-bold uppercase tracking-wider text-slate-400">
                   {t("selectedLabel")}
                 </span>
                 {Object.entries(counts)
@@ -299,7 +299,7 @@ export function ReactionLab() {
                       className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D1730]/90 py-1 pl-1.5 pr-2 text-[12.5px] font-semibold"
                     >
                       <span
-                        className="grid size-5 place-items-center rounded-full text-[10px] font-extrabold"
+                        className="grid size-5 place-items-center rounded-full text-meta font-extrabold"
                         style={{
                           background: ELEMENT_COLORS[symbol] ?? "#94a3b8",
                           color:
@@ -356,7 +356,7 @@ export function ReactionLab() {
                   aria-pressed={toggle.value}
                   onClick={() => toggle.set(!toggle.value)}
                   className={cn(
-                    "min-h-9 rounded-lg border px-2.5 text-[11.5px] font-semibold",
+                    "min-h-9 rounded-lg border px-2.5 text-label font-semibold",
                     toggle.value
                       ? "border-cyan-300 bg-cyan-400 text-cyan-950"
                       : "border-white/15 bg-[#0D1730]/85 text-slate-300",
@@ -368,7 +368,7 @@ export function ReactionLab() {
               <button
                 type="button"
                 onClick={() => setResetSignal((s) => s + 1)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/15 bg-[#0D1730]/85 px-2.5 text-[11.5px] font-semibold text-slate-300 hover:text-white"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/15 bg-[#0D1730]/85 px-2.5 text-label font-semibold text-slate-300 hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
                 {t("resetView")}
@@ -391,7 +391,7 @@ export function ReactionLab() {
                 reaction={barReaction}
                 className="text-[17px] font-bold tracking-wide"
               />
-              <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+              <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-0.5 text-meta font-bold text-emerald-200">
                 {t(
                   barReaction.typeKey === "synthesis"
                     ? "typeSynthesis"
@@ -401,7 +401,7 @@ export function ReactionLab() {
                 )}
               </span>
               {barReaction.simplified && (
-                <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-meta font-bold text-amber-200">
                   {t("simplifiedBadge")} · Simplified
                 </span>
               )}
@@ -444,7 +444,7 @@ export function ReactionLab() {
                 >
                   <span
                     className={cn(
-                      "z-10 grid size-6 place-items-center rounded-full border-2 text-[11px] font-bold",
+                      "z-10 grid size-6 place-items-center rounded-full border-2 text-meta font-bold",
                       state === "done" &&
                         "border-cyan-300 bg-cyan-950 text-cyan-100",
                       state === "on" &&
@@ -457,7 +457,7 @@ export function ReactionLab() {
                   </span>
                   <span
                     className={cn(
-                      "text-[10.5px] font-semibold leading-tight sm:text-[11px]",
+                      "text-label font-semibold leading-tight",
                       state === "on" ? "text-amber-200" : "text-slate-400",
                     )}
                   >
@@ -514,7 +514,7 @@ function ElementStrip({
             className="w-full bg-transparent text-slate-100 outline-none placeholder:text-slate-500"
           />
         </label>
-        <h3 className="text-[10.5px] font-bold uppercase tracking-widest text-slate-400">
+        <h3 className="text-label font-bold uppercase tracking-widest text-slate-400">
           {t("elementsHeading")}
         </h3>
         <div className="flex gap-1.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
@@ -529,12 +529,12 @@ function ElementStrip({
             <p className="text-xs text-slate-500">—</p>
           )}
         </div>
-        <p className="hidden text-[11.5px] leading-relaxed text-slate-500 lg:block">
+        <p className="hidden text-label leading-relaxed text-slate-400 lg:block">
           {t("stripHint")}
         </p>
       </div>
       <div className="border-t border-white/5 px-3 py-3">
-        <h3 className="mb-2 text-[10.5px] font-bold uppercase tracking-widest text-slate-400">
+        <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-slate-400">
           {t("catalogueHeading")}
         </h3>
         <div className="flex flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5">
@@ -561,11 +561,11 @@ function ElementStrip({
                     ? REACTION_CONTENT[reaction.id].name.en
                     : REACTION_CONTENT[reaction.id].name.vi}
                 </span>
-                <span className="ml-auto hidden whitespace-nowrap text-[11px] text-slate-500 xl:inline">
+                <span className="ml-auto hidden whitespace-nowrap text-meta text-slate-400 xl:inline">
                   <EquationLine reaction={reaction} />
                 </span>
                 {reaction.simplified && (
-                  <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-1.5 py-px text-[9.5px] font-bold text-amber-200">
+                  <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-1.5 py-px text-meta font-bold text-amber-200">
                     {t("simplifiedBadge")}
                   </span>
                 )}
@@ -611,13 +611,13 @@ function ElementTile({
           : undefined
       }
     >
-      <span className="absolute left-1 top-0.5 text-[8.5px] font-semibold opacity-80">
+      <span className="absolute left-1 top-0.5 text-meta font-semibold opacity-80">
         {element.number}
       </span>
       <span className="block text-base font-bold leading-tight">
         {element.symbol}
       </span>
-      <span className="block truncate text-[8.5px] opacity-85">
+      <span className="block truncate text-meta opacity-85">
         {elementName(element, locale)}
       </span>
     </button>
@@ -693,7 +693,7 @@ function EducationPanel({
       ) : (
         <SandboxPanelBody match={match} counts={counts} depth={depth} onReplay={onReplay} />
       )}
-      <p className="mt-auto hidden pt-4 text-[11px] leading-relaxed text-slate-500 lg:block">
+      <p className="mt-auto hidden pt-4 text-meta leading-relaxed text-slate-400 lg:block">
         {t("balancedNote")}
       </p>
     </aside>
@@ -719,7 +719,7 @@ function LessonPanelBody({
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-cyan-300">
+      <p className="mt-3 text-label font-bold uppercase tracking-widest text-cyan-300">
         {t("stepOf", { current: step + 1, total: WATER_LESSON_STEPS.length })}
       </p>
       <h2 className="font-display mt-1.5 text-[21px] font-bold leading-snug">
@@ -849,13 +849,13 @@ function SandboxPanelBody({
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-cyan-300">
+      <p className="mt-3 text-label font-bold uppercase tracking-widest text-cyan-300">
         {match.type === "match" ? t("matchTitle") : t("partialTitle")}
       </p>
       <h2 className="font-display mt-1.5 text-[21px] font-bold leading-snug">
         {L(content.name)}
         {reaction.simplified && (
-          <span className="ml-2 align-middle text-[10px] font-sans font-bold uppercase tracking-wide text-amber-200">
+          <span className="ml-2 align-middle text-label font-sans font-bold uppercase tracking-wide text-amber-200">
             <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-2 py-0.5">
               {t("simplifiedBadge")}
             </span>

@@ -356,7 +356,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
             đầu. Trang đã có H1; đoạn mô tả dưới tự đứng được. Không emoji
             trong tiêu đề (Hallmark gate 30a) — ảnh EPIC thật ngay dưới là
             hình ảnh của mục này. */}
-        <p className="text-sm leading-relaxed text-white/65">
+        <p className="text-sm leading-relaxed text-white/70">
           {vi
             ? "Hình ảnh toàn cảnh Trái Đất do camera EPIC trên vệ tinh DSCOVR ghi lại từ điểm Lagrange L1, cách đây 1,5 triệu km."
             : "Full-disk images of Earth from the EPIC camera aboard DSCOVR, taken from the L1 Lagrange point 1.5 million km away."}
@@ -450,7 +450,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                     />
                   )}
                   {status === "empty" && (
-                    <p className="px-8 text-center text-sm text-white/60">
+                    <p className="px-8 text-center text-sm text-white/70">
                       {vi
                         ? "Hiện chưa có dữ liệu hình ảnh Trái Đất."
                         : "No Earth imagery is available right now."}
@@ -517,7 +517,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                   ] as const
                 ).map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-xs text-white/45">{label}</dt>
+                    <dt className="text-xs text-white/70">{label}</dt>
                     {/* `tabular-nums` giữ bề rộng chữ số cố định: không có nó
                         thì hàng số nhích ngang mỗi 250 ms theo đồng hồ. */}
                     <dd className="mt-0.5 font-mono text-white/90 tabular-nums">
@@ -570,14 +570,14 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                 ))}
 
                 {status === "ready" && frames.length > 1 && (
-                  <span className="ml-2 font-mono text-xs text-white/45 tabular-nums">
+                  <span className="ml-2 font-mono text-xs text-white/70 tabular-nums">
                     {index + 1}/{frames.length}
                   </span>
                 )}
               </div>
 
               {current?.caption && (
-                <p className="mt-5 text-xs leading-relaxed text-white/45">
+                <p className="mt-5 text-xs leading-relaxed text-white/70">
                   {current.caption}
                 </p>
               )}

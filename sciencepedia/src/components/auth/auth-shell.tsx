@@ -221,7 +221,7 @@ export async function AuthShell({
               ”
             </span>
 
-            <footer className="mt-7 text-base text-white/55 short:mt-5 shorter:mt-3">
+            <footer className="mt-7 text-base text-white/70 short:mt-5 shorter:mt-3">
               — {t("quoteAuthor")}
             </footer>
           </blockquote>

@@ -116,7 +116,7 @@ export function OortCloudFigure() {
             che hoàn toàn — mà đây lại đúng là chỗ người xem soi kỹ sáu con số
             AU trên hình. Bắt họ đóng hộp thoại để tra nghĩa một đơn vị rồi mở
             lại là bắt họ mất chỗ đang xem. */}
-        <DialogDescription className="text-xs leading-relaxed text-white/60">
+        <DialogDescription className="text-xs leading-relaxed text-white/70">
           {t("oortAu")} {t("oortScaleNote")}
         </DialogDescription>
 

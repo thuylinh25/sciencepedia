@@ -97,7 +97,7 @@ function SymbolLabel({
         style={{
           color: labelColorOf(symbol),
           fontWeight: 800,
-          fontSize: small ? 10 : 13,
+          fontSize: small ? 11 : 13,
           textShadow:
             symbol === "H" ? "none" : "0 1px 3px rgba(0,0,0,.55)",
           userSelect: "none",

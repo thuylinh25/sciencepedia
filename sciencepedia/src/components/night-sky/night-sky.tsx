@@ -3023,7 +3023,7 @@ export function NightSky() {
                 )}
               >
                 <div ref={cursorMainRef} className="text-xs font-medium tabular-nums" />
-                <div ref={cursorSubRef} className="text-[10px] text-white/65 tabular-nums" />
+                <div ref={cursorSubRef} className="text-[10px] text-white/70 tabular-nums" />
               </div>
               {/* Dấu sao chổi Halley: SkyCanvas chiếu bằng phép chiếu
                   của chính engine theo nhịp thăm dò, đuôi hướng ra xa
@@ -3153,7 +3153,7 @@ export function NightSky() {
                   đồng hồ HUD nên dòng này nằm ở góc dưới-trái (thẻ
                   tour khi chạy sẽ đè lên, z-20 > z-10). */}
               {photoLoading && (
-                <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:bottom-3">
+                <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:bottom-3">
                   {t("photoLoading")}
                 </div>
               )}
@@ -3164,10 +3164,10 @@ export function NightSky() {
                       HUD ở góc dưới-phải (mockup Linh duyệt
                       2026-12-04). Ghi công đầy đủ vẫn còn ở NOTICE
                       và đoạn ghi công dưới khung. */}
-                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 hidden text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:block lg:bottom-3">
+                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 hidden text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:block lg:bottom-3">
                     {t("photoCredit")}
                   </div>
-                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 text-[10px] tracking-wide text-white/55 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:hidden lg:bottom-3">
+                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:hidden lg:bottom-3">
                     {t("photoCreditShort")}
                   </div>
                 </>
@@ -3240,7 +3240,7 @@ export function NightSky() {
                           </span>
                           <span className="flex items-center gap-2">
                             {!isDone && (
-                              <span className="text-[11px] font-medium text-white/55 tabular-nums">
+                              <span className="text-[11px] font-medium text-white/70 tabular-nums">
                                 {remainLabel}
                               </span>
                             )}

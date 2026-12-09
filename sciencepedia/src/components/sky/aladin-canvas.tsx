@@ -495,7 +495,7 @@ export function AladinCanvas({
 
       {status === "loading" && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center bg-[#04060e]">
-          <span className="flex items-center gap-3 text-sm text-white/60">
+          <span className="flex items-center gap-3 text-sm text-white/70">
             <Loader2 className="size-4 animate-spin" />
             {t("loading")}
           </span>

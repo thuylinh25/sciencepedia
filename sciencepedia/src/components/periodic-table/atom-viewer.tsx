@@ -19,7 +19,7 @@ const AtomScene = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-full w-full place-items-center bg-[#020617]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
+        <span className="flex items-center gap-3 text-sm text-white/70">
           <Loader2 className="size-4 animate-spin" />
           …
         </span>
