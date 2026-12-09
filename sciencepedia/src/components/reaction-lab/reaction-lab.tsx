@@ -597,7 +597,11 @@ function ElementStrip({
                 aria-pressed={active}
                 title={t("loadCatalogue")}
                 className={cn(
-                  "flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-300 transition-colors",
+                  // flex-wrap: ở cột bài học hẹp (224px), hàng "Gỉ sắt"
+                  // gồm icon + tên + phương trình + nhãn đơn giản hoá
+                  // không vừa một dòng — phương trình tự xuống dòng
+                  // thay vì bị cắt ở mép phải (báo 2026-12-09).
+                  "flex min-h-10 flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-300 transition-colors",
                   active
                     ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                     : "border border-transparent hover:bg-white/5 hover:text-white",
@@ -609,7 +613,7 @@ function ElementStrip({
                     ? REACTION_CONTENT[reaction.id].name.en
                     : REACTION_CONTENT[reaction.id].name.vi}
                 </span>
-                <span className="ml-auto hidden whitespace-nowrap text-meta text-slate-400 xl:inline">
+                <span className="ml-auto hidden text-meta text-slate-400 xl:inline">
                   <EquationLine reaction={reaction} />
                 </span>
                 {reaction.simplified && (

@@ -5,6 +5,7 @@ import {
   boxFitDistance,
   orbitFitDistance,
   pointsFitDistance,
+  spheresBox,
 } from "./camera-fit";
 
 const CUBE = { x: 2, y: 2, z: 2 };
@@ -195,6 +196,68 @@ test("orbitFit: tại khoảng cách trả về, mọi phương vị đều lọ
     });
     assert.ok(need <= d / 1.12 + 1e-9, `phương vị ${k * 30}°: ${need} <= ${d / 1.12}`);
   }
+});
+
+/* ------------------------------------------------------------------ */
+/*  spheresBox — hộp đường morph phủ mọi trạng thái của hoạt cảnh      */
+/* ------------------------------------------------------------------ */
+
+test("spheresBox: tập rỗng → null; một cầu → hộp đúng theo bán kính", () => {
+  assert.equal(spheresBox([]), null);
+  const box = spheresBox([{ center: { x: 1, y: 2, z: 3 }, radius: 0.5 }]);
+  assert.deepEqual(box, {
+    min: { x: 0.5, y: 1.5, z: 2.5 },
+    max: { x: 1.5, y: 2.5, z: 3.5 },
+  });
+});
+
+test("spheresBox: hộp hai đầu mút phủ mọi vị trí nội suy của đoạn lerp", () => {
+  // Nguyên tử H của cảnh morph nước: bay thẳng từ (-2.75, 0.85, 0) sang
+  // (-1.88, 0.54, 0), bán kính 0,3. Mọi vị trí trung gian (đã cộng bán
+  // kính) phải nằm trong hộp hợp nhất của hai đầu mút — đây là tính
+  // chất để hộp đường morph phủ trạng thái giữa hoạt cảnh, thứ mà fit
+  // theo riêng trạng thái đầu (chất tham gia) bỏ sót.
+  const from = { x: -2.75, y: 0.85, z: 0 };
+  const to = { x: -1.88, y: 0.54, z: 0 };
+  const r = 0.3;
+  const box = spheresBox([
+    { center: from, radius: r },
+    { center: to, radius: r },
+  ]);
+  assert.ok(box);
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const c = {
+      x: from.x + (to.x - from.x) * t,
+      y: from.y + (to.y - from.y) * t,
+      z: from.z + (to.z - from.z) * t,
+    };
+    assert.ok(c.x - r >= box.min.x - 1e-9 && c.x + r <= box.max.x + 1e-9);
+    assert.ok(c.y - r >= box.min.y - 1e-9 && c.y + r <= box.max.y + 1e-9);
+    assert.ok(c.z - r >= box.min.z - 1e-9 && c.z + r <= box.max.z + 1e-9);
+  }
+});
+
+test("spheresBox: đỉnh cung bay phải được khai như một trạng thái riêng", () => {
+  // Electron của cảnh muối bay theo cung sin: điểm giữa cao hơn đoạn
+  // thẳng nối hai đầu 0,3. Hộp chỉ gồm hai đầu mút KHÔNG phủ đỉnh cung
+  // (đây là cực trị giữa đường mà hợp nhất hai trạng thái yên bỏ sót);
+  // đưa đỉnh cung vào tập cầu thì phủ được.
+  const a = { x: -2.0, y: 0.85, z: 0 };
+  const b = { x: 1.35, y: 0.5, z: 0 };
+  const peak = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 0.3, z: 0 };
+  const r = 0.07;
+  const endsOnly = spheresBox([
+    { center: a, radius: r },
+    { center: b, radius: r },
+  ]);
+  assert.ok(endsOnly && peak.y + r > endsOnly.max.y + 1e-9);
+  const withPeak = spheresBox([
+    { center: a, radius: r },
+    { center: b, radius: r },
+    { center: peak, radius: r },
+  ]);
+  assert.ok(withPeak && peak.y + r <= withPeak.max.y + 1e-9);
 });
 
 test("orbitFit: hộp cao (cảnh gỉ) cần xa hơn ở phương vị ngang so với hướng trước", () => {
