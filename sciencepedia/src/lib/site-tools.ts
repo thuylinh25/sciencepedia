@@ -3,6 +3,7 @@ import {
   Atom,
   Disc3,
   Earth,
+  FlaskConical,
   Globe,
   Microscope,
   MoonStar,
@@ -36,6 +37,7 @@ export const SITE_TOOLS = [
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding },
   { href: "/micro-world", navKey: "microWorld", icon: Microscope },
   { href: "/periodic-table", navKey: "periodicTable", icon: Atom },
+  { href: "/reaction-lab", navKey: "reactionLab", icon: FlaskConical },
 ] as const;
 
 /**
