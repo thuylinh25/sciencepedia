@@ -93,7 +93,7 @@ function SymbolLabel({
   small?: boolean;
 }) {
   return (
-    <Html position={position} center zIndexRange={[10, 0]} pointerEvents="none">
+    <Html position={position} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
       <span
         style={{
           color: labelColorOf(symbol),
@@ -645,7 +645,7 @@ function SaltScene({
       </mesh>
       {showLabels && <SymbolLabel symbol={symbol} position={[0, 0, 0]} />}
       {phase >= 1 && (
-        <Html position={[0.42, 0.42, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+        <Html position={[0.42, 0.42, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 15 }}>{charge}</span>
         </Html>
       )}
@@ -678,7 +678,7 @@ function SaltScene({
         )}
       </group>
       {phase === 2 && (
-        <Html position={[0.4, -1.55, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+        <Html position={[0.4, -1.55, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span
             style={{
               color: "#A5F3FC",
@@ -756,7 +756,7 @@ function RustScene({
         <meshStandardMaterial color="#9AA3B2" metalness={0.85} roughness={0.38} />
       </mesh>
       {showLabels && (
-        <Html position={[0, -0.62, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+        <Html position={[0, -0.62, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span style={{ color: "#E8EDF7", fontSize: 12, fontWeight: 700 }}>Fe</span>
         </Html>
       )}
@@ -786,7 +786,7 @@ function RustScene({
       <Bond from={h2oPos} to={hh1} />
       <Bond from={h2oPos} to={hh2} />
       {done && (
-        <Html position={[0, -1.5, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+        <Html position={[0, -1.5, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span
             style={{
               color: "#FDE68A",
@@ -941,7 +941,7 @@ function LessonMoleculeScene({
       <Bond from={o1} to={h1} />
       <Bond from={o1} to={h2} />
       <primitive object={arc} />
-      <Html position={[o1[0], o1[1] + 0.95, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+      <Html position={[o1[0], o1[1] + 0.95, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
         <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 13 }}>{angleLabel}</span>
       </Html>
       <AtomBall symbol="O" position={o2} showLabel={showLabels} />
@@ -954,7 +954,7 @@ function LessonMoleculeScene({
         position={[(h2[0] + h2a[0]) / 2, (h2[1] + h2a[1]) / 2 + 0.42, 0]}
         center
         zIndexRange={[10, 0]}
-        pointerEvents="none"
+        style={{ pointerEvents: "none" }}
       >
         <span
           style={{
@@ -1241,7 +1241,7 @@ function BuildScene({
                 position={[0, -(r + 0.5), 0]}
                 center
                 zIndexRange={[10, 0]}
-                pointerEvents="none"
+                style={{ pointerEvents: "none" }}
               >
                 <span
                   style={{
