@@ -256,6 +256,38 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 12px);
 
+  /* ---------------------------------------------------------------- */
+  /*  Thang chữ tối thiểu (kiểm toán UX di động 2026-12-09, H-2/M-3)    */
+  /*                                                                    */
+  /*  Trước đây cỡ chữ là thói quen của từng component: `text-[10px]`   */
+  /*  ×37 và `text-[11px]` ×102 trong `src/components`, và công cụ mới  */
+  /*  nhất (Reaction Lab) nhập lại đúng món nợ vừa trả xong — vì không  */
+  /*  có sàn nào trong HỆ THỐNG ngăn nó. Ba token dưới đây là sàn đó:   */
+  /*                                                                    */
+  /*    - `text-meta`  11px — CHỈ siêu dữ liệu: số thứ tự, mã, nhãn phụ */
+  /*      không phải nội dung đọc. Không bao giờ viết hoa + giãn chữ    */
+  /*      (uppercase + tracking) ở cỡ này: chữ Việt viết hoa có dấu     */
+  /*      chồng ở 11px giãn là đoạn chữ khó đọc nhất trên trang.        */
+  /*    - `text-label` 12px — nhãn: tiêu đề nhóm, nhãn trường, chú       */
+  /*      thích. Đây là cỡ nhỏ nhất được phép viết hoa + giãn chữ.      */
+  /*    - `text-value` 14px — giá trị: số đọc ra, dữ kiện chính, dòng    */
+  /*      chữ mà người học đọc thay cho đoạn văn.                       */
+  /*                                                                    */
+  /*  Sàn được máy giữ, không phải người duyệt giữ:                       */
+  /*  `src/lib/typography-floor.test.ts` quét mọi component và đỏ khi   */
+  /*  có cỡ tùy ý dưới 11px, hoặc uppercase + tracking dưới 12px,       */
+  /*  ngoài danh sách ngoại lệ cũ chỉ-được-co-lại trong chính test đó.  */
+  /*  Đi cùng: chữ đọc (reading text) trên nền tối của các công cụ      */
+  /*  không được mờ hơn `text-white/70` (≈7:1 trên nền gần đen) —       */
+  /*  `src/lib/contrast-floor.test.ts` tính tỉ lệ thật và giữ sàn đó.   */
+  /* ---------------------------------------------------------------- */
+  --text-meta: 0.6875rem;
+  --text-meta--line-height: 1rem;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-value: 0.875rem;
+  --text-value--line-height: 1.25rem;
+
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
