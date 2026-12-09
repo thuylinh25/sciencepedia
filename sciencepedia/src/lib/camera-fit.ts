@@ -111,6 +111,51 @@ export function boxFitDistance(args: {
  * hình thuôn/chân dài như nơron bị lùi camera quá xa), nên khi có điểm
  * thật thì ưu tiên hàm này.
  */
+/**
+ * Như `boxFitDistance` nhưng lấy khoảng cách lớn nhất trên 12 phương vị
+ * quay quanh trục Y tại cùng cao độ của `dir`. Khung hình tính theo một
+ * hướng nhìn duy nhất chỉ đúng ở hướng đó: khi camera tự xoay
+ * (OrbitControls autoRotate) sang phương vị khác, hình chiếu của hộp
+ * thay đổi và mô hình lại tràn mép (Reaction Lab báo 2026-12-09 — camera
+ * cố định 7,4 khớp vừa ở hướng trước nhưng cắt hai phân tử nước khi
+ * xoay). Lấy max trên vòng phương vị thì khoảng cách giữ đúng ở mọi
+ * góc xoay ngang tại cao độ đó.
+ */
+export function orbitFitDistance(args: {
+  /** Kích thước đầy đủ của hộp bao (world units) */
+  size: Vec3Like;
+  /** Tâm hộp bao */
+  center: Vec3Like;
+  /** Điểm camera ngắm tới (controls.target) */
+  pivot: Vec3Like;
+  /** Hướng đơn vị từ pivot về phía camera — chỉ cao độ của nó được giữ */
+  dir: Vec3Like;
+  /** FOV dọc của camera (độ) */
+  fovDeg: number;
+  /** Tỉ lệ rộng/cao của canvas */
+  aspect: number;
+  /** Hệ số lề an toàn, áp một lần trên kết quả lớn nhất (mặc định 1.12) */
+  margin?: number;
+}): number {
+  const { dir } = args;
+  let worst = 0;
+  for (let k = 0; k < 12; k++) {
+    const a = (k * Math.PI) / 6;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const rotated: Vec3Like = {
+      x: dir.x * cos + dir.z * sin,
+      y: dir.y,
+      z: -dir.x * sin + dir.z * cos,
+    };
+    worst = Math.max(
+      worst,
+      boxFitDistance({ ...args, dir: rotated, margin: 1 }),
+    );
+  }
+  return worst * (args.margin ?? 1.12);
+}
+
 export function pointsFitDistance(args: {
   /** Đám điểm world: [x0, y0, z0, x1, y1, z1, …] */
   points: ArrayLike<number>;
