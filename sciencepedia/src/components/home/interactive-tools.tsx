@@ -127,7 +127,7 @@ export async function InteractiveTools() {
                 className="absolute inset-0 bg-gradient-to-t from-space-900 via-space-900/55 to-transparent"
               />
 
-              <span className="absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/[0.16] bg-black/50 px-[11px] py-[5px] text-[11.5px] font-bold tracking-[0.04em] text-white uppercase backdrop-blur-md">
+              <span className="absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/[0.16] bg-black/50 px-[11px] py-[5px] text-label font-bold tracking-[0.04em] text-white uppercase backdrop-blur-md">
                 <span
                   aria-hidden
                   className="size-1.5 rounded-full bg-primary"
