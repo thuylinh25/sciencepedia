@@ -17,6 +17,8 @@ import {
   STRUCTURE_ARTICLE_SLUGS,
   type StructureArticle,
 } from "@/lib/human-atlas/structure-links";
+import { cellModelsForSystem } from "@/lib/human-atlas/system-cell-links";
+import { Link } from "@/i18n/navigation";
 import { getPublishedArticleTitles } from "@/server/queries";
 import { ArrowRight } from "lucide-react";
 
@@ -168,6 +170,7 @@ export default async function HumanAtlasPage({
               {SYSTEM_ORDER.filter((id) => id !== "integumentary").map((id) => {
                 const Icon = SYSTEM_ICON[id] ?? FALLBACK_ICON;
                 const description = SYSTEM_DESCRIPTIONS[id];
+                const cellModels = cellModelsForSystem(id);
                 const pickText = (v: { vi: string; en: string }) => (locale === "vi" ? v.vi : v.en);
                 return (
                   <li
@@ -223,6 +226,37 @@ export default async function HumanAtlasPage({
                         <ArrowRight className="size-4" />
                       </span>
                     </div>
+                    {/* Cầu nối XUỐNG thang bậc (kiểm toán 2026-12-09 §3, Major #1):
+                        hệ nào có mô hình tế bào trung thực ở hub vi mô thì hiện
+                        hàng chip sang trang mô hình đó; hệ không có thì KHÔNG
+                        hiện gì (bảng nối + lý do ở `system-cell-links.ts`, test
+                        khoá vào registry mô hình). Hàng này phải `relative z-10`
+                        như khối "Mô tả đầy đủ" để bấm được qua lớp ::after của
+                        stretched link. */}
+                    {cellModels.length > 0 && (
+                      <div className="relative z-10 mt-3 border-t pt-3">
+                        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                          {t("page.cellScaleLabel")}
+                        </p>
+                        <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                          {cellModels.map((model) => (
+                            <li key={model.id}>
+                              <Link
+                                href={model.href ?? "/micro-world"}
+                                className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04]"
+                              >
+                                <span
+                                  aria-hidden
+                                  className="size-2 shrink-0 rounded-full"
+                                  style={{ background: model.color }}
+                                />
+                                {locale === "vi" ? model.name : model.nameEn}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </li>
                 );
               })}
