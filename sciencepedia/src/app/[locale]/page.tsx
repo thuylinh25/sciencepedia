@@ -91,11 +91,10 @@ export default async function HomePage({
           Xem `scale-rail.tsx`. */}
       <ScaleRail />
 
-      {/* "Trải nghiệm nổi bật": từ 2026-12-09 (Medium #5) khối này chỉ
-          còn một thẻ chủ lực mỗi thế giới ở dạng compact — thanh hành
-          trình ngay trên là chỉ mục công cụ duy nhất của trang chủ,
-          mục lục đầy đủ nằm ở trang `/tools`. Xem
-          `interactive-explore.tsx`. */}
+      {/* "Khám phá tương tác": lưới bento đầy đủ 12 công cụ theo ba
+          thế giới. PR #339 (Medium #5) từng rút xuống 3 thẻ nổi bật;
+          chủ sản phẩm xem bản live desktop 2026-12-09 và ra lệnh khôi
+          phục lưới đầy đủ — xem `interactive-explore.tsx`. */}
       <InteractiveExplore />
 
       {/* ---------------------------------------------------- Nổi bật */}
