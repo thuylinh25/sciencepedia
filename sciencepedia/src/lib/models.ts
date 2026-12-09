@@ -95,7 +95,7 @@ export type ExploreTool = {
   id: string;
   href: string;
   /** Namespace gốc của chính trang công cụ: thẻ dùng lại `title` của nó */
-  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "earthClimate" | "microWorld" | "periodicTable";
+  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "earthClimate" | "microWorld" | "periodicTable" | "reactionLab";
   /**
    * Khoá mô tả trong namespace đó. Mỗi trang đặt tên khác nhau (`subtitle`,
    * `description`, `metaDescription`) — lấy đúng câu trang ấy tự dùng làm mô
@@ -183,6 +183,17 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     descKey: "subtitle",
     image: assetUrl("explore/periodic-table.jpg"),
     color: "#fb923c",
+  },
+  // Phòng thí nghiệm phản ứng (lên sóng 2026-12-09): đứng ngay sau Bảng
+  // tuần hoàn vì cùng một môn — bảng cho xem từng nguyên tố, phòng lab cho
+  // kéo chúng vào phản ứng với nhau.
+  {
+    id: "reaction-lab",
+    href: "/reaction-lab",
+    copyKey: "reactionLab",
+    descKey: "subtitle",
+    image: assetUrl("explore/reaction-lab.jpg"),
+    color: "#4ade80",
   },
 ];
 
