@@ -6,6 +6,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/models";
+import { JourneyCard } from "@/components/journey-card";
 import { ScaleLadder } from "@/components/models/scale-ladder";
 import { MilkyWay } from "@/components/galaxy/milky-way";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
@@ -72,6 +73,11 @@ export default async function MilkyWayPage({
       <MilkyWay />
 
       <ScaleLadder current="milky-way" />
+
+      {/* Sau bậc thang mô hình vũ trụ ở trên (thang RIÊNG của các mô
+          hình không gian): thẻ hành trình thang bậc dùng chung — trang
+          này là trạm Ngân Hà (xem `components/journey-card.tsx`). */}
+      <JourneyCard current="milkyway" />
     </div>
   );
 }

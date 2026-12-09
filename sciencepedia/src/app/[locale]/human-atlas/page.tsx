@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { HumanAtlas, SourcesCard } from "@/components/human-atlas/human-atlas";
+import { JourneyCard } from "@/components/journey-card";
 import { SystemCardLink } from "@/components/human-atlas/system-card-link";
 
 /**
@@ -268,6 +269,16 @@ export default async function HumanAtlasPage({
 
           <SourcesCard />
         </div>
+      </div>
+
+      {/* Cuối trang: thẻ hành trình thang bậc (trạm Cơ thể người).
+          Trang này là full-screen viewer ở phần sân khấu, nên thẻ nằm
+          ở khối nội dung tĩnh cuối trang — sau lưới hệ + thẻ nguồn —
+          chứ không chèn vào sân khấu 3D. Chế độ nhúng (?embed=1) tự ẩn
+          nó theo quy tắc CSS `atlas-embed` sẵn có (mọi thứ trong #main
+          ngoài #atlas-viewer đều ẩn). */}
+      <div className="container-page pb-12">
+        <JourneyCard current="human" />
       </div>
     </>
   );

@@ -6,6 +6,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
+import { JourneyCard } from "@/components/journey-card";
 import { PeriodicTableExplorer } from "@/components/periodic-table/periodic-table";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -60,6 +61,10 @@ export default async function PeriodicTablePage({
       </header>
 
       <PeriodicTableExplorer />
+
+      {/* Cuối trang: thẻ hành trình thang bậc — trang này là trạm
+          Nguyên tử (đầu chuỗi), xem `components/journey-card.tsx`. */}
+      <JourneyCard current="atom" />
     </div>
   );
 }

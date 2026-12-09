@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/json-ld";
 import { CellTypeViewer } from "@/components/micro-world/cell-type-viewer";
 import { ContinueExploringRail } from "@/components/micro-world/continue-rail";
 import { MarkVisited } from "@/components/micro-world/visited";
+import { JourneyCard } from "@/components/journey-card";
 import { DnaExperience } from "@/components/micro-world/dna/dna-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -130,6 +131,12 @@ export default async function CellTypePage({
           </ul>
         </section>
       )}
+
+      {/* Cuối trang, SAU cả dải mô hình liên quan và khối Đọc thêm: thẻ
+          hành trình thang bậc. Trang DNA là trạm DNA riêng; mọi trang
+          mô hình còn lại thuộc trạm Tế bào (xem
+          `components/journey-card.tsx`). */}
+      <JourneyCard current={type === "dna" ? "dna" : "cell"} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/models";
+import { JourneyCard } from "@/components/journey-card";
 import { Universe } from "@/components/universe/universe";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -77,6 +78,12 @@ export default async function UniversePage({
           trang chứ không phải khối điều hướng cuối bài. Thêm bậc thang bảy nấc
           dùng chung vào đây là in hai thang bậc chồng nhau trên cùng một trang,
           mỗi thang một cách chia. */}
+
+      {/* Thẻ hành trình dưới đây KHÔNG phải bậc thang đó: nó là điều
+          hướng chuỗi thang bậc (trạm trước/sau + vị trí) dùng chung mọi
+          trang chuỗi — trang này là trạm cuối (Vũ trụ) nên chỉ có thẻ
+          "trạm trước" về Ngân Hà. */}
+      <JourneyCard current="universe" />
     </div>
   );
 }

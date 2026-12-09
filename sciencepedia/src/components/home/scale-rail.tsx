@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
+import { SCALE_CHAIN } from "@/lib/scale-chain";
 
 /**
  * Thanh hành trình kích thước — đứng ngay dưới hero (khung "từ vi mô đến
@@ -38,16 +39,13 @@ import { Link } from "@/i18n/navigation";
  * (`group-hover`), không state, không observer — cùng quy tắc với khối
  * Khám phá tương tác ngay dưới nó.
  */
-const NODES = [
-  { id: "atom", icon: "⚛️", accent: "#a78bfa", href: "/periodic-table" },
-  { id: "dna", icon: "🧬", accent: "#34d399", href: "/micro-world/dna" },
-  { id: "cell", icon: "🔬", accent: "#34d399", href: "/micro-world" },
-  { id: "human", icon: "🧍", accent: "#fb7185", href: "/human-atlas" },
-  { id: "earth", icon: "🌍", accent: "#38bdf8", href: "/earth-live" },
-  { id: "solar", icon: "🪐", accent: "#f59e0b", href: "/solar-system" },
-  { id: "milkyway", icon: "🌌", accent: "#818cf8", href: "/milky-way" },
-  { id: "universe", icon: "🌀", accent: "#f472b6", href: "/universe" },
-] as const;
+/**
+ * Danh sách trạm KHÔNG còn khai ở đây: nó đã chuyển vào
+ * `lib/scale-chain.ts` làm nguồn duy nhất, vì thẻ hành trình cuối các
+ * trang chuỗi (`components/journey-card.tsx`) cần đúng cùng một chuỗi.
+ * Component này chỉ còn là cách TRÌNH BÀY chuỗi đó trên trang chủ.
+ */
+const NODES = SCALE_CHAIN;
 
 /**
  * Hai hàng của lưới điện thoại (4 + 4). Chỉ là cách CHIA NHÓM TRÌNH BÀY
