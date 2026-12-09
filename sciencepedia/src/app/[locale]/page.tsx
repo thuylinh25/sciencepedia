@@ -99,7 +99,10 @@ export default async function HomePage({
 
       {/* ---------------------------------------------------- Nổi bật */}
       {heroArticle && (
-        <section className="container-page section-gap">
+        /* `id="featured"`: footer trỏ "Bài viết nổi bật" về đúng mục này
+           (/#featured) — trước đây không có neo, nên liên kết đó không có
+           đích thật nào ngoài trang bài viết vốn xếp theo ngày. */
+        <section id="featured" className="container-page section-gap">
           <SectionHeading
             title={t("featured")}
             subtitle={t("featuredSubtitle")}
