@@ -267,6 +267,14 @@ export type SkyTarget = {
    *   một trong bốn rồi in ra như số đã chốt là dựng lên một độ chính xác
    *   không tồn tại — đúng thứ mà quy tắc "ước lượng điểm không đặt vào tiêu
    *   đề" trong content-rules ngăn.
+   *
+   * Một chỗ lệch khỏi danh sách NASA ở trên, ghi rõ để khỏi tưởng nhầm:
+   *
+   * - **M51 = 23 triệu năm ánh sáng trong blurb.** Trang NASA đã đọc ghi
+   *   31 triệu (ước lượng cũ theo RC3). Ngày 2026-12-09 chủ site chốt
+   *   thống nhất với danh mục bầu trời đêm (`night-sky/catalog.ts` —
+   *   ước lượng hiện hành từ siêu tân tinh SN 2011dh), nên đây là con số
+   *   duy nhất trong tệp không theo số NASA ở danh sách trên.
    */
   blurb: string;
   blurbEn: string;
@@ -594,9 +602,9 @@ export const SKY_TARGETS: SkyTarget[] = [
     constellation: "Canes Venatici",
     constellationEn: "Canes Venatici",
     blurb:
-      "Thiên hà xoắn ốc nhìn thẳng mặt trong chòm Canes Venatici, cách khoảng 31 triệu năm ánh sáng. Đáng xem vì đây là thiên hà đầu tiên được nhận ra là có cấu trúc xoắn ốc, năm 1845, và nó đang tương tác với thiên hà nhỏ NGC 5195.",
+      "Thiên hà xoắn ốc nhìn thẳng mặt trong chòm Canes Venatici, cách khoảng 23 triệu năm ánh sáng. Đáng xem vì đây là thiên hà đầu tiên được nhận ra là có cấu trúc xoắn ốc, năm 1845, và nó đang tương tác với thiên hà nhỏ NGC 5195.",
     blurbEn:
-      "A face-on spiral in the constellation Canes Venatici, about 31 million light-years away. It was the first galaxy recognised as having spiral structure, in 1845, and it is interacting with the smaller galaxy NGC 5195.",
+      "A face-on spiral in the constellation Canes Venatici, about 23 million light-years away. It was the first galaxy recognised as having spiral structure, in 1845, and it is interacting with the smaller galaxy NGC 5195.",
     visibility: "BINOCULARS",
     image: assetUrl("sky/m51.jpg"),
     imageCredit: null,

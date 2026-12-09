@@ -382,9 +382,10 @@ const DSOS: ReadonlyArray<
  * nguồn uy tín trải một khoảng quanh mỗi con số (M51: 23 ± 4 triệu năm
  * ánh sáng; M87: 16,4 ± 0,5 Mpc) — nên cả 8 mục đều mang cờ `approx` để
  * giao diện hiện "≈" thay vì một con số trông chính xác giả. Riêng M51:
- * trang Bản đồ bầu trời sâu của chính Sciencepedia còn ghi ~31 triệu
- * năm ánh sáng (ước lượng cũ theo RC3); con số 23 triệu ở đây là ước
- * lượng hiện hành từ siêu tân tinh SN 2011dh và các phép đo gần đây.
+ * trang Bản đồ bầu trời sâu của chính Sciencepedia trước đây ghi ~31
+ * triệu năm ánh sáng (ước lượng cũ theo RC3) — đã thống nhất về 23
+ * triệu ngày 2026-12-09; con số 23 triệu ở đây là ước lượng hiện hành
+ * từ siêu tân tinh SN 2011dh và các phép đo gần đây.
  */
 const DSO_DATA: Record<
   string,
