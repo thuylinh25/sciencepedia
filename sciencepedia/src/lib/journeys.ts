@@ -68,10 +68,36 @@ export const JOURNEYS: Journey[] = [
       { kind: "model", modelId: "ribosome" },
     ],
   },
+  {
+    id: "photosynthesis",
+    title: {
+      vi: "Từ lá cây đến phân tử diệp lục",
+      en: "From a leaf cell to the chlorophyll molecule",
+    },
+    steps: [
+      { kind: "model", modelId: "plant-cell" },
+      { kind: "model", modelId: "chloroplast" },
+      { kind: "model", modelId: "chlorophyll-a" },
+      { kind: "model", modelId: "atp-synthase" },
+    ],
+  },
+  {
+    id: "microbes-and-viruses",
+    title: {
+      vi: "Vi khuẩn, virus và hệ miễn dịch",
+      en: "Bacteria, viruses and the immune system",
+    },
+    steps: [
+      { kind: "model", modelId: "bacterium" },
+      { kind: "model", modelId: "herpes-simplex-virus" },
+      { kind: "model", modelId: "spike-protein" },
+      { kind: "model", modelId: "antibody" },
+    ],
+  },
 ];
 
 export const NEXT_BY_MODEL: Record<string, string[]> = {
-  "animal-cell": ["red-blood-cell", "neuron", "dna"],
+  "animal-cell": ["plant-cell", "red-blood-cell", "dna"],
   "red-blood-cell": ["hemoglobin", "platelet", "white-blood-cell"],
   "white-blood-cell": ["lymphocyte", "macrophage", "antibody"],
   platelet: ["red-blood-cell", "white-blood-cell", "hemoglobin"],
@@ -79,7 +105,7 @@ export const NEXT_BY_MODEL: Record<string, string[]> = {
   monocyte: ["macrophage", "white-blood-cell", "lymphocyte"],
   eosinophil: ["white-blood-cell", "basophil", "lymphocyte"],
   basophil: ["eosinophil", "white-blood-cell", "platelet"],
-  macrophage: ["lymphocyte", "white-blood-cell", "monocyte"],
+  macrophage: ["bacterium", "lymphocyte", "monocyte"],
   neuron: ["astrocyte", "oligodendrocyte", "rod-cell"],
   astrocyte: ["neuron", "oligodendrocyte", "rod-cell"],
   oligodendrocyte: ["neuron", "astrocyte", "rod-cell"],
@@ -91,11 +117,16 @@ export const NEXT_BY_MODEL: Record<string, string[]> = {
   sperm: ["egg-cell", "dna", "nucleosome"],
   "egg-cell": ["sperm", "dna", "animal-cell"],
   dna: ["nucleosome", "ribosome", "atp-synthase"],
-  hemoglobin: ["red-blood-cell", "atp-synthase", "insulin"],
+  hemoglobin: ["red-blood-cell", "chlorophyll-a", "atp-synthase"],
   insulin: ["atp-synthase", "ribosome", "hemoglobin"],
-  antibody: ["lymphocyte", "spike-protein", "white-blood-cell"],
-  "spike-protein": ["antibody", "ribosome", "macrophage"],
+  antibody: ["lymphocyte", "herpes-simplex-virus", "spike-protein"],
+  "spike-protein": ["herpes-simplex-virus", "antibody", "ribosome"],
   ribosome: ["dna", "nucleosome", "atp-synthase"],
-  "atp-synthase": ["ribosome", "insulin", "dna"],
+  "atp-synthase": ["chlorophyll-a", "ribosome", "dna"],
   nucleosome: ["dna", "ribosome", "sperm"],
+  "plant-cell": ["chloroplast", "animal-cell", "chlorophyll-a"],
+  chloroplast: ["chlorophyll-a", "plant-cell", "atp-synthase"],
+  "chlorophyll-a": ["chloroplast", "hemoglobin", "atp-synthase"],
+  bacterium: ["herpes-simplex-virus", "ribosome", "macrophage"],
+  "herpes-simplex-virus": ["spike-protein", "antibody", "bacterium"],
 };
