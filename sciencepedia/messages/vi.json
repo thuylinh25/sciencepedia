@@ -1661,6 +1661,7 @@
     "loading": "Đang tải mô hình cơ thể 3D…",
     "loadingDetail": "{percent}% · {count} mảnh chọn được",
     "loadingMore": "Đang tải thêm lớp giải phẫu… {percent}%",
+    "dataUsage": "Dữ liệu 3D: lần tải đầu khoảng 5,2 MB; xem hết mọi hệ cơ quan khoảng 52 MB.",
     "error": "Không thể tải mô hình 3D. Vui lòng thử lại.",
     "webglError": "Trình duyệt này không khởi động được trình xem 3D. Hãy thử một trình duyệt có bật WebGL.",
     "contextLost": "Thiết bị đã tạm dừng phiên 3D. Bấm Thử lại để tiếp tục.",
