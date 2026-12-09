@@ -76,6 +76,7 @@ import {
 } from "@/lib/human-atlas/search";
 import type { StructureArticle } from "@/lib/human-atlas/structure-links";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import {
   Sheet,
   SheetContent,
@@ -1236,9 +1237,8 @@ export function HumanAtlas({
               {Math.round(state.explode * 100)}%
             </output>
           </div>
-          <input
+          <Slider
             id="atlas-explode"
-            type="range"
             min={0}
             max={100}
             step={1}

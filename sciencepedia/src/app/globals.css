@@ -1255,12 +1255,57 @@ html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
    Tầng chạm cho thanh trượt (quét mobile 2026-12-08, H3): `input[type=range]`
    trần chỉ cao 4–6px theo class từng trang đặt (h-1.5, h-6…) — trên điện
    thoại ngón tay rơi xuống canvas kéo-xoay ngay bên dưới. Dưới lg, hộp của
-   thanh trượt cao tối thiểu 40px (rãnh vẫn mảnh ở giữa hộp nhờ render mặc
+   thanh trượt cao tối thiểu 44px (rãnh vẫn mảnh ở giữa hộp nhờ render mặc
    định của trình duyệt); desktop giữ nguyên. Luật đứng ngoài @layer nên
    thắng utility `h-*` trong @layer utilities, đúng tiền lệ .article-prose.
+   Sàn 44px từ kiểm toán UX di động 2026-12-09 (H-1/Medium #4); đợt
+   2026-12-08 đặt 40px.
    -------------------------------------------------------------------------- */
 @media (max-width: 63.99rem) {
   input[type="range"] {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
   }
+}
+
+/* Núm + rãnh của thanh trượt dùng chung (`ui/slider`, Medium #4 theo
+   §14F ADD #6 của kiểm toán 2026-12-09): núm mặc định của trình duyệt chỉ
+   12–16px và mỗi trang trước đây tự vẽ một kiểu. Nay: núm tròn 24px, rãnh
+   4px, màu núm = AccentColor (từ class `accent-*` trang gọi đã đặt) viền
+   trắng mảnh để tách khỏi nền tối/sáng. Luật đứng ngoài @layer nên thắng
+   các utility trang trí cũ (bg-*, appearance-none…) trên chính input. */
+.ui-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.ui-slider::-webkit-slider-runnable-track {
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+.ui-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -0.625rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: AccentColor;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+.ui-slider::-moz-range-track {
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+.ui-slider::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: AccentColor;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  cursor: pointer;
 }

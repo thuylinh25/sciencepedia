@@ -1,0 +1,108 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { buttonVariants } from "./button";
+
+/**
+ * Kiểm toán UX di động 2026-12-09, H-1 + §14F (Medium #4): sàn chạm
+ * dùng chung nâng 40px → 44px dưới `lg` (Apple HIG / WCAG 2.5.5), mật
+ * độ desktop từ `lg` giữ nguyên từng cỡ. Các test này khoá sàn đó ở
+ * mức class: ai hạ một cỡ nút xuống dưới 44px dưới lg, gỡ chip/slider
+ * dùng chung, hay hạ luật hộp chạm của thanh trượt là test đỏ — thay
+ * vì chờ đợt quét UX tiếp theo phát hiện lại.
+ */
+
+const read = (rel: string) =>
+  readFileSync(path.join(process.cwd(), rel), "utf8");
+
+test("ui/button: mọi cỡ dưới 44px ở desktop đều cao 44px dưới lg", () => {
+  const def = buttonVariants({ size: "default" });
+  assert.ok(def.includes("h-11"), "default phải h-11 dưới lg");
+  assert.ok(def.includes("lg:h-10"), "default phải về h-10 từ lg");
+
+  const sm = buttonVariants({ size: "sm" });
+  assert.ok(sm.includes("h-11"), "sm phải h-11 dưới lg");
+  assert.ok(sm.includes("lg:h-8"), "sm phải về h-8 từ lg");
+
+  const icon = buttonVariants({ size: "icon" });
+  assert.ok(icon.includes("size-11"), "icon phải size-11 dưới lg");
+  assert.ok(icon.includes("lg:size-10"), "icon phải về size-10 từ lg");
+
+  const iconSm = buttonVariants({ size: "icon-sm" });
+  assert.ok(iconSm.includes("size-11"), "icon-sm phải size-11 dưới lg");
+  assert.ok(iconSm.includes("lg:size-8"), "icon-sm phải về size-8 từ lg");
+});
+
+test("ui/button: cỡ lg/xl vốn ≥44px giữ nguyên ở mọi bề rộng", () => {
+  assert.ok(buttonVariants({ size: "lg" }).includes("h-12"));
+  assert.ok(buttonVariants({ size: "xl" }).includes("h-14"));
+});
+
+test("ui/select + ui/switch: cùng sàn 44px dưới lg, desktop giữ nguyên", () => {
+  const select = read("src/components/ui/select.tsx");
+  assert.ok(select.includes('"h-11 lg:h-8"'), "select sm: h-11 → lg:h-8");
+  assert.ok(select.includes('"h-11 lg:h-10"'), "select default: h-11 → lg:h-10");
+
+  const switchSrc = read("src/components/ui/switch.tsx");
+  assert.ok(switchSrc.includes("h-11 w-14"), "switch: 56×44 dưới lg");
+  assert.ok(switchSrc.includes("lg:h-5 lg:w-9"), "switch: 36×20 từ lg");
+});
+
+test("globals.css: hộp chạm của input[type=range] là 44px dưới lg", () => {
+  const css = read("src/app/globals.css");
+  assert.ok(
+    css.includes('input[type="range"] {\n    min-height: 2.75rem;'),
+    "luật range toàn cục phải là min-height 2.75rem (44px)",
+  );
+  assert.ok(
+    css.includes(".ui-slider::-webkit-slider-thumb"),
+    "globals phải có núm 24px cho ui/slider (WebKit)",
+  );
+  assert.ok(
+    css.includes(".ui-slider::-moz-range-thumb"),
+    "globals phải có núm 24px cho ui/slider (Firefox)",
+  );
+});
+
+test("ui/chip: một đặc tả — 44px dưới lg, trạng thái qua prop selected", () => {
+  const chip = read("src/components/ui/chip.tsx");
+  assert.ok(chip.includes("max-lg:min-h-11"), "chip phải max-lg:min-h-11");
+  assert.ok(chip.includes("aria-pressed"), "chip phải tự gắn aria-pressed");
+
+  for (const page of [
+    "src/components/animal-cell/organelle-panel.tsx",
+    "src/components/micro-world/cell-type-panel.tsx",
+    "src/components/night-sky/night-sky.tsx",
+  ]) {
+    assert.ok(
+      read(page).includes('from "@/components/ui/chip"'),
+      `${page} phải dùng ui/chip dùng chung`,
+    );
+  }
+});
+
+test("ui/slider: các thanh trượt DOM đã về component dùng chung", () => {
+  for (const page of [
+    "src/components/galaxy/milky-way.tsx",
+    "src/components/solar/solar-system.tsx",
+    "src/components/universe/universe.tsx",
+    "src/components/human-atlas/human-atlas.tsx",
+    "src/components/night-sky/sky-deck.tsx",
+  ]) {
+    assert.ok(
+      read(page).includes('from "@/components/ui/slider"'),
+      `${page} phải dùng ui/slider dùng chung`,
+    );
+  }
+  // Ngoại lệ có chủ đích duy nhất: thanh thời gian khí hậu là lớp bắt
+  // chạm vô hình phủ lên rãnh/núm vẽ tay — giữ input trần (xem chú
+  // thích tại chỗ trong time-machine-bar.tsx).
+  assert.ok(
+    read("src/components/climate/time-machine-bar.tsx").includes(
+      'type="range"',
+    ),
+    "climate giữ input trần có chủ đích",
+  );
+});

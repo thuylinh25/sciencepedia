@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Minimize, Pause, Play } from "lucide-react";
 
 import { formatTimeInTz } from "@/lib/night-sky/timezone";
+import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -99,8 +100,7 @@ export function SkyDeck({
         +15′
       </button>
 
-      <input
-        type="range"
+      <Slider
         min={0}
         max={1440}
         step={1}
