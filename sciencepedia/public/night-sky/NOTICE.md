@@ -28,6 +28,8 @@ Chỉ các tệp *runtime* được đưa vào:
   canvas — tên riêng của sao giữ nguyên như bản gốc).
 - `milkyway-eso.jpg` — KHÔNG phải của VirtualSky: ảnh toàn cảnh Ngân Hà
   của ESO dùng cho chế độ nền "Thực tế" (xem mục riêng ở dưới).
+  `milkyway-eso-sm.jpg` là bản nhẹ suy ra từ chính tệp này cho khung
+  vẽ đầu tiên (xem mục "Bản nhẹ của ảnh toàn cảnh" ở dưới).
 
 Không đưa vào: thư mục `geo/` (~8,4 MB tệp tra cứu địa danh của tính năng
 tìm nơi quan sát tích sẵn — Sciencepedia dùng danh mục thành phố riêng trong
@@ -259,6 +261,19 @@ trang chưa từng bật; bản vá chuẩn bị đường cho trang bật tính
   in/âm bản giữ nguyên đen); thêm vòng tròn r=7 bao quanh chấm r=2
   để dấu đọc như một điểm ngắm thay vì một ngôi sao nữa; nhãn có
   quầng tối như nhãn thiên thể của PATCH-SCIENCEPEDIA-9.
+
+## Bản nhẹ của ảnh toàn cảnh — `milkyway-eso-sm.jpg` (Major #5, 2026-12-09)
+
+- `milkyway-eso-sm.jpg` là bản THU NHỎ suy ra từ chính `milkyway-eso.jpg`
+  ở trên (cùng ảnh eso0932a, ESO/S. Brunier, CC BY 4.0): 2048×1024
+  (giữ đúng tỉ lệ equirectangular 2:1), JPEG chất lượng 90 (mozjpeg),
+  468.534 byte so với 2.372.806 byte của bản đầy đủ — tệp gốc KHÔNG
+  bị sửa. Sinh bằng sharp từ bản đầy đủ trong repo.
+- Cách dùng (`src/components/night-sky/photo-layer.tsx`): khung đầu
+  tiên của chế độ Thực tế nạp bản nhẹ; bản đầy đủ được tải sau lúc
+  rảnh (`requestIdleCallback`, dự phòng `setTimeout`) và tráo vào
+  đúng texture WebGL đang dùng. Phép chiếu và hình học không đổi —
+  chỉ độ phân giải của texture tăng lên khi bản đầy đủ về.
 
 ## astronomy-engine — thư viện tính toán thiên văn (Phase 2)
 
