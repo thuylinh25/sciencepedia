@@ -26,6 +26,28 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { PlanetPanel } from "@/components/solar/planet-panel";
 import type { SceneSettings } from "@/components/solar/scene";
+import {
+  PANEL,
+  SceneLoadOverlay,
+  STAGE_DARK,
+  useWebGLSupport,
+} from "@/components/tools/shell-kit";
+import { cn } from "@/lib/utils";
+
+/** Màn hình chờ khi chunk cảnh 3D đang nạp: nhãn lấy từ khoá dịch
+ * `loading` — bản cũ viết cứng tiếng Việt ngay trong fallback nên bản
+ * tiếng Anh cũng hiện câu tiếng Việt. */
+function SolarSceneFallback() {
+  const t = useTranslations("solar");
+  return (
+    <div className="grid h-full w-full place-items-center bg-[#05070f]">
+      <span className="flex items-center gap-3 text-sm text-white/70">
+        <Loader2 className="size-4 animate-spin" />
+        {t("loading")}
+      </span>
+    </div>
+  );
+}
 
 /**
  * Cảnh 3D chỉ chạy được ở trình duyệt (WebGL), nên phải nạp động với ssr: false.
@@ -36,28 +58,9 @@ const SolarScene = dynamic(
   () => import("@/components/solar/scene").then((mod) => mod.SolarScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#05070f]">
-        <span className="flex items-center gap-3 text-sm text-white/70">
-          <Loader2 className="size-4 animate-spin" />
-          Đang tải mô hình 3D…
-        </span>
-      </div>
-    ),
+    loading: () => <SolarSceneFallback />,
   },
 );
-
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
-}
 
 export function SolarSystem({
   positions,
@@ -67,7 +70,12 @@ export function SolarSystem({
   const t = useTranslations("solar");
   const locale = useLocale();
 
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  /* Cổng WebGL lấy từ shell kit (trước đây trang tự chép hàm kiểm tra
+   * riêng — bản thứ tư trong repo). Khối báo lỗi bên dưới vẫn là của
+   * riêng trang vì nó THAY cả bố cục (trang rút còn một thẻ báo lỗi,
+   * không còn sân khấu lẫn thanh điều khiển), khác trường hợp sân khấu
+   * vẫn đứng và chỉ cảnh bị thay của `WebGLGate`. */
+  const webgl = useWebGLSupport();
 
   /**
    * Thiên thể được chọn sẵn qua `?body=<id>`.
@@ -133,8 +141,6 @@ export function SolarSystem({
    */
   const [optionsOpen, setOptionsOpen] = useState(false);
 
-  useEffect(() => setWebgl(supportsWebGL()), []);
-
   /*
    * Giá trị khởi tạo của useState chỉ chạy một lần. Đi từ /solar-system?body=mars
    * sang ?body=venus bằng điều hướng phía client thì component không mount
@@ -169,7 +175,12 @@ export function SolarSystem({
 
   return (
     <>
-      <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#05070f]">
+      <div
+        className={cn(
+          STAGE_DARK,
+          "h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden",
+        )}
+      >
         {/* Vùng vẽ chiếm TRỌN khung, không phải chừa chỗ cho bảng nữa.
 
             Đây là lượt thứ ba của cùng một lỗi "bảng điều khiển đè lên mô
@@ -201,6 +212,8 @@ export function SolarSystem({
             />
           )}
         </div>
+
+        <SceneLoadOverlay label={t("loading")} variant="pill" />
 
         {/* ------------------------------------------------ Bảng điều khiển
 
@@ -255,7 +268,12 @@ export function SolarSystem({
           Nằm DƯỚI khung, không nổi trên cảnh. Xem lý do ở chú thích vùng vẽ.
           Màu theo thẻ bình thường chứ không phải kính đen: ra khỏi nền vũ
           trụ thì chữ trắng trên nền mờ không còn chỗ dựa nào. */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-2xl border bg-card px-3 py-3 sm:gap-x-5 sm:px-5 sm:py-3.5">
+      <div
+        className={cn(
+          PANEL,
+          "mt-3 flex flex-wrap items-center gap-x-3 gap-y-3 px-3 py-3 sm:gap-x-5 sm:px-5 sm:py-3.5",
+        )}
+      >
         <Button
           size="icon-sm"
           variant="outline"
