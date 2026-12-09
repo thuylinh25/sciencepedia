@@ -47,6 +47,7 @@ const AladinArticleEmbed = dynamic(() =>
   ),
 );
 import { ReadingProgress } from "@/components/article/reading-progress";
+import { MarkArticleRead } from "@/components/article/mark-article-read";
 import { FacebookFollow } from "@/components/article/facebook-follow";
 import { ShareBar } from "@/components/article/share-bar";
 import { BookmarkButton } from "@/components/article/bookmark-button";
@@ -211,6 +212,9 @@ export default async function ArticlePage({
   return (
     <>
       <ReadingProgress />
+      {/* Dấu "đã đọc" cho kho tiến độ tổng quát (lib/progress) — client,
+          chỉ ghi trên máy người đọc, không render gì */}
+      <MarkArticleRead slug={article.slug} />
       {/* Lịch sử xem của người đã đăng nhập — client, không chặn render */}
       <ArticleActivity articleId={article.id} />
 
