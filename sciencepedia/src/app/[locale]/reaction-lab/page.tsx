@@ -6,6 +6,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { toolImage } from "@/lib/models";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
+import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { ReactionLab } from "@/components/reaction-lab/reaction-lab";
 
 export async function generateMetadata({
@@ -37,6 +38,7 @@ export default async function ReactionLabPage({
 
   return (
     <div className="container-page py-8">
+      <ToolViewTracker toolId="reaction-lab" />
       <JsonLd
         data={toolJsonLd({
           title: t("title"),
