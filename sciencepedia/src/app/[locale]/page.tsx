@@ -15,6 +15,7 @@ import {
 } from "@/server/queries";
 
 import { Hero } from "@/components/home/hero";
+import { ContinueExplore } from "@/components/home/continue-explore";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
@@ -95,19 +96,23 @@ export default async function HomePage({
 
       <Hero />
 
+      {/* Rail "Tiếp tục khám phá" (2026-12-09, Medium #6): chỉ render
+          khi máy người xem có tiến độ thật trong kho tổng quát
+          (`lib/progress.ts`) — người mới không thấy gì ở đây, người
+          quay lại thấy đúng việc đang dở. Client component, tự ẩn
+          trong HTML tĩnh. Xem `continue-explore.tsx`. */}
+      <ContinueExplore />
+
       {/* Thanh hành trình kích thước — CTA thật của hero không nút: tám
           trạm, mỗi trạm một cửa vào trải nghiệm ở tầng kích thước đó.
           Xem `scale-rail.tsx`. */}
       <ScaleRail />
 
-      {/* Ngay dưới hero, trên bài nổi bật: đây là câu trả lời cho "trang này
-          làm được gì", và nó phải đến trước danh sách bài đọc.
-
-          Khối này là thứ ĐẦU TIÊN sau hero. Số liệu của trang nằm trong
-          chính hero dưới dạng badge nhỏ (từ 2026-12-04, brief định vị đa
-          lĩnh vực) chứ không thành một thanh riêng chen giữa hero và khối
-          này — hai lượt thử thanh số liệu độc lập trước đây đều bắt người
-          đọc cuộn qua một bảng số trước khi tới câu trả lời đó. */}
+      {/* "Trải nghiệm nổi bật": từ 2026-12-09 (Medium #5) khối này chỉ
+          còn một thẻ chủ lực mỗi thế giới ở dạng compact — thanh hành
+          trình ngay trên là chỉ mục công cụ duy nhất của trang chủ,
+          mục lục đầy đủ nằm ở trang `/tools`. Xem
+          `interactive-explore.tsx`. */}
       <InteractiveExplore />
 
       {/* ---------------------------------------------------- Nổi bật */}
