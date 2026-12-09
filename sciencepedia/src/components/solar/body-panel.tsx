@@ -79,7 +79,7 @@ export function BodyPanel({
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-display text-lg font-semibold">{body.name}</h3>
         {body.secondaryName && (
-          <span className="shrink-0 text-xs text-white/50">
+          <span className="shrink-0 text-xs text-white/70">
             {body.secondaryName}
           </span>
         )}
@@ -104,7 +104,7 @@ export function BodyPanel({
               "shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none",
               tab === item.id
                 ? "bg-white/15 text-white"
-                : "text-white/55 hover:bg-white/8 hover:text-white/85",
+                : "text-white/70 hover:bg-white/8 hover:text-white/85",
             )}
           >
             {item.label}
@@ -124,7 +124,7 @@ export function BodyPanel({
             <p className="text-sm leading-relaxed text-white/80">
               {body.surfaceCaption}
             </p>
-            <p className="text-xs leading-relaxed text-white/50">
+            <p className="text-xs leading-relaxed text-white/70">
               {body.photoCaption}{" "}
               <a
                 href={body.photoSourceUrl}
@@ -145,7 +145,7 @@ export function BodyPanel({
                 key={fact.label}
                 className="flex items-baseline justify-between gap-4 border-b border-white/5 pb-1.5"
               >
-                <dt className="text-xs text-white/50">{fact.label}</dt>
+                <dt className="text-xs text-white/70">{fact.label}</dt>
                 {/* tabular-nums để cột số không so le khi đổi thiên thể */}
                 <dd className="text-right font-mono text-sm text-white/90 tabular-nums">
                   {fact.value}

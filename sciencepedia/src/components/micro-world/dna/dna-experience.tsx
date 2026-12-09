@@ -290,7 +290,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                 <h3 className="font-display text-base font-bold">
                   {txt(DNA_UI.baseCardTitle)} {txt(info.name)}
                 </h3>
-                <p className="text-xs text-white/60">{txt(info.kind)}</p>
+                <p className="text-xs text-white/70">{txt(info.kind)}</p>
               </div>
             </div>
             <button
@@ -365,7 +365,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium backdrop-blur transition-all",
         on
           ? "border-white/50 bg-white/15 text-white"
-          : "border-white/15 bg-slate-950/60 text-white/45",
+          : "border-white/15 bg-slate-950/60 text-white/70",
       )}
     >
       {color && (
@@ -484,7 +484,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               {/* Chú thích màu thường trực */}
               {!inIntro && (
                 <div className="absolute top-3 left-3 z-40 rounded-2xl border border-white/12 bg-slate-950/70 px-3 py-2.5 backdrop-blur">
-                  <p className="hidden text-[10px] font-semibold tracking-wider text-white/55 uppercase sm:block">
+                  <p className="hidden text-[10px] font-semibold tracking-wider text-white/70 uppercase sm:block">
                     {txt(DNA_UI.legend)}
                   </p>
                   <div className="mt-1.5 flex items-center gap-2.5">
@@ -504,7 +504,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                       </button>
                     ))}
                   </div>
-                  <div className="mt-1.5 hidden items-center gap-2.5 text-[10px] text-white/60 sm:flex">
+                  <div className="mt-1.5 hidden items-center gap-2.5 text-[10px] text-white/70 sm:flex">
                     <span className="flex items-center gap-1">
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: BACKBONE_COLOR }} />
                       {txt(DNA_UI.toggleBackbone)}
@@ -520,7 +520,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               {/* Góc nhìn đặt sẵn */}
               {!inIntro && (
                 <div className="absolute top-3 right-3 z-40 flex flex-col items-end gap-1.5">
-                  <span className="hidden px-1 text-right text-[10px] font-semibold tracking-wider text-white/55 uppercase sm:block">
+                  <span className="hidden px-1 text-right text-[10px] font-semibold tracking-wider text-white/70 uppercase sm:block">
                     {txt(DNA_UI.presets)}
                   </span>
                   {(

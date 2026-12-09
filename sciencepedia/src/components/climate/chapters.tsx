@@ -109,7 +109,7 @@ function Chapter1() {
       <ChapterHead n={1} />
       <div className={cn(PANEL)}>
         <h3 className="font-semibold text-white">{t("legendTitle")}</h3>
-        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-white/65">
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-white/70">
           {t("legendIntro")}
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -250,7 +250,7 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
               return years.map((y) => [y, cell(sep, y), cell(annN, y), cell(annS, y)]);
             })()}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
             <li><span className="mr-1.5 inline-block h-[3px] w-4 rounded bg-[#7dd3fc] align-middle" />{t("ice.seriesSep")}</li>
             <li><span className="mr-1.5 inline-block h-[3px] w-4 rounded bg-[#38bdf8] align-middle" />{t("ice.seriesAnnualN")}</li>
             <li><span className="mr-1.5 inline-block h-[3px] w-4 rounded bg-[#c084fc] align-middle" />{t("ice.seriesAnnualS")}</li>
@@ -391,7 +391,7 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
                     </span>
                   )}
                 </span>
-                <span className="mt-1 block text-sm leading-relaxed text-white/65">
+                <span className="mt-1 block text-sm leading-relaxed text-white/70">
                   {t(`scenarios.${key}.story`)}
                 </span>
                 <span className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -482,7 +482,7 @@ function Chapter5() {
         ).map((f) => (
           <div key={f.key} className={PANEL}>
             <p className="text-3xl font-extrabold text-white">{f.value}</p>
-            <p className="mt-2 text-sm leading-relaxed text-white/65">
+            <p className="mt-2 text-sm leading-relaxed text-white/70">
               {t(`facts.${f.key}.label`)}
             </p>
             <SourceLine>{t(`facts.${f.key}.source`)}</SourceLine>

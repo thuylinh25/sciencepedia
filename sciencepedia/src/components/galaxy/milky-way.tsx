@@ -39,7 +39,7 @@ const GalaxyScene = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-full w-full place-items-center bg-[#04060e]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
+        <span className="flex items-center gap-3 text-sm text-white/70">
           <Loader2 className="size-4 animate-spin" />
           Đang tải mô hình 3D…
         </span>
@@ -144,7 +144,7 @@ export function MilkyWay() {
           chính nó. Desktop giữ nguyên khung lớn. */}
       <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#04060e] max-lg:h-[62dvh] max-lg:min-h-[26rem]">
         {webgl === null ? (
-          <div className="grid h-full place-items-center text-sm text-white/60">
+          <div className="grid h-full place-items-center text-sm text-white/70">
             <Loader2 className="size-5 animate-spin" />
           </div>
         ) : (
@@ -184,7 +184,7 @@ export function MilkyWay() {
         {/* ------------------------------------------------ Lời dẫn chuyến bay */}
         {settings.tour && TOUR_STOPS[tourStep] && (
           <div className="absolute inset-x-4 top-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2">
-            <p className="text-[11px] text-white/60">
+            <p className="text-[11px] text-white/70">
               {t("tourProgress", {
                 step: tourStep + 1,
                 total: TOUR_STOPS.length,

@@ -120,7 +120,7 @@ export function SceneLoadOverlay({
         <div className="h-3 w-3/4 animate-pulse rounded bg-white/15" />
         <div className="h-3 w-full animate-pulse rounded bg-white/10" />
         <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
-        <p className="flex items-center gap-2 pt-2 text-sm text-white/60">
+        <p className="flex items-center gap-2 pt-2 text-sm text-white/70">
           <Loader2 className="size-4 animate-spin" />
           {label} {Math.round(progress)}%
         </p>

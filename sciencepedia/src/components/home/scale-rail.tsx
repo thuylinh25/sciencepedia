@@ -130,7 +130,7 @@ export async function ScaleRail() {
                       <span className="mt-2 text-[13px] font-semibold text-white/85 transition-colors duration-300 group-hover:text-white">
                         {t(`nodes.${node.id}.name`)}
                       </span>
-                      <span className="mt-0.5 text-[11.5px] text-white/45">
+                      <span className="mt-0.5 text-[11.5px] text-white/70">
                         {t(`nodes.${node.id}.scale`)}
                       </span>
                     </Link>

@@ -178,7 +178,7 @@ export async function InteractiveExplore() {
                   {tj(`worlds.${world.id}.desc`)}
                 </p>
               </div>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold tracking-wide text-white/65">
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold tracking-wide text-white/70">
                 {tj(`worlds.${world.id}.range`)}
               </span>
             </div>

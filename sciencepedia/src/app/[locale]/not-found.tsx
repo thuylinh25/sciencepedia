@@ -12,7 +12,7 @@ export default async function NotFound() {
       <h1 className="mt-2 font-display text-3xl font-bold text-white">
         {t("notFound")}
       </h1>
-      <p className="mt-3 max-w-md text-white/60">{t("notFoundHint")}</p>
+      <p className="mt-3 max-w-md text-white/70">{t("notFoundHint")}</p>
       <Button asChild variant="accent" size="lg" className="mt-8">
         <Link href="/">{t("goHome")}</Link>
       </Button>

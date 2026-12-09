@@ -118,7 +118,7 @@ export default async function CellTypePage({
                   href={`/articles/${a.slug}`}
                   className="group block h-full rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:bg-white/[0.06]"
                 >
-                  <span className="text-[11px] font-medium tracking-wide text-white/60 uppercase">
+                  <span className="text-[11px] font-medium tracking-wide text-white/70 uppercase">
                     {locale === "en" ? a.categoryNameEn : a.categoryName}
                   </span>
                   <span className="mt-1.5 block font-medium text-white group-hover:underline">

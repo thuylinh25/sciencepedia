@@ -33,7 +33,7 @@ const UniverseScene = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-full w-full place-items-center bg-[#02030a]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
+        <span className="flex items-center gap-3 text-sm text-white/70">
           <Loader2 className="size-4 animate-spin" />
           Đang tải mô hình 3D…
         </span>
@@ -114,7 +114,7 @@ export function Universe() {
           dưới fold. Desktop giữ nguyên khung lớn. */}
       <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#02030a] max-lg:h-[62dvh] max-lg:min-h-[26rem]">
         {webgl === null ? (
-          <div className="grid h-full place-items-center text-sm text-white/60">
+          <div className="grid h-full place-items-center text-sm text-white/70">
             <Loader2 className="size-5 animate-spin" />
           </div>
         ) : (
@@ -135,11 +135,11 @@ export function Universe() {
           </h2>
           <dl className="mt-2 space-y-1 text-[11px]">
             <div className="flex justify-between gap-3">
-              <dt className="text-white/65">{t("fieldRadius")}</dt>
+              <dt className="text-white/70">{t("fieldRadius")}</dt>
               <dd className="font-mono text-white/85">480 Mly</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-white/65">{t("fieldKind")}</dt>
+              <dt className="text-white/70">{t("fieldKind")}</dt>
               <dd className="text-right text-white/85">{t("kindSimulated")}</dd>
             </div>
           </dl>
@@ -195,7 +195,7 @@ export function Universe() {
               </button>
             </div>
             {selected.distanceMly > 0 && (
-              <p className="mt-1 font-mono text-xs text-white/60">
+              <p className="mt-1 font-mono text-xs text-white/70">
                 {formatDistance(selected.distanceMly, unit, locale)}
               </p>
             )}

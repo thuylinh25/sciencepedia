@@ -110,7 +110,7 @@ export function FpsMeter() {
       ) : (
         <div>FPS …</div>
       )}
-      <div className="max-w-56 truncate text-white/60">{context}</div>
+      <div className="max-w-56 truncate text-white/70">{context}</div>
     </div>
   );
 }

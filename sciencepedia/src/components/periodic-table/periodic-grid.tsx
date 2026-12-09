@@ -53,7 +53,7 @@ function Tile({
         } as React.CSSProperties
       }
     >
-      <span className="flex items-start justify-between text-[10px] leading-none text-white/65">
+      <span className="flex items-start justify-between text-[10px] leading-none text-white/70">
         <span>{element.number}</span>
         {inCompare && (
           <span className="size-1.5 rounded-full bg-white" aria-hidden />
@@ -150,7 +150,7 @@ function MobileTile({
         } as React.CSSProperties
       }
     >
-      <span className="flex items-start justify-between text-[11px] leading-none text-white/65">
+      <span className="flex items-start justify-between text-[11px] leading-none text-white/70">
         <span>{element.number}</span>
         {inCompare && <span className="size-1.5 rounded-full bg-white" aria-hidden />}
       </span>
@@ -240,7 +240,7 @@ export function PeriodicGrid({
                 style={{ background: CATEGORY_COLORS[category] }}
               />
               {t(`categories.${category}`)}
-              <span className="text-xs font-normal text-white/60">{elements.length}</span>
+              <span className="text-xs font-normal text-white/70">{elements.length}</span>
             </h3>
             <div className="grid grid-cols-4 gap-1.5">
               {elements.map((e) => (

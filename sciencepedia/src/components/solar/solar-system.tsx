@@ -38,7 +38,7 @@ const SolarScene = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-full w-full place-items-center bg-[#05070f]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
+        <span className="flex items-center gap-3 text-sm text-white/70">
           <Loader2 className="size-4 animate-spin" />
           Đang tải mô hình 3D…
         </span>
@@ -187,7 +187,7 @@ export function SolarSystem({
             lần nào. Không còn gì nổi trên cảnh thì không còn gì để đè. */}
         <div className="absolute inset-0">
           {webgl === null ? (
-            <div className="grid h-full place-items-center text-sm text-white/60">
+            <div className="grid h-full place-items-center text-sm text-white/70">
               <Loader2 className="size-5 animate-spin" />
             </div>
           ) : (
@@ -237,7 +237,7 @@ export function SolarSystem({
               className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                 selectedId === planet.id
                   ? "bg-white/20 text-white"
-                  : "text-white/60 hover:bg-white/10 hover:text-white"
+                  : "text-white/70 hover:bg-white/10 hover:text-white"
               }`}
             >
               <span

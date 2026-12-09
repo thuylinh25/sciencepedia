@@ -206,7 +206,7 @@ export function ClimateExperience() {
         <div className="flex items-center gap-3 sm:gap-4">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-white/65 transition hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-white/70 transition hover:text-white"
           >
             <ArrowLeft className="size-4" />
             Sciencepedia
@@ -250,7 +250,7 @@ export function ClimateExperience() {
               <p className="text-5xl font-extrabold tracking-tight text-white tabular-nums">
                 {year}
               </p>
-              <p aria-live="polite" className="mt-1 max-w-[240px] text-xs leading-snug text-white/65">
+              <p aria-live="polite" className="mt-1 max-w-[240px] text-xs leading-snug text-white/70">
                 {yearReadout}
               </p>
             </div>
@@ -271,7 +271,7 @@ export function ClimateExperience() {
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none",
                       on
                         ? "border-sky-400/60 bg-sky-400/20 text-white"
-                        : "border-white/15 bg-black/45 text-white/60 hover:text-white",
+                        : "border-white/15 bg-black/45 text-white/70 hover:text-white",
                     )}
                   >
                     <Icon className="size-3.5" />
@@ -295,7 +295,7 @@ export function ClimateExperience() {
               <p className="mt-2 font-display text-[26px] leading-snug font-bold text-white">
                 {tc(`ch${activeChapter}.title`)}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
                 {tc(`ch${activeChapter}.lead`)}
               </p>
               <p className="mt-3 text-xs text-white/70">{t("dashboard.chapterHint")}</p>
@@ -343,7 +343,7 @@ export function ClimateExperience() {
 
         <ClimateChapters ctx={ctx} />
 
-        <p className="mt-12 border-t border-white/[0.07] pt-4 text-xs leading-relaxed text-white/35">
+        <p className="mt-12 border-t border-white/[0.07] pt-4 text-xs leading-relaxed text-white/70">
           {t("footerNote")}
         </p>
       </div>
