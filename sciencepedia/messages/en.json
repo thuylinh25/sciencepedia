@@ -1480,7 +1480,20 @@
     "roleLabel": "Role",
     "factsLabel": "What makes it special",
     "sourceLabel": "Source",
-    "creditBy": "3D model:"
+    "creditBy": "3D model:",
+    "dnaModelDetails": {
+      "line": "Model source: PDB 1BNA (RCSB PDB) • Public domain (CC0)",
+      "viewDetails": "View details",
+      "title": "Model details",
+      "coordinatesTitle": "Structure coordinates",
+      "coordinates": "This model was rebuilt from the coordinate data of PDB 1BNA — a 12-base-pair DNA segment with the sequence CGCGAATTCGCG (the classic Drew–Dickerson dodecamer). The hydrogen bonds are computed from the structure's coordinates (2 per A–T pair, 3 per G–C pair) and drawn as pale-yellow dashes. The molecular surface is split into parts by nearest atom — the same method as this site's other molecule models.",
+      "authorsTitle": "Authors",
+      "colouringTitle": "Colouring",
+      "colouring": "The bases are coloured by base type for learning — A green, T red, G yellow, C blue — not by atom as in the previous model.",
+      "pdbLinkTitle": "PDB link",
+      "licenceTitle": "Licence",
+      "licence": "Public domain (CC0), RCSB PDB."
+    }
   },
   "humanAtlas": {
     "title": "3D Human Body Atlas",

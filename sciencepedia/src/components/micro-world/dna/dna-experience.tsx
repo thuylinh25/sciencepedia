@@ -41,6 +41,7 @@ import { Button } from "@/components/ui/button";
 import { ModelLoaderOverlay } from "@/components/model-viewer/model-viewer-shell";
 import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
+import { DnaModelDetails } from "./dna-model-details";
 
 const DnaScene = dynamic(
   () => import("./dna-scene").then((mod) => mod.DnaScene),
@@ -701,21 +702,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         </div>
       </section>
 
-      <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-        {type.presentationNote &&
-          `${en ? type.presentationNote.en : type.presentationNote.vi} `}
-        {t("creditBy")}{" "}
-        <a
-          href={type.credit.url}
-          target="_blank"
-          rel="noreferrer"
-          className="underline underline-offset-2 hover:text-foreground"
-        >
-          “{type.credit.title}” — {type.credit.author}
-        </a>{" "}
-        ({type.credit.license},{" "}
-        {type.credit.url.includes("rcsb.org") ? "RCSB PDB" : type.credit.url}).
-      </p>
+      <DnaModelDetails type={type} />
     </div>
   );
 }
