@@ -3,7 +3,7 @@
  * không tài khoản, không máy chủ (cùng khuôn với `climate/birth-year.ts`).
  *
  * Đây là dữ liệu DẪN ĐƯỜNG (audit H5): hub hiện bộ đếm thụ động "Đã khám
- * phá X/27 mô hình" và dấu đã-xem trên thẻ. Không điểm số, không huy
+ * phá X/32 mô hình" và dấu đã-xem trên thẻ. Không điểm số, không huy
  * hiệu, không phần thưởng — đúng ràng buộc chủ sở hữu đã chốt khi gỡ
  * chế độ học tập của Bảng tuần hoàn và huy hiệu của Earth Climate.
  */

@@ -2102,6 +2102,636 @@
         "en": "Brain and spinal cord (central nervous system)",
         "vi": "Não và tuỷ sống (hệ thần kinh trung ương)"
       }
+    },
+    {
+      "accent": "#86b04c",
+      "credit": {
+        "author": "CVallance",
+        "license": "CC BY 4.0",
+        "title": "Plant Cell Organelles",
+        "url": "https://sketchfab.com/3d-models/plant-cell-organelles-e61e7bdf8c8449a583b364f05e70289b"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 4.3 (Eukaryotic Cells)",
+          "text": {
+            "en": "Unlike animal cells, plant cells have a rigid cell wall outside the membrane, made mostly of cellulose; it shapes, supports and protects the cell.",
+            "vi": "Khác tế bào động vật, tế bào thực vật có thành tế bào cứng nằm ngoài màng, cấu tạo chủ yếu từ cellulose; thành giúp định hình, nâng đỡ và bảo vệ tế bào."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4.3 (Eukaryotic Cells)",
+          "text": {
+            "en": "The central vacuole can take up most of a plant cell's volume; pressed full of water, it pushes the cytoplasm against the wall and keeps the plant firm (turgor pressure).",
+            "vi": "Không bào trung tâm có thể chiếm phần lớn thể tích tế bào thực vật; khi căng đầy nước, nó ép chất tế bào vào thành và giữ cây đứng vững (áp suất trương)."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4.4 (The Endomembrane System and Proteins)",
+          "text": {
+            "en": "The endoplasmic reticulum and Golgi apparatus form an assembly line: the ER builds proteins and lipids, and the Golgi finishes, sorts and ships them.",
+            "vi": "Lưới nội chất và bộ máy Golgi tạo thành một dây chuyền: lưới nội chất chế tạo protein và lipid, còn bộ máy Golgi hoàn thiện, phân loại và gửi chúng đi."
+          }
+        }
+      ],
+      "id": "plant-cell",
+      "model": "models/plant-cell.glb",
+      "name": {
+        "en": "Plant cell",
+        "vi": "Tế bào thực vật"
+      },
+      "parts": [
+        {
+          "id": "membrane",
+          "name": {
+            "en": "Cell membrane",
+            "vi": "Màng tế bào"
+          },
+          "note": {
+            "en": "The membrane wrapping the cell, controlling what passes in and out. In the source file the cell's outer boundary is this single piece — the rigid cellulose wall that lies outside the membrane in a real plant cell is not modelled separately.",
+            "vi": "Lớp màng bao quanh tế bào, kiểm soát các chất ra vào. Trong file gốc, ranh giới ngoài của tế bào chỉ gồm một mảnh duy nhất này — thành cellulose cứng nằm ngoài màng ở tế bào thực vật thật không được mô hình hoá riêng."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm",
+            "vi": "Chất tế bào"
+          },
+          "note": {
+            "en": "The gel-like interior in which all the organelles sit; here it is opened up by the model's cutaway so the inside can be seen.",
+            "vi": "Phần trong dạng gel, nơi mọi bào quan nằm; ở mô hình này nó được lộ ra nhờ mặt cắt bổ mở để ta nhìn được bên trong."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân"
+          },
+          "note": {
+            "en": "The control centre holding the cell's DNA; here it sits wrapped in endoplasmic reticulum, as in a real leaf cell.",
+            "vi": "Trung tâm điều khiển chứa ADN của tế bào; ở đây nhân nằm gọn trong lưới nội chất, như trong tế bào lá thật."
+          }
+        },
+        {
+          "id": "endoplasmic-reticulum",
+          "name": {
+            "en": "Endoplasmic reticulum",
+            "vi": "Lưới nội chất"
+          },
+          "note": {
+            "en": "A folded membrane system around the nucleus: flattened sacs studded with ribosomes (rough ER) for protein making, plus a tubular network reaching through the cell. The author left these meshes unnamed — they are identified here from their shape and position.",
+            "vi": "Hệ màng gấp nếp ôm quanh nhân: các túi dẹt bám ribosome (lưới nội chất hạt) để tổng hợp protein, cùng một mạng ống vươn khắp tế bào. Tác giả không đặt tên cho các lưới này — chúng được nhận diện ở đây qua hình dạng và vị trí."
+          }
+        },
+        {
+          "id": "ribosomes",
+          "name": {
+            "en": "Ribosomes",
+            "vi": "Ribosome"
+          },
+          "note": {
+            "en": "Tiny granules that build proteins — coating the rough ER and scattered through the cytoplasm.",
+            "vi": "Các hạt nhỏ xíu lắp ráp protein — bám đầy trên lưới nội chất hạt và rải rác trong chất tế bào."
+          }
+        },
+        {
+          "id": "chloroplast",
+          "name": {
+            "en": "Chloroplasts",
+            "vi": "Lục lạp"
+          },
+          "note": {
+            "en": "The green organelles where photosynthesis happens; inside each one, stacks of discs (grana) carry the chlorophyll. See the Chloroplast page for a single one opened up.",
+            "vi": "Bào quan xanh lá nơi diễn ra quang hợp; bên trong mỗi lục lạp, các chồng đĩa (grana) mang diệp lục. Xem trang Lục lạp để thấy một lục lạp được bổ mở."
+          }
+        },
+        {
+          "id": "mitochondria",
+          "name": {
+            "en": "Mitochondria",
+            "vi": "Ti thể"
+          },
+          "note": {
+            "en": "Bean-shaped power stations that release energy from food — plant cells need them alongside their chloroplasts.",
+            "vi": "Các 'nhà máy điện' hình hạt đậu giải phóng năng lượng từ thức ăn — tế bào thực vật cần chúng bên cạnh lục lạp."
+          }
+        },
+        {
+          "id": "golgi",
+          "name": {
+            "en": "Golgi apparatus",
+            "vi": "Bộ máy Golgi"
+          },
+          "note": {
+            "en": "Curved stacks of flattened sacs that finish, label and ship proteins and cell-wall materials.",
+            "vi": "Các chồng túi dẹt cong, nơi hoàn thiện, đóng gói và gửi đi protein cùng vật liệu làm thành tế bào."
+          }
+        },
+        {
+          "id": "vacuole",
+          "name": {
+            "en": "Central vacuole",
+            "vi": "Không bào trung tâm"
+          },
+          "note": {
+            "en": "The huge sap-filled sac filling much of the cell; its water pressure keeps the plant from wilting.",
+            "vi": "Túi chứa dịch khổng lồ chiếm phần lớn tế bào; áp lực nước của nó giữ cho cây không bị héo rũ."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This page recolours the model organelle by organelle (the original is textured with photos). Two centrosomes present in the source file have been removed — higher-plant cells do not have centrosomes.",
+        "vi": "Trang này tô lại mô hình theo từng bào quan (bản gốc dùng ảnh texture). Hai trung thể có trong file gốc đã được loại bỏ — tế bào thực vật bậc cao không có trung thể."
+      },
+      "role": {
+        "en": "It makes the plant's food by photosynthesis and releases oxygen; its huge central vacuole stores water and keeps the cell — and the plant — firm.",
+        "vi": "Tế bào quang hợp tạo thức ăn cho cây và nhả oxy; không bào trung tâm khổng lồ trữ nước, giữ cho tế bào — và cả cây — căng cứng."
+      },
+      "size": {
+        "en": "Typically 10–100 µm across",
+        "vi": "Thường rộng 10–100 µm"
+      },
+      "tagline": {
+        "en": "A green plant's cell — chloroplasts, a giant vacuole and a cellulose wall",
+        "vi": "Tế bào của cây xanh — có lục lạp, không bào khổng lồ và thành cellulose"
+      },
+      "where": {
+        "en": "In leaves and the green parts of plants, wherever light reaches.",
+        "vi": "Trong lá và các bộ phận xanh của cây, ở bất cứ đâu ánh sáng tới được."
+      }
+    },
+    {
+      "accent": "#1f9d63",
+      "credit": {
+        "author": "arloopa",
+        "license": "CC BY 4.0",
+        "title": "Chloroplast",
+        "url": "https://sketchfab.com/3d-models/chloroplast-30bc55b2f763415f9222f876c564be97"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 4.3 (Eukaryotic Cells)",
+          "text": {
+            "en": "A chloroplast has its own small circular DNA and ribosomes — evidence that it descends from a free-living photosynthetic bacterium captured by an early cell.",
+            "vi": "Lục lạp có ADN vòng nhỏ và ribosome riêng — bằng chứng cho thấy nó bắt nguồn từ một vi khuẩn quang hợp sống tự do bị tế bào sơ khai 'nuốt' vào."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 8.1 (Overview of Photosynthesis)",
+          "text": {
+            "en": "Photosynthesis in plants takes place mainly in leaves, inside chloroplasts: the organelle uses light to build sugars from carbon dioxide and water, releasing oxygen.",
+            "vi": "Ở cây xanh, quang hợp diễn ra chủ yếu trong lá, bên trong lục lạp: bào quan này dùng ánh sáng để tạo đường từ carbon dioxide và nước, đồng thời nhả oxy."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 8.2 (The Light-Dependent Reactions of Photosynthesis)",
+          "text": {
+            "en": "The light-dependent reactions run on the thylakoid membranes, where chlorophyll absorbs mostly blue and red light — green light is reflected, which is why leaves look green.",
+            "vi": "Pha sáng diễn ra trên màng thylakoid, nơi diệp lục hấp thụ chủ yếu ánh sáng xanh dương và đỏ — ánh sáng xanh lá bị phản xạ, vì thế lá trông có màu xanh."
+          }
+        }
+      ],
+      "id": "chloroplast",
+      "model": "models/chloroplast.glb",
+      "name": {
+        "en": "Chloroplast",
+        "vi": "Lục lạp"
+      },
+      "parts": [
+        {
+          "id": "envelope",
+          "name": {
+            "en": "Chloroplast envelope",
+            "vi": "Màng bao lục lạp"
+          },
+          "note": {
+            "en": "Two membranes sealing the organelle. The model is cut open, so the envelope appears as concentric shells at the cut rim.",
+            "vi": "Hai lớp màng bao kín bào quan. Mô hình được bổ mở nên màng bao hiện ra như các vỏ đồng tâm ở miệng cắt."
+          }
+        },
+        {
+          "id": "thylakoid",
+          "name": {
+            "en": "Thylakoid system",
+            "vi": "Hệ thylakoid"
+          },
+          "note": {
+            "en": "The inner membrane system: flat discs piled into stacks (grana) and long sheets linking them. Chlorophyll sits in these membranes, and this is where the light reactions run.",
+            "vi": "Hệ màng bên trong: các đĩa dẹt xếp chồng thành grana và các phiến dài nối chúng. Diệp lục nằm trên các màng này, và đây là nơi diễn ra pha sáng."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The source file names no parts (it uses a single material). The two groups on this page are separated by the model's geometry — the body-sized shells as the envelope, the discs and sheets inside as the thylakoid system. Some small fragments that could not be identified were left out. The stroma — the fluid filling the chloroplast — is the space around the thylakoids, not a separate solid, so it is not a clickable part.",
+        "vi": "File gốc không đặt tên bộ phận nào (chỉ dùng một vật liệu duy nhất). Hai nhóm trên trang này được phân loại theo hình dạng hình học của mô hình — các vỏ bao trọn thân là màng bao, các đĩa và phiến bên trong là hệ thylakoid. Một số mảnh nhỏ không nhận diện được đã được lược bỏ. Chất nền stroma — phần dịch lấp đầy lục lạp — là không gian bao quanh hệ thylakoid chứ không phải một khối rắn riêng, nên không bấm chọn được."
+      },
+      "role": {
+        "en": "It runs photosynthesis: capturing light energy in its thylakoid membranes and using it to build sugars from carbon dioxide and water.",
+        "vi": "Nó thực hiện quang hợp: thu giữ năng lượng ánh sáng trên các màng thylakoid và dùng nó để tạo đường từ khí carbon dioxide và nước."
+      },
+      "size": {
+        "en": "About 2–10 µm long",
+        "vi": "Dài khoảng 2–10 µm"
+      },
+      "tagline": {
+        "en": "The organelle that turns sunlight into food",
+        "vi": "Bào quan biến ánh sáng mặt trời thành thức ăn"
+      },
+      "where": {
+        "en": "Inside the cells of leaves and other green parts of plants and algae.",
+        "vi": "Bên trong tế bào của lá và các bộ phận xanh khác của cây và tảo."
+      }
+    },
+    {
+      "accent": "#ca8a04",
+      "credit": {
+        "author": "kurtcruz",
+        "license": "CC BY 4.0",
+        "title": "Bacterial Cell Model",
+        "url": "https://sketchfab.com/3d-models/bacterial-cell-model-d8d0207a54b443f68c24deb7673d5f55"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 4.2 (Prokaryotic Cells)",
+          "text": {
+            "en": "Prokaryotic cells have no membrane-bound nucleus: their DNA lies coiled in a central region called the nucleoid.",
+            "vi": "Tế bào nhân sơ không có nhân màng bao: ADN của chúng nằm cuộn trong một vùng ở trung tâm gọi là vùng nhân (nucleoid)."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 22.2 (Structure of Prokaryotes)",
+          "text": {
+            "en": "Most bacteria are wrapped in a cell wall that protects the cell and gives it its shape — rod, sphere or spiral.",
+            "vi": "Hầu hết vi khuẩn được bao bọc bởi thành tế bào, giúp bảo vệ và định hình tế bào — dạng que, cầu hoặc xoắn."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 22.2 (Structure of Prokaryotes)",
+          "text": {
+            "en": "Many bacteria swim with a rotating flagellum and stick to surfaces with short hair-like pili; some also carry plasmids — small DNA rings with extra genes.",
+            "vi": "Nhiều vi khuẩn bơi bằng một chiếc roi quay và bám vào bề mặt bằng các lông nhung ngắn; một số còn mang plasmid — các vòng ADN nhỏ chứa gen bổ sung."
+          }
+        }
+      ],
+      "id": "bacterium",
+      "model": "models/bacterium.glb",
+      "name": {
+        "en": "Bacterium",
+        "vi": "Vi khuẩn"
+      },
+      "parts": [
+        {
+          "id": "cell-envelope",
+          "name": {
+            "en": "Cell envelope (wall + membrane)",
+            "vi": "Vỏ tế bào (thành + màng)"
+          },
+          "note": {
+            "en": "The bacterium's outer casing — cell wall and cell membrane. In this model they are drawn as one layered shell and cannot be separated.",
+            "vi": "Vỏ bọc ngoài của vi khuẩn — thành tế bào và màng tế bào. Trong mô hình này, chúng được vẽ liền thành một vỏ nhiều lớp, không tách riêng được."
+          }
+        },
+        {
+          "id": "cytoplasm",
+          "name": {
+            "en": "Cytoplasm",
+            "vi": "Chất tế bào"
+          },
+          "note": {
+            "en": "The cell's interior, holding the nucleoid and ribosomes; the model is sliced lengthwise, so the cytoplasm appears as a flat cut surface.",
+            "vi": "Phần trong của tế bào, chứa vùng nhân và ribosome; mô hình được bổ dọc nên chất tế bào hiện ra như một mặt cắt phẳng."
+          }
+        },
+        {
+          "id": "nucleoid",
+          "name": {
+            "en": "Nucleoid (DNA)",
+            "vi": "Vùng nhân (ADN)"
+          },
+          "note": {
+            "en": "One long DNA molecule coiled into a tangle, with no membrane around it — bacteria have no true nucleus.",
+            "vi": "Một phân tử ADN dài cuộn thành đám rối, không có màng bao quanh — vi khuẩn không có nhân thật."
+          }
+        },
+        {
+          "id": "plasmid",
+          "name": {
+            "en": "Plasmid",
+            "vi": "Plasmid"
+          },
+          "note": {
+            "en": "A small separate DNA ring; plasmids often carry extra genes, such as antibiotic-resistance genes.",
+            "vi": "Một vòng ADN nhỏ tách riêng khỏi vùng nhân; plasmid thường mang gen phụ, ví dụ gen kháng kháng sinh."
+          }
+        },
+        {
+          "id": "ribosomes",
+          "name": {
+            "en": "Ribosomes",
+            "vi": "Ribosome"
+          },
+          "note": {
+            "en": "Small granules scattered through the cytoplasm — the protein-building sites; a bacterial cell holds thousands of them.",
+            "vi": "Các hạt nhỏ rải khắp chất tế bào — nơi tổng hợp protein; một tế bào vi khuẩn chứa hàng nghìn ribosome như vậy."
+          }
+        },
+        {
+          "id": "pili",
+          "name": {
+            "en": "Pili",
+            "vi": "Lông nhung (pili)"
+          },
+          "note": {
+            "en": "Hundreds of short hair-like pili coat the surface, helping the bacterium stick to surfaces and to other cells.",
+            "vi": "Hàng trăm sợi lông ngắn (pili) phủ trên bề mặt, giúp vi khuẩn bám vào các bề mặt và vào tế bào khác."
+          }
+        },
+        {
+          "id": "flagellum",
+          "name": {
+            "en": "Flagellum",
+            "vi": "Roi (flagellum)"
+          },
+          "note": {
+            "en": "The long flagellum at one pole of the cell; it spins like a propeller to push the bacterium through liquid. In this model the author drew it as a curved ribbon.",
+            "vi": "Chiếc roi dài ở một đầu tế bào; nó quay như chân vịt để đẩy vi khuẩn bơi trong chất lỏng. Trong mô hình này, tác giả vẽ roi dưới dạng một dải cong."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The source model (built in Tinkercad) names none of its parts; every group on this page was identified by isolating each mesh of the file and inspecting its shape. Five identical smooth spheres in the file could not be matched to any verifiable structure and were left out. The model is a lengthwise section, made to show the inside.",
+        "vi": "Mô hình gốc (dựng bằng Tinkercad) không đặt tên bộ phận nào; mọi nhóm trên trang này được nhận diện bằng cách tách từng khối của file và xem xét hình dạng của chúng. Năm khối cầu nhẵn giống hệt nhau trong file không đối chiếu được với cấu trúc xác thực nào nên đã được lược bỏ. Mô hình là một mặt cắt dọc, được làm để lộ phần bên trong."
+      },
+      "role": {
+        "en": "Bacteria recycle nutrients, fix nitrogen, ferment food — and some cause disease. This model shows the standard kit of a rod-shaped bacterium (a bacillus).",
+        "vi": "Vi khuẩn tái chế chất dinh dưỡng, cố định đạm, lên men thức ăn — và một số gây bệnh. Mô hình này cho thấy bộ trang bị chuẩn của một trực khuẩn (bacillus)."
+      },
+      "size": {
+        "en": "About 1–3 µm long (this rod form)",
+        "vi": "Dài khoảng 1–3 µm (dạng trực khuẩn này)"
+      },
+      "tagline": {
+        "en": "A single-celled prokaryote with no nucleus",
+        "vi": "Sinh vật đơn bào nhân sơ, không có nhân thật"
+      },
+      "where": {
+        "en": "Almost everywhere: soil, water, air — and on and inside the human body.",
+        "vi": "Hầu như khắp nơi: đất, nước, không khí — và trên cũng như trong cơ thể người."
+      }
+    },
+    {
+      "accent": "#e07856",
+      "credit": {
+        "author": "Glasgow Life Sciences",
+        "license": "CC BY 4.0",
+        "title": "Herpes Simplex Virus (Sectioned)",
+        "url": "https://sketchfab.com/3d-models/herpes-simplex-virus-sectioned-57d70f09825f437595f51ae6cf7d4e6e"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 21.1 (Viral Evolution, Morphology, and Classification)",
+          "text": {
+            "en": "A virus is not a cell: it is genetic material in a protein coat (the capsid), sometimes wrapped in a membrane envelope — it has no cytoplasm and no ribosomes of its own.",
+            "vi": "Virus không phải tế bào: nó chỉ là vật chất di truyền trong một vỏ protein (capsid), đôi khi thêm một màng bao — không có chất tế bào và không có ribosome riêng."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 21.2 (Virus Infections and Hosts)",
+          "text": {
+            "en": "Herpes simplex is an enveloped virus with a double-stranded DNA genome; after an infection it can stay latent inside nerve cells for years and reactivate later.",
+            "vi": "Herpes simplex là virus có màng bao với bộ gen ADN sợi kép; sau khi nhiễm, nó có thể nằm im trong tế bào thần kinh nhiều năm rồi tái hoạt động."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 21.2 (Virus Infections and Hosts)",
+          "text": {
+            "en": "Enveloped viruses enter cells by fusing their envelope with the cell's membrane, using the glycoprotein spikes studding their surface.",
+            "vi": "Virus có màng bao xâm nhập tế bào bằng cách hòa màng bao của chúng với màng tế bào, nhờ các gai glycoprotein phủ trên bề mặt."
+          }
+        }
+      ],
+      "id": "herpes-simplex-virus",
+      "model": "models/herpes-simplex-virus.glb",
+      "name": {
+        "en": "Herpes simplex virus",
+        "vi": "Virus herpes simplex"
+      },
+      "parts": [
+        {
+          "id": "envelope",
+          "name": {
+            "en": "Envelope",
+            "vi": "Màng bao"
+          },
+          "note": {
+            "en": "A membrane the virus takes from its host cell as it buds out. Only half of it is present in this sectioned model.",
+            "vi": "Lớp màng virus lấy từ tế bào chủ khi nó thoát ra. Trong mô hình bổ đôi này, chỉ một nửa màng bao hiện diện."
+          }
+        },
+        {
+          "id": "spike-gb",
+          "name": {
+            "en": "Glycoprotein B (gB)",
+            "vi": "Glycoprotein B (gB)"
+          },
+          "note": {
+            "en": "One of the envelope's spike proteins; gB carries out the fusion of the envelope with a host cell's membrane.",
+            "vi": "Một trong các protein gai của màng bao; gB thực hiện việc hòa màng bao với màng của tế bào chủ."
+          }
+        },
+        {
+          "id": "spike-gd",
+          "name": {
+            "en": "Glycoprotein D (gD)",
+            "vi": "Glycoprotein D (gD)"
+          },
+          "note": {
+            "en": "The spike that first locks onto receptors on the host cell's surface — the opening step of an infection.",
+            "vi": "Chiếc gai đầu tiên gắn vào thụ thể trên bề mặt tế bào chủ — bước mở đầu của quá trình nhiễm trùng."
+          }
+        },
+        {
+          "id": "spike-ghl",
+          "name": {
+            "en": "Glycoprotein H–L (gH–gL)",
+            "vi": "Glycoprotein H–L (gH–gL)"
+          },
+          "note": {
+            "en": "A two-part spike complex that works with gB in the membrane fusion letting the virus in.",
+            "vi": "Phức hợp gai hai thành phần, phối hợp với gB trong quá trình hòa màng để virus xâm nhập."
+          }
+        },
+        {
+          "id": "tegument",
+          "name": {
+            "en": "Tegument",
+            "vi": "Lớp tegument"
+          },
+          "note": {
+            "en": "The protein layer between capsid and envelope, packed with ready-made viral proteins for the moment a new cell is infected.",
+            "vi": "Lớp protein đệm giữa capsid và màng bao, chứa sẵn các protein của virus để dùng ngay khi xâm nhập tế bào mới."
+          }
+        },
+        {
+          "id": "capsid",
+          "name": {
+            "en": "Capsid",
+            "vi": "Capsid"
+          },
+          "note": {
+            "en": "The icosahedral protein shell protecting the virus's DNA genome. In this sectioned model the DNA inside the capsid is not drawn.",
+            "vi": "Vỏ protein hình khối 20 mặt bảo vệ bộ gen ADN của virus. Trong mô hình bổ đôi này, phần ADN bên trong capsid không được vẽ."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "The model shows a half-sectioned particle so the inner layers are visible; an intact virion is a roughly spherical particle fully covered in spikes. The source file contains no model of the DNA genome — in the real virus a double-stranded DNA molecule lies inside the capsid, but it is not drawn here.",
+        "vi": "Mô hình trình bày một hạt virus bổ đôi để lộ các lớp bên trong; hạt virus nguyên vẹn ngoài đời là một khối gần tròn phủ kín gai. File gốc không chứa mô hình bộ gen ADN — ở virus thật, một phân tử ADN sợi kép nằm bên trong capsid, nhưng nó không được vẽ ở đây."
+      },
+      "role": {
+        "en": "Like all viruses it cannot copy itself: it must enter a living cell and borrow that cell's machinery to make new virus particles.",
+        "vi": "Như mọi virus, nó không tự nhân lên được: phải xâm nhập một tế bào sống và mượn bộ máy của tế bào đó để tạo hạt virus mới."
+      },
+      "size": {
+        "en": "About 150–200 nm across",
+        "vi": "Đường kính khoảng 150–200 nm"
+      },
+      "tagline": {
+        "en": "An enveloped virus, shown cut in half",
+        "vi": "Một virus có màng bao, được trình bày bổ đôi"
+      },
+      "where": {
+        "en": "Herpes simplex infects skin and mucous membranes and hides in nerve cells; type 1 usually affects the mouth, type 2 the genitals.",
+        "vi": "Herpes simplex nhiễm vào da và niêm mạc rồi ẩn nấp trong tế bào thần kinh; típ 1 thường gây bệnh ở miệng, típ 2 ở bộ phận sinh dục."
+      }
+    },
+    {
+      "accent": "#43a047",
+      "credit": {
+        "author": "NIH 3D",
+        "license": "Public Domain",
+        "title": "Chlorophyll a · ChemSpider 16736115",
+        "url": "https://3d.nih.gov/entries/3DPX-008611"
+      },
+      "facts": [
+        {
+          "source": "PubChem, Chlorophyll A (CID 6478)",
+          "text": {
+            "en": "Chlorophyll a has the formula C₅₅H₇₂MgN₄O₅: a magnesium ion held at the centre of a nitrogen-containing ring, with a long hydrocarbon tail (the phytyl chain) anchoring it in the membrane.",
+            "vi": "Diệp lục a có công thức C₅₅H₇₂MgN₄O₅: một ion magie được giữ ở trung tâm một vòng chứa nitơ, cùng một đuôi hydrocarbon dài (chuỗi phytyl) neo nó vào màng."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 8.2 (The Light-Dependent Reactions of Photosynthesis)",
+          "text": {
+            "en": "Chlorophyll a absorbs light mainly in the blue and red parts of the spectrum and reflects green — the reason plants look green.",
+            "vi": "Diệp lục a hấp thụ ánh sáng chủ yếu ở vùng xanh dương và đỏ của quang phổ và phản xạ ánh sáng xanh lá — lý do cây cối có màu xanh."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 8.2 (The Light-Dependent Reactions of Photosynthesis)",
+          "text": {
+            "en": "Chlorophyll a is the pigment at the reaction centres of both photosystems — the molecule that hands light energy into the chemistry of photosynthesis.",
+            "vi": "Diệp lục a là sắc tố nằm tại trung tâm phản ứng của cả hai hệ quang — phân tử trao năng lượng ánh sáng vào các phản ứng hoá học của quang hợp."
+          }
+        }
+      ],
+      "id": "chlorophyll-a",
+      "model": "models/chlorophyll-a.glb",
+      "name": {
+        "en": "Chlorophyll a",
+        "vi": "Diệp lục a"
+      },
+      "parts": [
+        {
+          "id": "carbon",
+          "name": {
+            "en": "Carbon",
+            "vi": "Carbon"
+          },
+          "note": {
+            "en": "55 carbon atoms (dark grey) forming the ring skeleton and the long phytyl tail.",
+            "vi": "55 nguyên tử carbon (xám đậm) tạo khung vòng và chiếc đuôi phytyl dài."
+          }
+        },
+        {
+          "id": "oxygen",
+          "name": {
+            "en": "Oxygen",
+            "vi": "Oxy"
+          },
+          "note": {
+            "en": "5 oxygen atoms (red), at the ring's edge and in the tail's anchor.",
+            "vi": "5 nguyên tử oxy (đỏ), ở rìa vòng và ở điểm neo của đuôi."
+          }
+        },
+        {
+          "id": "nitrogen",
+          "name": {
+            "en": "Nitrogen",
+            "vi": "Nitơ"
+          },
+          "note": {
+            "en": "4 nitrogen atoms (blue) inside the ring, all pointing at the centre.",
+            "vi": "4 nguyên tử nitơ (xanh dương) trong vòng, đều hướng vào trung tâm."
+          }
+        },
+        {
+          "id": "magnesium",
+          "name": {
+            "en": "Magnesium",
+            "vi": "Magie"
+          },
+          "note": {
+            "en": "The single magnesium ion at the very centre of the ring — the point where light energy is first captured.",
+            "vi": "Ion magie duy nhất ở chính giữa vòng — điểm đầu tiên tiếp nhận năng lượng ánh sáng."
+          }
+        },
+        {
+          "id": "bonds",
+          "name": {
+            "en": "Covalent bonds",
+            "vi": "Liên kết cộng hoá trị"
+          },
+          "note": {
+            "en": "The covalent bonds (grey sticks) holding the molecule's frame together.",
+            "vi": "Các liên kết cộng hoá trị (que xám) giữ khung phân tử."
+          }
+        },
+        {
+          "id": "coordination",
+          "name": {
+            "en": "Coordination bonds",
+            "vi": "Liên kết phối trí"
+          },
+          "note": {
+            "en": "Four coordination bonds (striped violet sticks): the grip of the four nitrogens on the magnesium ion.",
+            "vi": "Bốn liên kết phối trí (que vằn tím): cách bốn nguyên tử nitơ 'nắm giữ' ion magie."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "A ball-and-stick model from NIH 3D (structure: ChemSpider 16736115). By NIH 3D convention the hydrogen atoms are not drawn: the real molecule is C₅₅H₇₂MgN₄O₅, and the 65 balls here are its heavy atoms — 55 carbon, 5 oxygen, 4 nitrogen and 1 magnesium, exactly as counted from the file.",
+        "vi": "Mô hình bi-và-que từ NIH 3D (cấu trúc: ChemSpider 16736115). Theo quy ước của NIH 3D, các nguyên tử hydro không được vẽ: phân tử thật có công thức C₅₅H₇₂MgN₄O₅, và 65 quả cầu ở đây là các nguyên tử nặng của nó — 55 carbon, 5 oxy, 4 nitơ và 1 magie, đúng như đếm được từ file."
+      },
+      "role": {
+        "en": "It is the main light-harvesting pigment of photosynthesis: it absorbs blue and red light and passes the energy on to the reaction centres that drive sugar-making.",
+        "vi": "Đây là sắc tố thu sáng chính của quang hợp: nó hấp thụ ánh sáng xanh dương và đỏ, rồi truyền năng lượng tới các trung tâm phản ứng thúc đẩy việc tạo đường."
+      },
+      "size": {
+        "en": "About 2–3 nm long, most of it the tail",
+        "vi": "Dài khoảng 2–3 nm, phần lớn là chiếc đuôi"
+      },
+      "tagline": {
+        "en": "The green pigment that catches sunlight",
+        "vi": "Sắc tố xanh lá thu giữ ánh sáng mặt trời"
+      },
+      "where": {
+        "en": "In the thylakoid membranes of chloroplasts, in plants, algae and cyanobacteria.",
+        "vi": "Trên màng thylakoid của lục lạp, ở thực vật, tảo và vi khuẩn lam."
+      }
     }
   ]
 }

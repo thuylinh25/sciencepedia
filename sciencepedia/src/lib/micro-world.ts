@@ -16,6 +16,8 @@ export type MicroGroupId =
   | "blood-immunity"
   | "nervous-sensory"
   | "muscle-bone-reproduction"
+  | "plants-photosynthesis"
+  | "microbes-viruses"
   | "molecules";
 
 export type MicroModel = {
@@ -512,6 +514,88 @@ export const MICRO_MODELS: MicroModel[] = [
     image: assetUrl("explore/oligodendrocyte.jpg"),
     color: "#46d17c",
   },
+  {
+    id: "plant-cell",
+    group: "plants-photosynthesis",
+    href: "/micro-world/plant-cell",
+    status: "live",
+    name: "Tế bào thực vật",
+    nameEn: "Plant Cell",
+    scale: "~10–100 µm",
+    scaleEn: "~10–100 µm",
+    blurb:
+      "Tế bào của cây xanh với đầy đủ bào quan: nhân nép trong lưới nội chất, các lục lạp chứa chồng grana, không bào trung tâm khổng lồ và bộ máy Golgi — bấm vào từng phần để xem.",
+    blurbEn:
+      "A green plant's cell with its full organelle set: the nucleus nestled in the endoplasmic reticulum, chloroplasts full of grana stacks, a giant central vacuole and the Golgi apparatus — click each part to explore.",
+    image: assetUrl("explore/plant-cell.jpg"),
+    color: "#86b04c",
+  },
+  {
+    id: "chloroplast",
+    group: "plants-photosynthesis",
+    href: "/micro-world/chloroplast",
+    status: "live",
+    name: "Lục lạp",
+    nameEn: "Chloroplast",
+    scale: "~2–10 µm",
+    scaleEn: "~2–10 µm",
+    blurb:
+      "Bào quan quang hợp tách ra khỏi tế bào: một vỏ màng kép được bổ mở, bên trong là các chồng đĩa thylakoid (grana) — nơi ánh sáng được thu giữ.",
+    blurbEn:
+      "The photosynthesis organelle on its own: a double-membrane envelope cut open to reveal stacks of thylakoid discs (grana) — where light is captured.",
+    image: assetUrl("explore/chloroplast.jpg"),
+    color: "#1f9d63",
+  },
+  {
+    id: "bacterium",
+    group: "microbes-viruses",
+    href: "/micro-world/bacterium",
+    status: "live",
+    name: "Vi khuẩn",
+    nameEn: "Bacterium",
+    scale: "~1–3 µm",
+    scaleEn: "~1–3 µm",
+    blurb:
+      "Một trực khuẩn bổ dọc: không có nhân màng bao — ADN cuộn thành vùng nhân ở giữa, ribosome rải khắp bào tương, bên ngoài là vỏ tế bào, hàng trăm lông nhung và một chiếc roi bơi.",
+    blurbEn:
+      "A rod bacterium sliced lengthwise: no membrane-bound nucleus — its DNA is coiled into a central nucleoid, ribosomes fill the cytoplasm, and outside sit the cell envelope, hundreds of pili and a swimming flagellum.",
+    image: assetUrl("explore/bacterium.jpg"),
+    color: "#ca8a04",
+  },
+  {
+    id: "herpes-simplex-virus",
+    group: "microbes-viruses",
+    href: "/micro-world/herpes-simplex-virus",
+    status: "live",
+    name: "Virus herpes simplex",
+    nameEn: "Herpes Simplex Virus",
+    scale: "~150–200 nm",
+    scaleEn: "~150–200 nm",
+    blurb:
+      "Hạt virus herpes simplex bổ đôi: capsid protein ở lõi, lớp tegument đệm, màng bao và các gai glycoprotein gB, gD, gH–gL — virus không phải là tế bào sống.",
+    blurbEn:
+      "A herpes simplex virus particle cut in half: a protein capsid at the core, the tegument layer, an envelope and gB, gD and gH–gL glycoprotein spikes — a virus is not a living cell.",
+    image: assetUrl("explore/herpes-simplex-virus.jpg"),
+    color: "#e07856",
+    cardAngle: 0.7,
+    detailAngle: 0.7,
+  },
+  {
+    id: "chlorophyll-a",
+    group: "molecules",
+    href: "/micro-world/chlorophyll-a",
+    status: "live",
+    name: "Diệp lục a",
+    nameEn: "Chlorophyll a",
+    scale: "~2–3 nm",
+    scaleEn: "~2–3 nm",
+    blurb:
+      "Phân tử sắc tố làm lá có màu xanh: một vòng porphyrin giữ ion magie ở trung tâm, hấp thụ ánh sáng xanh dương và đỏ để phục vụ quang hợp.",
+    blurbEn:
+      "The pigment molecule that makes leaves green: a porphyrin ring holding a magnesium ion at its centre, absorbing blue and red light for photosynthesis.",
+    image: assetUrl("explore/chlorophyll-a.jpg"),
+    color: "#43a047",
+  },
 ];
 
 export function microModelById(id: string): MicroModel | undefined {
@@ -588,6 +672,29 @@ export const MICRO_GROUPS: MicroGroup[] = [
     ],
   },
   {
+    id: "plants-photosynthesis",
+    name: "Thực vật & quang hợp",
+    nameEn: "Plants & Photosynthesis",
+    description: "Tế bào của cây xanh và bào quan biến ánh sáng thành thức ăn",
+    descriptionEn:
+      "The cells of green plants and the organelle that turns light into food",
+    range: "~2–100 µm",
+    rangeEn: "~2–100 µm",
+    modelIds: ["plant-cell", "chloroplast"],
+  },
+  {
+    id: "microbes-viruses",
+    name: "Vi sinh vật & virus",
+    nameEn: "Microbes & Viruses",
+    description:
+      "Vi khuẩn là tế bào sống đơn bào; virus không phải tế bào sống — chúng chỉ là hạt mang vật chất di truyền trong vỏ protein.",
+    descriptionEn:
+      "Bacteria are single-celled living organisms; viruses are not living cells — just particles carrying genetic material in a protein shell.",
+    range: "~0,15–3 µm",
+    rangeEn: "~0.15–3 µm",
+    modelIds: ["bacterium", "herpes-simplex-virus"],
+  },
+  {
     id: "molecules",
     name: "Phân tử & cỗ máy phân tử",
     nameEn: "Molecules & Molecular Machines",
@@ -604,6 +711,7 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "insulin",
       "antibody",
       "spike-protein",
+      "chlorophyll-a",
     ],
   },
 ];
