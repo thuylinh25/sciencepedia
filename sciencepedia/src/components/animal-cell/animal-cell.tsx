@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 
 import { assetUrl } from "@/lib/asset";
 import {
@@ -12,8 +11,22 @@ import {
   type OrganelleArticle,
 } from "@/lib/cell/organelles";
 import type { ModelFraming } from "@/components/model-viewer/model-scene";
-import { ModelViewerShell } from "@/components/model-viewer/model-viewer-shell";
+import {
+  ModelLoaderOverlay,
+  ModelViewerShell,
+} from "@/components/model-viewer/model-viewer-shell";
 import { OrganellePanel } from "./organelle-panel";
+
+/**
+ * Màn chờ khi chunk cảnh 3D đang tải: dùng đúng lớp phủ tải của vỏ xem
+ * mô hình (khung xương + nhãn) với cùng nhãn `loadingModel` mà trang
+ * truyền cho vỏ, thay cho spinner + "…" tự chế trước đây (audit H-8).
+ * Cần là component riêng vì nhãn lấy qua hook bản địa hoá.
+ */
+function SceneLoadingFallback() {
+  const t = useTranslations("cell");
+  return <ModelLoaderOverlay label={t("loadingModel")} />;
+}
 
 const MODEL_URL = assetUrl("models/animal-cell.glb");
 
@@ -30,14 +43,7 @@ const ModelScene = dynamic(
     ),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#030817]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
-          <Loader2 className="size-4 animate-spin" />
-          …
-        </span>
-      </div>
-    ),
+    loading: () => <SceneLoadingFallback />,
   },
 );
 

@@ -3,15 +3,28 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 
 import type { Locale } from "@/i18n/routing";
 import { assetUrl } from "@/lib/asset";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import type { CellType } from "@/lib/cell/cell-types";
 import type { ModelFraming } from "@/components/model-viewer/model-scene";
-import { ModelViewerShell } from "@/components/model-viewer/model-viewer-shell";
+import {
+  ModelLoaderOverlay,
+  ModelViewerShell,
+} from "@/components/model-viewer/model-viewer-shell";
 import { CellTypePanel } from "./cell-type-panel";
+
+/**
+ * Màn chờ khi chunk cảnh 3D đang tải: dùng đúng lớp phủ tải của vỏ xem
+ * mô hình (khung xương + nhãn) với cùng nhãn `loadingModel` mà trang
+ * truyền cho vỏ, thay cho spinner + "…" tự chế trước đây (audit H-8).
+ * Cần là component riêng vì nhãn lấy qua hook bản địa hoá.
+ */
+function SceneLoadingFallback() {
+  const t = useTranslations("cellType");
+  return <ModelLoaderOverlay label={t("loadingModel")} />;
+}
 
 /**
  * Cảnh 3D chỉ chạy ở trình duyệt (WebGL) — nạp động với ssr: false. Cảnh
@@ -26,14 +39,7 @@ const ModelScene = dynamic(
     ),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#030817]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
-          <Loader2 className="size-4 animate-spin" />
-          …
-        </span>
-      </div>
-    ),
+    loading: () => <SceneLoadingFallback />,
   },
 );
 

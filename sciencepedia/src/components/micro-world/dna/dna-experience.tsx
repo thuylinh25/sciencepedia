@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
-  Loader2,
   Pause,
   Play,
   RotateCcw,
@@ -43,18 +42,23 @@ import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
 import { DnaModelDetails } from "./dna-model-details";
 
+/**
+ * Màn chờ khi chunk cảnh 3D đang tải: dùng đúng lớp phủ tải của trang
+ * mô hình (khung xương + nhãn) với cùng nhãn `loadingModel` (namespace
+ * `cellType`) mà trải nghiệm đã dùng cho lớp phủ trong khung, thay cho
+ * spinner + "…" tự chế trước đây (audit H-8). Cần là component riêng vì
+ * nhãn lấy qua hook bản địa hoá.
+ */
+function SceneLoadingFallback() {
+  const t = useTranslations("cellType");
+  return <ModelLoaderOverlay label={t("loadingModel")} />;
+}
+
 const DnaScene = dynamic(
   () => import("./dna-scene").then((mod) => mod.DnaScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#030817]">
-        <span className="flex items-center gap-3 text-sm text-white/60">
-          <Loader2 className="size-4 animate-spin" />
-          …
-        </span>
-      </div>
-    ),
+    loading: () => <SceneLoadingFallback />,
   },
 );
 
@@ -637,7 +641,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         <h2 className="font-display text-2xl font-bold tracking-tight">
           {txt(DNA_UI.exploreNextTitle)}
         </h2>
-        <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
+        <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
           <div className="w-44 shrink-0 rounded-3xl border border-amber-300/50 bg-amber-400/10 p-4 lg:w-auto">
             <p className="text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
               {txt(DNA_UI.youAreHere)}
@@ -660,19 +664,6 @@ export function DnaExperience({ type }: { type: CellType }) {
                 : "Một đoạn DNA có “nghĩa” — thuật ngữ"}
             </p>
           </Link>
-          <div className="w-44 shrink-0 rounded-3xl border border-dashed p-4 opacity-55 lg:w-auto">
-            <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-              {txt(DNA_UI.comingSoon)}
-            </p>
-            <p className="mt-1.5 font-display text-lg font-bold">
-              {en ? "Chromosome" : "Nhiễm sắc thể"}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {en
-                ? "No page or model yet — DNA packed for cell division"
-                : "Chưa có trang/mô hình — DNA đóng gói khi tế bào phân chia"}
-            </p>
-          </div>
           <Link
             href="/animal-cell"
             className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
