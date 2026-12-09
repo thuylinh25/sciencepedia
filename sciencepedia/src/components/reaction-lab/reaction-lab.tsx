@@ -39,23 +39,36 @@ import {
 } from "@/lib/reaction-lab/content";
 import type { DepthLevel, LocalizedText } from "@/lib/reaction-lab/content";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
-import { WebGLGate } from "@/components/tools/shell-kit";
+import {
+  SceneLoadOverlay,
+  STAGE_BAR_DARK,
+  STAGE_DARK,
+  WebGLGate,
+} from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
 import { ELEMENT_COLORS } from "./lab-scene";
 import type { StageSpec } from "./lab-scene";
+
+/** Màn hình chờ khi chunk cảnh 3D đang nạp: spinner + nhãn dịch sẵn
+ * (`loadingScene`) thay cho dấu "…" trần của bản đầu (kiểm toán
+ * 2026-12-09, H-8: mọi bề mặt mô hình phải nói rõ đang tải gì). */
+function LabSceneFallback() {
+  const t = useTranslations("reactionLab");
+  return (
+    <div className="grid h-full w-full place-items-center">
+      <span className="flex items-center gap-3 text-sm text-white/70">
+        <Loader2 className="size-4 animate-spin" />
+        {t("loadingScene")}
+      </span>
+    </div>
+  );
+}
 
 const LabScene = dynamic(
   () => import("./lab-scene").then((mod) => mod.LabScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center">
-        <span className="flex items-center gap-3 text-sm text-white/70">
-          <Loader2 className="size-4 animate-spin" />
-          …
-        </span>
-      </div>
-    ),
+    loading: () => <LabSceneFallback />,
   },
 );
 
@@ -195,9 +208,14 @@ export function ReactionLab() {
         : null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#030817] text-slate-100 shadow-2xl">
+    <div className={cn(STAGE_DARK, "overflow-hidden")}>
       {/* Thanh tiêu đề trong ứng dụng */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-white/10 bg-[#0D1730]/85 px-4 py-3">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-3 border-b px-4 py-3",
+          STAGE_BAR_DARK,
+        )}
+      >
         <span className="grid size-8 flex-none place-items-center rounded-lg bg-gradient-to-br from-cyan-700 to-cyan-400 text-white">
           <FlaskConical className="size-4.5" />
         </span>
@@ -283,6 +301,7 @@ export function ReactionLab() {
                 rustCaption={t("rustCaption")}
                 angleLabel={locale === "en" ? "104.5°" : "104,5°"}
               />
+              <SceneLoadOverlay label={t("loadingScene")} variant="pill" />
             </WebGLGate>
 
             {/* Khay nguyên tử đã chọn */}
@@ -384,7 +403,12 @@ export function ReactionLab() {
         </section>
 
         {/* Thanh phương trình */}
-        <div className="order-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-white/10 bg-[#0D1730]/85 px-4 py-3 lg:col-span-3 lg:row-start-2">
+        <div
+          className={cn(
+            "order-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t px-4 py-3 lg:col-span-3 lg:row-start-2",
+            STAGE_BAR_DARK,
+          )}
+        >
           {barReaction ? (
             <>
               <EquationLine
@@ -503,7 +527,13 @@ function ElementStrip({
   }, [search]);
 
   return (
-    <aside className="order-1 border-b border-white/10 bg-[#0D1730]/55 lg:col-start-1 lg:row-start-1 lg:border-b-0 lg:border-r">
+    <aside
+      className={cn(
+        "order-1 border-b lg:col-start-1 lg:row-start-1 lg:border-b-0 lg:border-r",
+        STAGE_BAR_DARK,
+        "bg-[#0D1730]/55",
+      )}
+    >
       <div className="flex flex-col gap-3 p-3">
         <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-[12.5px] text-slate-400 focus-within:border-cyan-300/50">
           <Search className="size-3.5 flex-none" />
@@ -681,7 +711,13 @@ function EducationPanel({
   );
 
   return (
-    <aside className="order-4 flex flex-col border-t border-white/10 bg-[#0D1730]/92 p-4 lg:col-start-3 lg:row-start-1 lg:border-l lg:border-t-0">
+    <aside
+      className={cn(
+        "order-4 flex flex-col border-t p-4 lg:col-start-3 lg:row-start-1 lg:border-l lg:border-t-0",
+        STAGE_BAR_DARK,
+        "bg-[#0D1730]/92",
+      )}
+    >
       {depthControl}
       {mode === "lesson" ? (
         <LessonPanelBody
