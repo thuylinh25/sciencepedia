@@ -487,6 +487,8 @@
     "page": "Page {page}",
     "all": "All",
     "more": "See more",
+    "expandDetails": "Expand details",
+    "collapseDetails": "Collapse details",
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",

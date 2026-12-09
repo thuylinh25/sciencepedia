@@ -487,6 +487,8 @@
     "page": "Trang {page}",
     "all": "Tất cả",
     "more": "Xem thêm",
+    "expandDetails": "Mở rộng chi tiết",
+    "collapseDetails": "Thu gọn chi tiết",
     "theme": "Giao diện",
     "themeLight": "Sáng",
     "themeDark": "Tối",
