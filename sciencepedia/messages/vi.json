@@ -1036,6 +1036,13 @@
         "metaB": "Hoá học",
         "cta": "Khám phá"
       },
+      "reactionLab": {
+        "title": "Phòng thí nghiệm phản ứng hoá học",
+        "body": "Kéo nguyên tố vào workspace 3D, xem electron dịch chuyển và liên kết hình thành — rồi tự tay dựng phân tử.",
+        "metaA": "{count} phản ứng đã kiểm chứng",
+        "metaB": "Bài học nước dẫn dắt từng bước",
+        "cta": "Khám phá"
+      },
       "earthquake": {
         "title": "Bản đồ động đất trực tiếp",
         "body": "Các trận động đất trên toàn cầu cập nhật liên tục từ mạng lưới địa chấn USGS.",
