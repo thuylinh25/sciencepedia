@@ -255,9 +255,16 @@ const ABBR_BY_CONST_ID: Readonly<Record<string, string>> =
     Object.entries(CONSTELLATION_ID_BY_ABBR).map(([abbr, id]) => [id, abbr]),
   );
 
-/** Ba nấc của bottom sheet trên màn hình nhỏ (xem phần panel ở dưới). */
-type SheetSnap = "peek" | "half" | "full";
-const SHEET_ORDER: readonly SheetSnap[] = ["peek", "half", "full"];
+/** Các trạng thái của bottom sheet trên màn hình nhỏ (xem phần panel
+    ở dưới). Người dùng kéo/chạm chỉ chuyển được giữa HAI nấc của
+    `USER_SHEET_ORDER` — peek (tay cầm + tiêu đề + sàn thời gian đã gộp
+    vào peek) và expanded ~55dvh — theo §13.5 của kiểm toán UX di động
+    2026-12-09 (Medium #2 phần 3, C-3). `full` (~88dvh) KHÔNG phải nấc
+    người dùng: nó là trạng thái do nội dung quyết định
+    (content-driven), chương trình tự đặt khi mở nội dung đọc dài
+    không cần nhìn trời cùng lúc (sổ tay chòm sao trong panel học). */
+type SheetSnap = "peek" | "expanded" | "full";
+const USER_SHEET_ORDER: readonly SheetSnap[] = ["peek", "expanded"];
 
 /** Thẻ "bầu trời ngày bạn sinh" đang mở — sinh tại chỗ từ ngày
     người đọc nhập. (Các khoảnh khắc lịch sử có sẵn của "máy thời
@@ -668,9 +675,9 @@ export function NightSky() {
   const [hudDimmed, setHudDimmed] = useState(false);
   const hudTimerRef = useRef<number | null>(null);
   /* Nấc khởi đầu là "peek": sheet chỉ nhô tay cầm + tiêu đề ở đáy,
-     KHÔNG tự mở lên nấc giữa che mất khung trời ngay khi vào trang
+     KHÔNG tự mở lên nấc expanded che mất khung trời ngay khi vào trang
      (Linh báo lỗi trên iPhone SE, 2026-12-04). Người đọc chạm/kéo
-     thì sheet mới lên nấc; chọn thiên thể cũng tự nâng lên nấc giữa. */
+     thì sheet mới lên nấc; chọn thiên thể cũng tự nâng lên expanded. */
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
   // Panel nổi bên phải (chỉ lg): thu gọn được để trả trọn khung trời,
   // mockup full-size Linh duyệt 2026-12-07. Mobile dùng bottom sheet
@@ -1276,8 +1283,8 @@ export function NightSky() {
       // scroll-mt-24 trên khung giữ nó dừng dưới header dính.
       frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       // Trên điện thoại panel là bottom sheet: chọn thiên thể thì nâng
-      // sheet lên ít nhất nấc giữa để panel thông tin lộ ra.
-      setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
+      // sheet lên ít nhất nấc expanded để panel thông tin lộ ra.
+      setSheetSnap((snap) => (snap === "peek" ? "expanded" : snap));
       if (!engine) return;
       // Chọn bằng cách bấm thẳng lên khung trời (focus: false) thì KHÔNG
       // xoay khung: thiên thể đã ở ngay dưới ngón tay/chuột, kéo nó về
@@ -1463,7 +1470,7 @@ export function NightSky() {
     (lessonId?: string) => {
       setLearnOpen(true);
       setPanelOpen(true);
-      setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
+      setSheetSnap((snap) => (snap === "peek" ? "expanded" : snap));
       if (lessonId) {
         const resume =
           learnProgress.current?.lessonId === lessonId
@@ -1590,7 +1597,7 @@ export function NightSky() {
       setSelected(null);
       setSelectedShower(activity);
       frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
+      setSheetSnap((snap) => (snap === "peek" ? "expanded" : snap));
     },
     [time],
   );
@@ -3541,15 +3548,24 @@ export function NightSky() {
               )}
             </div>
 
-        {/* Sàn điều khiển: pill nổi ở đáy giữa khung (mockup
-            2026-12-07). Dưới lg nó nổi ngay trên nấc peek của bottom
-            sheet (4,25rem — đã hạ từ 5,25rem ở lượt H2 2026-12-08) để
-            không bị sheet che; sheet mở lên nửa/đầy thì tạm che sàn,
-            khép lại là sàn hiện lại. Lớp bọc không bắt sự kiện, chỉ
-            pill bên trong bắt. */}
+        {/* Sàn điều khiển TRONG KHUNG TRỜI: từ đợt Medium #2 phần 3
+            (kiểm toán 2026-12-09, C-3/§13.5) sàn KHÔNG còn là lớp nổi
+            riêng lơ lửng trên nấc peek ở điện thoại nữa — điều khiển
+            thời gian đã gộp vào chính nấc peek của bottom sheet (xem
+            khối sheet bên dưới). Bản trong khung này chỉ còn hai vai:
+            (1) desktop ≥lg — panel là cột nổi riêng ở bên phải, sàn
+            vẫn là pill nổi ở đáy giữa khung như mockup 2026-12-07;
+            (2) TOÀN MÀN HÌNH ở mọi bề rộng — sheet nằm ngoài phần tử
+            toàn màn hình nên biến mất hẳn, sàn trong khung là điều
+            khiển thời gian duy nhất còn lại (đúng lý do tồn tại gốc
+            của SkyDeck). Lớp bọc không bắt sự kiện, chỉ pill bên
+            trong bắt. */}
         <div
           className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-[4.75rem] z-20 flex justify-center px-3 lg:bottom-3",
+            "pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3",
+            isFullscreen
+              ? "bottom-3"
+              : "bottom-[4.75rem] max-lg:hidden lg:bottom-3",
             /* Chế độ học: sàn thời gian nhường đáy sân khấu cho
                nhiệm vụ chạm và sheet bài học. */
             learnOpen && "hidden",
@@ -3576,10 +3592,15 @@ export function NightSky() {
         {/* Panel: trên lg là cột NỔI ở góc trên-phải khung trời, cuộn
             độc lập và thu gọn được (nút tab ở mép trái panel; đóng rồi
             thì có nút mở lại ở đúng góc đó). Dưới lg nó thành bottom
-            sheet dính đáy màn hình với ba nấc chiều cao (há miệng / nửa /
-            gần đầy), kéo bằng tay cầm hoặc chạm để luân phiên nấc. Sheet
-            nằm NGOÀI phần tử toàn màn hình nên khi xem toàn màn hình nó
-            biến mất hẳn — điều khiển lúc đó là sàn điều khiển trong khung. */}
+            sheet dính đáy màn hình: người dùng kéo/chạm tay cầm chỉ
+            chuyển giữa HAI nấc peek / expanded (Medium #2 phần 3,
+            §13.5); nấc full ~88dvh chỉ do chương trình đặt cho nội
+            dung đọc dài (sổ tay chòm sao). Nấc peek nay CHỨA LUÔN sàn
+            điều khiển thời gian (SkyDeck ngay dưới tay cầm) — một lớp
+            đáy duy nhất thay cho peek + sàn nổi chồng nhau trước đây.
+            Sheet nằm NGOÀI phần tử toàn màn hình nên khi xem toàn màn
+            hình nó biến mất hẳn — điều khiển lúc đó là sàn điều khiển
+            trong khung. */}
         <div
           className={cn(
             "lg:absolute lg:top-3 lg:right-3 lg:z-30 lg:flex lg:w-[360px] lg:max-h-[calc(100%-1.5rem)] lg:flex-col",
@@ -3587,10 +3608,16 @@ export function NightSky() {
             "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:flex max-lg:flex-col",
             "max-lg:rounded-t-3xl max-lg:border-t max-lg:bg-background max-lg:shadow-[0_-12px_40px_rgba(0,0,0,0.4)]",
             "max-lg:transition-[height] max-lg:duration-300",
-            /* Nấc peek hạ 5,25rem → 4,25rem (H2): tay cầm + tiêu đề vẫn
-               trọn, chỉ bớt phần nội dung nhô lên che trời. */
-            sheetSnap === "peek" && "max-lg:h-[4.25rem]",
-            sheetSnap === "half" && "max-lg:h-[52dvh]",
+            /* Peek: tay cầm + tiêu đề (~46px) + hàng sàn thời gian
+               (~58px) + đệm ≈ 7,25rem — CAO hơn peek cũ 4,25rem vì
+               mang thêm sàn, nhưng TỔNG chrome đáy giảm: trước đây là
+               hai lớp chồng (peek 68px + khe 8px + sàn nổi ~58px, mép
+               trên ở ~134px), nay một lớp sheet duy nhất 116px. Chế
+               độ học không đặt sàn trong peek (nhường cho bài học)
+               nên peek khi học giữ chiều cao cũ 4,25rem. */
+            sheetSnap === "peek" &&
+              (learnOpen ? "max-lg:h-[4.25rem]" : "max-lg:h-[7.25rem]"),
+            sheetSnap === "expanded" && "max-lg:h-[55dvh]",
             sheetSnap === "full" && "max-lg:h-[88dvh]",
           )}
         >
@@ -3625,12 +3652,18 @@ export function NightSky() {
                 drag.startY = event.clientY;
                 drag.dragged = true;
                 setSheetSnap((snap) => {
-                  const idx = SHEET_ORDER.indexOf(snap);
+                  // Kéo chỉ đi trong HAI nấc người dùng
+                  // (USER_SHEET_ORDER): từ `full` — trạng thái nội
+                  // dung, không phải nấc kéo — kéo xuống về expanded,
+                  // kéo lên giữ nguyên; full không bao giờ là ĐÍCH
+                  // của một cú kéo.
+                  if (snap === "full") return dy < 0 ? "full" : "expanded";
+                  const idx = USER_SHEET_ORDER.indexOf(snap);
                   const next =
                     dy < 0
-                      ? Math.min(SHEET_ORDER.length - 1, idx + 1)
+                      ? Math.min(USER_SHEET_ORDER.length - 1, idx + 1)
                       : Math.max(0, idx - 1);
-                  return SHEET_ORDER[next];
+                  return USER_SHEET_ORDER[next];
                 });
               }
             }}
@@ -3648,7 +3681,16 @@ export function NightSky() {
               }
               sheetDragRef.current = null;
               setSheetSnap((snap) =>
-                snap === "peek" ? "half" : snap === "half" ? "full" : "peek",
+                // Chạm chỉ luân phiên hai nấc người dùng peek ↔
+                // expanded; đang ở full (trạng thái nội dung) thì
+                // một chạm đưa về expanded — full không nằm trong
+                // chu trình chạm.
+                snap === "full"
+                  ? "expanded"
+                  : USER_SHEET_ORDER[
+                      (USER_SHEET_ORDER.indexOf(snap) + 1) %
+                        USER_SHEET_ORDER.length
+                    ],
               );
             }}
           >
@@ -3667,6 +3709,33 @@ export function NightSky() {
                     : t("visibleNow")}
             </span>
           </button>
+
+          {/* Sàn thời gian GỘP TRONG PEEK (Medium #2 phần 3, C-3/§13.5):
+              đúng component SkyDeck và đúng bộ handler của sàn trong
+              khung — logic thời gian không viết lại bản thứ hai. Chỉ
+              hiện ở nấc peek, dưới lg, ngoài chế độ học: sheet mở lên
+              expanded/full thì sàn rút đi nhường chỗ cho nội dung panel
+              (như trước đây sheet mở lên là che mất sàn nổi); desktop
+              và toàn màn hình dùng bản sàn trong khung trời. Hàng này
+              nằm NGOÀI vùng cuộn bên dưới nên ở peek nó luôn cố định
+              ngay dưới tay cầm. */}
+          {!learnOpen && sheetSnap === "peek" && (
+            <div className="shrink-0 px-3 pb-2 lg:hidden">
+              <SkyDeck
+                tz={tz}
+                time={time}
+                sliderMinutes={sliderMinutes}
+                onSeekMinutes={seekMinutes}
+                playing={playing}
+                onTogglePlay={togglePlay}
+                onStep={stepMinutes}
+                speed={speed}
+                onSpeedChange={setSpeed}
+                isFullscreen={isFullscreen}
+                onExitFullscreen={toggleFullscreen}
+              />
+            </div>
+          )}
 
           <div className="max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-3 max-lg:pb-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
             {/* Thứ tự cột panel: 1) Tối nay sẽ thấy (hoặc panel
@@ -3691,11 +3760,28 @@ export function NightSky() {
                   taskRevealed={taskRevealed}
                   notebookConstId={learnNotebookConst}
                   onExitLearn={exitLearn}
-                  onOpenList={() => setLearnView("list")}
-                  onOpenNotebook={() => setLearnView("notebook")}
+                  onOpenList={() => {
+                    setLearnView("list");
+                    // Rời sổ tay (nơi chương trình đã đặt full để đọc)
+                    // thì sheet về lại nấc người dùng expanded.
+                    setSheetSnap((snap) =>
+                      snap === "full" ? "expanded" : snap,
+                    );
+                  }}
+                  onOpenNotebook={() => {
+                    setLearnView("notebook");
+                    // Sổ tay là nội dung ĐỌC dài và không cần nhìn
+                    // trời cùng lúc (hình chòm nằm ngay trong panel):
+                    // đây là chỗ duy nhất chương trình tự đặt nấc
+                    // full ~88dvh — trạng thái nội dung theo §13.5,
+                    // người dùng không kéo/chạm tới được.
+                    setSheetSnap("full");
+                  }}
                   onOpenNotebookConst={(constId) => {
                     setLearnNotebookConst(constId);
                     setLearnView("notebookDetail");
+                    // Như onOpenNotebook: chi tiết sổ tay là đọc dài.
+                    setSheetSnap("full");
                     // Sân khấu hiện hình của chính chòm đang xem lại.
                     const owner = LEARN_LESSONS.find((lesson) =>
                       lesson.constellationIds.includes(constId),
@@ -3703,9 +3789,14 @@ export function NightSky() {
                     if (owner) setLearnLessonId(owner.id);
                     setAnchorFocusHip(null);
                   }}
-                  onStartLesson={(lessonId, beat) =>
-                    startLesson(lessonId, beat ?? 0)
-                  }
+                  onStartLesson={(lessonId, beat) => {
+                    // Vào bài học là phải nhìn trời trở lại: nếu sheet
+                    // đang ở full (từ sổ tay) thì hạ về expanded.
+                    setSheetSnap((snap) =>
+                      snap === "full" ? "expanded" : snap,
+                    );
+                    startLesson(lessonId, beat ?? 0);
+                  }}
                   onBeatChange={changeLearnBeat}
                   onReplayDraw={() => setDrawReplay((key) => key + 1)}
                   onAnchorFocus={setAnchorFocusHip}
