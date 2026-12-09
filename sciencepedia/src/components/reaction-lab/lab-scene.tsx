@@ -1523,7 +1523,14 @@ export function LabScene({
         ? `lesson-eq-${stage.runId}`
         : stage.kind === "idle"
           ? `idle-${JSON.stringify(stage.counts)}`
-          : stage.kind;
+          : stage.kind === "build"
+            ? // Cảnh build thay đổi theo từng thao tác của người học
+              // (thêm/bớt nguyên tử, nối liên kết, snap khi hoàn thành)
+              // — khoá phải đổi theo để rig khớp lại khung, như idle.
+              `build-${stage.atoms.map((a) => a.id).join(",")}-${stage.bonds
+                .map((b) => `${b.a}:${b.b}:${b.order}`)
+                .join(",")}`
+            : stage.kind;
   const isMorphStage =
     stage.kind === "reaction" || stage.kind === "lesson-equation";
   // Chú thích dạng Html (không có hình học nên Box3 không thấy) treo dưới
