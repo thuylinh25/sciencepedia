@@ -20,7 +20,9 @@ import { PANORAMA_U_SIGN } from "@/lib/night-sky/photo-projection";
  *
  * Ảnh chỉ tải khi component được gắn (SkyCanvas chỉ gắn lúc người
  * đọc bật chế độ Thực tế lần đầu) — chế độ Sơ đồ mặc định không tốn
- * một byte nào cho ảnh 2,3 MB này.
+ * một byte nào cho ảnh này. Từ Major #5 (2026-12-09) ảnh về hai đợt:
+ * bản nhẹ ~0,47 MB cho khung đầu tiên, bản đầy đủ 2,37 MB tráo vào
+ * cùng texture sau lúc rảnh (xem `PANORAMA_SRC_SM`).
  */
 
 /** Trạng thái khung nhìn lớp ảnh cần mỗi khung hình — SkyCanvas đọc
@@ -41,6 +43,16 @@ export type PhotoViewState = {
 };
 
 const PANORAMA_SRC = "/night-sky/milkyway-eso.jpg";
+
+/**
+ * Bản NHẸ của cùng ảnh toàn cảnh (2048×1024, ~0,47 MB so với 2,37 MB —
+ * xem NOTICE.md): khung đầu tiên của chế độ Thực tế vẽ bằng bản này,
+ * bản đầy đủ 3840×1920 được tải sau lúc rảnh (requestIdleCallback) và
+ * tráo vào ĐÚNG texture đang dùng, nên hình không nhảy, không đổi
+ * phép chiếu — chỉ tăng độ nét. Bản nhẹ hỏng thì tải thẳng bản đầy đủ;
+ * bản đầy đủ hỏng sau khi bản nhẹ đã lên thì giữ nguyên bản nhẹ.
+ */
+const PANORAMA_SRC_SM = "/night-sky/milkyway-eso-sm.jpg";
 
 const VERT_SRC = `
 attribute vec2 aPos;
@@ -250,39 +262,88 @@ export function PhotoLayer({
     };
     stateRef.current = state;
 
+    /** Nạp một ảnh vào ĐÚNG texture đang dùng (dùng chung cho bản nhẹ
+        lẫn bản đầy đủ — tráo bản đầy đủ không tạo texture mới). */
+    const upload = (img: HTMLImageElement) => {
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      // v = 1 phải là hàng TRÊN của ảnh (b = +90°) — lật trục y
+      // lúc nạp để công thức v trong shader/photo-projection khớp.
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      // Ảnh 3840×1920 (và bản nhẹ 2048×1024) không phải luỹ thừa hai:
+      // WebGL1 chỉ cho CLAMP_TO_EDGE + không mipmap với ảnh NPOT. Mép
+      // nối ở l = 180° (đối tâm thiên hà, vùng mờ) nên vệt lọc ở mép
+      // gần như không thấy.
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    };
+
+    let idleHandle: number | null = null;
+    let idleIsTimeout = false;
+    const cancelIdle = () => {
+      if (idleHandle === null) return;
+      if (idleIsTimeout) window.clearTimeout(idleHandle);
+      else window.cancelIdleCallback?.(idleHandle);
+      idleHandle = null;
+    };
+
     const load = () => {
+      let fullStarted = false;
+      const loadFull = () => {
+        if (disposed || fullStarted) return;
+        fullStarted = true;
+        const img = new Image();
+        img.onload = () => {
+          if (disposed) return;
+          upload(img);
+          if (!state.ready) {
+            // Đường dự phòng: bản nhẹ hỏng, bản đầy đủ là ảnh đầu tiên lên được.
+            state.ready = true;
+            state.failed = false;
+            readyRef.current?.();
+          }
+        };
+        img.onerror = () => {
+          if (disposed) return;
+          // Bản nhẹ đã lên thì lỗi này vô hình với người đọc: giữ bản nhẹ.
+          if (state.ready) return;
+          state.failed = true;
+          errorRef.current?.();
+        };
+        img.src = PANORAMA_SRC;
+      };
+
       const img = new Image();
       img.onload = () => {
         if (disposed) return;
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        // v = 1 phải là hàng TRÊN của ảnh (b = +90°) — lật trục y
-        // lúc nạp để công thức v trong shader/photo-projection khớp.
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-        // Ảnh 3840×1920 không phải luỹ thừa hai: WebGL1 chỉ cho
-        // CLAMP_TO_EDGE + không mipmap với ảnh NPOT. Mép nối ở
-        // l = 180° (đối tâm thiên hà, vùng mờ) nên vệt lọc ở mép
-        // gần như không thấy.
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        upload(img);
         state.ready = true;
         state.failed = false;
         readyRef.current?.();
+        // Bản đầy đủ về sau lúc rảnh — không tranh băng thông với
+        // khung hình đầu tiên người đọc đang chờ.
+        if (typeof window.requestIdleCallback === "function") {
+          idleIsTimeout = false;
+          idleHandle = window.requestIdleCallback(loadFull, { timeout: 4000 });
+        } else {
+          idleIsTimeout = true;
+          idleHandle = window.setTimeout(loadFull, 1500);
+        }
       };
       img.onerror = () => {
         if (disposed) return;
-        state.failed = true;
-        errorRef.current?.();
+        loadFull();
       };
-      img.src = PANORAMA_SRC;
+      img.src = PANORAMA_SRC_SM;
     };
     state.load = load;
     load();
 
     return () => {
       disposed = true;
+      cancelIdle();
       stateRef.current = null;
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
