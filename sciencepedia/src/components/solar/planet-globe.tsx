@@ -1,7 +1,7 @@
 "use client";
 
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Maximize2, Pause, Play } from "lucide-react";
@@ -10,6 +10,7 @@ import { PLANETS, SUN, TEXTURE_CREDIT } from "@/lib/solar-data";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { useWebGLSupport } from "@/components/tools/shell-kit";
 import type { GlobeBody } from "@/components/solar/globe-scene";
 
 const GlobeScene = dynamic(
@@ -24,18 +25,6 @@ const GlobeScene = dynamic(
   },
 );
 
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Quả cầu 3D của một thiên thể, gắn dưới phần mở đầu bài viết tương ứng.
  *
@@ -46,7 +35,10 @@ export function PlanetGlobe({ slug }: { slug: string }) {
   const t = useTranslations("solar");
   const locale = useLocale() as Locale;
 
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  /* Kiểm tra WebGL lấy từ shell kit (trước đây file này tự chép hàm
+   * kiểm tra riêng). Không dùng `WebGLGate` vì khối nhúng này tự quyết
+   * định ẩn hẳn — kể cả chú thích — khi không có WebGL (xem dưới). */
+  const webgl = useWebGLSupport();
   /**
    * Mô hình LUÔN mở ra ở trạng thái đang chạy, kể cả khi người dùng bật
    * `prefers-reduced-motion`. Quyết định của chủ sản phẩm, ghi lại vì nó đi
@@ -61,8 +53,6 @@ export function PlanetGlobe({ slug }: { slug: string }) {
    * lùi lại thì đặt `playing` thành `!useReducedMotion()`.
    */
   const [spinning, setSpinning] = useState(true);
-
-  useEffect(() => setWebgl(supportsWebGL()), []);
 
   const planet = PLANETS.find((item) => item.articleSlug === slug);
   const isSun = SUN.articleSlug === slug;
