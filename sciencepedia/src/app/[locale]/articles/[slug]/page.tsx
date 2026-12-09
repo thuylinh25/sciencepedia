@@ -28,6 +28,7 @@ import {
   TableOfContents,
 } from "@/components/article/table-of-contents";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { pickRelatedTools } from "@/lib/related-tools";
 import { SOLAR_BODY_SLUGS } from "@/lib/solar-data";
 import SketchfabViewer from "@/components/sketchfab-viewer";
 
@@ -164,6 +165,8 @@ export default async function ArticlePage({
   const loc = locale as Locale;
   const t = await getTranslations("article");
   const tCommon = await getTranslations("common");
+  const tExplore = await getTranslations("explore");
+  const tNav = await getTranslations("nav");
 
   const title = pick(loc, article.title, article.titleEn);
   const summary = pick(loc, article.summary, article.summaryEn);
@@ -193,6 +196,15 @@ export default async function ArticlePage({
     getGlossaryForMarkdown(content, loc),
     article.entityId ? getPrerequisites(article.entityId) : [],
   ]);
+
+  // Khám phá tương tác (chiều ngược của M7): 1–2 công cụ/mô hình khớp
+  // chủ đề của chính bài, tính thuần từ danh mục + thẻ — không truy vấn
+  // thêm. Bài không khớp thì khối không hiện (xem `related-tools.ts`).
+  const explorePicks = pickRelatedTools({
+    categorySlug: article.category.slug,
+    parentCategorySlug: parentCategory?.slug ?? null,
+    tagSlugs: article.tags.map(({ tag }) => tag.slug),
+  });
 
   // Thống kê nguồn cho khối tín hiệu tin cậy
 
@@ -657,6 +669,62 @@ export default async function ArticlePage({
           </div>
         </aside>
       </div>
+
+      {/* ------------------------------------------- Khám phá tương tác */}
+      {/* Chiều ngược của khối "Đọc thêm" trên trang mô hình: đọc xong thì
+          tự tay thử ở công cụ/mô hình khớp chủ đề, rồi mới sang bài liên
+          quan. Chỉ hiện khi có đích khớp thật (xem `related-tools.ts`). */}
+      {explorePicks.length > 0 && (
+        <section className="container-page section-gap">
+          <SectionHeading title={tExplore("title")} />
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {explorePicks.map((pick) => (
+              <li key={pick.href}>
+                <Link
+                  href={pick.href}
+                  className="group flex h-full items-start gap-3.5 rounded-2xl border bg-card/60 p-4 transition-colors hover:border-accent hover:bg-accent/10"
+                >
+                  {pick.kind === "tool" ? (
+                    <>
+                      <pick.tool.icon
+                        className="mt-0.5 size-6 shrink-0 text-accent"
+                        aria-hidden
+                      />
+                      <span>
+                        <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                          {t("exploreTool")}
+                        </span>
+                        <span className="mt-1 block font-medium group-hover:underline">
+                          {tNav(pick.tool.navKey)}
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span
+                        className="mt-1.5 size-3 shrink-0 rounded-full"
+                        style={{ background: pick.model.color }}
+                        aria-hidden
+                      />
+                      <span>
+                        <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                          {t("exploreModel")}
+                        </span>
+                        <span className="mt-1 block font-medium group-hover:underline">
+                          {loc === "en" ? pick.model.nameEn : pick.model.name}
+                        </span>
+                        <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">
+                          {loc === "en" ? pick.model.blurbEn : pick.model.blurb}
+                        </span>
+                      </span>
+                    </>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* ------------------------------------------------------- Liên quan */}
       {related.length > 0 && (
