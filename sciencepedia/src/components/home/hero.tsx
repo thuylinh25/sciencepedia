@@ -2,13 +2,15 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { Scaling, Sparkles } from "lucide-react";
+import { ArrowRight, Scaling, Sparkles } from "lucide-react";
 
+import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
- * Hero: tiêu đề + một câu giới thiệu + chip thang kích thước.
+ * Hero: tiêu đề + một câu giới thiệu + dòng thang kích thước (từ
+ * 2026-12-09 là link chữ tới `/zoom` — xem ghi chú tại chính dòng đó).
  *
  * Dải số liệu (năm con số đếm lên: bài viết, mô hình, nguyên tố, hành
  * tinh, lĩnh vực — tự tính từ dữ liệu thật, thành dải kính ở PR C của
@@ -265,20 +267,29 @@ export function Hero() {
             {t("heroSubtitle")}
           </motion.p>
 
-          {/* Chip thang kích thước (khung hành trình 2026-12-07): một dòng
+          {/* Dòng thang kích thước (khung hành trình 2026-12-07): một dòng
               duy nhất nêu BỀ RỘNG thật của hành trình — 10⁻¹⁰ m tới 10²⁶ m
               là đúng khoảng mà công cụ Hành trình thu phóng chạy được, và
               mọi trạm ở giữa đều có công cụ thật. Không phải con số quảng
               cáo: nó là mục lục của thanh hành trình ngay dưới hero.
               Từ 2026-12-08 (quét mobile, mục hero): bỏ dạng viên thuốc
-              (viền + nền) — nó trông như nút bấm mà không bấm được; nay là
-              một dòng chữ trơn có icon, đúng vai trò chú thích. */}
-          <motion.p
-            {...rise(0.2)}
-            className="mt-4 flex w-fit items-center gap-2 text-[13px] font-medium text-white/75"
-          >
-            <Scaling aria-hidden className="size-4 shrink-0 text-primary" />
-            {t("heroScaleChip")}
+              (viền + nền) — nó trông như nút bấm mà không bấm được; khi ấy
+              nó là một dòng chữ trơn có icon, đúng vai trò chú thích.
+              Từ 2026-12-09 (kiểm toán UX di động §6.1/H-6, Medium #5,
+              mockup khung A đã duyệt): dòng này THÀNH LINK CHỮ tới
+              `/zoom` — gạch chân, màu link, KHÔNG kiểu nút. Đây là ngoại
+              lệ đã duyệt duy nhất của quy tắc "hero không nút": thứ người
+              đọc bấm vào chính là câu chữ mô tả hành trình, và đích của
+              nó là công cụ chạy trọn hành trình đó. */}
+          <motion.p {...rise(0.2)} className="mt-4 w-fit">
+            <Link
+              href="/zoom"
+              className="inline-flex items-center gap-2 rounded-sm text-[13px] font-medium text-[#8fd0ff] underline decoration-[#8fd0ff]/60 underline-offset-4 transition-colors outline-none hover:text-[#bfe3ff] focus-visible:ring-[3px] focus-visible:ring-ring/40"
+            >
+              <Scaling aria-hidden className="size-4 shrink-0" />
+              {t("heroScaleChip")}
+              <ArrowRight aria-hidden className="size-3.5 shrink-0" />
+            </Link>
           </motion.p>
 
           {/* Lịch sử của khoảng trống này (đã rút gọn): bốn lượt thử lấp

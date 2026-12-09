@@ -4,111 +4,64 @@ import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
-import { PIECE_COUNT, SYSTEM_IDS } from "@/lib/human-atlas/anatomy";
 import {
   CARDS,
-  SKY_MAP_DESTINATIONS,
   WORLD_ORDER,
   type ExploreCard,
   type WorldId,
 } from "@/lib/explore-cards";
-import { cn } from "@/lib/utils";
-import { AssetImage } from "@/components/ui/asset-image";
 
 /**
- * Khối "Khám phá tương tác" trên trang chủ.
+ * Khối "Trải nghiệm nổi bật" trên trang chủ.
  *
- * ## Vì sao nó tồn tại
+ * ## Lịch sử và vì sao nó GỌN lại (2026-12-09, Medium #5)
  *
- * Trang chủ trước đây chỉ có một nút dẫn tới Hệ Mặt Trời 3D. Năm công cụ
- * tương tác còn lại — Ngân Hà, Vũ trụ, hành trình thu phóng, bản đồ bầu trời,
- * Trái Đất thời gian thực — chỉ nằm trong menu thả xuống của thanh điều
- * hướng, tức là chỉ ai đã biết chúng tồn tại mới tìm ra. Người vào lần đầu
- * kết luận đây là một trang đọc bài có kèm một mô hình 3D.
+ * Khối này từng là lưới bento ĐẦY ĐỦ mọi công cụ, chia ba thế giới —
+ * và nó đứng ngay dưới thanh hành trình kích thước (`ScaleRail`), mà
+ * 7 trong 8 trạm của thanh đó trỏ tới đúng những công cụ ấy: trang chủ
+ * nói cùng một danh mục hai lần, ở cỡ áp phích 288–360px mỗi thẻ, cộng
+ * một thẻ "sắp có" không bấm được (kiểm toán UX di động 2026-12-09,
+ * §1, §6.3, H-6). Từ lượt này:
+ *
+ * - Thanh hành trình là CHỈ MỤC DUY NHẤT của trang chủ (nó kể câu
+ *   chuyện thang kích thước), trang `/tools` (tab Công cụ) là mục lục
+ *   đầy đủ sinh từ registry `SITE_TOOLS`;
+ * - khối này chỉ còn các thẻ mang cờ `feature` trong `CARDS` — mỗi thế
+ *   giới đúng một thẻ chủ lực — ở dạng thẻ compact (lưới 2 cột trên
+ *   điện thoại, 3 cột từ `lg`): icon/emoji + tiêu đề + một mô tả ngắn,
+ *   không ảnh áp phích, không chip số liệu;
+ * - thẻ khái niệm động đất đã gỡ khỏi `CARDS` hẳn (xem ghi chú ở
+ *   `WORLD_ORDER` trong `lib/explore-cards.ts`).
+ *
+ * Dữ liệu vẫn lấy từ `CARDS` (nguồn mà test registry khoá vào
+ * `SITE_TOOLS` và trang `/tools` dùng chung qua `tools-index.ts`) —
+ * khối này không giữ danh sách riêng nào.
  *
  * ## Vì sao là Server Component
  *
- * Cả khối là ảnh, chữ và liên kết. Không một byte JavaScript nào cho phần
- * này; hiệu ứng xuất hiện khi cuộn do `StaggerGroup` lo, và nó vốn đã nằm
- * trong bundle của trang chủ.
- *
- * ## Ghi nguồn ảnh
- *
- * Sáu ảnh thiên văn thuộc phạm vi công cộng của NASA, ESA hoặc JWST — không
- * đòi ghi nguồn. Hai ảnh ESO dùng lúc đầu là CC BY 4.0 nên đã được THAY, chứ
- * không chỉ xoá dòng chữ.
- *
- * Ảnh thẻ Bản đồ cơ thể người là ảnh chụp chính mô hình BodyParts3D
- * (CC BY 4.0) trên trang `/human-atlas`. Dòng ghi nguồn cho ảnh này từng
- * hiện dưới lưới thẻ, Linh đã bỏ 2026-12-04; ghi công BodyParts3D vẫn còn
- * đầy đủ trên chính trang `/human-atlas`. Thêm ảnh mới vào đây thì vẫn
- * phải kiểm giấy phép trước như cũ.
- *
- * ## Vì sao ảnh nằm trong /public
- *
- * Khối này ở ngay dưới hero nên ảnh của nó rơi vào vùng đo LCP. Trỏ thẳng
- * tới upload.wikimedia.org là thêm một lượt DNS cộng TLS tới máy chủ khác
- * ngay trên đường quan trọng nhất của trang.
+ * Cả khối là chữ và liên kết. Không một byte JavaScript nào cho phần
+ * này; hiệu ứng xuất hiện khi cuộn do `StaggerGroup` lo, và nó vốn đã
+ * nằm trong bundle của trang chủ.
  */
 
-/*
- * Ba lưới bento riêng, mỗi thế giới một lưới 12 cột ở `xl` (khung hành
- * trình 2026-12-07 — lịch sử lưới một khối 2026-09-28 → 2026-12-04 nằm
- * trong git):
- *
- *   vi mô:  chủ lực 7 (hàng đầu trống 5) | bảng tuần hoàn 6 +
- *           phòng lab phản ứng 6
- *   sự sống: chủ lực 7 + Trái Đất L1 5 | động đất 6 + khí hậu 6
- *   vũ trụ: chủ lực thu phóng 7 (hàng đầu trống 5) | bản đồ trời 7 +
- *           Hệ Mặt Trời 5 | bầu trời 4 + Ngân Hà 4 + Vũ trụ 4
- *
- * Trước 2026-12-07 mọi hàng đều kín ở `xl` — đó từng là mốc thiết kế
- * chính. Lượt chuyển Hành trình thu phóng từ vi mô sang vũ trụ phá mốc
- * đó ở cả hai thế giới: mỗi lưới nay có một hàng đầu chỉ gồm thẻ chủ
- * lực span 7, trống 5 cột bên phải. Không thẻ nào lấp được khoảng đó
- * mà không bịa thêm nội dung hay phình một thẻ thường lên cỡ chủ lực,
- * nên khoảng trống được CHẤP NHẬN như một khoảng thở sau thẻ chủ lực.
- * Hàng cuối của vũ trụ ở `lg` thiếu ô, chấp nhận như lưới cũ từng
- * chấp nhận. Ở `sm` (2 cột) chủ lực chiếm cả hàng. Dưới `sm` xếp cột
- * dọc (xem ghi chú ở lưới).
- *
- * Thẻ khái niệm DNA từng đứng cạnh bảng tuần hoàn ở hàng hai của thế
- * giới vi mô; nó đã bị gỡ (PR #247) vì mô hình DNA có thật trong hub
- * (`/micro-world/dna`) — bảng tuần hoàn lên span 12 lấp trọn hàng, và
- * trạm DNA của thanh hành trình trỏ thẳng vào mô hình thật đó.
- *
- * Cập nhật 2026-12-09 (kiểm toán C-2/H-6): Phòng thí nghiệm phản ứng
- * vào lưới, bảng tuần hoàn nhường nửa hàng (12 → 6) để cặp hoá học
- * ngồi cạnh nhau trên cùng một hàng `xl` 6 + 6. Ở các bề rộng dưới
- * `xl` cặp này vẫn kín hàng: `sm` hai thẻ 1 + 1 cột sau hàng chủ lực
- * chiếm trọn 2 cột; `lg` chủ lực 2 cột + bảng tuần hoàn 1 cột khép
- * kín hàng đầu, phòng lab xuống hàng hai một mình — lỗ nửa hàng ở
- * `lg` chấp nhận như hàng cuối của vũ trụ. Vì không còn thẻ span 12
- * nào, nhánh class span 12 ở `StaggerItem` hiện không thẻ nào dùng;
- * giữ lại vì nó là quy tắc chung cho thẻ kín hàng, không phải mã
- * riêng của bảng tuần hoàn.
- */
-const WORLDS: { id: WorldId; icon: string }[] = [
-  { id: "micro", icon: "🔬" },
-  { id: "earth", icon: "🌍" },
-  { id: "cosmos", icon: "🌌" },
-];
+/** Thứ tự thế giới khi đọc các thẻ chủ lực: theo hành trình kích thước. */
+const WORLD_SEQUENCE: WorldId[] = ["micro", "earth", "cosmos"];
 
-/** Span phải là class TĨNH để Tailwind thấy được lúc biên dịch. */
-const SPAN_CLASS: Record<number, string> = {
-  4: "xl:col-span-4",
-  5: "xl:col-span-5",
-  6: "xl:col-span-6",
-  7: "xl:col-span-7",
-  12: "xl:col-span-12",
-};
+/** Các thẻ chủ lực, mỗi thế giới một thẻ, theo thứ tự hành trình. */
+const FEATURED: ExploreCard[] = WORLD_SEQUENCE.flatMap((world) =>
+  WORLD_ORDER[world]
+    .map((id) => CARDS.find((card) => card.id === id))
+    .filter(
+      (card): card is ExploreCard => card !== undefined && card.feature === true,
+    ),
+);
 
 /**
- * Một chỗ duy nhất quyết định dùng `Link` hay `<a>`.
- *
- * Tách ra thành component thay vì viết ba toán tử ba ngôi trong JSX: mọi
- * thuộc tính hiển thị (className, children) chỉ khai báo MỘT lần, nên hai
- * nhánh không thể trôi khỏi nhau khi ai đó sửa một bên mà quên bên kia.
+ * Một chỗ duy nhất quyết định dùng `Link` hay `<a>` (đích tĩnh ngoài
+ * route của ứng dụng phải đi thẻ `<a>` thường — `Link` của next-intl
+ * gắn tiền tố ngôn ngữ vào mọi đường dẫn). Mọi thẻ chủ lực hiện tại
+ * đều là route nội bộ, nhưng quy tắc giữ nguyên như lưới cũ để thẻ
+ * chủ lực tương lai là tệp tĩnh không lặng lẽ thành link 404.
  */
 function CardLink({
   card,
@@ -119,9 +72,7 @@ function CardLink({
   className?: string;
   children: ReactNode;
 }) {
-  if (card.soon || !card.href) {
-    return <div className={className}>{children}</div>;
-  }
+  if (!card.href) return <div className={className}>{children}</div>;
   if (card.external) {
     return (
       <a href={card.href} className={className}>
@@ -138,274 +89,58 @@ function CardLink({
 
 export async function InteractiveExplore() {
   const t = await getTranslations("explore");
-  const tj = await getTranslations("journey");
 
   return (
-    /* `mt-12`: khối này không còn đứng ngay dưới hero nữa — thanh hành
-       trình kích thước chen giữa (xem `scale-rail.tsx`), và thanh đó đã có
-       khoảng đệm của nó. Tiêu đề chung "Khám phá tương tác" cũng bỏ: ba
-       thế giới tự mang tiêu đề của chúng, một tiêu đề nữa ở trên là tầng
-       chữ thứ hai nói lại cùng một điều. Tên mục vẫn giữ cho trình đọc
-       màn hình qua `aria-label` và cho neo `#kham-pha-tuong-tac` cũ. */
+    /* Tên mục giữ cho trình đọc màn hình qua `aria-label` và cho neo
+       `#kham-pha-tuong-tac` cũ; tiêu đề nhìn thấy là "Trải nghiệm nổi
+       bật" — khối này không còn là danh mục đầy đủ nữa nên không mượn
+       tên "Khám phá tương tác" cho tiêu đề. */
     <section
       id="kham-pha-tuong-tac"
       aria-label={t("title")}
       className="container-page mt-12 scroll-mt-24"
     >
-      {WORLDS.map((world) => {
-        const cards = WORLD_ORDER[world.id]
-          .map((id) => CARDS.find((card) => card.id === id))
-          .filter((card): card is ExploreCard => Boolean(card));
-        return (
-          <div
-            key={world.id}
-            id={`world-${world.id}`}
-            className="mt-14 scroll-mt-24 first:mt-0"
-          >
-            {/* Đầu mục thế giới: tên + một dòng mô tả + chip khoảng kích
-                thước. Chip là phần của khung hành trình, không phải trang
-                trí — nó nói thế giới này nằm ở đâu trên thang 10⁻¹⁰ →
-                10²⁶ m mà thanh hành trình vừa vẽ. */}
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <h2 className="font-display text-3xl font-bold tracking-tight">
-                  <span aria-hidden className="mr-2.5">
-                    {world.icon}
-                  </span>
-                  {tj(`worlds.${world.id}.name`)}
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-                  {tj(`worlds.${world.id}.desc`)}
-                </p>
-              </div>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold tracking-wide text-white/70">
-                {tj(`worlds.${world.id}.range`)}
-              </span>
-            </div>
+      <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        {t("featuredTitle")}
+      </h2>
 
-            {/* Dưới `sm` các thẻ xếp CỘT DỌC một cột, từ `sm` trở lên là
-                lưới. Đã thử hàng cuộn ngang + snap theo brief 2026-12-04
-                (PR #215): trên màn hình thật 375px mỗi thẻ rộng 80–86% nên
-                thẻ kề bên bị cắt cụt ở mép phải mà không có dấu hiệu nào
-                cho biết kéo ngang được — Linh xem bản live và báo thẳng là
-                lỗi hiển thị chiều 04/12, nên bỏ. Xếp dọc dài hơn, nhưng
-                thẻ nào cũng trọn vẹn và thứ tự đọc giống hệt lưới máy
-                tính. */}
-            <StaggerGroup className="grid grid-cols-1 gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
-              {cards.map((card) => (
-                <StaggerItem
-                  key={card.id}
-                  className={cn(
-                    card.feature && "sm:col-span-2 lg:col-span-2",
-                    /* Thẻ span 12 sinh ra để kín MỘT HÀNG ở `xl`; cho nó
-                       kín hàng ở cả `sm`/`lg`, nếu không nó chỉ chiếm
-                       1/2–1/3 hàng và để lại một lỗ trống cạnh mình —
-                       lộ rõ từ khi vi mô chỉ còn hai thẻ (2026-12-07). */
-                    card.span === 12 && "sm:col-span-2 lg:col-span-3",
-                    SPAN_CLASS[card.span],
-                  )}
-                >
+      <StaggerGroup className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+        {FEATURED.map((card) => (
+          <StaggerItem key={card.id} className="h-full">
             <CardLink
               card={card}
-              /* Quầng sáng xanh khi rê chuột, thay cho `shadow-2xl` đen.
-
-                 Bóng đen trên nền tối gần như không thấy, nên card cũ nâng lên
-                 mà không có gì đi kèm. Quầng xanh accent thì tách khỏi nền và
-                 nói "cái này bấm được".
-
-                 `-translate-y-1.5` = 6px. KHÔNG nâng cao hơn: transform trên
-                 thẻ cha tạo containing block cho mọi con `position: fixed` —
-                 đúng cái đã làm hỏng nút toàn màn hình của Aladin hồi trước.
-                 Ở đây an toàn vì card chỉ chứa ảnh và chữ, nhưng ai thêm một
-                 lớp phủ `fixed` vào trong card thì phải đọc lại chỗ này. */
-              className={cn(
-                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
-                /* Ba nấc chiều cao theo đúng mockup hành trình 2026-12-07:
-                   chủ lực 360px (lên 400px từ `lg`, nơi nó nằm cạnh thẻ
-                   span 5 trong cùng hàng), thẻ thường 300px, thẻ khái niệm
-                   288px. `shadow-[inset...]` ở class gốc là vệt sáng mép
-                   trên kiểu kính — bóng inset duy nhất, vì bóng quầng rê
-                   chuột bên dưới sẽ thay nó khi hover (cùng một thuộc tính
-                   box-shadow, hover thắng). */
-                card.soon
-                  ? "min-h-[18rem]"
-                  : card.feature
-                    ? "min-h-[22.5rem] lg:min-h-[25rem]"
-                    : "min-h-[18.75rem]",
-                /* Thẻ khái niệm không bấm được thì không nâng, không phát
-                   sáng khi rê chuột — hiệu ứng đó là lời hứa "bấm được". */
-                !card.soon &&
-                  "hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_20px_55px_-18px_rgba(56,189,248,0.45)]",
-              )}
+              className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 outline-none transition-colors duration-300 hover:border-white/25 focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:p-4"
             >
-              {/* Ảnh sáng hơn hẳn: opacity 55% → 72%, cộng `brightness-110`.
-
-                  Ở mức cũ, bốn trong sáu ảnh tối tới mức phải đọc tiêu đề mới
-                  biết card nói về cái gì — trong khi cả điểm của một khối ảnh
-                  lớn là nhận ra chủ thể trước khi đọc. Chữ vẫn đọc được vì lớp
-                  phủ dọc bên dưới giữ nguyên độ đặc ở ĐÁY, nơi có chữ; chỉ
-                  phần trên của card sáng lên. */}
-              <AssetImage
-                src={card.image}
-                alt=""
-                sizes={
-                  card.feature
-                    ? "(min-width: 1280px) 58vw, (min-width: 1024px) 66vw, (min-width: 640px) 100vw, 100vw"
-                    : "(min-width: 1280px) 42vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                }
-                className={cn(
-                  "object-cover brightness-110 transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.05]",
-                  card.lightScrim
-                    ? "opacity-90 group-hover:opacity-100"
-                    : "opacity-[0.72] group-hover:opacity-90",
-                )}
-                style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
-              />
-
-              {/* Hai lớp phủ chồng nhau: một lớp dọc cho chữ ở đáy luôn đọc
-                  được bất kể ảnh sáng tối thế nào, một lớp màu nhận dạng rất
-                  nhạt để sáu card không thành sáu ô xám giống nhau.
-
-                  Lớp dọc giữ `from-[#05070f]` đặc ở đáy — đó là thứ bảo đảm
-                  tương phản chữ, và nó KHÔNG được nới. Phần nới là khúc giữa
-                  và trên: /75 → /55 và /15 → /0, để chủ thể trong ảnh lộ ra.
-
-                  `lightScrim` dời điểm giữa xuống thấp hơn và hết phủ sớm hơn:
-                  nửa trên gần như trong, đáy đặc y hệt — chữ không mất tương
-                  phản, chỉ mô hình phía trên hiện rõ. */}
-              <div
+              <span
                 aria-hidden
-                className={cn(
-                  "absolute inset-0",
-                  /* Thẻ chủ lực dùng lớp phủ RIÊNG (brief Bento 2026-12-07):
-                     đáy gần như đặc hẳn (97%) để khối chữ lớn ngồi yên, và
-                     điểm giữa nâng lên 80% nhưng chốt ở 35% chiều cao — khúc
-                     giữa của ảnh được thả ra thay vì bị điểm /55 cũ đè mờ
-                     đúng vùng sáng nhất của tinh vân. */
-                  card.feature
-                    ? "bg-gradient-to-t from-[#03050c]/[0.97] via-[#03050c]/80 via-35% to-transparent"
-                    : "bg-gradient-to-t from-[#05070f] via-[#05070f]/55 to-transparent",
-                  !card.feature && card.lightScrim && "from-15% via-45% to-80%",
+                className="inline-flex size-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-lg"
+              >
+                {card.icon ? (
+                  <card.icon className="size-5 text-white/90" />
+                ) : (
+                  card.emoji
                 )}
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 opacity-25 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-40"
-                style={{
-                  background: `radial-gradient(120% 90% at 20% 0%, ${card.accent}, transparent 70%)`,
-                }}
-              />
-
-              {card.soon && (
-                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-primary backdrop-blur-sm">
-                  {t("soonBadge")}
-                </span>
-              )}
-
-              <div className="relative">
-                {/* Icon nhích lên và sáng viền khi rê chuột — chuyển động nhỏ
-                    nhất còn nhận ra được. Dùng transform chứ không đổi kích
-                    thước hộp, nên không có lượt bố cục lại nào. */}
-                <span
+              </span>
+              <span className="mt-2.5 font-display text-[15px] leading-snug font-bold text-white sm:text-base">
+                {t(`cards.${card.id}.title`)}
+              </span>
+              <span className="mt-1 line-clamp-3 text-xs leading-relaxed text-white/70">
+                {t(`cards.${card.id}.body`)}
+              </span>
+              <span
+                className="mt-auto inline-flex items-center gap-1 pt-2.5 text-xs font-semibold"
+                style={{ color: card.accent }}
+              >
+                {t(`cards.${card.id}.cta`)}
+                <ArrowRight
                   aria-hidden
-                  className="inline-flex size-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-xl backdrop-blur-md transition-[transform,border-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-white/35"
-                >
-                  {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
-                </span>
-
-                {/* Tiêu đề thẻ chủ lực lớn hẳn (brief Bento 2026-12-07):
-                    trước đây nó bằng cỡ MỌI thẻ khác (text-xl) — đó là lỗi
-                    phân cấp thật của lưới, không phải ảnh tối. `leading` nới
-                    riêng cho chữ serif lớn có dấu tiếng Việt chồng hai tầng. */}
-                <h3
-                  className={cn(
-                    "mt-3 font-display font-bold text-white",
-                    card.feature ? "text-4xl leading-[1.15] lg:text-[2.6rem]" : "text-xl",
-                  )}
-                >
-                  {t(`cards.${card.id}.title`)}
-                </h3>
-                <p
-                  className={cn(
-                    "mt-1.5 leading-relaxed",
-                    card.feature
-                      ? "line-clamp-3 text-base text-white/85"
-                      : card.soon
-                        ? "line-clamp-3 text-sm text-white/70"
-                        : "line-clamp-2 text-sm text-white/70",
-                  )}
-                >
-                  {t(`cards.${card.id}.body`)}
-                </p>
-
-                {/* Dòng dữ liệu: hai mẩu, đều là sự thật KIỂM ĐƯỢC về chính mô
-                    hình đó — 8 hành tinh, 4 nhánh xoắn — chứ
-                    không phải con số quảng cáo. Bản mô tả đề nghị "200+ vệ
-                    tinh" cho Hệ Mặt Trời và "cập nhật gần thời gian thực" cho
-                    Trái Đất L1; cả hai đều sai: mô hình có 7 vệ tinh, và NASA
-                    công bố ảnh EPIC chậm chừng ba ngày — chính lý do tiêu đề
-                    thẻ đó đã phải đổi trước đây. */}
-                {/* Từ brief Bento 2026-12-07, hai mẩu dữ liệu render thành
-                    CHIP kính (nền đen mờ + blur + viền nhạt) thay cho dòng
-                    chữ chấm cách ở white/45 — bản cũ đọc như chú thích nhỏ
-                    bị bỏ qua, chip đọc như "thông số của hiện vật". Sự thật
-                    trong chip không đổi, cách tính số cũng không đổi. */}
-                <ul className="mt-3 flex flex-wrap items-center gap-1.5">
-                  {(["metaA", "metaB"] as const).map((key) => (
-                    <li
-                      key={key}
-                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-md"
-                    >
-                      {t(`cards.${card.id}.${key}`, {
-                        count: card.metaCount ?? SKY_MAP_DESTINATIONS,
-                        pieces: PIECE_COUNT,
-                        systems: SYSTEM_IDS.length,
-                      })}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Thẻ khái niệm KHÔNG còn dòng chữ ở ô CTA (bỏ 2026-12-07):
-                    huy hiệu SẮP CÓ ở góc đã nói đúng điều dòng "Đang xây
-                    dựng" nói — hai lần cùng một thông tin trên một thẻ nhỏ
-                    là thừa. Khoá `cta` của bốn thẻ này vẫn nằm trong tệp
-                    ngôn ngữ (không ai render nữa) để không đụng parity.
-
-                    Mọi thẻ thật dùng MỘT động từ "Khám phá" (chốt ở tệp
-                    ngôn ngữ, brief Bento 2026-12-07): trước đó 9 thẻ dùng
-                    8 cách gọi khác nhau — "Mở bản đồ", "Bắt đầu", "Xem
-                    trực tiếp"… — trong khi tiêu đề ngay trên đã nêu đích
-                    đến; động từ riêng cho từng công cụ chỉ thêm chữ. */}
-                {!card.soon && (
-                  <span
-                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold transition-transform duration-300 ease-out group-hover:translate-x-1"
-                    style={{ color: card.accent }}
-                  >
-                    {t(`cards.${card.id}.cta`)}
-                    <ArrowRight className="size-4" />
-                  </span>
-                )}
-              </div>
-                </CardLink>
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-          </div>
-        );
-      })}
-
-      {/* KHÔNG có CTA "xem tất cả" ở cuối mục.
-
-          Đã thử một nút dẫn tới `/models`, và nó bị gỡ. Lý do gốc vẫn đứng:
-          các thẻ trên đây ĐÃ LÀ toàn bộ công cụ tương tác của site, còn
-          `/models` chỉ liệt kê ba mô hình quy mô — một nút "xem tất cả" dẫn
-          tới chỗ có ÍT hơn là lời hứa hụt.
-
-          Brief định vị 2026-12-04 đề xuất lại nút này ở đầu mục; mockup đã
-          vẽ kèm, và Linh chốt bỏ nó lần nữa ("bỏ xem tất cả", 2026-12-04)
-          sau khi thấy mẫu. Muốn có nút đó thật thì trước hết phải có một
-          trang liệt kê đủ mọi trải nghiệm. Đừng lắp nút trước rồi tìm chỗ
-          cho nó trỏ tới. */}
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                />
+              </span>
+            </CardLink>
+          </StaggerItem>
+        ))}
+      </StaggerGroup>
     </section>
   );
 }

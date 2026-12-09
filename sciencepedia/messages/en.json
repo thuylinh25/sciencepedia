@@ -100,7 +100,7 @@
     "heroTitle": "Explore science from DNA to galaxies",
     "heroSubtitle": "One continuous journey from the microscopic to the cosmic: interact with 3D models, real data and science maps at every layer of reality.",
     "heroEyebrow": "ONE JOURNEY — EVERY SCALE OF REALITY",
-    "heroScaleChip": "From 10⁻¹⁰ metres — the atom — to 10²⁶ metres — the observable universe",
+    "heroScaleChip": "Journey from 10⁻¹⁰ m to 10²⁶ m",
     "heroSearchPlaceholder": "Search \"black hole\", \"CRISPR\", \"dark matter\"…",
     "featured": "Featured",
     "featuredSubtitle": "Our most carefully edited pieces this week",
@@ -124,7 +124,27 @@
     "solarSubtitle": "A Solar System model with true orbital ratios — rotate and zoom right in your browser.",
     "solarCta": "Open the 3D model",
     "heroSearchCta": "Explore",
-    "seeAllArticles": "See all articles"
+    "seeAllArticles": "See all articles",
+    "continue": {
+      "title": "Continue exploring",
+      "badge": "NEW",
+      "lessonsTitle": "Learn the constellations",
+      "lessonsProgress": "Lesson {n} of {total} · {name}",
+      "lessonsIntro": "Intro lesson · {name}",
+      "lessonsNext": "{done} of {total} lessons learned · Next: {name}",
+      "lessonsComplete": "All {total} lessons learned",
+      "lessonsCta": "Continue learning",
+      "lessonsCtaDone": "Open the night sky",
+      "atlasTitle": "Human Body Atlas",
+      "atlasProgress": "{system} · {count} of {total} systems explored",
+      "atlasProgressNoSystem": "{count} of {total} systems explored",
+      "atlasCta": "Open Atlas",
+      "modelsProgress": "Explored {count} of {total} models",
+      "modelsCta": "Open model",
+      "articlesTitle": "Most recent article",
+      "articlesProgress": "{count, plural, one {# article read} other {# articles read}}",
+      "articlesCta": "Read again"
+    }
   },
   "glossary": {
     "title": "Glossary",
@@ -976,6 +996,7 @@
   },
   "explore": {
     "title": "Interactive exploration",
+    "featuredTitle": "Featured experiences",
     "subtitle": "Experience science through 3D models and interactive data — from the scale of the universe, down to our own planet, and into the human body.",
     "cards": {
       "humanAtlas": {
@@ -1055,13 +1076,6 @@
         "metaB": "A guided water lesson, step by step",
         "cta": "Explore"
       },
-      "earthquake": {
-        "title": "Live Earthquake Map",
-        "body": "Earthquakes around the globe, updated continuously from the USGS seismic network.",
-        "metaA": "USGS data",
-        "metaB": "Earth & Environment",
-        "cta": "In the works"
-      },
       "climate": {
         "title": "Earth’s Climate",
         "body": "A climate time machine, 1880 to 2100 — watch the Earth warm, ice shrink and seas rise through real data from NASA & NOAA.",
@@ -1069,8 +1083,7 @@
         "metaB": "NASA · NOAA data",
         "cta": "Explore"
       }
-    },
-    "soonBadge": "COMING SOON"
+    }
   },
     "earthClimate": {
       "title": "Earth Climate",

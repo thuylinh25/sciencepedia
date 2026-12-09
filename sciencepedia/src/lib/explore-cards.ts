@@ -35,7 +35,7 @@ export type WorldId = "micro" | "earth" | "cosmos";
 export type ExploreCard = {
   id: string;
   /** Đích của thẻ. Chỉ vắng ở thẻ khái niệm (`soon`): chưa có trang thì
-   * không khai đích — xem ghi chú ở thẻ earthquake và `CardLink`. */
+   * không khai đích — xem ghi chú ở trường `soon` bên dưới. */
   href?: string;
   /** Ảnh nền, đã cắt sẵn 16:10 — xem `scripts` trong ghi chú commit */
   image: string;
@@ -328,22 +328,6 @@ export const CARDS: ExploreCard[] = [
     metaCount: SKY_LOCATIONS.length,
   },
   {
-    /* Thẻ khái niệm (2026-12-04). Ảnh Blue Marble đã có sẵn trên R2
-       (`earth-bluemarble.jpg`) — không dùng lại ảnh EPIC của thẻ Trái
-       Đất L1 ngay cạnh: hai thẻ kề nhau không được trùng ảnh. */
-    id: "earthquake",
-    world: "earth",
-    span: 6,
-    soon: true,
-    // KHÔNG khai href: route /earthquakes chưa tồn tại. Thẻ "sắp có" render
-    // tĩnh nên href chết không lộ ra hôm nay, nhưng nó là ngòi nổ — ai lật
-    // cờ `soon` mà quên sửa đích là trang chủ có link chết (kiểm toán
-    // 2026-12-08, M10). Khi công cụ ra mắt thật, thêm href đúng route.
-    image: assetUrl("earth-bluemarble.jpg"),
-    emoji: "🌋",
-    accent: "#34d399",
-  },
-  {
     id: "earthLive",
     world: "earth",
     span: 5,
@@ -398,9 +382,22 @@ export const CARDS: ExploreCard[] = [
   },
 ];
 
-/** Thứ tự thẻ TRONG mỗi thế giới: chủ lực → công cụ thật → khái niệm. */
+/**
+ * Thứ tự thẻ TRONG mỗi thế giới: chủ lực → công cụ thật → khái niệm.
+ *
+ * Thẻ khái niệm "earthquake" (động đất, thêm 2026-12-04, không href)
+ * đã bị GỠ hẳn khỏi `CARDS` + danh sách này 2026-12-09 (kiểm toán UX
+ * di động §6.3/H-6 + §14F, Medium #5): nó chiếm một ô thẻ đầy đủ trên
+ * trang chủ để quảng cáo một công cụ không tồn tại (route
+ * `/earthquakes` chưa hề có), trong khi trang chủ nay chỉ còn thẻ nổi
+ * bật và trang `/tools` là mục lục đầy đủ. Bất biến registry không đổi:
+ * thẻ khái niệm không mang href nên tập href của thẻ thật vẫn bằng
+ * đúng `SITE_TOOLS` (`explore-cards.test.ts` không phải sửa). Khi bản
+ * đồ động đất thành công cụ thật, thêm lại thẻ kèm href đúng route —
+ * test registry sẽ bắt nó khớp `SITE_TOOLS` như mọi công cụ khác.
+ */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
   micro: ["microWorld", "periodicTable", "reactionLab"],
-  earth: ["humanAtlas", "earthLive", "earthquake", "climate"],
+  earth: ["humanAtlas", "earthLive", "climate"],
   cosmos: ["zoom", "skyMap", "solarSystem", "nightSky", "milkyWay", "universe"],
 };
