@@ -299,6 +299,7 @@
   --animate-orbit: orbit 24s linear infinite;
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-hero-rise: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes float {
@@ -360,6 +361,25 @@
   }
   100% {
     transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+}
+
+/* Hiện dần + trồi lên của các khối chữ trong hero trang chủ (Major #5,
+   kiểm toán UX di động 2026-12-09 §10): thay đúng hiệu ứng framer-motion
+   cũ (mờ 0→1, y 24px→0, 0,7s, ease [0.22, 1, 0.36, 1], trễ so le theo
+   `animation-delay` đặt tại chỗ) bằng CSS thuần để hero không còn kéo
+   cả thư viện chuyển động vào viewport đầu tiên. `both` giữ trạng thái
+   mờ trong lúc chờ trễ. Người dùng bật giảm chuyển động: khối
+   prefers-reduced-motion ở dưới tắt hẳn animation này (nội dung hiện
+   ngay, không trễ) — tương đương nhánh `useReducedMotion` của bản cũ. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -497,6 +517,15 @@
     .animate-aurora {
       animation-duration: 36s !important;
       animation-iteration-count: infinite !important;
+    }
+
+    /* Hero trang chủ: tắt hẳn hiệu ứng trồi lên khi giảm chuyển động —
+       quy tắc chặn chung ở trên chỉ rút thời lượng về 0,01ms chứ không
+       xoá `animation-delay` so le (tới 0,24s), nên chữ sẽ đứng mờ trong
+       lúc chờ. `animation: none` cho nội dung hiện ngay, đúng hành vi
+       của nhánh reduced của framer-motion trước đây. */
+    .animate-hero-rise {
+      animation: none !important;
     }
   }
 }
