@@ -1,6 +1,3 @@
-"use client";
-
-import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Scaling, Sparkles } from "lucide-react";
 
@@ -24,20 +21,25 @@ import { AssetImage } from "@/components/ui/asset-image";
  * Ô tìm kiếm vẫn ở header (đứng trên MỌI trang); hàng chip lĩnh vực bị
  * bỏ hẳn 2026-12-04 — lĩnh vực tới được qua menu Khám phá, mục "Duyệt
  * theo lĩnh vực" ở dưới và trang Danh mục.
+ *
+ * ## Không còn framer-motion (Major #5, 2026-12-09)
+ *
+ * Bốn khối chữ từng là `motion.*` của framer-motion chỉ để chạy một
+ * hiệu ứng hiện dần + trồi lên 0,7s — cả thư viện chuyển động nằm trong
+ * viewport đầu tiên của trang chủ vì chừng đó. Nay là CSS thuần: lớp
+ * `animate-hero-rise` (token `--animate-hero-rise` + `@keyframes
+ * hero-rise` trong globals.css, đúng cùng ease/thời lượng/độ trồi 24px)
+ * và `animation-delay` so le 0 / 80 / 160 / 200ms đặt tại chỗ — đúng
+ * các mốc trễ của helper `rise()` cũ. Giảm chuyển động do khối
+ * `prefers-reduced-motion` trong globals.css lo (tắt hẳn animation,
+ * nội dung hiện ngay) thay cho `useReducedMotion`. Nhờ bỏ client
+ * directive, hero thành Server Component: không còn JavaScript riêng
+ * của hero trong bundle trang chủ (framer-motion vẫn còn ở các khối
+ * cuộn-hiện bên dưới hero qua `components/motion/reveal` — ngoài phạm
+ * vi lượt này).
  */
 export function Hero() {
   const t = useTranslations("home");
-  const reduced = useReducedMotion();
-
-  const rise = (delay: number) => ({
-    initial: { opacity: 0, y: reduced ? 0 : 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: {
-      duration: reduced ? 0 : 0.7,
-      delay: reduced ? 0 : delay,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  });
 
   return (
     <section className="bg-cosmos starfield relative isolate flex flex-col overflow-hidden">
@@ -221,13 +223,10 @@ export function Hero() {
               đều mở đầu bằng nó), không chấm pulse, giãn chữ vừa phải.
               Gỡ nó là gỡ luôn lời hứa mà thanh hành trình ngay dưới hero
               phải giữ. */}
-          <motion.p
-            {...rise(0)}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white/80 backdrop-blur-sm"
-          >
+          <p className="animate-hero-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white/80 backdrop-blur-sm">
             <Sparkles aria-hidden className="size-3.5 text-primary" />
             {t("heroEyebrow")}
-          </motion.p>
+          </p>
 
           {/* Bề ngang 44rem (704px) chứ không 48rem: ở 48rem tiêu đề chiếm gần
             hết cột trái và đẩy mắt chạy ngang quá xa trước khi xuống dòng.
@@ -245,9 +244,9 @@ export function Hero() {
             dấu sắc của "đến" ở dòng hai vẫn hơi khuất vào chân dòng trên —
             "ế" là chữ hai tầng dấu đứng ngay dưới một chữ có chân xuống
             ("p" của "phá"). Nới lên 1.18 cho hai tầng dấu có khoảng thở rõ. */}
-          <motion.h1
-            {...rise(0.08)}
-            className="max-w-[44rem] font-display text-4xl leading-[1.18] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
+          <h1
+            className="animate-hero-rise max-w-[44rem] font-display text-4xl leading-[1.18] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
+            style={{ animationDelay: "80ms" }}
           >
             {/* Tiêu đề MỘT màu trắng, cả câu như nhau (Hallmark gate 38iii,
                 sửa ở lượt polish 2026-10-28). Bản cũ tô accent cho nửa sau
@@ -258,14 +257,14 @@ export function Hero() {
                 có sẵn trong cả hai tệp ngôn ngữ; khoá rich đã xoá khỏi
                 messages để không ai lắp lại. */}
             {t("heroTitle")}
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            {...rise(0.16)}
-            className="mt-5 max-w-2xl text-lg leading-[1.55] text-pretty text-white/85"
+          <p
+            className="animate-hero-rise mt-5 max-w-2xl text-lg leading-[1.55] text-pretty text-white/85"
+            style={{ animationDelay: "160ms" }}
           >
             {t("heroSubtitle")}
-          </motion.p>
+          </p>
 
           {/* Dòng thang kích thước (khung hành trình 2026-12-07): một dòng
               duy nhất nêu BỀ RỘNG thật của hành trình — 10⁻¹⁰ m tới 10²⁶ m
@@ -281,7 +280,7 @@ export function Hero() {
               lệ đã duyệt duy nhất của quy tắc "hero không nút": thứ người
               đọc bấm vào chính là câu chữ mô tả hành trình, và đích của
               nó là công cụ chạy trọn hành trình đó. */}
-          <motion.p {...rise(0.2)} className="mt-4 w-fit">
+          <p className="animate-hero-rise mt-4 w-fit" style={{ animationDelay: "200ms" }}>
             <Link
               href="/zoom"
               className="inline-flex items-center gap-2 rounded-sm text-[13px] font-medium text-[#8fd0ff] underline decoration-[#8fd0ff]/60 underline-offset-4 transition-colors outline-none hover:text-[#bfe3ff] focus-visible:ring-[3px] focus-visible:ring-ring/40"
@@ -290,7 +289,7 @@ export function Hero() {
               {t("heroScaleChip")}
               <ArrowRight aria-hidden className="size-3.5 shrink-0" />
             </Link>
-          </motion.p>
+          </p>
 
           {/* Lịch sử của khoảng trống này (đã rút gọn): bốn lượt thử lấp
               nó — nút lớn, chip, card công cụ, thẻ nội dung động — đều bị
