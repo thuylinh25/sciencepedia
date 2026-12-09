@@ -1476,6 +1476,22 @@
       "max": "Up to 3 elements.",
       "atomicNumber": "Atomic number",
       "remove": "Remove {symbol}"
+    },
+    "map": {
+      "jumpTo": "Jump to:",
+      "families": {
+        "alkali": "Alkali metals",
+        "alkaline-earth": "Alkaline earth metals",
+        "transition": "Transition metals",
+        "halogen": "Halogens",
+        "noble": "Noble gases",
+        "lanthanide": "Lanthanides",
+        "actinide": "Actinides"
+      },
+      "minimapLabel": "Minimap of the table",
+      "viewingGroups": "You are viewing: groups {from}–{to}",
+      "viewportLabel": "Periodic table map: drag to move around, pinch with two fingers to zoom in or out",
+      "hint": "Pinch with two fingers to zoom in or out, drag with one finger to move around the table, and tap a tile to see that element's details."
     }
   },
   "microWorld": {

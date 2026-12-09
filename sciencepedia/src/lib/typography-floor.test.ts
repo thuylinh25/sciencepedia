@@ -80,7 +80,7 @@ const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {
   "night-sky/night-sky.tsx": { "9.5": 1, "10": 5, "10.5": 1 },
   "night-sky/sky-calendar.tsx": { "9.5": 1 },
   "night-sky/visible-panel.tsx": { "10.5": 2 },
-  "periodic-table/periodic-grid.tsx": { "10": 5 },
+  "periodic-table/periodic-tile.tsx": { "10": 5 },
   "sky/sky-map.tsx": { "10": 2 },
   "solar/scene-belts.tsx": { "10": 2 },
   "solar/scene-bodies.tsx": { "9": 2, "10": 1 },

@@ -1476,6 +1476,22 @@
       "max": "Tối đa 3 nguyên tố.",
       "atomicNumber": "Số hiệu nguyên tử",
       "remove": "Bỏ {symbol}"
+    },
+    "map": {
+      "jumpTo": "Nhảy tới:",
+      "families": {
+        "alkali": "Kim loại kiềm",
+        "alkaline-earth": "Kim loại kiềm thổ",
+        "transition": "Kim loại chuyển tiếp",
+        "halogen": "Halogen",
+        "noble": "Khí hiếm",
+        "lanthanide": "Lanthanide",
+        "actinide": "Actinide"
+      },
+      "minimapLabel": "Bản đồ thu nhỏ của bảng",
+      "viewingGroups": "Bạn đang xem: nhóm {from}–{to}",
+      "viewportLabel": "Bản đồ bảng tuần hoàn: kéo để di chuyển, chụm hai ngón tay để phóng to hoặc thu nhỏ",
+      "hint": "Chụm hai ngón tay để phóng to hoặc thu nhỏ, kéo một ngón để di chuyển trong bảng, chạm vào một ô để xem chi tiết nguyên tố đó."
     }
   },
   "microWorld": {
