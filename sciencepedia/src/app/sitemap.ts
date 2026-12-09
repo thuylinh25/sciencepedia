@@ -102,6 +102,7 @@ function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Site
     ...entry("/micro-world/osteocyte", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/egg-cell", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/dna", { changeFrequency: "monthly", priority: 0.6 }),
+    ...entry("/micro-world/chromosome", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/hemoglobin", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/insulin", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/micro-world/antibody", { changeFrequency: "monthly", priority: 0.6 }),
