@@ -33,6 +33,8 @@ const ON_KIT_SURFACES: Record<string, string> = {
   "Hệ Mặt Trời — quả cầu trong bài viết":
     "src/components/solar/planet-globe.tsx",
   "Trang mô hình 3D": "src/components/model-viewer/model-viewer-shell.tsx",
+  "Dải Ngân Hà": "src/components/galaxy/milky-way.tsx",
+  "Bản đồ vũ trụ": "src/components/universe/universe.tsx",
 };
 
 /** Ngoại lệ có chủ đích: engine ngoài three.js hoặc cử chỉ riêng. */
