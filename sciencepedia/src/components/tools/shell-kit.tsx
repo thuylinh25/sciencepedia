@@ -21,9 +21,17 @@ export { PANEL } from "@/components/human-atlas/panel";
 export const PANEL_DARK =
   "rounded-3xl border border-white/10 bg-[#0f172a]/70 backdrop-blur-md";
 
-/** Khung sân khấu tối toàn công cụ (Earth Climate). */
+/** Khung sân khấu tối toàn công cụ (Earth Climate, Reaction Lab). */
 export const STAGE_DARK =
   "relative rounded-[28px] border border-white/10 bg-[#020617] text-slate-100 shadow-2xl";
+
+/** Bề mặt phẳng của thanh/cột nằm SÁT trong sân khấu tối (thanh tiêu đề,
+ * thanh phương trình và hai cột bên của Reaction Lab): cùng họ navy với
+ * sân khấu nhưng không bo góc, không kính mờ như `PANEL_DARK` — vì nó áp
+ * sát viền sân khấu thay vì nổi trên cảnh. Độ mờ riêng của từng cột (cột
+ * nguyên tố mờ hơn, cột bài học đặc hơn để chữ đọc rõ) vẫn do trang chọn
+ * bằng lớp `bg-[#0D1730]/…` ghi đè sau hằng này. */
+export const STAGE_BAR_DARK = "border-white/10 bg-[#0D1730]/85";
 
 /** Thanh điều khiển dính đáy khi cuộn (thanh thời gian của Earth Climate). */
 export const BOTTOM_BAR_STICKY = "sticky bottom-3 z-30";
