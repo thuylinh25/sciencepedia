@@ -104,8 +104,15 @@
     "heroSearchPlaceholder": "Tìm \"hố đen\", \"CRISPR\", \"vật chất tối\"…",
     "featured": "Bài viết nổi bật",
     "featuredSubtitle": "Những chủ đề được biên tập kỹ lưỡng nhất tuần này",
-    "latest": "Mới trong kho tri thức",
     "latestSubtitle": "Kiến thức vừa được bổ sung vào kho",
+    "toolsTitle": "Khám phá bằng tương tác",
+    "toolsSubtitle": "Điều khiển mô hình 3D, khám phá dữ liệu trực quan và trải nghiệm khoa học theo cách tương tác.",
+    "toolChips": {
+      "model3d": "Mô hình 3D",
+      "map3d": "Bản đồ 3D",
+      "simulation": "Mô phỏng",
+      "interactiveTable": "Bảng tương tác"
+    },
     "browseCategories": "Duyệt theo lĩnh vực",
     "browseCategoriesSubtitle": "Chọn một lĩnh vực để đi sâu",
     "discoverTitle": "Khám phá hôm nay",
