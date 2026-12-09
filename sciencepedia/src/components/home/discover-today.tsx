@@ -3,22 +3,13 @@ import { Shuffle } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import type { ArticleCard as ArticleCardData, TagChip } from "@/server/queries";
+import type { ArticleCard as ArticleCardData } from "@/server/queries";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleCard } from "@/components/article/article-card";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 import { DidYouKnowCard } from "@/components/home/did-you-know-card";
-import { TopicChips } from "@/components/home/topic-chips";
 import { cn } from "@/lib/utils";
-
-type CategoryChip = {
-  id: string;
-  slug: string;
-  name: string;
-  nameEn: string;
-  _count: { articles: number };
-};
 
 /**
  * Một khối "Khám phá hôm nay", không phải hai.
@@ -28,6 +19,9 @@ type CategoryChip = {
  *  - "Mới cập nhật" trùng khối "Mới xuất bản" phía dưới, và tệ hơn: 34/35 bài
  *    dùng chung một \`updatedAt\` vì seed upsert một lượt, nên khối đó sẽ nói
  *    "vừa cập nhật" về những bài không ai sửa.
+ *  - "Lối rẽ nhanh" (dải chip thẻ/lĩnh vực ở cuối khối): chủ sở hữu gỡ
+ *    2026-12-09 — khối "Duyệt theo lĩnh vực" ngay phía dưới đã làm cùng việc
+ *    dẫn đường theo lĩnh vực, dải chip chỉ là một lối tắt trùng lặp.
  *
  * Kho rỗng thì KHÔNG render gì cả. Không dựng EmptyState ở đây: nếu không có
  * bài nào thì "Nổi bật" và "Mới xuất bản" cũng rỗng, ba EmptyState liên tiếp
@@ -36,16 +30,10 @@ type CategoryChip = {
 export async function DiscoverToday({
   article,
   popular,
-  tags,
-  categories,
-  total,
   locale,
 }: {
   article: ArticleCardData | null;
   popular: ArticleCardData[];
-  tags: TagChip[];
-  categories: CategoryChip[];
-  total: number;
   locale: Locale;
 }) {
   const t = await getTranslations("home");
@@ -94,7 +82,7 @@ export async function DiscoverToday({
           >
             {/* Nhãn mục viết thường, cỡ 14px (Hallmark gate 67, polish
                 2026-10-28) — áp dụng đồng loạt cho mọi nhãn h3/p của trang
-                chủ (ở đây, DidYouKnowCard, TopicChips): nhãn là
+                chủ (ở đây, DidYouKnowCard): nhãn là
                 chữ thân nhỏ hơn một bậc, không chữ hoa giãn ký tự. */}
             <h3 className="mb-4 text-sm font-medium text-muted-foreground">
               {t("todayPick")}
@@ -146,19 +134,6 @@ export async function DiscoverToday({
             </aside>
           )}
 
-          {/* Đường kẻ + đệm riêng để dải chip thành một dải tách bạch chứ
-              không phải phần đuôi của khối trên. Lần đầu thêm vào vì nhãn "Lối
-              rẽ nhanh" trông như đè lên thẻ bài — triệu chứng đó thật ra do thẻ
-              tràn khỏi cột (xem chú thích `flex-1` ở trên), đã sửa ở gốc. Giữ
-              đường kẻ vì lý do bố cục, không còn vì chuyện tràn. */}
-          <div className="mt-2 border-t pt-8 lg:col-span-12">
-            <TopicChips
-              tags={tags}
-              categories={categories}
-              total={total}
-              locale={locale}
-            />
-          </div>
         </div>
       </Reveal>
     </section>
