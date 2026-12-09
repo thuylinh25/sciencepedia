@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import { ELEMENT_BY_SYMBOL } from "@/lib/periodic-table/elements";
+import { orbitFitDistance } from "@/lib/camera-fit";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
 
 /**
@@ -1055,6 +1056,7 @@ export function LabScene({
   angleLabel: string;
 }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
+  const sceneGroupRef = useRef<THREE.Group>(null);
   const progressRef = useRef(0);
 
   // Mỗi lần đổi cảnh morph / bấm chạy lại: progress về 0 (hoặc 1 nếu reduced motion).
@@ -1068,9 +1070,27 @@ export function LabScene({
     if (morphKey) progressRef.current = reducedMotion ? 1 : 0;
   }, [morphKey, reducedMotion]);
 
-  useEffect(() => {
-    if (resetSignal > 0) controlsRef.current?.reset();
-  }, [resetSignal]);
+  // Khoá nhận diện cảnh cho rig khớp khung: đổi cảnh (kể cả thêm/bớt
+  // nguyên tử ở sandbox) là rig đo lại hộp bao và khớp lại camera.
+  const fitKey =
+    stage.kind === "reaction"
+      ? `reaction-${stage.reactionId}-${stage.runId}`
+      : stage.kind === "lesson-equation"
+        ? `lesson-eq-${stage.runId}`
+        : stage.kind === "idle"
+          ? `idle-${JSON.stringify(stage.counts)}`
+          : stage.kind;
+  const isMorphStage =
+    stage.kind === "reaction" || stage.kind === "lesson-equation";
+  // Chú thích dạng Html (không có hình học nên Box3 không thấy) treo dưới
+  // cảnh muối/gỉ — điểm neo cộng thêm vào hộp bao để chú thích không bị
+  // khung khớp cắt mất.
+  const extraFitPoints: Vec3[] =
+    stage.kind === "reaction" && stage.reactionId === "salt"
+      ? [[0.4, -1.85, 0]]
+      : stage.kind === "reaction" && stage.reactionId === "rust"
+        ? [[0, -1.85, 0]]
+        : [];
 
   const oxygen = ELEMENT_BY_SYMBOL.get("O");
   const hydrogen = ELEMENT_BY_SYMBOL.get("H");
@@ -1086,7 +1106,7 @@ export function LabScene({
       <directionalLight position={[5, 6, 4]} intensity={1.6} />
       <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
       <ProgressDriver progressRef={progressRef} active={morphKey !== null} />
-      <group>
+      <group ref={sceneGroupRef}>
         {stage.kind === "lesson-atoms" && oxygen && hydrogen && (
           <group>
             <AtomFigure
@@ -1166,6 +1186,15 @@ export function LabScene({
           <RustScene progressRef={progressRef} showLabels={showLabels} rustCaption={rustCaption} />
         )}
       </group>
+      <SceneFitRig
+        sceneRef={sceneGroupRef}
+        controlsRef={controlsRef}
+        fitKey={fitKey}
+        isMorph={isMorphStage}
+        progressRef={progressRef}
+        resetSignal={resetSignal}
+        extraPoints={extraFitPoints}
+      />
       <OrbitControls
         ref={controlsRef}
         enablePan={false}
@@ -1177,6 +1206,183 @@ export function LabScene({
       />
     </Canvas>
   );
+}
+
+/** Hướng camera "nhà" ban đầu của Lab — nút Đặt lại gốc quay về đây. */
+const HOME_DIR = new THREE.Vector3(0, 0.7, 7.4).normalize();
+
+/**
+ * Rig khớp khung theo hộp bao THẬT của cảnh đang hiện.
+ *
+ * Trước đây camera đứng cố định ở [0, 0.7, 7.4] với maxDistance 11 — cự
+ * ly đó chỉ vừa một phân tử đơn; cảnh hai phân tử (2H₂O) hay đầu morph
+ * phía chất tham gia rộng hơn khung ở hầu hết tỉ lệ canvas nên mô hình
+ * bị cắt hai mép (chủ sở hữu báo 2026-12-09). Rig này, theo đúng mẫu
+ * CameraRig của model-viewer:
+ *
+ * - Đo `Box3` trực tiếp trên nhóm cảnh, gộp liên tục suốt hoạt cảnh
+ *   morph → hộp hợp nhất phủ cả phía chất tham gia lẫn sản phẩm (vị trí
+ *   nội suy luôn nằm giữa hai đầu mút nên hộp hai đầu phủ mọi trạng
+ *   thái trung gian).
+ * - Khớp ngay ở khung hình đầu (phía chất tham gia), khớp lại khi cảnh
+ *   yên (morph xong / cảnh tĩnh sau ~0,4s) bằng hộp hợp nhất, và khớp
+ *   lại khi canvas đổi kích thước.
+ * - Khoảng cách lấy từ `orbitFitDistance` — max trên 12 phương vị — để
+ *   khung giữ đúng trong lúc autoRotate xoay qua mọi góc, không chỉ ở
+ *   hướng nhìn lúc tính.
+ * - Người dùng kéo/xoay là rig thả tay ngay (sự kiện "start" của
+ *   OrbitControls); nút Đặt lại gốc bay về khung nhà đã khớp thay vì
+ *   vị trí cứng cũ.
+ */
+function SceneFitRig({
+  sceneRef,
+  controlsRef,
+  fitKey,
+  isMorph,
+  progressRef,
+  resetSignal,
+  extraPoints,
+}: {
+  sceneRef: React.RefObject<THREE.Group | null>;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  fitKey: string;
+  isMorph: boolean;
+  progressRef: React.MutableRefObject<number>;
+  resetSignal: number;
+  extraPoints: Vec3[];
+}) {
+  const { camera, size } = useThree();
+  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(
+    null,
+  );
+  const unionBox = useRef<THREE.Box3 | null>(null);
+  const lastBox = useRef<THREE.Box3 | null>(null);
+  const tmpBox = useRef(new THREE.Box3());
+  const seenKey = useRef<string | null>(null);
+  const stageStart = useRef(0);
+  const initialFit = useRef(false);
+  const settled = useRef(false);
+  const userDrove = useRef(false);
+  const attachedTo = useRef<OrbitControlsImpl | null>(null);
+  const lastSize = useRef<{ w: number; h: number } | null>(null);
+  const lastReset = useRef(resetSignal);
+
+  const currentDir = (): THREE.Vector3 => {
+    const target = controlsRef.current?.target ?? new THREE.Vector3();
+    const dir = camera.position.clone().sub(target);
+    return dir.lengthSq() > 1e-6 ? dir.normalize() : HOME_DIR.clone();
+  };
+
+  const applyFit = (box: THREE.Box3, dir: THREE.Vector3) => {
+    const center = box.getCenter(new THREE.Vector3());
+    const sz = box.getSize(new THREE.Vector3());
+    if (sz.lengthSq() === 0) return;
+    const fovDeg = (camera as THREE.PerspectiveCamera).fov ?? 40;
+    const aspect = size.width / Math.max(size.height, 1);
+    const dist = orbitFitDistance({
+      size: sz,
+      center,
+      pivot: center,
+      dir,
+      fovDeg,
+      aspect,
+      margin: 1.12,
+    });
+    goal.current = {
+      pos: center.clone().add(dir.clone().multiplyScalar(dist)),
+      target: center,
+    };
+    // Trần zoom-out phải nới theo cự ly khớp — trần cứng 11 cũ thấp hơn
+    // cự ly cần cho cảnh rộng ở khung hẹp, controls sẽ tự kẹp camera
+    // lại vào vùng bị cắt.
+    const ctrl = controlsRef.current;
+    if (ctrl) {
+      ctrl.maxDistance = Math.max(11, dist * 1.5);
+      ctrl.minDistance = Math.min(4, Math.max(1.2, dist * 0.35));
+    }
+  };
+
+  useFrame((state, delta) => {
+    const ctrl = controlsRef.current;
+    // Người dùng bắt đầu kéo là rig thả tay ngay (mẫu model-viewer).
+    if (ctrl && attachedTo.current !== ctrl) {
+      attachedTo.current = ctrl;
+      ctrl.addEventListener("start", () => {
+        userDrove.current = true;
+        goal.current = null;
+      });
+    }
+
+    if (seenKey.current !== fitKey) {
+      seenKey.current = fitKey;
+      unionBox.current = null;
+      initialFit.current = false;
+      settled.current = false;
+      userDrove.current = false;
+      stageStart.current = state.clock.elapsedTime;
+    }
+
+    const group = sceneRef.current;
+    if (group && !settled.current && !userDrove.current) {
+      tmpBox.current.setFromObject(group);
+      if (!tmpBox.current.isEmpty()) {
+        if (!unionBox.current) {
+          unionBox.current = tmpBox.current.clone();
+          for (const p of extraPoints) {
+            unionBox.current.expandByPoint(new THREE.Vector3(...p));
+          }
+          if (!initialFit.current) {
+            initialFit.current = true;
+            applyFit(unionBox.current, currentDir());
+          }
+        } else {
+          unionBox.current.union(tmpBox.current);
+        }
+        const elapsed = state.clock.elapsedTime - stageStart.current;
+        const morphDone = !isMorph || progressRef.current >= 1;
+        if ((morphDone && elapsed > 0.4) || elapsed > 4.5) {
+          settled.current = true;
+          lastBox.current = unionBox.current.clone();
+          applyFit(unionBox.current, currentDir());
+        }
+      }
+    }
+
+    // Canvas đổi kích thước (xoay máy, đổi chế độ làm cột trái co lại…)
+    // → khớp lại theo hộp đã đo ở tỉ lệ khung mới.
+    if (!lastSize.current) {
+      lastSize.current = { w: size.width, h: size.height };
+    } else if (
+      size.width !== lastSize.current.w ||
+      size.height !== lastSize.current.h
+    ) {
+      lastSize.current = { w: size.width, h: size.height };
+      const box = lastBox.current ?? unionBox.current;
+      if (box && !userDrove.current) applyFit(box, currentDir());
+    }
+
+    // Đặt lại gốc: bay về khung nhà ĐÃ KHỚP của cảnh hiện tại.
+    if (resetSignal !== lastReset.current) {
+      lastReset.current = resetSignal;
+      const box = lastBox.current ?? unionBox.current;
+      if (box) {
+        userDrove.current = false;
+        applyFit(box, HOME_DIR.clone());
+      }
+    }
+
+    if (ctrl && goal.current) {
+      const k = 1 - Math.exp(-delta * 3.2);
+      camera.position.lerp(goal.current.pos, k);
+      ctrl.target.lerp(goal.current.target, k);
+      ctrl.update();
+      if (camera.position.distanceTo(goal.current.pos) < 0.03) {
+        goal.current = null;
+      }
+    }
+  });
+
+  return null;
 }
 
 /** Đẩy progress của cảnh morph từ 0 → 1 trong ~3,4 giây. */
