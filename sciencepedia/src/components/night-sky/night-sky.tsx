@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  GraduationCap,
   ImageUp,
   Link2,
   LocateFixed,
@@ -85,9 +86,39 @@ import {
   type ProjectedPoint,
 } from "@/lib/night-sky/pick";
 import {
+  CONSTELLATION_ID_BY_ABBR,
   parseBoundariesJson,
   type ConstellationPolygon,
 } from "@/lib/night-sky/boundaries";
+import {
+  combineFigures,
+  parseLinesJson,
+  projectFigure,
+  type ConstellationFigure,
+  type ProjectedFigure,
+} from "@/lib/night-sky/learn-geometry";
+import { LEARN_STARS } from "@/lib/night-sky/learn-stars-data";
+import {
+  findLearnLesson,
+  LEARN_LESSONS,
+  resolveLearnAnchor,
+  type LearnLesson,
+} from "@/lib/night-sky/learn-content";
+import {
+  completeLearnLesson,
+  initialLearnProgress,
+  loadLearnProgress,
+  numberedProgress,
+  persistLearnProgress,
+  setLearnBeat,
+  startLearnLesson,
+  suggestedNextLesson,
+  type LearnProgressState,
+} from "@/lib/night-sky/learn-progress";
+import {
+  lessonTonight,
+  type LessonTonight,
+} from "@/lib/night-sky/learn-tonight";
 import { halleyReport, type CometReport } from "@/lib/night-sky/comets";
 import {
   meteorShowerInSeason,
@@ -143,6 +174,13 @@ import {
 } from "@/lib/night-sky/hints";
 import { ObjectSearch } from "@/components/night-sky/object-search";
 import { VisiblePanel } from "@/components/night-sky/visible-panel";
+import { LearnSky } from "@/components/night-sky/learn-sky";
+import {
+  LearnPanel,
+  BEAT_ANCHORS,
+  BEAT_CHECK,
+  type LearnView,
+} from "@/components/night-sky/learn-panel";
 import {
   ObjectPanel,
   type SelectedObjectData,
@@ -208,6 +246,13 @@ import {
  */
 
 type Observer = Pick<SkyLocation, "lat" | "lon" | "tz"> & { label: string };
+
+/** Ánh xạ ngược id chòm trong danh mục → viết tắt IAU (khoá của
+    `lines_latin.json`), cho chế độ học tra hình nối theo chòm. */
+const ABBR_BY_CONST_ID: Readonly<Record<string, string>> =
+  Object.fromEntries(
+    Object.entries(CONSTELLATION_ID_BY_ABBR).map(([abbr, id]) => [id, abbr]),
+  );
 
 /** Ba nấc của bottom sheet trên màn hình nhỏ (xem phần panel ở dưới). */
 type SheetSnap = "peek" | "half" | "full";
@@ -509,6 +554,72 @@ export function NightSky() {
   const fireHint = useCallback((event: SkyHintEvent) => {
     setSkyHints((state) => advanceSkyHints(state, event));
   }, []);
+
+  /* ---------------- Chế độ "Học chòm sao" (PR-G) ----------------
+     Một chế độ học có dẫn dắt phủ lên trang: sân khấu thành trời sơ
+     đồ (lớp phủ LearnSky), cột panel thành panel bài học (LearnPanel).
+     Thoát chế độ là sân khấu ảnh thật trở lại nguyên trạng — lớp phủ
+     không hề đụng vào engine hay trạng thái chọn thiên thể. Tiến độ
+     ghi localStorage theo tiền lệ gợi ý/Tonight (xem learn-progress.ts);
+     cờ "đã đọc xong dữ liệu lưu" chặn việc ghi đè bằng trạng thái
+     khởi tạo ở lần dựng đầu, cùng bài học của chuỗi gợi ý. */
+  const [learnOpen, setLearnOpen] = useState(false);
+  const [learnView, setLearnView] = useState<LearnView>("list");
+  const [learnProgress, setLearnProgress] =
+    useState<LearnProgressState>(initialLearnProgress);
+  const [learnProgressLoaded, setLearnProgressLoaded] = useState(false);
+  const [learnLessonId, setLearnLessonId] = useState<string | null>(null);
+  const [learnBeat, setLearnBeatState] = useState(0);
+  const [learnNotebookConst, setLearnNotebookConst] = useState<
+    string | null
+  >(null);
+  const [learnFigures, setLearnFigures] = useState<
+    Map<string, ConstellationFigure> | null
+  >(null);
+  const [taskFound, setTaskFound] = useState<readonly number[]>([]);
+  const [taskWrongCount, setTaskWrongCount] = useState(0);
+  const [taskWrongHip, setTaskWrongHip] = useState<number | null>(null);
+  const [taskHintShown, setTaskHintShown] = useState(false);
+  const [taskRevealed, setTaskRevealed] = useState(false);
+  const [drawReplay, setDrawReplay] = useState(0);
+  const [anchorFocusHip, setAnchorFocusHip] = useState<number | null>(null);
+
+  useEffect(() => {
+    setLearnProgress(loadLearnProgress(window.localStorage));
+    setLearnProgressLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (learnProgressLoaded) {
+      persistLearnProgress(window.localStorage, learnProgress);
+    }
+  }, [learnProgressLoaded, learnProgress]);
+
+  /* Hình nối của 88 chòm — nạp một lần từ chính tệp dữ liệu engine
+     dùng (`/night-sky/lines_latin.json`). Nạp hỏng thì chế độ học
+     không mở được (nút vẫn đó nhưng sân khấu báo đang nạp) — thà
+     vậy còn hơn hiện một bài học không có hình. */
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/night-sky/lines_latin.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: unknown) => {
+        if (!cancelled && data) setLearnFigures(parseLinesJson(data));
+      })
+      .catch(() => {
+        /* Giữ null — xem ghi chú trên. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* Sao vừa chạm sai chỉ đỏ lên một nhịp ngắn rồi tự tắt. */
+  useEffect(() => {
+    if (taskWrongHip === null) return;
+    const id = window.setTimeout(() => setTaskWrongHip(null), 650);
+    return () => window.clearTimeout(id);
+  }, [taskWrongHip]);
 
   /* Nhận biết thao tác thật qua chính các kênh trạng thái trang đã
      có: phương vị tâm khung đổi ≥ 3° so với lúc gợi ý hiện lên là
@@ -1203,6 +1314,266 @@ export function NightSky() {
      danh tính hàm) đổi. */
   const selectObjectRef = useRef(selectObject);
   selectObjectRef.current = selectObject;
+
+  /* ---------------- Học chòm sao: dữ liệu suy ra + thao tác --------
+     (Trạng thái khai ở khối PR-G phía trên; ở đây là phần cần tới
+     `selectObject` và engine.) */
+  const learnLesson: LearnLesson | null = learnLessonId
+    ? (findLearnLesson(learnLessonId) ?? null)
+    : null;
+
+  /** Hình đã chiếu cho từng chòm của lộ trình — sổ tay dùng hình
+      nhỏ, sân khấu dùng hình của bài đang học. */
+  const projectedByConst = useMemo(() => {
+    const out = new Map<string, ProjectedFigure>();
+    if (!learnFigures) return out;
+    for (const lesson of LEARN_LESSONS) {
+      for (const constId of lesson.constellationIds) {
+        if (out.has(constId)) continue;
+        const abbr = ABBR_BY_CONST_ID[constId];
+        const figure = abbr ? learnFigures.get(abbr) : undefined;
+        if (figure) out.set(constId, projectFigure(figure, LEARN_STARS));
+      }
+    }
+    return out;
+  }, [learnFigures]);
+
+  /** Hình chiếu của bài đang học: bài gộp chiếu chung ba chòm vào
+      một khung (tâm trung bình) để tam giác nối ba sao neo thành hình. */
+  const learnProjected = useMemo(() => {
+    if (!learnFigures || !learnLesson) return null;
+    const figures = learnLesson.constellationIds
+      .map((constId) => {
+        const abbr = ABBR_BY_CONST_ID[constId];
+        return abbr ? learnFigures.get(abbr) : undefined;
+      })
+      .filter((f) => f !== undefined);
+    const combined = combineFigures(figures);
+    return combined ? projectFigure(combined, LEARN_STARS) : null;
+  }, [learnFigures, learnLesson]);
+
+  /** Khả thi tối nay của chòm chính của bài đang học (nhịp 5). */
+  const learnLessonTonight: LessonTonight | null = useMemo(() => {
+    if (!engine || !learnLesson) return null;
+    const entry = findCatalogEntry(learnLesson.constellationIds[0]);
+    if (!entry || entry.raHours === undefined || entry.decDeg === undefined)
+      return null;
+    return lessonTonight(
+      engine,
+      observer.lat,
+      observer.lon,
+      entry.raHours,
+      entry.decDeg,
+      time,
+    );
+  }, [engine, learnLesson, observer.lat, observer.lon, time]);
+
+  /** Phân hạng tối nay cho mọi bài — chỉ tính khi chế độ học đang mở
+      ở mặt danh sách (huy hiệu "đang đẹp tối nay"); ngoài lúc đó để
+      trống, trang không đốt phép tính vào việc không ai nhìn. */
+  const tonightBandByLesson = useMemo(() => {
+    const out = new Map<string, LessonTonight["band"]>();
+    if (!engine || !learnOpen || learnView !== "list") return out;
+    for (const lesson of LEARN_LESSONS) {
+      const entry = findCatalogEntry(lesson.constellationIds[0]);
+      if (!entry || entry.raHours === undefined || entry.decDeg === undefined)
+        continue;
+      out.set(
+        lesson.id,
+        lessonTonight(
+          engine,
+          observer.lat,
+          observer.lon,
+          entry.raHours,
+          entry.decDeg,
+          time,
+        ).band,
+      );
+    }
+    return out;
+  }, [engine, learnOpen, learnView, observer.lat, observer.lon, time]);
+
+  /** Khối lộ trình trong thẻ "Tối nay sẽ thấy": bài gợi ý + khả thi
+      của riêng bài đó (một phép tính, không phải cả lộ trình). */
+  const learnPath = useMemo(() => {
+    const { done, total } = numberedProgress(learnProgress);
+    const nextId = suggestedNextLesson(learnProgress);
+    const next = nextId ? findLearnLesson(nextId) : undefined;
+    let nextGoodTonight = false;
+    if (engine && next) {
+      const entry = findCatalogEntry(next.constellationIds[0]);
+      if (entry && entry.raHours !== undefined && entry.decDeg !== undefined) {
+        const band = lessonTonight(
+          engine,
+          observer.lat,
+          observer.lon,
+          entry.raHours,
+          entry.decDeg,
+          time,
+        ).band;
+        nextGoodTonight = band === "great" || band === "good";
+      }
+    }
+    return {
+      done,
+      total,
+      nextLessonId: nextId,
+      nextLabel: next
+        ? next.constellationIds
+            .map((constId) => {
+              const entry = findCatalogEntry(constId);
+              return entry
+                ? isEnglish
+                  ? entry.nameEn
+                  : entry.nameVi
+                : constId;
+            })
+            .join(" · ")
+        : null,
+      nextGoodTonight,
+    };
+  }, [learnProgress, engine, observer.lat, observer.lon, time, isEnglish]);
+
+  const resetTaskState = useCallback(() => {
+    setTaskFound([]);
+    setTaskWrongCount(0);
+    setTaskWrongHip(null);
+    setTaskHintShown(false);
+    setTaskRevealed(false);
+  }, []);
+
+  const startLesson = useCallback(
+    (lessonId: string, beat = 0) => {
+      setLearnLessonId(lessonId);
+      setLearnBeatState(beat);
+      resetTaskState();
+      setAnchorFocusHip(null);
+      setLearnView("lesson");
+      setLearnProgress((prev) => {
+        let next = startLearnLesson(prev, lessonId);
+        if (beat > 0) next = setLearnBeat(next, beat);
+        return next;
+      });
+    },
+    [resetTaskState],
+  );
+
+  const openLearn = useCallback(
+    (lessonId?: string) => {
+      setLearnOpen(true);
+      setPanelOpen(true);
+      setSheetSnap((snap) => (snap === "peek" ? "half" : snap));
+      if (lessonId) {
+        const resume =
+          learnProgress.current?.lessonId === lessonId
+            ? learnProgress.current.beat
+            : 0;
+        startLesson(lessonId, resume);
+      } else {
+        setLearnView("list");
+      }
+    },
+    [learnProgress, startLesson],
+  );
+
+  const exitLearn = useCallback(() => {
+    setLearnOpen(false);
+  }, []);
+
+  const changeLearnBeat = useCallback((beat: number) => {
+    const clamped = Math.max(0, Math.min(6, beat));
+    setLearnBeatState(clamped);
+    setAnchorFocusHip(null);
+    setLearnProgress((prev) => setLearnBeat(prev, clamped));
+  }, []);
+
+  /** Cú chạm sao trên sơ đồ ở nhịp kiểm tra: đúng đích hiện tại thì
+      ghi nhận (kèm thẻ dữ kiện ở panel), sai thì đếm + đỏ lên một
+      nhịp. Chạm lại sao đã đúng rồi thì bỏ qua. */
+  const tapLearnStar = useCallback(
+    (hip: number) => {
+      if (!learnLesson || learnBeat !== BEAT_CHECK) return;
+      const task = learnLesson.tasks[taskFound.length];
+      if (!task) return;
+      if (taskFound.includes(hip)) return;
+      if (hip === task.hip) {
+        setTaskFound((found) => [...found, hip]);
+        setTaskWrongHip(null);
+      } else {
+        setTaskWrongCount((count) => count + 1);
+        setTaskWrongHip(hip);
+      }
+    },
+    [learnLesson, learnBeat, taskFound],
+  );
+
+  const completeCurrentLesson = useCallback(() => {
+    if (!learnLesson) return;
+    setLearnProgress((prev) => completeLearnLesson(prev, learnLesson.id));
+  }, [learnLesson]);
+
+  /** Nhịp khép bài: thoát chế độ học và chọn chòm vừa học trên bầu
+      trời ảnh thật — học xong là ngắm tiếp được ngay. */
+  const watchLearnedTonight = useCallback(() => {
+    if (!learnLesson) return;
+    const entry = findCatalogEntry(learnLesson.constellationIds[0]);
+    setLearnOpen(false);
+    if (entry) selectObject(entry);
+  }, [learnLesson, selectObject]);
+
+  /** Sao neo của bài đang học (cho vòng khoanh trên sân khấu). */
+  const learnAnchorHips = useMemo(() => {
+    if (!learnLesson) return new Set<number>();
+    return new Set(
+      Object.values(learnLesson.anchors)
+        .flat()
+        .map((ref) => ref.hip),
+    );
+  }, [learnLesson]);
+
+  const learnAnchorLabels = useMemo(() => {
+    const out = new Map<number, string>();
+    if (!learnLesson) return out;
+    for (const refs of Object.values(learnLesson.anchors)) {
+      for (const ref of refs) {
+        const anchor = resolveLearnAnchor(ref);
+        if (anchor) {
+          out.set(ref.hip, isEnglish ? anchor.nameEn : anchor.nameVi);
+        }
+      }
+    }
+    return out;
+  }, [learnLesson, isEnglish]);
+
+  /** Sao được khoanh vòng trên sân khấu sơ đồ theo mặt đang xem:
+      nhịp sao neo (tất cả sao neo, hoặc sao đang chọn riêng), nhịp
+      kiểm tra khi đã hiện đáp án (chính đích đó), chi tiết sổ tay
+      (sao vừa bấm trong danh sách neo). */
+  const stageAnchorHips = useMemo(() => {
+    if (learnView === "lesson" && learnLesson) {
+      if (learnBeat === BEAT_ANCHORS) {
+        return anchorFocusHip !== null
+          ? new Set([anchorFocusHip])
+          : learnAnchorHips;
+      }
+      if (learnBeat === BEAT_CHECK && taskRevealed) {
+        const task = learnLesson.tasks[taskFound.length];
+        return task ? new Set([task.hip]) : new Set<number>();
+      }
+    }
+    if (learnView === "notebookDetail" && anchorFocusHip !== null) {
+      return new Set([anchorFocusHip]);
+    }
+    return new Set<number>();
+  }, [
+    learnView,
+    learnLesson,
+    learnBeat,
+    anchorFocusHip,
+    learnAnchorHips,
+    taskRevealed,
+    taskFound,
+  ]);
 
   /* Chọn một điểm phát xạ (PR-F): cùng nghi thức trang như chọn
      thiên thể — kéo khung lên đầu tầm nhìn, nâng sheet trên điện
@@ -2003,7 +2374,9 @@ export function NightSky() {
      đọc xong và tour không chạy (tour có dẫn dắt riêng và đã tắt
      chuỗi gợi ý). */
   const activeHint =
-    ready && hintsLoaded && !tour ? currentSkyHint(skyHints) : null;
+    ready && hintsLoaded && !tour && !learnOpen
+      ? currentSkyHint(skyHints)
+      : null;
 
   const tourStop: TourStop | undefined = tour?.stops[tour.playback.index];
   const tourLiveBody =
@@ -2025,7 +2398,12 @@ export function NightSky() {
           trang — phòng tối để ngắm sao. */}
       <div
         ref={stackRef}
-        className="absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-fit lg:max-w-[calc(100%-396px)]"
+        className={cn(
+          "absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-fit lg:max-w-[calc(100%-396px)]",
+          /* Chế độ học là chế độ tập trung: cụm công cụ nhường sân
+             khấu cho thanh bài học; thoát học là mọi thứ trở lại. */
+          learnOpen && "hidden",
+        )}
       >
       {/* Thanh công cụ GỌN cho điện thoại (quét mobile 2026-12-08, H2):
           chỉ hiện dưới lg khi thẻ đầy đủ đang thu gọn — nơi quan sát +
@@ -2301,6 +2679,24 @@ export function NightSky() {
             t("birthdayChip"),
             () => setBirthdayOpen((open) => !open),
           )}
+
+          {/* Điểm vào chế độ "Học chòm sao" (PR-G): nút viền tím
+              ngay cạnh chip Ngày bạn sinh, đúng khung mockup đã
+              duyệt. Mở chế độ học ở mặt danh sách bài (hoặc vào
+              thẳng bài gợi ý từ khối lộ trình trong panel). */}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => openLearn()}
+            className="rounded-full border-[rgba(167,139,250,0.65)] bg-[rgba(167,139,250,0.12)] font-semibold text-[#D9CFFF] shadow-[0_0_18px_rgba(167,139,250,0.25)] hover:bg-[rgba(167,139,250,0.2)] hover:text-white max-lg:min-h-10"
+          >
+            <GraduationCap className="size-3.5" />
+            {t("learn")}
+            <span className="rounded-full bg-[#A78BFA] px-1.5 py-px text-[9.5px] font-bold tracking-wide text-[#160B2E]">
+              {t("learnNew")}
+            </span>
+          </Button>
         </div>
 
       </div>
@@ -3035,6 +3431,112 @@ export function NightSky() {
                   onDismiss={() => fireHint("dismiss")}
                 />
               )}
+
+              {/* Lớp phủ chế độ "Học chòm sao" (PR-G): chiếm trọn
+                  vùng trời, nằm trên canvas/thẻ tour/hud nhưng dưới
+                  cột panel. Thoát chế độ là lớp phủ biến mất và bầu
+                  trời ảnh thật trở lại nguyên trạng — engine và
+                  trạng thái chọn thiên thể không hề bị đụng vào. */}
+              {learnOpen && (
+                <div className="absolute inset-0 z-30">
+                  {learnLesson && learnProjected ? (
+                    <LearnSky
+                      projected={learnProjected}
+                      label={learnLesson.constellationIds
+                        .map((constId) => {
+                          const entry = findCatalogEntry(constId);
+                          return entry
+                            ? `${isEnglish ? entry.nameVi : entry.nameEn} · ${isEnglish ? entry.nameEn : entry.nameVi}`
+                            : constId;
+                        })
+                        .join("  ·  ")}
+                      drawBeat={learnView === "lesson" && learnBeat === 1}
+                      replayKey={drawReplay}
+                      anchorHips={stageAnchorHips}
+                      anchorLabels={
+                        learnView === "lesson" && learnBeat === BEAT_ANCHORS
+                          ? learnAnchorLabels
+                          : new Map()
+                      }
+                      taskActive={
+                        learnView === "lesson" && learnBeat === BEAT_CHECK
+                      }
+                      foundHips={taskFound}
+                      wrongHip={taskWrongHip}
+                      onTapStar={tapLearnStar}
+                    />
+                  ) : (
+                    <div
+                      aria-hidden
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "radial-gradient(90% 90% at 60% 20%, #0A1430 0%, #04081A 60%, #02040C 100%)",
+                      }}
+                    />
+                  )}
+
+                  {/* Thanh bài học trên cùng (mockup đã duyệt): tên
+                      chế độ + vị trí bài + nút thoát luôn nhìn thấy. */}
+                  <div className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[rgba(167,139,250,0.4)] bg-[#0D1730]/92 py-1.5 pr-1.5 pl-4 text-[13px] whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                    <GraduationCap
+                      className="size-4 shrink-0 text-[#A78BFA]"
+                      aria-hidden
+                    />
+                    <b className="text-[#D9CFFF]">{t("learnBarTitle")}</b>
+                    <span className="truncate text-slate-400">
+                      {learnView === "lesson" && learnLesson
+                        ? `${
+                            learnLesson.number !== null
+                              ? t("learnLessonOf", {
+                                  n: learnLesson.number,
+                                  total: 12,
+                                })
+                              : t("learnIntroLesson")
+                          } · ${isEnglish ? learnLesson.clusterEn : learnLesson.clusterVi}`
+                        : t("learnProgress", {
+                            done: learnPath.done,
+                            total: learnPath.total,
+                          })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={exitLearn}
+                      aria-label={t("learnExit")}
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      <X className="size-4" aria-hidden />
+                    </button>
+                  </div>
+
+                  {/* Nhiệm vụ chạm nổi giữa đáy sân khấu — chỉ máy
+                      tính; trên điện thoại nhiệm vụ nằm trong sheet
+                      bài học để không chồng lên nhau. */}
+                  {learnView === "lesson" &&
+                    learnBeat === BEAT_CHECK &&
+                    learnLesson &&
+                    learnLesson.tasks[taskFound.length] && (
+                      <div className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-[rgba(167,139,250,0.45)] bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
+                        <span className="block text-[10.5px] font-bold tracking-[0.09em] text-slate-400 uppercase">
+                          {t("learnBeatCheck")}
+                        </span>
+                        <span className="text-[13.5px] text-slate-100">
+                          {isEnglish
+                            ? learnLesson.tasks[taskFound.length].promptEn
+                            : learnLesson.tasks[taskFound.length].promptVi}
+                        </span>
+                      </div>
+                    )}
+
+                  {learnView === "lesson" && !learnProjected && (
+                    <p className="absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-300">
+                      <span className="animate-pulse">
+                        {t("learnStageLoading")}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
         {/* Sàn điều khiển: pill nổi ở đáy giữa khung (mockup
@@ -3043,7 +3545,14 @@ export function NightSky() {
             không bị sheet che; sheet mở lên nửa/đầy thì tạm che sàn,
             khép lại là sàn hiện lại. Lớp bọc không bắt sự kiện, chỉ
             pill bên trong bắt. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[4.75rem] z-20 flex justify-center px-3 lg:bottom-3">
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-[4.75rem] z-20 flex justify-center px-3 lg:bottom-3",
+            /* Chế độ học: sàn thời gian nhường đáy sân khấu cho
+               nhiệm vụ chạm và sheet bài học. */
+            learnOpen && "hidden",
+          )}
+        >
           <div className="pointer-events-auto w-full max-w-[620px]">
             <SkyDeck
               tz={tz}
@@ -3143,15 +3652,17 @@ export function NightSky() {
           >
             <span className="mx-auto mt-2 block h-1.5 w-10 rounded-full bg-muted-foreground/40" />
             <span className="block truncate px-4 pt-1.5 pb-2.5 text-left text-xs font-medium text-muted-foreground">
-              {selected
-                ? isEnglish
-                  ? selected.nameEn
-                  : selected.nameVi
-                : selectedShower
+              {learnOpen
+                ? t("learnTitle")
+                : selected
                   ? isEnglish
-                    ? selectedShower.shower.nameEn
-                    : selectedShower.shower.nameVi
-                  : t("visibleNow")}
+                    ? selected.nameEn
+                    : selected.nameVi
+                  : selectedShower
+                    ? isEnglish
+                      ? selectedShower.shower.nameEn
+                      : selectedShower.shower.nameVi
+                    : t("visibleNow")}
             </span>
           </button>
 
@@ -3161,7 +3672,47 @@ export function NightSky() {
                 thiên văn. (Danh sách hành tinh + bản tin AI đã bỏ
                 2026-12-04 theo yêu cầu của Linh.) */}
             <div>
-              {selected ? (
+              {learnOpen ? (
+                <LearnPanel
+                  view={learnView}
+                  progress={learnProgress}
+                  projectedByConst={projectedByConst}
+                  tonightBandByLesson={tonightBandByLesson}
+                  lesson={learnLesson}
+                  beat={learnBeat}
+                  lessonTonight={learnLessonTonight}
+                  tz={tz}
+                  viewedTime={time}
+                  taskFound={taskFound}
+                  taskWrongCount={taskWrongCount}
+                  taskHintShown={taskHintShown}
+                  taskRevealed={taskRevealed}
+                  notebookConstId={learnNotebookConst}
+                  onExitLearn={exitLearn}
+                  onOpenList={() => setLearnView("list")}
+                  onOpenNotebook={() => setLearnView("notebook")}
+                  onOpenNotebookConst={(constId) => {
+                    setLearnNotebookConst(constId);
+                    setLearnView("notebookDetail");
+                    // Sân khấu hiện hình của chính chòm đang xem lại.
+                    const owner = LEARN_LESSONS.find((lesson) =>
+                      lesson.constellationIds.includes(constId),
+                    );
+                    if (owner) setLearnLessonId(owner.id);
+                    setAnchorFocusHip(null);
+                  }}
+                  onStartLesson={(lessonId, beat) =>
+                    startLesson(lessonId, beat ?? 0)
+                  }
+                  onBeatChange={changeLearnBeat}
+                  onReplayDraw={() => setDrawReplay((key) => key + 1)}
+                  onAnchorFocus={setAnchorFocusHip}
+                  onShowHint={() => setTaskHintShown(true)}
+                  onRevealAnswer={() => setTaskRevealed(true)}
+                  onCompleteLesson={completeCurrentLesson}
+                  onWatchTonight={watchLearnedTonight}
+                />
+              ) : selected ? (
                 <ObjectPanel
                   entry={selected}
                   isFavorite={favoriteIds?.has(selected.id) ?? false}
@@ -3189,6 +3740,8 @@ export function NightSky() {
                   tz={tz}
                   viewedTime={time}
                   onSelectEntry={selectObject}
+                  learnPath={learnPath}
+                  onOpenLearn={openLearn}
                 />
               )}
             </div>

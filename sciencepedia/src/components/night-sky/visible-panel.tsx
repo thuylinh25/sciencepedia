@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ChevronDown,
+  GraduationCap,
   Moon,
   Orbit,
   Play,
@@ -67,6 +68,8 @@ export function VisiblePanel({
   tz,
   viewedTime,
   onSelectEntry,
+  learnPath,
+  onOpenLearn,
 }: {
   report: SkyReport | null;
   isNow: boolean;
@@ -87,6 +90,20 @@ export function VisiblePanel({
   /** Bấm một dòng gợi ý = chọn thiên thể đó (đường chọn chung của
    *  trang, như ô tìm kiếm). */
   onSelectEntry?: (entry: CatalogEntry) => void;
+  /** Khối lộ trình "Học chòm sao" (PR-G): tiến độ + bài gợi ý tiếp
+   *  theo do trang tính (gợi ý đi qua `learn-progress.ts`, huy hiệu
+   *  "đang đẹp tối nay" từ cùng phép tính khả thi của bài học).
+   *  Vắng = không hiện khối (trang chưa sẵn sàng dữ liệu học). */
+  learnPath?: {
+    done: number;
+    total: number;
+    nextLessonId: string | null;
+    nextLabel: string | null;
+    nextGoodTonight: boolean;
+  } | null;
+  /** Mở chế độ học: không đối số = danh sách bài; có id = vào thẳng
+   *  bài đó. */
+  onOpenLearn?: (lessonId?: string) => void;
 }) {
   const t = useTranslations("nightSky");
   const locale = useLocale();
@@ -272,6 +289,63 @@ export function VisiblePanel({
         </ul>
       )}
       </CollapsibleRegion>
+
+      {/* Khối lộ trình "Học chòm sao" (PR-G): cầu nối Tonight → học.
+          Bài gợi ý do trang tính từ tiến độ đã lưu; huy hiệu "đang
+          đẹp tối nay" là khả thi sống của chính chòm đó, không phải
+          nhãn trang trí. Nằm NGOÀI vùng xổ/thu của thẻ: lộ trình là
+          lối vào thường trực như nút tour. */}
+      {learnPath && onOpenLearn && (
+        <div className="mt-3 rounded-[14px] border border-[rgba(167,139,250,0.35)] bg-[rgba(167,139,250,0.07)] p-[11px]">
+          <div className="flex items-center gap-2 text-[13px] font-bold text-[#D9CFFF]">
+            <GraduationCap className="size-4 shrink-0" aria-hidden />
+            {t("learnPathTitle")}
+            <span className="ml-auto text-[11.5px] font-semibold text-slate-300">
+              {t("learnProgress", {
+                done: learnPath.done,
+                total: learnPath.total,
+              })}
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-[#A78BFA]"
+              style={{
+                width: `${(learnPath.done / Math.max(1, learnPath.total)) * 100}%`,
+              }}
+            />
+          </div>
+          {learnPath.nextLessonId && learnPath.nextLabel ? (
+            <button
+              type="button"
+              onClick={() => onOpenLearn(learnPath.nextLessonId ?? undefined)}
+              className="mt-2.5 flex min-h-11 w-full items-center gap-2.5 rounded-[11px] border border-[rgba(167,139,250,0.25)] bg-[rgba(4,8,20,0.45)] px-3 text-left transition-colors hover:bg-[rgba(4,8,20,0.65)]"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-semibold text-slate-50">
+                  {learnPath.nextLabel}
+                </span>
+                <span className="block truncate text-[11.5px] text-slate-400">
+                  {learnPath.nextGoodTonight
+                    ? t("learnTonightBadge")
+                    : t("learnPathNext")}
+                </span>
+              </span>
+              <span className="shrink-0 rounded-full bg-[#A78BFA] px-3 py-1.5 text-xs font-bold text-[#160B2E]">
+                {t("learn")}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenLearn()}
+              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-[rgba(167,139,250,0.25)] bg-[rgba(4,8,20,0.45)] px-3 text-[13px] font-semibold text-slate-100 transition-colors hover:bg-[rgba(4,8,20,0.65)]"
+            >
+              {t("learnNotebook")}
+            </button>
+          )}
+        </div>
+      )}
 
       {onStartTour &&
         (tour?.enough ? (
