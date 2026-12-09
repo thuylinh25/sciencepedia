@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import type { Locale } from "@/i18n/routing";
+import { buildMetadata, toolJsonLd } from "@/lib/seo";
+import { toolImage } from "@/lib/models";
+import { absoluteUrl } from "@/lib/utils";
+import { JsonLd } from "@/components/json-ld";
+import { ReactionLab } from "@/components/reaction-lab/reaction-lab";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "reactionLab" });
+
+  return buildMetadata({
+    title: t("title"),
+    description: t("metaDescription"),
+    path: "/reaction-lab",
+    image: toolImage("/reaction-lab"),
+    locale: locale as Locale,
+  });
+}
+
+export default async function ReactionLabPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations("reactionLab");
+
+  return (
+    <div className="container-page py-8">
+      <JsonLd
+        data={toolJsonLd({
+          title: t("title"),
+          description: t("metaDescription"),
+          url: absoluteUrl(`/${locale}/reaction-lab`),
+          locale: locale as Locale,
+          breadcrumb: [
+            { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            { name: t("title"), url: absoluteUrl(`/${locale}/reaction-lab`) },
+          ],
+          learningResourceType: "Interactive simulation",
+        })}
+      />
+      <header className="mb-8">
+        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+          {t("title")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
+      </header>
+
+      <ReactionLab />
+    </div>
+  );
+}

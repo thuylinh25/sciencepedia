@@ -1,0 +1,1197 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Html, OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+
+import type { ChemElement } from "@/lib/periodic-table/elements";
+import { ELEMENT_BY_SYMBOL } from "@/lib/periodic-table/elements";
+import type { ReactionId } from "@/lib/reaction-lab/reactions";
+
+/**
+ * Sân khấu 3D của Reaction Lab.
+ *
+ * Mọi cảnh đều dựng thủ tục (cầu + trụ) từ dữ kiện thật: số electron từng lớp
+ * lấy từ `elements.shells` của bộ dữ kiện nguyên tố, góc H–O–H 104,5° là số
+ * đo cấu trúc thật. Các cảnh "morph" giữ nguyên số nguyên tử hai phía — đúng
+ * phương trình cân bằng: nguyên tử chỉ đổi vị trí và bạn liên kết.
+ *
+ * Gỉ sắt cố ý KHÔNG phải cảnh morph phân tử: sản phẩm là một lớp gỉ xốp phủ
+ * dần lên thanh sắt, vì gỉ thật (Fe₂O₃·xH₂O) không có "một phân tử gỉ".
+ */
+
+export const ELEMENT_COLORS: Record<string, string> = {
+  H: "#E8EDF7",
+  O: "#F0563F",
+  Na: "#AB5CF2",
+  Cl: "#3ECF5A",
+  C: "#8B93A7",
+  N: "#5B8DEF",
+  Fe: "#E06633",
+};
+
+const ATOM_RADIUS: Record<string, number> = {
+  H: 0.3,
+  O: 0.52,
+  Na: 0.5,
+  Cl: 0.52,
+  C: 0.44,
+  N: 0.48,
+  Fe: 0.5,
+};
+
+function radiusOf(symbol: string): number {
+  return ATOM_RADIUS[symbol] ?? 0.42;
+}
+
+function colorOf(symbol: string): string {
+  return ELEMENT_COLORS[symbol] ?? "#94a3b8";
+}
+
+/** Nhãn chữ tối trên nền sáng (H) / sáng trên nền tối (còn lại). */
+function labelColorOf(symbol: string): string {
+  return symbol === "H" ? "#33415C" : "#ffffff";
+}
+
+type Vec3 = [number, number, number];
+
+function lerp3(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+function easeInOut(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+/** Góc nửa của H–O–H: 104,5° / 2 — số đo cấu trúc thật của phân tử nước. */
+const WATER_HALF_ANGLE = (104.5 / 2) * (Math.PI / 180);
+const BOND_LENGTH = 1.05;
+
+function waterHydrogens(origin: Vec3): [Vec3, Vec3] {
+  const dx = Math.sin(WATER_HALF_ANGLE) * BOND_LENGTH;
+  const dy = Math.cos(WATER_HALF_ANGLE) * BOND_LENGTH;
+  return [
+    [origin[0] - dx, origin[1] + dy, origin[2]],
+    [origin[0] + dx, origin[1] + dy, origin[2]],
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/*  Khối nguyên tử cơ bản                                              */
+/* ------------------------------------------------------------------ */
+
+function SymbolLabel({
+  symbol,
+  position,
+  small,
+}: {
+  symbol: string;
+  position: Vec3;
+  small?: boolean;
+}) {
+  return (
+    <Html position={position} center zIndexRange={[10, 0]} pointerEvents="none">
+      <span
+        style={{
+          color: labelColorOf(symbol),
+          fontWeight: 800,
+          fontSize: small ? 10 : 13,
+          textShadow:
+            symbol === "H" ? "none" : "0 1px 3px rgba(0,0,0,.55)",
+          userSelect: "none",
+          lineHeight: 1,
+        }}
+      >
+        {symbol}
+      </span>
+    </Html>
+  );
+}
+
+function AtomBall({
+  symbol,
+  position,
+  showLabel,
+  opacity = 1,
+}: {
+  symbol: string;
+  position: Vec3;
+  showLabel: boolean;
+  opacity?: number;
+}) {
+  return (
+    <group position={position}>
+      <mesh>
+        <sphereGeometry args={[radiusOf(symbol), 28, 28]} />
+        <meshStandardMaterial
+          color={colorOf(symbol)}
+          roughness={0.32}
+          metalness={0.08}
+          transparent={opacity < 1}
+          opacity={opacity}
+        />
+      </mesh>
+      {showLabel && <SymbolLabel symbol={symbol} position={[0, 0, 0]} />}
+    </group>
+  );
+}
+
+/** Liên kết dạng trụ giữa hai điểm; order 2 vẽ hai trụ song song. */
+function Bond({
+  from,
+  to,
+  order = 1,
+  opacity = 1,
+  color = "#C7D2E8",
+}: {
+  from: Vec3;
+  to: Vec3;
+  order?: number;
+  opacity?: number;
+  color?: string;
+}) {
+  const { position, quaternion, length } = useMemo(() => {
+    const a = new THREE.Vector3(...from);
+    const b = new THREE.Vector3(...to);
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const dir = b.clone().sub(a);
+    const length = dir.length();
+    const quaternion = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      dir.clone().normalize(),
+    );
+    return { position: mid, quaternion, length };
+  }, [from, to]);
+
+  const offsets = order === 2 ? [-0.09, 0.09] : order === 3 ? [-0.13, 0, 0.13] : [0];
+  // Trục phụ để dời các trụ của liên kết bội sang hai bên.
+  const side = useMemo(() => {
+    const dir = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)).normalize();
+    const s = new THREE.Vector3(0, 0, 1).cross(dir);
+    return s.lengthSq() < 0.01 ? new THREE.Vector3(1, 0, 0) : s.normalize();
+  }, [from, to]);
+
+  return (
+    <group position={position} quaternion={quaternion}>
+      {offsets.map((off) => (
+        <mesh
+          key={off}
+          position={[side.x * off, 0, side.z * off]}
+        >
+          <cylinderGeometry args={[0.075, 0.075, length, 10]} />
+          <meshStandardMaterial
+            color={color}
+            roughness={0.45}
+            transparent={opacity < 1}
+            opacity={opacity}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Nguyên tử đầy đủ lớp electron (dùng cho bước 1–2 của bài nước). */
+function AtomFigure({
+  element,
+  position,
+  highlightValence,
+  showElectrons,
+  showLabel,
+  reducedMotion,
+}: {
+  element: ChemElement;
+  position: Vec3;
+  highlightValence: boolean;
+  showElectrons: boolean;
+  showLabel: boolean;
+  reducedMotion: boolean;
+}) {
+  const shellsRef = useRef<(THREE.Group | null)[]>([]);
+  const nucleusRadius = 0.34 + element.number * 0.012;
+
+  useFrame((state, delta) => {
+    if (reducedMotion) return;
+    shellsRef.current.forEach((group, i) => {
+      if (group) group.rotation.z += delta * (0.55 - i * 0.12);
+    });
+    void state;
+  });
+
+  return (
+    <group position={position}>
+      <mesh>
+        <sphereGeometry args={[nucleusRadius, 32, 32]} />
+        <meshStandardMaterial color={colorOf(element.symbol)} roughness={0.3} />
+      </mesh>
+      {showLabel && <SymbolLabel symbol={element.symbol} position={[0, 0, 0]} />}
+      {showElectrons &&
+        element.shells.map((count, shellIdx) => {
+          const shellRadius = nucleusRadius + 0.34 + shellIdx * 0.3;
+          const isValence = shellIdx === element.shells.length - 1;
+          return (
+            <group
+              key={shellIdx}
+              ref={(g) => {
+                shellsRef.current[shellIdx] = g;
+              }}
+              rotation={[0.35 + shellIdx * 0.22, shellIdx * 0.5, 0]}
+            >
+              {Array.from({ length: count }, (_, i) => {
+                const angle = (i / count) * Math.PI * 2;
+                return (
+                  <mesh
+                    key={i}
+                    position={[
+                      Math.cos(angle) * shellRadius,
+                      Math.sin(angle) * shellRadius,
+                      0,
+                    ]}
+                  >
+                    <sphereGeometry args={[0.05, 10, 10]} />
+                    <meshStandardMaterial
+                      color={isValence && highlightValence ? "#FFD84D" : "#7DD3FC"}
+                      emissive={isValence && highlightValence ? "#8a6d00" : "#0b3a4a"}
+                      roughness={0.4}
+                    />
+                  </mesh>
+                );
+              })}
+            </group>
+          );
+        })}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cảnh morph: nguyên tử di chuyển từ phía chất tham gia sang sản phẩm */
+/* ------------------------------------------------------------------ */
+
+interface MorphAtom {
+  symbol: string;
+  from: Vec3;
+  to: Vec3;
+}
+
+interface MorphBond {
+  a: number;
+  b: number;
+  order?: number;
+  side: "reactant" | "product";
+}
+
+function MorphScene({
+  atoms,
+  bonds,
+  progressRef,
+  showElectrons,
+  showLabels,
+}: {
+  atoms: MorphAtom[];
+  bonds: MorphBond[];
+  progressRef: React.MutableRefObject<number>;
+  showElectrons: boolean;
+  showLabels: boolean;
+}) {
+  const groupRefs = useRef<(THREE.Group | null)[]>([]);
+
+  useFrame(() => {
+    const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
+    atoms.forEach((atom, i) => {
+      const g = groupRefs.current[i];
+      if (g) g.position.set(...lerp3(atom.from, atom.to, p));
+    });
+  });
+
+  // Mỗi liên kết tự nội suy hai đầu mút của nó theo cùng progress chung
+  // (xem MorphBondMesh), nên liên kết luôn bám đúng hai nguyên tử đang morph.
+  return (
+    <group>
+      {atoms.map((atom, i) => (
+        <group
+          key={i}
+          ref={(g) => {
+            groupRefs.current[i] = g;
+          }}
+          position={atom.from}
+        >
+          <mesh>
+            <sphereGeometry args={[radiusOf(atom.symbol), 28, 28]} />
+            <meshStandardMaterial color={colorOf(atom.symbol)} roughness={0.32} />
+          </mesh>
+          {showLabels && <SymbolLabel symbol={atom.symbol} position={[0, 0, 0]} />}
+        </group>
+      ))}
+      {bonds.map((bond, i) => (
+        <MorphBondMesh key={i} bond={bond} atoms={atoms} progressRef={progressRef} />
+      ))}
+      {showElectrons && <SharedPairs atoms={atoms} bonds={bonds} progressRef={progressRef} />}
+    </group>
+  );
+}
+
+/** Một liên kết trong cảnh morph — tự nội suy hai đầu theo progress chung. */
+function MorphBondMesh({
+  bond,
+  atoms,
+  progressRef,
+}: {
+  bond: MorphBond;
+  atoms: MorphAtom[];
+  progressRef: React.MutableRefObject<number>;
+}) {
+  const inner = useRef<THREE.Group>(null);
+  // Một material dùng chung cho mọi trụ của liên kết (đơn/đôi/ba) để cả
+  // liên kết mờ dần đồng đều theo progress.
+  const material = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#C7D2E8",
+        roughness: 0.45,
+        transparent: true,
+      }),
+    [],
+  );
+
+  useFrame(() => {
+    const g = inner.current;
+    if (!g) return;
+    const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
+    const a = lerp3(atoms[bond.a].from, atoms[bond.a].to, p);
+    const b = lerp3(atoms[bond.b].from, atoms[bond.b].to, p);
+    const va = new THREE.Vector3(...a);
+    const vb = new THREE.Vector3(...b);
+    const mid = va.clone().add(vb).multiplyScalar(0.5);
+    const dir = vb.clone().sub(va);
+    g.position.copy(mid);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    g.scale.set(1, dir.length(), 1);
+    const target =
+      bond.side === "reactant"
+        ? THREE.MathUtils.clamp(1 - p * 1.7, 0, 1)
+        : THREE.MathUtils.clamp((p - 0.45) * 2.4, 0, 1);
+    g.visible = target > 0.02;
+    material.opacity = target;
+  });
+
+  const order = bond.order ?? 1;
+  const offsets = order === 2 ? [-0.09, 0.09] : order === 3 ? [-0.13, 0, 0.13] : [0];
+  return (
+    <group ref={inner}>
+      {offsets.map((off) => (
+        <mesh key={off} position={[off, 0, 0]} material={material}>
+          <cylinderGeometry args={[0.075, 0.075, 1, 10]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Cặp electron dùng chung (chấm vàng) xuất hiện giữa các liên kết sản phẩm cộng hoá trị. */
+function SharedPairs({
+  atoms,
+  bonds,
+  progressRef,
+}: {
+  atoms: MorphAtom[];
+  bonds: MorphBond[];
+  progressRef: React.MutableRefObject<number>;
+}) {
+  const refs = useRef<(THREE.Group | null)[]>([]);
+  const productBonds = bonds.filter((b) => b.side === "product");
+
+  useFrame(() => {
+    const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
+    const visible = THREE.MathUtils.clamp((p - 0.55) * 2.6, 0, 1);
+    productBonds.forEach((bond, i) => {
+      const g = refs.current[i];
+      if (!g) return;
+      const a = lerp3(atoms[bond.a].from, atoms[bond.a].to, p);
+      const b = lerp3(atoms[bond.b].from, atoms[bond.b].to, p);
+      const mid: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      g.position.set(...mid);
+      g.visible = visible > 0.03;
+      g.scale.setScalar(Math.max(visible, 0.001));
+    });
+  });
+
+  return (
+    <group>
+      {productBonds.map((_, i) => (
+        <group
+          key={i}
+          ref={(g) => {
+            refs.current[i] = g;
+          }}
+        >
+          <mesh position={[0, 0.13, 0]}>
+            <sphereGeometry args={[0.055, 10, 10]} />
+            <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" roughness={0.35} />
+          </mesh>
+          <mesh position={[0, -0.13, 0]}>
+            <sphereGeometry args={[0.055, 10, 10]} />
+            <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" roughness={0.35} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Định nghĩa các cảnh morph theo phương trình cân bằng               */
+/* ------------------------------------------------------------------ */
+
+function waterMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // 2H₂ + O₂ → 2H₂O. Nguyên tử: H×4 (0-3), O×2 (4-5).
+  const m1: Vec3 = [-1.05, -0.1, 0];
+  const m2: Vec3 = [1.35, 0.25, -0.4];
+  const [m1h1, m1h2] = waterHydrogens(m1);
+  const [m2h1, m2h2] = waterHydrogens(m2);
+  const atoms: MorphAtom[] = [
+    { symbol: "H", from: [-2.75, 0.85, 0], to: m1h1 },
+    { symbol: "H", from: [-2.15, 0.85, 0], to: m1h2 },
+    { symbol: "H", from: [-2.75, -1.0, 0.3], to: m2h1 },
+    { symbol: "H", from: [-2.15, -1.0, 0.3], to: m2h2 },
+    { symbol: "O", from: [1.55, 0.1, 0], to: m1 },
+    { symbol: "O", from: [2.2, 0.1, 0], to: m2 },
+  ];
+  const bonds: MorphBond[] = [
+    { a: 0, b: 1, side: "reactant" },
+    { a: 2, b: 3, side: "reactant" },
+    { a: 4, b: 5, order: 2, side: "reactant" },
+    { a: 4, b: 0, side: "product" },
+    { a: 4, b: 1, side: "product" },
+    { a: 5, b: 2, side: "product" },
+    { a: 5, b: 3, side: "product" },
+  ];
+  return { atoms, bonds };
+}
+
+function co2Morph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // C + O₂ → CO₂. Nguyên tử: C (0), O×2 (1-2).
+  const atoms: MorphAtom[] = [
+    { symbol: "C", from: [-1.9, -0.2, 0], to: [0, 0, 0] },
+    { symbol: "O", from: [1.35, 0.55, 0], to: [-1.18, 0, 0] },
+    { symbol: "O", from: [2.0, 0.55, 0], to: [1.18, 0, 0] },
+  ];
+  const bonds: MorphBond[] = [
+    { a: 1, b: 2, order: 2, side: "reactant" },
+    { a: 0, b: 1, order: 2, side: "product" },
+    { a: 0, b: 2, order: 2, side: "product" },
+  ];
+  return { atoms, bonds };
+}
+
+function ammoniaMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // N₂ + 3H₂ → 2NH₃. Nguyên tử: N×2 (0-1), H×6 (2-7).
+  const n1: Vec3 = [-0.95, 0.35, 0];
+  const n2: Vec3 = [1.25, -0.3, 0.3];
+  const hAround = (c: Vec3): Vec3[] =>
+    [90, 210, 330].map((deg) => {
+      const a = (deg * Math.PI) / 180;
+      return [c[0] + Math.cos(a) * 0.88, c[1] - 0.4, c[2] + Math.sin(a) * 0.88] as Vec3;
+    });
+  const [a1, a2, a3] = hAround(n1);
+  const [b1, b2, b3] = hAround(n2);
+  const atoms: MorphAtom[] = [
+    { symbol: "N", from: [-2.5, 0.9, 0], to: n1 },
+    { symbol: "N", from: [-1.85, 0.9, 0], to: n2 },
+    { symbol: "H", from: [0.6, 1.15, 0], to: a1 },
+    { symbol: "H", from: [1.2, 1.15, 0], to: a2 },
+    { symbol: "H", from: [2.15, 1.15, 0], to: a3 },
+    { symbol: "H", from: [2.75, 1.15, 0], to: b1 },
+    { symbol: "H", from: [0.6, -1.15, 0.2], to: b2 },
+    { symbol: "H", from: [1.2, -1.15, 0.2], to: b3 },
+  ];
+  const bonds: MorphBond[] = [
+    { a: 0, b: 1, order: 3, side: "reactant" },
+    { a: 2, b: 3, side: "reactant" },
+    { a: 4, b: 5, side: "reactant" },
+    { a: 6, b: 7, side: "reactant" },
+    { a: 0, b: 2, side: "product" },
+    { a: 0, b: 3, side: "product" },
+    { a: 0, b: 4, side: "product" },
+    { a: 1, b: 5, side: "product" },
+    { a: 1, b: 6, side: "product" },
+    { a: 1, b: 7, side: "product" },
+  ];
+  return { atoms, bonds };
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cảnh muối: chuyển electron + mạng tinh thể                         */
+/* ------------------------------------------------------------------ */
+
+function SaltScene({
+  progressRef,
+  showElectrons,
+  showLabels,
+  latticeCaption,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  showElectrons: boolean;
+  showLabels: boolean;
+  latticeCaption: string;
+}) {
+  const na1 = useRef<THREE.Group>(null);
+  const na2 = useRef<THREE.Group>(null);
+  const cl1 = useRef<THREE.Group>(null);
+  const cl2 = useRef<THREE.Group>(null);
+  const e1 = useRef<THREE.Mesh>(null);
+  const e2 = useRef<THREE.Mesh>(null);
+  const latticeRef = useRef<THREE.Group>(null);
+  const pairRef = useRef<THREE.Group>(null);
+  const [phase, setPhase] = useState(0);
+
+  const NA_FROM: Vec3[] = [
+    [-2.5, 0.85, 0],
+    [-2.5, -0.85, 0],
+  ];
+  const CL_FROM: Vec3[] = [
+    [1.55, 0.35, 0],
+    [2.25, 0.35, 0],
+  ];
+  const lattice = useMemo(() => {
+    const pts: { symbol: string; pos: Vec3 }[] = [];
+    // Khoảng cách mạng phải ≥ tổng bán kính hai ion kề nhau (Na 0,50 + Cl
+    // 0,52) thì khối mới đọc được là mạng tinh thể thay vì một cục dính.
+    const s = 1.06;
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++)
+        for (let k = 0; k < 2; k++)
+          pts.push({
+            symbol: (i + j + k) % 2 === 0 ? "Na" : "Cl",
+            pos: [(i - 0.5) * s + 0.4, (j - 0.5) * s, (k - 0.5) * s],
+          });
+    return pts;
+  }, []);
+  // 4 ion gốc chiếm 4 vị trí mạng đúng ký hiệu của chúng; 4 vị trí còn lại
+  // hiện dần sau (sự lặp lại của mạng tinh thể).
+  const { naTargets, clTargets, usedLatticeIdx } = useMemo(() => {
+    const na = lattice.map((l, i) => (l.symbol === "Na" ? i : -1)).filter((i) => i >= 0);
+    const cl = lattice.map((l, i) => (l.symbol === "Cl" ? i : -1)).filter((i) => i >= 0);
+    return {
+      naTargets: na,
+      clTargets: cl,
+      usedLatticeIdx: new Set([na[0], na[1], cl[0], cl[1]]),
+    };
+  }, [lattice]);
+
+  useFrame(() => {
+    const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
+    // Giai đoạn 1 (p<0.55): Na tiến lại Cl₂; electron bay ở p∈[0.25,0.6].
+    // Giai đoạn 2 (p≥0.55): cặp ion trượt vào vị trí mạng, ion phụ hiện ra.
+    const approach = THREE.MathUtils.clamp(p / 0.55, 0, 1);
+    const settle = THREE.MathUtils.clamp((p - 0.55) / 0.45, 0, 1);
+    const setGroup = (
+      g: THREE.Group | null,
+      from: Vec3,
+      pairPos: Vec3,
+      latticePos: Vec3,
+    ) => {
+      if (!g) return;
+      const mid = lerp3(from, pairPos, approach);
+      const end = lerp3(mid, latticePos, settle);
+      g.position.set(...end);
+    };
+    setGroup(na1.current, NA_FROM[0], [-0.55, 0.42, 0], lattice[naTargets[0]].pos);
+    setGroup(na2.current, NA_FROM[1], [0.62, -0.42, 0], lattice[naTargets[1]].pos);
+    setGroup(cl1.current, CL_FROM[0], [0.28, 0.42, 0], lattice[clTargets[0]].pos);
+    setGroup(cl2.current, CL_FROM[1], [1.45, -0.42, 0], lattice[clTargets[1]].pos);
+
+    const fly = (mesh: THREE.Mesh | null, from: Vec3, to: Vec3) => {
+      if (!mesh) return;
+      const t = THREE.MathUtils.clamp((p - 0.25) / 0.35, 0, 1);
+      const pos = lerp3(from, to, easeInOut(t));
+      mesh.position.set(pos[0], pos[1] + Math.sin(t * Math.PI) * 0.3, pos[2]);
+      // Electron chỉ hiện trong lúc bay; khi ion đã vào mạng thì ẩn đi —
+      // để chấm vàng lơ lửng cạnh khối mạng trông như hạt lạ.
+      mesh.visible = showElectrons && p > 0.2 && p < 0.85;
+    };
+    fly(e1.current, [-2.0, 0.85, 0], [1.35, 0.5, 0]);
+    fly(e2.current, [-2.0, -0.85, 0], [2.05, 0.2, 0]);
+
+    if (latticeRef.current) {
+      latticeRef.current.visible = settle > 0.25;
+      latticeRef.current.traverse((obj) => {
+        const mat = (obj as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (mat && "opacity" in mat) {
+          mat.transparent = true;
+          mat.opacity = THREE.MathUtils.clamp((settle - 0.25) * 1.8, 0, 1);
+        }
+      });
+    }
+    // Liên kết Cl–Cl chỉ còn đúng khi hai Cl chưa tách ra (đầu giai đoạn 1).
+    if (pairRef.current) pairRef.current.visible = p < 0.3;
+    const ph = p >= 1 ? 2 : p > 0.55 ? 1 : 0;
+    if (ph !== phase) setPhase(ph);
+  });
+
+  const heroIon = (
+    symbol: string,
+    ref: React.RefObject<THREE.Group | null>,
+    from: Vec3,
+    charge: string,
+  ) => (
+    <group ref={ref} position={from}>
+      <mesh>
+        <sphereGeometry args={[radiusOf(symbol), 28, 28]} />
+        <meshStandardMaterial color={colorOf(symbol)} roughness={0.3} />
+      </mesh>
+      {showLabels && <SymbolLabel symbol={symbol} position={[0, 0, 0]} />}
+      {phase >= 1 && (
+        <Html position={[0.42, 0.42, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+          <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 15 }}>{charge}</span>
+        </Html>
+      )}
+    </group>
+  );
+
+  return (
+    <group>
+      {heroIon("Na", na1, NA_FROM[0], "+")}
+      {heroIon("Na", na2, NA_FROM[1], "+")}
+      {heroIon("Cl", cl1, CL_FROM[0], "−")}
+      {heroIon("Cl", cl2, CL_FROM[1], "−")}
+      {/* Liên kết Cl–Cl của phân tử Cl₂ (mờ dần khi electron đã chuyển). */}
+      <group ref={pairRef}>
+        <Bond from={CL_FROM[0]} to={CL_FROM[1]} opacity={0.9} />
+      </group>
+      <mesh ref={e1}>
+        <sphereGeometry args={[0.07, 12, 12]} />
+        <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
+      </mesh>
+      <mesh ref={e2}>
+        <sphereGeometry args={[0.07, 12, 12]} />
+        <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
+      </mesh>
+      <group ref={latticeRef}>
+        {lattice.map((pt, i) =>
+          usedLatticeIdx.has(i) ? null : (
+            <AtomBall key={i} symbol={pt.symbol} position={pt.pos} showLabel={showLabels} />
+          ),
+        )}
+      </group>
+      {phase === 2 && (
+        <Html position={[0.4, -1.55, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+          <span
+            style={{
+              color: "#A5F3FC",
+              fontSize: 12,
+              whiteSpace: "nowrap",
+              background: "rgba(4,8,20,.75)",
+              padding: "4px 10px",
+              borderRadius: 999,
+            }}
+          >
+            {latticeCaption}
+          </span>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cảnh gỉ sắt: lớp gỉ phủ dần lên thanh sắt                          */
+/* ------------------------------------------------------------------ */
+
+function RustScene({
+  progressRef,
+  showLabels,
+  rustCaption,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  showLabels: boolean;
+  rustCaption: string;
+}) {
+  const blobsRef = useRef<(THREE.Mesh | null)[]>([]);
+  const [done, setDone] = useState(false);
+
+  const blobs = useMemo(() => {
+    const pts: { pos: Vec3; scale: number; delay: number }[] = [];
+    const rand = (seed: number) => {
+      const x = Math.sin(seed * 127.1) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    for (let i = 0; i < 16; i++) {
+      pts.push({
+        pos: [-1.45 + rand(i + 1) * 2.9, 0.32 + rand(i + 40) * 0.1, -0.42 + rand(i + 80) * 0.84],
+        scale: 0.16 + rand(i + 120) * 0.2,
+        delay: rand(i + 200) * 0.55,
+      });
+    }
+    return pts;
+  }, []);
+
+  useFrame(() => {
+    const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
+    blobs.forEach((blob, i) => {
+      const mesh = blobsRef.current[i];
+      if (!mesh) return;
+      const local = THREE.MathUtils.clamp((p - blob.delay) / (1 - blob.delay), 0, 1);
+      const s = Math.max(local * blob.scale, 0.001);
+      mesh.scale.set(s, s * 0.55, s);
+      mesh.visible = local > 0.02;
+    });
+    if (p >= 1 && !done) setDone(true);
+    if (p < 1 && done) setDone(false);
+  });
+
+  const o2a: Vec3 = [-1.5, 1.35, 0.2];
+  const o2b: Vec3 = [1.7, 1.3, -0.2];
+  const h2oPos: Vec3 = [0.1, 1.5, 0.5];
+  const [hh1, hh2] = waterHydrogens(h2oPos);
+
+  return (
+    <group>
+      {/* Thanh sắt */}
+      <mesh position={[0, 0, 0]}>
+        <boxGeometry args={[3.3, 0.55, 1.15]} />
+        <meshStandardMaterial color="#9AA3B2" metalness={0.85} roughness={0.38} />
+      </mesh>
+      {showLabels && (
+        <Html position={[0, -0.62, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+          <span style={{ color: "#E8EDF7", fontSize: 12, fontWeight: 700 }}>Fe</span>
+        </Html>
+      )}
+      {/* Lớp gỉ */}
+      {blobs.map((blob, i) => (
+        <mesh
+          key={i}
+          ref={(m) => {
+            blobsRef.current[i] = m;
+          }}
+          position={blob.pos}
+        >
+          <sphereGeometry args={[1, 14, 12]} />
+          <meshStandardMaterial color="#A44A1B" roughness={0.95} metalness={0.02} />
+        </mesh>
+      ))}
+      {/* O₂ và H₂O lơ lửng phía trên — hai điều kiện cần để gỉ */}
+      <AtomBall symbol="O" position={o2a} showLabel={showLabels} />
+      <AtomBall symbol="O" position={[o2a[0] + 0.62, o2a[1], o2a[2]]} showLabel={showLabels} />
+      <Bond from={o2a} to={[o2a[0] + 0.62, o2a[1], o2a[2]]} order={2} />
+      <AtomBall symbol="O" position={o2b} showLabel={showLabels} />
+      <AtomBall symbol="O" position={[o2b[0] + 0.62, o2b[1], o2b[2]]} showLabel={showLabels} />
+      <Bond from={o2b} to={[o2b[0] + 0.62, o2b[1], o2b[2]]} order={2} />
+      <AtomBall symbol="O" position={h2oPos} showLabel={showLabels} />
+      <AtomBall symbol="H" position={hh1} showLabel={showLabels} />
+      <AtomBall symbol="H" position={hh2} showLabel={showLabels} />
+      <Bond from={h2oPos} to={hh1} />
+      <Bond from={h2oPos} to={hh2} />
+      {done && (
+        <Html position={[0, -1.5, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+          <span
+            style={{
+              color: "#FDE68A",
+              fontSize: 12,
+              whiteSpace: "nowrap",
+              background: "rgba(4,8,20,.75)",
+              padding: "4px 10px",
+              borderRadius: 999,
+            }}
+          >
+            {rustCaption}
+          </span>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Các cảnh của bài nước                                              */
+/* ------------------------------------------------------------------ */
+
+function LessonBondingScene({
+  showElectrons,
+  showLabels,
+  reducedMotion,
+}: {
+  showElectrons: boolean;
+  showLabels: boolean;
+  reducedMotion: boolean;
+}) {
+  const h1 = useRef<THREE.Group>(null);
+  const h2 = useRef<THREE.Group>(null);
+  const pair1 = useRef<THREE.Group>(null);
+  const pair2 = useRef<THREE.Group>(null);
+  const oPos: Vec3 = [0, -0.15, 0];
+  const [t1, t2] = waterHydrogens(oPos);
+  const from1: Vec3 = [-2.3, 1.15, 0];
+  const from2: Vec3 = [2.3, 1.15, 0];
+
+  useFrame((state) => {
+    // Chu kỳ: 0→1 trong 3,2s, giữ 1,4s, lặp. Reduced motion: đứng ở trạng thái đã liên kết.
+    const t = reducedMotion ? 1 : Math.min((state.clock.elapsedTime % 4.6) / 3.2, 1);
+    const p = easeInOut(t);
+    if (h1.current) h1.current.position.set(...lerp3(from1, t1, p));
+    if (h2.current) h2.current.position.set(...lerp3(from2, t2, p));
+    const pairVisible = p > 0.72;
+    if (pair1.current) {
+      pair1.current.visible = showElectrons && pairVisible;
+      pair1.current.position.set((oPos[0] + t1[0]) / 2, (oPos[1] + t1[1]) / 2, 0);
+    }
+    if (pair2.current) {
+      pair2.current.visible = showElectrons && pairVisible;
+      pair2.current.position.set((oPos[0] + t2[0]) / 2, (oPos[1] + t2[1]) / 2, 0);
+    }
+  });
+
+  const pair = (ref: React.RefObject<THREE.Group | null>) => (
+    <group ref={ref}>
+      <mesh position={[0, 0.12, 0]}>
+        <sphereGeometry args={[0.055, 10, 10]} />
+        <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
+      </mesh>
+      <mesh position={[0, -0.12, 0]}>
+        <sphereGeometry args={[0.055, 10, 10]} />
+        <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
+      </mesh>
+    </group>
+  );
+
+  return (
+    <group>
+      <AtomBall symbol="O" position={oPos} showLabel={showLabels} />
+      <group ref={h1} position={from1}>
+        <mesh>
+          <sphereGeometry args={[radiusOf("H"), 24, 24]} />
+          <meshStandardMaterial color={colorOf("H")} roughness={0.32} />
+        </mesh>
+        {showLabels && <SymbolLabel symbol="H" position={[0, 0, 0]} />}
+      </group>
+      <group ref={h2} position={from2}>
+        <mesh>
+          <sphereGeometry args={[radiusOf("H"), 24, 24]} />
+          <meshStandardMaterial color={colorOf("H")} roughness={0.32} />
+        </mesh>
+        {showLabels && <SymbolLabel symbol="H" position={[0, 0, 0]} />}
+      </group>
+      {pair(pair1)}
+      {pair(pair2)}
+    </group>
+  );
+}
+
+function LessonMoleculeScene({
+  showLabels,
+  hbondLabel,
+  angleLabel,
+}: {
+  showLabels: boolean;
+  hbondLabel: string;
+  angleLabel: string;
+}) {
+  // Vị trí là hằng số của cảnh — memo hoá để các useMemo vẽ cung/liên kết
+  // phía dưới không phải tính lại mỗi render.
+  const { o1, h1, h2, o2, h2a, h2b } = useMemo(() => {
+    const o1: Vec3 = [-1.15, -0.2, 0];
+    const [h1, h2] = waterHydrogens(o1);
+    // Phân tử thứ hai xoay để H của nó hướng về O của phân tử đầu.
+    const o2: Vec3 = [1.55, 0.75, -0.3];
+    const h2a: Vec3 = [o2[0] - 0.28, o2[1] - 1.0, o2[2]];
+    const h2b: Vec3 = [o2[0] + 0.95, o2[1] - 0.42, o2[2]];
+    return { o1, h1, h2, o2, h2a, h2b };
+  }, []);
+
+  const arc = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = -WATER_HALF_ANGLE + (i / 24) * WATER_HALF_ANGLE * 2;
+      pts.push(
+        new THREE.Vector3(
+          o1[0] + Math.sin(a) * 0.62,
+          o1[1] + Math.cos(a) * 0.62,
+          o1[2],
+        ),
+      );
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    return new THREE.Line(
+      geo,
+      new THREE.LineBasicMaterial({ color: "#FFD84D", transparent: true, opacity: 0.9 }),
+    );
+  }, [o1]);
+
+  const hbond = useMemo(() => {
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(...h2),
+      new THREE.Vector3(...h2a),
+    ]);
+    const line = new THREE.Line(
+      geo,
+      new THREE.LineDashedMaterial({ color: "#7DD3FC", dashSize: 0.12, gapSize: 0.09 }),
+    );
+    line.computeLineDistances();
+    return line;
+  }, [h2, h2a]);
+
+  return (
+    <group>
+      <AtomBall symbol="O" position={o1} showLabel={showLabels} />
+      <AtomBall symbol="H" position={h1} showLabel={showLabels} />
+      <AtomBall symbol="H" position={h2} showLabel={showLabels} />
+      <Bond from={o1} to={h1} />
+      <Bond from={o1} to={h2} />
+      <primitive object={arc} />
+      <Html position={[o1[0], o1[1] + 0.95, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+        <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 13 }}>{angleLabel}</span>
+      </Html>
+      <AtomBall symbol="O" position={o2} showLabel={showLabels} />
+      <AtomBall symbol="H" position={h2a} showLabel={showLabels} />
+      <AtomBall symbol="H" position={h2b} showLabel={showLabels} />
+      <Bond from={o2} to={h2a} />
+      <Bond from={o2} to={h2b} />
+      <primitive object={hbond} />
+      <Html
+        position={[(h2[0] + h2a[0]) / 2, (h2[1] + h2a[1]) / 2 + 0.42, 0]}
+        center
+        zIndexRange={[10, 0]}
+        pointerEvents="none"
+      >
+        <span
+          style={{
+            color: "#A5F3FC",
+            fontSize: 11,
+            whiteSpace: "nowrap",
+            background: "rgba(4,8,20,.75)",
+            padding: "3px 8px",
+            borderRadius: 999,
+          }}
+        >
+          {hbondLabel}
+        </span>
+      </Html>
+    </group>
+  );
+}
+
+/** Nguyên tử thả tự do trong sandbox khi chưa khớp phản ứng. */
+function IdleAtoms({
+  counts,
+  showLabels,
+}: {
+  counts: Record<string, number>;
+  showLabels: boolean;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const atoms = useMemo(() => {
+    const list: { symbol: string; pos: Vec3; phase: number }[] = [];
+    const symbols = Object.keys(counts).filter((s) => counts[s] > 0);
+    let idx = 0;
+    for (const symbol of symbols) {
+      for (let i = 0; i < counts[symbol]; i++) {
+        const angle = idx * 2.39996; // góc vàng — rải đều kiểu hoa hướng dương
+        const r = 0.55 * Math.sqrt(idx + 1);
+        list.push({
+          symbol,
+          pos: [Math.cos(angle) * r, Math.sin(angle) * r * 0.72, ((idx % 3) - 1) * 0.35],
+          phase: idx * 0.7,
+        });
+        idx++;
+      }
+    }
+    return list.slice(0, 30);
+  }, [counts]);
+
+  useFrame((state) => {
+    if (!group.current) return;
+    group.current.children.forEach((child, i) => {
+      const atom = atoms[i];
+      if (!atom) return;
+      child.position.y = atom.pos[1] + Math.sin(state.clock.elapsedTime * 0.9 + atom.phase) * 0.07;
+    });
+  });
+
+  return (
+    <group ref={group}>
+      {atoms.map((atom, i) => (
+        <group key={i} position={atom.pos}>
+          <AtomBall symbol={atom.symbol} position={[0, 0, 0]} showLabel={showLabels} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sân khấu chính                                                     */
+/* ------------------------------------------------------------------ */
+
+export type StageSpec =
+  | { kind: "empty" }
+  | { kind: "lesson-atoms"; highlightValence: boolean }
+  | { kind: "lesson-bonding" }
+  | { kind: "lesson-molecule" }
+  | { kind: "lesson-equation"; runId: number }
+  | { kind: "idle"; counts: Record<string, number> }
+  | { kind: "reaction"; reactionId: ReactionId; runId: number };
+
+export function LabScene({
+  stage,
+  showElectrons,
+  showLabels,
+  reducedMotion,
+  resetSignal,
+  hbondLabel,
+  latticeCaption,
+  rustCaption,
+  angleLabel,
+}: {
+  stage: StageSpec;
+  showElectrons: boolean;
+  showLabels: boolean;
+  reducedMotion: boolean;
+  resetSignal: number;
+  hbondLabel: string;
+  latticeCaption: string;
+  rustCaption: string;
+  angleLabel: string;
+}) {
+  const controlsRef = useRef<OrbitControlsImpl>(null);
+  const progressRef = useRef(0);
+
+  // Mỗi lần đổi cảnh morph / bấm chạy lại: progress về 0 (hoặc 1 nếu reduced motion).
+  const morphKey =
+    stage.kind === "reaction"
+      ? `reaction-${stage.reactionId}-${stage.runId}`
+      : stage.kind === "lesson-equation"
+        ? `lesson-eq-${stage.runId}`
+        : null;
+  useEffect(() => {
+    if (morphKey) progressRef.current = reducedMotion ? 1 : 0;
+  }, [morphKey, reducedMotion]);
+
+  useEffect(() => {
+    if (resetSignal > 0) controlsRef.current?.reset();
+  }, [resetSignal]);
+
+  const oxygen = ELEMENT_BY_SYMBOL.get("O");
+  const hydrogen = ELEMENT_BY_SYMBOL.get("H");
+
+  return (
+    <Canvas
+      camera={{ position: [0, 0.7, 7.4], fov: 40 }}
+      dpr={[1, 2]}
+      gl={{ antialias: true, alpha: true }}
+      style={{ background: "transparent" }}
+    >
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[5, 6, 4]} intensity={1.6} />
+      <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
+      <ProgressDriver progressRef={progressRef} active={morphKey !== null} />
+      <group>
+        {stage.kind === "lesson-atoms" && oxygen && hydrogen && (
+          <group>
+            <AtomFigure
+              element={oxygen}
+              position={[-1.35, 0, 0]}
+              highlightValence={stage.highlightValence}
+              showElectrons={showElectrons}
+              showLabel={showLabels}
+              reducedMotion={reducedMotion}
+            />
+            <AtomFigure
+              element={hydrogen}
+              position={[1.65, 0.35, 0]}
+              highlightValence={stage.highlightValence}
+              showElectrons={showElectrons}
+              showLabel={showLabels}
+              reducedMotion={reducedMotion}
+            />
+          </group>
+        )}
+        {stage.kind === "lesson-bonding" && (
+          <LessonBondingScene
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+            reducedMotion={reducedMotion}
+          />
+        )}
+        {stage.kind === "lesson-molecule" && (
+          <LessonMoleculeScene
+            showLabels={showLabels}
+            hbondLabel={hbondLabel}
+            angleLabel={angleLabel}
+          />
+        )}
+        {stage.kind === "lesson-equation" && (
+          <MorphScene
+            {...waterMorph()}
+            progressRef={progressRef}
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+          />
+        )}
+        {stage.kind === "idle" && <IdleAtoms counts={stage.counts} showLabels={showLabels} />}
+        {stage.kind === "reaction" && stage.reactionId === "water" && (
+          <MorphScene
+            {...waterMorph()}
+            progressRef={progressRef}
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+          />
+        )}
+        {stage.kind === "reaction" && stage.reactionId === "carbon-dioxide" && (
+          <MorphScene
+            {...co2Morph()}
+            progressRef={progressRef}
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+          />
+        )}
+        {stage.kind === "reaction" && stage.reactionId === "ammonia" && (
+          <MorphScene
+            {...ammoniaMorph()}
+            progressRef={progressRef}
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+          />
+        )}
+        {stage.kind === "reaction" && stage.reactionId === "salt" && (
+          <SaltScene
+            progressRef={progressRef}
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+            latticeCaption={latticeCaption}
+          />
+        )}
+        {stage.kind === "reaction" && stage.reactionId === "rust" && (
+          <RustScene progressRef={progressRef} showLabels={showLabels} rustCaption={rustCaption} />
+        )}
+      </group>
+      <OrbitControls
+        ref={controlsRef}
+        enablePan={false}
+        minDistance={4}
+        maxDistance={11}
+        autoRotate={!reducedMotion}
+        autoRotateSpeed={0.55}
+        makeDefault
+      />
+    </Canvas>
+  );
+}
+
+/** Đẩy progress của cảnh morph từ 0 → 1 trong ~3,4 giây. */
+function ProgressDriver({
+  progressRef,
+  active,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  active: boolean;
+}) {
+  useFrame((_, delta) => {
+    if (!active) return;
+    if (progressRef.current < 1) {
+      progressRef.current = Math.min(1, progressRef.current + delta / 3.4);
+    }
+  });
+  return null;
+}
