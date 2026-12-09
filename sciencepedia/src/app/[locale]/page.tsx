@@ -3,15 +3,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
 import {
-  getAllCategories,
   getDailyPick,
   getFeaturedArticles,
   getLatestArticles,
   getPopularArticles,
   getCategoryCovers,
   getRootCategories,
-  getSiteStats,
-  getTagsWithArticles,
 } from "@/server/queries";
 
 import { Hero } from "@/components/home/hero";
@@ -58,29 +55,17 @@ export default async function HomePage({
   setRequestLocale(locale);
 
   const t = await getTranslations("home");
-  const [
-    featured,
-    latest,
-    categories,
-    stats,
-    dailyPick,
-    popularRaw,
-    chipTags,
-    allCategories,
-    categoryCovers,
-  ] = await Promise.all([
-    getFeaturedArticles(5),
-    getLatestArticles(6),
-    getRootCategories(),
-    getSiteStats(),
-    getDailyPick(),
-    // Lấy dư một bài để còn chỗ loại bài của hôm nay ra: cùng một bài xuất hiện
-    // hai lần trong cùng một khối là lỗi thấy được.
-    getPopularArticles(4),
-    getTagsWithArticles(64),
-    getAllCategories(),
-    getCategoryCovers(),
-  ]);
+  const [featured, latest, categories, dailyPick, popularRaw, categoryCovers] =
+    await Promise.all([
+      getFeaturedArticles(5),
+      getLatestArticles(6),
+      getRootCategories(),
+      getDailyPick(),
+      // Lấy dư một bài để còn chỗ loại bài của hôm nay ra: cùng một bài xuất hiện
+      // hai lần trong cùng một khối là lỗi thấy được.
+      getPopularArticles(4),
+      getCategoryCovers(),
+    ]);
 
   const [heroArticle, ...restFeatured] = featured;
   const popular = popularRaw
@@ -154,9 +139,6 @@ export default async function HomePage({
       <DiscoverToday
         article={dailyPick.article}
         popular={popular}
-        tags={chipTags}
-        categories={allCategories}
-        total={stats.articles}
         locale={locale as Locale}
       />
 
