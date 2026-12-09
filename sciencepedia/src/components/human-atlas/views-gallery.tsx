@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { SystemId } from "@/lib/human-atlas/anatomy";
@@ -150,19 +150,35 @@ export function ViewsGallery({ locale, activeViewId, thumbnails, onChoose, onClo
       className="atlas-gallery absolute inset-x-0 z-40 bg-(--gallery-page)/95 px-4 pt-5 pb-10 backdrop-blur-sm sm:px-8"
     >
       <div className="relative mx-auto max-w-6xl">
-        <h2 id="atlas-views-title" className="text-center font-display text-xl text-(--gallery-fg) sm:text-2xl">
+        {/*
+         * Hàng điều hướng trên cùng (yêu cầu chủ sản phẩm 2026-12-09): nút quay
+         * về có nhãn ở trái — cùng hành vi đóng lưới như nút X và Esc (đóng là
+         * về trình xem 3D, khung xem được đưa về đầu màn hình khi gỡ lưới) —
+         * nhưng nói rõ đích đến cho người đọc lần đầu mở lưới. X giữ ở phải.
+         */}
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            variant="ghost"
+            className="min-h-10 gap-1.5 px-3 text-sm text-(--gallery-muted) hover:bg-(--gallery-card-hover) hover:text-(--gallery-fg)"
+            onClick={onClose}
+          >
+            <ArrowLeft aria-hidden />
+            {t("backToAtlas")}
+          </Button>
+          <Button
+            ref={close}
+            variant="ghost"
+            size="icon"
+            className="min-h-10 min-w-10 shrink-0 text-(--gallery-muted) hover:bg-(--gallery-card-hover) hover:text-(--gallery-fg)"
+            onClick={onClose}
+            aria-label={t("close")}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+        <h2 id="atlas-views-title" className="mt-1 text-center font-display text-xl text-(--gallery-fg) sm:text-2xl">
           {t("title")}
         </h2>
-        <Button
-          ref={close}
-          variant="ghost"
-          size="icon"
-          className="absolute top-0 right-0 text-(--gallery-muted) hover:bg-(--gallery-card-hover) hover:text-(--gallery-fg)"
-          onClick={onClose}
-          aria-label={t("close")}
-        >
-          <X aria-hidden />
-        </Button>
 
         <div role="tablist" aria-label={t("title")} className="mt-4 flex justify-center gap-1">
           {(["regional", "system"] as const).map((key) => (
