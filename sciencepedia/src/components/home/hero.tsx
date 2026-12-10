@@ -195,14 +195,18 @@ export function Hero() {
           Đệm dưới: từ 2026-12-08 dưới lg là pb-14/sm:pb-20 — ảnh đã thành
           nền phủ kín sau chữ nên hero cần khoảng thở dưới chip thang để
           đĩa thiên hà hiện ra dưới khối chữ (đúng mẫu Linh duyệt); ở lg
-          giữ pb-3. Các đời đệm cũ (pb-14, pb-6, pb-[15rem])
+          giữ pb-3. Từ 2026-12-10 cả ba mốc cộng thêm đúng 40px
+          (pb-24 / sm:pb-30 / lg:pb-[3.25rem]): thẻ Hành trình kích
+          thước nay gối lên mép dưới hero −40px (xem `scale-rail.tsx`),
+          và 40px này trả lại đúng phần diện tích bị thẻ che để vùng
+          tan ảnh dưới khối chữ không bị ăn mất. Các đời đệm cũ (pb-14, pb-6, pb-[15rem])
           đều để chừa chỗ cho một lớp absolute đã không còn: StatsBand
           -mt-10, rồi dải thiên hà neo đáy. Khối ngay dưới cũng đã đổi từ
           `section-gap` (5rem) xuống `mt-10`, vì hai khoảng trống cộng lại
           tạo ra dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-14 text-star sm:pb-20 lg:min-h-[min(54svh,540px)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-24 text-star sm:pb-30 lg:min-h-[min(54svh,540px)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-[3.25rem]">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Ở `lg` thiên hà là một lớp `absolute` phủ kín hero, và trong CSS

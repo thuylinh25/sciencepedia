@@ -83,6 +83,34 @@ test("ui/chip: một đặc tả — 44px dưới lg, trạng thái qua prop sel
   }
 });
 
+test("home/scale-track + scale-rail: ô trạm 84px và hàng link /zoom ≥48px (v2, 2026-12-10)", () => {
+  // Brief redesign 2026-12-10 áp sàn 48px CỤC BỘ cho thẻ hành trình
+  // (không nâng sàn 44px toàn site): ô trạm rộng 84px, vùng bấm là cả
+  // ô cao ≥120px, và hàng link "Đi trọn hành trình thu phóng" cao tối
+  // thiểu 48px. Khoá ở mức class để một lần rút gọn vô ý không lặng
+  // lẽ hạ chúng xuống dưới chuẩn đã duyệt.
+  const track = read("src/components/home/scale-track.tsx");
+  assert.ok(track.includes("w-[84px]"), "ô trạm phải rộng 84px");
+  assert.ok(
+    track.includes("snap-mandatory"),
+    "rãnh phải snap (snap-mandatory)",
+  );
+  assert.ok(
+    track.includes("min-h-[7.5rem]"),
+    "vùng bấm trạm phải cao ≥48px (7.5rem)",
+  );
+
+  const rail = read("src/components/home/scale-rail.tsx");
+  assert.ok(
+    rail.includes('href="/zoom"'),
+    "thẻ hành trình phải có link thật tới /zoom",
+  );
+  assert.ok(
+    rail.includes("min-h-12"),
+    "hàng link /zoom phải cao tối thiểu 48px (min-h-12)",
+  );
+});
+
 test("ui/slider: các thanh trượt DOM đã về component dùng chung", () => {
   for (const page of [
     "src/components/galaxy/milky-way.tsx",
