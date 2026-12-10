@@ -332,14 +332,19 @@ export async function InteractiveExplore() {
                   {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
                 </span>
 
-                {/* Tiêu đề thẻ chủ lực lớn hẳn (brief Bento 2026-12-07):
-                    trước đây nó bằng cỡ MỌI thẻ khác (text-xl) — đó là lỗi
-                    phân cấp thật của lưới, không phải ảnh tối. `leading` nới
-                    riêng cho chữ serif lớn có dấu tiếng Việt chồng hai tầng. */}
+                {/* Tiêu đề thẻ chủ lực chỉ hơn thẻ thường MỘT nấc
+                    (text-2xl, lên text-3xl ở `lg`) — đủ phân cấp mà không
+                    phá lưới. Brief Bento 2026-12-07 từng cho nó lớn hẳn
+                    (text-4xl / lg:text-[2.6rem], gấp đôi thẻ thường);
+                    chủ sản phẩm xem bản live 2026-12-10 và báo thẳng là
+                    "to quá so với các text còn lại" ở cả ba thế giới, nên
+                    thu về một nấc. Đừng phóng lại khi chưa có lệnh mới.
+                    `leading` nới riêng cho chữ serif có dấu tiếng Việt
+                    chồng hai tầng. */}
                 <h3
                   className={cn(
                     "mt-3 font-display font-bold text-white",
-                    card.feature ? "text-4xl leading-[1.15] lg:text-[2.6rem]" : "text-xl",
+                    card.feature ? "text-2xl leading-[1.15] lg:text-3xl" : "text-xl",
                   )}
                 >
                   {t(`cards.${card.id}.title`)}
