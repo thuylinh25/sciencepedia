@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { SCALE_CHAIN } from "@/lib/scale-chain";
+import { ScaleTrack } from "./scale-track";
 
 /**
  * Thanh hành trình kích thước — đứng ngay dưới hero (khung "từ vi mô đến
@@ -38,6 +40,31 @@ import { SCALE_CHAIN } from "@/lib/scale-chain";
  * Tám liên kết và một đường gradient. Hiệu ứng rê chuột thuần CSS
  * (`group-hover`), không state, không observer — cùng quy tắc với khối
  * Khám phá tương tác ngay dưới nó.
+ *
+ * ## v2 (2026-12-10, kiểm toán UX di động + redesign đã duyệt)
+ *
+ * Ba thay đổi, tất cả đều từ số đo trên bản mobile cũ (tài liệu
+ * `sciencepedia-mobile-homepage-redesign-2026-12-10.md`):
+ *
+ * 1. **Dưới `sm`, lưới tĩnh 4×2 thành rãnh vuốt ngang** (`scale-track.tsx`,
+ *    client island nhỏ — ngoại lệ duy nhất của mục "không JS" ở trên,
+ *    và chỉ render dưới `sm`). Lưới cũ cứng theo đúng 8 trạm (thêm trạm
+ *    là vỡ) và đọc như infographic: chấm nhìn thấy 19px, phản hồi duy
+ *    nhất là hover vốn không tồn tại trên cảm ứng. Hàng tĩnh từ `sm`
+ *    giữ nguyên không đổi.
+ * 2. **Thẻ gối lên mép dưới hero −40px** (`-mt-10` + `relative z-10`,
+ *    hero tăng đệm dưới đúng 40px): khoảng tối 96px giữa hero và thẻ
+ *    cắt đứt mạch "một hành trình liền mạch" mà eyebrow hứa. Vì thẻ
+ *    nay đè lên ảnh hero, nền thẻ chuyển từ kính mờ 3% sang gradient
+ *    tối gần đặc + bóng đổ — trên nền ảnh, kính 3% sẽ loang.
+ * 3. **Hàng link "Đi trọn hành trình thu phóng" → `/zoom`** ở cuối thẻ:
+ *    bản cũ nhắc Hành trình thu phóng trong phụ đề bằng CHỮ THUẦN —
+ *    trải nghiệm chủ lực của trang không tới được từ chính thẻ của nó.
+ *    Phụ đề từ `sm` vì vậy cũng bỏ mệnh đề đó (đã có link thật thay).
+ *    `/zoom` vẫn KHÔNG phải trạm thứ 9 — nó là hàng hành động riêng.
+ *
+ * Hero vẫn không nút CTA (chủ sản phẩm chốt lại 2026-12-10, "Biến thể
+ * A"): thẻ này — nay gối lên hero — là hành động chính của màn hình đầu.
  */
 /**
  * Danh sách trạm KHÔNG còn khai ở đây: nó đã chuyển vào
@@ -48,10 +75,11 @@ import { SCALE_CHAIN } from "@/lib/scale-chain";
 const NODES = SCALE_CHAIN;
 
 /**
- * Hai hàng của lưới điện thoại (4 + 4). Chỉ là cách CHIA NHÓM TRÌNH BÀY
- * của cùng tám trạm: ở `sm` trở lên wrapper của mỗi hàng là
- * `display: contents` nên tám trạm vẫn là một hàng duy nhất trong `ol` —
- * xem ghi chú ở đường nối mobile trong component.
+ * Hai hàng của lưới điện thoại (4 + 4) — lịch sử: từ v2 (2026-12-10)
+ * khối tĩnh này chỉ còn render từ `sm` (dưới `sm` là rãnh vuốt trong
+ * `scale-track.tsx`), nơi wrapper của mỗi hàng là `display: contents`
+ * nên tám trạm vẫn là một hàng duy nhất trong `ol`. Cách chia nhóm và
+ * đường nối mobile bên trong giữ nguyên cho đúng cấu trúc DOM đó.
  */
 const ROWS = [NODES.slice(0, 4), NODES.slice(4)] as const;
 
@@ -59,16 +87,30 @@ export async function ScaleRail() {
   const t = await getTranslations("journey");
 
   return (
-    <section aria-label={t("railTitle")} className="container-page mt-10">
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-6 sm:px-8 sm:py-7">
+    <section
+      aria-label={t("railTitle")}
+      className="container-page relative z-10 -mt-10"
+    >
+      <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#10162a] to-[#0a0e1e] px-5 py-6 shadow-[0_18px_44px_rgba(0,0,0,0.5)] sm:px-8 sm:py-7">
         <h2 className="font-display text-2xl font-bold tracking-tight">
           {t("railTitle")}
         </h2>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        {/* Dưới `sm`: dòng gợi ý riêng, màu nhấn — thay phụ đề văn xuôi
+            vốn lẫn vào mô tả và không mang affordance nào. Nó ở lại cố
+            định (đồng thời là phụ đề của thẻ ở bề ngang này), không
+            phải tooltip tắt một lần. */}
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#ffd968] sm:hidden">
+          <span aria-hidden>👆</span>
+          {t("railHint")}
+        </p>
+        <p className="mt-1.5 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground sm:block">
           {t("railSubtitle")}
         </p>
 
-        <div className="relative mt-7">
+        {/* Rãnh vuốt ngang — chỉ dưới `sm` (component tự ẩn từ `sm`). */}
+        <ScaleTrack />
+
+        <div className="relative mt-7 hidden sm:block">
           {/* Đường ray gradient: chỉ từ `sm` trở lên, nơi tám trạm nằm
               trên MỘT hàng. Ba điểm màu của gradient lấy từ màu nhận dạng
               của các trạm (tím nguyên tử → xanh Trái Đất → hồng vũ trụ).
@@ -138,6 +180,19 @@ export async function ScaleRail() {
             ))}
           </ol>
         </div>
+
+        {/* Hàng hành động đi trọn hành trình: link THẬT tới `/zoom`,
+            cao tối thiểu 48px. Sửa lỗi bản cũ nhắc "Hành trình thu
+            phóng" trong phụ đề bằng chữ thuần — xem ghi chú v2 ở đầu
+            tệp. Hiện ở mọi bề ngang: từ `sm` đây cũng là cửa vào /zoom
+            duy nhất của thẻ. */}
+        <Link
+          href="/zoom"
+          className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border border-white/[0.14] bg-white/[0.05] px-4 text-[14.5px] font-bold text-white transition-colors outline-none hover:bg-white/[0.09] focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        >
+          {t("railZoomLink")}
+          <ArrowRight aria-hidden className="size-[18px] text-[#ffd968]" />
+        </Link>
       </div>
     </section>
   );
