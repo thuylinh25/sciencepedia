@@ -582,7 +582,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "chlorophyll-a",
-    group: "molecules",
+    group: "plants-photosynthesis",
     href: "/micro-world/chlorophyll-a",
     status: "live",
     name: "Diệp lục a",
@@ -678,9 +678,9 @@ export const MICRO_GROUPS: MicroGroup[] = [
     description: "Tế bào của cây xanh và bào quan biến ánh sáng thành thức ăn",
     descriptionEn:
       "The cells of green plants and the organelle that turns light into food",
-    range: "~2–100 µm",
-    rangeEn: "~2–100 µm",
-    modelIds: ["plant-cell", "chloroplast"],
+    range: "~2 nm–100 µm",
+    rangeEn: "~2 nm–100 µm",
+    modelIds: ["plant-cell", "chloroplast", "chlorophyll-a"],
   },
   {
     id: "microbes-viruses",
@@ -711,7 +711,6 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "insulin",
       "antibody",
       "spike-protein",
-      "chlorophyll-a",
     ],
   },
 ];
