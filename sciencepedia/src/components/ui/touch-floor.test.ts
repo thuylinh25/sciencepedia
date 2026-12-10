@@ -111,6 +111,34 @@ test("home/scale-track + scale-rail: ô trạm 84px và hàng link /zoom ≥48px
   );
 });
 
+test("layout/bottom-tab-bar: 5 tab, có Hành trình /zoom và arbitration thắng Công cụ (2026-12-10)", () => {
+  // Tab Hành trình là cửa vào hạng nhất của /zoom trên điện thoại;
+  // arbitration: /zoom phải sáng tab Hành trình, KHÔNG sáng Công cụ
+  // (dù href của nó nằm trong SITE_TOOLS). Khoá ở mức mã nguồn để
+  // một lần sắp xếp lại mảng tab không lặng lẽ nuốt mất ưu tiên này.
+  const bar = read("src/components/layout/bottom-tab-bar.tsx");
+  assert.ok(bar.includes('href: "/zoom"'), "tab bar phải có tab /zoom");
+  assert.ok(
+    bar.includes('t("journeyTab")'),
+    "nhãn tab Hành trình phải là khoá nav.journeyTab",
+  );
+  assert.ok(
+    bar.includes("!isZoomRoute"),
+    "họ Công cụ phải loại /zoom (arbitration)",
+  );
+  const order = ['id: "home"', 'id: "journey"', 'id: "tools"', 'id: "articles"', 'id: "search"'];
+  const positions = order.map((marker) => bar.indexOf(marker));
+  assert.ok(
+    positions.every((pos) => pos >= 0),
+    "đủ 5 tab: home, journey, tools, articles, search",
+  );
+  assert.deepEqual(
+    [...positions].sort((a, b) => a - b),
+    positions,
+    "thứ tự tab phải là Trang chủ · Hành trình · Công cụ · Bài viết · Tìm kiếm",
+  );
+});
+
 test("ui/slider: các thanh trượt DOM đã về component dùng chung", () => {
   for (const page of [
     "src/components/galaxy/milky-way.tsx",
