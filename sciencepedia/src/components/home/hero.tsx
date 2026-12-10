@@ -185,7 +185,12 @@ export function Hero() {
           nói "còn nữa" mạnh hơn bất kỳ mũi tên cuộn nào. Từ 2026-12-08
           trần đó chỉ còn áp ở lg: dưới lg dải thiên hà nằm trong luồng
           ngay dưới khối này nên hero cao theo nội dung, và một min-height
-          ép sẵn chỉ tổ chèn khoảng chết giữa khối chữ và dải.
+          ép sẵn chỉ tổ chèn khoảng chết giữa khối chữ và dải. Từ
+          2026-12-10 trần ở lg hạ xuống min(54svh, 540px) theo duyệt của
+          Linh (mockup “Phương án 1 — gọn vừa”): nút và hàng số liệu đã rời
+          hero từ lâu, nội dung chỉ còn khối chữ nên trần 70svh để lại
+          chừng 370px khoảng chết trên desktop; trần mới giữ cảm giác
+          điện ảnh mà thu gọn khoảng trống thừa đó.
 
           Đệm dưới: từ 2026-12-08 dưới lg là pb-14/sm:pb-20 — ảnh đã thành
           nền phủ kín sau chữ nên hero cần khoảng thở dưới chip thang để
@@ -197,7 +202,7 @@ export function Hero() {
           tạo ra dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-14 text-star sm:pb-20 lg:min-h-[min(70svh,42rem)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
+      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-14 text-star sm:pb-20 lg:min-h-[min(54svh,540px)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-3">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Ở `lg` thiên hà là một lớp `absolute` phủ kín hero, và trong CSS
