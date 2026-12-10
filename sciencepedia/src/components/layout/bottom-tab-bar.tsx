@@ -16,13 +16,26 @@ import { cn } from "@/lib/utils";
  * Trước PR này site không có điều hướng cố định nào trên điện thoại:
  * layout chỉ render header → main → footer, nên mọi lần chuyển công cụ
  * đều phải mở ngăn kéo hamburger toàn màn hình rồi cuộn qua ~20 hàng.
- * Bốn tab ở đây là bốn đích người dùng điện thoại cần tới được bằng một
- * chạm ở MỌI trang: Trang chủ, Công cụ (`/tools` — mục lục nhóm theo
- * thế giới), Bài viết, Tìm kiếm (trang `/search` sẵn có).
+ * Các tab ở đây là các đích người dùng điện thoại cần tới được bằng một
+ * chạm ở MỌI trang: Trang chủ, Hành trình (`/zoom`), Công cụ (`/tools`
+ * — mục lục nhóm theo thế giới), Bài viết, Tìm kiếm (trang `/search`
+ * sẵn có).
+ *
+ * Tab Hành trình thêm 2026-12-10 (kiểm toán UX di động + redesign đã
+ * duyệt): `/zoom` là trải nghiệm thể hiện USP nguyên văn của site
+ * nhưng trước đó không có cửa vào hạng nhất nào trên điện thoại — nó
+ * chỉ "thuộc họ Công cụ" một cách lặng lẽ. Nhãn tab là khoá riêng
+ * `nav.journeyTab` ("Hành trình") vì `nav.zoom` ("Hành trình thu
+ * phóng") quá dài cho một ô tab ~72px; icon `Scaling` lấy từ chính
+ * entry `/zoom` trong `SITE_TOOLS` để tab và registry không lệch nhau.
  *
  * ## Tab đang active
  *
  * - Trang chủ: chỉ đúng `/`.
+ * - Hành trình: `/zoom` và mọi route con của nó. Nó được kiểm tra
+ *   TRƯỚC họ Công cụ: `/zoom` nằm trong `SITE_TOOLS` nên phép so khớp
+ *   tiền tố của tab Công cụ sẽ nuốt nó nếu không có thứ tự ưu tiên này
+ *   (trước 2026-12-10 tab Công cụ sáng sai khi ở `/zoom`).
  * - Công cụ: `/tools` HOẶC bất kỳ route công cụ nào trong `SITE_TOOLS`
  *   (so khớp tiền tố theo href) — đang ở trong một công cụ thì tab Công
  *   cụ vẫn sáng, vì đó là "họ" điều hướng của trang hiện tại (§13.3:
@@ -47,9 +60,16 @@ export function BottomTabBar() {
 
   if (isFocusedRoute(pathname)) return null;
 
-  const isToolRoute = SITE_TOOLS.some(
-    (tool) => pathname === tool.href || pathname.startsWith(`${tool.href}/`),
-  );
+  /* `/zoom` có tab riêng (Hành trình) — phải thắng phép so khớp họ
+     Công cụ bên dưới, vì href của nó cũng nằm trong SITE_TOOLS. */
+  const isZoomRoute = pathname === "/zoom" || pathname.startsWith("/zoom/");
+  const zoomTool = SITE_TOOLS.find((tool) => tool.href === "/zoom");
+
+  const isToolRoute =
+    !isZoomRoute &&
+    SITE_TOOLS.some(
+      (tool) => pathname === tool.href || pathname.startsWith(`${tool.href}/`),
+    );
 
   const tabs = [
     {
@@ -58,6 +78,13 @@ export function BottomTabBar() {
       label: t("home"),
       icon: Home,
       active: pathname === "/",
+    },
+    {
+      id: "journey",
+      href: "/zoom",
+      label: t("journeyTab"),
+      icon: zoomTool?.icon ?? Compass,
+      active: isZoomRoute,
     },
     {
       id: "tools",
