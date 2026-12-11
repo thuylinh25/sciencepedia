@@ -77,7 +77,7 @@ const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {
   "micro-world/dna/dna-panel.tsx": { "10": 2 },
   "models/scale-ladder.tsx": { "10": 2 },
   "night-sky/learn-panel.tsx": { "10": 1 },
-  "night-sky/night-sky.tsx": { "9.5": 1, "10": 5, "10.5": 1 },
+  "night-sky/night-sky.tsx": { "10": 5, "10.5": 1 }, // badge "MỚI" 9.5px đã theo chip Học chòm sao bị bỏ 2026-12-11
   "night-sky/sky-calendar.tsx": { "9.5": 1 },
   "night-sky/visible-panel.tsx": { "10.5": 2 },
   "periodic-table/periodic-tile.tsx": { "10": 5 },

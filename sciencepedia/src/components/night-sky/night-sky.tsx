@@ -35,7 +35,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Search,
   SlidersHorizontal,
   Star,
   Sunset,
@@ -173,7 +172,6 @@ import {
   type SkyHintEvent,
   type SkyHintsState,
 } from "@/lib/night-sky/hints";
-import { ObjectSearch } from "@/components/night-sky/object-search";
 import { VisiblePanel } from "@/components/night-sky/visible-panel";
 import { LearnSky } from "@/components/night-sky/learn-sky";
 import {
@@ -2687,23 +2685,10 @@ export function NightSky() {
             () => setBirthdayOpen((open) => !open),
           )}
 
-          {/* Điểm vào chế độ "Học chòm sao" (PR-G): nút viền tím
-              ngay cạnh chip Ngày bạn sinh, đúng khung mockup đã
-              duyệt. Mở chế độ học ở mặt danh sách bài (hoặc vào
-              thẳng bài gợi ý từ khối lộ trình trong panel). */}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => openLearn()}
-            className="rounded-full border-[rgba(167,139,250,0.65)] bg-[rgba(167,139,250,0.12)] font-semibold text-[#D9CFFF] shadow-[0_0_18px_rgba(167,139,250,0.25)] hover:bg-[rgba(167,139,250,0.2)] hover:text-white max-lg:min-h-10"
-          >
-            <GraduationCap className="size-3.5" />
-            {t("learn")}
-            <span className="rounded-full bg-[#A78BFA] px-1.5 py-px text-[9.5px] font-bold tracking-wide text-[#160B2E]">
-              {t("learnNew")}
-            </span>
-          </Button>
+          {/* Chip "Học chòm sao MỚI" ở hàng này đã bỏ theo lệnh Linh
+              2026-12-11 (khoanh đỏ trên ảnh) — điểm vào chế độ học
+              còn lại là khối "Lộ trình Học chòm sao" trong panel
+              "Tối nay sẽ thấy" (visible-panel.tsx). */}
         </div>
 
       </div>
@@ -3863,18 +3848,6 @@ export function NightSky() {
                 </div>
               </div>
             )}
-
-            <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
-              <h3 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
-                <Search className="size-4" />
-                {t("searchLabel")}
-              </h3>
-              <div className="mt-3">
-                <ObjectSearch onSelect={selectObject} />
-              </div>
-            </div>
-
-
 
           </div>
         </div>

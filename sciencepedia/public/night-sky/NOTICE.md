@@ -262,6 +262,33 @@ trang chưa từng bật; bản vá chuẩn bị đường cho trang bật tính
   để dấu đọc như một điểm ngắm thay vì một ngôi sao nữa; nhãn có
   quầng tối như nhãn thiên thể của PATCH-SCIENCEPEDIA-9.
 
+## PATCH-SCIENCEPEDIA-14 — nhãn chòm sao trên đĩa thiên thể + Mặt Trăng đọc được ở pha mỏng (2026-12-11)
+
+Linh báo kèm ảnh (Hà Nội, 13:16, lưỡi liềm sáng 4%): chữ "Nhân Mã"
+bị đĩa Mặt Trăng che khuyết giữa ("Nhâ…ã") và "không thấy mặt trăng
+đâu" — đĩa Trăng là một vòng xám phẳng chìm vào trời ban ngày, nhãn
+"Mặt Trăng" xám mờ một nửa.
+
+- **Thứ tự vẽ:** `drawConstellationLines` nhận thêm tham số `part`
+  ("lines" / "labels"; không truyền = hành vi gốc vẽ cả hai).
+  `drawImmediate` chạy đường nối trước hành tinh như cũ, còn nhãn
+  tên chòm sao chạy **sau** `drawPlanets` — đĩa Mặt Trời/Mặt
+  Trăng/hành tinh không bao giờ ăn mất giữa một cái tên nữa. Đường
+  nối vẫn nằm dưới đĩa như thật.
+- **Đĩa Mặt Trăng:** hình học pha giữ nguyên tuyệt đối (kinh độ
+  hoàng đạo của engine, lưỡi liềm 4% vẫn là 4%). Chỉ đổi độ đọc:
+  mặt tối từ xám đặc `#454f66` thành gradient earthshine (`rgba(74,88,116,0.92)` →
+  `rgba(46,58,86,0.95)`) tách khỏi trời sáng mà vẫn đọc là mặt
+  Trăng trong bóng tối; phần sáng trắng kèm quầng sáng mềm
+  (shadowBlur 0,55·r) và nét viền trắng để lưỡi liềm mỏng 1–2 px
+  vẫn bắt mắt; thêm vài vệt biển (maria) mờ trình bày — không
+  phải bản đồ Mặt Trăng — để đĩa không trông như quả cầu phẳng; thêm
+  viền sáng mảnh quanh toàn bộ mép đĩa
+  (`rgba(235,242,252,0.65)`) cho ranh giới đĩa đọc được ở mọi nền
+  trời.
+- **Nhãn "Mặt Trăng":** từ xám `rgb(150,150,150)` của bảng màu gốc
+  sang gần trắng `#eef3fb` và đẩy ra xa đĩa thêm 3 px.
+
 ## Bản nhẹ của ảnh toàn cảnh — `milkyway-eso-sm.jpg` (Major #5, 2026-12-09)
 
 - `milkyway-eso-sm.jpg` là bản THU NHỎ suy ra từ chính `milkyway-eso.jpg`
