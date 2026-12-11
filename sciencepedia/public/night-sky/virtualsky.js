@@ -2407,12 +2407,13 @@ VirtualSky.prototype.drawImmediate = function(proj){
 		.drawGridlines("eq")
 		.drawGridlines("gal")
 		.drawGalaxy()
-		.drawConstellationLines()
+		.drawConstellationLines(undefined,"lines") // PATCH-SCIENCEPEDIA-14: labels deferred to a top pass (below)
 		.drawConstellationBoundaries()
 		.drawStars()
 		.drawEcliptic()
 		.drawMeridian()
 		.drawPlanets()
+		.drawConstellationLines(undefined,"labels") // PATCH-SCIENCEPEDIA-14: names above planet/Sun/Moon discs, never occluded by them
 		.drawMeteorShowers()
 		.endClip()
 		.drawCardinalPoints();
@@ -2895,7 +2896,7 @@ VirtualSky.prototype.drawPlanet = function(x,y,d,colour,label,faint){
 				c.fill();
 				this.drawMoonPhase(x,y,rb);
 			}
-			if(this.showplanetlabels) this.drawLabel(x,y,rb,colour,phrase);
+			if(this.showplanetlabels) this.drawLabel(x,y,label === "moon" ? rb+3 : rb,label === "moon" ? "#eef3fb" : colour,phrase); // PATCH-SCIENCEPEDIA-14: the Moon's label was mid-grey rgb(150,150,150) and half-faded on the day sky
 			return this;
 		}
 		var r = Math.max(d, 3) * zoomK;
@@ -2996,8 +2997,20 @@ VirtualSky.prototype.drawSaturnRing = function(x,y,r,colour,front){
 // at the Sun's projected screen position.
 VirtualSky.prototype.drawMoonPhase = function(x,y,r){
 	var c = this.ctx;
+	// PATCH-SCIENCEPEDIA-14: the unlit side used to be a flat opaque
+	// #454f66 disc. Against the bright daytime/photo sky that read as
+	// a grey smudge, and at a thin crescent (4% lit, Linh 2026-12-11)
+	// the lit sliver was ~1-2px and effectively invisible — "không
+	// thấy mặt trăng đâu". The phase geometry below is unchanged
+	// (true elongation); only legibility changes: a darker earthshine
+	// gradient so the disc separates from a bright sky, a bright rim
+	// defining the full limb, and a soft glow on the lit part so a
+	// thin crescent still catches the eye.
+	var gd = c.createRadialGradient(x-r*0.3,y-r*0.3,r*0.2,x,y,r);
+	gd.addColorStop(0,"rgba(74,88,116,0.92)");
+	gd.addColorStop(1,"rgba(46,58,86,0.95)");
 	c.beginPath();
-	c.fillStyle = "#454f66";
+	c.fillStyle = gd;
 	c.arc(x,y,r,0,Math.PI*2,true);
 	c.fill();
 	if(!this.sun || !this.moon) return this;
@@ -3014,11 +3027,39 @@ VirtualSky.prototype.drawMoonPhase = function(x,y,r){
 	c.ellipse(0,0,Math.abs(r*cosE),r,0,Math.PI/2,Math.PI*1.5,cosE>0);
 	c.closePath();
 	var g = c.createRadialGradient(-r*0.3,-r*0.3,r*0.2,0,0,r*1.15);
-	g.addColorStop(0,"#fbfcfe");
-	g.addColorStop(1,"#c3ccd9");
+	g.addColorStop(0,"#ffffff");
+	g.addColorStop(1,"#d7e1ee");
 	c.fillStyle = g;
+	c.shadowColor = "rgba(245,249,255,1)"; // PATCH-SCIENCEPEDIA-14
+	c.shadowBlur = r*0.55;
 	c.fill();
+	c.shadowBlur = 0;
+	c.strokeStyle = "rgba(255,255,255,0.85)";
+	c.lineWidth = Math.max(0.8,r*0.05);
+	c.stroke();
 	c.restore();
+	// PATCH-SCIENCEPEDIA-14: a few soft maria blotches (presentational
+	// texture, not a lunar map) so the disc reads as the Moon's
+	// surface at any phase instead of a flat ball.
+	c.save();
+	c.beginPath();
+	c.arc(x,y,r,0,Math.PI*2,true);
+	c.clip();
+	c.fillStyle = "rgba(30,40,64,0.20)";
+	var maria = [[-0.35,-0.30,0.34],[0.15,-0.45,0.26],[-0.10,0.05,0.40],[0.38,0.28,0.24],[-0.45,0.38,0.22]];
+	for(var mi=0;mi<maria.length;mi++){
+		c.beginPath();
+		c.arc(x+maria[mi][0]*r,y+maria[mi][1]*r,maria[mi][2]*r,0,Math.PI*2,true);
+		c.fill();
+	}
+	c.restore();
+	// PATCH-SCIENCEPEDIA-14: bright rim around the whole limb so the
+	// disc boundary reads against any sky, day or night.
+	c.beginPath();
+	c.strokeStyle = "rgba(235,242,252,0.65)";
+	c.lineWidth = Math.max(1,r*0.06);
+	c.arc(x,y,r,0,Math.PI*2,true);
+	c.stroke();
 	return this;
 };
 VirtualSky.prototype.drawText = function(txt,x,y){
@@ -3041,7 +3082,13 @@ VirtualSky.prototype.drawLabel = function(x,y,d,colour,label){
 	if(!this.negative) c.shadowBlur = 0;
 	return this;
 };
-VirtualSky.prototype.drawConstellationLines = function(colour){
+// PATCH-SCIENCEPEDIA-14: optional `part` splits the pass in two —
+// "lines" draws only the stick figures, "labels" only the names.
+// drawImmediate runs lines before the planets and labels after them,
+// so a disc (above all the Moon's) can never eat the middle of a
+// constellation name ("Nhân Mã" read as "Nhâ…ã", Linh 2026-12-11).
+// No `part` = upstream behaviour (both in one pass).
+VirtualSky.prototype.drawConstellationLines = function(colour,part){
 	if(!(this.constellation.lines || this.constellation.labels)) return this;
 	if(!colour) colour = this.col.constellation;
 	var x = this.ctx;
@@ -3061,7 +3108,7 @@ VirtualSky.prototype.drawConstellationLines = function(colour){
 	var pos,posa,posb,a,b,l,idx1,idx2,s;
 	var maxl = this.maxLine();
 	for(var c = 0; c < this.lines.length; c++){
-		if(this.constellation.lines){
+		if(this.constellation.lines && part !== "labels"){ // PATCH-SCIENCEPEDIA-14
 			for(l = 3; l < this.lines[c].length; l+=2){
 				a = -1;
 				b = -1;
@@ -3101,7 +3148,7 @@ VirtualSky.prototype.drawConstellationLines = function(colour){
 			}
 		}
 
-		if(this.constellation.labels && (!this.labelfilter || this.labelfilter.indexOf(this.lines[c][0]) >= 0)){ // PATCH-SCIENCEPEDIA-11: optional label whitelist — the page sets `labelfilter` on narrow screens so only prominent constellations are labelled (see NOTICE.md)
+		if(part !== "lines" && this.constellation.labels && (!this.labelfilter || this.labelfilter.indexOf(this.lines[c][0]) >= 0)){ // PATCH-SCIENCEPEDIA-11: optional label whitelist — the page sets `labelfilter` on narrow screens so only prominent constellations are labelled (see NOTICE.md)
 			pos = this.radec2xy(this.lines[c][1]*this.d2r,this.lines[c][2]*this.d2r);
 			if(this.isVisible(pos.el)){
 				var label = this.getPhrase('constellations',this.lines[c][0]);
