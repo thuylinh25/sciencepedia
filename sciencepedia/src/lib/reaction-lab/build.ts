@@ -336,7 +336,7 @@ export interface BuildTarget {
   id: string;
   /** Phân tử đích — null là chế độ ghép tự do. */
   moleculeId: KnownMoleculeId | null;
-  /** CH₄: không thuộc 5 phản ứng sandbox của P1 — phải gắn nhãn trong UI. */
+  /** Phân tử đích không xuất hiện trong danh mục sandbox — gắn nhãn trong UI. */
   outsideSandbox?: boolean;
 }
 
@@ -348,7 +348,7 @@ export const BUILD_TARGETS: BuildTarget[] = [
   { id: "h2o", moleculeId: "h2o" },
   { id: "co2", moleculeId: "co2" },
   { id: "nh3", moleculeId: "nh3" },
-  { id: "ch4", moleculeId: "ch4", outsideSandbox: true },
+  { id: "ch4", moleculeId: "ch4" },
   { id: "hcl", moleculeId: "hcl" },
 ];
 

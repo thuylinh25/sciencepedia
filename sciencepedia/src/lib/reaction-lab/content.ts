@@ -4,9 +4,13 @@ import type { ReactionId } from "./reactions";
  * Nội dung giáo dục song ngữ của Reaction Lab — viết tay, đã kiểm chứng hoá
  * học theo đúng các sửa chữa ở tài liệu khả thi §3. Số liệu electron hoá trị
  * và độ âm điện nhắc trong văn đều khớp bộ dữ kiện nguyên tố của site
- * (`elements-data.json`): H hoá trị 1 · O 6 · Na 1 · Cl 7 · C 4 · N 5;
- * độ âm điện H 2,20 · O 3,44 · Na 0,93 · Cl 3,16 · C 2,55 · N 3,04.
- * Góc liên kết H–O–H 104,5° và H–N–H ~107° là số đo cấu trúc chuẩn.
+ * (`elements-data.json`): H hoá trị 1 · O 6 · Na 1 · Cl 7 · C 4 · N 5 ·
+ * Mg 2 · Zn 2; độ âm điện H 2,20 · O 3,44 · Na 0,93 · Cl 3,16 · C 2,55 ·
+ * N 3,04 · Mg 1,31 · Zn 1,65.
+ * Góc liên kết H–O–H 104,5°, H–N–H ~107° và H–C–H 109,5° là số đo cấu
+ * trúc chuẩn. MgO là mạng tinh thể ion kiểu muối ăn (halite), không có
+ * phân tử MgO rời. Kẽm + axit trình bày đơn giản hoá: trong dung dịch
+ * thật chỉ có ion Zn²⁺, H⁺, Cl⁻.
  */
 
 export interface LocalizedText {
@@ -150,6 +154,106 @@ export const REACTION_CONTENT: Record<ReactionId, ReactionContent> = {
     fact: {
       vi: "Thí nghiệm kinh điển: đinh sắt trong ống nghiệm nước đun sôi (đuổi hết khí) phủ dầu, và đinh trong ống nghiệm có chất hút ẩm — cả hai đều không gỉ sau nhiều ngày, dù một ống đầy nước và một ống đầy không khí.",
       en: "The classic experiment: an iron nail in boiled water sealed with oil, and a nail in a tube with a drying agent — neither rusts after many days, though one tube is full of water and the other full of air.",
+    },
+  },
+  "methane-combustion": {
+    name: { vi: "Đốt cháy metan", en: "Methane combustion" },
+    tagline: {
+      vi: "Cháy hoàn toàn trong đủ oxi — CH₄ + 2O₂ → CO₂ + 2H₂O, toả nhiều nhiệt.",
+      en: "Complete combustion in plenty of oxygen — CH₄ + 2O₂ → CO₂ + 2H₂O, releasing lots of heat.",
+    },
+    why: {
+      simple: {
+        vi: "Metan CH₄ là thành phần chính của khí tự nhiên và gas bếp. Khi đốt trong đủ oxi, cacbon của metan kết hợp với oxi thành khí cacbonic CO₂, còn hiđro kết hợp với oxi thành nước H₂O — và phản ứng toả ra lượng nhiệt lớn đun nấu được.",
+        en: "Methane, CH₄, is the main component of natural gas and cooking gas. Burned in plenty of oxygen, its carbon combines with oxygen to make carbon dioxide, CO₂, and its hydrogen combines with oxygen to make water, H₂O — releasing the large amount of heat that cooks your food.",
+      },
+      intermediate: {
+        vi: "Đây là sự tái sắp xếp liên kết: 4 liên kết C–H của metan (phân tử tứ diện, góc H–C–H 109,5°) và các liên kết đôi O=O bị phá vỡ, rồi nguyên tử ghép lại thành CO₂ thẳng hàng và hai phân tử H₂O gấp khúc. Đếm nguyên tử: 1 C, 4 H, 4 O ở cả hai vế — vì vậy cần đúng 2 phân tử O₂ cho mỗi CH₄.",
+        en: "This is a rearrangement of bonds: methane's 4 C–H bonds (a tetrahedral molecule, H–C–H angle 109.5°) and the O=O double bonds break, and the atoms regroup into linear CO₂ and two bent H₂O molecules. Count the atoms: 1 C, 4 H, 4 O on both sides — which is why each CH₄ needs exactly 2 O₂ molecules.",
+      },
+      advanced: {
+        vi: "Phương trình trên chỉ đúng khi cháy HOÀN TOÀN — đủ oxi và trộn đều. Thiếu oxi, một phần cacbon chỉ cháy tới cacbon monoxit CO (dạng đơn giản hoá: 2CH₄ + 3O₂ → 2CO + 4H₂O) hoặc muội than. CO không màu, không mùi nhưng cực độc vì nó chiếm chỗ của oxi trong máu — đó là lý do bếp gas cần thông gió và ngọn lửa xanh (cháy hoàn toàn) mới là ngọn lửa an toàn.",
+        en: "That equation only holds for COMPLETE combustion — enough oxygen, well mixed. Starved of oxygen, some carbon burns only as far as carbon monoxide, CO (simplified form: 2CH₄ + 3O₂ → 2CO + 4H₂O), or soot. CO is colourless and odourless but highly poisonous because it takes oxygen's place in the blood — which is why gas stoves need ventilation and a blue flame (complete combustion) is the safe flame.",
+      },
+    },
+    fact: {
+      vi: "Ngọn lửa bếp gas xanh đều là dấu hiệu cháy hoàn toàn; lửa vàng, liếm lệch hoặc ám đen đáy nồi là dấu hiệu thiếu oxi — khi đó CO độc có thể đang sinh ra mà mắt thường không thấy.",
+      en: "An even blue gas flame signals complete combustion; a yellow, flickering flame that blackens the pan signals too little oxygen — poisonous CO may be forming invisibly.",
+    },
+  },
+  electrolysis: {
+    name: { vi: "Điện phân nước", en: "Water electrolysis" },
+    tagline: {
+      vi: "Phân huỷ bằng điện — chiều ngược của phản ứng tạo nước, phải cấp năng lượng.",
+      en: "Decomposition by electricity — the reverse of making water, and it needs energy input.",
+    },
+    why: {
+      simple: {
+        vi: "Nước không tự tách ra thành hiđro và oxi — liên kết trong phân tử nước quá bền. Dòng điện một chiều chạy qua nước mới ép được hai phân tử H₂O tách thành hai phân tử H₂ và một phân tử O₂. Ngắt điện là phản ứng dừng ngay.",
+        en: "Water does not split into hydrogen and oxygen by itself — the bonds inside a water molecule are too strong. A direct electric current through water forces two H₂O molecules apart into two H₂ molecules and one O₂ molecule. Switch the current off and the reaction stops at once.",
+      },
+      intermediate: {
+        vi: "Khí hiđro sinh ra ở cực âm, khí oxi ở cực dương, với thể tích hiđro đúng gấp đôi oxi — tỉ lệ 2:1 đọc thẳng từ phương trình 2H₂O → 2H₂ + O₂. Đây là chiều ngược chính xác của phản ứng đốt hiđro tạo nước ở đầu danh mục: chiều kia toả nhiệt, chiều này phải nạp năng lượng điện.",
+        en: "Hydrogen gas forms at the negative electrode and oxygen at the positive, with exactly twice the volume of hydrogen as oxygen — the 2:1 ratio read straight from 2H₂O → 2H₂ + O₂. This is the exact reverse of burning hydrogen to make water at the top of the catalogue: that direction releases heat; this one must be fed electrical energy.",
+      },
+      advanced: {
+        vi: "Nước nguyên chất dẫn điện rất kém vì gần như không có ion, nên thực tế phải thêm một chất điện li (như axit sunfuric loãng) để dòng điện chạy được — chất này không bị tiêu hao trong phương trình tổng. Năng lượng điện nạp vào được lưu trong khí H₂ thu được; pin nhiên liệu chạy phản ứng ngược lại để lấy điện ra, khép kín vòng nước.",
+        en: "Pure water conducts electricity very poorly because it contains almost no ions, so in practice an electrolyte (such as dilute sulfuric acid) is added to carry the current — it is not consumed in the overall equation. The electrical energy put in is stored in the H₂ gas collected; a fuel cell runs the reaction backwards to get electricity out, closing the water loop.",
+      },
+    },
+    fact: {
+      vi: "Lưu ý cách chọn: thả tay nguyên tử H và O theo tỉ lệ 2:1 thì Lab hiểu là phản ứng TẠO nước, vì hai chiều có cùng tỉ lệ nguyên tử — điện phân chỉ chạy khi bạn chọn nó từ danh mục phản ứng.",
+      en: "How to run it: dropping H and O atoms in a 2:1 ratio reads as MAKING water, because both directions share the same atom ratio — electrolysis only runs when you pick it from the reaction catalogue.",
+    },
+  },
+  magnesium: {
+    name: { vi: "Đốt magie", en: "Burning magnesium" },
+    tagline: {
+      vi: "Liên kết ion — mỗi Mg nhường 2 electron cho một O, tạo mạng tinh thể MgO.",
+      en: "Ionic bonding — each Mg gives 2 electrons to an O, forming an MgO crystal lattice.",
+    },
+    why: {
+      simple: {
+        vi: "Magie có 2 electron ở lớp ngoài cùng và “muốn” bỏ cả hai. Oxi thiếu đúng 2 electron để đủ 8. Một magie nhường trọn 2 electron cho một oxi: magie thành ion Mg²⁺, oxi thành ion O²⁻, hai ion trái dấu hút nhau thành magie oxit — bột trắng còn lại sau ngọn lửa.",
+        en: "Magnesium has 2 electrons in its outer shell and “wants” to give both away. Oxygen needs exactly 2 more electrons to reach 8. One magnesium hands both electrons to one oxygen: magnesium becomes an Mg²⁺ ion, oxygen an O²⁻ ion, and the opposite charges attract to form magnesium oxide — the white powder left after the flame.",
+      },
+      intermediate: {
+        vi: "Giống muối ăn, electron CHUYỂN HẲN chứ không dùng chung — nhưng ở đây mỗi phía chuyển 2 electron, nên điện tích ion là 2+ và 2− thay vì 1+ và 1−. Oxi trong tự nhiên là phân tử đôi O₂, vì vậy phương trình đúng là 2Mg + O₂ → 2MgO. Độ âm điện chênh lệch lớn (O 3,44 so với Mg 1,31) khiến oxi giành electron tuyệt đối.",
+        en: "As with table salt, electrons are fully TRANSFERRED, not shared — but here 2 electrons move each way, so the ion charges are 2+ and 2− instead of 1+ and 1−. Oxygen in nature is the diatomic molecule O₂, so the correct equation is 2Mg + O₂ → 2MgO. The large electronegativity gap (O 3.44 vs Mg 1.31) means oxygen takes the electrons outright.",
+      },
+      advanced: {
+        vi: "Sản phẩm không phải “phân tử MgO” riêng lẻ: Mg²⁺ và O²⁻ xếp xen kẽ thành mạng tinh thể khổng lồ kiểu muối ăn (cấu trúc halite). Vì điện tích gấp đôi muối ăn, lực hút giữa các ion mạnh hơn nhiều — MgO nóng chảy ở khoảng 2.852 °C và được dùng làm vật liệu chịu lửa lót lò nung.",
+        en: "The product is not a single “MgO molecule”: Mg²⁺ and O²⁻ alternate in a giant crystal lattice of the same type as table salt (the halite structure). With double the ion charges of salt, the attraction is far stronger — MgO melts at about 2,852 °C and is used as a refractory lining for furnaces.",
+      },
+    },
+    fact: {
+      vi: "Dây magie cháy với ngọn lửa trắng chói đến mức không được nhìn trực tiếp (ánh sáng chứa nhiều tia tử ngoại) — đó là lý do magie từng được dùng làm pháo sáng và đèn flash chụp ảnh.",
+      en: "Magnesium ribbon burns with a white flame so bright you must not look at it directly (the light is rich in ultraviolet) — which is why magnesium was once used in flares and photographic flash bulbs.",
+    },
+  },
+  "zinc-acid": {
+    name: { vi: "Kẽm + axit clohidric", en: "Zinc + hydrochloric acid" },
+    tagline: {
+      vi: "Phản ứng thế — kẽm đẩy hiđro ra khỏi axit, khí H₂ sủi bọt (cảnh đơn giản hoá).",
+      en: "Displacement — zinc pushes hydrogen out of the acid and H₂ bubbles off (simplified scene).",
+    },
+    why: {
+      simple: {
+        vi: "Thả viên kẽm vào axit clohidric loãng, bề mặt kẽm sủi bọt khí và viên kẽm tan dần. Kẽm hoạt động hoá học mạnh hơn hiđro nên nó “đẩy” hiđro ra khỏi axit: hiđro thoát thành khí H₂, kẽm ở lại trong dung dịch dạng muối kẽm clorua ZnCl₂.",
+        en: "Drop a piece of zinc into dilute hydrochloric acid and its surface fizzes with bubbles while the zinc slowly dissolves. Zinc is chemically more reactive than hydrogen, so it “pushes” hydrogen out of the acid: hydrogen escapes as H₂ gas and zinc stays in solution as the salt zinc chloride, ZnCl₂.",
+      },
+      intermediate: {
+        vi: "Bản chất là chuyển electron: mỗi nguyên tử kẽm nhường 2 electron thành ion Zn²⁺, hai ion H⁺ của axit nhận 2 electron đó và ghép thành phân tử H₂; ion Cl⁻ đứng ngoài không thay đổi. Cảnh 3D vẽ đơn giản hoá thành phân tử HCl và một cụm ZnCl₂ cho dễ đếm nguyên tử — Lab gắn nhãn “Đơn giản hoá” cho cảnh này.",
+        en: "At heart this is electron transfer: each zinc atom gives up 2 electrons to become a Zn²⁺ ion, and two H⁺ ions from the acid take those electrons and pair up into an H₂ molecule; the Cl⁻ ions watch unchanged. The 3D scene simplifies this into HCl molecules and a ZnCl₂ cluster so atoms are easy to count — the Lab labels this scene “Simplified”.",
+      },
+      advanced: {
+        vi: "Trong dung dịch thật không hề có phân tử HCl hay đơn vị ZnCl₂ rời: axit clohidric tồn tại hoàn toàn dạng ion H⁺ (thực ra là H₃O⁺) và Cl⁻, còn sản phẩm là Zn²⁺ và Cl⁻ tách rời nhau trong nước. Phương trình ion rút gọn chỉ còn Zn + 2H⁺ → Zn²⁺ + H₂. Phản ứng chạy được vì kẽm đứng trên hiđro trong dãy hoạt động hoá học của kim loại — đồng đứng dưới hiđro nên không phản ứng với axit loãng theo cách này.",
+        en: "In a real solution there are no HCl molecules or separate ZnCl₂ units at all: hydrochloric acid exists entirely as H⁺ ions (strictly H₃O⁺) and Cl⁻, and the product is Zn²⁺ and Cl⁻ ions separated in the water. The net ionic equation is just Zn + 2H⁺ → Zn²⁺ + H₂. The reaction works because zinc sits above hydrogen in the metal reactivity series — copper sits below hydrogen, so it does not react with dilute acid this way.",
+      },
+    },
+    fact: {
+      vi: "Đây là cách điều chế khí hiđro kinh điển trong phòng thí nghiệm trường học. Nhận biết H₂: đưa que đóm đang cháy vào miệng ống nghiệm khí — hiđro cháy với tiếng nổ lép bép “pop” đặc trưng.",
+      en: "This is the classic school-lab preparation of hydrogen gas. The test for H₂: bring a lit splint to the mouth of a tube of the gas — hydrogen burns with a characteristic squeaky “pop”.",
     },
   },
 };
@@ -318,8 +422,8 @@ export const BUILD_MOLECULE_CONTENT: Record<KnownMoleculeId, BuildMoleculeConten
     name: { vi: "Metan", en: "Methane" },
     pattern: { vi: "4 liên kết đơn C–H", en: "4 single C–H bonds" },
     fact: {
-      vi: "Cacbon dùng hết 4 liên kết cho bốn hiđro — bài tập hoá trị kinh điển cho cacbon. Lưu ý: metan KHÔNG nằm trong 5 phản ứng sandbox của Lab; nó có mặt ở đây thuần tuý như một cấu trúc để luyện hoá trị.",
-      en: "Carbon spends all 4 of its bonds on four hydrogens — the classic valence exercise for carbon. Note: methane is NOT one of the Lab's 5 sandbox reactions; it appears here purely as a structure for practising valence.",
+      vi: "Cacbon dùng hết 4 liên kết cho bốn hiđro — bài tập hoá trị kinh điển cho cacbon. Metan cũng là chất tham gia của phản ứng đốt cháy metan trong danh mục Sandbox: ở đó bạn xem nó cháy thành CO₂ và nước.",
+      en: "Carbon spends all 4 of its bonds on four hydrogens — the classic valence exercise for carbon. Methane is also the fuel in the catalogue's methane-combustion reaction: there you can watch it burn into CO₂ and water.",
     },
     shape: {
       vi: "Bốn liên kết C–H hướng về bốn đỉnh của một tứ diện đều, góc H–C–H đều bằng 109,5° — cách bốn “tay” của cacbon tránh xa nhau nhất có thể.",
