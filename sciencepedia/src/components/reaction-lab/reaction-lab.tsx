@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type {
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -61,6 +65,12 @@ import type {
   BuildStatus,
   KnownMoleculeId,
 } from "@/lib/reaction-lab/build";
+import {
+  exceedsDragThreshold,
+  pointInRect,
+  resolveDropAction,
+} from "@/lib/reaction-lab/drag";
+import type { LabDragPayload } from "@/lib/reaction-lab/drag";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
   SceneLoadOverlay,
@@ -163,6 +173,35 @@ interface BuildRefusal {
 
 const MAX_BUILD_ATOMS = 14;
 
+/** Vị trí xoắn ốc khi đặt nguyên tử vào workspace ghép (bấm hoặc kéo-thả). */
+function buildSpiralPos(idx: number): [number, number, number] {
+  const angle = idx * 2.39996;
+  const r = 0.85 * Math.sqrt(idx + 1);
+  return [Math.cos(angle) * r, Math.sin(angle) * r * 0.72, 0];
+}
+
+/**
+ * Handler gắn vào mọi nguồn kéo ở cột trái (thẻ phân tử đích, ô nguyên tử
+ * ghép, ô nguyên tố Sandbox). Kéo dùng pointer events nên chạy cả chuột
+ * lẫn cảm ứng; logic ngưỡng/thả nằm ở lib/reaction-lab/drag.
+ */
+interface DragSourceHandlers {
+  onPointerDown: (
+    payload: LabDragPayload,
+    label: string,
+  ) => (e: ReactPointerEvent) => void;
+  onClickCapture: (e: ReactMouseEvent) => void;
+}
+
+/**
+ * Lớp touch-action cho nguồn kéo: dưới lg cột trái là hàng cuộn ngang và
+ * sân khấu nằm ngay dưới — cho cuộn ngang (pan-x), kéo dọc xuống sân khấu
+ * thuộc về pointer events. Từ lg cột trái đứng dọc, sân khấu ở bên phải —
+ * cho cuộn dọc (pan-y), kéo ngang sang sân khấu thuộc về pointer events.
+ */
+const DRAG_SOURCE_CLASS =
+  "cursor-grab select-none [touch-action:pan-x] active:cursor-grabbing lg:[touch-action:pan-y]";
+
 export function ReactionLab() {
   const t = useTranslations("reactionLab");
   const locale = useLocale();
@@ -244,22 +283,8 @@ export function ReactionLab() {
   const addBuildAtom = (symbol: string) => {
     setBuildAtoms((prev) => {
       if (prev.length >= MAX_BUILD_ATOMS) return prev;
-      const idx = prev.length;
-      const angle = idx * 2.39996;
-      const r = 0.85 * Math.sqrt(idx + 1);
       const id = nextAtomId.current++;
-      return [
-        ...prev,
-        {
-          id,
-          symbol,
-          pos: [
-            Math.cos(angle) * r,
-            Math.sin(angle) * r * 0.72,
-            0,
-          ] as [number, number, number],
-        },
-      ];
+      return [...prev, { id, symbol, pos: buildSpiralPos(prev.length) }];
     });
     setRefusal(null);
   };
@@ -428,6 +453,108 @@ export function ReactionLab() {
     setRunId((r) => r + 1);
   };
 
+  /* ---- Kéo-thả từ cột trái vào sân khấu 3D (chuột + cảm ứng) ----
+   * Trước đây chế độ ghép không có đường kéo nào: thẻ đích/ô nguyên tử là
+   * nút bấm thuần, drop trên sân khấu chỉ cấp cho Sandbox, và HTML5 drag
+   * của Sandbox không chạy trên cảm ứng (báo 2026-12-11). Nay kéo bằng
+   * pointer events: vượt ngưỡng mới thành kéo (bấm/chạm giữ nguyên), thả
+   * trong khung sân khấu thì thực hiện hành động của payload. */
+  const stageRef = useRef<HTMLElement | null>(null);
+  const [dragGhost, setDragGhost] = useState<{
+    label: string;
+    x: number;
+    y: number;
+    overStage: boolean;
+  } | null>(null);
+  const suppressNextClick = useRef(false);
+
+  /** Thả phân tử đích vào workspace: chọn đích + gieo nguyên tử chưa nối. */
+  const seedBuildTarget = (targetId: string, symbols: string[]) => {
+    setBuildTargetId(targetId);
+    setBuildBonds([]);
+    setSelectedAtomId(null);
+    setRefusal(null);
+    setBuildAtoms(
+      symbols.slice(0, MAX_BUILD_ATOMS).map((symbol, idx) => ({
+        id: nextAtomId.current++,
+        symbol,
+        pos: buildSpiralPos(idx),
+      })),
+    );
+  };
+
+  const performDrop = (payload: LabDragPayload) => {
+    const action = resolveDropAction(payload);
+    if (action.type === "add-sandbox-element") addElement(action.symbol);
+    else if (action.type === "add-build-atom") addBuildAtom(action.symbol);
+    else seedBuildTarget(action.targetId, action.symbols);
+  };
+
+  const dragHandlers: DragSourceHandlers = {
+    onPointerDown: (payload, label) => (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const pointerId = e.pointerId;
+      let active = false;
+      const overStage = (x: number, y: number) => {
+        const rect = stageRef.current?.getBoundingClientRect();
+        return rect ? pointInRect(x, y, rect) : false;
+      };
+      const cleanup = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+      };
+      const finish = (dropped: boolean, x: number, y: number) => {
+        cleanup();
+        setDragGhost(null);
+        if (!active) return;
+        // Kéo xong thì click tổng hợp ngay sau pointerup không được cộng
+        // thêm một lần nữa. Cờ tự hết hạn để không nuốt click thật kế tiếp
+        // khi thả ngoài nút nguồn (lúc đó không click nào bắn ra).
+        suppressNextClick.current = true;
+        window.setTimeout(() => {
+          suppressNextClick.current = false;
+        }, 200);
+        if (dropped && overStage(x, y)) performDrop(payload);
+      };
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        if (
+          !active &&
+          exceedsDragThreshold(ev.clientX - startX, ev.clientY - startY)
+        ) {
+          active = true;
+        }
+        if (active) {
+          setDragGhost({
+            label,
+            x: ev.clientX,
+            y: ev.clientY,
+            overStage: overStage(ev.clientX, ev.clientY),
+          });
+        }
+      };
+      const onUp = (ev: PointerEvent) => {
+        if (ev.pointerId === pointerId) finish(true, ev.clientX, ev.clientY);
+      };
+      const onCancel = (ev: PointerEvent) => {
+        if (ev.pointerId === pointerId) finish(false, ev.clientX, ev.clientY);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
+    },
+    onClickCapture: (e) => {
+      if (suppressNextClick.current) {
+        suppressNextClick.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+  };
+
   const waterReaction = REACTIONS[0];
   const barReaction: Reaction | null =
     mode === "lesson"
@@ -516,6 +643,7 @@ export function ReactionLab() {
             onSelectTarget={selectBuildTarget}
             onAdd={addBuildAtom}
             builtDone={builtDone}
+            dragHandlers={dragHandlers}
           />
         ) : (
           <ElementStrip
@@ -523,6 +651,7 @@ export function ReactionLab() {
             search={search}
             onSearch={setSearch}
             onAdd={addElement}
+            dragHandlers={dragHandlers}
             activeReactionId={
               match.type === "match" || match.type === "partial"
                 ? match.reaction.id
@@ -532,15 +661,13 @@ export function ReactionLab() {
           />
         )}
 
-        {/* Sân khấu 3D */}
+        {/* Sân khấu 3D — đích thả của kéo-thả pointer (xem dragHandlers) */}
         <section
-          className="relative order-2 lg:col-start-2 lg:row-start-1"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            const symbol = e.dataTransfer.getData("text/plain");
-            if (SANDBOX_SET.has(symbol)) addElement(symbol);
-          }}
+          ref={stageRef}
+          className={cn(
+            "relative order-2 lg:col-start-2 lg:row-start-1",
+            dragGhost?.overStage && "ring-2 ring-inset ring-cyan-300/70",
+          )}
         >
           <div
             className="relative h-[340px] w-full sm:h-[400px] lg:h-full lg:min-h-[560px]"
@@ -867,6 +994,22 @@ export function ReactionLab() {
           </nav>
         )}
       </div>
+
+      {/* Chip ma đi theo con trỏ khi đang kéo từ cột trái */}
+      {dragGhost && (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] rounded-full border px-3 py-1 text-[13px] font-bold shadow-lg",
+            dragGhost.overStage
+              ? "border-cyan-300 bg-cyan-400 text-cyan-950"
+              : "border-white/25 bg-[#0D1730]/95 text-white",
+          )}
+          style={{ left: dragGhost.x, top: dragGhost.y }}
+        >
+          <Formula formula={dragGhost.label} />
+        </div>
+      )}
     </div>
   );
 }
@@ -880,6 +1023,7 @@ function ElementStrip({
   onAdd,
   activeReactionId,
   onLoadReaction,
+  dragHandlers,
 }: {
   /** Bảng nguyên tố chỉ thuộc chế độ Tự do — ở chế độ bài học, các bước
    * tự cấp nguyên tử nên bảng bị ẩn hẳn theo yêu cầu chủ sở hữu
@@ -890,6 +1034,7 @@ function ElementStrip({
   onAdd: (symbol: string) => void;
   activeReactionId: ReactionId | null;
   onLoadReaction: (reaction: Reaction) => void;
+  dragHandlers: DragSourceHandlers;
 }) {
   const t = useTranslations("reactionLab");
   const locale = useLocale();
@@ -933,6 +1078,7 @@ function ElementStrip({
                 key={element.number}
                 element={element}
                 onAdd={onAdd}
+                dragHandlers={dragHandlers}
               />
             ))}
             {tiles.length === 0 && (
@@ -996,9 +1142,11 @@ function ElementStrip({
 function ElementTile({
   element,
   onAdd,
+  dragHandlers,
 }: {
   element: ChemElement;
   onAdd: (symbol: string) => void;
+  dragHandlers: DragSourceHandlers;
 }) {
   const locale = useLocale();
   const t = useTranslations("reactionLab");
@@ -1010,15 +1158,22 @@ function ElementTile({
     <button
       type="button"
       disabled={!live}
-      draggable={live}
-      onDragStart={(e) => e.dataTransfer.setData("text/plain", element.symbol)}
+      onPointerDown={
+        live
+          ? dragHandlers.onPointerDown(
+              { kind: "sandbox-element", symbol: element.symbol },
+              element.symbol,
+            )
+          : undefined
+      }
+      onClickCapture={dragHandlers.onClickCapture}
       onClick={() => onAdd(element.symbol)}
       aria-label={live ? t("addElement", { symbol: element.symbol }) : undefined}
       title={live ? t("addElement", { symbol: element.symbol }) : undefined}
       className={cn(
         "relative w-14 flex-none rounded-lg border px-1 pb-1 pt-1.5 text-center lg:w-auto",
         live
-          ? "cursor-grab border-white/10 active:cursor-grabbing"
+          ? cn("border-white/10", DRAG_SOURCE_CLASS)
           : "cursor-not-allowed border-white/5 bg-white/[.03] text-slate-600",
       )}
       style={
@@ -1434,11 +1589,13 @@ function BuildStrip({
   onSelectTarget,
   onAdd,
   builtDone,
+  dragHandlers,
 }: {
   targetId: string;
   onSelectTarget: (targetId: string) => void;
   onAdd: (symbol: string) => void;
   builtDone: Set<KnownMoleculeId>;
+  dragHandlers: DragSourceHandlers;
 }) {
   const t = useTranslations("reactionLab");
   const locale = useLocale();
@@ -1462,10 +1619,16 @@ function BuildStrip({
               <button
                 key={target.id}
                 type="button"
+                onPointerDown={dragHandlers.onPointerDown(
+                  { kind: "build-target", targetId: target.id },
+                  molecule ? molecule.formula : t("freeBuildName"),
+                )}
+                onClickCapture={dragHandlers.onClickCapture}
                 onClick={() => onSelectTarget(target.id)}
                 aria-pressed={active}
                 className={cn(
                   "flex min-w-[9.5rem] items-start gap-2 rounded-lg px-2.5 py-2 text-left transition-colors lg:min-w-0",
+                  DRAG_SOURCE_CLASS,
                   active
                     ? "border border-amber-300/40 bg-amber-300/[.08]"
                     : "border border-transparent hover:bg-white/5",
@@ -1515,10 +1678,18 @@ function BuildStrip({
               <button
                 key={symbol}
                 type="button"
+                onPointerDown={dragHandlers.onPointerDown(
+                  { kind: "build-atom", symbol },
+                  symbol,
+                )}
+                onClickCapture={dragHandlers.onClickCapture}
                 onClick={() => onAdd(symbol)}
                 aria-label={t("addElement", { symbol })}
                 title={t("addElement", { symbol })}
-                className="relative w-14 flex-none cursor-pointer rounded-lg border border-white/10 px-1 pb-1 pt-1.5 text-center lg:w-auto"
+                className={cn(
+                  "relative w-14 flex-none rounded-lg border border-white/10 px-1 pb-1 pt-1.5 text-center lg:w-auto",
+                  DRAG_SOURCE_CLASS,
+                )}
                 style={{
                   background: ELEMENT_COLORS[symbol],
                   color: symbol === "H" || symbol === "Cl" ? "#0B1020" : "#ffffff",
