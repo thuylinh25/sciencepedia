@@ -1208,8 +1208,6 @@
           "lead": "Long before the thermometers agreed, the air itself had changed. Then the ice began to answer.",
           "co2": {
             "title": "Atmospheric CO₂ — Mauna Loa (ppm)",
-            "readout": "Year {year}: {value} ppm",
-            "readoutEarly": "CO₂ data starts in 1958 — drag the timeline there to see it.",
             "birthLabel": "Your birth year:",
             "birthResult": "In {year}, CO₂ was {value} ppm",
             "birthOutOfRange": "No Mauna Loa data for that year — the record starts in 1958.",
@@ -1258,8 +1256,6 @@
             }
           },
           "selected": "Selected",
-          "at2050": "Mid-century (2041–2060)",
-          "at2100": "Late century (2081–2100)",
           "atYear": "Year {year} on this path: {value} °C",
           "choosePrompt": "No scenario chosen yet — pick one of the two so the timeline can run past 2025.",
           "chartTitle": "Warming vs 1880–1900 (°C): observations and the two scenario paths",
@@ -1281,11 +1277,6 @@
               "value": "≈42 GtCO₂/yr",
               "label": "Humanity's total CO₂ emissions in a recent year — the rate now draining the budget in the next card.",
               "source": "Global Carbon Project — Global Carbon Budget 2024"
-            },
-            "fork": {
-              "value": "{gap} °C apart",
-              "label": "The distance between the two year-2100 futures in Chapter 4 — that gap is the part humans still get to decide.",
-              "source": "IPCC AR6 — SSP1-2.6 vs SSP5-8.5"
             }
           }
         }
@@ -1317,7 +1308,10 @@
         "sea": "Sea level rise (mm since 1993)",
         "iceSep": "Arctic sea ice, September (million km²)",
         "iceAnnualN": "Arctic sea ice, annual mean (million km²)",
-        "iceAnnualS": "Antarctic sea ice, annual mean (million km²)"
+        "iceAnnualS": "Antarctic sea ice, annual mean (million km²)",
+        "observed": "Observed warming (°C vs 1880–1900)",
+        "ssp126": "SSP1-2.6 (°C vs 1880–1900)",
+        "ssp585": "SSP5-8.5 (°C vs 1880–1900)"
       }
     },
   "earthLive": {
