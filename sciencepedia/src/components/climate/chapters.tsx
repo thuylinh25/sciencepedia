@@ -4,17 +4,13 @@ import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 
 import {
-  CO2_ANNUAL_FULL,
   FORK_YEAR,
   ICE_ANTARCTIC_ANNUAL,
   ICE_ARCTIC_ANNUAL,
   ICE_ARCTIC_SEPTEMBER,
   SEA_LEVEL_SERIES,
   TEMP_SERIES,
-  TEMP_VS_PI_SERIES,
   co2At,
-  scenarioAnchor,
-  scenarioPath,
   scenarioTempAt,
   seaLevelAt,
   tempAnomalyAt,
@@ -26,9 +22,15 @@ import { ChartDataTable, SeriesChart } from "./charts";
 import { useNumberFmt } from "./format";
 
 /**
- * Năm chương của hành trình khí hậu, xếp dưới bảng điều khiển. Mọi biểu
- * đồ trong chương đều nghe cùng một đồng hồ (năm + kịch bản) với quả địa
- * cầu ở trên — kéo thanh thời gian là cả trang chuyển động cùng nhau.
+ * Năm chương của hành trình khí hậu, xếp dưới bảng điều khiển. Từ đợt tỉa
+ * trùng 2026-12-11 (chủ sở hữu: "Tỉa phần trùng ở dưới, giữ văn kể"),
+ * phần dưới chỉ giữ những gì panel sân khấu không có: văn kể, khối Köppen,
+ * ô năm sinh, biểu đồ băng/mực biển (panel chỉ có thẻ số), biểu đồ nhiệt
+ * độ dài 1880→nay (panel Chương 3 phóng vào từ 1970), nút chọn kịch bản +
+ * disclaimer, và hai thẻ ngân sách/phát thải. Biểu đồ CO₂ và biểu đồ kịch
+ * bản trùng hệt panel đã gỡ; bảng dữ liệu trợ năng của chúng chuyển lên
+ * biểu đồ panel (stage-panel.tsx). Mọi biểu đồ còn lại vẫn nghe cùng một
+ * đồng hồ (năm + kịch bản) với quả địa cầu.
  */
 
 export type ClimateCtx = {
@@ -146,7 +148,6 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
   const fmt = useNumberFmt();
   const { year, birthYear, onBirthYearChange } = ctx;
 
-  const co2Now = co2At(Math.min(year, FORK_YEAR));
   const sepMap = new Map(ICE_ARCTIC_SEPTEMBER);
   const sepNow = year >= ICE_ARCTIC_SEPTEMBER[0][0] ? sepMap.get(Math.min(year, ICE_ARCTIC_SEPTEMBER[ICE_ARCTIC_SEPTEMBER.length - 1][0])) : undefined;
   const birthValue = birthYear !== null ? co2At(birthYear) : null;
@@ -155,36 +156,12 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
     <Section n={2}>
       <ChapterHead n={2} />
       <div className="grid gap-4 xl:grid-cols-2">
-        <div className={PANEL}>
+        <div className={cn(PANEL, "flex flex-col justify-center")}>
           <h3 className="font-semibold text-white">{t("co2.title")}</h3>
-          <Readout>
-            {co2Now !== null && co2Now !== undefined
-              ? t("co2.readout", { year: Math.min(year, FORK_YEAR), value: fmt.num(co2Now, 1) })
-              : t("co2.readoutEarly")}
-          </Readout>
-          <SeriesChart
-            ariaLabel={t("co2.title")}
-            series={[
-              {
-                data: CO2_ANNUAL_FULL,
-                color: "#c084fc",
-                width: 2.2,
-              },
-            ]}
-            xDomain={[1958, 2026]}
-            yDomain={[310, 440]}
-            yTicks={[320, 360, 400, 440]}
-            xTicks={[1960, 1980, 2000, 2020]}
-            progressYear={Math.min(year, FORK_YEAR)}
-            markerYear={birthYear}
-            formatY={(v) => fmt.num(v)}
-          />
-          <ChartDataTable
-            caption={t("co2.title")}
-            columns={[tData("year"), tData("co2")]}
-            rows={CO2_ANNUAL_FULL.map(([y, v]) => [y, fmt.num(v, 2)])}
-          />
-          <div className="mt-3 flex flex-wrap items-end gap-3">
+          {/* Biểu đồ CO₂ ở đây trùng hệt biểu đồ panel Chương 2 nên đã gỡ
+              (2026-12-11); ô năm sinh là phần tương tác riêng của chương
+              nên giữ — dấu mốc năm sinh nay hiện trên biểu đồ panel. */}
+          <div className="mt-4 flex flex-wrap items-end gap-3">
             <label className="text-sm text-white/70">
               {t("co2.birthLabel")}
               <input
@@ -394,20 +371,6 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
                 <span className="mt-1 block text-sm leading-relaxed text-white/70">
                   {t(`scenarios.${key}.story`)}
                 </span>
-                <span className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                  <span className="rounded-xl bg-black/25 px-3 py-2">
-                    <span className="block text-[11px] text-white/70">{t("at2050")}</span>
-                    <span className="font-bold text-white">
-                      {fmt.signedExplicit(scenarioAnchor(key, 2050), 1)} °C
-                    </span>
-                  </span>
-                  <span className="rounded-xl bg-black/25 px-3 py-2">
-                    <span className="block text-[11px] text-white/70">{t("at2100")}</span>
-                    <span className="font-bold text-white">
-                      {fmt.signedExplicit(scenarioAnchor(key, 2100), 1)} °C
-                    </span>
-                  </span>
-                </span>
                 {atYear !== null && (
                   <span className="mt-2 block text-xs font-semibold text-white/80">
                     {t("atYear", { year, value: fmt.signedExplicit(atYear, 2) })}
@@ -421,38 +384,9 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
           <p className="mt-3 text-sm font-medium text-amber-300/90">{t("choosePrompt")}</p>
         )}
 
-        <div className="mt-5">
-          <SeriesChart
-            ariaLabel={t("chartTitle")}
-            series={[
-              { data: TEMP_VS_PI_SERIES, color: "#fca5a5", width: 2 },
-              {
-                data: scenarioPath("ssp126"),
-                color: "#4ade80",
-                width: scenario === "ssp126" ? 2.6 : 1.8,
-                ghostOpacity: scenario === "ssp585" ? 0.35 : 1,
-              },
-              {
-                data: scenarioPath("ssp585"),
-                color: "#f87171",
-                width: scenario === "ssp585" ? 2.6 : 1.8,
-                ghostOpacity: scenario === "ssp126" ? 0.35 : 1,
-              },
-            ]}
-            xDomain={[1880, 2100]}
-            yDomain={[-0.5, 5]}
-            yTicks={[0, 1, 2, 3, 4]}
-            xTicks={[1900, 1950, 2000, 2050, 2100]}
-            progressYear={Math.min(year, FORK_YEAR)}
-            zeroLine
-            formatY={(v) => fmt.signed(v)}
-            height={250}
-          />
-        </div>
         <p className="mt-3 rounded-2xl border border-amber-300/25 bg-amber-300/[0.07] px-4 py-3 text-sm leading-relaxed text-amber-100/90">
           {t("disclaimer")}
         </p>
-        <SourceLine>{t("source")}</SourceLine>
       </div>
     </Section>
   );
@@ -462,22 +396,15 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
 
 function Chapter5() {
   const t = useTranslations("earthClimate.chapters.ch5");
-  const fmt = useNumberFmt();
-
-  const gap = scenarioAnchor("ssp585", 2100) - scenarioAnchor("ssp126", 2100);
 
   return (
     <Section n={5}>
       <ChapterHead n={5} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {(
           [
             { key: "budget", value: t("facts.budget.value") },
             { key: "emissions", value: t("facts.emissions.value") },
-            {
-              key: "fork",
-              value: t("facts.fork.value", { gap: fmt.num(gap, 1) }),
-            },
           ] as const
         ).map((f) => (
           <div key={f.key} className={PANEL}>

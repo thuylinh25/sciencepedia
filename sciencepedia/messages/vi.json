@@ -1208,8 +1208,6 @@
           "lead": "Trước khi các nhiệt kế kịp đồng thuận, chính không khí đã đổi khác. Rồi băng bắt đầu trả lời.",
           "co2": {
             "title": "CO₂ trong khí quyển — Mauna Loa (ppm)",
-            "readout": "Năm {year}: {value} ppm",
-            "readoutEarly": "Số liệu CO₂ bắt đầu từ 1958 — kéo thanh thời gian tới đó để xem.",
             "birthLabel": "Năm bạn sinh:",
             "birthResult": "Năm {year}, CO₂ là {value} ppm",
             "birthOutOfRange": "Chưa có số liệu Mauna Loa cho năm này — chuỗi bắt đầu từ 1958.",
@@ -1258,8 +1256,6 @@
             }
           },
           "selected": "Đang chọn",
-          "at2050": "Giữa thế kỷ (2041–2060)",
-          "at2100": "Cuối thế kỷ (2081–2100)",
           "atYear": "Năm {year} trên đường đi này: {value} °C",
           "choosePrompt": "Chưa chọn kịch bản — chọn một trong hai để thanh thời gian chạy tiếp sau 2025.",
           "chartTitle": "Độ ấm so với 1880–1900 (°C): quan trắc và hai đường kịch bản",
@@ -1281,11 +1277,6 @@
               "value": "≈42 GtCO₂/năm",
               "label": "Tổng phát thải CO₂ của nhân loại mỗi năm gần đây — tốc độ đang rút cạn ngân sách ở ô bên.",
               "source": "Global Carbon Project — Global Carbon Budget 2024"
-            },
-            "fork": {
-              "value": "Chênh nhau {gap} °C",
-              "label": "Khoảng cách giữa hai tương lai năm 2100 ở Chương 4 — phần chênh lệch ấy là phần con người còn quyết định được.",
-              "source": "IPCC AR6 — SSP1-2.6 so với SSP5-8.5"
             }
           }
         }
@@ -1317,7 +1308,10 @@
         "sea": "Mực biển dâng (mm so với 1993)",
         "iceSep": "Băng Bắc Cực tháng 9 (triệu km²)",
         "iceAnnualN": "Băng Bắc Cực, trung bình năm (triệu km²)",
-        "iceAnnualS": "Băng Nam Cực, trung bình năm (triệu km²)"
+        "iceAnnualS": "Băng Nam Cực, trung bình năm (triệu km²)",
+        "observed": "Độ ấm quan trắc (°C so với 1880–1900)",
+        "ssp126": "SSP1-2.6 (°C so với 1880–1900)",
+        "ssp585": "SSP5-8.5 (°C so với 1880–1900)"
       }
     },
   "earthLive": {

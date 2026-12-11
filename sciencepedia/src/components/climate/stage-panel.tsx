@@ -28,7 +28,7 @@ import {
 } from "@/lib/climate/panel";
 import { cn } from "@/lib/utils";
 import { panelDark } from "@/components/tools/shell-kit";
-import { SeriesChart } from "./charts";
+import { ChartDataTable, SeriesChart } from "./charts";
 import { useNumberFmt } from "./format";
 
 /**
@@ -48,17 +48,39 @@ type StatCard = {
 
 const DASH = "—";
 
+/**
+ * Bảng dữ liệu trợ năng cho biểu đồ kịch bản (Chương 4/5): quan trắc đổi
+ * sang mốc 1880–1900 + hai đường kịch bản, một hàng mỗi năm. Trước đợt
+ * tỉa trùng 2026-12-11 biểu đồ kịch bản không có bảng nào; các biểu đồ
+ * còn lại mượn bảng của biểu đồ trùng bên dưới bị gỡ.
+ */
+function scenarioTableRows(fmt: ReturnType<typeof useNumberFmt>) {
+  const observed = new Map(TEMP_VS_PI_SERIES);
+  const s126 = new Map(scenarioPath("ssp126"));
+  const s585 = new Map(scenarioPath("ssp585"));
+  const years = [...new Set([...observed.keys(), ...s126.keys(), ...s585.keys()])].sort(
+    (a, b) => a - b,
+  );
+  const cell = (m: Map<number, number>, y: number) =>
+    m.has(y) ? fmt.signedExplicit(m.get(y) as number, 2) : DASH;
+  return years.map((y) => [y, cell(observed, y), cell(s126, y), cell(s585, y)]);
+}
+
 export function StagePanel({
   chapter,
   year,
   scenario,
+  birthYear,
 }: {
   chapter: number;
   year: number;
   scenario: ScenarioKey | null;
+  /** Năm sinh của người xem (Chương 2) — dấu mốc trên biểu đồ CO₂ của panel. */
+  birthYear?: number | null;
 }) {
   const t = useTranslations("earthClimate");
   const tc = useTranslations("earthClimate.chapters");
+  const tData = useTranslations("earthClimate.dataTable");
   const fmt = useNumberFmt();
   const stats = HEADLINE_STATS;
 
@@ -67,6 +89,7 @@ export function StagePanel({
   let chartTitle = "";
   let chartSource: ReactNode = null;
   let chart: ReactNode = null;
+  let chartTable: ReactNode = null;
 
   if (chapter === 1) {
     /* ---------------- Ch.1: ảnh chụp theo năm đang chọn ---------------- */
@@ -148,6 +171,13 @@ export function StagePanel({
         height={104}
       />
     );
+    chartTable = (
+      <ChartDataTable
+        caption={t("miniChart.title")}
+        columns={[tData("year"), tData("temp")]}
+        rows={TEMP_SERIES.map(([y, v]) => [y, fmt.signedExplicit(v, 2)])}
+      />
+    );
   } else if (chapter === 2) {
     /* ---------------- Ch.2: ba nhân chứng ---------------- */
     cards = [
@@ -199,8 +229,16 @@ export function StagePanel({
         yTicks={[320, 360, 400, 440]}
         xTicks={[1960, 1980, 2000, 2020]}
         progressYear={Math.min(year, FORK_YEAR)}
+        markerYear={birthYear}
         formatY={(v) => fmt.num(v)}
         height={150}
+      />
+    );
+    chartTable = (
+      <ChartDataTable
+        caption={tc("ch2.co2.title")}
+        columns={[tData("year"), tData("co2")]}
+        rows={CO2_ANNUAL_FULL.map(([y, v]) => [y, fmt.num(v, 2)])}
       />
     );
   } else if (chapter === 3) {
@@ -268,6 +306,16 @@ export function StagePanel({
         height={150}
       />
     );
+    chartTable = (
+      <ChartDataTable
+        caption={t("panel.ch3.chartTitle")}
+        columns={[tData("year"), tData("temp")]}
+        rows={TEMP_SERIES.filter(([y]) => y >= 1970).map(([y, v]) => [
+          y,
+          fmt.signedExplicit(v, 2),
+        ])}
+      />
+    );
   } else if (chapter === 4) {
     /* ---------------- Ch.4: hai kịch bản (chỉ nhiệt độ — dữ liệu đóng
        gói không có mực biển/CO₂ theo kịch bản) ---------------- */
@@ -314,6 +362,13 @@ export function StagePanel({
         zeroLine
         formatY={(v) => fmt.signed(v)}
         height={150}
+      />
+    );
+    chartTable = (
+      <ChartDataTable
+        caption={tc("ch4.chartTitle")}
+        columns={[tData("year"), tData("observed"), tData("ssp126"), tData("ssp585")]}
+        rows={scenarioTableRows(fmt)}
       />
     );
   } else {
@@ -377,6 +432,13 @@ export function StagePanel({
         height={150}
       />
     );
+    chartTable = (
+      <ChartDataTable
+        caption={t("panel.ch5.chartTitle")}
+        columns={[tData("year"), tData("observed"), tData("ssp126"), tData("ssp585")]}
+        rows={scenarioTableRows(fmt)}
+      />
+    );
   }
 
   return (
@@ -418,6 +480,7 @@ export function StagePanel({
       <div className={panelDark("p-4")}>
         <p className="text-[13px] font-semibold text-white">{chartTitle}</p>
         {chart}
+        {chartTable}
         <p className="text-[11px] text-white/70">{chartSource}</p>
       </div>
     </>

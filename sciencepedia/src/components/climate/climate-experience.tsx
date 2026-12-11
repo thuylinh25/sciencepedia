@@ -305,7 +305,7 @@ export function ClimateExperience() {
                 chương 1 đọc theo năm của thanh thời gian, chương 2–5 là
                 giá trị tham chiếu của từng chương — thay cho khối số liệu
                 chung cả năm chương trước 2026-12-08. */}
-            <StagePanel chapter={activeChapter} year={year} scenario={scenario} />
+            <StagePanel chapter={activeChapter} year={year} scenario={scenario} birthYear={birthYear} />
 
             <div className="flex gap-1.5">
               {[1, 2, 3, 4, 5].map((n) => (
