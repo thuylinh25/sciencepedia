@@ -88,13 +88,13 @@ describe("evaluateBuild — cả 8 đích đều đạt complete-known từ đ�
     });
   }
 
-  it("danh sách đích: 8 đích + tự do; CH₄ gắn cờ ngoài sandbox", () => {
+  it("danh sách đích: 8 đích + tự do; không đích nào ngoài danh mục sandbox", () => {
     assert.equal(BUILD_TARGETS.length, 9);
     assert.equal(BUILD_TARGETS[0].moleculeId, null);
-    const ch4 = BUILD_TARGETS.find((t) => t.id === "ch4")!;
-    assert.equal(ch4.outsideSandbox, true);
+    // CH₄ từng gắn cờ ngoài sandbox; từ đợt 4 phản ứng 2026-12-11 metan
+    // là chất tham gia của phản ứng đốt cháy trong danh mục nên hết cờ.
     for (const target of BUILD_TARGETS) {
-      if (target.id !== "ch4") assert.equal(target.outsideSandbox, undefined);
+      assert.equal(target.outsideSandbox, undefined);
     }
   });
 });

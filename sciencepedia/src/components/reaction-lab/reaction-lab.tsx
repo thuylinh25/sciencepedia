@@ -7,6 +7,7 @@ import {
   Cloud,
   Droplets,
   FlaskConical,
+  Flame,
   Layers,
   LayoutGrid,
   Loader2,
@@ -16,8 +17,11 @@ import {
   RotateCcw,
   Search,
   Sparkles,
+  Sun,
+  TestTube,
   Trash2,
   Wind,
+  Zap,
 } from "lucide-react";
 
 import {
@@ -99,6 +103,10 @@ const REACTION_ICONS: Record<ReactionId, typeof Droplets> = {
   "carbon-dioxide": Cloud,
   ammonia: Wind,
   rust: Layers,
+  "methane-combustion": Flame,
+  electrolysis: Zap,
+  magnesium: Sun,
+  "zinc-acid": TestTube,
 };
 
 /** Công thức hoá học với chỉ số dưới: "Fe(OH)3" → Fe(OH)₃. */
@@ -166,8 +174,6 @@ export function ReactionLab() {
   const [lessonRunId, setLessonRunId] = useState(0);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [depth, setDepth] = useState<DepthLevel>("simple");
-  const [showElectrons, setShowElectrons] = useState(true);
-  const [showLabels, setShowLabels] = useState(true);
   const [resetSignal, setResetSignal] = useState(0);
   const [runId, setRunId] = useState(0);
   const [search, setSearch] = useState("");
@@ -306,7 +312,18 @@ export function ReactionLab() {
     );
   };
 
-  const match = useMemo(() => matchReaction(counts), [counts]);
+  // Điện phân nước có tỉ lệ nguyên tử trùng phản ứng tạo nước nên
+  // matchReaction (chỉ đếm nguyên tử) không bao giờ trả nó — nó chỉ
+  // chạy khi người học chọn từ danh mục (preset). Thả/bớt nguyên tử
+  // bằng tay là preset bị huỷ và khớp tỉ lệ thường lại quyết định.
+  const [presetId, setPresetId] = useState<ReactionId | null>(null);
+  const match = useMemo(() => {
+    if (presetId) {
+      const preset = REACTION_BY_ID.get(presetId);
+      if (preset) return { type: "match", reaction: preset } as const;
+    }
+    return matchReaction(counts);
+  }, [counts, presetId]);
   const matchedId = match.type === "match" ? match.reaction.id : null;
   const prevMatched = useRef<string | null>(null);
   useEffect(() => {
@@ -383,6 +400,7 @@ export function ReactionLab() {
   const totalAtoms = Object.values(counts).reduce((a, b) => a + b, 0);
 
   const addElement = (symbol: string) => {
+    setPresetId(null);
     setCounts((prev) => {
       const current = prev[symbol] ?? 0;
       if (current >= MAX_PER_ELEMENT) return prev;
@@ -392,6 +410,7 @@ export function ReactionLab() {
   };
 
   const removeElement = (symbol: string) => {
+    setPresetId(null);
     setCounts((prev) => {
       const current = prev[symbol] ?? 0;
       if (current <= 0) return prev;
@@ -404,6 +423,7 @@ export function ReactionLab() {
 
   const loadReaction = (reaction: Reaction) => {
     setMode("sandbox");
+    setPresetId(reaction.presetOnly ? reaction.id : null);
     setCounts(atomTotals(reaction.reactants));
     setRunId((r) => r + 1);
   };
@@ -434,9 +454,6 @@ export function ReactionLab() {
             {t("title")}
           </small>
         </div>
-        <span className="rounded-full border border-cyan-300/35 bg-cyan-300/10 px-2.5 py-0.5 text-meta text-cyan-100">
-          /reaction-lab
-        </span>
         <span className="flex-1" />
         <div
           className="inline-flex rounded-full border border-white/10 bg-black/30 p-1"
@@ -535,12 +552,17 @@ export function ReactionLab() {
             <WebGLGate unsupportedLabel={t("webglUnsupported")}>
               <LabScene
                 stage={stage}
-                showElectrons={showElectrons}
-                showLabels={showLabels}
+                // Electron + nhãn nguyên tử luôn hiện (mặc định cũ);
+                // nút bật/tắt đã gỡ theo yêu cầu chủ sở hữu 2026-12-11.
+                showElectrons
+                showLabels
                 reducedMotion={reducedMotion}
                 resetSignal={resetSignal}
                 hbondLabel={t("hbondLabel")}
                 latticeCaption={t("latticeCaption")}
+                mgoLatticeCaption={t("mgoLatticeCaption")}
+                electrolysisCaption={t("electrolysisCaption")}
+                zincCaption={t("zincCaption")}
                 rustCaption={t("rustCaption")}
                 angleLabel={locale === "en" ? "104.5°" : "104,5°"}
                 onBuildAtomTap={handleBuildAtomTap}
@@ -593,7 +615,7 @@ export function ReactionLab() {
                   ))}
                 <button
                   type="button"
-                  onClick={() => setCounts({})}
+                  onClick={() => { setPresetId(null); setCounts({}); }}
                   className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-[#0D1730]/90 px-2.5 text-[12px] font-medium text-slate-300 hover:text-white"
                 >
                   <Trash2 className="size-3.5" />
@@ -602,33 +624,9 @@ export function ReactionLab() {
               </div>
             )}
 
-            {/* Điều khiển góc nhìn */}
+            {/* Điều khiển góc nhìn — chỉ còn Đặt lại góc; hai nút
+                Electron/Nhãn đã gỡ 2026-12-11, cảnh giữ mặc định hiện. */}
             <div className="absolute right-3 top-3 z-10 flex gap-1.5">
-              {(
-                [
-                  {
-                    label: t("showElectrons"),
-                    value: showElectrons,
-                    set: setShowElectrons,
-                  },
-                  { label: t("showLabels"), value: showLabels, set: setShowLabels },
-                ] as const
-              ).map((toggle) => (
-                <button
-                  key={toggle.label}
-                  type="button"
-                  aria-pressed={toggle.value}
-                  onClick={() => toggle.set(!toggle.value)}
-                  className={cn(
-                    "min-h-9 rounded-lg border px-2.5 text-label font-semibold",
-                    toggle.value
-                      ? "border-cyan-300 bg-cyan-400 text-cyan-950"
-                      : "border-white/15 bg-[#0D1730]/85 text-slate-300",
-                  )}
-                >
-                  {toggle.label}
-                </button>
-              ))}
               <button
                 type="button"
                 onClick={() => setResetSignal((s) => s + 1)}
@@ -706,7 +704,7 @@ export function ReactionLab() {
             )}
 
             {/* Chú thích chấm hoá trị */}
-            {mode === "build" && buildAtoms.length > 0 && showLabels && (
+            {mode === "build" && buildAtoms.length > 0 && (
               <div className="absolute bottom-3 left-3 z-10 hidden items-center gap-3.5 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-label text-slate-300 sm:flex">
                 <span>
                   <span className="mr-1.5 inline-block size-2 rounded-full bg-amber-300 align-[-1px]" />
@@ -777,7 +775,11 @@ export function ReactionLab() {
                     ? "typeSynthesis"
                     : barReaction.typeKey === "combustion"
                       ? "typeCombustion"
-                      : "typeOxidation",
+                      : barReaction.typeKey === "decomposition"
+                        ? "typeDecomposition"
+                        : barReaction.typeKey === "displacement"
+                          ? "typeDisplacement"
+                          : "typeOxidation",
                 )}
               </span>
               {barReaction.simplified && (
@@ -1002,7 +1004,8 @@ function ElementTile({
   const t = useTranslations("reactionLab");
   const live = SANDBOX_SET.has(element.symbol);
   const color = ELEMENT_COLORS[element.symbol];
-  const darkText = element.symbol === "H" || element.symbol === "Cl";
+  const darkText =
+    element.symbol === "H" || element.symbol === "Cl" || element.symbol === "Mg";
   return (
     <button
       type="button"

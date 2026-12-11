@@ -2,7 +2,7 @@
  * Danh mục phản ứng ĐÃ KIỂM CHỨNG của Chemical Reaction Lab (Phase 1).
  *
  * Đây là danh mục đóng — KHÔNG phải máy dò phản ứng tổng quát. Lab chỉ nhận
- * đúng 5 phản ứng dưới đây, mỗi phản ứng có phương trình đã cân bằng và đã
+ * đúng 9 phản ứng dưới đây, mỗi phản ứng có phương trình đã cân bằng và đã
  * đối chiếu nguồn học đường chuẩn. Tổ hợp ngoài danh mục trả về trạng thái
  * "chưa có" trung thực, không suy đoán phương trình (quyết định phạm vi đã
  * chốt trong bản khả thi 2026-12-08, §4).
@@ -13,13 +13,34 @@
  *  - Gỉ sắt không có "một phân tử gỉ": gỉ thật là Fe₂O₃·xH₂O. Lab dùng
  *    dạng học đường đơn giản hoá 4Fe + 3O₂ + 6H₂O → 4Fe(OH)₃ và gắn cờ
  *    `simplified` để giao diện luôn ghi nhãn "Đơn giản hoá".
+ *  - Kẽm + axit cũng gắn cờ `simplified`: trong dung dịch thật, HCl và
+ *    ZnCl₂ tồn tại dạng ion (H⁺, Cl⁻, Zn²⁺), không phải phân tử HCl hay
+ *    một đơn vị ZnCl₂ rời — sân khấu vẽ đơn giản hoá và phải ghi nhãn.
+ *  - Điện phân nước là chiều ngược của phản ứng nước nên tỉ lệ nguyên tử
+ *    chất tham gia trùng hệt (H:O = 2:1): workspace chỉ đếm nguyên tử
+ *    không phân biệt được hai chiều. Nó gắn cờ `presetOnly` — chỉ chạy
+ *    khi người học chọn từ danh mục, không khớp theo tỉ lệ thả tay.
  */
 
-export type ReactionId = "water" | "salt" | "carbon-dioxide" | "ammonia" | "rust";
+export type ReactionId =
+  | "water"
+  | "salt"
+  | "carbon-dioxide"
+  | "ammonia"
+  | "rust"
+  | "methane-combustion"
+  | "electrolysis"
+  | "magnesium"
+  | "zinc-acid";
 
-export type BondKind = "covalent" | "ionic" | "oxidation";
+export type BondKind = "covalent" | "ionic" | "oxidation" | "redox";
 
-export type ReactionTypeKey = "synthesis" | "combustion" | "oxidation";
+export type ReactionTypeKey =
+  | "synthesis"
+  | "combustion"
+  | "oxidation"
+  | "decomposition"
+  | "displacement";
 
 /** Một chất trong phương trình: hệ số + công thức hoá học. */
 export interface EquationSpecies {
@@ -34,9 +55,23 @@ export interface Reaction {
   bondKind: BondKind;
   typeKey: ReactionTypeKey;
   /** Dạng trình bày sản phẩm trên sân khấu 3D. */
-  productKind: "water" | "salt-lattice" | "co2" | "nh3" | "rust-layer";
-  /** Chỉ gỉ sắt: phương trình là dạng học đường đơn giản hoá — phải ghi nhãn. */
+  productKind:
+    | "water"
+    | "salt-lattice"
+    | "co2"
+    | "nh3"
+    | "rust-layer"
+    | "methane-combustion"
+    | "electrolysis"
+    | "mgo-lattice"
+    | "zinc-acid";
+  /** Phương trình/cảnh là dạng đơn giản hoá (gỉ sắt, kẽm + axit) — phải ghi nhãn. */
   simplified?: boolean;
+  /**
+   * Chỉ chạy khi chọn từ danh mục, không khớp theo tỉ lệ nguyên tử thả
+   * tay — dùng cho điện phân nước vì tỉ lệ H:O trùng phản ứng nước.
+   */
+  presetOnly?: boolean;
 }
 
 export const REACTIONS: Reaction[] = [
@@ -95,6 +130,58 @@ export const REACTIONS: Reaction[] = [
     bondKind: "oxidation",
     typeKey: "oxidation",
     productKind: "rust-layer",
+    simplified: true,
+  },
+  {
+    id: "methane-combustion",
+    reactants: [
+      { coefficient: 1, formula: "CH4" },
+      { coefficient: 2, formula: "O2" },
+    ],
+    products: [
+      { coefficient: 1, formula: "CO2" },
+      { coefficient: 2, formula: "H2O" },
+    ],
+    bondKind: "covalent",
+    typeKey: "combustion",
+    productKind: "methane-combustion",
+  },
+  {
+    id: "electrolysis",
+    reactants: [{ coefficient: 2, formula: "H2O" }],
+    products: [
+      { coefficient: 2, formula: "H2" },
+      { coefficient: 1, formula: "O2" },
+    ],
+    bondKind: "covalent",
+    typeKey: "decomposition",
+    productKind: "electrolysis",
+    presetOnly: true,
+  },
+  {
+    id: "magnesium",
+    reactants: [
+      { coefficient: 2, formula: "Mg" },
+      { coefficient: 1, formula: "O2" },
+    ],
+    products: [{ coefficient: 2, formula: "MgO" }],
+    bondKind: "ionic",
+    typeKey: "combustion",
+    productKind: "mgo-lattice",
+  },
+  {
+    id: "zinc-acid",
+    reactants: [
+      { coefficient: 1, formula: "Zn" },
+      { coefficient: 2, formula: "HCl" },
+    ],
+    products: [
+      { coefficient: 1, formula: "ZnCl2" },
+      { coefficient: 1, formula: "H2" },
+    ],
+    bondKind: "redox",
+    typeKey: "displacement",
+    productKind: "zinc-acid",
     simplified: true,
   },
 ];
@@ -263,12 +350,14 @@ export function matchReaction(
 
   const reduced = reducedRatio(counts);
   for (const reaction of REACTIONS) {
+    if (reaction.presetOnly) continue;
     if (sameRatio(reduced, reactantRatio(reaction))) {
       return { type: "match", reaction };
     }
   }
 
   const partials = REACTIONS.filter((reaction) => {
+    if (reaction.presetOnly) return false;
     const ratio = reactantRatio(reaction);
     // partial phải là tập con THẬT SỰ (thiếu ít nhất một nguyên tố).
     if (Object.keys(counts).length >= Object.keys(ratio).length) return false;
@@ -284,5 +373,15 @@ export function matchReaction(
   return { type: "none" };
 }
 
-/** Các nguyên tố sandbox của Phase 1 — đúng 7 nguyên tố thuộc 5 phản ứng. */
-export const SANDBOX_ELEMENTS = ["H", "O", "Na", "Cl", "C", "N", "Fe"] as const;
+/** Các nguyên tố sandbox — đúng 9 nguyên tố thuộc 9 phản ứng của danh mục. */
+export const SANDBOX_ELEMENTS = [
+  "H",
+  "O",
+  "Na",
+  "Cl",
+  "C",
+  "N",
+  "Fe",
+  "Mg",
+  "Zn",
+] as const;

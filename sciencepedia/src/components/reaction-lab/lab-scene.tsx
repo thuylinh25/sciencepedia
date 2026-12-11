@@ -33,6 +33,8 @@ export const ELEMENT_COLORS: Record<string, string> = {
   C: "#8B93A7",
   N: "#5B8DEF",
   Fe: "#E06633",
+  Mg: "#7FB069",
+  Zn: "#7D80B0",
 };
 
 const ATOM_RADIUS: Record<string, number> = {
@@ -43,6 +45,8 @@ const ATOM_RADIUS: Record<string, number> = {
   C: 0.44,
   N: 0.48,
   Fe: 0.5,
+  Mg: 0.5,
+  Zn: 0.5,
 };
 
 function radiusOf(symbol: string): number {
@@ -585,83 +589,225 @@ function ammoniaMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   return { atoms, bonds };
 }
 
+function methaneMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // CH₄ + 2O₂ → CO₂ + 2H₂O. Nguyên tử: C (0), H×4 (1-4), O×4 (5-8).
+  // CH₄ tứ diện đều: 4 đỉnh (±1,±1,±1) với số dấu trừ chẵn, góc
+  // H–C–H đúng 109,5°. Sản phẩm: CO₂ thẳng hàng bên trái, hai H₂O
+  // gấp khúc 104,5° xếp dọc bên phải.
+  const cFrom: Vec3 = [-2.35, 0, 0];
+  const tetra: Vec3[] = [
+    [1, 1, 1],
+    [1, -1, -1],
+    [-1, 1, -1],
+    [-1, -1, 1],
+  ].map(([x, y, z]) => {
+    const n = 0.95 / Math.sqrt(3);
+    return [cFrom[0] + x * n, cFrom[1] + y * n, cFrom[2] + z * n] as Vec3;
+  });
+  const co2C: Vec3 = [-1.75, 0.55, 0];
+  const w1: Vec3 = [1.55, 0.8, 0];
+  const w2: Vec3 = [1.55, -0.95, 0.25];
+  const [w1h1, w1h2] = waterHydrogens(w1);
+  const [w2h1, w2h2] = waterHydrogens(w2);
+  const atoms: MorphAtom[] = [
+    { symbol: "C", from: cFrom, to: co2C },
+    { symbol: "H", from: tetra[0], to: w1h1 },
+    { symbol: "H", from: tetra[1], to: w1h2 },
+    { symbol: "H", from: tetra[2], to: w2h1 },
+    { symbol: "H", from: tetra[3], to: w2h2 },
+    { symbol: "O", from: [0.55, 1.15, 0], to: [co2C[0] - 1.18, co2C[1], 0] },
+    { symbol: "O", from: [1.2, 1.15, 0], to: [co2C[0] + 1.18, co2C[1], 0] },
+    { symbol: "O", from: [0.55, -1.15, 0.2], to: w1 },
+    { symbol: "O", from: [1.2, -1.15, 0.2], to: w2 },
+  ];
+  const bonds: MorphBond[] = [
+    { a: 0, b: 1, side: "reactant" },
+    { a: 0, b: 2, side: "reactant" },
+    { a: 0, b: 3, side: "reactant" },
+    { a: 0, b: 4, side: "reactant" },
+    { a: 5, b: 6, order: 2, side: "reactant" },
+    { a: 7, b: 8, order: 2, side: "reactant" },
+    { a: 0, b: 5, order: 2, side: "product" },
+    { a: 0, b: 6, order: 2, side: "product" },
+    { a: 7, b: 1, side: "product" },
+    { a: 7, b: 2, side: "product" },
+    { a: 8, b: 3, side: "product" },
+    { a: 8, b: 4, side: "product" },
+  ];
+  return { atoms, bonds };
+}
+
+function electrolysisMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // 2H₂O → 2H₂ + O₂ — chiều ngược của waterMorph: hai phân tử nước
+  // đối xứng hai bên tách thành hai cặp H₂ (trái) và một cặp O₂ (phải).
+  // Nguyên tử: H×4 (0-3), O×2 (4-5).
+  const m1: Vec3 = [-1.55, -0.05, 0];
+  const m2: Vec3 = [1.55, 0.05, 0];
+  const [m1h1, m1h2] = waterHydrogens(m1);
+  const [m2h1, m2h2] = waterHydrogens(m2);
+  const atoms: MorphAtom[] = [
+    { symbol: "H", from: m1h1, to: [-2.75, 0.85, 0] },
+    { symbol: "H", from: m1h2, to: [-2.15, 0.85, 0] },
+    { symbol: "H", from: m2h1, to: [-2.75, -1.0, 0.3] },
+    { symbol: "H", from: m2h2, to: [-2.15, -1.0, 0.3] },
+    { symbol: "O", from: m1, to: [1.55, 0.1, 0] },
+    { symbol: "O", from: m2, to: [2.2, 0.1, 0] },
+  ];
+  const bonds: MorphBond[] = [
+    { a: 4, b: 0, side: "reactant" },
+    { a: 4, b: 1, side: "reactant" },
+    { a: 5, b: 2, side: "reactant" },
+    { a: 5, b: 3, side: "reactant" },
+    { a: 0, b: 1, side: "product" },
+    { a: 2, b: 3, side: "product" },
+    { a: 4, b: 5, order: 2, side: "product" },
+  ];
+  return { atoms, bonds };
+}
+
+function zincAcidMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // Zn + 2HCl → ZnCl₂ + H₂. Nguyên tử: Zn (0), H×2 (1-2), Cl×2 (3-4).
+  // CẢNH ĐƠN GIẢN HOÁ (gắn nhãn ở giao diện): trong dung dịch thật chỉ
+  // có ion Zn²⁺, H⁺, Cl⁻ tách rời — ở đây vẽ phân tử HCl và một cụm
+  // ZnCl₂ để đếm nguyên tử, chú thích dưới cảnh nói rõ điều đó.
+  const atoms: MorphAtom[] = [
+    { symbol: "Zn", from: [-2.45, 0, 0], to: [-1.15, -0.1, 0] },
+    { symbol: "H", from: [0.35, 0.9, 0], to: [1.65, 0.95, 0] },
+    { symbol: "H", from: [0.35, -0.9, 0.2], to: [2.25, 0.95, 0] },
+    { symbol: "Cl", from: [1.25, 0.9, 0], to: [-2.25, 0.55, 0] },
+    { symbol: "Cl", from: [1.25, -0.9, 0.2], to: [-0.05, -0.75, 0.15] },
+  ];
+  const bonds: MorphBond[] = [
+    { a: 1, b: 3, side: "reactant" },
+    { a: 2, b: 4, side: "reactant" },
+    { a: 0, b: 3, side: "product" },
+    { a: 0, b: 4, side: "product" },
+    { a: 1, b: 2, side: "product" },
+  ];
+  return { atoms, bonds };
+}
+
 /* ------------------------------------------------------------------ */
-/*  Cảnh muối: chuyển electron + mạng tinh thể                         */
+/*  Cảnh mạng ion (muối ăn, magie oxit): chuyển electron + mạng      */
 /* ------------------------------------------------------------------ */
 
-/** Các mốc then chốt của cảnh muối — nguồn sự thật duy nhất cho cả
- * hoạt cảnh trong SaltScene lẫn hộp đường đi `saltPathBox`. */
-const SALT_NA_FROM: Vec3[] = [
+/**
+ * Cấu hình một cảnh mạng ion: 2 nguyên tử kim loại nhường electron cho
+ * một phân tử đôi phi kim, rồi 4 ion trượt vào khối mạng 2×2×2.
+ * Muối ăn: Na → Cl, 1 electron mỗi phía, ion 1+/1−.
+ * Magie oxit: Mg → O, 2 electron mỗi phía, ion 2+/2−, mạng kiểu muối
+ * ăn (halite) — không bao giờ vẽ "phân tử MgO" rời.
+ */
+interface IonicConfig {
+  cation: string;
+  anion: string;
+  cationCharge: string;
+  anionCharge: string;
+  /** Bậc liên kết của phân tử đôi phi kim (Cl–Cl đơn, O=O đôi). */
+  anionBondOrder: number;
+  /** Đường bay electron bị chuyển (cation → anion), kèm độ cao cung. */
+  electronPaths: { from: Vec3; to: Vec3; arc: number }[];
+}
+
+const SALT_CONFIG: IonicConfig = {
+  cation: "Na",
+  anion: "Cl",
+  cationCharge: "+",
+  anionCharge: "−",
+  anionBondOrder: 1,
+  electronPaths: [
+    { from: [-2.0, 0.85, 0], to: [1.35, 0.5, 0], arc: 0.3 },
+    { from: [-2.0, -0.85, 0], to: [2.05, 0.2, 0], arc: 0.3 },
+  ],
+};
+
+const MGO_CONFIG: IonicConfig = {
+  cation: "Mg",
+  anion: "O",
+  cationCharge: "2+",
+  anionCharge: "2−",
+  anionBondOrder: 2,
+  // Mỗi Mg nhường 2 electron cho một O: 4 electron bay, hai cung cao
+  // thấp khác nhau để đọc được là hai electron riêng.
+  electronPaths: [
+    { from: [-2.0, 0.97, 0], to: [1.35, 0.62, 0], arc: 0.3 },
+    { from: [-2.0, 0.73, 0], to: [1.35, 0.38, 0], arc: 0.55 },
+    { from: [-2.0, -0.73, 0], to: [2.05, 0.32, 0], arc: 0.55 },
+    { from: [-2.0, -0.97, 0], to: [2.05, 0.08, 0], arc: 0.3 },
+  ],
+};
+
+/** Các mốc then chốt của cảnh mạng ion — nguồn sự thật duy nhất cho
+ * cả hoạt cảnh trong IonicLatticeScene lẫn hộp đường đi
+ * `ionicPathBox`. Hai cảnh muối/MgO dùng chung hình học mốc. */
+const IONIC_CATION_FROM: Vec3[] = [
   [-2.5, 0.85, 0],
   [-2.5, -0.85, 0],
 ];
-const SALT_CL_FROM: Vec3[] = [
+const IONIC_ANION_FROM: Vec3[] = [
   [1.55, 0.35, 0],
   [2.25, 0.35, 0],
 ];
-/** Vị trí cặp ion giữa đường (thứ tự: Na1, Na2, Cl1, Cl2) — sau
- * giai đoạn tiến lại, trước khi trượt vào vị trí mạng. */
-const SALT_PAIR_POS: Vec3[] = [
+/** Vị trí cặp ion giữa đường (thứ tự: cation1, cation2, anion1,
+ * anion2) — sau giai đoạn tiến lại, trước khi trượt vào vị trí mạng. */
+const IONIC_PAIR_POS: Vec3[] = [
   [-0.55, 0.42, 0],
   [0.62, -0.42, 0],
   [0.28, 0.42, 0],
   [1.45, -0.42, 0],
 ];
-/** Đường bay của hai electron bị chuyển (Na → Cl). */
-const SALT_ELECTRON_PATHS: { from: Vec3; to: Vec3 }[] = [
-  { from: [-2.0, 0.85, 0], to: [1.35, 0.5, 0] },
-  { from: [-2.0, -0.85, 0], to: [2.05, 0.2, 0] },
-];
 
-function saltLatticePoints(): { symbol: string; pos: Vec3 }[] {
+function ionicLatticePoints(config: IonicConfig): { symbol: string; pos: Vec3 }[] {
   const pts: { symbol: string; pos: Vec3 }[] = [];
-  // Khoảng cách mạng phải ≥ tổng bán kính hai ion kề nhau (Na 0,50 + Cl
-  // 0,52) thì khối mới đọc được là mạng tinh thể thay vì một cục dính.
+  // Khoảng cách mạng phải ≥ tổng bán kính hai ion kề nhau (Na 0,50 +
+  // Cl 0,52; Mg 0,50 + O 0,52) thì khối mới đọc được là mạng tinh thể
+  // thay vì một cục dính.
   const s = 1.06;
   for (let i = 0; i < 2; i++)
     for (let j = 0; j < 2; j++)
       for (let k = 0; k < 2; k++)
         pts.push({
-          symbol: (i + j + k) % 2 === 0 ? "Na" : "Cl",
+          symbol: (i + j + k) % 2 === 0 ? config.cation : config.anion,
           pos: [(i - 0.5) * s + 0.4, (j - 0.5) * s, (k - 0.5) * s],
         });
   return pts;
 }
 
 /**
- * Hộp đường đi của cảnh muối: 4 ion gốc tại cả ba mốc (điểm đầu →
+ * Hộp đường đi của cảnh mạng ion: 4 ion gốc tại cả ba mốc (điểm đầu →
  * vị trí cặp → vị trí mạng), 4 ion mạng phụ, và đường bay electron
- * gồm cả ĐỈNH CUNG (điểm giữa nhô lên 0,3 theo y — cực trị mà hợp
- * nhất hai trạng thái yên bỏ sót, xem test của `spheresBox`).
+ * gồm cả ĐỈNH CUNG (điểm giữa nhô lên theo độ cao cung của từng
+ * electron — cực trị mà hợp nhất hai trạng thái yên bỏ sót, xem test
+ * của `spheresBox`).
  */
-function saltPathBox(): THREE.Box3 {
+function ionicPathBox(config: IonicConfig): THREE.Box3 {
   const spheres: { center: Vec3Like; radius: number }[] = [];
   const push = (pos: Vec3, symbol: string) =>
     spheres.push({
       center: { x: pos[0], y: pos[1], z: pos[2] },
       radius: radiusOf(symbol) + 0.05,
     });
-  const lattice = saltLatticePoints();
-  const naIdx = lattice
-    .map((l, i) => (l.symbol === "Na" ? i : -1))
+  const lattice = ionicLatticePoints(config);
+  const cationIdx = lattice
+    .map((l, i) => (l.symbol === config.cation ? i : -1))
     .filter((i) => i >= 0);
-  const clIdx = lattice
-    .map((l, i) => (l.symbol === "Cl" ? i : -1))
+  const anionIdx = lattice
+    .map((l, i) => (l.symbol === config.anion ? i : -1))
     .filter((i) => i >= 0);
-  push(SALT_NA_FROM[0], "Na");
-  push(SALT_PAIR_POS[0], "Na");
-  push(lattice[naIdx[0]].pos, "Na");
-  push(SALT_NA_FROM[1], "Na");
-  push(SALT_PAIR_POS[1], "Na");
-  push(lattice[naIdx[1]].pos, "Na");
-  push(SALT_CL_FROM[0], "Cl");
-  push(SALT_PAIR_POS[2], "Cl");
-  push(lattice[clIdx[0]].pos, "Cl");
-  push(SALT_CL_FROM[1], "Cl");
-  push(SALT_PAIR_POS[3], "Cl");
-  push(lattice[clIdx[1]].pos, "Cl");
+  push(IONIC_CATION_FROM[0], config.cation);
+  push(IONIC_PAIR_POS[0], config.cation);
+  push(lattice[cationIdx[0]].pos, config.cation);
+  push(IONIC_CATION_FROM[1], config.cation);
+  push(IONIC_PAIR_POS[1], config.cation);
+  push(lattice[cationIdx[1]].pos, config.cation);
+  push(IONIC_ANION_FROM[0], config.anion);
+  push(IONIC_PAIR_POS[2], config.anion);
+  push(lattice[anionIdx[0]].pos, config.anion);
+  push(IONIC_ANION_FROM[1], config.anion);
+  push(IONIC_PAIR_POS[3], config.anion);
+  push(lattice[anionIdx[1]].pos, config.anion);
   for (const pt of lattice) push(pt.pos, pt.symbol);
-  for (const p of SALT_ELECTRON_PATHS) {
+  for (const p of config.electronPaths) {
     const r = 0.07 + 0.05;
     spheres.push(
       { center: { x: p.from[0], y: p.from[1], z: p.from[2] }, radius: r },
@@ -669,7 +815,7 @@ function saltPathBox(): THREE.Box3 {
       {
         center: {
           x: (p.from[0] + p.to[0]) / 2,
-          y: (p.from[1] + p.to[1]) / 2 + 0.3,
+          y: (p.from[1] + p.to[1]) / 2 + p.arc,
           z: (p.from[2] + p.to[2]) / 2,
         },
         radius: r,
@@ -679,46 +825,50 @@ function saltPathBox(): THREE.Box3 {
   return boxFromSpheres(spheres) ?? new THREE.Box3();
 }
 
-function SaltScene({
+function IonicLatticeScene({
+  config,
   progressRef,
   showElectrons,
   showLabels,
   latticeCaption,
 }: {
+  config: IonicConfig;
   progressRef: React.MutableRefObject<number>;
   showElectrons: boolean;
   showLabels: boolean;
   latticeCaption: string;
 }) {
-  const na1 = useRef<THREE.Group>(null);
-  const na2 = useRef<THREE.Group>(null);
-  const cl1 = useRef<THREE.Group>(null);
-  const cl2 = useRef<THREE.Group>(null);
-  const e1 = useRef<THREE.Mesh>(null);
-  const e2 = useRef<THREE.Mesh>(null);
+  const cation1 = useRef<THREE.Group>(null);
+  const cation2 = useRef<THREE.Group>(null);
+  const anion1 = useRef<THREE.Group>(null);
+  const anion2 = useRef<THREE.Group>(null);
+  const electronRefs = useRef<(THREE.Mesh | null)[]>([]);
   const latticeRef = useRef<THREE.Group>(null);
   const pairRef = useRef<THREE.Group>(null);
   const [phase, setPhase] = useState(0);
 
-  const NA_FROM = SALT_NA_FROM;
-  const CL_FROM = SALT_CL_FROM;
-  const lattice = useMemo(() => saltLatticePoints(), []);
+  const lattice = useMemo(() => ionicLatticePoints(config), [config]);
   // 4 ion gốc chiếm 4 vị trí mạng đúng ký hiệu của chúng; 4 vị trí còn lại
   // hiện dần sau (sự lặp lại của mạng tinh thể).
-  const { naTargets, clTargets, usedLatticeIdx } = useMemo(() => {
-    const na = lattice.map((l, i) => (l.symbol === "Na" ? i : -1)).filter((i) => i >= 0);
-    const cl = lattice.map((l, i) => (l.symbol === "Cl" ? i : -1)).filter((i) => i >= 0);
+  const { cationTargets, anionTargets, usedLatticeIdx } = useMemo(() => {
+    const cation = lattice
+      .map((l, i) => (l.symbol === config.cation ? i : -1))
+      .filter((i) => i >= 0);
+    const anion = lattice
+      .map((l, i) => (l.symbol === config.anion ? i : -1))
+      .filter((i) => i >= 0);
     return {
-      naTargets: na,
-      clTargets: cl,
-      usedLatticeIdx: new Set([na[0], na[1], cl[0], cl[1]]),
+      cationTargets: cation,
+      anionTargets: anion,
+      usedLatticeIdx: new Set([cation[0], cation[1], anion[0], anion[1]]),
     };
-  }, [lattice]);
+  }, [lattice, config]);
 
   useFrame(() => {
     const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
-    // Giai đoạn 1 (p<0.55): Na tiến lại Cl₂; electron bay ở p∈[0.25,0.6].
-    // Giai đoạn 2 (p≥0.55): cặp ion trượt vào vị trí mạng, ion phụ hiện ra.
+    // Giai đoạn 1 (p<0.55): cation tiến lại phân tử đôi anion; electron
+    // bay ở p∈[0.25,0.6]. Giai đoạn 2 (p≥0.55): cặp ion trượt vào vị
+    // trí mạng, ion phụ hiện ra.
     const approach = THREE.MathUtils.clamp(p / 0.55, 0, 1);
     const settle = THREE.MathUtils.clamp((p - 0.55) / 0.45, 0, 1);
     const setGroup = (
@@ -732,22 +882,21 @@ function SaltScene({
       const end = lerp3(mid, latticePos, settle);
       g.position.set(...end);
     };
-    setGroup(na1.current, NA_FROM[0], SALT_PAIR_POS[0], lattice[naTargets[0]].pos);
-    setGroup(na2.current, NA_FROM[1], SALT_PAIR_POS[1], lattice[naTargets[1]].pos);
-    setGroup(cl1.current, CL_FROM[0], SALT_PAIR_POS[2], lattice[clTargets[0]].pos);
-    setGroup(cl2.current, CL_FROM[1], SALT_PAIR_POS[3], lattice[clTargets[1]].pos);
+    setGroup(cation1.current, IONIC_CATION_FROM[0], IONIC_PAIR_POS[0], lattice[cationTargets[0]].pos);
+    setGroup(cation2.current, IONIC_CATION_FROM[1], IONIC_PAIR_POS[1], lattice[cationTargets[1]].pos);
+    setGroup(anion1.current, IONIC_ANION_FROM[0], IONIC_PAIR_POS[2], lattice[anionTargets[0]].pos);
+    setGroup(anion2.current, IONIC_ANION_FROM[1], IONIC_PAIR_POS[3], lattice[anionTargets[1]].pos);
 
-    const fly = (mesh: THREE.Mesh | null, from: Vec3, to: Vec3) => {
+    config.electronPaths.forEach((path, i) => {
+      const mesh = electronRefs.current[i];
       if (!mesh) return;
       const t = THREE.MathUtils.clamp((p - 0.25) / 0.35, 0, 1);
-      const pos = lerp3(from, to, easeInOut(t));
-      mesh.position.set(pos[0], pos[1] + Math.sin(t * Math.PI) * 0.3, pos[2]);
+      const pos = lerp3(path.from, path.to, easeInOut(t));
+      mesh.position.set(pos[0], pos[1] + Math.sin(t * Math.PI) * path.arc, pos[2]);
       // Electron chỉ hiện trong lúc bay; khi ion đã vào mạng thì ẩn đi —
       // để chấm vàng lơ lửng cạnh khối mạng trông như hạt lạ.
       mesh.visible = showElectrons && p > 0.2 && p < 0.85;
-    };
-    fly(e1.current, SALT_ELECTRON_PATHS[0].from, SALT_ELECTRON_PATHS[0].to);
-    fly(e2.current, SALT_ELECTRON_PATHS[1].from, SALT_ELECTRON_PATHS[1].to);
+    });
 
     if (latticeRef.current) {
       latticeRef.current.visible = settle > 0.25;
@@ -759,7 +908,8 @@ function SaltScene({
         }
       });
     }
-    // Liên kết Cl–Cl chỉ còn đúng khi hai Cl chưa tách ra (đầu giai đoạn 1).
+    // Liên kết của phân tử đôi anion chỉ còn đúng khi hai anion chưa
+    // tách ra (đầu giai đoạn 1).
     if (pairRef.current) pairRef.current.visible = p < 0.3;
     const ph = p >= 1 ? 2 : p > 0.55 ? 1 : 0;
     if (ph !== phase) setPhase(ph);
@@ -787,22 +937,31 @@ function SaltScene({
 
   return (
     <group>
-      {heroIon("Na", na1, NA_FROM[0], "+")}
-      {heroIon("Na", na2, NA_FROM[1], "+")}
-      {heroIon("Cl", cl1, CL_FROM[0], "−")}
-      {heroIon("Cl", cl2, CL_FROM[1], "−")}
-      {/* Liên kết Cl–Cl của phân tử Cl₂ (mờ dần khi electron đã chuyển). */}
+      {heroIon(config.cation, cation1, IONIC_CATION_FROM[0], config.cationCharge)}
+      {heroIon(config.cation, cation2, IONIC_CATION_FROM[1], config.cationCharge)}
+      {heroIon(config.anion, anion1, IONIC_ANION_FROM[0], config.anionCharge)}
+      {heroIon(config.anion, anion2, IONIC_ANION_FROM[1], config.anionCharge)}
+      {/* Liên kết của phân tử đôi anion (Cl–Cl đơn, O=O đôi), ẩn khi
+          electron đã chuyển và hai anion tách ra. */}
       <group ref={pairRef}>
-        <Bond from={CL_FROM[0]} to={CL_FROM[1]} opacity={0.9} />
+        <Bond
+          from={IONIC_ANION_FROM[0]}
+          to={IONIC_ANION_FROM[1]}
+          order={config.anionBondOrder}
+          opacity={0.9}
+        />
       </group>
-      <mesh ref={e1}>
-        <sphereGeometry args={[0.07, 12, 12]} />
-        <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
-      </mesh>
-      <mesh ref={e2}>
-        <sphereGeometry args={[0.07, 12, 12]} />
-        <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
-      </mesh>
+      {config.electronPaths.map((_, i) => (
+        <mesh
+          key={i}
+          ref={(m) => {
+            electronRefs.current[i] = m;
+          }}
+        >
+          <sphereGeometry args={[0.07, 12, 12]} />
+          <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" />
+        </mesh>
+      ))}
       <group ref={latticeRef}>
         {lattice.map((pt, i) =>
           usedLatticeIdx.has(i) ? null : (
@@ -1482,6 +1641,9 @@ export function LabScene({
   resetSignal,
   hbondLabel,
   latticeCaption,
+  mgoLatticeCaption,
+  electrolysisCaption,
+  zincCaption,
   rustCaption,
   angleLabel,
   onBuildAtomTap,
@@ -1494,6 +1656,9 @@ export function LabScene({
   resetSignal: number;
   hbondLabel: string;
   latticeCaption: string;
+  mgoLatticeCaption: string;
+  electrolysisCaption: string;
+  zincCaption: string;
   rustCaption: string;
   angleLabel: string;
   onBuildAtomTap?: (id: number) => void;
@@ -1534,14 +1699,19 @@ export function LabScene({
   const isMorphStage =
     stage.kind === "reaction" || stage.kind === "lesson-equation";
   // Chú thích dạng Html (không có hình học nên Box3 không thấy) treo dưới
-  // cảnh muối/gỉ — điểm neo cộng thêm vào hộp bao để chú thích không bị
+  // cảnh muối/MgO/gỉ/điện phân/kẽm — điểm neo cộng thêm vào hộp bao để chú thích không bị
   // khung khớp cắt mất.
   const extraFitPoints: Vec3[] =
-    stage.kind === "reaction" && stage.reactionId === "salt"
+    stage.kind === "reaction" &&
+    (stage.reactionId === "salt" || stage.reactionId === "magnesium")
       ? [[0.4, -1.85, 0]]
       : stage.kind === "reaction" && stage.reactionId === "rust"
         ? [[0, -1.85, 0]]
-        : [];
+        : stage.kind === "reaction" &&
+            (stage.reactionId === "electrolysis" ||
+              stage.reactionId === "zinc-acid")
+          ? [[0, -2.15, 0]]
+          : [];
 
   // Dữ kiện morph của cảnh hiện tại (null nếu cảnh không phải morph)
   // và hộp đường đi tương ứng — tính một lần cho mỗi cảnh để rig khớp
@@ -1552,13 +1722,18 @@ export function LabScene({
       if (stage.reactionId === "water") return waterMorph();
       if (stage.reactionId === "carbon-dioxide") return co2Morph();
       if (stage.reactionId === "ammonia") return ammoniaMorph();
+      if (stage.reactionId === "methane-combustion") return methaneMorph();
+      if (stage.reactionId === "electrolysis") return electrolysisMorph();
+      if (stage.reactionId === "zinc-acid") return zincAcidMorph();
     }
     return null;
   }, [stage]);
   const pathBox = useMemo(() => {
     if (morph) return morphPathBox(morph.atoms);
     if (stage.kind === "reaction" && stage.reactionId === "salt")
-      return saltPathBox();
+      return ionicPathBox(SALT_CONFIG);
+    if (stage.kind === "reaction" && stage.reactionId === "magnesium")
+      return ionicPathBox(MGO_CONFIG);
     if (stage.kind === "reaction" && stage.reactionId === "rust")
       return rustPathBox();
     return null;
@@ -1623,13 +1798,51 @@ export function LabScene({
         )}
         {stage.kind === "idle" && <IdleAtoms counts={stage.counts} showLabels={showLabels} />}
         {stage.kind === "reaction" && stage.reactionId === "salt" && (
-          <SaltScene
+          <IonicLatticeScene
+            config={SALT_CONFIG}
             progressRef={progressRef}
             showElectrons={showElectrons}
             showLabels={showLabels}
             latticeCaption={latticeCaption}
           />
         )}
+        {stage.kind === "reaction" && stage.reactionId === "magnesium" && (
+          <IonicLatticeScene
+            config={MGO_CONFIG}
+            progressRef={progressRef}
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+            latticeCaption={mgoLatticeCaption}
+          />
+        )}
+        {/* Chú thích trung thực dưới cảnh điện phân / kẽm + axit: Html
+            không có hình học nên điểm neo đã cộng vào extraFitPoints. */}
+        {stage.kind === "reaction" &&
+          (stage.reactionId === "electrolysis" ||
+            stage.reactionId === "zinc-acid") && (
+            <Html
+              position={[0, -1.9, 0]}
+              center
+              zIndexRange={[10, 0]}
+              style={{ pointerEvents: "none" }}
+            >
+              <span
+                style={{
+                  color:
+                    stage.reactionId === "electrolysis" ? "#A5F3FC" : "#FDE68A",
+                  fontSize: 12,
+                  whiteSpace: "nowrap",
+                  background: "rgba(4,8,20,.75)",
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                }}
+              >
+                {stage.reactionId === "electrolysis"
+                  ? electrolysisCaption
+                  : zincCaption}
+              </span>
+            </Html>
+          )}
         {stage.kind === "reaction" && stage.reactionId === "rust" && (
           <RustScene progressRef={progressRef} showLabels={showLabels} rustCaption={rustCaption} />
         )}
@@ -1687,7 +1900,7 @@ const HOME_DIR = new THREE.Vector3(0, 0.7, 7.4).normalize();
  *   nội suy luôn nằm giữa hai đầu mút nên hộp hai đầu phủ mọi trạng
  *   thái trung gian).
  * - Với cảnh morph, hộp hợp nhất được MỒI sẵn bằng hộp đường đi tính
- *   từ dữ kiện cảnh (`morphPathBox`/`saltPathBox`/`rustPathBox`) —
+ *   từ dữ kiện cảnh (`morphPathBox`/`ionicPathBox`/`rustPathBox`) —
  *   bản đầu của rig chỉ áp fit của khung hình đầu (phía chất tham
  *   gia) rồi chờ morph xong mới áp hộp hợp nhất, nên suốt ~3,4s morph
  *   các cực trị chỉ xuất hiện muộn (đỉnh phía sản phẩm, đỉnh cung
