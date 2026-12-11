@@ -76,6 +76,19 @@ export async function generateMetadata({
   });
 }
 
+/**
+ * Phần giới thiệu dưới khung xem — khối “Về Bản đồ cơ thể người” + CTA, danh
+ * sách “Các hệ trong mô hình” (kèm dòng nguồn mô tả hệ, gợi ý deep-link và
+ * dòng miễn trừ y khoa) và thẻ “Nguồn dữ liệu” (`SourcesCard`) — đang ẨN
+ * theo quyết định của chủ sản phẩm (2026-12-09, nhắc lại 2026-12-11): trang
+ * chỉ còn khung xem/lưới góc nhìn và thẻ hành trình ở chân trang. Đây là ẩn
+ * HIỂN THỊ, không phải xoá chức năng:
+ * code, khoá dịch và dữ liệu của khối giữ nguyên, bật lại bằng cách đặt hằng
+ * này thành `true`. Ghi công dữ liệu vẫn còn nguyên trong chính viewer (ngăn
+ * “Nguồn & ghi công” mở từ nút nguồn) và trong JSON-LD của trang.
+ */
+const SHOW_ATLAS_INTRO: boolean = false;
+
 export default async function HumanAtlasPage({
   params,
 }: {
@@ -142,6 +155,7 @@ export default async function HumanAtlasPage({
         </Suspense>
       </section>
 
+      {SHOW_ATLAS_INTRO && (
       <div className="container-page py-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
           <div>
@@ -304,11 +318,12 @@ export default async function HumanAtlasPage({
           <SourcesCard />
         </div>
       </div>
+      )}
 
       {/* Cuối trang: thẻ hành trình thang bậc (trạm Cơ thể người).
           Trang này là full-screen viewer ở phần sân khấu, nên thẻ nằm
-          ở khối nội dung tĩnh cuối trang — sau lưới hệ + thẻ nguồn —
-          chứ không chèn vào sân khấu 3D. Chế độ nhúng (?embed=1) tự ẩn
+          ở khối nội dung tĩnh cuối trang (khối giới thiệu phía trên
+          đang ẩn — xem `SHOW_ATLAS_INTRO`) chứ không chèn vào sân khấu 3D. Chế độ nhúng (?embed=1) tự ẩn
           nó theo quy tắc CSS `atlas-embed` sẵn có (mọi thứ trong #main
           ngoài #atlas-viewer đều ẩn). */}
       <div className="container-page pb-12">
