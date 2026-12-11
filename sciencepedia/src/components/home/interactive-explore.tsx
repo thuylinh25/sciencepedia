@@ -332,21 +332,17 @@ export async function InteractiveExplore() {
                   {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
                 </span>
 
-                {/* Tiêu đề thẻ chủ lực chỉ hơn thẻ thường MỘT nấc
-                    (text-2xl, lên text-3xl ở `lg`) — đủ phân cấp mà không
-                    phá lưới. Brief Bento 2026-12-07 từng cho nó lớn hẳn
-                    (text-4xl / lg:text-[2.6rem], gấp đôi thẻ thường);
-                    chủ sản phẩm xem bản live 2026-12-10 và báo thẳng là
-                    "to quá so với các text còn lại" ở cả ba thế giới, nên
-                    thu về một nấc. Đừng phóng lại khi chưa có lệnh mới.
-                    `leading` nới riêng cho chữ serif có dấu tiếng Việt
-                    chồng hai tầng. */}
-                <h3
-                  className={cn(
-                    "mt-3 font-display font-bold text-white",
-                    card.feature ? "text-2xl leading-[1.15] lg:text-3xl" : "text-xl",
-                  )}
-                >
+                {/* MỌI tiêu đề thẻ — chủ lực lẫn thường — cùng MỘT cỡ
+                    text-xl (20px, leading mặc định 28px). Lịch sử: brief
+                    Bento 2026-12-07 cho thẻ chủ lực lớn hẳn (text-4xl /
+                    lg:text-[2.6rem]); chủ sản phẩm báo "to quá" ngày
+                    2026-12-10 nên thu về hơn một nấc (text-2xl /
+                    lg:text-3xl, PR #367); hôm sau (2026-12-11) xem bản
+                    live vẫn báo "tiêu đề text vẫn chưa đều nhau" — nên bỏ
+                    hẳn phân cấp cỡ chữ, thẻ chủ lực phân biệt bằng span
+                    và chiều cao chứ không bằng tiêu đề to hơn. Đừng
+                    phóng lại khi chưa có lệnh mới. */}
+                <h3 className="mt-3 font-display text-xl font-bold text-white">
                   {t(`cards.${card.id}.title`)}
                 </h3>
                 <p
