@@ -582,7 +582,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "chlorophyll-a",
-    group: "plants-photosynthesis",
+    group: "molecules",
     href: "/micro-world/chlorophyll-a",
     status: "live",
     name: "Diệp lục a",
@@ -603,7 +603,7 @@ export function microModelById(id: string): MicroModel | undefined {
 }
 
 /**
- * Bốn nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
+ * Sáu nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
  * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
  * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
  * tự phẳng là thứ tự thêm vào qua các vòng, không còn ý nghĩa hiển thị).
@@ -678,9 +678,9 @@ export const MICRO_GROUPS: MicroGroup[] = [
     description: "Tế bào của cây xanh và bào quan biến ánh sáng thành thức ăn",
     descriptionEn:
       "The cells of green plants and the organelle that turns light into food",
-    range: "~2 nm–100 µm",
-    rangeEn: "~2 nm–100 µm",
-    modelIds: ["plant-cell", "chloroplast", "chlorophyll-a"],
+    range: "~2–100 µm",
+    rangeEn: "~2–100 µm",
+    modelIds: ["plant-cell", "chloroplast"],
   },
   {
     id: "microbes-viruses",
@@ -707,6 +707,7 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "nucleosome",
       "ribosome",
       "atp-synthase",
+      "chlorophyll-a",
       "hemoglobin",
       "insulin",
       "antibody",
