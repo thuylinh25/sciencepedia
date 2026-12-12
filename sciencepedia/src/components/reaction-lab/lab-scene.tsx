@@ -12,6 +12,8 @@ import { orbitFitDistance, spheresBox } from "@/lib/camera-fit";
 import type { Vec3Like } from "@/lib/camera-fit";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
 import type { BondOrder } from "@/lib/reaction-lab/build";
+import { ionLabelVisibility, labelVisibility } from "@/lib/reaction-lab/label-occlusion";
+import type { OccluderSphere } from "@/lib/reaction-lab/label-occlusion";
 
 /**
  * Sân khấu 3D của Reaction Lab.
@@ -93,14 +95,19 @@ function SymbolLabel({
   symbol,
   position,
   small,
+  spanRef,
 }: {
   symbol: string;
   position: Vec3;
   small?: boolean;
+  /** Cảnh mạng ion dùng để mờ nhãn khi ion bị cầu phía trước che
+   * (nhãn Html là DOM, không có kiểm tra độ sâu). */
+  spanRef?: (el: HTMLSpanElement | null) => void;
 }) {
   return (
     <Html position={position} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
       <span
+        ref={spanRef}
         style={{
           color: labelColorOf(symbol),
           fontWeight: 800,
@@ -122,11 +129,13 @@ function AtomBall({
   position,
   showLabel,
   opacity = 1,
+  labelSpanRef,
 }: {
   symbol: string;
   position: Vec3;
   showLabel: boolean;
   opacity?: number;
+  labelSpanRef?: (el: HTMLSpanElement | null) => void;
 }) {
   return (
     <group position={position}>
@@ -140,7 +149,9 @@ function AtomBall({
           opacity={opacity}
         />
       </mesh>
-      {showLabel && <SymbolLabel symbol={symbol} position={[0, 0, 0]} />}
+      {showLabel && (
+        <SymbolLabel symbol={symbol} position={[0, 0, 0]} spanRef={labelSpanRef} />
+      )}
     </group>
   );
 }
@@ -845,6 +856,10 @@ function IonicLatticeScene({
   const electronRefs = useRef<(THREE.Mesh | null)[]>([]);
   const latticeRef = useRef<THREE.Group>(null);
   const pairRef = useRef<THREE.Group>(null);
+  // Span nhãn để mờ/ẩn theo che khuất (xem applyLabelOcclusion).
+  const heroSymbolSpans = useRef<(HTMLSpanElement | null)[]>([]);
+  const heroChargeSpans = useRef<(HTMLSpanElement | null)[]>([]);
+  const extraSymbolSpans = useRef<(HTMLSpanElement | null)[]>([]);
   const [phase, setPhase] = useState(0);
 
   const lattice = useMemo(() => ionicLatticePoints(config), [config]);
@@ -864,7 +879,67 @@ function IonicLatticeScene({
     };
   }, [lattice, config]);
 
-  useFrame(() => {
+  /**
+   * Nhãn Html là DOM chiếu lên màn hình, không có kiểm tra độ sâu:
+   * trong khối mạng 2×2×2, nhãn ion lớp sau in xuyên qua cầu lớp
+   * trước (cầu trước mang hai nhãn, nhãn điện tích nhập vào nhau).
+   * Mỗi khung hình, mờ/ẩn nhãn nào bị cầu phía trước che.
+   */
+  const applyLabelOcclusion = (cameraPos: Vec3, latticeFade: number) => {
+    const heroGroups = [cation1.current, cation2.current, anion1.current, anion2.current];
+    const heroSymbols = [config.cation, config.cation, config.anion, config.anion];
+    const spheres: (OccluderSphere & { key: string })[] = [];
+    heroGroups.forEach((g, i) => {
+      if (!g) return;
+      spheres.push({
+        key: `hero${i}`,
+        center: [g.position.x, g.position.y, g.position.z],
+        radius: radiusOf(heroSymbols[i]),
+      });
+    });
+    // Ion mạng phụ chỉ che khi khối mạng đã bắt đầu hiện; trước đó
+    // chúng vô hình, tính vào sẽ ẩn oan nhãn ion gốc đang tiến lại.
+    if (latticeFade > 0) {
+      lattice.forEach((pt, i) => {
+        if (usedLatticeIdx.has(i)) return;
+        spheres.push({ key: `extra${i}`, center: pt.pos, radius: radiusOf(pt.symbol) });
+      });
+    }
+    const setSpan = (el: HTMLSpanElement | null, v: number) => {
+      if (!el) return;
+      el.style.opacity = String(v);
+      el.style.visibility = v <= 0.01 ? "hidden" : "visible";
+    };
+    heroGroups.forEach((g, i) => {
+      if (!g) return;
+      const center: Vec3 = [g.position.x, g.position.y, g.position.z];
+      const others = spheres.filter((s) => s.key !== `hero${i}`);
+      // Nhãn điện tích neo lệch [0,42; 0,42] và ẩn theo chính ion của
+      // nó — nếu không, điện tích của ion lớp sau ló qua khe giữa các
+      // cầu trước và chồng lên điện tích của ion lớp trước.
+      const anchor: Vec3 = [center[0] + 0.42, center[1] + 0.42, center[2]];
+      const vis = ionLabelVisibility(
+        cameraPos,
+        center,
+        anchor,
+        radiusOf(heroSymbols[i]),
+        others,
+      );
+      setSpan(heroSymbolSpans.current[i], vis.symbol);
+      setSpan(heroChargeSpans.current[i], vis.charge);
+    });
+    lattice.forEach((pt, i) => {
+      if (usedLatticeIdx.has(i)) return;
+      const others = spheres.filter((s) => s.key !== `extra${i}`);
+      // Nhân với độ mờ của khối mạng: nhãn hiện dần cùng cầu của nó.
+      setSpan(
+        extraSymbolSpans.current[i],
+        labelVisibility(cameraPos, pt.pos, others) * latticeFade,
+      );
+    });
+  };
+
+  useFrame((state) => {
     const p = easeInOut(THREE.MathUtils.clamp(progressRef.current, 0, 1));
     // Giai đoạn 1 (p<0.55): cation tiến lại phân tử đôi anion; electron
     // bay ở p∈[0.25,0.6]. Giai đoạn 2 (p≥0.55): cặp ion trượt vào vị
@@ -898,13 +973,14 @@ function IonicLatticeScene({
       mesh.visible = showElectrons && p > 0.2 && p < 0.85;
     });
 
+    const latticeFade = THREE.MathUtils.clamp((settle - 0.25) * 1.8, 0, 1);
     if (latticeRef.current) {
       latticeRef.current.visible = settle > 0.25;
       latticeRef.current.traverse((obj) => {
         const mat = (obj as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (mat && "opacity" in mat) {
           mat.transparent = true;
-          mat.opacity = THREE.MathUtils.clamp((settle - 0.25) * 1.8, 0, 1);
+          mat.opacity = latticeFade;
         }
       });
     }
@@ -913,6 +989,10 @@ function IonicLatticeScene({
     if (pairRef.current) pairRef.current.visible = p < 0.3;
     const ph = p >= 1 ? 2 : p > 0.55 ? 1 : 0;
     if (ph !== phase) setPhase(ph);
+    applyLabelOcclusion(
+      [state.camera.position.x, state.camera.position.y, state.camera.position.z],
+      latticeFade,
+    );
   });
 
   const heroIon = (
@@ -920,16 +1000,32 @@ function IonicLatticeScene({
     ref: React.RefObject<THREE.Group | null>,
     from: Vec3,
     charge: string,
+    index: number,
   ) => (
     <group ref={ref} position={from}>
       <mesh>
         <sphereGeometry args={[radiusOf(symbol), 28, 28]} />
         <meshStandardMaterial color={colorOf(symbol)} roughness={0.3} />
       </mesh>
-      {showLabels && <SymbolLabel symbol={symbol} position={[0, 0, 0]} />}
+      {showLabels && (
+        <SymbolLabel
+          symbol={symbol}
+          position={[0, 0, 0]}
+          spanRef={(el) => {
+            heroSymbolSpans.current[index] = el;
+          }}
+        />
+      )}
       {phase >= 1 && (
         <Html position={[0.42, 0.42, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
-          <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 15 }}>{charge}</span>
+          <span
+            ref={(el) => {
+              heroChargeSpans.current[index] = el;
+            }}
+            style={{ color: "#FFD84D", fontWeight: 800, fontSize: 15 }}
+          >
+            {charge}
+          </span>
         </Html>
       )}
     </group>
@@ -937,10 +1033,10 @@ function IonicLatticeScene({
 
   return (
     <group>
-      {heroIon(config.cation, cation1, IONIC_CATION_FROM[0], config.cationCharge)}
-      {heroIon(config.cation, cation2, IONIC_CATION_FROM[1], config.cationCharge)}
-      {heroIon(config.anion, anion1, IONIC_ANION_FROM[0], config.anionCharge)}
-      {heroIon(config.anion, anion2, IONIC_ANION_FROM[1], config.anionCharge)}
+      {heroIon(config.cation, cation1, IONIC_CATION_FROM[0], config.cationCharge, 0)}
+      {heroIon(config.cation, cation2, IONIC_CATION_FROM[1], config.cationCharge, 1)}
+      {heroIon(config.anion, anion1, IONIC_ANION_FROM[0], config.anionCharge, 2)}
+      {heroIon(config.anion, anion2, IONIC_ANION_FROM[1], config.anionCharge, 3)}
       {/* Liên kết của phân tử đôi anion (Cl–Cl đơn, O=O đôi), ẩn khi
           electron đã chuyển và hai anion tách ra. */}
       <group ref={pairRef}>
@@ -965,7 +1061,15 @@ function IonicLatticeScene({
       <group ref={latticeRef}>
         {lattice.map((pt, i) =>
           usedLatticeIdx.has(i) ? null : (
-            <AtomBall key={i} symbol={pt.symbol} position={pt.pos} showLabel={showLabels} />
+            <AtomBall
+              key={i}
+              symbol={pt.symbol}
+              position={pt.pos}
+              showLabel={showLabels}
+              labelSpanRef={(el) => {
+                extraSymbolSpans.current[i] = el;
+              }}
+            />
           ),
         )}
       </group>
