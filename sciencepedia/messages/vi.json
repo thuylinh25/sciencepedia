@@ -1792,9 +1792,9 @@
   },
   "reactionLab": {
     "title": "Phòng thí nghiệm phản ứng hoá học",
-    "subtitle": "Kéo nguyên tố vào workspace 3D, xem electron dịch chuyển và liên kết hình thành — với 9 phản ứng đã kiểm chứng và bài học nước dẫn dắt từng bước.",
+    "subtitle": "Kéo nguyên tố vào workspace 3D, xem electron dịch chuyển và liên kết hình thành — với 9 phản ứng đã kiểm chứng, mỗi phản ứng có một bài học dẫn dắt từng bước.",
     "metaDescription": "Chemical Reaction Lab: kéo thả nguyên tố vào workspace 3D, khám phá electron hoá trị, liên kết cộng hoá trị và ion qua 9 phản ứng đã kiểm chứng — nước, muối ăn, CO₂, amoniac, gỉ sắt, đốt cháy metan, điện phân nước, đốt magie và kẽm + axit.",
-    "lessonChip": "Bài học: Nước",
+    "lessonChip": "Bài học",
     "sandboxChip": "Tự do",
     "searchPlaceholder": "Tìm nguyên tố…",
     "elementsHeading": "Nguyên tố",
@@ -1847,6 +1847,8 @@
     "electronShared": "cặp electron dùng chung",
     "electronTransferred": "electron chuyển hẳn sang Cl",
     "loadCatalogue": "Nạp sẵn tổ hợp này",
+    "startLesson": "Bắt đầu bài học này",
+    "lonePairLabel": "cặp electron tự do",
     "buildChip": "Build the Molecule",
     "buildEntryButton": "Tự ghép ở Build the Molecule",
     "buildStatusTargetLead": "Đang ghép đích:",
@@ -1899,6 +1901,6 @@
     "buildLegendFilled": "Chấm vàng = liên kết đã dùng",
     "buildLegendOpen": "Chấm vòng = còn trống",
     "buildPanelBelowNote": "Panel nằm dưới canvas — cuộn xuống để đọc · không lớp phủ",
-    "lessonStepsHeading": "Bài học nước — 5 bước"
+    "lessonStepsHeading": "Bài học {name} — 5 bước"
   }
 }

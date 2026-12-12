@@ -1792,9 +1792,9 @@
   },
   "reactionLab": {
     "title": "Chemical Reaction Lab",
-    "subtitle": "Drag elements into a 3D workspace, watch electrons move and bonds form — with 9 verified reactions and a step-by-step guided water lesson.",
+    "subtitle": "Drag elements into a 3D workspace, watch electrons move and bonds form — with 9 verified reactions, each with its own step-by-step guided lesson.",
     "metaDescription": "Chemical Reaction Lab: drag elements into a 3D workspace and explore valence electrons, covalent and ionic bonds through 9 verified reactions — water, table salt, CO₂, ammonia, rust, methane combustion, water electrolysis, burning magnesium and zinc + acid.",
-    "lessonChip": "Lesson: Water",
+    "lessonChip": "Lesson",
     "sandboxChip": "Sandbox",
     "searchPlaceholder": "Search elements…",
     "elementsHeading": "Elements",
@@ -1847,6 +1847,8 @@
     "electronShared": "shared electron pair",
     "electronTransferred": "electron transferred to Cl",
     "loadCatalogue": "Load this combination",
+    "startLesson": "Start this lesson",
+    "lonePairLabel": "lone pair",
     "buildChip": "Build the Molecule",
     "buildEntryButton": "Build it yourself in Build the Molecule",
     "buildStatusTargetLead": "Building target:",
@@ -1899,6 +1901,6 @@
     "buildLegendFilled": "Gold dot = bond used",
     "buildLegendOpen": "Ring = still open",
     "buildPanelBelowNote": "The panel sits below the canvas — scroll down to read · no overlay",
-    "lessonStepsHeading": "The water lesson — 5 steps"
+    "lessonStepsHeading": "The {name} lesson — 5 steps"
   }
 }

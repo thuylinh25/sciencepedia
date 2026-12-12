@@ -1022,7 +1022,16 @@ function IonicLatticeScene({
             ref={(el) => {
               heroChargeSpans.current[index] = el;
             }}
-            style={{ color: "#FFD84D", fontWeight: 800, fontSize: 15 }}
+            style={{
+              color: "#FFD84D",
+              fontWeight: 900,
+              fontSize: 16,
+              // Viền tối quanh chữ: nhãn điện tích vàng trên cầu tím/xanh
+              // (Na⁺ trên Na tím) từng nhạt tới mức khó đọc ở cỡ trang đầy
+              // đủ, nhất là khi mờ dần theo che khuất (báo 2026-12-12).
+              textShadow:
+                "0 1px 2px rgba(0,0,0,.9), 0 0 7px rgba(0,0,0,.65)",
+            }}
           >
             {charge}
           </span>
@@ -1416,6 +1425,132 @@ function LessonMoleculeScene({
   );
 }
 
+/* ------------------------------------------------------------------ */
+/*  Cảnh cấu trúc đứng yên cho bước 4 của bài CO₂ / NH₃ / metan        */
+/* ------------------------------------------------------------------ */
+
+/** CO₂ ở trạng thái cuối: thẳng hàng O=C=O, góc 180° — vị trí lấy đúng
+ *  từ đầu "to" của co2Morph để hai cảnh khớp nhau. */
+function CO2ProductScene({
+  showLabels,
+  angleLabel,
+}: {
+  showLabels: boolean;
+  angleLabel: string;
+}) {
+  const c: Vec3 = [0, 0, 0];
+  const o1: Vec3 = [-1.18, 0, 0];
+  const o2: Vec3 = [1.18, 0, 0];
+  return (
+    <group>
+      <AtomBall symbol="C" position={c} showLabel={showLabels} />
+      <AtomBall symbol="O" position={o1} showLabel={showLabels} />
+      <AtomBall symbol="O" position={o2} showLabel={showLabels} />
+      <Bond from={c} to={o1} order={2} />
+      <Bond from={c} to={o2} order={2} />
+      <Html position={[0, 0.85, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 13 }}>{angleLabel}</span>
+      </Html>
+    </group>
+  );
+}
+
+/** NH₃ ở trạng thái cuối: tháp tam giác, cặp electron tự do của nitơ hiện
+ *  rõ phía trên đỉnh và góc H–N–H ~107°. Vị trí H lấy theo hình học của
+ *  ammoniaMorph (tam giác dưới nitơ, lệch xuống 0,42). */
+function NH3ProductScene({
+  showElectrons,
+  showLabels,
+  angleLabel,
+  lonePairLabel,
+}: {
+  showElectrons: boolean;
+  showLabels: boolean;
+  angleLabel: string;
+  lonePairLabel: string;
+}) {
+  const n: Vec3 = [0, 0.35, 0];
+  const hydrogens: Vec3[] = [90, 210, 330].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return [Math.cos(a) * 0.88, n[1] - 0.42, Math.sin(a) * 0.88] as Vec3;
+  });
+  return (
+    <group>
+      <AtomBall symbol="N" position={n} showLabel={showLabels} />
+      {hydrogens.map((h, i) => (
+        <group key={i}>
+          <AtomBall symbol="H" position={h} showLabel={showLabels} />
+          <Bond from={n} to={h} />
+        </group>
+      ))}
+      {showElectrons && (
+        <group>
+          <mesh position={[0, n[1] + 0.68, 0]}>
+            <sphereGeometry args={[0.055, 10, 10]} />
+            <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" roughness={0.35} />
+          </mesh>
+          <mesh position={[0, n[1] + 0.44, 0]}>
+            <sphereGeometry args={[0.055, 10, 10]} />
+            <meshStandardMaterial color="#FFD84D" emissive="#8a6d00" roughness={0.35} />
+          </mesh>
+          <Html position={[0, n[1] + 1.05, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+            <span
+              style={{
+                color: "#A5F3FC",
+                fontSize: 11,
+                whiteSpace: "nowrap",
+                background: "rgba(4,8,20,.75)",
+                padding: "3px 8px",
+                borderRadius: 999,
+              }}
+            >
+              {lonePairLabel}
+            </span>
+          </Html>
+        </group>
+      )}
+      <Html position={[1.15, -0.15, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 13 }}>{angleLabel}</span>
+      </Html>
+    </group>
+  );
+}
+
+/** CH₄ ở trạng thái tĩnh: tứ diện đều, góc H–C–H 109,5° — hình học lấy
+ *  đúng từ phía chất tham gia của methaneMorph (4 đỉnh (±1,±1,±1)). */
+function MethaneStructureScene({
+  showLabels,
+  angleLabel,
+}: {
+  showLabels: boolean;
+  angleLabel: string;
+}) {
+  const c: Vec3 = [0, 0, 0];
+  const hydrogens: Vec3[] = [
+    [1, 1, 1],
+    [1, -1, -1],
+    [-1, 1, -1],
+    [-1, -1, 1],
+  ].map(([x, y, z]) => {
+    const n = 0.95 / Math.sqrt(3);
+    return [x * n, y * n, z * n] as Vec3;
+  });
+  return (
+    <group>
+      <AtomBall symbol="C" position={c} showLabel={showLabels} />
+      {hydrogens.map((h, i) => (
+        <group key={i}>
+          <AtomBall symbol="H" position={h} showLabel={showLabels} />
+          <Bond from={c} to={h} />
+        </group>
+      ))}
+      <Html position={[0, 1.35, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        <span style={{ color: "#FFD84D", fontWeight: 800, fontSize: 13 }}>{angleLabel}</span>
+      </Html>
+    </group>
+  );
+}
+
 /** Nguyên tử thả tự do trong sandbox khi chưa khớp phản ứng. */
 function IdleAtoms({
   counts,
@@ -1721,10 +1856,15 @@ function BuildScene({
 
 export type StageSpec =
   | { kind: "empty" }
-  | { kind: "lesson-atoms"; highlightValence: boolean }
+  | { kind: "lesson-atoms"; elements: [string, string]; highlightValence: boolean }
   | { kind: "lesson-bonding" }
   | { kind: "lesson-molecule" }
   | { kind: "lesson-equation"; runId: number }
+  /** Bước hình thành liên kết (loop) / phương trình của các bài học
+   *  ngoài nước: dùng lại nguyên cảnh của phản ứng trong sandbox. */
+  | { kind: "lesson-reaction"; reactionId: ReactionId; runId: number; loop: boolean }
+  /** Bước cấu trúc sản phẩm: cảnh sản phẩm đứng yên ở trạng thái cuối. */
+  | { kind: "lesson-product"; reactionId: ReactionId }
   | { kind: "idle"; counts: Record<string, number> }
   | { kind: "reaction"; reactionId: ReactionId; runId: number }
   | {
@@ -1750,6 +1890,10 @@ export function LabScene({
   zincCaption,
   rustCaption,
   angleLabel,
+  co2AngleLabel,
+  nh3AngleLabel,
+  ch4AngleLabel,
+  lonePairLabel,
   onBuildAtomTap,
   onBuildAtomMove,
 }: {
@@ -1765,20 +1909,37 @@ export function LabScene({
   zincCaption: string;
   rustCaption: string;
   angleLabel: string;
+  co2AngleLabel: string;
+  nh3AngleLabel: string;
+  ch4AngleLabel: string;
+  lonePairLabel: string;
   onBuildAtomTap?: (id: number) => void;
   onBuildAtomMove?: (id: number, position: Vec3) => void;
 }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const sceneGroupRef = useRef<THREE.Group>(null);
   const progressRef = useRef(0);
+  // Cảnh cấu trúc sản phẩm (bước 4 bài học) luôn ở trạng thái cuối.
+  const fullProgressRef = useRef(1);
+
+  // Phản ứng mà cảnh hiện tại đang diễn — sandbox và các bước bài học
+  // dùng chung một cảnh cho mỗi phản ứng để hai nơi không bao giờ lệch.
+  const sceneReactionId: ReactionId | null =
+    stage.kind === "reaction" ||
+    stage.kind === "lesson-reaction" ||
+    stage.kind === "lesson-product"
+      ? stage.reactionId
+      : null;
 
   // Mỗi lần đổi cảnh morph / bấm chạy lại: progress về 0 (hoặc 1 nếu reduced motion).
   const morphKey =
     stage.kind === "reaction"
       ? `reaction-${stage.reactionId}-${stage.runId}`
-      : stage.kind === "lesson-equation"
-        ? `lesson-eq-${stage.runId}`
-        : null;
+      : stage.kind === "lesson-reaction"
+        ? `lesson-reaction-${stage.reactionId}-${stage.runId}`
+        : stage.kind === "lesson-equation"
+          ? `lesson-eq-${stage.runId}`
+          : null;
   useEffect(() => {
     if (morphKey) progressRef.current = reducedMotion ? 1 : 0;
   }, [morphKey, reducedMotion]);
@@ -1788,63 +1949,105 @@ export function LabScene({
   const fitKey =
     stage.kind === "reaction"
       ? `reaction-${stage.reactionId}-${stage.runId}`
-      : stage.kind === "lesson-equation"
-        ? `lesson-eq-${stage.runId}`
-        : stage.kind === "idle"
-          ? `idle-${JSON.stringify(stage.counts)}`
-          : stage.kind === "build"
-            ? // Cảnh build thay đổi theo từng thao tác của người học
-              // (thêm/bớt nguyên tử, nối liên kết, snap khi hoàn thành)
-              // — khoá phải đổi theo để rig khớp lại khung, như idle.
-              `build-${stage.atoms.map((a) => a.id).join(",")}-${stage.bonds
-                .map((b) => `${b.a}:${b.b}:${b.order}`)
-                .join(",")}`
-            : stage.kind;
+      : stage.kind === "lesson-reaction"
+        ? `lesson-reaction-${stage.reactionId}-${stage.runId}`
+        : stage.kind === "lesson-product"
+          ? `lesson-product-${stage.reactionId}`
+          : stage.kind === "lesson-atoms"
+            ? `lesson-atoms-${stage.elements.join("-")}`
+            : stage.kind === "lesson-equation"
+              ? `lesson-eq-${stage.runId}`
+              : stage.kind === "idle"
+                ? `idle-${JSON.stringify(stage.counts)}`
+                : stage.kind === "build"
+                  ? // Cảnh build thay đổi theo từng thao tác của người học
+                    // (thêm/bớt nguyên tử, nối liên kết, snap khi hoàn thành)
+                    // — khoá phải đổi theo để rig khớp lại khung, như idle.
+                    `build-${stage.atoms.map((a) => a.id).join(",")}-${stage.bonds
+                      .map((b) => `${b.a}:${b.b}:${b.order}`)
+                      .join(",")}`
+                  : stage.kind;
   const isMorphStage =
-    stage.kind === "reaction" || stage.kind === "lesson-equation";
+    stage.kind === "reaction" ||
+    stage.kind === "lesson-equation" ||
+    stage.kind === "lesson-reaction";
   // Chú thích dạng Html (không có hình học nên Box3 không thấy) treo dưới
   // cảnh muối/MgO/gỉ/điện phân/kẽm — điểm neo cộng thêm vào hộp bao để chú thích không bị
-  // khung khớp cắt mất.
+  // khung khớp cắt mất. Áp cho cả sandbox lẫn các bước bài học diễn
+  // cùng cảnh đó, để khung hình không nhảy giữa các bước.
   const extraFitPoints: Vec3[] =
-    stage.kind === "reaction" &&
-    (stage.reactionId === "salt" || stage.reactionId === "magnesium")
+    sceneReactionId === "salt" || sceneReactionId === "magnesium"
       ? [[0.4, -1.85, 0]]
-      : stage.kind === "reaction" && stage.reactionId === "rust"
+      : sceneReactionId === "rust"
         ? [[0, -1.85, 0]]
-        : stage.kind === "reaction" &&
-            (stage.reactionId === "electrolysis" ||
-              stage.reactionId === "zinc-acid")
+        : sceneReactionId === "electrolysis" || sceneReactionId === "zinc-acid"
           ? [[0, -2.15, 0]]
           : [];
 
   // Dữ kiện morph của cảnh hiện tại (null nếu cảnh không phải morph)
   // và hộp đường đi tương ứng — tính một lần cho mỗi cảnh để rig khớp
-  // khung phủ toàn bộ hoạt cảnh ngay từ khung hình đầu.
+  // khung phủ toàn bộ hoạt cảnh ngay từ khung hình đầu. Bước cấu trúc
+  // sản phẩm của điện phân/kẽm dùng chính cảnh morph ở trạng thái cuối;
+  // CO₂/NH₃/metan có cảnh cấu trúc riêng nên không cần morph ở bước đó.
   const morph = useMemo(() => {
     if (stage.kind === "lesson-equation") return waterEquationMorph();
-    if (stage.kind === "reaction") {
-      if (stage.reactionId === "water") return waterMorph();
-      if (stage.reactionId === "carbon-dioxide") return co2Morph();
-      if (stage.reactionId === "ammonia") return ammoniaMorph();
-      if (stage.reactionId === "methane-combustion") return methaneMorph();
-      if (stage.reactionId === "electrolysis") return electrolysisMorph();
-      if (stage.reactionId === "zinc-acid") return zincAcidMorph();
+    if (!sceneReactionId) return null;
+    if (
+      stage.kind === "lesson-product" &&
+      sceneReactionId !== "electrolysis" &&
+      sceneReactionId !== "zinc-acid"
+    ) {
+      return null;
     }
+    if (sceneReactionId === "water") return waterMorph();
+    if (sceneReactionId === "carbon-dioxide") return co2Morph();
+    if (sceneReactionId === "ammonia") return ammoniaMorph();
+    if (sceneReactionId === "methane-combustion") return methaneMorph();
+    if (sceneReactionId === "electrolysis") return electrolysisMorph();
+    if (sceneReactionId === "zinc-acid") return zincAcidMorph();
     return null;
-  }, [stage]);
+  }, [stage, sceneReactionId]);
   const pathBox = useMemo(() => {
     if (morph) return morphPathBox(morph.atoms);
-    if (stage.kind === "reaction" && stage.reactionId === "salt")
-      return ionicPathBox(SALT_CONFIG);
-    if (stage.kind === "reaction" && stage.reactionId === "magnesium")
-      return ionicPathBox(MGO_CONFIG);
-    if (stage.kind === "reaction" && stage.reactionId === "rust")
-      return rustPathBox();
+    if (sceneReactionId === "salt") return ionicPathBox(SALT_CONFIG);
+    if (sceneReactionId === "magnesium") return ionicPathBox(MGO_CONFIG);
+    if (sceneReactionId === "rust") return rustPathBox();
     return null;
-  }, [morph, stage]);
+  }, [morph, sceneReactionId]);
 
-  const oxygen = ELEMENT_BY_SYMBOL.get("O");
-  const hydrogen = ELEMENT_BY_SYMBOL.get("H");
+  const firstAtom =
+    stage.kind === "lesson-atoms"
+      ? ELEMENT_BY_SYMBOL.get(stage.elements[0])
+      : undefined;
+  const secondAtom =
+    stage.kind === "lesson-atoms"
+      ? ELEMENT_BY_SYMBOL.get(stage.elements[1])
+      : undefined;
+  // Vị trí hai nguyên tử nhân vật ở bước 1–2: bài nước giữ nguyên bố cục
+  // gốc; các bài khác giãn theo bán kính lớp electron ngoài cùng để
+  // nguyên tử lớn (Fe, Zn — 4 lớp) không chồng lớp electron lên nhau.
+  const atomPositions: [Vec3, Vec3] =
+    firstAtom && secondAtom
+      ? firstAtom.symbol === "O" && secondAtom.symbol === "H"
+        ? [
+            [-1.35, 0, 0],
+            [1.65, 0.35, 0],
+          ]
+        : (() => {
+            const extent = (el: ChemElement) =>
+              0.34 + el.number * 0.012 + 0.34 + (el.shells.length - 1) * 0.3 + 0.06;
+            const e1 = extent(firstAtom);
+            const e2 = extent(secondAtom);
+            const total = e1 + e2 + 0.7;
+            return [
+              [-total / 2 + e1, 0, 0],
+              [total / 2 - e2, 0.35, 0],
+            ] as [Vec3, Vec3];
+          })()
+      : [
+          [-1.35, 0, 0],
+          [1.65, 0.35, 0],
+        ];
 
   return (
     <Canvas
@@ -1856,21 +2059,27 @@ export function LabScene({
       <ambientLight intensity={0.75} />
       <directionalLight position={[5, 6, 4]} intensity={1.6} />
       <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
-      <ProgressDriver progressRef={progressRef} active={morphKey !== null} />
+      <ProgressDriver
+        progressRef={progressRef}
+        active={morphKey !== null}
+        loop={
+          stage.kind === "lesson-reaction" && stage.loop && !reducedMotion
+        }
+      />
       <group ref={sceneGroupRef}>
-        {stage.kind === "lesson-atoms" && oxygen && hydrogen && (
+        {stage.kind === "lesson-atoms" && firstAtom && secondAtom && (
           <group>
             <AtomFigure
-              element={oxygen}
-              position={[-1.35, 0, 0]}
+              element={firstAtom}
+              position={atomPositions[0]}
               highlightValence={stage.highlightValence}
               showElectrons={showElectrons}
               showLabel={showLabels}
               reducedMotion={reducedMotion}
             />
             <AtomFigure
-              element={hydrogen}
-              position={[1.65, 0.35, 0]}
+              element={secondAtom}
+              position={atomPositions[1]}
               highlightValence={stage.highlightValence}
               showElectrons={showElectrons}
               showLabel={showLabels}
@@ -1895,61 +2104,82 @@ export function LabScene({
         {morph && (
           <MorphScene
             {...morph}
-            progressRef={progressRef}
+            progressRef={
+              stage.kind === "lesson-product" ? fullProgressRef : progressRef
+            }
             showElectrons={showElectrons}
             showLabels={showLabels}
           />
         )}
         {stage.kind === "idle" && <IdleAtoms counts={stage.counts} showLabels={showLabels} />}
-        {stage.kind === "reaction" && stage.reactionId === "salt" && (
+        {(sceneReactionId === "salt" || sceneReactionId === "magnesium") && (
           <IonicLatticeScene
-            config={SALT_CONFIG}
-            progressRef={progressRef}
+            config={sceneReactionId === "salt" ? SALT_CONFIG : MGO_CONFIG}
+            progressRef={
+              stage.kind === "lesson-product" ? fullProgressRef : progressRef
+            }
             showElectrons={showElectrons}
             showLabels={showLabels}
-            latticeCaption={latticeCaption}
-          />
-        )}
-        {stage.kind === "reaction" && stage.reactionId === "magnesium" && (
-          <IonicLatticeScene
-            config={MGO_CONFIG}
-            progressRef={progressRef}
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-            latticeCaption={mgoLatticeCaption}
+            latticeCaption={
+              sceneReactionId === "salt" ? latticeCaption : mgoLatticeCaption
+            }
           />
         )}
         {/* Chú thích trung thực dưới cảnh điện phân / kẽm + axit: Html
             không có hình học nên điểm neo đã cộng vào extraFitPoints. */}
-        {stage.kind === "reaction" &&
-          (stage.reactionId === "electrolysis" ||
-            stage.reactionId === "zinc-acid") && (
-            <Html
-              position={[0, -1.9, 0]}
-              center
-              zIndexRange={[10, 0]}
-              style={{ pointerEvents: "none" }}
+        {(sceneReactionId === "electrolysis" ||
+          sceneReactionId === "zinc-acid") && (
+          <Html
+            position={[0, -1.9, 0]}
+            center
+            zIndexRange={[10, 0]}
+            style={{ pointerEvents: "none" }}
+          >
+            <span
+              style={{
+                color:
+                  sceneReactionId === "electrolysis" ? "#A5F3FC" : "#FDE68A",
+                fontSize: 12,
+                whiteSpace: "nowrap",
+                background: "rgba(4,8,20,.75)",
+                padding: "4px 10px",
+                borderRadius: 999,
+              }}
             >
-              <span
-                style={{
-                  color:
-                    stage.reactionId === "electrolysis" ? "#A5F3FC" : "#FDE68A",
-                  fontSize: 12,
-                  whiteSpace: "nowrap",
-                  background: "rgba(4,8,20,.75)",
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                }}
-              >
-                {stage.reactionId === "electrolysis"
-                  ? electrolysisCaption
-                  : zincCaption}
-              </span>
-            </Html>
-          )}
-        {stage.kind === "reaction" && stage.reactionId === "rust" && (
-          <RustScene progressRef={progressRef} showLabels={showLabels} rustCaption={rustCaption} />
+              {sceneReactionId === "electrolysis"
+                ? electrolysisCaption
+                : zincCaption}
+            </span>
+          </Html>
         )}
+        {sceneReactionId === "rust" && (
+          <RustScene
+            progressRef={
+              stage.kind === "lesson-product" ? fullProgressRef : progressRef
+            }
+            showLabels={showLabels}
+            rustCaption={rustCaption}
+          />
+        )}
+        {stage.kind === "lesson-product" &&
+          stage.reactionId === "carbon-dioxide" && (
+            <CO2ProductScene showLabels={showLabels} angleLabel={co2AngleLabel} />
+          )}
+        {stage.kind === "lesson-product" && stage.reactionId === "ammonia" && (
+          <NH3ProductScene
+            showElectrons={showElectrons}
+            showLabels={showLabels}
+            angleLabel={nh3AngleLabel}
+            lonePairLabel={lonePairLabel}
+          />
+        )}
+        {stage.kind === "lesson-product" &&
+          stage.reactionId === "methane-combustion" && (
+            <MethaneStructureScene
+              showLabels={showLabels}
+              angleLabel={ch4AngleLabel}
+            />
+          )}
         {stage.kind === "build" && (
           <BuildScene
             atoms={stage.atoms}
@@ -2240,19 +2470,38 @@ function SceneFitRig({
   return null;
 }
 
-/** Đẩy progress của cảnh morph từ 0 → 1 trong ~3,4 giây. */
+/**
+ * Đẩy progress của cảnh morph từ 0 → 1 trong ~3,4 giây. Ở bước hình
+ * thành liên kết của bài học (loop), cảnh chạy vòng lặp như cảnh liên
+ * kết của bài nước: 3,4s hoạt cảnh + 1,4s giữ trạng thái cuối rồi lặp
+ * — người học xem lại được khoảnh khắc liên kết hình thành mà không
+ * cần nút chạy lại. Reduced motion thì loop bị tắt ở phía gọi và
+ * progress đứng ở 1.
+ */
 function ProgressDriver({
   progressRef,
   active,
+  loop = false,
 }: {
   progressRef: React.MutableRefObject<number>;
   active: boolean;
+  loop?: boolean;
 }) {
+  const cycleRef = useRef(0);
+  const wasLooping = useRef(false);
   useFrame((_, delta) => {
     if (!active) return;
-    if (progressRef.current < 1) {
-      progressRef.current = Math.min(1, progressRef.current + delta / 3.4);
+    // Vào bước vòng lặp là chu kỳ bắt đầu lại từ đầu cảnh.
+    if (loop && !wasLooping.current) cycleRef.current = 0;
+    wasLooping.current = loop;
+    if (!loop) {
+      if (progressRef.current < 1) {
+        progressRef.current = Math.min(1, progressRef.current + delta / 3.4);
+      }
+      return;
     }
+    cycleRef.current = (cycleRef.current + delta) % 4.8;
+    progressRef.current = Math.min(cycleRef.current / 3.4, 1);
   });
   return null;
 }
