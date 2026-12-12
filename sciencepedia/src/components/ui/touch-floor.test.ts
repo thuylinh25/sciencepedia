@@ -83,11 +83,10 @@ test("ui/chip: một đặc tả — 44px dưới lg, trạng thái qua prop sel
   }
 });
 
-test("home/scale-track + scale-rail: ô trạm 84px và hàng link /zoom ≥48px (v2, 2026-12-10)", () => {
+test("home/scale-track + scale-rail: ô trạm 84px, không đệm căn giữa, không nút /zoom (2026-12-12)", () => {
   // Brief redesign 2026-12-10 áp sàn 48px CỤC BỘ cho thẻ hành trình
   // (không nâng sàn 44px toàn site): ô trạm rộng 84px, vùng bấm là cả
-  // ô cao ≥120px, và hàng link "Đi trọn hành trình thu phóng" cao tối
-  // thiểu 48px. Khoá ở mức class để một lần rút gọn vô ý không lặng
+  // ô cao ≥120px. Khoá ở mức class để một lần rút gọn vô ý không lặng
   // lẽ hạ chúng xuống dưới chuẩn đã duyệt.
   const track = read("src/components/home/scale-track.tsx");
   assert.ok(track.includes("w-[84px]"), "ô trạm phải rộng 84px");
@@ -99,15 +98,25 @@ test("home/scale-track + scale-rail: ô trạm 84px và hàng link /zoom ≥48px
     track.includes("min-h-[7.5rem]"),
     "vùng bấm trạm phải cao ≥48px (7.5rem)",
   );
-
-  const rail = read("src/components/home/scale-rail.tsx");
+  // Ảnh chụp điện thoại thật 2026-12-12: đệm nửa khung hai đầu đẩy trạm
+  // Nguyên tử vào giữa thẻ, nửa trái trống chết. Rãnh không được đệm
+  // căn giữa trở lại; điểm snap chia đều quãng cuộn thật bằng
+  // scroll-margin theo cqw (toán ở lib/scale-track-scroll.ts).
   assert.ok(
-    rail.includes('href="/zoom"'),
-    "thẻ hành trình phải có link thật tới /zoom",
+    !track.includes("px-[calc(50%"),
+    "rãnh không được đệm nửa khung hai đầu (vùng trống chết)",
   );
   assert.ok(
-    rail.includes("min-h-12"),
-    "hàng link /zoom phải cao tối thiểu 48px (min-h-12)",
+    track.includes("scrollMarginLeft") && track.includes("100cqw"),
+    "điểm snap phải chia đều quãng cuộn thật (scroll-margin cqw)",
+  );
+
+  // Nút "Đi trọn hành trình thu phóng" bị gỡ 2026-12-12 ở mọi bề ngang
+  // (chỉ gỡ hiển thị — /zoom vẫn vào từ tab Hành trình + Công cụ).
+  const rail = read("src/components/home/scale-rail.tsx");
+  assert.ok(
+    !rail.includes("railZoomLink"),
+    "thẻ hành trình không còn nút Đi trọn hành trình thu phóng",
   );
 });
 

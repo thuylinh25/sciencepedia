@@ -963,7 +963,6 @@
     "railTitle": "Hành trình kích thước",
     "railSubtitle": "Chạm vào một trạm để nhảy thẳng tới trải nghiệm ở tầng kích thước đó.",
     "railHint": "Vuốt để di chuyển · Chạm vào một điểm để khám phá",
-    "railZoomLink": "Đi trọn hành trình thu phóng",
     "nodes": {
       "atom": { "name": "Nguyên tử", "scale": "10⁻¹⁰ m" },
       "dna": { "name": "DNA", "scale": "2 nm" },

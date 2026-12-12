@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { SCALE_CHAIN } from "@/lib/scale-chain";
@@ -57,11 +56,10 @@ import { ScaleTrack } from "./scale-track";
  *    cắt đứt mạch "một hành trình liền mạch" mà eyebrow hứa. Vì thẻ
  *    nay đè lên ảnh hero, nền thẻ chuyển từ kính mờ 3% sang gradient
  *    tối gần đặc + bóng đổ — trên nền ảnh, kính 3% sẽ loang.
- * 3. **Hàng link "Đi trọn hành trình thu phóng" → `/zoom`** ở cuối thẻ:
- *    bản cũ nhắc Hành trình thu phóng trong phụ đề bằng CHỮ THUẦN —
- *    trải nghiệm chủ lực của trang không tới được từ chính thẻ của nó.
- *    Phụ đề từ `sm` vì vậy cũng bỏ mệnh đề đó (đã có link thật thay).
- *    `/zoom` vẫn KHÔNG phải trạm thứ 9 — nó là hàng hành động riêng.
+ * 3. Hàng link "Đi trọn hành trình thu phóng" → `/zoom` ở cuối thẻ
+ *    (thêm ở v2) đã bị chủ sản phẩm gỡ 2026-12-12 ở mọi bề ngang —
+ *    chỉ gỡ hiển thị: `/zoom` vẫn vào được từ tab Hành trình ở thanh
+ *    tab dưới đáy (mobile), mục lục Công cụ và lưới khám phá.
  *
  * Hero vẫn không nút CTA (chủ sản phẩm chốt lại 2026-12-10, "Biến thể
  * A"): thẻ này — nay gối lên hero — là hành động chính của màn hình đầu.
@@ -181,18 +179,6 @@ export async function ScaleRail() {
           </ol>
         </div>
 
-        {/* Hàng hành động đi trọn hành trình: link THẬT tới `/zoom`,
-            cao tối thiểu 48px. Sửa lỗi bản cũ nhắc "Hành trình thu
-            phóng" trong phụ đề bằng chữ thuần — xem ghi chú v2 ở đầu
-            tệp. Hiện ở mọi bề ngang: từ `sm` đây cũng là cửa vào /zoom
-            duy nhất của thẻ. */}
-        <Link
-          href="/zoom"
-          className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border border-white/[0.14] bg-white/[0.05] px-4 text-[14.5px] font-bold text-white transition-colors outline-none hover:bg-white/[0.09] focus-visible:ring-[3px] focus-visible:ring-ring/40"
-        >
-          {t("railZoomLink")}
-          <ArrowRight aria-hidden className="size-[18px] text-[#ffd968]" />
-        </Link>
       </div>
     </section>
   );
