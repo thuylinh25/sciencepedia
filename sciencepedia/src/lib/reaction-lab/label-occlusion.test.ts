@@ -66,11 +66,12 @@ describe("labelVisibility", () => {
     });
   });
 
-  // Nhãn điện tích neo lệch [0,42; 0,42] khỏi tâm ion nên ló được qua
+  // Nhãn điện tích neo lệch [0,48; 0,48] khỏi tâm ion nên ló được qua
   // khe giữa các cầu trước ngay cả khi ion của nó ở lớp sau — và chiếu
   // trùng lên nhãn điện tích của ion lớp trước. Điện tích phải ẩn theo
-  // chính ion của nó: ở hướng nhà chỉ 2 ion gốc lớp trước hiện điện
-  // tích, 2 ion gốc lớp sau ẩn cả ký hiệu lẫn điện tích.
+  // chính ion của nó: ở hướng nhà cả 4 ion lớp trước (gồm ion mạng phụ
+  // — trước đây ion phụ không có nhãn điện tích nên Na lớp trước thiếu
+  // dấu "+") hiện điện tích, 4 ion lớp sau ẩn cả ký hiệu lẫn điện tích.
   it("khối mạng 2×2×2: điện tích ẩn theo ion lớp sau, hiện ở lớp trước", () => {
     const s = 1.06;
     const ions: { pos: [number, number, number]; radius: number }[] = [];
@@ -82,12 +83,11 @@ describe("labelVisibility", () => {
             radius: (i + j + k) % 2 === 0 ? 0.5 : 0.52,
           });
     const camera: [number, number, number] = [0.4, 0.85, 9];
-    // 4 ion gốc chiếm các vị trí mạng idx 0, 3 (cation) và 1, 2 (anion).
-    for (const idx of [0, 3, 1, 2]) {
+    for (let idx = 0; idx < ions.length; idx++) {
       const ion = ions[idx];
       const anchor: [number, number, number] = [
-        ion.pos[0] + 0.42,
-        ion.pos[1] + 0.42,
+        ion.pos[0] + 0.48,
+        ion.pos[1] + 0.48,
         ion.pos[2],
       ];
       const occluders = ions
@@ -104,11 +104,13 @@ describe("labelVisibility", () => {
     }
   });
 
-  // Nhìn ngang khối, điểm neo điện tích nằm sau chính cầu của ion đó.
-  it("nhãn điện tích bị chính cầu của ion che khi nhìn ngang", () => {
+  // Nhìn ngang khối, điểm neo điện tích nằm sau chính cầu của ion đó:
+  // neo lệch [0,48; 0,48] ló một phần qua mép cầu nên điện tích mờ
+  // hẳn đi (không hiện trọn xuyên cầu như nhãn DOM không kiểm tra sâu).
+  it("nhãn điện tích bị chính cầu của ion che mờ khi nhìn ngang", () => {
     const ion: [number, number, number] = [-0.13, 0.53, 0.53];
-    const anchor: [number, number, number] = [ion[0] + 0.42, ion[1] + 0.42, ion[2]];
+    const anchor: [number, number, number] = [ion[0] + 0.48, ion[1] + 0.48, ion[2]];
     const vis = ionLabelVisibility([-9, 0.85, 0.53], ion, anchor, 0.5, []);
-    assert.equal(vis.charge, 0);
+    assert.ok(vis.charge > 0 && vis.charge < 0.5, `charge=${vis.charge}`);
   });
 });

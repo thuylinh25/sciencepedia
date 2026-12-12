@@ -1481,7 +1481,7 @@ function LessonPanelBody({
           <button
             type="button"
             onClick={() => onStepChange(step + 1)}
-            className="min-h-11 flex-1 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-[13.5px] font-bold text-amber-950"
+            className="min-h-11 flex-[1.5] whitespace-nowrap rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-2 text-[13px] font-bold text-amber-950"
           >
             {t("nextStep")} · {L(steps[step + 1].title)} →
           </button>
