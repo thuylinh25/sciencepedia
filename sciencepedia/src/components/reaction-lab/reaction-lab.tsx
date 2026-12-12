@@ -44,12 +44,16 @@ import {
 } from "@/lib/reaction-lab/reactions";
 import type { Reaction, ReactionId } from "@/lib/reaction-lab/reactions";
 import {
+  LESSONS,
   REACTION_CONTENT,
-  WATER_LESSON_STEPS,
   BUILD_MOLECULE_CONTENT,
   BUILD_VALENCE_TEXT,
 } from "@/lib/reaction-lab/content";
-import type { DepthLevel, LocalizedText } from "@/lib/reaction-lab/content";
+import type {
+  DepthLevel,
+  LessonStepContent,
+  LocalizedText,
+} from "@/lib/reaction-lab/content";
 import {
   BUILD_ELEMENTS,
   BUILD_TARGETS,
@@ -209,6 +213,7 @@ export function ReactionLab() {
   const L = (text: LocalizedText) => (locale === "en" ? text.en : text.vi);
 
   const [mode, setMode] = useState<LabMode>("lesson");
+  const [lessonId, setLessonId] = useState<ReactionId>("water");
   const [lessonStep, setLessonStep] = useState(0);
   const [lessonRunId, setLessonRunId] = useState(0);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -358,10 +363,17 @@ export function ReactionLab() {
     prevMatched.current = matchedId;
   }, [matchedId]);
 
-  // Vào bước 5 của bài nước (hoặc bấm chạy lại) thì cảnh phương trình chạy lại.
+  // Vào bước có cảnh phản ứng của bài học (bước 3 và bước 5; hoặc bấm
+  // chạy lại) thì cảnh chạy lại từ đầu. Bài nước ở bước 3 dùng cảnh
+  // liên kết vòng lặp riêng nên runId chỉ thực sự tác động ở bước 5 —
+  // như trước.
   useEffect(() => {
-    if (mode === "lesson" && lessonStep === 4) setLessonRunId((r) => r + 1);
-  }, [mode, lessonStep]);
+    if (mode === "lesson" && (lessonStep === 2 || lessonStep === 4)) {
+      setLessonRunId((r) => r + 1);
+    }
+  }, [mode, lessonStep, lessonId]);
+
+  const lesson = LESSONS[lessonId];
 
   const stage: StageSpec = useMemo(() => {
     if (mode === "build") {
@@ -392,15 +404,41 @@ export function ReactionLab() {
     if (mode === "lesson") {
       switch (lessonStep) {
         case 0:
-          return { kind: "lesson-atoms", highlightValence: false };
+          return {
+            kind: "lesson-atoms",
+            elements: lesson.atomElements,
+            highlightValence: false,
+          };
         case 1:
-          return { kind: "lesson-atoms", highlightValence: true };
+          return {
+            kind: "lesson-atoms",
+            elements: lesson.atomElements,
+            highlightValence: true,
+          };
         case 2:
-          return { kind: "lesson-bonding" };
+          // Bài nước giữ cảnh liên kết vòng lặp riêng của nó; các bài
+          // khác diễn lại cảnh phản ứng trong sandbox, chạy vòng lặp.
+          return lessonId === "water"
+            ? { kind: "lesson-bonding" }
+            : {
+                kind: "lesson-reaction",
+                reactionId: lessonId,
+                runId: lessonRunId,
+                loop: true,
+              };
         case 3:
-          return { kind: "lesson-molecule" };
+          return lessonId === "water"
+            ? { kind: "lesson-molecule" }
+            : { kind: "lesson-product", reactionId: lessonId };
         default:
-          return { kind: "lesson-equation", runId: lessonRunId };
+          return lessonId === "water"
+            ? { kind: "lesson-equation", runId: lessonRunId }
+            : {
+                kind: "lesson-reaction",
+                reactionId: lessonId,
+                runId: lessonRunId,
+                loop: false,
+              };
       }
     }
     if (match.type === "match") {
@@ -409,6 +447,8 @@ export function ReactionLab() {
     return { kind: "idle", counts };
   }, [
     mode,
+    lessonId,
+    lesson,
     lessonStep,
     lessonRunId,
     match,
@@ -555,10 +595,17 @@ export function ReactionLab() {
     },
   };
 
-  const waterReaction = REACTIONS[0];
+  /** Bắt đầu bài học dẫn dắt của một phản ứng — luôn từ bước 1. */
+  const startLesson = (id: ReactionId) => {
+    setLessonId(id);
+    setLessonStep(0);
+    setMode("lesson");
+    setLessonRunId((r) => r + 1);
+  };
+
   const barReaction: Reaction | null =
     mode === "lesson"
-      ? waterReaction
+      ? (REACTION_BY_ID.get(lessonId) ?? REACTIONS[0])
       : match.type === "match" || match.type === "partial"
         ? match.reaction
         : null;
@@ -589,7 +636,10 @@ export function ReactionLab() {
         >
           {(
             [
-              { key: "lesson", label: t("lessonChip") },
+              {
+                key: "lesson",
+                label: `${t("lessonChip")}: ${L(REACTION_CONTENT[lessonId].name)}`,
+              },
               { key: "sandbox", label: t("sandboxChip") },
             ] as const
           ).map((item) => (
@@ -652,12 +702,16 @@ export function ReactionLab() {
             onSearch={setSearch}
             onAdd={addElement}
             dragHandlers={dragHandlers}
+            mode={mode === "lesson" ? "lesson" : "sandbox"}
             activeReactionId={
-              match.type === "match" || match.type === "partial"
-                ? match.reaction.id
-                : null
+              mode === "lesson"
+                ? lessonId
+                : match.type === "match" || match.type === "partial"
+                  ? match.reaction.id
+                  : null
             }
             onLoadReaction={loadReaction}
+            onStartLesson={startLesson}
           />
         )}
 
@@ -692,6 +746,10 @@ export function ReactionLab() {
                 zincCaption={t("zincCaption")}
                 rustCaption={t("rustCaption")}
                 angleLabel={locale === "en" ? "104.5°" : "104,5°"}
+                co2AngleLabel="180°"
+                nh3AngleLabel="~107°"
+                ch4AngleLabel={locale === "en" ? "109.5°" : "109,5°"}
+                lonePairLabel={t("lonePairLabel")}
                 onBuildAtomTap={handleBuildAtomTap}
                 onBuildAtomMove={handleBuildAtomMove}
               />
@@ -924,6 +982,8 @@ export function ReactionLab() {
         {/* Panel giáo dục */}
         <EducationPanel
           mode={mode}
+          lessonSteps={lesson.steps}
+          lessonAtomElements={lesson.atomElements}
           lessonStep={lessonStep}
           onStepChange={setLessonStep}
           depth={depth}
@@ -953,10 +1013,12 @@ export function ReactionLab() {
         {/* Timeline bài học */}
         {mode === "lesson" && (
           <nav
-            aria-label={t("lessonStepsHeading")}
+            aria-label={t("lessonStepsHeading", {
+              name: L(REACTION_CONTENT[lessonId].name),
+            })}
             className="order-5 flex border-t border-white/5 bg-[#090F20]/90 px-2 py-2.5 lg:col-span-3 lg:row-start-3 lg:px-4"
           >
-            {WATER_LESSON_STEPS.map((step, i) => {
+            {lesson.steps.map((step, i) => {
               const state =
                 i < lessonStep ? "done" : i === lessonStep ? "on" : "todo";
               return (
@@ -1021,19 +1083,25 @@ function ElementStrip({
   search,
   onSearch,
   onAdd,
+  mode,
   activeReactionId,
   onLoadReaction,
+  onStartLesson,
   dragHandlers,
 }: {
   /** Bảng nguyên tố chỉ thuộc chế độ Tự do — ở chế độ bài học, các bước
    * tự cấp nguyên tử nên bảng bị ẩn hẳn theo yêu cầu chủ sở hữu
-   * (2026-12-09); danh mục phản ứng phía dưới giữ nguyên ở cả hai chế độ. */
+   * (2026-12-09); danh mục phản ứng phía dưới giữ nguyên ở cả hai chế độ.
+   * Ở chế độ bài học, bấm một mục trong danh mục là bắt đầu bài học của
+   * phản ứng đó; ở chế độ Tự do là nạp tổ hợp vào sandbox như trước. */
   showPalette: boolean;
   search: string;
   onSearch: (value: string) => void;
   onAdd: (symbol: string) => void;
+  mode: "lesson" | "sandbox";
   activeReactionId: ReactionId | null;
   onLoadReaction: (reaction: Reaction) => void;
+  onStartLesson: (id: ReactionId) => void;
   dragHandlers: DragSourceHandlers;
 }) {
   const t = useTranslations("reactionLab");
@@ -1102,9 +1170,13 @@ function ElementStrip({
               <button
                 key={reaction.id}
                 type="button"
-                onClick={() => onLoadReaction(reaction)}
+                onClick={() =>
+                  mode === "lesson"
+                    ? onStartLesson(reaction.id)
+                    : onLoadReaction(reaction)
+                }
                 aria-pressed={active}
-                title={t("loadCatalogue")}
+                title={mode === "lesson" ? t("startLesson") : t("loadCatalogue")}
                 className={cn(
                   // flex-wrap: ở cột bài học hẹp (224px), hàng "Gỉ sắt"
                   // gồm icon + tên + phương trình + nhãn đơn giản hoá
@@ -1199,6 +1271,8 @@ function ElementTile({
 
 function EducationPanel({
   mode,
+  lessonSteps,
+  lessonAtomElements,
   lessonStep,
   onStepChange,
   depth,
@@ -1219,6 +1293,8 @@ function EducationPanel({
   onBuildCancelSelect,
 }: {
   mode: LabMode;
+  lessonSteps: LessonStepContent[];
+  lessonAtomElements: [string, string];
   lessonStep: number;
   onStepChange: (step: number) => void;
   depth: DepthLevel;
@@ -1282,6 +1358,8 @@ function EducationPanel({
       {depthControl}
       {mode === "lesson" ? (
         <LessonPanelBody
+          steps={lessonSteps}
+          atomElements={lessonAtomElements}
           step={lessonStep}
           depth={depth}
           onStepChange={onStepChange}
@@ -1318,12 +1396,16 @@ function EducationPanel({
 }
 
 function LessonPanelBody({
+  steps,
+  atomElements,
   step,
   depth,
   onStepChange,
   onLessonReplay,
   onGoBuild,
 }: {
+  steps: LessonStepContent[];
+  atomElements: [string, string];
   step: number;
   depth: DepthLevel;
   onStepChange: (step: number) => void;
@@ -1333,13 +1415,13 @@ function LessonPanelBody({
   const t = useTranslations("reactionLab");
   const locale = useLocale();
   const L = (text: LocalizedText) => (locale === "en" ? text.en : text.vi);
-  const content = WATER_LESSON_STEPS[step];
-  const isLast = step === WATER_LESSON_STEPS.length - 1;
+  const content = steps[step];
+  const isLast = step === steps.length - 1;
 
   return (
     <div className="flex flex-1 flex-col">
       <p className="mt-3 text-label font-bold uppercase tracking-widest text-cyan-300">
-        {t("stepOf", { current: step + 1, total: WATER_LESSON_STEPS.length })}
+        {t("stepOf", { current: step + 1, total: steps.length })}
       </p>
       <h2 className="font-display mt-1.5 text-[21px] font-bold leading-snug">
         {L(content.title)}
@@ -1349,7 +1431,7 @@ function LessonPanelBody({
       </p>
       {step === 1 && (
         <div className="mt-3 space-y-1.5">
-          {["O", "H"].map((symbol) => {
+          {atomElements.map((symbol) => {
             const element = ELEMENT_BY_SYMBOL.get(symbol)!;
             const valence = element.shells[element.shells.length - 1];
             return (
@@ -1401,7 +1483,7 @@ function LessonPanelBody({
             onClick={() => onStepChange(step + 1)}
             className="min-h-11 flex-1 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-[13.5px] font-bold text-amber-950"
           >
-            {t("nextStep")} · {L(WATER_LESSON_STEPS[step + 1].title)} →
+            {t("nextStep")} · {L(steps[step + 1].title)} →
           </button>
         )}
       </div>

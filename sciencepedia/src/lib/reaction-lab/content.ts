@@ -258,12 +258,25 @@ export const REACTION_CONTENT: Record<ReactionId, ReactionContent> = {
   },
 };
 
-/** Năm bước của bài học nước dẫn dắt — cùng một canvas chuyển cảnh theo bước. */
+/** Năm bước của một bài học dẫn dắt — cùng một canvas chuyển cảnh theo bước. */
 export interface LessonStepContent {
   title: LocalizedText;
   body: LocalizedText;
   /** Chi tiết bổ sung hiện ở mức Trung cấp / Nâng cao. */
   detail: LocalizedText;
+}
+
+/**
+ * Định nghĩa một bài học dẫn dắt: hai nguyên tử “nhân vật” hiện ở bước 1–2
+ * (hình nguyên tử đầy đủ lớp electron + dòng electron hoá trị ở panel) và
+ * 5 bước nội dung theo đúng khung của bài nước: khám phá nguyên tử →
+ * electron hoá trị → hình thành liên kết → cấu trúc sản phẩm 3D →
+ * phương trình cân bằng.
+ */
+export interface LessonDefinition {
+  /** Hai ký hiệu nguyên tố của bước 1–2, theo thứ tự hiển thị. */
+  atomElements: [string, string];
+  steps: LessonStepContent[];
 }
 
 export const WATER_LESSON_STEPS: LessonStepContent[] = [
@@ -323,6 +336,504 @@ export const WATER_LESSON_STEPS: LessonStepContent[] = [
     },
   },
 ];
+
+
+/* ------------------------------------------------------------------ */
+/*  Bài học muối ăn / CO₂ / amoniac / gỉ sắt — cùng khung 5 bước.    */
+/*  Mọi số liệu (cấu hình electron, độ âm điện, góc liên kết, nhiệt độ  */
+/*  nóng chảy) khớp bộ dữ kiện nguyên tố của site và nội dung đã kiểm  */
+/*  chứng trong REACTION_CONTENT ở trên.                               */
+/* ------------------------------------------------------------------ */
+
+const SALT_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp hai “nhân vật” rất khác nhau: natri (Na) tím — một kim loại mềm — và clo (Cl) xanh lá — một chất khí. Xoay và phóng to từng nguyên tử để thấy hạt nhân và các lớp electron quay quanh.",
+      en: "Meet two very different characters: sodium (Na), purple — a soft metal — and chlorine (Cl), green — a gas. Rotate and zoom each atom to see the nucleus and the electron shells around it.",
+    },
+    detail: {
+      vi: "Số electron của mỗi nguyên tử bằng số hiệu nguyên tử: natri 11, clo 17. Natri có đúng 1 electron ở lớp ngoài cùng; clo có 7 — và chính hai con số này quyết định toàn bộ câu chuyện của muối ăn.",
+      en: "Each atom's electron count equals its atomic number: sodium 11, chlorine 17. Sodium has exactly 1 electron in its outer shell; chlorine has 7 — and those two numbers decide the whole story of table salt.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): natri chỉ có 1 electron hoá trị — bỏ nó đi là lộ ra lớp đầy đặn bên trong. Clo có 7 và chỉ thiếu đúng 1 để đủ 8. Một bên “thừa” một, một bên thiếu một — khoảng thiếu bù nhau hoàn hảo.",
+      en: "Look at the outermost shell (highlighted gold): sodium has just 1 valence electron — give it away and the full shell beneath is revealed. Chlorine has 7 and needs exactly 1 more to reach 8. One side has one to spare, the other lacks one — the gaps cancel perfectly.",
+    },
+    detail: {
+      vi: "Không phải nguyên tử nào cũng góp chung electron: khi khoảng thiếu bù nhau hoàn hảo như Na và Cl, cách nhanh nhất là một bên NHƯỜNG HẲN electron cho bên kia. Cả hai vẫn đạt lớp ngoài đầy — nhưng bằng chuyển giao, không phải dùng chung.",
+      en: "Not every atom shares electrons: when the gaps cancel as perfectly as Na and Cl, the fastest route is for one side to GIVE an electron outright to the other. Both still reach a full outer shell — by transfer, not by sharing.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Xem electron vàng bay HẲN từ natri sang clo: natri mất electron thành ion Na⁺, clo nhận thêm electron thành ion Cl⁻. Hai ion trái dấu hút nhau — đó là liên kết ion. Lưu ý clo đến ở dạng phân tử Cl₂ nên cần hai natri cho mỗi Cl₂.",
+      en: "Watch the gold electron fly COMPLETELY from sodium to chlorine: sodium loses an electron and becomes the Na⁺ ion, chlorine gains one and becomes Cl⁻. The oppositely charged ions attract — that is ionic bonding. Note that chlorine arrives as the Cl₂ molecule, so each Cl₂ needs two sodiums.",
+    },
+    detail: {
+      vi: "Vì sao electron chuyển hẳn mà không dùng chung? Độ âm điện của clo (3,16) áp đảo natri (0,93): clo kéo electron mạnh đến mức giành luôn. Chênh lệch độ âm điện càng lớn, liên kết càng nghiêng hẳn về dạng ion.",
+      en: "Why does the electron transfer instead of being shared? Chlorine's electronegativity (3.16) overwhelms sodium's (0.93): chlorine pulls so hard it wins the electron outright. The larger the electronegativity gap, the more completely ionic the bond.",
+    },
+  },
+  {
+    title: { vi: "Mạng tinh thể NaCl 3D", en: "The NaCl lattice in 3D" },
+    body: {
+      vi: "Các ion không dừng ở từng cặp riêng lẻ: Na⁺ và Cl⁻ xếp xen kẽ thành một mạng tinh thể ba chiều khổng lồ, mỗi Na⁺ được 6 Cl⁻ bao quanh và ngược lại. Không tồn tại “một phân tử NaCl” — công thức NaCl chỉ là tỉ lệ 1 : 1 của cả mạng.",
+      en: "The ions do not stop at separate pairs: Na⁺ and Cl⁻ alternate in a giant three-dimensional crystal lattice, each Na⁺ surrounded by 6 Cl⁻ and vice versa. There is no such thing as “one NaCl molecule” — the formula NaCl is just the 1 : 1 ratio of the whole lattice.",
+    },
+    detail: {
+      vi: "Mạng tinh thể cứng theo mọi hướng giải thích tính chất của muối ăn: chất rắn giòn, nóng chảy ở 801 °C, và chỉ dẫn điện khi nóng chảy hoặc tan trong nước — lúc các ion được tự do di chuyển thay vì bị khoá chặt trong mạng.",
+      en: "A lattice rigid in every direction explains table salt's properties: a brittle solid that melts at 801 °C and only conducts electricity when molten or dissolved — when the ions are free to move instead of locked in the lattice.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 2 nguyên tử Na + 1 phân tử Cl₂ tạo thành mạng muối chứa 2 Na⁺ và 2 Cl⁻. Đếm lại: trước có 2 Na và 2 Cl — sau vẫn 2 Na và 2 Cl. Nguyên tử không sinh ra, không mất đi; chỉ có electron là đổi chủ.",
+      en: "Zoom out: 2 Na atoms + 1 Cl₂ molecule form a salt lattice holding 2 Na⁺ and 2 Cl⁻. Count again: before, 2 Na and 2 Cl — after, still 2 Na and 2 Cl. Atoms are neither created nor destroyed; only the electrons changed owners.",
+    },
+    detail: {
+      vi: "Vì sao không viết “Na + Cl → NaCl”? Vì clo trong tự nhiên là phân tử đôi Cl₂ — viết sai dạng tồn tại của chất là sai ngay từ đầu. Phương trình đúng: 2Na + Cl₂ → 2NaCl.",
+      en: "Why not write “Na + Cl → NaCl”? Because chlorine in nature is the diatomic molecule Cl₂ — writing the wrong form for a substance is wrong from the start. The correct equation: 2Na + Cl₂ → 2NaCl.",
+    },
+  },
+];
+
+const CO2_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp cacbon (C) xám — nguyên tử có 4 electron ở lớp ngoài cùng — và oxi (O) đỏ quen thuộc với 6 electron ở lớp ngoài. Trong bài này, một mình cacbon sẽ bắt cặp với hai oxi.",
+      en: "Meet carbon (C), grey — an atom with 4 electrons in its outer shell — and the familiar red oxygen (O) with 6 outer electrons. In this lesson, one carbon will pair up with two oxygens.",
+    },
+    detail: {
+      vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8. Cacbon cần thêm 4 electron để đủ 8; mỗi oxi cần thêm 2 — và 4 = 2 + 2 chính là gợi ý đầu tiên về tỉ lệ 1 : 2 của CO₂.",
+      en: "Electron count equals atomic number: carbon 6, oxygen 8. Carbon needs 4 more electrons to reach 8; each oxygen needs 2 more — and 4 = 2 + 2 is the first hint of CO₂'s 1 : 2 ratio.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị và cần thêm 4. Mỗi oxi có 6, cần thêm 2. Nếu mỗi oxi góp chung HAI cặp electron với cacbon thì cả ba nguyên tử cùng đủ 8 — đó chính là kế hoạch của phản ứng này.",
+      en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons and needs 4 more. Each oxygen has 6 and needs 2 more. If each oxygen shares TWO electron pairs with the carbon, all three atoms reach 8 at once — that is this reaction's plan.",
+    },
+    detail: {
+      vi: "Góp chung một cặp electron tạo liên kết đơn, góp chung hai cặp tạo liên kết đôi. Với 4 electron hoá trị, cacbon có thể tạo tới 4 liên kết — sự linh hoạt này là nền tảng của toàn bộ hoá học hữu cơ.",
+      en: "Sharing one electron pair makes a single bond; sharing two pairs makes a double bond. With 4 valence electrons, carbon can form up to 4 bonds — the flexibility behind all of organic chemistry.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Oxi đến ở dạng phân tử O₂ có sẵn một liên kết đôi. Khi cacbon cháy, liên kết trong O₂ vỡ ra và cacbon bắt cặp với từng oxi bằng một liên kết đôi riêng: hai liên kết đôi C=O ra đời, các cặp electron dùng chung (chấm vàng) xuất hiện ở cả hai phía của cacbon.",
+      en: "Oxygen arrives as the O₂ molecule, already holding a double bond. As the carbon burns, the bond inside O₂ breaks and the carbon pairs with each oxygen through its own double bond: two C=O double bonds are born, with shared electron pairs (gold dots) on both sides of the carbon.",
+    },
+    detail: {
+      vi: "Đếm electron quanh cacbon sau phản ứng: 4 cặp dùng chung = 8 — đủ bát tử. Mỗi oxi cũng có 2 cặp dùng chung + 2 cặp tự do = 8. Không nguyên tử nào nhường hẳn electron: đây là liên kết cộng hoá trị, như nước.",
+      en: "Count the electrons around carbon after the reaction: 4 shared pairs = 8 — a full octet. Each oxygen also has 2 shared pairs + 2 lone pairs = 8. No atom gives an electron away: this is covalent bonding, like water.",
+    },
+  },
+  {
+    title: { vi: "Phân tử CO₂ 3D", en: "The CO₂ molecule in 3D" },
+    body: {
+      vi: "Phân tử CO₂ thành hình: hai liên kết đôi nằm ở hai phía đối diện của cacbon, ép phân tử thành một đường thẳng với góc O=C=O đúng 180°. Phân tử thẳng hàng và đối xứng hoàn toàn quanh nguyên tử cacbon ở giữa.",
+      en: "The CO₂ molecule takes shape: the two double bonds sit on opposite sides of the carbon, forcing the molecule into a straight line with an O=C=O angle of exactly 180°. The molecule is linear and perfectly symmetric around the central carbon.",
+    },
+    detail: {
+      vi: "Hai vùng electron liên kết ở hai phía cacbon đẩy nhau ra xa nhất có thể — đối diện nhau ở 180°. Tính đối xứng này khiến hai đầu phân tử triệt tiêu lẫn nhau: từng liên kết C=O phân cực, nhưng toàn phân tử CO₂ không phân cực.",
+      en: "The two bonding regions on either side of carbon repel each other as far apart as possible — directly opposite at 180°. That symmetry makes the two ends cancel out: each C=O bond is polar, but the CO₂ molecule as a whole is non-polar.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 1 nguyên tử C + 1 phân tử O₂ tái sắp xếp thành 1 phân tử CO₂. Đếm lại: trước có 1 C và 2 O — sau vẫn 1 C và 2 O. Đây là phản ứng đốt cháy: cacbon cháy trong oxi, nguyên tử chỉ đổi bạn liên kết.",
+      en: "Zoom out: 1 C atom + 1 O₂ molecule rearrange into 1 CO₂ molecule. Count again: before, 1 C and 2 O — after, still 1 C and 2 O. This is combustion: carbon burns in oxygen, and the atoms only change bonding partners.",
+    },
+    detail: {
+      vi: "Phương trình C + O₂ → CO₂ cân bằng ngay ở hệ số 1 — nhưng đừng vì thế mà viết “O” thay cho “O₂”: oxi trong tự nhiên luôn là phân tử đôi. CO₂ cũng là sản phẩm của hô hấp tế bào, và là khí nhà kính chính do con người thải ra.",
+      en: "The equation C + O₂ → CO₂ balances right away with coefficient 1 — but do not let that tempt you into writing “O” instead of “O₂”: oxygen in nature is always diatomic. CO₂ is also the product of cellular respiration, and the main greenhouse gas emitted by humans.",
+    },
+  },
+];
+
+const NH3_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp nitơ (N) xanh dương — 5 electron ở lớp ngoài cùng — và hiđro (H) nhỏ, trắng. Lần này một nitơ sẽ cần tới ba hiđro: đây là bài học có “đội hình” đông nhất của Lab.",
+      en: "Meet nitrogen (N), blue — 5 electrons in its outer shell — and hydrogen (H), small and white. This time one nitrogen will need three hydrogens: the largest “team” in the Lab's lessons.",
+    },
+    detail: {
+      vi: "Số electron bằng số hiệu nguyên tử: nitơ 7, hiđro 1. Nitơ thiếu 3 electron để đủ 8; mỗi hiđro góp được đúng 1 — nên tỉ lệ vàng của amoniac là 1 nitơ : 3 hiđro.",
+      en: "Electron count equals atomic number: nitrogen 7, hydrogen 1. Nitrogen is 3 electrons short of 8; each hydrogen can share exactly 1 — so ammonia's golden ratio is 1 nitrogen : 3 hydrogens.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): nitơ có 5 electron hoá trị. Ba electron trong số đó sẽ đi tạo liên kết với ba hiđro; hai electron còn lại không liên kết với ai — chúng thành một CẶP TỰ DO, “nhân vật thầm lặng” sẽ quyết định hình dạng của phân tử ở bước 4.",
+      en: "Look at the outermost shell (highlighted gold): nitrogen has 5 valence electrons. Three of them will go into bonds with three hydrogens; the remaining two bond with nobody — they form a LONE PAIR, the “silent character” that will decide the molecule's shape in step 4.",
+    },
+    detail: {
+      vi: "Quy tắc bát tử vẫn là kim chỉ nam: 3 cặp dùng chung (6 electron) + 1 cặp tự do (2 electron) = 8 electron quanh nitơ. Mỗi hiđro có 1 + 1 = 2 — đủ cho lớp duy nhất của nó.",
+      en: "The octet rule still rules: 3 shared pairs (6 electrons) + 1 lone pair (2 electrons) = 8 electrons around nitrogen. Each hydrogen has 1 + 1 = 2 — full for its only shell.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Cả hai chất đều đến ở dạng phân tử: nitơ là N₂ với một liên kết BA rất bền, hiđro là H₂. Các liên kết cũ vỡ ra, sáu liên kết N–H mới hình thành — mỗi nitơ giữ ba hiđro cho mình, và hai phân tử NH₃ ra đời.",
+      en: "Both substances arrive as molecules: nitrogen is N₂ with a very strong TRIPLE bond, hydrogen is H₂. The old bonds break, six new N–H bonds form — each nitrogen keeps three hydrogens, and two NH₃ molecules are born.",
+    },
+    detail: {
+      vi: "Liên kết ba N≡N thuộc loại bền nhất trong hoá học — bẻ gãy nó tốn rất nhiều năng lượng. Đó là lý do quy trình Haber phải dùng nhiệt độ cao, áp suất cao và chất xúc tác sắt, dù phương trình nhìn qua rất đơn giản.",
+      en: "The N≡N triple bond is among the strongest in chemistry — breaking it costs a great deal of energy. That is why the Haber process needs high temperature, high pressure and an iron catalyst, even though the equation looks simple.",
+    },
+  },
+  {
+    title: { vi: "Phân tử NH₃ 3D", en: "The NH₃ molecule in 3D" },
+    body: {
+      vi: "Phân tử NH₃ thành hình: ba hiđro tạo thành một mặt tam giác ở phía dưới, nitơ ở đỉnh — một hình tháp tam giác. Cặp electron tự do (hai chấm vàng phía trên nitơ) chiếm chỗ ở đỉnh và đẩy ba liên kết N–H chụm xuống, nên góc H–N–H chỉ còn khoảng 107°.",
+      en: "The NH₃ molecule takes shape: the three hydrogens form a triangular base below, nitrogen at the apex — a trigonal pyramid. The lone pair (two gold dots above the nitrogen) takes up room at the top and pushes the three N–H bonds downward, so the H–N–H angle is squeezed to about 107°.",
+    },
+    detail: {
+      vi: "So với nước: nước có HAI cặp tự do nên góc bị ép còn 104,5°; amoniac chỉ có MỘT cặp tự do nên bị ép ít hơn — khoảng 107°, so với 109,5° của tứ diện đều. Cặp tự do này cũng là nơi NH₃ nhận thêm H⁺ — gốc rễ tính bazơ của amoniac.",
+      en: "Compare with water: water has TWO lone pairs, squeezing its angle to 104.5°; ammonia has only ONE lone pair, so it is squeezed less — about 107°, versus 109.5° for a regular tetrahedron. That lone pair is also where NH₃ accepts an extra H⁺ — the root of ammonia's basicity.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 1 phân tử N₂ + 3 phân tử H₂ tái sắp xếp thành 2 phân tử NH₃. Đếm lại: trước có 2 N và 6 H — sau vẫn 2 N và 6 H. Nguyên tử không sinh ra, không mất đi, chỉ đổi bạn liên kết.",
+      en: "Zoom out: 1 N₂ molecule + 3 H₂ molecules rearrange into 2 NH₃ molecules. Count again: before, 2 N and 6 H — after, still 2 N and 6 H. Atoms are neither created nor destroyed; they only change bonding partners.",
+    },
+    detail: {
+      vi: "Hệ số 1–3–2 không phải chọn “cho đẹp”: đó là tỉ lệ duy nhất giữ nguyên số nguyên tử ở hai vế khi cả N₂ lẫn H₂ đều là phân tử đôi. Phản ứng này là trái tim của quy trình Haber–Bosch, tạo ra gần như toàn bộ phân đạm nuôi sống một nửa nhân loại.",
+      en: "The 1–3–2 coefficients are not chosen “to look nice”: they are the only ratio that keeps atom counts equal on both sides when both N₂ and H₂ are diatomic. This reaction is the heart of the Haber–Bosch process, making almost all the nitrogen fertiliser that feeds half of humanity.",
+    },
+  },
+];
+
+const RUST_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp sắt (Fe) — kim loại quen thuộc của đinh, cầu và tàu thép — và oxi (O) đỏ. Nhưng bài học này còn một “nhân vật” thứ ba không đứng trên sân khấu nguyên tử: NƯỚC. Thiếu một trong hai — oxi hoặc nước — sắt gần như không gỉ.",
+      en: "Meet iron (Fe) — the familiar metal of nails, bridges and steel ships — and red oxygen (O). But this lesson has a third “character” that never stands on the atom stage: WATER. Missing either one — oxygen or water — iron barely rusts.",
+    },
+    detail: {
+      vi: "Sắt có số hiệu nguyên tử 26, electron xếp thành 4 lớp (2, 8, 14, 2). Khác các bài trước, sắt không góp chung electron với ai — nó sẽ NHƯỜNG electron cho oxi. Đó là phản ứng oxi hoá.",
+      en: "Iron has atomic number 26, its electrons arranged in 4 shells (2, 8, 14, 2). Unlike the previous lessons, iron shares electrons with nobody — it will GIVE electrons to oxygen. That is oxidation.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): sắt có 2 electron ở lớp ngoài cùng và có xu hướng mất chúng đi; trong gỉ, mỗi nguyên tử sắt cuối cùng mất tổng cộng 3 electron và thành ion Fe³⁺. Oxi có 6 electron hoá trị và sẵn sàng nhận thêm để đủ 8.",
+      en: "Look at the outermost shell (highlighted gold): iron has 2 electrons in its outer shell and tends to lose them; in rust, each iron atom ends up losing 3 electrons in total, becoming an Fe³⁺ ion. Oxygen has 6 valence electrons and is ready to accept more to reach 8.",
+    },
+    detail: {
+      vi: "Mất electron gọi là bị OXI HOÁ — số oxi hoá của sắt tăng từ 0 lên +3. Nước vừa là môi trường dẫn ion để quá trình điện hoá này chạy được, vừa góp O và H vào sản phẩm Fe(OH)₃ trong phương trình đơn giản hoá ở bước cuối.",
+      en: "Losing electrons is called being OXIDISED — iron's oxidation state rises from 0 to +3. Water is both the ion-conducting medium that lets this electrochemical process run and a contributor of O and H to the Fe(OH)₃ product in the simplified equation of the final step.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Trên thanh sắt: các nguyên tử sắt ở bề mặt nhường electron cho oxi — electron chạy qua kim loại, ion di chuyển qua lớp nước mỏng bám trên bề mặt. Sắt, oxi và nước kết hợp thành một lớp nâu đỏ xốp phủ dần lên thanh: lớp gỉ. Vì xốp, nó không che chắn nổi sắt bên dưới nên gỉ cứ ăn sâu vào trong.",
+      en: "On the iron bar: surface iron atoms give electrons to oxygen — electrons travel through the metal, ions move through the thin film of water clinging to the surface. Iron, oxygen and water combine into a porous reddish-brown coat spreading over the bar: rust. Because it is porous, it cannot shield the iron beneath, so the rusting keeps eating deeper.",
+    },
+    detail: {
+      vi: "Khác muối ăn: ở đây sản phẩm không xếp thành mạng tinh thể gọn gàng, cũng không tồn tại dạng từng phân tử riêng lẻ. Gỉ là một lớp vật chất xốp, không đồng nhất — Lab vẽ nó đúng bản chất: các đốm gỉ mọc dần và loang ra trên bề mặt thanh sắt.",
+      en: "Unlike table salt, the product here forms neither a tidy crystal lattice nor separate molecules. Rust is a porous, non-uniform layer — the Lab draws it true to its nature: rust patches slowly growing and spreading across the iron bar's surface.",
+    },
+  },
+  {
+    title: { vi: "Lớp gỉ trên thanh sắt", en: "The rust layer on the iron bar" },
+    body: {
+      vi: "Sản phẩm của phản ứng này không phải một phân tử: đó là cả một lớp gỉ xốp phủ lên thanh sắt, với O₂ và H₂O vẫn lơ lửng phía trên — hai điều kiện phải có mặt đồng thời. Cất sắt nơi khô ráo, hoặc sơn phủ kín bề mặt, quá trình dừng lại vì mất một trong hai điều kiện đó.",
+      en: "This reaction's product is not a molecule: it is a whole porous rust layer coating the iron bar, with O₂ and H₂O still hovering above — the two conditions that must be present together. Store iron somewhere dry, or seal its surface with paint, and the process stops for lack of one of those conditions.",
+    },
+    detail: {
+      vi: "Gỉ thật là oxit sắt(III) ngậm nước Fe₂O₃·xH₂O với lượng nước x thay đổi — không có công thức cố định, nên không tồn tại “một phân tử gỉ” để vẽ. Phương trình của Lab dùng Fe(OH)₃ là dạng học đường đơn giản hoá, và luôn được gắn nhãn như vậy.",
+      en: "Real rust is hydrated iron(III) oxide, Fe₂O₃·xH₂O, with a variable amount of water x — it has no fixed formula, so there is no “rust molecule” to draw. The Lab's equation uses Fe(OH)₃ as the simplified school form, and always labels it as such.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh theo phương trình đơn giản hoá: 4Fe + 3O₂ + 6H₂O → 4Fe(OH)₃. Đếm lại: trước có 4 Fe, 12 O và 12 H — sau vẫn đúng 4 Fe, 12 O và 12 H. Cân bằng nguyên tử vẫn là luật bất biến, kể cả với một phản ứng mà sản phẩm không phải là phân tử.",
+      en: "Zoom out with the simplified equation: 4Fe + 3O₂ + 6H₂O → 4Fe(OH)₃. Count again: before, 4 Fe, 12 O and 12 H — after, still exactly 4 Fe, 12 O and 12 H. Atom balance remains an inviolable law, even for a reaction whose product is not a molecule.",
+    },
+    detail: {
+      vi: "Vì sao phải gắn nhãn “đơn giản hoá”? Vì Fe(OH)₃ chỉ là chất đại diện ở mức học đường: ngoài đời nó mất nước dần thành Fe₂O₃·xH₂O — gỉ thật. Nói trung thực về mức đơn giản hoá quan trọng hơn một phương trình trông có vẻ chính xác một cách giả tạo.",
+      en: "Why the “simplified” label? Because Fe(OH)₃ is only a school-level stand-in: in real life it gradually loses water into Fe₂O₃·xH₂O — actual rust. Being honest about the simplification matters more than an equation that merely looks precise.",
+    },
+  },
+];
+
+/** Toàn bộ bài học dẫn dắt của Lab — mỗi phản ứng trong danh mục một bài. */
+
+/* ------------------------------------------------------------------ */
+/*  Bài học đốt cháy metan / điện phân nước — cùng khung 5 bước.       */
+/* ------------------------------------------------------------------ */
+
+const METHANE_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp hai “nhân vật” của nhiên liệu này: cacbon (C) xám và hiđro (H) nhỏ, trắng. Xoay và phóng to từng nguyên tử để thấy hạt nhân cùng các lớp electron. Cùng nhau chúng tạo thành metan CH₄ — thành phần chính của khí tự nhiên và gas bếp trong nhà bạn.",
+      en: "Meet the two characters of this fuel: carbon (C), grey, and hydrogen (H), small and white. Rotate and zoom each atom to see the nucleus and the electron shells. Together they form methane, CH₄ — the main component of natural gas and the cooking gas in your kitchen.",
+    },
+    detail: {
+      vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, hiđro 1. Cacbon có 4 electron ở lớp ngoài cùng, hiđro có đúng 1 — và tỉ lệ 1 cacbon : 4 hiđro trong công thức CH₄ đã nằm sẵn trong hai con số đó. Đó là điểm khởi đầu của bài học này.",
+      en: "Electron count equals atomic number: carbon 6, hydrogen 1. Carbon has 4 electrons in its outer shell, hydrogen exactly 1 — and the 1 carbon : 4 hydrogen ratio in the formula CH₄ is already hidden in those two numbers. That is the starting point of this lesson.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị và cần thêm 4 để đủ 8. Mỗi hiđro có 1 electron và cần thêm 1 để đủ 2. Vậy một cacbon cần đúng bốn hiđro — mỗi hiđro góp chung một cặp electron với cacbon.",
+      en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons and needs 4 more to reach 8. Each hydrogen has 1 electron and needs 1 more to reach 2. So one carbon needs exactly four hydrogens — each sharing one electron pair with the carbon.",
+    },
+    detail: {
+      vi: "Độ âm điện của cacbon (2,55) chỉ nhỉnh hơn hiđro (2,20) một chút, nên các cặp electron dùng chung trong liên kết C–H được chia khá đều giữa hai phía. Đây là liên kết cộng hoá trị điển hình: dùng chung, không ai nhường hẳn electron cho ai — đúng như trong phân tử metan.",
+      en: "Carbon's electronegativity (2.55) is only slightly higher than hydrogen's (2.20), so the shared electron pairs in the C–H bonds are divided fairly evenly between the two sides. This is textbook covalent bonding: sharing, with nobody giving an electron away entirely — exactly what happens in the methane molecule.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Giờ oxi bước vào, ở dạng phân tử O₂ có sẵn liên kết đôi O=O. Khi metan cháy, 4 liên kết C–H và các liên kết O=O vỡ ra, rồi nguyên tử ghép lại thành CO₂ và 2H₂O — các cặp electron dùng chung mới hiện thành chấm vàng trên liên kết sản phẩm, kèm lượng nhiệt lớn toả ra.",
+      en: "Now oxygen enters, as the O₂ molecule already holding an O=O double bond. As the methane burns, the 4 C–H bonds and the O=O bonds break, and the atoms regroup into CO₂ and 2H₂O — the new shared electron pairs appear as gold dots on the product bonds, with a large amount of heat released.",
+    },
+    detail: {
+      vi: "Hai sản phẩm có hai hình dạng trái ngược: CO₂ thẳng hàng với góc O=C=O đúng 180°, còn mỗi H₂O gấp khúc với góc H–O–H 104,5°. Ngọn lửa bếp gas xanh đều là dấu hiệu phản ứng cháy hoàn toàn theo đúng phương trình này — đủ oxi cho mọi nguyên tử.",
+      en: "The two products have opposite shapes: CO₂ is linear, with an O=C=O angle of exactly 180°, while each H₂O is bent, with an H–O–H angle of 104.5°. An even blue gas flame signals complete combustion following exactly this equation — enough oxygen for every atom.",
+    },
+  },
+  {
+    title: { vi: "Phân tử CH₄ tứ diện", en: "The tetrahedral CH₄ molecule" },
+    body: {
+      vi: "Dừng lại ở phân tử nhiên liệu trước khi nó cháy: một CH₄ đơn độc, với 4 liên kết C–H hướng về bốn đỉnh của một tứ diện đều. Nhãn vàng cho thấy góc H–C–H đều bằng 109,5° — bốn hiđro tránh xa nhau nhất có thể quanh cacbon ở giữa.",
+      en: "Pause on the fuel molecule before it burns: a single CH₄, its 4 C–H bonds pointing to the four corners of a regular tetrahedron. The gold label shows every H–C–H angle is 109.5° — the four hydrogens stay as far apart as possible around the central carbon.",
+    },
+    detail: {
+      vi: "Vì sao metan giữ đúng 109,5° mà nước chỉ còn 104,5°? Cacbon dùng cả 4 electron hoá trị cho bốn liên kết, không còn cặp electron tự do nào chiếm chỗ và ép các liên kết lại như oxi trong nước. Bốn vùng liên kết giống hệt nhau nên tứ diện đều hoàn hảo.",
+      en: "Why does methane keep exactly 109.5° while water is squeezed to 104.5°? Carbon spends all 4 valence electrons on its four bonds, leaving no lone pair to take up room and squeeze the bonds together as oxygen does in water. Four identical bonding regions make a perfect regular tetrahedron.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 1 phân tử CH₄ + 2 phân tử O₂ tái sắp xếp thành 1 phân tử CO₂ + 2 phân tử H₂O. Đếm lại: trước có 1 C, 4 H và 4 O — sau vẫn đúng 1 C, 4 H và 4 O. Cần đúng 2O₂ cho mỗi CH₄, không hơn không kém.",
+      en: "Zoom out: 1 CH₄ molecule + 2 O₂ molecules rearrange into 1 CO₂ molecule + 2 H₂O molecules. Count again: before, 1 C, 4 H and 4 O — after, still exactly 1 C, 4 H and 4 O. Each CH₄ needs exactly 2O₂, no more and no less.",
+    },
+    detail: {
+      vi: "Phương trình này chỉ đúng khi cháy hoàn toàn. Thiếu oxi, một phần cacbon chỉ cháy tới cacbon monoxit CO — khí không màu, không mùi nhưng cực độc vì nó chiếm chỗ của oxi trong máu — hoặc thành muội than. Đó là lý do bếp gas cần thông gió tốt.",
+      en: "This equation only holds for complete combustion. Starved of oxygen, some carbon burns only as far as carbon monoxide, CO — a colourless, odourless but highly poisonous gas that takes oxygen's place in the blood — or forms soot. That is why gas stoves need good ventilation.",
+    },
+  },
+];
+
+const ELECTROLYSIS_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp lại hai “nhân vật” quen thuộc của bài học nước: oxi (O) lớn, đỏ và hiđro (H) nhỏ, trắng. Nhưng lần này câu chuyện chạy ngược chiều: thay vì ghép chúng thành nước, ta sẽ tách nước ra thành hiđro và oxi bằng dòng điện.",
+      en: "Meet the familiar pair from the Water lesson again: oxygen (O), large and red, and hydrogen (H), small and white. This time, though, the story runs in reverse: instead of joining them into water, we will split water apart into hydrogen and oxygen using an electric current.",
+    },
+    detail: {
+      vi: "Số electron bằng số hiệu nguyên tử: oxi 8, hiđro 1 — vẫn hai nguyên tử đó, vẫn tỉ lệ 2 hiđro : 1 oxi. Điều khác biệt nằm ở chiều phản ứng: tách nước ra khó hơn nhiều so với tạo thành nước, như ta sắp xem ngay sau đây.",
+      en: "Electron count equals atomic number: oxygen 8, hydrogen 1 — the same two atoms, the same 2 hydrogen : 1 oxygen ratio. The difference lies in the direction: splitting water apart is far harder than forming it, as we are about to see in the steps that follow.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): oxi có 6 electron hoá trị, cần thêm 2 để đủ 8; hiđro có 1, cần thêm 1 để đủ 2. Trong phân tử nước, cả hai phía đã “đủ” nhờ dùng chung electron — chính vì vậy nước bền và không tự tách ra.",
+      en: "Look at the outermost shell (highlighted gold): oxygen has 6 valence electrons and needs 2 more to reach 8; hydrogen has 1 and needs 1 more to reach 2. Inside a water molecule both sides are already “full” through sharing — which is exactly why water is stable and does not split by itself.",
+    },
+    detail: {
+      vi: "Độ âm điện của oxi (3,44) lớn hơn hiđro (2,20) nhiều, nên oxi giữ các cặp electron dùng chung rất chặt về phía mình. Muốn bẻ gãy các liên kết O–H đó phải cấp năng lượng từ bên ngoài — dòng điện một chiều sẽ làm việc này ở bước tiếp theo.",
+      en: "Oxygen's electronegativity (3.44) is much higher than hydrogen's (2.20), so oxygen holds the shared electron pairs tightly toward itself. Breaking those O–H bonds takes energy supplied from outside — a direct electric current will do that work in the very next step of this lesson.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Dòng điện chạy qua nước ép hai phân tử H₂O tách ra: các liên kết O–H vỡ, hiđro ghép đôi thành H₂, oxi ghép đôi thành O₂. Chú thích dưới cảnh nói rõ điều kiện tiên quyết — cần năng lượng điện, nước không tự tách ra. Ngắt điện là phản ứng dừng ngay.",
+      en: "An electric current through the water forces two H₂O molecules apart: the O–H bonds break, the hydrogens pair up into H₂ and the oxygens into O₂. The caption under the scene states the precondition plainly — electrical energy is required; water does not split by itself. Switch the current off and the reaction stops at once.",
+    },
+    detail: {
+      vi: "Khí hiđro sinh ra ở cực âm, khí oxi ở cực dương. Nước nguyên chất dẫn điện rất kém vì gần như không có ion, nên thực tế phải thêm chất điện li như axit sunfuric loãng để dòng điện chạy được — chất này không bị tiêu hao trong phương trình tổng.",
+      en: "Hydrogen gas forms at the negative electrode, oxygen at the positive. Pure water conducts electricity very poorly because it contains almost no ions, so in practice an electrolyte such as dilute sulfuric acid is added to carry the current — it is not consumed in the overall equation.",
+    },
+  },
+  {
+    title: { vi: "Hai khí sản phẩm", en: "The two product gases" },
+    body: {
+      vi: "Sản phẩm nằm yên sau phản ứng: hai phân tử H₂ và một phân tử O₂, tách rời nhau. Cả hiđro lẫn oxi đều là phân tử đôi — hai nguyên tử ghép cặp — và thể tích khí hiđro thu được đúng gấp đôi oxi, tỉ lệ 2:1 đọc thẳng từ cảnh này.",
+      en: "The products at rest after the reaction: two H₂ molecules and one O₂ molecule, separated from each other. Both hydrogen and oxygen are diatomic — two atoms paired up — and the volume of hydrogen collected is exactly twice the oxygen, the 2:1 ratio read straight from this scene.",
+    },
+    detail: {
+      vi: "Hai khí phải được thu riêng và giữ tách nhau: năng lượng điện nạp vào đang được lưu trong khí H₂, và nếu hiđro gặp lại oxi, phản ứng ngược tạo nước sẽ toả nhiệt. Pin nhiên liệu khai thác đúng chiều ngược đó để lấy điện ra, khép kín vòng nước.",
+      en: "The two gases must be collected separately and kept apart: the electrical energy put in is now stored in the H₂ gas, and if hydrogen meets oxygen again, the reverse reaction forming water releases heat. A fuel cell exploits exactly that reverse direction to get electricity out, closing the water loop.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 2 phân tử H₂O tách thành 2 phân tử H₂ + 1 phân tử O₂. Đếm lại: trước có 4 H và 2 O — sau vẫn đúng 4 H và 2 O. Nguyên tử không sinh ra, không mất đi; chỉ có năng lượng điện là được nạp vào để đổi bạn liên kết.",
+      en: "Zoom out: 2 H₂O molecules split into 2 H₂ molecules + 1 O₂ molecule. Count again: before, 4 H and 2 O — after, still exactly 4 H and 2 O. Atoms are neither created nor destroyed; electrical energy is what gets fed in to change the bonding partners.",
+    },
+    detail: {
+      vi: "Đây là chiều ngược chính xác của phản ứng đốt hiđro tạo nước: chiều kia toả nhiệt, chiều này phải nạp điện. Lưu ý cách chọn trong Lab: thả tay nguyên tử H và O theo tỉ lệ 2:1 thì Lab hiểu là tạo nước — điện phân chỉ chạy khi chọn nó từ danh mục phản ứng.",
+      en: "This is the exact reverse of burning hydrogen to make water: that direction releases heat, this one must be fed electricity. A note on running it in the Lab: dropping H and O atoms in a 2:1 ratio reads as making water — electrolysis only runs when you pick it from the reaction catalogue.",
+    },
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Bài học đốt magie / kẽm + axit — cùng khung 5 bước.                */
+/* ------------------------------------------------------------------ */
+
+const MAGNESIUM_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp hai “nhân vật” của bài học: magie (Mg) xanh lá — kim loại làm thành dây cháy sáng — và oxi (O) đỏ quen thuộc. Xoay và phóng to từng nguyên tử để thấy hạt nhân cùng các lớp electron quay quanh trước khi chúng gặp nhau.",
+      en: "Meet the lesson's two characters: magnesium (Mg), green — the metal made into bright-burning ribbon — and familiar red oxygen (O). Rotate and zoom each atom to see its nucleus and the electron shells around it before the two meet and react together in a brilliant white flame.",
+    },
+    detail: {
+      vi: "Số electron bằng số hiệu nguyên tử: magie 12 (xếp thành các lớp 2, 8, 2), oxi 8. Ngoài đời, dây magie cháy với ngọn lửa trắng chói giàu tia tử ngoại — không được nhìn trực tiếp; ánh sáng ấy từng dùng cho pháo sáng và đèn flash chụp ảnh.",
+      en: "Electron count equals atomic number: magnesium 12 (in shells of 2, 8, 2), oxygen 8. In real life, magnesium ribbon burns with a dazzling white, ultraviolet-rich flame — never look at it directly; that light was once used for bright flares and early photographic flash bulbs.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): magie có 2 electron hoá trị và “muốn” bỏ cả hai để lộ lớp đầy đặn bên trong. Oxi có 6 electron hoá trị, thiếu đúng 2 để đủ 8. Một bên thừa hai, một bên thiếu hai — khoảng thiếu bù nhau hoàn hảo.",
+      en: "Look at the outermost shell (highlighted gold): magnesium has 2 valence electrons and “wants” to give both away, revealing the full shell beneath. Oxygen has 6 valence electrons and needs exactly 2 more to reach 8. One side has two to spare, the other lacks two — the gaps cancel perfectly.",
+    },
+    detail: {
+      vi: "Giống muối ăn, cách nhanh nhất ở đây là NHƯỜNG HẲN electron, không dùng chung — nhưng mỗi phía chuyển tới 2 electron thay vì 1. Magie mất 2 electron thành Mg²⁺, oxi nhận 2 electron thành O²⁻: cả hai cùng đạt lớp ngoài đầy đặn.",
+      en: "As with table salt, the fastest route here is to GIVE electrons outright, not share them — but 2 electrons move each way instead of 1. Magnesium loses 2 electrons to become Mg²⁺, oxygen gains 2 to become O²⁻: both reach a full outer shell.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Xem BỐN electron vàng bay hẳn từ hai nguyên tử magie sang hai nguyên tử oxi — mỗi magie nhường 2 electron. Nhãn điện tích 2+ và 2− xuất hiện, rồi các ion tự xếp thành khối mạng 2×2×2: cứ thế lặp lại thành mạng tinh thể MgO.",
+      en: "Watch FOUR gold electrons fly completely from the two magnesium atoms to the two oxygen atoms — each magnesium gives away 2. Charge labels 2+ and 2− appear, then the ions settle into a 2×2×2 lattice block: repeat that pattern and you get the MgO crystal lattice.",
+    },
+    detail: {
+      vi: "Vì sao electron chuyển hẳn mà không dùng chung? Độ âm điện của oxi (3,44) áp đảo magie (1,31), nên oxi giành electron tuyệt đối. Và vì oxi đến ở dạng phân tử đôi O₂, cần hai nguyên tử magie cho mỗi O₂ — nguồn gốc hệ số 2 trong phương trình.",
+      en: "Why do the electrons transfer instead of being shared? Oxygen's electronegativity (3.44) overwhelms magnesium's (1.31), so oxygen wins them outright. And because oxygen arrives as the diatomic molecule O₂, each O₂ needs two magnesium atoms — the origin of the coefficient 2 in the equation.",
+    },
+  },
+  {
+    title: { vi: "Mạng tinh thể MgO 3D", en: "The MgO lattice in 3D" },
+    body: {
+      vi: "Các ion không dừng ở từng cặp riêng lẻ: Mg²⁺ và O²⁻ xếp xen kẽ thành mạng tinh thể ba chiều kiểu muối ăn (halite), mỗi Mg²⁺ được 6 O²⁻ bao quanh và ngược lại. Không tồn tại “một phân tử MgO” — công thức MgO chỉ là tỉ lệ 1 : 1 của cả mạng.",
+      en: "The ions do not stop at separate pairs: Mg²⁺ and O²⁻ alternate in a three-dimensional crystal lattice of the same type as table salt (halite), each Mg²⁺ surrounded by 6 O²⁻ and vice versa. There is no such thing as “one MgO molecule” — the formula MgO is just the 1 : 1 ratio of the whole lattice.",
+    },
+    detail: {
+      vi: "Điện tích ion gấp đôi muối ăn (2+ và 2− thay vì 1+ và 1−) nên lực hút giữa các ion mạnh hơn nhiều. MgO nóng chảy ở khoảng 2.852 °C và được dùng làm vật liệu chịu lửa lót lò nung — bột trắng còn lại sau ngọn lửa magie.",
+      en: "With double the ion charges of table salt (2+ and 2− instead of 1+ and 1−), the attraction between ions is far stronger. MgO melts at about 2,852 °C and is used as a refractory lining for furnaces — the white powder left behind after the magnesium flame.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 2 nguyên tử Mg + 1 phân tử O₂ tạo thành mạng MgO chứa 2 Mg²⁺ và 2 O²⁻. Đếm lại: trước có 2 Mg và 2 O — sau vẫn 2 Mg và 2 O. Nguyên tử không sinh ra, không mất đi; chỉ có bốn electron là đổi chủ.",
+      en: "Zoom out: 2 Mg atoms + 1 O₂ molecule form an MgO lattice holding 2 Mg²⁺ and 2 O²⁻. Count again: before, 2 Mg and 2 O — after, still 2 Mg and 2 O. Atoms are neither created nor destroyed; only the four electrons changed owners.",
+    },
+    detail: {
+      vi: "Vì sao không viết “Mg + O → MgO”? Vì oxi trong tự nhiên là phân tử đôi O₂ — viết sai dạng tồn tại của chất là sai ngay từ đầu. Phương trình đúng: 2Mg + O₂ → 2MgO, trong đó “2MgO” nghĩa là hai đơn vị tỉ lệ trong mạng, không phải hai phân tử rời.",
+      en: "Why not write “Mg + O → MgO”? Because oxygen in nature is the diatomic molecule O₂ — writing the wrong form for a substance is wrong from the start. The correct equation is 2Mg + O₂ → 2MgO, where “2MgO” means two ratio units in the lattice, not two separate molecules.",
+    },
+  },
+];
+
+const ZINC_ACID_LESSON_STEPS: LessonStepContent[] = [
+  {
+    title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
+    body: {
+      vi: "Gặp kẽm (Zn) xanh xám — kim loại của viên kẽm trong cốc axit — và hiđro (H) nhỏ, trắng. Bài này còn một “nhân vật” thứ ba không đứng trên sân khấu nguyên tử: clo (Cl), đến cùng axit clohidric. Xoay và phóng to để xem các lớp electron.",
+      en: "Meet zinc (Zn), slate blue-grey — the metal of the zinc piece in the acid beaker — and hydrogen (H), small and white. This lesson has a third “character” that never stands on the atom stage: chlorine (Cl), arriving with the hydrochloric acid. Rotate and zoom to see the electron shells.",
+    },
+    detail: {
+      vi: "Số electron bằng số hiệu nguyên tử: kẽm 30, hiđro 1. Ngoài đời, thả viên kẽm vào axit clohidric loãng thì bề mặt sủi bọt khí và viên kẽm tan dần — hai dấu hiệu cho thấy một phản ứng hoá học đang diễn ra trong cốc.",
+      en: "Electron count equals atomic number: zinc 30, hydrogen 1. In real life, drop a piece of zinc into dilute hydrochloric acid and its surface fizzes with bubbles while the zinc slowly dissolves — two signs that a chemical reaction is under way in the beaker.",
+    },
+  },
+  {
+    title: { vi: "Electron hoá trị", en: "Valence electrons" },
+    body: {
+      vi: "Nhìn lớp ngoài cùng (tô vàng): kẽm có 2 electron hoá trị và sẵn sàng nhường cả hai. Hiđro có 1 electron hoá trị — nhưng trong axit, hiđro ở dạng ion H⁺ đã mất electron đó, nên mỗi H⁺ sẵn sàng nhận lại 1 electron. Hai H⁺ nhận trọn 2 electron của một kẽm.",
+      en: "Look at the outermost shell (highlighted gold): zinc has 2 valence electrons and is ready to give both away. Hydrogen has 1 valence electron — but in the acid, hydrogen is present as H⁺ ions that have lost that electron, so each H⁺ is ready to take 1 electron back. Two H⁺ ions take both of one zinc's electrons.",
+    },
+    detail: {
+      vi: "Độ âm điện của hiđro (2,20) chỉ nhỉnh hơn kẽm (1,65) một chút, nên đây không phải chuyện “giành electron” như muối ăn. Phản ứng chạy vì kẽm hoạt động hoá học mạnh hơn hiđro — kẽm đứng trên hiđro trong dãy hoạt động hoá học, còn đồng đứng dưới nên không phản ứng kiểu này.",
+      en: "Hydrogen's electronegativity (2.20) is only a little higher than zinc's (1.65), so this is not an electron “tug-of-war” like table salt. The reaction runs because zinc is more reactive than hydrogen — zinc sits above hydrogen in the reactivity series, while copper sits below it and does not react this way.",
+    },
+  },
+  {
+    title: { vi: "Hình thành liên kết", en: "Bonds form" },
+    body: {
+      vi: "Xem cảnh đơn giản hoá: một nguyên tử Zn và hai phân tử HCl sắp xếp lại thành một cụm Cl–Zn–Cl cùng một phân tử H₂ thoát ra — chính là bọt khí sủi lên khi kẽm tan. Nhớ nhãn trên màn hình: trong dung dịch thật chỉ có ion Zn²⁺, H⁺, Cl⁻.",
+      en: "Watch the simplified scene: one Zn atom and two HCl molecules rearrange into a Cl–Zn–Cl cluster plus an H₂ molecule that escapes — the very bubbles that fizz as the zinc dissolves. Mind the on-screen label: in a real solution there are only Zn²⁺, H⁺ and Cl⁻ ions.",
+    },
+    detail: {
+      vi: "Bản chất là chuyển electron: Zn → Zn²⁺ + 2e⁻, rồi 2H⁺ + 2e⁻ → H₂. Hai ion H⁺ nhận electron, ghép thành phân tử khí H₂ và bay đi; ion Cl⁻ đứng ngoài, không thay đổi gì từ đầu đến cuối — ion khán giả của phản ứng.",
+      en: "At heart this is electron transfer: Zn → Zn²⁺ + 2e⁻, then 2H⁺ + 2e⁻ → H₂. The two H⁺ ions take the electrons, pair up into an H₂ gas molecule and escape; the Cl⁻ ions watch from the sidelines, unchanged from start to finish — the reaction's spectator ions.",
+    },
+  },
+  {
+    title: {
+      vi: "Cụm ZnCl₂ và H₂ — cảnh đơn giản hoá",
+      en: "The ZnCl₂ cluster and H₂ — a simplified scene",
+    },
+    body: {
+      vi: "Cụm Cl–Zn–Cl trên màn hình chỉ là cách vẽ cho dễ đếm nguyên tử. Trong dung dịch thật không có phân tử HCl hay đơn vị ZnCl₂ rời: chỉ có các ion Zn²⁺, H⁺ (nói chặt chẽ là H₃O⁺) và Cl⁻ tách rời nhau trong nước, còn H₂ là khí thật thoát ra ngoài.",
+      en: "The Cl–Zn–Cl cluster on screen is only a drawing aid for counting atoms. In a real solution there are no HCl molecules or separate ZnCl₂ units: only Zn²⁺, H⁺ (strictly H₃O⁺) and Cl⁻ ions separated in the water, while H₂ is a real gas escaping.",
+    },
+    detail: {
+      vi: "Vì Cl⁻ không tham gia, phương trình ion rút gọn chỉ còn Zn + 2H⁺ → Zn²⁺ + H₂ — Cl⁻ là ion khán giả. Tên “kẽm clorua ZnCl₂” vẫn đúng để gọi muối trong dung dịch, nhưng nó chỉ là tỉ lệ ion 1 : 2, không phải một cụm dính chặt.",
+      en: "Because Cl⁻ takes no part, the net ionic equation is just Zn + 2H⁺ → Zn²⁺ + H₂ — Cl⁻ is a spectator ion. The name “zinc chloride, ZnCl₂” is still correct for the salt in solution, but it is only a 1 : 2 ion ratio, not a tightly bound cluster.",
+    },
+  },
+  {
+    title: { vi: "Phương trình cân bằng", en: "The balanced equation" },
+    body: {
+      vi: "Thu toàn cảnh: 1 nguyên tử Zn + 2 phân tử HCl (cách viết tắt của các ion trong axit) tạo thành ZnCl₂ và 1 phân tử H₂. Đếm lại: trước có 1 Zn, 2 H và 2 Cl — sau vẫn đúng 1 Zn, 2 H và 2 Cl. Không gì biến mất; hiđro chỉ rời đi dạng khí.",
+      en: "Zoom out: 1 Zn atom + 2 HCl molecules (shorthand for the ions in the acid) form ZnCl₂ and 1 H₂ molecule. Count again: before, 1 Zn, 2 H and 2 Cl — after, still exactly 1 Zn, 2 H and 2 Cl. Nothing vanished; hydrogen simply left as a gas.",
+    },
+    detail: {
+      vi: "Đây là phản ứng thế: kẽm đẩy hiđro ra khỏi axit, và là cách điều chế khí hiđro kinh điển trong phòng thí nghiệm trường học. Nhận biết H₂ bằng que đóm đang cháy đưa vào miệng ống nghiệm: khí cháy với tiếng nổ lép bép “pop” đặc trưng.",
+      en: "This is a displacement reaction: zinc pushes hydrogen out of the acid, and it is the classic school-lab preparation of hydrogen gas. Test for H₂ with a lit splint at the mouth of the test tube: the gas burns with a characteristic squeaky “pop” sound.",
+    },
+  },
+];
+
+/** Toàn bộ bài học dẫn dắt của Lab — mỗi phản ứng trong danh mục một bài. */
+export const LESSONS: Record<ReactionId, LessonDefinition> = {
+  water: { atomElements: ["O", "H"], steps: WATER_LESSON_STEPS },
+  salt: { atomElements: ["Na", "Cl"], steps: SALT_LESSON_STEPS },
+  "carbon-dioxide": { atomElements: ["C", "O"], steps: CO2_LESSON_STEPS },
+  ammonia: { atomElements: ["N", "H"], steps: NH3_LESSON_STEPS },
+  rust: { atomElements: ["Fe", "O"], steps: RUST_LESSON_STEPS },
+  "methane-combustion": { atomElements: ["C", "H"], steps: METHANE_LESSON_STEPS },
+  electrolysis: { atomElements: ["O", "H"], steps: ELECTROLYSIS_LESSON_STEPS },
+  magnesium: { atomElements: ["Mg", "O"], steps: MAGNESIUM_LESSON_STEPS },
+  "zinc-acid": { atomElements: ["Zn", "H"], steps: ZINC_ACID_LESSON_STEPS },
+};
 
 /* ------------------------------------------------------------------ */
 /*  Build the Molecule (P2)                                            */
