@@ -233,3 +233,18 @@ NASA, Wikimedia.
 
 Slug không tồn tại hiển thị trang 404 nhưng trả HTTP 200 — hạn chế của
 Next.js 15.5.4. Đã chặn index bằng `robots: noindex`. Chi tiết ở README.
+
+---
+
+## Ghi chú vận hành
+
+- **2026-12-12 — deployment bị rate limit không tự chạy lại.** Ngày 11/12,
+  ba PR #376 (Reaction Lab danh mục 5 → 9 phản ứng + gỡ chip route và nút
+  Electron/Nhãn), #377 (kéo-thả pointer-events ở Build the Molecule) và
+  #378 (ẩn phần dưới thư viện góc nhìn trang Human Atlas) đã merge vào main
+  nhưng deployment của cả ba bị Vercel trả "Deployment rate limited — retry
+  in 24 hours". Khi cửa sổ giới hạn reset, Vercel **không** tự deploy lại:
+  production đứng ở bản cũ cho tới khi có merge mới hoặc bấm Redeploy tay
+  trong Vercel Dashboard. Merge nhỏ này tồn tại để kích hoạt deployment
+  tích lũy mang theo #376–#378 lên production. Bài học: gom nhiều sửa vào
+  một lần deploy, và sau rate limit phải chủ động kích hoạt lại.
