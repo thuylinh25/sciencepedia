@@ -12,7 +12,7 @@ import { orbitFitDistance, spheresBox } from "@/lib/camera-fit";
 import type { Vec3Like } from "@/lib/camera-fit";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
 import type { BondOrder } from "@/lib/reaction-lab/build";
-import { ionLabelVisibility, labelVisibility } from "@/lib/reaction-lab/label-occlusion";
+import { ionLabelVisibility } from "@/lib/reaction-lab/label-occlusion";
 import type { OccluderSphere } from "@/lib/reaction-lab/label-occlusion";
 
 /**
@@ -84,6 +84,37 @@ function waterHydrogens(origin: Vec3): [Vec3, Vec3] {
   return [
     [origin[0] - dx, origin[1] + dy, origin[2]],
     [origin[0] + dx, origin[1] + dy, origin[2]],
+  ];
+}
+
+/**
+ * Như `waterHydrogens` nhưng mặt phẳng phân tử xoay quanh trục Y một
+ * góc yaw — hai H tách nhau cả theo chiều sâu. Dùng cho các cảnh bài
+ * học: camera tự xoay trong lúc người học đọc từng bước, nên bố cục
+ * phẳng (mọi nguyên tử cùng mặt phẳng z) sẽ tới phương vị nhìn ngang
+ * và các phân tử chiếu chồng thành từng cục nhãn đôi (ảnh kiểm
+ * production 2026-12-12, điện phân bước 5). Xoay mặt phẳng phân tử +
+ * rải tâm phân tử theo chiều sâu giữ cảnh đọc được ở mọi phương vị.
+ */
+function waterHydrogensYaw(origin: Vec3, yawDeg: number): [Vec3, Vec3] {
+  const dx = Math.sin(WATER_HALF_ANGLE) * BOND_LENGTH;
+  const dy = Math.cos(WATER_HALF_ANGLE) * BOND_LENGTH;
+  const yaw = (yawDeg * Math.PI) / 180;
+  const ox = dx * Math.cos(yaw);
+  const oz = dx * Math.sin(yaw);
+  return [
+    [origin[0] - ox, origin[1] + dy, origin[2] - oz],
+    [origin[0] + ox, origin[1] + dy, origin[2] + oz],
+  ];
+}
+
+/** Cặp nguyên tử quanh một tâm, trục liên kết chéo trong không gian
+ * (lệch cả x, y, z) — không phương vị nào chiếu hai nguyên tử trùng
+ * hẳn lên nhau như trục nằm ngang thuần tuý. */
+function diagonalPair(center: Vec3, half: Vec3): [Vec3, Vec3] {
+  return [
+    [center[0] - half[0], center[1] - half[1], center[2] - half[2]],
+    [center[0] + half[0], center[1] + half[1], center[2] + half[2]],
   ];
 }
 
@@ -549,12 +580,20 @@ function waterEquationMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   return waterMorphWith([-1.55, -0.05, 0], [1.55, 0.05, 0]);
 }
 
-function co2Morph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
-  // C + O₂ → CO₂. Nguyên tử: C (0), O×2 (1-2).
+function co2Morph(lesson = false): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // C + O₂ → CO₂. Nguyên tử: C (0), O×2 (1-2). Bản bài học nghiêng
+  // trục O=C=O chéo trong không gian (vẫn thẳng 180°) để camera tự
+  // xoay tới phương vị ngang không chiếu ba nguyên tử thành một cục.
+  const [o1, o2] = lesson
+    ? diagonalPair([0, 0, 0], [1.0, 0.42, 0.48])
+    : ([[-1.18, 0, 0], [1.18, 0, 0]] as [Vec3, Vec3]);
+  const [r1, r2] = lesson
+    ? diagonalPair([1.7, 0.55, -0.5], [0.26, 0.2, 0.17])
+    : ([[1.35, 0.55, 0], [2.0, 0.55, 0]] as [Vec3, Vec3]);
   const atoms: MorphAtom[] = [
-    { symbol: "C", from: [-1.9, -0.2, 0], to: [0, 0, 0] },
-    { symbol: "O", from: [1.35, 0.55, 0], to: [-1.18, 0, 0] },
-    { symbol: "O", from: [2.0, 0.55, 0], to: [1.18, 0, 0] },
+    { symbol: "C", from: lesson ? [-1.9, -0.2, 0.5] : [-1.9, -0.2, 0], to: [0, 0, 0] },
+    { symbol: "O", from: r1, to: o1 },
+    { symbol: "O", from: r2, to: o2 },
   ];
   const bonds: MorphBond[] = [
     { a: 1, b: 2, order: 2, side: "reactant" },
@@ -564,10 +603,12 @@ function co2Morph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   return { atoms, bonds };
 }
 
-function ammoniaMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
-  // N₂ + 3H₂ → 2NH₃. Nguyên tử: N×2 (0-1), H×6 (2-7).
-  const n1: Vec3 = [-0.95, 0.35, 0];
-  const n2: Vec3 = [1.25, -0.3, 0.3];
+function ammoniaMorph(lesson = false): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+  // N₂ + 3H₂ → 2NH₃. Nguyên tử: N×2 (0-1), H×6 (2-7). Bản bài học
+  // rải hai phân tử NH₃ theo chiều sâu ngược nhau để phương vị ngang
+  // không chiếu chúng chồng lên nhau.
+  const n1: Vec3 = lesson ? [-1.25, 0.55, -0.75] : [-0.95, 0.35, 0];
+  const n2: Vec3 = lesson ? [1.25, -0.55, 0.75] : [1.25, -0.3, 0.3];
   const hAround = (c: Vec3): Vec3[] =>
     [90, 210, 330].map((deg) => {
       const a = (deg * Math.PI) / 180;
@@ -578,12 +619,12 @@ function ammoniaMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   const atoms: MorphAtom[] = [
     { symbol: "N", from: [-2.5, 0.9, 0], to: n1 },
     { symbol: "N", from: [-1.85, 0.9, 0], to: n2 },
-    { symbol: "H", from: [0.6, 1.15, 0], to: a1 },
-    { symbol: "H", from: [1.2, 1.15, 0], to: a2 },
-    { symbol: "H", from: [2.15, 1.15, 0], to: a3 },
-    { symbol: "H", from: [2.75, 1.15, 0], to: b1 },
-    { symbol: "H", from: [0.6, -1.15, 0.2], to: b2 },
-    { symbol: "H", from: [1.2, -1.15, 0.2], to: b3 },
+    { symbol: "H", from: [0.6, 1.15, lesson ? 0.55 : 0], to: a1 },
+    { symbol: "H", from: [1.2, 1.15, lesson ? 0.55 : 0], to: a2 },
+    { symbol: "H", from: [2.15, 1.15, lesson ? -0.55 : 0], to: a3 },
+    { symbol: "H", from: [2.75, 1.15, lesson ? -0.55 : 0], to: b1 },
+    { symbol: "H", from: [0.6, -1.15, lesson ? -0.4 : 0.2], to: b2 },
+    { symbol: "H", from: [1.2, -1.15, lesson ? -0.4 : 0.2], to: b3 },
   ];
   const bonds: MorphBond[] = [
     { a: 0, b: 1, order: 3, side: "reactant" },
@@ -600,7 +641,7 @@ function ammoniaMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   return { atoms, bonds };
 }
 
-function methaneMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+function methaneMorph(lesson = false): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   // CH₄ + 2O₂ → CO₂ + 2H₂O. Nguyên tử: C (0), H×4 (1-4), O×4 (5-8).
   // CH₄ tứ diện đều: 4 đỉnh (±1,±1,±1) với số dấu trừ chẵn, góc
   // H–C–H đúng 109,5°. Sản phẩm: CO₂ thẳng hàng bên trái, hai H₂O
@@ -615,21 +656,37 @@ function methaneMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
     const n = 0.95 / Math.sqrt(3);
     return [cFrom[0] + x * n, cFrom[1] + y * n, cFrom[2] + z * n] as Vec3;
   });
-  const co2C: Vec3 = [-1.75, 0.55, 0];
-  const w1: Vec3 = [1.55, 0.8, 0];
-  const w2: Vec3 = [1.55, -0.95, 0.25];
-  const [w1h1, w1h2] = waterHydrogens(w1);
-  const [w2h1, w2h2] = waterHydrogens(w2);
+  // Bản bài học: ba phân tử sản phẩm rải theo chiều sâu + mặt phẳng
+  // nước xoay yaw + trục CO₂ chéo, để phương vị ngang không chiếu
+  // CO₂ chồng lên H₂O (bố cục phẳng của sandbox chỉ đọc tốt quanh
+  // phương vị nhà).
+  const co2C: Vec3 = lesson ? [-1.85, 0.7, -0.6] : [-1.75, 0.55, 0];
+  const w1: Vec3 = lesson ? [1.55, 0.95, 0.7] : [1.55, 0.8, 0];
+  const w2: Vec3 = lesson ? [1.55, -0.95, -0.6] : [1.55, -0.95, 0.25];
+  const [w1h1, w1h2] = lesson ? waterHydrogensYaw(w1, 35) : waterHydrogens(w1);
+  const [w2h1, w2h2] = lesson ? waterHydrogensYaw(w2, -35) : waterHydrogens(w2);
+  const [co2o1, co2o2] = lesson
+    ? diagonalPair(co2C, [1.0, 0.42, 0.48])
+    : ([
+        [co2C[0] - 1.18, co2C[1], 0],
+        [co2C[0] + 1.18, co2C[1], 0],
+      ] as [Vec3, Vec3]);
+  const [r1, r2] = lesson
+    ? diagonalPair([0.85, 1.15, 0.55], [0.26, 0.2, 0.17])
+    : ([[0.55, 1.15, 0], [1.2, 1.15, 0]] as [Vec3, Vec3]);
+  const [r3, r4] = lesson
+    ? diagonalPair([0.85, -1.15, -0.45], [0.26, 0.2, 0.17])
+    : ([[0.55, -1.15, 0.2], [1.2, -1.15, 0.2]] as [Vec3, Vec3]);
   const atoms: MorphAtom[] = [
     { symbol: "C", from: cFrom, to: co2C },
     { symbol: "H", from: tetra[0], to: w1h1 },
     { symbol: "H", from: tetra[1], to: w1h2 },
     { symbol: "H", from: tetra[2], to: w2h1 },
     { symbol: "H", from: tetra[3], to: w2h2 },
-    { symbol: "O", from: [0.55, 1.15, 0], to: [co2C[0] - 1.18, co2C[1], 0] },
-    { symbol: "O", from: [1.2, 1.15, 0], to: [co2C[0] + 1.18, co2C[1], 0] },
-    { symbol: "O", from: [0.55, -1.15, 0.2], to: w1 },
-    { symbol: "O", from: [1.2, -1.15, 0.2], to: w2 },
+    { symbol: "O", from: r1, to: co2o1 },
+    { symbol: "O", from: r2, to: co2o2 },
+    { symbol: "O", from: r3, to: w1 },
+    { symbol: "O", from: r4, to: w2 },
   ];
   const bonds: MorphBond[] = [
     { a: 0, b: 1, side: "reactant" },
@@ -648,21 +705,37 @@ function methaneMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   return { atoms, bonds };
 }
 
-function electrolysisMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+function electrolysisMorph(lesson = false): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   // 2H₂O → 2H₂ + O₂ — chiều ngược của waterMorph: hai phân tử nước
   // đối xứng hai bên tách thành hai cặp H₂ (trái) và một cặp O₂ (phải).
   // Nguyên tử: H×4 (0-3), O×2 (4-5).
-  const m1: Vec3 = [-1.55, -0.05, 0];
-  const m2: Vec3 = [1.55, 0.05, 0];
-  const [m1h1, m1h2] = waterHydrogens(m1);
-  const [m2h1, m2h2] = waterHydrogens(m2);
+  // Bản bài học rải mọi phân tử theo chiều sâu + trục liên kết chéo:
+  // bố cục phẳng của sandbox đọc tốt ở phương vị nhà (đã kiểm chứng),
+  // nhưng camera bài học tự xoay suốt 5 bước nên tới bước 5 cảnh đã
+  // ở phương vị ngang — ba phân tử sản phẩm chiếu thành ba cục nhãn
+  // đôi chồng nhau, không đọc ra phương trình (ảnh kiểm production
+  // 2026-12-12). Tâm phân tử lệch sâu ngược nhau + trục chéo giữ ba
+  // phân tử tách bạch ở mọi phương vị.
+  const m1: Vec3 = lesson ? [-1.7, 0.2, 0.85] : [-1.55, -0.05, 0];
+  const m2: Vec3 = lesson ? [1.7, -0.2, -0.85] : [1.55, 0.05, 0];
+  const [m1h1, m1h2] = lesson ? waterHydrogensYaw(m1, 40) : waterHydrogens(m1);
+  const [m2h1, m2h2] = lesson ? waterHydrogensYaw(m2, -40) : waterHydrogens(m2);
+  const [h2a1, h2a2] = lesson
+    ? diagonalPair([-2.4, 1.1, 0.95], [0.24, 0.2, 0.18])
+    : ([[-2.75, 0.85, 0], [-2.15, 0.85, 0]] as [Vec3, Vec3]);
+  const [h2b1, h2b2] = lesson
+    ? diagonalPair([-2.4, -1.05, -0.95], [0.24, -0.2, -0.18])
+    : ([[-2.75, -1.0, 0.3], [-2.15, -1.0, 0.3]] as [Vec3, Vec3]);
+  const [o2a, o2b] = lesson
+    ? diagonalPair([2.0, 0, 0], [0.28, 0.22, 0.2])
+    : ([[1.55, 0.1, 0], [2.2, 0.1, 0]] as [Vec3, Vec3]);
   const atoms: MorphAtom[] = [
-    { symbol: "H", from: m1h1, to: [-2.75, 0.85, 0] },
-    { symbol: "H", from: m1h2, to: [-2.15, 0.85, 0] },
-    { symbol: "H", from: m2h1, to: [-2.75, -1.0, 0.3] },
-    { symbol: "H", from: m2h2, to: [-2.15, -1.0, 0.3] },
-    { symbol: "O", from: m1, to: [1.55, 0.1, 0] },
-    { symbol: "O", from: m2, to: [2.2, 0.1, 0] },
+    { symbol: "H", from: m1h1, to: h2a1 },
+    { symbol: "H", from: m1h2, to: h2a2 },
+    { symbol: "H", from: m2h1, to: h2b1 },
+    { symbol: "H", from: m2h2, to: h2b2 },
+    { symbol: "O", from: m1, to: o2a },
+    { symbol: "O", from: m2, to: o2b },
   ];
   const bonds: MorphBond[] = [
     { a: 4, b: 0, side: "reactant" },
@@ -676,17 +749,21 @@ function electrolysisMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   return { atoms, bonds };
 }
 
-function zincAcidMorph(): { atoms: MorphAtom[]; bonds: MorphBond[] } {
+function zincAcidMorph(lesson = false): { atoms: MorphAtom[]; bonds: MorphBond[] } {
   // Zn + 2HCl → ZnCl₂ + H₂. Nguyên tử: Zn (0), H×2 (1-2), Cl×2 (3-4).
   // CẢNH ĐƠN GIẢN HOÁ (gắn nhãn ở giao diện): trong dung dịch thật chỉ
   // có ion Zn²⁺, H⁺, Cl⁻ tách rời — ở đây vẽ phân tử HCl và một cụm
   // ZnCl₂ để đếm nguyên tử, chú thích dưới cảnh nói rõ điều đó.
+  // Bản bài học rải chiều sâu + trục H–H chéo như các cảnh bài học khác.
+  const [h1, h2] = lesson
+    ? diagonalPair([1.95, 0.8, -0.65], [0.24, 0.2, 0.18])
+    : ([[1.65, 0.95, 0], [2.25, 0.95, 0]] as [Vec3, Vec3]);
   const atoms: MorphAtom[] = [
-    { symbol: "Zn", from: [-2.45, 0, 0], to: [-1.15, -0.1, 0] },
-    { symbol: "H", from: [0.35, 0.9, 0], to: [1.65, 0.95, 0] },
-    { symbol: "H", from: [0.35, -0.9, 0.2], to: [2.25, 0.95, 0] },
-    { symbol: "Cl", from: [1.25, 0.9, 0], to: [-2.25, 0.55, 0] },
-    { symbol: "Cl", from: [1.25, -0.9, 0.2], to: [-0.05, -0.75, 0.15] },
+    { symbol: "Zn", from: [-2.45, 0, lesson ? 0.4 : 0], to: [-1.15, -0.1, lesson ? 0.55 : 0] },
+    { symbol: "H", from: [0.35, 0.9, lesson ? 0.6 : 0], to: h1 },
+    { symbol: "H", from: [0.35, -0.9, lesson ? -0.5 : 0.2], to: h2 },
+    { symbol: "Cl", from: [1.25, 0.9, lesson ? 0.6 : 0], to: [-2.25, 0.55, lesson ? 0.75 : 0] },
+    { symbol: "Cl", from: [1.25, -0.9, lesson ? -0.5 : 0.2], to: [-0.05, -0.75, lesson ? 0.35 : 0.15] },
   ];
   const bonds: MorphBond[] = [
     { a: 1, b: 3, side: "reactant" },
@@ -860,6 +937,7 @@ function IonicLatticeScene({
   const heroSymbolSpans = useRef<(HTMLSpanElement | null)[]>([]);
   const heroChargeSpans = useRef<(HTMLSpanElement | null)[]>([]);
   const extraSymbolSpans = useRef<(HTMLSpanElement | null)[]>([]);
+  const extraChargeSpans = useRef<(HTMLSpanElement | null)[]>([]);
   const [phase, setPhase] = useState(0);
 
   const lattice = useMemo(() => ionicLatticePoints(config), [config]);
@@ -914,10 +992,11 @@ function IonicLatticeScene({
       if (!g) return;
       const center: Vec3 = [g.position.x, g.position.y, g.position.z];
       const others = spheres.filter((s) => s.key !== `hero${i}`);
-      // Nhãn điện tích neo lệch [0,42; 0,42] và ẩn theo chính ion của
-      // nó — nếu không, điện tích của ion lớp sau ló qua khe giữa các
-      // cầu trước và chồng lên điện tích của ion lớp trước.
-      const anchor: Vec3 = [center[0] + 0.42, center[1] + 0.42, center[2]];
+      // Nhãn điện tích neo lệch [0,48; 0,48] (ngoài hẳn hình chiếu cầu
+      // bán kính ~0,5) và ẩn theo chính ion của nó — nếu không, điện
+      // tích của ion lớp sau ló qua khe giữa các cầu trước và chồng
+      // lên điện tích của ion lớp trước.
+      const anchor: Vec3 = [center[0] + 0.48, center[1] + 0.48, center[2]];
       const vis = ionLabelVisibility(
         cameraPos,
         center,
@@ -931,11 +1010,20 @@ function IonicLatticeScene({
     lattice.forEach((pt, i) => {
       if (usedLatticeIdx.has(i)) return;
       const others = spheres.filter((s) => s.key !== `extra${i}`);
-      // Nhân với độ mờ của khối mạng: nhãn hiện dần cùng cầu của nó.
-      setSpan(
-        extraSymbolSpans.current[i],
-        labelVisibility(cameraPos, pt.pos, others) * latticeFade,
+      // Ion mạng phụ cũng mang nhãn điện tích như ion gốc — trước đây
+      // chỉ 4 ion gốc có nhãn điện tích nên ion Na lớp trước (ion phụ)
+      // không hề có dấu "+" (ảnh kiểm production 2026-12-12). Cùng
+      // logic che khuất + nhân độ mờ khối mạng: nhãn hiện dần cùng cầu.
+      const anchor: Vec3 = [pt.pos[0] + 0.48, pt.pos[1] + 0.48, pt.pos[2]];
+      const vis = ionLabelVisibility(
+        cameraPos,
+        pt.pos,
+        anchor,
+        radiusOf(pt.symbol),
+        others,
       );
+      setSpan(extraSymbolSpans.current[i], vis.symbol * latticeFade);
+      setSpan(extraChargeSpans.current[i], vis.charge * latticeFade);
     });
   };
 
@@ -1017,7 +1105,7 @@ function IonicLatticeScene({
         />
       )}
       {phase >= 1 && (
-        <Html position={[0.42, 0.42, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        <Html position={[0.48, 0.48, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span
             ref={(el) => {
               heroChargeSpans.current[index] = el;
@@ -1070,15 +1158,41 @@ function IonicLatticeScene({
       <group ref={latticeRef}>
         {lattice.map((pt, i) =>
           usedLatticeIdx.has(i) ? null : (
-            <AtomBall
-              key={i}
-              symbol={pt.symbol}
-              position={pt.pos}
-              showLabel={showLabels}
-              labelSpanRef={(el) => {
-                extraSymbolSpans.current[i] = el;
-              }}
-            />
+            <group key={i}>
+              <AtomBall
+                symbol={pt.symbol}
+                position={pt.pos}
+                showLabel={showLabels}
+                labelSpanRef={(el) => {
+                  extraSymbolSpans.current[i] = el;
+                }}
+              />
+              {phase >= 1 && (
+                <Html
+                  position={[pt.pos[0] + 0.48, pt.pos[1] + 0.48, pt.pos[2]]}
+                  center
+                  zIndexRange={[10, 0]}
+                  style={{ pointerEvents: "none" }}
+                >
+                  <span
+                    ref={(el) => {
+                      extraChargeSpans.current[i] = el;
+                    }}
+                    style={{
+                      color: "#FFD84D",
+                      fontWeight: 900,
+                      fontSize: 16,
+                      textShadow:
+                        "0 1px 2px rgba(0,0,0,.9), 0 0 7px rgba(0,0,0,.65)",
+                    }}
+                  >
+                    {pt.symbol === config.cation
+                      ? config.cationCharge
+                      : config.anionCharge}
+                  </span>
+                </Html>
+              )}
+            </group>
           ),
         )}
       </group>
@@ -1439,8 +1553,9 @@ function CO2ProductScene({
   angleLabel: string;
 }) {
   const c: Vec3 = [0, 0, 0];
-  const o1: Vec3 = [-1.18, 0, 0];
-  const o2: Vec3 = [1.18, 0, 0];
+  // Trục O=C=O nghiêng chéo (vẫn thẳng 180°) để camera tự xoay tới
+  // phương vị ngang không chiếu ba nguyên tử thành một cục.
+  const [o1, o2] = diagonalPair(c, [1.0, 0.42, 0.48]);
   return (
     <group>
       <AtomBall symbol="C" position={c} showLabel={showLabels} />
@@ -1999,12 +2114,17 @@ export function LabScene({
     ) {
       return null;
     }
+    // Các bước bài học dùng bố cục rải chiều sâu (camera tự xoay suốt
+    // bài học nên bố cục phẳng của sandbox sẽ chiếu chồng ở phương vị
+    // ngang); sandbox giữ nguyên bố cục đã kiểm chứng ở phương vị nhà.
+    const lesson =
+      stage.kind === "lesson-reaction" || stage.kind === "lesson-product";
     if (sceneReactionId === "water") return waterMorph();
-    if (sceneReactionId === "carbon-dioxide") return co2Morph();
-    if (sceneReactionId === "ammonia") return ammoniaMorph();
-    if (sceneReactionId === "methane-combustion") return methaneMorph();
-    if (sceneReactionId === "electrolysis") return electrolysisMorph();
-    if (sceneReactionId === "zinc-acid") return zincAcidMorph();
+    if (sceneReactionId === "carbon-dioxide") return co2Morph(lesson);
+    if (sceneReactionId === "ammonia") return ammoniaMorph(lesson);
+    if (sceneReactionId === "methane-combustion") return methaneMorph(lesson);
+    if (sceneReactionId === "electrolysis") return electrolysisMorph(lesson);
+    if (sceneReactionId === "zinc-acid") return zincAcidMorph(lesson);
     return null;
   }, [stage, sceneReactionId]);
   const pathBox = useMemo(() => {
