@@ -963,7 +963,6 @@
     "railTitle": "The scale journey",
     "railSubtitle": "Tap a station to jump straight to the experience at that scale.",
     "railHint": "Swipe to move · Tap a point to explore",
-    "railZoomLink": "Travel the whole Zoom Journey",
     "nodes": {
       "atom": { "name": "Atom", "scale": "10⁻¹⁰ m" },
       "dna": { "name": "DNA", "scale": "2 nm" },

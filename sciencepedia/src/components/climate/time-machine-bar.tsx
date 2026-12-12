@@ -89,7 +89,7 @@ export function TimeMachineBar({
             type="button"
             onClick={step(-1)}
             aria-label={t("stepBack")}
-            className="grid size-8 place-items-center rounded-full border border-white/15 text-white/75 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none"
+            className="grid size-11 place-items-center rounded-full border border-white/15 text-white/75 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:size-8"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -97,7 +97,7 @@ export function TimeMachineBar({
             type="button"
             onClick={step(1)}
             aria-label={t("stepForward")}
-            className="grid size-8 place-items-center rounded-full border border-white/15 text-white/75 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none"
+            className="grid size-11 place-items-center rounded-full border border-white/15 text-white/75 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:size-8"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -106,7 +106,7 @@ export function TimeMachineBar({
         <div className="min-w-0 flex-1">
         <div
           ref={trackRef}
-          className="relative h-10 touch-none select-none"
+          className="relative h-11 touch-none select-none lg:h-10"
           onPointerDown={handlePointer}
           onPointerMove={handlePointer}
         >

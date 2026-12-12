@@ -17,11 +17,7 @@ import {
   type ScenarioKey,
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
-import {
-  BOTTOM_BAR_STICKY,
-  PANEL_DARK,
-  STAGE_DARK,
-} from "@/components/tools/shell-kit";
+import { PANEL_DARK, STAGE_DARK } from "@/components/tools/shell-kit";
 import { GlobeViewer } from "./globe-viewer";
 import { StagePanel } from "./stage-panel";
 import { TimeMachineBar, type Speed } from "./time-machine-bar";
@@ -178,6 +174,10 @@ export function ClimateExperience() {
           })
         : t("stage.scenarioPrompt");
 
+  const layerCaption = LAYER_IDS.filter((id) => layers[id])
+    .map((id) => t(`layers.${id}.caption`))
+    .join(" ");
+
   const ctx: ClimateCtx = {
     year,
     scenario,
@@ -206,7 +206,7 @@ export function ClimateExperience() {
         <div className="flex items-center gap-3 sm:gap-4">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-white/70 transition hover:text-white"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm whitespace-nowrap text-white/70 transition hover:text-white lg:min-h-0"
           >
             <ArrowLeft className="size-4" />
             Sciencepedia
@@ -223,17 +223,26 @@ export function ClimateExperience() {
             type="button"
             onClick={() => setSourcesOpen(true)}
             aria-label={t("sourcesButton")}
-            className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[13px] whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[13px] whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white lg:min-h-0"
           >
             <Database className="size-3.5" />
             <span className="hidden sm:inline">{t("sourcesButton")}</span>
           </button>
         </div>
 
-        {/* Bảng điều khiển */}
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1.25fr_0.85fr]">
-          <div className="relative min-h-[380px] overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:min-h-[540px]">
-            <div className="absolute inset-0">
+        {/* Bảng điều khiển. Dưới lg thứ tự dọc là: sân khấu địa cầu →
+            thanh thời gian → thẻ chương/số liệu, để thanh năm nằm trong
+            luồng ngay dưới mô hình thay vì dính đáy che chương và bị
+            thanh tab dưới cắt mất (ảnh chụp điện thoại thật
+            2026-12-12). Từ lg giữ nguyên lưới hai cột + thanh thời gian
+            dính đáy toàn bề ngang. */}
+        <div className="mt-5 flex flex-col gap-5 lg:grid lg:grid-cols-[1.25fr_0.85fr]">
+          {/* Sân khấu: dưới lg là cột dọc — hàng năm/anomaly, hàng chip
+              lớp, rồi mới tới vùng địa cầu riêng; không chữ/nút nào vẽ
+              đè lên đĩa địa cầu. Từ lg các khối ấy quay về overlay góc
+              sân khấu như cũ. */}
+          <div className="relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]">
+            <div className="relative order-3 mt-3 h-[380px] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
               <GlobeViewer
                 tempVsPI={globeTemp}
                 showTemp={layers.temperature}
@@ -246,18 +255,18 @@ export function ClimateExperience() {
                 webglUnsupportedLabel={t("stage.webglUnsupported")}
               />
             </div>
-            <div className="pointer-events-none absolute top-4 right-5 text-right">
-              <p className="text-5xl font-extrabold tracking-tight text-white tabular-nums">
+            <div className="pointer-events-none order-1 flex items-start justify-between gap-4 px-4 pt-4 lg:absolute lg:top-4 lg:right-5 lg:block lg:px-0 lg:pt-0 lg:text-right">
+              <p className="text-4xl font-extrabold tracking-tight text-white tabular-nums lg:text-5xl">
                 {year}
               </p>
-              <p aria-live="polite" className="mt-1 max-w-[240px] text-xs leading-snug text-white/70">
+              <p aria-live="polite" className="max-w-[190px] text-right text-xs leading-snug text-white/70 lg:mt-1 lg:max-w-[240px]">
                 {yearReadout}
               </p>
             </div>
-            {/* Hàng nút lớp ở GÓC TRÊN sân khấu: đáy sân khấu là vùng
-                thanh thời gian dính đáy trượt qua khi cuộn, để nút ở đó
-                là bị che đúng lúc người xem đang đọc các chương. */}
-            <div className="absolute top-4 left-4 flex max-w-[70%] flex-wrap gap-1.5">
+            {/* Hàng nút lớp: dưới lg là hàng ngang riêng phía trên vùng
+                địa cầu (cuộn ngang nếu hẹp), không đè lên mô hình; từ
+                lg quay về góc trên trái sân khấu như cũ. */}
+            <div className="order-2 flex gap-1.5 overflow-x-auto px-4 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:absolute lg:top-4 lg:left-4 lg:max-w-[70%] lg:flex-wrap lg:overflow-visible lg:px-0 lg:pt-0">
               {LAYER_IDS.map((id) => {
                 const Icon = LAYER_ICONS[id];
                 const on = layers[id];
@@ -268,7 +277,7 @@ export function ClimateExperience() {
                     onClick={() => toggleLayer(id)}
                     aria-pressed={on}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none",
+                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
                       on
                         ? "border-sky-400/60 bg-sky-400/20 text-white"
                         : "border-white/15 bg-black/45 text-white/70 hover:text-white",
@@ -280,14 +289,14 @@ export function ClimateExperience() {
                 );
               })}
             </div>
-            <p className="pointer-events-none absolute right-5 bottom-4 hidden max-w-[38%] text-right text-[11px] leading-snug text-white/70 md:block">
-              {LAYER_IDS.filter((id) => layers[id])
-                .map((id) => t(`layers.${id}.caption`))
-                .join(" ")}
-            </p>
+            {layerCaption && (
+              <p className="pointer-events-none order-4 px-4 pt-1 pb-4 text-[11px] leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
+                {layerCaption}
+              </p>
+            )}
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="order-3 flex flex-col gap-4 lg:order-none">
             <div className={cn(PANEL_DARK, "p-5")}>
               <p className="text-[11.5px] font-extrabold tracking-[0.16em] text-sky-400">
                 {tc(`ch${activeChapter}.kicker`)}
@@ -315,7 +324,7 @@ export function ClimateExperience() {
                   onClick={() => activateChapter(n)}
                   aria-current={activeChapter === n}
                   className={cn(
-                    "flex-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none",
+                    "min-h-11 flex-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0",
                     activeChapter === n
                       ? "border-sky-400/55 bg-sky-400/[0.14] text-white"
                       : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
@@ -326,19 +335,23 @@ export function ClimateExperience() {
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Thanh thời gian — dính đáy khi đọc các chương */}
-        <div className={cn(BOTTOM_BAR_STICKY, "mt-5")}>
-          <TimeMachineBar
-            year={year}
-            onYearChange={setYear}
-            playing={playing}
-            onTogglePlay={togglePlay}
-            speed={speed}
-            onSpeedChange={setSpeed}
-            scenario={scenario}
-          />
+          {/* Thanh thời gian: dưới lg là hàng riêng trong luồng ngay
+              dưới sân khấu (order-2) — không dính đáy nên không che thẻ
+              chương và không bị thanh tab dưới (fixed, cao 56px + vùng
+              an toàn) cắt mất thanh trượt; cuộn trang là đưa được trọn
+              thanh lên trên thanh tab. Từ lg giữ dính đáy như cũ. */}
+          <div className="order-2 lg:sticky lg:bottom-3 lg:z-30 lg:order-none lg:col-span-2">
+            <TimeMachineBar
+              year={year}
+              onYearChange={setYear}
+              playing={playing}
+              onTogglePlay={togglePlay}
+              speed={speed}
+              onSpeedChange={setSpeed}
+              scenario={scenario}
+            />
+          </div>
         </div>
 
         <ClimateChapters ctx={ctx} />
