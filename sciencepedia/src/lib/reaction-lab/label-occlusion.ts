@@ -46,8 +46,7 @@ export function labelVisibility(
     const t = rx * ux + ry * uy + rz * uz;
     // Cầu sau camera, hoặc tâm cầu ở sau điểm neo nhãn: không che.
     // (Nhãn ký hiệu neo tại tâm ion của chính nó nên ion đó phải được
-    // loại khỏi danh sách che ở phía gọi; nhãn điện tích neo lệch ngoài
-    // mặt cầu nên cầu của chính nó vẫn tính — xoay ra sau là nó bị che.)
+    // loại khỏi danh sách che ở phía gọi.)
     if (t <= 0 || t >= dist) continue;
     const perpSq = rx * rx + ry * ry + rz * rz - t * t;
     const perp = Math.sqrt(Math.max(0, perpSq));
@@ -65,25 +64,63 @@ export function labelVisibility(
  * Độ hiện của cặp nhãn (ký hiệu + điện tích) của một ion.
  * `occluders` là các cầu KHÁC (không gồm chính ion này).
  *
- * Nhãn điện tích neo lệch khỏi tâm ion nên có thể "ló" qua khe giữa
- * các cầu phía trước ngay cả khi ion của nó bị che hẳn — và chiếu
- * trùng lên nhãn điện tích của ion phía trước (2+ chồng 2−). Vì vậy
- * nhãn điện tích ẩn theo chính ion của nó: tâm ion bị che tới đâu,
- * điện tích mờ tới đó, ngoài phần bị các cầu (kể cả cầu của chính nó
- * khi camera xoay ra sau) che trực tiếp tại điểm neo.
+ * Nhãn điện tích neo trong KHÔNG GIAN MÀN HÌNH (xem
+ * `chargeSuperscriptOffsetPx`): chiếu tâm ion lên màn hình rồi lệch
+ * lên-phải khoảng một bán kính cầu đã chiếu, như dấu mũ đánh máy.
+ * Neo cố định trong không gian 3D (bản cũ lệch [0,48; 0,48] theo trục
+ * thế giới) không bao giờ bền: camera tự xoay thì điểm neo quay ra
+ * sau hình chiếu cầu của chính ion đó, và logic che khuất mờ nó đi —
+ * dấu "+" của Na lớp trước chỉ còn ló một mẩu ở mép trên cầu, dấu "−"
+ * của Cl mất hẳn (ảnh kiểm production 2026-12-12, sau hai vòng tăng
+ * tương phản/độ lệch vẫn không đọc được). Neo màn hình thì theo cấu
+ * trúc không thể nấp sau cầu của chính nó ở bất kỳ phương vị nào, nên
+ * độ hiện của điện tích chỉ còn theo chính ion: ion bị che tới đâu,
+ * cả ký hiệu lẫn điện tích mờ tới đó (giữ nguyên chống xuyên lớp sau
+ * của vòng sửa đầu).
  */
 export function ionLabelVisibility(
   cameraPos: Vec3Tuple,
   ionCenter: Vec3Tuple,
-  chargeAnchor: Vec3Tuple | null,
-  ownRadius: number,
   occluders: OccluderSphere[],
 ): { symbol: number; charge: number } {
   const symbol = labelVisibility(cameraPos, ionCenter, occluders);
-  if (!chargeAnchor) return { symbol, charge: 0 };
-  const anchorVisibility = labelVisibility(cameraPos, chargeAnchor, [
-    ...occluders,
-    { center: ionCenter, radius: ownRadius },
-  ]);
-  return { symbol, charge: Math.min(symbol, anchorVisibility) };
+  return { symbol, charge: symbol };
+}
+
+/**
+ * Bán kính (px) của hình chiếu một cầu bán kính `radiusWorld` ở cự ly
+ * `distance` từ camera, góc nhìn dọc `fovDeg`, khung cao
+ * `viewportHeightPx`. Dùng góc trương thật của cầu
+ * (tan(asin(r/d))) thay vì xấp xỉ r/d — hai công thức chỉ lệch nhau
+ * khi cầu rất gần camera, đúng lúc nhãn cần neo chính xác nhất.
+ */
+export function projectedRadiusPx(
+  radiusWorld: number,
+  distance: number,
+  fovDeg: number,
+  viewportHeightPx: number,
+): number {
+  if (distance <= radiusWorld) return viewportHeightPx;
+  const tanHalfFov = Math.tan(((fovDeg / 2) * Math.PI) / 180);
+  const tanAngularRadius = Math.tan(Math.asin(radiusWorld / distance));
+  return (tanAngularRadius / tanHalfFov) * (viewportHeightPx / 2);
+}
+
+/** Khoảng hở (px) từ mép hình chiếu cầu tới tâm nhãn điện tích. */
+export const CHARGE_LABEL_CLEARANCE_PX = 6;
+
+/**
+ * Lệch màn hình (px) của nhãn điện tích so với tâm ion đã chiếu:
+ * lên-phải theo đường chéo 45°, tâm nhãn cách tâm ion đúng một bán
+ * kính đã chiếu + khoảng hở — tức tâm nhãn luôn nằm NGOÀI hình chiếu
+ * cầu của chính ion, ở mọi phương vị camera và mọi mức zoom. Đây là
+ * bất biến mà neo 3D cố định không giữ được khi camera tự xoay.
+ */
+export function chargeSuperscriptOffsetPx(radiusPx: number): {
+  x: number;
+  y: number;
+} {
+  const component =
+    (radiusPx + CHARGE_LABEL_CLEARANCE_PX) * Math.SQRT1_2;
+  return { x: component, y: -component };
 }
