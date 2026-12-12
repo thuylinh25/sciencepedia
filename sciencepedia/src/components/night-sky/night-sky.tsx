@@ -49,6 +49,14 @@ import {
   type SkyLocation,
 } from "@/lib/night-sky/locations";
 import {
+  customLocationFromCoordinates,
+  customLocationLabel,
+  loadSavedSkyLocation,
+  persistSkyLocation,
+  resolveInitialLocation,
+  type CustomSkyLocation,
+} from "@/lib/night-sky/location-preference";
+import {
   PLANET_BODIES,
   bodyMagnitudeDistance,
   compassFor,
@@ -239,9 +247,13 @@ import {
  * thành động. Toạ độ định vị KHÔNG bao giờ lên URL: liên kết chia sẻ chỉ
  * mang nơi danh mục, không mang vị trí cá nhân của người đọc.
  *
- * "Vị trí của tôi" không bao giờ tự chạy khi mở trang: quyền vị trí chỉ
- * xin khi người đọc bấm nút, và bị từ chối thì giữ nguyên nơi đang chọn
- * kèm một dòng ghi chú nhỏ — không hộp thoại, không chặn thao tác khác.
+ * Nơi quan sát khi mở trang theo thứ tự: `?loc` của liên kết chia sẻ,
+ * lựa chọn đã lưu trong localStorage, định vị trình duyệt (chỉ xin quyền
+ * khi chưa có hai nguồn trên — Linh ở Việt Trì từng bị mở mặc định Hà Nội
+ * mãi, 2026-12-12), cuối cùng mặc định Hà Nội nếu bị từ chối/không hỗ
+ * trợ. Lựa chọn thủ công và toạ độ định vị được lưu lại trong chính trình
+ * duyệt này; toạ độ không lên URL và không gửi máy chủ. Chi tiết thứ tự
+ * và ngưỡng gắn nhãn thành phố gần nhất ở `location-preference.ts`.
  */
 
 type Observer = Pick<SkyLocation, "lat" | "lon" | "tz"> & { label: string };
@@ -331,7 +343,11 @@ export function NightSky() {
   const isEnglish = locale === "en";
 
   const [locationId, setLocationId] = useState(DEFAULT_LOCATION.id);
-  const [custom, setCustom] = useState<Observer | null>(null);
+  const [custom, setCustom] = useState<CustomSkyLocation | null>(null);
+  /* Đã quyết định xong nguồn nơi quan sát lúc mở trang chưa — cổng cho
+     hiệu ứng ghi URL, tránh ghi đè `?loc`/nơi đã lưu bằng mặc định Hà Nội
+     trong khung hình đầu tiên. */
+  const [locationResolved, setLocationResolved] = useState(false);
   const [time, setTime] = useState(() => new Date());
   const [geoNote, setGeoNote] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
@@ -711,7 +727,12 @@ export function NightSky() {
 
   const observer: Observer =
     locationId === "custom" && custom
-      ? custom
+      ? {
+          lat: custom.lat,
+          lon: custom.lon,
+          tz: custom.tz,
+          label: customLocationLabel(custom, isEnglish, t("yourLocation")),
+        }
       : (() => {
           const found = findSkyLocation(locationId) ?? DEFAULT_LOCATION;
           return {
@@ -723,24 +744,87 @@ export function NightSky() {
         })();
   const tz = observer.tz;
 
-  /* Đọc trạng thái từ URL một lần lúc mount: liên kết chia sẻ phải mở
-     đúng nơi + lúc người gửi đang xem. */
+  /* Áp một vị trí định vị: tính trời theo toạ độ thật, nhãn theo thành
+     phố đủ gần (nếu có) hoặc nhãn chung, và lưu lại để lần mở sau không
+     phải xin quyền lại. */
+  const applyCustomLocation = useCallback((next: CustomSkyLocation) => {
+    setCustom(next);
+    setLocationId("custom");
+    persistSkyLocation(window.localStorage, { kind: "custom", ...next });
+  }, []);
+
+  /* Xin định vị trình duyệt. Dùng chung cho lần mở đầu tiên (chưa có
+     ?loc/lựa chọn đã lưu) và nút "Vị trí của tôi". Bị từ chối/không hỗ
+     trợ/hết thời gian thì giữ nguyên nơi đang đứng (mặc định Hà Nội ở
+     lần đầu) kèm ghi chú nhỏ — không chặn trang. */
+  const requestGeolocation = useCallback(() => {
+    if (!("geolocation" in navigator)) {
+      setGeoNote(t("geoUnsupported"));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        setGeoNote(null);
+        setActiveMoment(null);
+        applyCustomLocation(
+          customLocationFromCoordinates(
+            position.coords.latitude,
+            position.coords.longitude,
+            browserTimeZone(),
+          ),
+        );
+      },
+      () => {
+        setLocating(false);
+        setGeoNote(t("geoDenied"));
+      },
+      { timeout: 10_000 },
+    );
+  }, [applyCustomLocation, t]);
+
+  /* Quyết định nơi quan sát một lần lúc mount theo thứ tự ở
+     location-preference.ts: ?loc > đã lưu > định vị > mặc định Hà Nội.
+     Liên kết chia sẻ mở đúng nơi người gửi đang xem nhưng không ghi đè
+     lựa chọn đã lưu của người nhận. */
+  const initialLocationDoneRef = useRef(false);
   useEffect(() => {
+    if (initialLocationDoneRef.current) return;
+    initialLocationDoneRef.current = true;
     const params = new URLSearchParams(window.location.search);
-    const loc = params.get("loc");
-    if (loc && findSkyLocation(loc)) setLocationId(loc);
+    const decision = resolveInitialLocation({
+      locParam: params.get("loc"),
+      saved: loadSavedSkyLocation(window.localStorage),
+    });
+    if (decision.source === "url") {
+      setLocationId(decision.id);
+    } else if (decision.source === "saved") {
+      if (decision.saved.kind === "preset") {
+        setLocationId(decision.saved.id);
+      } else {
+        const { kind: _kind, ...savedCustom } = decision.saved;
+        setCustom(savedCustom);
+        setLocationId("custom");
+      }
+    } else {
+      setLocationId(decision.fallbackId);
+      requestGeolocation();
+    }
+    setLocationResolved(true);
     const rawTime = params.get("t");
     if (rawTime) {
       const parsed = new Date(rawTime);
       if (!Number.isNaN(parsed.getTime())) setTime(parsed);
     }
-  }, []);
+  }, [requestGeolocation]);
 
   /* Ghi trạng thái lên URL để nút Chia sẻ luôn chép đúng khung cảnh.
      Ghi tối đa một lần mỗi phút: dòng thời gian đang chạy đổi `time` mười
      lần mỗi giây, mà URL chỉ cần đúng tới phút là đủ cho một liên kết. */
   const lastUrlWriteRef = useRef("");
   useEffect(() => {
+    if (!locationResolved) return;
     const writeKey = `${locationId}|${Math.floor(time.getTime() / 60_000)}`;
     if (lastUrlWriteRef.current === writeKey) return;
     lastUrlWriteRef.current = writeKey;
@@ -749,7 +833,7 @@ export function NightSky() {
     else url.searchParams.set("loc", locationId);
     url.searchParams.set("t", time.toISOString());
     window.history.replaceState(null, "", url);
-  }, [locationId, time]);
+  }, [locationId, locationResolved, time]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1615,32 +1699,30 @@ export function NightSky() {
     [selectObject, selectShower],
   );
 
-  const useMyLocation = useCallback(() => {
-    if (!("geolocation" in navigator)) {
-      setGeoNote(t("geoUnsupported"));
-      return;
-    }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating(false);
-        setGeoNote(null);
-        setActiveMoment(null);
-        setCustom({
-          lat: position.coords.latitude,
-          lon: position.coords.longitude,
-          tz: browserTimeZone(),
-          label: t("yourLocation"),
+  const useMyLocation = requestGeolocation;
+
+  /* Người đọc tự chọn nơi trong danh sách: lưu lại để lần mở sau khôi
+     phục đúng nơi này thay vì quay về mặc định/xin định vị lại. */
+  const chooseLocation = useCallback(
+    (value: string) => {
+      setLocationId(value);
+      setActiveMoment(null);
+      if (value === "custom") {
+        if (custom) {
+          persistSkyLocation(window.localStorage, {
+            kind: "custom",
+            ...custom,
+          });
+        }
+      } else if (findSkyLocation(value)) {
+        persistSkyLocation(window.localStorage, {
+          kind: "preset",
+          id: value,
         });
-        setLocationId("custom");
-      },
-      () => {
-        setLocating(false);
-        setGeoNote(t("geoDenied"));
-      },
-      { timeout: 10_000 },
-    );
-  }, [t]);
+      }
+    },
+    [custom],
+  );
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) {
@@ -2423,10 +2505,7 @@ export function NightSky() {
       >
         <Select
           value={locationId}
-          onValueChange={(value) => {
-            setLocationId(value);
-            setActiveMoment(null);
-          }}
+          onValueChange={chooseLocation}
         >
           <SelectTrigger
             aria-label={t("locationLabel")}
@@ -2441,7 +2520,7 @@ export function NightSky() {
               </SelectItem>
             ))}
             {custom && (
-              <SelectItem value="custom">{custom.label}</SelectItem>
+              <SelectItem value="custom">{customLocationLabel(custom, isEnglish, t("yourLocation"))}</SelectItem>
             )}
           </SelectContent>
         </Select>
@@ -2493,10 +2572,7 @@ export function NightSky() {
         <div className="flex flex-wrap items-center gap-2">
           <Select
             value={locationId}
-            onValueChange={(value) => {
-              setLocationId(value);
-              setActiveMoment(null);
-            }}
+            onValueChange={chooseLocation}
           >
             <SelectTrigger
               aria-label={t("locationLabel")}
@@ -2511,7 +2587,7 @@ export function NightSky() {
                 </SelectItem>
               ))}
               {custom && (
-                <SelectItem value="custom">{custom.label}</SelectItem>
+                <SelectItem value="custom">{customLocationLabel(custom, isEnglish, t("yourLocation"))}</SelectItem>
               )}
             </SelectContent>
           </Select>
