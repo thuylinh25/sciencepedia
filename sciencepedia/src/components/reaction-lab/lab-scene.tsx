@@ -12,7 +12,11 @@ import { orbitFitDistance, spheresBox } from "@/lib/camera-fit";
 import type { Vec3Like } from "@/lib/camera-fit";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
 import type { BondOrder } from "@/lib/reaction-lab/build";
-import { ionLabelVisibility } from "@/lib/reaction-lab/label-occlusion";
+import {
+  chargeSuperscriptOffsetPx,
+  ionLabelVisibility,
+  projectedRadiusPx,
+} from "@/lib/reaction-lab/label-occlusion";
 import type { OccluderSphere } from "@/lib/reaction-lab/label-occlusion";
 
 /**
@@ -963,7 +967,12 @@ function IonicLatticeScene({
    * trước (cầu trước mang hai nhãn, nhãn điện tích nhập vào nhau).
    * Mỗi khung hình, mờ/ẩn nhãn nào bị cầu phía trước che.
    */
-  const applyLabelOcclusion = (cameraPos: Vec3, latticeFade: number) => {
+  const applyLabelOcclusion = (
+    cameraPos: Vec3,
+    latticeFade: number,
+    fovDeg: number,
+    viewportHeightPx: number,
+  ) => {
     const heroGroups = [cation1.current, cation2.current, anion1.current, anion2.current];
     const heroSymbols = [config.cation, config.cation, config.anion, config.anion];
     const spheres: (OccluderSphere & { key: string })[] = [];
@@ -988,24 +997,39 @@ function IonicLatticeScene({
       el.style.opacity = String(v);
       el.style.visibility = v <= 0.01 ? "hidden" : "visible";
     };
+    // Nhãn điện tích neo tại tâm ion rồi lệch trong KHÔNG GIAN MÀN
+    // HÌNH lên-phải khoảng một bán kính cầu đã chiếu (dấu mũ đánh
+    // máy). Neo 3D cố định [0,48; 0,48] của bản trước quay ra sau
+    // hình chiếu cầu khi camera tự xoay nên dấu +/− lớp trước bị
+    // chính cầu của nó che mờ — hai vòng tăng tương phản/độ lệch
+    // không cứu được (ảnh kiểm production 2026-12-12). Neo màn hình
+    // không thể nấp sau cầu ở bất kỳ phương vị nào; độ mờ vẫn theo
+    // che khuất của chính ion nên lớp sau không xuyên qua lớp trước.
+    const placeCharge = (
+      el: HTMLSpanElement | null,
+      center: Vec3,
+      symbol: string,
+      v: number,
+    ) => {
+      setSpan(el, v);
+      if (!el) return;
+      const distance = Math.hypot(
+        center[0] - cameraPos[0],
+        center[1] - cameraPos[1],
+        center[2] - cameraPos[2],
+      );
+      const offset = chargeSuperscriptOffsetPx(
+        projectedRadiusPx(radiusOf(symbol), distance, fovDeg, viewportHeightPx),
+      );
+      el.style.transform = `translate(${offset.x.toFixed(1)}px, ${offset.y.toFixed(1)}px)`;
+    };
     heroGroups.forEach((g, i) => {
       if (!g) return;
       const center: Vec3 = [g.position.x, g.position.y, g.position.z];
       const others = spheres.filter((s) => s.key !== `hero${i}`);
-      // Nhãn điện tích neo lệch [0,48; 0,48] (ngoài hẳn hình chiếu cầu
-      // bán kính ~0,5) và ẩn theo chính ion của nó — nếu không, điện
-      // tích của ion lớp sau ló qua khe giữa các cầu trước và chồng
-      // lên điện tích của ion lớp trước.
-      const anchor: Vec3 = [center[0] + 0.48, center[1] + 0.48, center[2]];
-      const vis = ionLabelVisibility(
-        cameraPos,
-        center,
-        anchor,
-        radiusOf(heroSymbols[i]),
-        others,
-      );
+      const vis = ionLabelVisibility(cameraPos, center, others);
       setSpan(heroSymbolSpans.current[i], vis.symbol);
-      setSpan(heroChargeSpans.current[i], vis.charge);
+      placeCharge(heroChargeSpans.current[i], center, heroSymbols[i], vis.charge);
     });
     lattice.forEach((pt, i) => {
       if (usedLatticeIdx.has(i)) return;
@@ -1014,16 +1038,14 @@ function IonicLatticeScene({
       // chỉ 4 ion gốc có nhãn điện tích nên ion Na lớp trước (ion phụ)
       // không hề có dấu "+" (ảnh kiểm production 2026-12-12). Cùng
       // logic che khuất + nhân độ mờ khối mạng: nhãn hiện dần cùng cầu.
-      const anchor: Vec3 = [pt.pos[0] + 0.48, pt.pos[1] + 0.48, pt.pos[2]];
-      const vis = ionLabelVisibility(
-        cameraPos,
-        pt.pos,
-        anchor,
-        radiusOf(pt.symbol),
-        others,
-      );
+      const vis = ionLabelVisibility(cameraPos, pt.pos, others);
       setSpan(extraSymbolSpans.current[i], vis.symbol * latticeFade);
-      setSpan(extraChargeSpans.current[i], vis.charge * latticeFade);
+      placeCharge(
+        extraChargeSpans.current[i],
+        pt.pos,
+        pt.symbol,
+        vis.charge * latticeFade,
+      );
     });
   };
 
@@ -1080,6 +1102,8 @@ function IonicLatticeScene({
     applyLabelOcclusion(
       [state.camera.position.x, state.camera.position.y, state.camera.position.z],
       latticeFade,
+      (state.camera as THREE.PerspectiveCamera).fov ?? 40,
+      state.size.height,
     );
   });
 
@@ -1105,12 +1129,16 @@ function IonicLatticeScene({
         />
       )}
       {phase >= 1 && (
-        <Html position={[0.48, 0.48, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        <Html position={[0, 0, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span
             ref={(el) => {
               heroChargeSpans.current[index] = el;
             }}
             style={{
+              display: "inline-block",
+              // Vị trí đầu trước khung hình đầu tiên; sau đó
+              // applyLabelOcclusion đặt lại theo bán kính đã chiếu.
+              transform: "translate(30px, -30px)",
               color: "#FFD84D",
               fontWeight: 900,
               fontSize: 16,
@@ -1169,7 +1197,7 @@ function IonicLatticeScene({
               />
               {phase >= 1 && (
                 <Html
-                  position={[pt.pos[0] + 0.48, pt.pos[1] + 0.48, pt.pos[2]]}
+                  position={pt.pos}
                   center
                   zIndexRange={[10, 0]}
                   style={{ pointerEvents: "none" }}
@@ -1179,6 +1207,8 @@ function IonicLatticeScene({
                       extraChargeSpans.current[i] = el;
                     }}
                     style={{
+                      display: "inline-block",
+                      transform: "translate(30px, -30px)",
                       color: "#FFD84D",
                       fontWeight: 900,
                       fontSize: 16,
