@@ -3214,30 +3214,36 @@ export function NightSky() {
                 </div>
               </div>
 
-              {/* Trạng thái/ghi công ảnh nền ở góc dưới-trái bản đồ:
-                  đang tải thì hiện dòng chờ, ảnh về thì thay bằng
-                  dòng ghi công (CC BY 4.0 bắt buộc ghi nguồn). Mockup
-                  đặt ở góc dưới-phải, nhưng ở trang thật góc đó là
-                  đồng hồ HUD nên dòng này nằm ở góc dưới-trái (thẻ
-                  tour khi chạy sẽ đè lên, z-20 > z-10). */}
+              {/* Trạng thái/ghi công ảnh nền (CC BY 4.0 bắt buộc ghi
+                  nguồn, luôn hiện khi ảnh hiện). Desktop: góc dưới-trái
+                  khung trời như cũ. Điện thoại: KHÔNG nổi giữa trời nữa
+                  — Linh chụp 2026-12-12 thấy dòng ghi công lơ lửng trên
+                  sheet ở bottom 9.5rem; bản mobile nằm trong hàng tiêu
+                  đề của sheet (xem nút tay cầm bên dưới), còn ở đây chỉ
+                  còn bản toàn màn hình, sát trên sàn điều khiển, vì lúc
+                  đó sheet biến mất. */}
               {photoLoading && (
-                <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:bottom-3">
+                <div
+                  className={cn(
+                    "pointer-events-none absolute left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]",
+                    isFullscreen
+                      ? "bottom-[4.75rem]"
+                      : "hidden lg:block lg:bottom-3",
+                  )}
+                >
                   {t("photoLoading")}
                 </div>
               )}
               {photoActive && (
                 <>
-                  {/* Bản đầy đủ từ màn sm trở lên; màn hẹp dùng bản
-                      rút gọn — bản dài chạy sang phải đè lên đồng hồ
-                      HUD ở góc dưới-phải (mockup Linh duyệt
-                      2026-12-04). Ghi công đầy đủ vẫn còn ở NOTICE
-                      và đoạn ghi công dưới khung. */}
-                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 hidden text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:block lg:bottom-3">
+                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:block">
                     {t("photoCredit")}
                   </div>
-                  <div className="pointer-events-none absolute bottom-[9.5rem] left-3 z-10 text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:hidden lg:bottom-3">
-                    {t("photoCreditShort")}
-                  </div>
+                  {isFullscreen && (
+                    <div className="pointer-events-none absolute bottom-[4.75rem] left-3 z-10 text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:hidden">
+                      {t("photoCreditShort")}
+                    </div>
+                  )}
                 </>
               )}
 
@@ -3756,18 +3762,30 @@ export function NightSky() {
             }}
           >
             <span className="mx-auto mt-2 block h-1.5 w-10 rounded-full bg-muted-foreground/40" />
-            <span className="block truncate px-4 pt-1.5 pb-2.5 text-left text-xs font-medium text-muted-foreground">
-              {learnOpen
-                ? t("learnTitle")
-                : selected
-                  ? isEnglish
-                    ? selected.nameEn
-                    : selected.nameVi
-                  : selectedShower
+            {/* Hàng tiêu đề sheet: trái là tiêu đề panel, phải là ghi
+                công ảnh nền bản rút gọn — luôn hiện ở mọi nấc sheet,
+                không còn nổi giữa trời trên điện thoại (Linh,
+                2026-12-12). Toàn màn hình sheet biến mất nên bản ghi
+                công trong khung trời đảm nhiệm lúc đó. */}
+            <span className="flex items-baseline gap-3 px-4 pt-1.5 pb-2.5">
+              <span className="min-w-0 flex-1 truncate text-left text-xs font-medium text-muted-foreground">
+                {learnOpen
+                  ? t("learnTitle")
+                  : selected
                     ? isEnglish
-                      ? selectedShower.shower.nameEn
-                      : selectedShower.shower.nameVi
-                    : t("visibleNow")}
+                      ? selected.nameEn
+                      : selected.nameVi
+                    : selectedShower
+                      ? isEnglish
+                        ? selectedShower.shower.nameEn
+                        : selectedShower.shower.nameVi
+                      : t("visibleNow")}
+              </span>
+              {(photoActive || photoLoading) && (
+                <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground/80">
+                  {photoActive ? t("photoCreditShort") : t("photoLoading")}
+                </span>
+              )}
             </span>
           </button>
 
