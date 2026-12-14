@@ -17,6 +17,8 @@ export type SeedArticle = {
   categorySlug: string;
   tagSlugs: string[];
   featured?: boolean;
+  /** Loại bài (P2-2); vắng = CONCEPT. */
+  articleType?: "CONCEPT" | "PROFILE" | "PHENOMENON" | "METHOD" | "NEWS";
   seoKeywords?: string;
   sources?: SeedSource[];
 };

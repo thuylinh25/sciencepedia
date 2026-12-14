@@ -80,6 +80,7 @@ const FIELD_ORDER: (keyof ArticleInput)[] = [
   "sketchfabModelId",
   "tagIds",
   "status",
+  "articleType",
   "featured",
 ];
 
@@ -102,6 +103,7 @@ export function ArticleForm({
 }) {
   const t = useTranslations("admin");
   const tStatus = useTranslations("status");
+  const tSearch = useTranslations("search");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [preview, setPreview] = useState(false);
@@ -752,6 +754,41 @@ export function ArticleForm({
                   {errors.categoryId.message}
                 </p>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="articleType">{tSearch("articleType")}</Label>
+              <Controller
+                control={control}
+                name="articleType"
+                render={({ field }) => (
+                  <Select
+                    value={field.value ?? "CONCEPT"}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="articleType">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="CONCEPT">
+                        {tSearch("typeConcept")}
+                      </SelectItem>
+                      <SelectItem value="PROFILE">
+                        {tSearch("typeProfile")}
+                      </SelectItem>
+                      <SelectItem value="PHENOMENON">
+                        {tSearch("typePhenomenon")}
+                      </SelectItem>
+                      <SelectItem value="METHOD">
+                        {tSearch("typeMethod")}
+                      </SelectItem>
+                      <SelectItem value="NEWS">
+                        {tSearch("typeNews")}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="flex items-center justify-between">

@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 
 import { slugify } from "../src/lib/utils";
+import { GLOSSARY_LABELS } from "../src/lib/glossary-labels";
 
 /**
  * Đồng bộ `prisma/seed-data/glossary.json` sang bảng `GlossaryTerm`.
@@ -74,7 +75,9 @@ const entrySchema = z
     fullDef: z.string().nullable().optional(),
     fullDefEn: z.string().nullable().optional(),
     aliases: z.array(z.string()).default([]),
-    category: z.string().nullable().optional(),
+    // Whitelist nhãn ngành (P2-2) — nhãn ngoài danh sách chặn seed ngay
+    // ở khâu đọc file, không để lọt vào CSDL rồi mới phát hiện ở UI.
+    category: z.enum(GLOSSARY_LABELS).nullable().optional(),
     sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).passthrough()),
     verdict: z.enum(["PASS", "REVISE", "REJECT"]),
     /** Vai đã duyệt. Vắng = chưa ai ký, và đó là một trạng thái hợp lệ. */

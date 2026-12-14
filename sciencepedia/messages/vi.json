@@ -241,7 +241,19 @@
     "startTypingHint": "Gõ ít nhất hai ký tự. Hoặc duyệt theo lĩnh vực bên dưới.",
     "submit": "Tìm",
     "onlyInVi": "Bài này chỉ có bản tiếng Việt",
-    "onlyInEn": "Bài này chỉ có bản tiếng Anh"
+    "onlyInEn": "Bài này chỉ có bản tiếng Anh",
+    "allTypes": "Tất cả loại bài",
+    "typeConcept": "Khái niệm",
+    "typeProfile": "Hồ sơ",
+    "typePhenomenon": "Hiện tượng",
+    "typeMethod": "Phương pháp",
+    "typeNews": "Tin sự kiện",
+    "allReading": "Mọi độ dài",
+    "readingShort": "Ngắn (≤5 phút)",
+    "readingMedium": "Vừa (6–10 phút)",
+    "readingLong": "Dài (>10 phút)",
+    "articleType": "Loại bài",
+    "readingLength": "Thời gian đọc"
   },
   "category": {
     "title": "Lĩnh vực khoa học",

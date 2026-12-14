@@ -78,6 +78,7 @@ function normalise(input: ArticleInput) {
     reviewedById: input.reviewedById?.trim() || null,
     factCheck: input.factCheck ?? "PENDING",
     status: input.status,
+    articleType: input.articleType ?? "CONCEPT",
     featured: input.featured,
     readingTime: readingTime(input.content),
     seoTitle: input.seoTitle?.trim() || null,

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";
+import { ARTICLE_TYPES, READING_BUCKETS } from "@/lib/article-type";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,7 +31,13 @@ export function SearchFilters({
 
   const currentCategory = searchParams.get("category") ?? "all";
   const currentSort = searchParams.get("sort") ?? "relevance";
-  const hasFilters = currentCategory !== "all" || currentSort !== "relevance";
+  const currentType = searchParams.get("type") ?? "all";
+  const currentReading = searchParams.get("reading") ?? "all";
+  const hasFilters =
+    currentCategory !== "all" ||
+    currentSort !== "relevance" ||
+    currentType !== "all" ||
+    currentReading !== "all";
 
   function update(key: string, value: string) {
     const query = new URLSearchParams(searchParams.toString());
@@ -77,6 +84,60 @@ export function SearchFilters({
           <SelectItem value="relevance">{t("sortRelevance")}</SelectItem>
           <SelectItem value="newest">{t("sortNewest")}</SelectItem>
           <SelectItem value="popular">{t("sortPopular")}</SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={currentType}
+        onValueChange={(value) => update("type", value)}
+      >
+        <SelectTrigger size="sm" className="w-48" aria-label={t("articleType")}>
+          <SelectValue placeholder={t("allTypes")} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{t("allTypes")}</SelectItem>
+          {ARTICLE_TYPES.map((value) => (
+            <SelectItem key={value} value={value}>
+              {t(
+                value === "concept"
+                  ? "typeConcept"
+                  : value === "profile"
+                    ? "typeProfile"
+                    : value === "phenomenon"
+                      ? "typePhenomenon"
+                      : value === "method"
+                        ? "typeMethod"
+                        : "typeNews",
+              )}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={currentReading}
+        onValueChange={(value) => update("reading", value)}
+      >
+        <SelectTrigger
+          size="sm"
+          className="w-48"
+          aria-label={t("readingLength")}
+        >
+          <SelectValue placeholder={t("allReading")} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{t("allReading")}</SelectItem>
+          {READING_BUCKETS.map((value) => (
+            <SelectItem key={value} value={value}>
+              {t(
+                value === "short"
+                  ? "readingShort"
+                  : value === "medium"
+                    ? "readingMedium"
+                    : "readingLong",
+              )}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
 

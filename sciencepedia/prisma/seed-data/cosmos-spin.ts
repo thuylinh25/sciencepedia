@@ -23,7 +23,7 @@ const planetSpin: SeedArticle = {
     "Nothing set the planets spinning by hand. Their rotation is the sum of billions of off-centre impacts in the protoplanetary disk — and sometimes one collision was enough to flip everything over.",
   coverImage: nasaCover("9/9d", "HL_Tau_protoplanetary_disk.jpg"),
   categorySlug: "he-mat-troi",
-  tagSlugs: ["hanh-tinh", "thien-van", "vat-ly"],
+  tagSlugs: ["hanh-tinh", "thien-van"],
   seoKeywords:
     "hành tinh tự quay, va chạm lệch tâm, mô-men động lượng, Sao Kim quay ngược, trục Sao Thiên Vương",
   content: `Mọi hành tinh trong Hệ Mặt Trời đều tự quay, không có ngoại lệ. Và không có lực nào bên ngoài đang duy trì chuyển động đó — trong chân không gần như không có ma sát, một vật đã quay sẽ quay mãi. Câu hỏi thật sự không phải cái gì giữ cho hành tinh quay, mà cái gì đã làm chúng quay ngay từ đầu.
@@ -111,7 +111,7 @@ const jupiterSpin: SeedArticle = {
     "PIA21641-Jupiter-SouthernStorms-JunoCam-20170525.jpg",
   ),
   categorySlug: "he-mat-troi",
-  tagSlugs: ["hanh-tinh", "thien-van", "vat-ly", "nasa"],
+  tagSlugs: ["hanh-tinh", "thien-van", "nasa"],
   seoKeywords:
     "Sao Mộc tự quay, bảo toàn mô-men động lượng, bồi tụ thảm khốc, phanh từ tính, magnetic braking",
   content: `Sao Mộc rộng gấp hơn 11 lần Trái Đất và nặng gấp 318 lần, vậy mà chỉ cần **9 giờ 55 phút** để hoàn thành một vòng tự quay. Tại xích đạo, lớp mây của nó chạy với vận tốc khoảng 45.000 km/h — gần 28 lần Trái Đất. Không hành tinh nào trong Hệ Mặt Trời quay nhanh hơn.
@@ -182,7 +182,7 @@ const magnetismVsGravity: SeedArticle = {
     "Both act at a distance, both propagate as fields, both weaken with range. But one arises from mass and the other only from moving charge — and that difference decides whether a planet keeps its atmosphere.",
   coverImage: nasaCover("f/f3", "Magnetosphere_rendition.jpg"),
   categorySlug: "he-mat-troi",
-  tagSlugs: ["vat-ly", "thien-van", "hanh-tinh"],
+  tagSlugs: ["thien-van", "hanh-tinh"],
   seoKeywords:
     "từ trường, lực hấp dẫn, từ quyển, dynamo, gió Mặt Trời, khí quyển Sao Hoả",
   content: `Lực hấp dẫn và từ trường dễ bị gộp chung vì cả hai đều vô hình và đều tác động từ xa. Nhưng chúng sinh ra từ hai nguồn hoàn toàn khác nhau, và hệ quả của khác biệt đó lớn hơn nhiều người tưởng.
