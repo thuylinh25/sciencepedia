@@ -495,7 +495,7 @@ export async function PlanetGallery() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Link
                     href={`/solar-system?body=${body.id}`}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sky-500/15 px-3.5 text-sm font-medium text-sky-300 transition-colors hover:bg-sky-500/25"
+                    className="max-lg:min-h-11 inline-flex h-10 items-center gap-1.5 rounded-full bg-sky-500/15 px-3.5 text-sm font-medium text-sky-300 transition-colors hover:bg-sky-500/25"
                   >
                     <Orbit className="size-4" aria-hidden />
                     {t("viewInSolarSystem")}
@@ -504,7 +504,7 @@ export async function PlanetGallery() {
                   {published.has(body.articleSlug) && (
                     <Link
                       href={`/articles/${body.articleSlug}`}
-                      className="inline-flex h-10 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="max-lg:min-h-11 inline-flex h-10 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <ArrowUpRight className="size-3.5" aria-hidden />
                       {t("readMore")}

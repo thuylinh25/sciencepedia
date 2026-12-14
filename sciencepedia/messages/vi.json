@@ -271,6 +271,7 @@
     "allTags": "Tất cả chủ đề"
   },
   "solar": {
+    "objectListLabel": "Chọn thiên thể bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Hệ Mặt Trời",
     "stageTitle": "Hệ Mặt Trời 3D",
     "fullscreen": "Toàn màn hình",
@@ -527,6 +528,10 @@
     "reloadScene": "Tải lại cảnh",
     "errorDetails": "Chi tiết kỹ thuật",
     "errorReloading": "Đang tải lại phiên bản mới…",
+    "toolLoading": "Đang tải mô hình tương tác…",
+    "toolErrorHint": "Công cụ này chưa tải được. Thử lại, hoặc quay về mục lục để mở công cụ khác.",
+    "backToTools": "Về mục lục công cụ",
+    "adminErrorHint": "Trang quản trị chưa tải được. Thử lại, hoặc quay về trang quản trị chính.",
     "back": "Quay lại",
     "next": "Tiếp",
     "previous": "Trước",
@@ -583,6 +588,7 @@
     "sources": "NASA, ESA, WHO, NIH, Nature"
   },
   "galaxy": {
+    "objectListLabel": "Chọn cấu trúc Ngân Hà bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Ngân Hà",
     "subtitle": "Kéo trái để xoay · Cuộn để phóng to · Giữ chuột phải (hoặc hai ngón) để rê",
     "subtitleTouch": "Kéo để xoay · Chụm hai ngón để phóng to · Hai ngón để rê",
@@ -620,6 +626,7 @@
     "millionYears": "triệu năm"
   },
   "universe": {
+    "objectListLabel": "Chọn mốc vũ trụ bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Vũ trụ",
     "subtitle": "Kéo để xoay · Cuộn để phóng to · Mạng vũ trụ ở quy mô hàng trăm triệu năm ánh sáng",
     "subtitleTouch": "Kéo để xoay · Chụm hai ngón để phóng to · Mạng vũ trụ ở quy mô hàng trăm triệu năm ánh sáng",
@@ -1913,6 +1920,7 @@
     }
   },
   "reactionLab": {
+    "objectListLabel": "Chọn phản ứng bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Phòng thí nghiệm phản ứng hoá học",
     "subtitle": "Kéo nguyên tố vào workspace 3D, xem electron dịch chuyển và liên kết hình thành — với 9 phản ứng đã kiểm chứng, mỗi phản ứng có một bài học dẫn dắt từng bước.",
     "metaDescription": "Chemical Reaction Lab: kéo thả nguyên tố vào workspace 3D, khám phá electron hoá trị, liên kết cộng hoá trị và ion qua 9 phản ứng đã kiểm chứng — nước, muối ăn, CO₂, amoniac, gỉ sắt, đốt cháy metan, điện phân nước, đốt magie và kẽm + axit.",

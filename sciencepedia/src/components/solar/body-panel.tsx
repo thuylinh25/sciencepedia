@@ -101,7 +101,7 @@ export function BodyPanel({
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none",
+              "max-lg:min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none",
               tab === item.id
                 ? "bg-white/15 text-white"
                 : "text-white/70 hover:bg-white/8 hover:text-white/85",

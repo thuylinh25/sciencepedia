@@ -189,7 +189,7 @@ export function ViewsGallery({ locale, activeViewId, thumbnails, onChoose, onClo
               aria-selected={tab === key}
               onClick={() => setTab(key)}
               className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-medium text-(--gallery-muted) outline-none transition hover:text-(--gallery-fg) focus-visible:ring-[3px] focus-visible:ring-ring",
+                "max-lg:min-h-11 rounded-full px-4 py-1.5 text-sm font-medium text-(--gallery-muted) outline-none transition hover:text-(--gallery-fg) focus-visible:ring-[3px] focus-visible:ring-ring",
                 tab === key && "bg-(--gallery-card-hover) text-(--gallery-fg) ring-1 ring-(--gallery-border)",
               )}
             >
@@ -213,7 +213,7 @@ export function ViewsGallery({ locale, activeViewId, thumbnails, onChoose, onClo
                     aria-pressed={system === id}
                     onClick={() => setSystem(id)}
                     className={cn(
-                      "rounded-full border border-(--gallery-border) px-3 py-1 text-xs text-(--gallery-muted) outline-none hover:bg-(--gallery-card-hover) hover:text-(--gallery-fg) focus-visible:ring-[3px] focus-visible:ring-ring",
+                      "max-lg:min-h-11 rounded-full border border-(--gallery-border) px-3 py-1 text-xs text-(--gallery-muted) outline-none hover:bg-(--gallery-card-hover) hover:text-(--gallery-fg) focus-visible:ring-[3px] focus-visible:ring-ring",
                       system === id && "border-(--gallery-selected) bg-(--gallery-card-hover) text-(--gallery-fg)",
                     )}
                   >

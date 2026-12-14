@@ -303,8 +303,8 @@ function Landmarks({
                   onClick={() => onSelect(landmark.id)}
                   className={
                     home
-                      ? "rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
-                      : "rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
+                      ? "max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
+                      : "max-lg:min-h-11 inline-flex items-center rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
                   }
                   style={{ color }}
                 >

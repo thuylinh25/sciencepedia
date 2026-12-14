@@ -397,7 +397,7 @@ export function AladinCanvas({
             onClick={onClose}
             aria-label={t("backToList")}
             title={t("backToList")}
-            className="inline-flex items-center gap-1.5 rounded-full px-1.5 py-0.5 font-medium transition-colors hover:bg-white/15"
+            className="max-lg:min-h-11 inline-flex items-center gap-1.5 rounded-full px-1.5 py-0.5 font-medium transition-colors hover:bg-white/15"
           >
             <ArrowLeft className="size-3.5" aria-hidden />
             {crumbRoot}
@@ -449,7 +449,7 @@ export function AladinCanvas({
           onClick={() => setInfoOpen(true)}
           aria-label={t("showInfo")}
           title={t("showInfo")}
-          className="fixed top-4 right-28 z-[70] inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+          className="max-lg:min-h-11 fixed top-4 right-28 z-[70] inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
         >
           <Info className="size-3.5" aria-hidden />
           <span className="hidden sm:inline">{t("showInfo")}</span>
@@ -478,7 +478,7 @@ export function AladinCanvas({
           title={t("autoRotate")}
           aria-pressed={spinning}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85",
+            "max-lg:min-h-11 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85",
             isFullscreen
               ? "fixed top-4 right-16 z-[70]"
               : "absolute top-2 right-12 z-10",

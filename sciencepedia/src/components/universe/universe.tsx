@@ -39,6 +39,7 @@ import {
   useImmersiveChrome,
 } from "@/components/immersive/immersive-chrome";
 import { InfoSheet } from "@/components/tools/info-sheet";
+import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import { Button } from "@/components/ui/button";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { Link } from "@/i18n/navigation";
@@ -305,6 +306,20 @@ export function Universe() {
               {t("kindSimulated")}
             </p>
           </div>
+
+          {/* Chọn mốc vũ trụ bằng bàn phím (audit P2-6): mốc trước đây
+              chỉ bấm được trên canvas. Bảng listbox hiện khi Tab tới —
+              mũi tên di chuyển, Enter mở thẻ thông tin như bấm trên
+              cảnh. */}
+          <ObjectListboxPanel
+            label={t("objectListLabel")}
+            items={COSMIC_LANDMARKS.map((item) => ({
+              id: item.id,
+              label: locale === "en" ? item.nameEn : item.name,
+            }))}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
 
           {/* Nút toàn màn hình góc trên-phải — đúng công thức Hệ Mặt
             Trời (kính white/10, 44px dưới lg). */}
@@ -727,7 +742,7 @@ export function Universe() {
                     type="button"
                     onClick={() => setUnit(key)}
                     className={cn(
-                      "rounded-full px-2 py-0.5 font-mono text-[11px] transition-colors max-lg:min-h-10 max-lg:px-2.5",
+                      "max-lg:min-h-11 rounded-full px-2 py-0.5 font-mono text-[11px] transition-colors max-lg:min-h-10 max-lg:px-2.5",
                       unit === key
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground",

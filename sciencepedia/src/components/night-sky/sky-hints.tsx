@@ -83,7 +83,7 @@ export function SkyHints({
           type="button"
           onClick={onDismiss}
           aria-label={t("hintDismiss")}
-          className="relative grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors after:absolute after:-inset-2 after:rounded-full after:content-[''] hover:bg-white/20"
+          className="relative grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:bg-white/20"
         >
           <X className="size-3.5" aria-hidden />
         </button>

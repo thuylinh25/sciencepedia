@@ -563,7 +563,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                     disabled={status !== "ready"}
                     aria-label={label}
                     title={label}
-                    className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:border-white/35 hover:bg-white/15 hover:text-white focus-visible:ring-[3px] focus-visible:ring-sky-400/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+                    className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:border-white/35 hover:bg-white/15 hover:text-white focus-visible:ring-[3px] focus-visible:ring-sky-400/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
                   >
                     <Icon className="size-4" aria-hidden />
                   </button>

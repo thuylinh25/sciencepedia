@@ -175,7 +175,7 @@ function Chapter2({ ctx }: { ctx: ClimateCtx }) {
                   const v = e.target.value === "" ? null : Number(e.target.value);
                   onBirthYearChange(v !== null && Number.isFinite(v) ? v : null);
                 }}
-                className="ml-2.5 w-24 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-sm text-white outline-none focus:border-purple-300/60"
+                className="max-lg:min-h-11 ml-2.5 w-24 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-sm text-white outline-none focus:border-purple-300/60"
               />
             </label>
             {birthYear !== null &&

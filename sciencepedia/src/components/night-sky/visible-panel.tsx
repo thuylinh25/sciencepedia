@@ -209,7 +209,7 @@ export function VisiblePanel({
             aria-label={
               tonightOpen ? t("tonightCollapse") : t("tonightExpand")
             }
-            className="flex min-h-10 items-center gap-1.5 text-left"
+            className="max-lg:min-h-11 flex min-h-10 items-center gap-1.5 text-left"
           >
             <span>
               {tonightMode
