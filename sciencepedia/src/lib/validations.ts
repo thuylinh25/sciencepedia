@@ -44,6 +44,43 @@ export const slugSchema = z
  */
 const optionalSlug = slugSchema.or(z.literal("")).optional();
 
+/**
+ * Một nguồn tham khảo nhập ở form quản trị (P0-1).
+ *
+ * `id` có mặt = hàng Source đã có trong CSDL: server cập nhật tại chỗ và
+ * GIỮ NGUYÊN `retractedAt`/`accessedAt` của nó — form không mang hai cột
+ * đó, và một lượt lưu form không được phép lặng lẽ "hồi sinh" nguồn đã bị
+ * rút. `retracted` chỉ để form/gate phía client hiển thị và chặn; server
+ * luôn đọc sự thật từ CSDL, không tin cờ này.
+ *
+ * `year`/`tier` giữ dạng chuỗi vì đó là thứ ô nhập/Select cho ra; server
+ * đổi sang số lúc ghi. Ép số ở schema khiến kiểu vào/ra của Zod lệch nhau
+ * và zodResolver báo lỗi kiểu với useForm (xem chú thích ở tagIds).
+ */
+export const articleSourceSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(3, "Tên nguồn tối thiểu 3 ký tự").max(500),
+  url: z
+    .string()
+    .max(2000)
+    .refine(
+      (v) => !v.trim() || /^https?:\/\/\S+$/.test(v.trim()),
+      "URL nguồn phải bắt đầu bằng http:// hoặc https://",
+    )
+    .optional()
+    .or(z.literal("")),
+  publisher: z.string().max(300).optional().or(z.literal("")),
+  year: z
+    .string()
+    .regex(/^(\d{4})?$/, "Năm phải gồm 4 chữ số")
+    .optional()
+    .or(z.literal("")),
+  tier: z.enum(["1", "2", "3", "4"]),
+  doi: z.string().max(300).optional().or(z.literal("")),
+  retracted: z.boolean(),
+});
+export type ArticleSourceInput = z.infer<typeof articleSourceSchema>;
+
 export const articleSchema = z.object({
   slug: optionalSlug,
   title: z.string().min(3, "Tiêu đề tối thiểu 3 ký tự").max(200),
@@ -86,6 +123,18 @@ export const articleSchema = z.object({
     .optional()
     .or(z.literal("")),
   categoryId: z.string().min(1, "Chọn danh mục"),
+  /* Ba trường của cổng xuất bản (P0-1): entity + reviewer + factCheck +
+     sources. Để trống được khi còn DRAFT/REVIEW; chuyển sang PUBLISHED thì
+     gate (`src/lib/publish-gate.ts`, cưỡng chế ở server action) chặn nếu
+     thiếu — schema ở đây chỉ giữ hình dạng dữ liệu, không giữ luật gate,
+     vì luật còn phụ thuộc trạng thái cũ trong CSDL và kho bài đã publish. */
+  entityId: z.string().optional().or(z.literal("")),
+  reviewedById: z.string().optional().or(z.literal("")),
+  /* Optional ở schema để khách API cũ không vỡ hình dạng; form luôn gửi
+     đủ, server coi thiếu là PENDING / không nguồn — và gate chặn publish
+     trong cả hai trường hợp đó. */
+  factCheck: z.enum(["PENDING", "PASSED", "REVISE", "FAILED"]).optional(),
+  sources: z.array(articleSourceSchema).max(50).optional(),
   // Không dùng .default() ở các schema gắn với form: nó khiến kiểu đầu vào và
   // đầu ra của Zod lệch nhau, và zodResolver sẽ báo lỗi kiểu với useForm.
   // Giá trị mặc định được đặt ở defaultValues của form.

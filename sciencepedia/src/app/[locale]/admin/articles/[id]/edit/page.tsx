@@ -21,13 +21,25 @@ export default async function EditArticlePage({
   const t = await getTranslations("admin");
   const loc = locale as Locale;
 
-  const [article, categories, tags] = await Promise.all([
+  const [article, categories, tags, entities, reviewers] = await Promise.all([
     prisma.article.findUnique({
       where: { id },
-      include: { tags: { select: { tagId: true } } },
+      include: {
+        tags: { select: { tagId: true } },
+        sources: { orderBy: [{ tier: "asc" }, { title: "asc" }] },
+      },
     }),
     prisma.category.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] }),
     prisma.tag.findMany({ orderBy: { name: "asc" } }),
+    prisma.entity.findMany({
+      orderBy: { canonicalName: "asc" },
+      select: { id: true, canonicalName: true, canonicalNameEn: true },
+    }),
+    prisma.user.findMany({
+      where: { role: { in: ["EDITOR", "ADMIN"] } },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
   ]);
 
   if (!article) notFound();
@@ -55,6 +67,19 @@ export default async function EditArticlePage({
           coverImageAltEn: article.coverImageAltEn ?? "",
           sketchfabModelId: article.sketchfabModelId ?? "",
           categoryId: article.categoryId,
+          entityId: article.entityId ?? "",
+          reviewedById: article.reviewedById ?? "",
+          factCheck: article.factCheck,
+          sources: article.sources.map((source) => ({
+            id: source.id,
+            title: source.title,
+            url: source.url ?? "",
+            publisher: source.publisher ?? "",
+            year: source.year ? String(source.year) : "",
+            tier: String(source.tier) as "1" | "2" | "3" | "4",
+            doi: source.doi ?? "",
+            retracted: source.retractedAt !== null,
+          })),
           tagIds: article.tags.map((tag) => tag.tagId),
           status: article.status,
           featured: article.featured,
@@ -71,6 +96,14 @@ export default async function EditArticlePage({
           id: tag.id,
           name: loc === "en" ? tag.nameEn : tag.name,
           color: tag.color,
+        }))}
+        entities={entities.map((entity) => ({
+          id: entity.id,
+          name: loc === "en" ? entity.canonicalNameEn : entity.canonicalName,
+        }))}
+        reviewers={reviewers.map((reviewer) => ({
+          id: reviewer.id,
+          name: reviewer.name ?? reviewer.id,
         }))}
       />
     </div>

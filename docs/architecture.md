@@ -1767,27 +1767,33 @@ vào đó:
 Hàng rào **không kín** — agent viết được một file rồi chạy file đó. Nó tồn tại
 để chặn lối đi thẳng và nâng chi phí đường vòng; thứ thật sự giữ là lớp khoá.
 
-### Form quản trị KHÔNG đi qua khoá — có chủ ý
+### Mọi đường vào PUBLISHED đều qua cổng — P0-1 (đảo quyết định 2026-09-25)
 
-Chốt 2026-09-25, quyết định của chủ sản phẩm. Ba lớp trên giữ đường ghi của
-**máy** (pipeline, script). Form ở `/admin` (`src/server/actions/articles.ts`)
-ghi thẳng `PUBLISHED`, không gọi `check-publish`, và được giữ như vậy: đó là
-đường xuất bản tay của chủ sản phẩm, người chịu trách nhiệm bài đó.
+Lịch sử: chốt 2026-09-25 từng giữ form `/admin` là đường xuất bản tay không
+qua khoá, sau khi phát hiện 25 bài tạo qua form lên trang với `factCheck =
+PENDING`, không người duyệt, 17 bài 0 nguồn và 0 link. Kiểm toán kiến trúc
+2026-12-14 (P0-1) chỉ ra hệ quả: hai làn publish, hai lớp chất lượng trong
+cùng kho PUBLISHED — và `feed-sync`/`vaca-sync` cũng tạo thẳng PUBLISHED với
+1 nguồn, không entity/reviewer. Chủ sản phẩm chốt đóng đường bypass
+2026-12-14:
 
-Phát hiện ra vì 25 bài tạo qua form từ 21/09 lên trang với `factCheck =
-PENDING`, không người duyệt, 17 bài 0 nguồn và 0 link — gate không hỏng, nó
-chỉ chưa bao giờ chạy trên chúng. Đã cân ba hướng (chặn cứng / cảnh báo / giữ
-nguyên) và chọn giữ nguyên.
-
-Hệ quả phải biết trước khi đọc số liệu gate:
-
-- `npm run publish:check` rà kho sẽ báo CHẶN ở các bài này. Đó là trạng thái
-  thật của bài, không phải gate hỏng; đừng nới gate cho xanh.
-- Việc dọn sau (nguồn, link vào/ra, thuật ngữ) là việc đi sau form — ví dụ
-  `scripts/add-sources-2026-09-24.ts`, `npm run links:reading`.
-- Ngoại lệ duy nhất form VẪN chặn: dấu trích dẫn của công cụ AI
-  (`src/lib/draft-artifacts.ts`), vì nó không bao giờ là nội dung hợp lệ nên
-  chặn không cản được bài nào đáng lên.
+- **Form quản trị** nay có đủ trường entity, người duyệt, fact-check và
+  nguồn tham khảo. Mọi lượt *chuyển* sang PUBLISHED (tạo mới thẳng
+  PUBLISHED, sửa từ DRAFT/REVIEW/ARCHIVED lên, nút bật nhanh) phải qua
+  `src/lib/publish-gate.ts` — cùng luật CHẶN với `scripts/check-publish.ts`
+  (factCheck PASSED, reviewer, ≥3 nguồn bậc 1–2 không bị rút, entity, ≥3
+  link nội bộ resolve, ≥1 link vào, ảnh bìa, không dấu trích dẫn AI, không
+  ghi công/danh sách nguồn chép tay). Lưu DRAFT/REVIEW không bị chặn.
+- **Ngoại lệ duy nhất:** sửa một bài *đã* PUBLISHED và giữ nguyên PUBLISHED
+  thì không gate lại — bài đã ở trên trang (trước P0-1 hoặc đã qua cổng lúc
+  chuyển trạng thái), và gate lại sẽ bắt gỡ bài đang sống xuống mới sửa
+  được lỗi chính tả. Bài cũ chưa đạt chuẩn vẫn hiện CHẶN trong
+  `npm run publish:check`; đó là trạng thái thật, đừng nới gate cho xanh —
+  form nay đủ trường để đưa chúng về chuẩn dần.
+- **Nhập tự động** (`feed-sync`, `vaca-sync`, route cron `sync-sources` —
+  hiện không còn lịch trong `vercel.json`) chỉ tạo **DRAFT** chờ thẩm định,
+  Claude viết được hay không. Xuất bản bài nhập về đi qua form + cổng như
+  mọi bài khác.
 
 ### Nhịp chạy: liên tục tới khi hết hạn mức
 
