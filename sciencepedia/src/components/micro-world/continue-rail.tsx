@@ -3,12 +3,12 @@ import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { MICRO_MODELS, type MicroModel } from "@/lib/micro-world";
-import { NEXT_BY_MODEL } from "@/lib/journeys";
+import { nextModelIds } from "@/lib/journeys";
 import { cn } from "@/lib/utils";
 
 /**
  * Dải "Tiếp tục khám phá" ở cuối trang mô hình (audit H5): ba mô hình
- * họ hàng theo bản đồ tĩnh `NEXT_BY_MODEL` — cùng ngôn ngữ thẻ với hub
+ * họ hàng theo đồ thị cạnh `MODEL_EDGES` — cùng ngôn ngữ thẻ với hub
  * (ảnh bìa + tên), không thuật toán, không cá nhân hoá. Mô hình không
  * có trong bản đồ (hoặc đích chưa có trang) thì dải tự biến mất.
  */
@@ -21,7 +21,7 @@ export function ContinueExploringRail({
   locale: string;
   heading: string;
 }) {
-  const nextIds = NEXT_BY_MODEL[modelId] ?? [];
+  const nextIds = nextModelIds(modelId);
   const models = nextIds
     .map((id) => MICRO_MODELS.find((m) => m.id === id))
     .filter(
