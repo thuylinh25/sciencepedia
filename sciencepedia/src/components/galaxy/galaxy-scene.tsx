@@ -7,6 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 import { cn } from "@/lib/utils";
+import { smoothDelta } from "@/lib/three/smooth-delta";
 import { useRadialSprite, type GradientStop } from "@/lib/three/sprites";
 import {
   useBulgeGeometry,
@@ -155,10 +156,13 @@ function Galaxy({
   const bulge = useBulgeGeometry(lowPower ? 3_200 : 9_000);
   const halo = useHaloGeometry(lowPower ? 260 : 600);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!group.current || !settings.playing) return;
-    // Thiên hà quay rất chậm; đây chỉ là tốc độ để nhìn cho dễ.
-    group.current.rotation.y -= delta * 0.035 * settings.speed;
+    // Thiên hà quay rất chậm; đây chỉ là tốc độ để nhìn cho dễ. Delta
+    // đã mượt như trang Vũ trụ/Hệ Mặt Trời: delta thô làm nhãn neo
+    // theo mốc rung theo nhịp khung hình.
+    group.current.rotation.y -=
+      smoothDelta(delta, clock.elapsedTime) * 0.035 * settings.speed;
   });
 
   const sun = GALAXY_FEATURES.find((feature) => feature.id === "sun");
@@ -275,10 +279,10 @@ function Galaxy({
                 onPointerOver={() => (document.body.style.cursor = "pointer")}
                 onPointerOut={() => (document.body.style.cursor = "auto")}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap backdrop-blur transition-colors",
+                  "rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
                   isSun
-                    ? "border-yellow-300/70 bg-yellow-300/15 hover:border-yellow-200"
-                    : "border-white/25 bg-black/60 hover:border-white/70",
+                    ? "border-yellow-300/70 bg-yellow-300/20 hover:border-yellow-200"
+                    : "border-white/25 bg-black/70 hover:border-white/70",
                 )}
                 style={{ color: feature.color }}
               >
