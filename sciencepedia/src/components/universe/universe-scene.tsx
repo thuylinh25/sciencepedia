@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 import { buildCosmicWeb, voidDiameterMly } from "@/lib/cosmic-web";
@@ -26,6 +27,10 @@ import {
   UNIVERSE_SCALES,
   landmarkPosition,
 } from "@/lib/universe-data";
+import {
+  UNIVERSE_JOURNEY_STOPS,
+  journeyTarget,
+} from "@/lib/universe-journey";
 import {
   TargetTracker,
   type ZoomTargetRef,
@@ -519,19 +524,156 @@ function Voids({
   );
 }
 
+/**
+ * Chuyến du hành qua vũ trụ: camera bay tới từng chặng trong
+ * `UNIVERSE_JOURNEY_STOPS` rồi dừng đọc, cùng ngôn ngữ với TourRig của
+ * trang Ngân Hà. Khác ở ba điểm theo brief: tạm dừng được (kể cả khi
+ * người dùng tự kéo cảnh), thoát thì camera TRẢ VỀ vị trí trước chuyến
+ * bay, và `prefers-reduced-motion` thì không bay — camera đặt thẳng vào
+ * từng chặng, không tự chuyển chặng, người xem tự bấm tiếp/lùi.
+ */
+export type UniverseJourneySceneProps = {
+  active: boolean;
+  step: number;
+  paused: boolean;
+  reducedMotion: boolean;
+  /** Hết thời gian dừng ở một chặng. */
+  onAdvance: () => void;
+  /** Người dùng tự kéo/phóng cảnh giữa chuyến bay. */
+  onUserDrag: () => void;
+};
+
+function JourneyRig({
+  journey,
+  controls,
+}: {
+  journey: UniverseJourneySceneProps;
+  controls: React.RefObject<OrbitControlsImpl | null>;
+}) {
+  const dwell = useRef(0);
+  const lastStep = useRef(-1);
+  const saved = useRef<{
+    position: THREE.Vector3;
+    target: THREE.Vector3;
+  } | null>(null);
+  const restoring = useRef(false);
+  const target = useMemo(() => new THREE.Vector3(), []);
+  const desired = useMemo(() => new THREE.Vector3(), []);
+  const outward = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(({ camera }, delta) => {
+    const orbit = controls.current;
+
+    if (!journey.active) {
+      // Thoát/kết thúc: trả camera về đúng chỗ trước chuyến bay rồi mới
+      // trao quyền lại. Không có saved nghĩa là chưa từng bay.
+      if (saved.current) {
+        if (journey.reducedMotion) {
+          camera.position.copy(saved.current.position);
+          orbit?.target.copy(saved.current.target);
+          orbit?.update();
+          saved.current = null;
+          restoring.current = false;
+          return;
+        }
+        restoring.current = true;
+        const k = Math.min(1, delta * 1.6);
+        camera.position.lerp(saved.current.position, k);
+        orbit?.target.lerp(saved.current.target, k);
+        orbit?.update();
+        if (camera.position.distanceTo(saved.current.position) < 0.05) {
+          camera.position.copy(saved.current.position);
+          orbit?.target.copy(saved.current.target);
+          orbit?.update();
+          saved.current = null;
+          restoring.current = false;
+        }
+      }
+      dwell.current = 0;
+      lastStep.current = -1;
+      return;
+    }
+
+    if (!saved.current) {
+      saved.current = {
+        position: camera.position.clone(),
+        target: orbit ? orbit.target.clone() : new THREE.Vector3(),
+      };
+      restoring.current = false;
+    }
+
+    // Tạm dừng (nút bấm hoặc người dùng tự kéo): rig buông camera hoàn
+    // toàn, người xem xoay/phóng tự do; bấm tiếp tục thì bay tiếp.
+    if (journey.paused) return;
+
+    const stop = UNIVERSE_JOURNEY_STOPS[journey.step];
+    if (!stop) return;
+    if (lastStep.current !== journey.step) {
+      lastStep.current = journey.step;
+      dwell.current = 0;
+    }
+
+    target.set(...journeyTarget(stop));
+    // Đứng lùi khỏi điểm ngắm: mốc xa gốc thì lùi theo hướng từ gốc ra
+    // mốc; mốc gần gốc (Ngân Hà, Cụm địa phương) thì giữ hướng camera
+    // hiện tại để không vung máy qua phía bên kia.
+    outward.copy(target).setY(0);
+    if (outward.lengthSq() < 1) {
+      outward.copy(camera.position).sub(target).setY(0);
+    }
+    if (outward.lengthSq() < 1e-6) outward.set(0, 0, 1);
+    outward.normalize().multiplyScalar(stop.distance);
+    desired.copy(target).add(outward).setY(target.y + stop.height);
+
+    if (journey.reducedMotion) {
+      camera.position.copy(desired);
+      orbit?.target.copy(target);
+      orbit?.update();
+      return;
+    }
+
+    camera.position.lerp(desired, Math.min(1, delta * 0.9));
+    orbit?.target.lerp(target, Math.min(1, delta * 1.4));
+    orbit?.update();
+
+    if (camera.position.distanceTo(desired) < 0.4) {
+      dwell.current += delta;
+      // Lời dẫn dài hơn trang Ngân Hà (3,2s) nên dừng đọc lâu hơn.
+      if (dwell.current > 5) {
+        dwell.current = 0;
+        journey.onAdvance();
+      }
+    }
+  });
+
+  return null;
+}
+
 /** Đưa camera về khoảng cách mà thanh tỉ lệ đang chọn. */
-function ScaleRig({ distance }: { distance: number }) {
+function ScaleRig({
+  distance,
+  enabled,
+}: {
+  distance: number;
+  /** Tắt trong lúc du hành: JourneyRig giữ quyền camera. */
+  enabled: boolean;
+}) {
   const previous = useRef(distance);
   // Chỉ ép camera khi thanh tỉ lệ vừa đổi; xong thì trả quyền lại cho người xem
   const animating = useRef(false);
 
-  if (previous.current !== distance) {
+  if (!enabled) {
+    // Nuốt thay đổi thanh tỉ lệ trong lúc du hành để lúc thoát, camera
+    // trả về chỗ cũ chứ không bị thanh tỉ lệ giành mất.
+    previous.current = distance;
+    animating.current = false;
+  } else if (previous.current !== distance) {
     previous.current = distance;
     animating.current = true;
   }
 
   useFrame(({ camera }, delta) => {
-    if (!animating.current) return;
+    if (!enabled || !animating.current) return;
 
     const current = camera.position.length();
     if (Math.abs(current - distance) < 0.05) {
@@ -556,6 +698,7 @@ export function UniverseScene({
   onSelect,
   targetRef,
   centerRef,
+  journey,
 }: {
   settings: UniverseSettings;
   locale: string;
@@ -564,8 +707,11 @@ export function UniverseScene({
   targetRef?: ZoomTargetRef;
   /** Hành trình thu phóng: hộp lệnh trượt camera đưa Ngân Hà về giữa khung. */
   centerRef?: CenterTargetRef;
+  /** Chuyến du hành qua vũ trụ; bỏ trống ở ngữ cảnh thu phóng. */
+  journey?: UniverseJourneySceneProps;
 }) {
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
+  const controls = useRef<OrbitControlsImpl>(null);
   return (
     <Canvas
       /**
@@ -604,13 +750,21 @@ export function UniverseScene({
         <CenterTargetRig centerRef={centerRef} worldRef={targetWorldRef} />
       )}
 
-      <ScaleRig distance={settings.distance} />
+      {journey && <JourneyRig journey={journey} controls={controls} />}
+
+      <ScaleRig distance={settings.distance} enabled={!journey?.active} />
 
       {/* Khai báo thẳng thao tác chạm thay vì dựa vào mặc định: một ngón xoay,
           hai ngón vừa chụm để phóng to thu nhỏ vừa rê. Pan phải bật, nếu không
           thì cử chỉ hai ngón mặc định (DOLLY_PAN) bị vô hiệu một nửa. */}
       <OrbitControls
+        ref={controls}
         makeDefault
+        /* Người dùng tự kéo/phóng giữa chuyến du hành thì tạm dừng
+           chuyến bay thay vì giành camera với rig. */
+        onStart={() => {
+          if (journey?.active && !journey.paused) journey.onUserDrag();
+        }}
         enablePan
         enableZoom
         enableDamping
