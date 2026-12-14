@@ -261,6 +261,9 @@
   },
   "solar": {
     "title": "The Solar System",
+    "stageTitle": "3D Solar System",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
     "subtitle": "Drag to rotate · Scroll to zoom · Click a planet for details",
     "subtitleTouch": "Drag to rotate · Pinch to zoom · Tap a planet for details",
     "play": "Play",

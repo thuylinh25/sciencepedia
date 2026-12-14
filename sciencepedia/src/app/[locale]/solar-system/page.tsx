@@ -49,7 +49,7 @@ export default async function SolarSystemPage({
   const positions = await tryGetPlanetPositions();
 
   return (
-    <div className="container-page py-8">
+    <>
       <ToolViewTracker toolId="solar-system" />
       <JsonLd
         data={toolJsonLd({
@@ -65,29 +65,24 @@ export default async function SolarSystemPage({
         })}
       />
 
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        {/* Hướng dẫn theo loại con trỏ (quét mobile 2026-12-09, H-4):
-            bản chuột nói "cuộn / nhấp" — thứ không tồn tại trên điện
-            thoại; bản cảm ứng hiện đúng ở thiết bị pointer: coarse. */}
-        <p className="mt-2 text-muted-foreground [@media(pointer:coarse)]:hidden">
-          {t("subtitle")}
-        </p>
-        <p className="mt-2 hidden text-muted-foreground [@media(pointer:coarse)]:block">
-          {t("subtitleTouch")}
-        </p>
-      </header>
+      {/* Sân khấu tràn viền sát mép dưới header (mockup Linh duyệt
+          2026-12-14, cùng mẫu night-sky): H1 rút thành sr-only cho
+          SEO/trình đọc màn hình, tiêu đề nhìn thấy là chip kính góc
+          trên-trái của sân khấu trong `SolarSystem`, kèm dòng hướng
+          dẫn theo loại con trỏ ở đó. Thang tỉ lệ + thẻ hành trình ở
+          lại luồng cuộn trong container phía dưới. */}
+      <h1 className="sr-only">{t("title")}</h1>
 
       <SolarSystem positions={positions} />
 
-      <ScaleLadder current="solar-system" />
+      <div className="container-page pb-8">
+        <ScaleLadder current="solar-system" />
 
-      {/* Sau bậc thang mô hình vũ trụ ở trên (thang RIÊNG của các mô
-          hình không gian): thẻ hành trình thang bậc dùng chung — trang
-          này là trạm Hệ Mặt Trời (xem `components/journey-card.tsx`). */}
-      <JourneyCard current="solar" />
-    </div>
+        {/* Sau bậc thang mô hình vũ trụ ở trên (thang RIÊNG của các mô
+            hình không gian): thẻ hành trình thang bậc dùng chung — trang
+            này là trạm Hệ Mặt Trời (xem `components/journey-card.tsx`). */}
+        <JourneyCard current="solar" />
+      </div>
+    </>
   );
 }

@@ -14,7 +14,11 @@ import {
   OORT_CLOUD,
 
 } from "@/lib/solar-data";
-import { BASE_TIME_RATE, type SceneSettings } from "./scene-shared";
+import {
+  BASE_TIME_RATE,
+  smoothDelta,
+  type SceneSettings,
+} from "./scene-shared";
 
 /**
  * Vành đai tiểu hành tinh, giữa Sao Hoả và Sao Mộc.
@@ -90,9 +94,13 @@ export function AsteroidBelt({
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!group.current || !settings.playing) return;
-    group.current.rotation.y += delta * 0.045 * settings.speed * BASE_TIME_RATE;
+    group.current.rotation.y +=
+      smoothDelta(delta, state.clock.elapsedTime) *
+      0.045 *
+      settings.speed *
+      BASE_TIME_RATE;
   });
 
   return (
@@ -116,7 +124,7 @@ export function AsteroidBelt({
           occlude={false}
           wrapperClass="pointer-events-none"
         >
-          <span className="rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white backdrop-blur-sm">
+          <span className="rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white">
             {locale === "en" ? ASTEROID_BELT.nameEn : ASTEROID_BELT.name}
           </span>
         </Html>
@@ -207,7 +215,7 @@ export function KuiperBelt({
           distanceFactor={60}
           zIndexRange={[6, 0]}
         >
-          <span className="rounded-full bg-slate-900/70 px-2 py-0.5 text-[10px] whitespace-nowrap text-slate-300 backdrop-blur">
+          <span className="rounded-full bg-slate-900/70 px-2 py-0.5 text-[10px] whitespace-nowrap text-slate-300">
             {locale === "en" ? KUIPER_BELT.nameEn : KUIPER_BELT.name}
           </span>
         </Html>
@@ -258,7 +266,7 @@ export function OortShell({
           distanceFactor={60}
           zIndexRange={[6, 0]}
         >
-          <span className="rounded-full bg-slate-900/70 px-2 py-0.5 text-[10px] whitespace-nowrap text-slate-300 backdrop-blur">
+          <span className="rounded-full bg-slate-900/70 px-2 py-0.5 text-[10px] whitespace-nowrap text-slate-300">
             {locale === "en" ? OORT_CLOUD.nameEn : OORT_CLOUD.name} ·{" "}
             {OORT_CLOUD.innerAu.toLocaleString(locale)}–
             {OORT_CLOUD.outerAu.toLocaleString(locale)} AU
