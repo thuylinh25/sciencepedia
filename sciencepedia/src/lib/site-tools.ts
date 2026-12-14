@@ -107,3 +107,34 @@ export const SITE_TOOLS_BY_FIELD = TOOL_FIELDS.map((field) => ({
  * đi 1; trợ lý đã gỡ 2026-12-04.)
  */
 export const INTERACTIVE_TOOL_COUNT = SITE_TOOLS.length;
+
+/**
+ * Ánh xạ lĩnh vực công cụ ↔ danh mục gốc của bài viết (kiểm toán kiến trúc
+ * 2026-12-14, P1-7). Ba hệ phân loại từng chạy song song không ánh xạ:
+ * 4 lĩnh vực công cụ, 7 danh mục gốc bài viết, 3 thế giới trang chủ.
+ * Bảng này là cầu nối chính thức giữa hai hệ đầu: lĩnh vực công cụ nào
+ * phục vụ danh mục bài nào, để khối "bắt đầu từ đây"/liên kết chéo sau
+ * này suy ra thay vì chép tay phán đoán lần nữa.
+ *
+ * Hai danh mục gốc KHÔNG có lĩnh vực công cụ tương ứng — `vat-ly` và
+ * `cong-nghe-va-ky-thuat`: kho công cụ hiện chưa phủ hai mảng đó, ghi rõ
+ * ở đây thay vì gán ép. `life` phủ cả `sinh-hoc` lẫn `suc-khoe` vì
+ * Bản đồ cơ thể + Thế giới vi mô phục vụ cả hai.
+ */
+export const TOOL_FIELD_CATEGORIES: Record<ToolFieldId, readonly string[]> = {
+  astronomy: ["vu-tru"],
+  earth: ["trai-dat-va-khi-hau"],
+  life: ["sinh-hoc", "suc-khoe"],
+  chemistry: ["hoa-hoc"],
+};
+
+/** Bảy danh mục gốc của bài viết — mẫu số để test ánh xạ ở trên. */
+export const ROOT_CATEGORY_SLUGS = [
+  "vu-tru",
+  "suc-khoe",
+  "vat-ly",
+  "sinh-hoc",
+  "trai-dat-va-khi-hau",
+  "hoa-hoc",
+  "cong-nghe-va-ky-thuat",
+] as const;

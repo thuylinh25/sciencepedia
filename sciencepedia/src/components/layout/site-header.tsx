@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
+  BookOpen,
   ChevronDown,
   Menu,
   Search,
@@ -224,7 +225,9 @@ export function SiteHeader({
                   className={cn(
                     "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                     navIdle,
-                    (isActive("/categories") || isActive("/articles")) &&
+                    (isActive("/categories") ||
+                        isActive("/articles") ||
+                        isActive("/glossary")) &&
                       navActive,
                   )}
                 >
@@ -251,6 +254,15 @@ export function SiteHeader({
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/categories">{t("categories")}</Link>
+                  </DropdownMenuItem>
+                  {/* Cửa vào từ điển thuật ngữ (kiểm toán kiến trúc
+                      2026-12-14, P1-7): 75 mục từ trước đây không có lối
+                      vào từ điều hướng chính. */}
+                  <DropdownMenuItem asChild>
+                    <Link href="/glossary">
+                      <BookOpen className="size-4" />
+                      {t("glossary")}
+                    </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -491,6 +503,18 @@ export function SiteHeader({
                     >
                       <Newspaper className="size-4" />
                       {t("articles")}
+                    </Link>
+
+                    <Link
+                      href="/glossary"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        isActive("/glossary") && "bg-muted text-primary-strong",
+                      )}
+                    >
+                      <BookOpen className="size-4" />
+                      {t("glossary")}
                     </Link>
 
                     <Link
