@@ -190,8 +190,8 @@ const SKY_LABEL_SIZE_SCALE = 1.15;
     ngôn ngữ của engine (engine được tạo lại khi đổi ngôn ngữ). */
 const SKY_SHOWER_CODES = METEOR_SHOWERS.map((shower) => shower.code);
 const SKY_SHOWER_LABEL_PREFIX = {
-  vi: "Điểm phát xạ ",
-  en: "Radiant · ",
+  vi: "Nơi sao băng tỏa ra · ",
+  en: "Meteors radiate from · ",
 } as const;
 
 const ENGINE_ID = "night-sky-starmap";

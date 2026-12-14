@@ -144,9 +144,9 @@ export const METEOR_SHOWERS: readonly MeteorShower[] = [
     parentEn: "Comet Halley (1P/Halley)",
     speedKmS: 66,
     descriptionVi:
-      "Những hạt bụi sao chổi Halley để lại: Trái Đất lội qua dòng hạt của nó mỗi tháng 5, và gặp lại chính dòng hạt đó ở phía bên kia quỹ đạo vào tháng 10 (trận Orionids). Điểm phát xạ ở Bảo Bình chỉ mọc trước bình minh vài giờ nên đây là trận mưa của người dậy sớm.",
+      "Những hạt bụi sao chổi Halley để lại: Trái Đất lội qua dòng hạt của nó mỗi tháng 5, và gặp lại chính dòng hạt đó ở phía bên kia quỹ đạo vào tháng 10 (trận Orionids). Nơi sao băng tỏa ra ở Bảo Bình chỉ mọc trước bình minh vài giờ nên đây là trận mưa của người dậy sớm.",
     descriptionEn:
-      "Debris shed by Halley's Comet: every May the Earth wades through its stream — and meets the same stream on the other side of its orbit in October (the Orionids). The Aquarius radiant rises only a few hours before dawn, so this is a shower for early risers.",
+      "Debris shed by Halley's Comet: every May the Earth wades through its stream — and meets the same stream on the other side of its orbit in October (the Orionids). The point the meteors radiate from in Aquarius rises only a few hours before dawn, so this is a shower for early risers.",
   },
   {
     id: "perseids",
@@ -170,9 +170,9 @@ export const METEOR_SHOWERS: readonly MeteorShower[] = [
     parentEn: "Comet Swift–Tuttle (109P)",
     speedKmS: 59,
     descriptionVi:
-      "Trận mưa sao băng được yêu thích nhất năm ở Bắc bán cầu: đêm tháng 8 ấm, sao băng nhiều và sáng, điểm phát xạ ở Anh Tiên lên cao dần về khuya. Thiên thể mẹ là sao chổi Swift–Tuttle, sao chổi lớn nhất trong số các thiên thể bay qua gần Trái Đất theo chu kỳ.",
+      "Trận mưa sao băng được yêu thích nhất năm ở Bắc bán cầu: đêm tháng 8 ấm, sao băng nhiều và sáng, nơi sao băng tỏa ra ở Anh Tiên lên cao dần về khuya. Thiên thể mẹ là sao chổi Swift–Tuttle, sao chổi lớn nhất trong số các thiên thể bay qua gần Trái Đất theo chu kỳ.",
     descriptionEn:
-      "The Northern Hemisphere's best-loved shower: warm August nights, plentiful bright meteors, and a radiant in Perseus that climbs as the night deepens. Its parent, comet Swift–Tuttle, is the largest object known to make repeated passes near Earth.",
+      "The Northern Hemisphere's best-loved shower: warm August nights, plentiful bright meteors, and meteors radiating from Perseus, climbing higher as the night deepens. Its parent, comet Swift–Tuttle, is the largest object known to make repeated passes near Earth.",
   },
   {
     id: "orionids",
@@ -248,9 +248,9 @@ export const METEOR_SHOWERS: readonly MeteorShower[] = [
     parentEn: "Asteroid 3200 Phaethon",
     speedKmS: 35,
     descriptionVi:
-      "Trận mưa đều đặn và mạnh nhất năm — và là trận mưa lớn duy nhất không đến từ sao chổi: thiên thể mẹ là tiểu hành tinh 3200 Phaethon. Sao băng Geminids bay chậm hơn các trận khác, thường sáng và nhiều màu, điểm phát xạ ở Song Tử mọc từ đầu tối nên xem được gần như suốt đêm.",
+      "Trận mưa đều đặn và mạnh nhất năm — và là trận mưa lớn duy nhất không đến từ sao chổi: thiên thể mẹ là tiểu hành tinh 3200 Phaethon. Sao băng Geminids bay chậm hơn các trận khác, thường sáng và nhiều màu, nơi sao băng tỏa ra ở Song Tử mọc từ đầu tối nên xem được gần như suốt đêm.",
     descriptionEn:
-      "The year's most reliable and richest shower — and the only major one not from a comet: its parent is the asteroid 3200 Phaethon. Geminid meteors are slower than most, often bright and colourful, and the Gemini radiant rises in the early evening, so the show lasts nearly all night.",
+      "The year's most reliable and richest shower — and the only major one not from a comet: its parent is the asteroid 3200 Phaethon. Geminid meteors are slower than most, often bright and colourful, and the point the meteors radiate from in Gemini rises in the early evening, so the show lasts nearly all night.",
   },
   {
     id: "ursids",
@@ -274,9 +274,9 @@ export const METEOR_SHOWERS: readonly MeteorShower[] = [
     parentEn: "Comet Tuttle (8P/Tuttle)",
     speedKmS: 33,
     descriptionVi:
-      "Trận mưa lặng lẽ ngay trước Giáng sinh, thường bị bỏ qua giữa mùa lễ. Điểm phát xạ nằm gần sao Kochab ở Tiểu Hùng, xích vĩ +76° — từ Việt Nam nó gần như không bao giờ lặn, chỉ cần chờ trời đủ tối và đủ trong.",
+      "Trận mưa lặng lẽ ngay trước Giáng sinh, thường bị bỏ qua giữa mùa lễ. Sao băng tỏa ra từ gần sao Kochab ở Tiểu Hùng, xích vĩ +76° — từ Việt Nam nơi đó gần như không bao giờ lặn, chỉ cần chờ trời đủ tối và đủ trong.",
     descriptionEn:
-      "A quiet shower just before Christmas, often overlooked in the holiday season. Its radiant lies near Kochab in Ursa Minor at declination +76° — from Vietnam it almost never sets; all it asks for is a dark, clear night.",
+      "A quiet shower just before Christmas, often overlooked in the holiday season. The meteors radiate from near Kochab in Ursa Minor at declination +76° — from Vietnam it almost never sets; all it asks for is a dark, clear night.",
   },
 ];
 
