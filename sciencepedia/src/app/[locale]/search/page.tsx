@@ -6,12 +6,12 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
 import { search } from "@/lib/search";
 import { SITE_TOOLS } from "@/lib/site-tools";
-import { matchDestinations } from "@/lib/search-destinations";
+import { matchDestinations, microModelDestinations } from "@/lib/search-destinations";
 import { getAllCategories } from "@/server/queries";
 import { getGlossaryTermTitles } from "@/server/glossary";
 import { formatNumber } from "@/lib/utils";
 import { escapeHtml } from "@/lib/highlight";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Microscope } from "lucide-react";
 
 import { SearchBar } from "@/components/search/search-bar";
 import { SearchFilters } from "@/components/search/search-filters";
@@ -103,7 +103,7 @@ export default async function SearchPage({
   let destinations: {
     href: string;
     title: string;
-    kind: "tool" | "glossary";
+    kind: "tool" | "model" | "glossary";
     icon?: (typeof SITE_TOOLS)[number]["icon"];
   }[] = [];
   if (query.length >= 2) {
@@ -123,6 +123,16 @@ export default async function SearchPage({
     const iconByHref = new Map<string, (typeof SITE_TOOLS)[number]["icon"]>(
       SITE_TOOLS.map((tool) => [tool.href, tool.icon]),
     );
+    /* Mô hình vi mô (kiểm toán kiến trúc 2026-12-14, P1-1): trước đây
+       tìm kiếm mù cả 32 mô hình — gõ "tế bào"/"DNA"/"ribosome" không ra
+       trang mô hình nào. Ứng viên suy ra từ MICRO_MODELS, khớp cả tên
+       lẫn nhóm/kích thước/mô tả; trần 6 để không nuốt hết chỗ của
+       thuật ngữ khi truy vấn rộng như "tế bào". */
+    const modelMatches = matchDestinations(
+      query,
+      microModelDestinations(),
+      Math.min(6, Math.max(0, 8 - toolMatches.length)),
+    );
     const glossaryMatches = matchDestinations(
       query,
       termTitles.map((term) => ({
@@ -130,7 +140,7 @@ export default async function SearchPage({
         titleVi: term.term,
         titleEn: term.termEn,
       })),
-      Math.max(0, 8 - toolMatches.length),
+      Math.max(0, 8 - toolMatches.length - modelMatches.length),
     );
     destinations = [
       ...toolMatches.map((match) => ({
@@ -138,6 +148,12 @@ export default async function SearchPage({
         title: loc === "en" ? (match.titleEn ?? match.titleVi) : match.titleVi,
         kind: "tool" as const,
         icon: iconByHref.get(match.href),
+      })),
+      ...modelMatches.map((match) => ({
+        href: match.href,
+        title: loc === "en" ? (match.titleEn ?? match.titleVi) : match.titleVi,
+        kind: "model" as const,
+        icon: Microscope,
       })),
       ...glossaryMatches.map((match) => ({
         href: match.href,
@@ -197,7 +213,9 @@ export default async function SearchPage({
                         <span className="text-xs text-muted-foreground">
                           {destination.kind === "tool"
                             ? t("destinationTool")
-                            : t("destinationGlossary")}
+                            : destination.kind === "model"
+                              ? t("destinationModel")
+                              : t("destinationGlossary")}
                         </span>
                       </span>
                       <ArrowRight
