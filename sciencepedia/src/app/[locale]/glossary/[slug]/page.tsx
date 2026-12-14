@@ -107,6 +107,25 @@ export default async function GlossaryTermPage({
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty">{detail.shortDef}</p>
 
+        {/* Mục từ đã nối vào knowledge graph (P1-4): nói rõ khái niệm nó
+            trình bày và dẫn tới bài của khái niệm đó. Chưa nối thì không
+            hiện gì — không dựng liên kết đoán. */}
+        {detail.entity && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            {t("entityConcept")}{" "}
+            {detail.entity.articleSlug ? (
+              <Link
+                href={`/articles/${detail.entity.articleSlug}`}
+                className="font-medium text-primary-strong underline-offset-4 hover:underline"
+              >
+                {detail.entity.name}
+              </Link>
+            ) : (
+              <span className="font-medium text-foreground">{detail.entity.name}</span>
+            )}
+          </p>
+        )}
+
         {detail.image && (
           <figure className="mt-8 overflow-hidden rounded-2xl border bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element -- ảnh R2 có srcSet dựng sẵn; xem AssetImage */}

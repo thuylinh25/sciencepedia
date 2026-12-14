@@ -57,7 +57,9 @@
     "slugs:redirect": "tsx --env-file-if-exists=.env scripts/add-slug-redirects.ts",
     "redirects:sync": "tsx --env-file-if-exists=.env scripts/sync-slug-redirects.ts",
     "links:reading": "tsx --env-file-if-exists=.env scripts/add-reading-links.ts",
-    "glossary:usedin": "tsx --env-file-if-exists=.env scripts/sync-glossary-usedin.ts"
+    "glossary:usedin": "tsx --env-file-if-exists=.env scripts/sync-glossary-usedin.ts",
+    "models:budget": "tsx scripts/check-model-budgets.ts",
+    "report:coverage": "tsx --env-file-if-exists=.env scripts/coverage-report.ts"
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"
@@ -91,7 +93,6 @@
     "next": "^15.5.25",
     "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.3.12",
-    "next-themes": "^0.4.6",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "react-hook-form": "^7.63.0",

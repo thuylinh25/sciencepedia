@@ -181,6 +181,9 @@ export const getGlossaryDetail = cache(
         image: true,
         imageCredit: true,
         entityId: true,
+        entity: {
+          select: { canonicalName: true, canonicalNameEn: true },
+        },
         updatedAt: true,
       },
     });
@@ -236,6 +239,15 @@ export const getGlossaryDetail = cache(
         ? { ...(assetSrcSet(row.image) ?? { src: row.image }), credit: row.imageCredit }
         : null,
       related,
+      entity: row.entity
+        ? {
+            name: pick(locale, row.entity.canonicalName, row.entity.canonicalNameEn),
+            articleSlug:
+              articles.find(
+                (article) => article.entityId !== null && article.entityId === row.entityId,
+              )?.slug ?? null,
+          }
+        : null,
       updatedAt: row.updatedAt.toISOString(),
     };
   },

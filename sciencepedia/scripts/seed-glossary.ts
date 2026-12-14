@@ -84,6 +84,13 @@ const entrySchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "reviewedAt phải là YYYY-MM-DD")
       .optional(),
+    /**
+     * Slug của entity trong knowledge graph mà mục từ này trình bày
+     * (kiểm toán kiến trúc 2026-12-14, P1-4). Chỉ khai khi khớp khái niệm
+     * rõ ràng — entity phải tồn tại sẵn trong CSDL (entity-plan/scripts),
+     * seed không tự tạo entity. Vắng = chưa nối, cột `entityId` giữ nguyên.
+     */
+    entitySlug: z.string().min(1).optional(),
     notes: z.string().optional(),
   })
   // Nửa chữ ký còn tệ hơn không có chữ ký: một cái tên không kèm ngày không
@@ -168,6 +175,28 @@ async function main() {
     }
   }
 
+  // Nối glossary → entity (P1-4): tra slug trong file sang id trong CSDL
+  // một lượt. Entity chưa có trong CSDL thì báo rõ và mục từ vẫn seed nội
+  // dung như thường, chỉ không đóng được mối nối — không tự tạo entity ở
+  // đây, vì entity là nút của knowledge graph, tạo nó là quyết định biên
+  // tập kèm loại/cạnh, không phải hệ quả phụ của seed từ điển.
+  const entitySlugs = [
+    ...new Set(entries.flatMap((entry) => (entry.entitySlug ? [entry.entitySlug] : []))),
+  ];
+  const entityBySlug = new Map(
+    (
+      await prisma.entity.findMany({
+        where: { slug: { in: entitySlugs } },
+        select: { id: true, slug: true },
+      })
+    ).map((entity) => [entity.slug, entity.id]),
+  );
+  for (const slug of entitySlugs) {
+    if (!entityBySlug.has(slug)) {
+      console.log(`  CHƯA CÓ ENTITY "${slug}" trong CSDL — mục từ khai nó sẽ seed không mối nối.`);
+    }
+  }
+
   let ready = 0;
   let kept = 0;
   let stamped = 0;
@@ -207,6 +236,13 @@ async function main() {
       entry.reviewedBy && entry.reviewedAt && reviewer
         ? { reviewedById: reviewer.id, reviewedAt: new Date(`${entry.reviewedAt}T00:00:00Z`) }
         : {};
+    // Mối nối entity đi cùng cơ chế với dấu duyệt: seed GHI nhưng không so
+    // lệch (admin không có ô sửa entityId), và mục lệch nội dung bị giữ
+    // nguyên thì cũng không đóng mối nối. Vắng entitySlug = không đụng cột.
+    const entityLink: { entityId?: string } =
+      entry.entitySlug && entityBySlug.has(entry.entitySlug)
+        ? { entityId: entityBySlug.get(entry.entitySlug) }
+        : {};
     const current = await prisma.glossaryTerm.findUnique({
       where: { slug: entry.slug },
       select: {
@@ -219,6 +255,7 @@ async function main() {
         aliases: true,
         category: true,
         reviewedById: true,
+        entityId: true,
       },
     });
     const changed = current ? drift(current, data) : [];
@@ -248,14 +285,17 @@ async function main() {
     console.log(
       `  ${label} ${entry.slug}  (${entry.aliases.length} alias, ${entry.sources.length} nguồn)` +
         (newStamp ? `  + dấu duyệt ${entry.reviewedBy} ${entry.reviewedAt}` : "") +
-        (!entry.reviewedBy ? "  [chưa ký]" : ""),
+        (!entry.reviewedBy ? "  [chưa ký]" : "") +
+        (entityLink.entityId && current?.entityId !== entityLink.entityId
+          ? `  + nối entity ${entry.entitySlug}`
+          : ""),
     );
 
     if (write) {
       await prisma.glossaryTerm.upsert({
         where: { slug: entry.slug },
-        create: { slug: entry.slug, ...data, ...review },
-        update: { ...data, ...review },
+        create: { slug: entry.slug, ...data, ...review, ...entityLink },
+        update: { ...data, ...review, ...entityLink },
       });
     }
   }

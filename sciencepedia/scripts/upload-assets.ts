@@ -1,7 +1,17 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { assetUrl } from "../src/lib/asset";
+import {
+  ASSET_MIME,
+  PLAIN_MODEL_KEY,
+  cacheControlForKey,
+  checkModelBudgets,
+  formatBytes,
+  hashedModelKey,
+  isHashedModelKey,
+} from "../src/lib/glb-assets";
 import { HASHED_VARIANT } from "../src/lib/image-variants";
 import { BUCKET, missingEnv, put } from "./r2-client";
 
@@ -14,6 +24,13 @@ import { BUCKET, missingEnv, put } from "./r2-client";
  *
  * Đường dẫn tương đối trong `assets/` trở thành khoá trong bucket, y nguyên:
  * `assets/covers/x.webp` → `covers/x.webp`.
+ *
+ * Ngoại lệ duy nhất: mô hình GLB ở `assets/models/<id>.glb` được đẩy dưới
+ * khoá có dấu vân nội dung `models/<id>.<sha256 10 ký tự>.glb` (kiểm toán
+ * P1-5, cùng khuôn human-atlas) và script in dòng đăng ký để dán vào
+ * `MODEL_KEY_OVERRIDES` trong `src/lib/glb-assets.ts` + trường `model`
+ * của `cell-types.json`. Đẩy tệp TRƯỚC, đổi hằng số SAU. Quy trình đầy
+ * đủ: `docs/process/micro-world-glb-pipeline.md`.
  *
  * ## Vì sao chạy khô là mặc định
  *
@@ -35,9 +52,20 @@ import { BUCKET, missingEnv, put } from "./r2-client";
  * Lý do đầy đủ: `HASHED_VARIANT` trong `src/lib/image-variants.ts`.
  */
 function cacheControl(key: string): string {
-  return HASHED_VARIANT.test(key)
-    ? "public, max-age=31536000, immutable"
-    : "public, max-age=86400";
+  return cacheControlForKey(key, HASHED_VARIANT.test(key));
+}
+
+/**
+ * Khoá đích của một tệp trong `assets/`. Mọi tệp giữ nguyên đường dẫn,
+ * trừ GLB mô hình tên trơn: khoá đích mang dấu vân nội dung để đệm
+ * `immutable` được và không bao giờ ghi đè bản đang chạy. Tệp đã mang
+ * dấu vân sẵn trong tên thì giữ nguyên.
+ */
+function targetKey(key: string, body: Buffer): string {
+  const plain = PLAIN_MODEL_KEY.exec(key);
+  if (!plain) return key;
+  const id = key.slice("models/".length, -".glb".length);
+  return hashedModelKey(id, createHash("sha256").update(body).digest("hex"));
 }
 
 /**
@@ -48,14 +76,7 @@ function cacheControl(key: string): string {
  * `assets/covers/` là BẢN VẼ NGUỒN để sửa bằng mắt, trang chỉ dùng WebP. Đưa
  * nguồn lên kho phát hành là trộn hai thứ khác vai.
  */
-const MIME: Record<string, string> = {
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".gif": "image/gif",
-};
+const MIME = ASSET_MIME;
 
 /** Tệp nào đã lên thì công khai đọc được — kiểm bằng chính URL người dùng gọi. */
 async function verify(key: string, size: number): Promise<string> {
@@ -80,7 +101,9 @@ async function main() {
   const write = argv.includes("--write");
   const only = argv.filter((a) => !a.startsWith("--"));
 
-  const missing = missingEnv();
+  // Chạy khô không chạm R2 nên không đòi khoá — xem được kế hoạch đẩy
+  // (kể cả khoá có dấu vân của GLB) từ một bản clone chưa cấu hình .env.
+  const missing = write ? missingEnv() : [];
   if (missing.length > 0) {
     console.error(`Thiếu trong .env: ${missing.join(", ")}`);
     process.exitCode = 1;
@@ -105,11 +128,13 @@ async function main() {
   console.log(
     write
       ? `=== THỰC THI === bucket ${BUCKET}\n`
-      : `=== CHẠY KHÔ (thêm --write để ghi) === bucket ${BUCKET}\n`,
+      : `=== CHẠY KHÔ (thêm --write để ghi) ===${BUCKET ? ` bucket ${BUCKET}` : ""}\n`,
   );
 
   let done = 0;
   let skipped = 0;
+  const modelEntries: { key: string; bytes: number }[] = [];
+  const registrations: string[] = [];
 
   for (const key of keys) {
     const file = path.join(base, ...key.split("/"));
@@ -127,8 +152,34 @@ async function main() {
       continue;
     }
 
+    const dest = targetKey(key, body);
+    if (dest !== key || isHashedModelKey(dest)) {
+      modelEntries.push({ key: dest, bytes: size });
+    }
+    if (dest !== key) {
+      const id = key.slice("models/".length, -".glb".length);
+      registrations.push(
+        `  "${id}": "${dest}",  // MODEL_KEY_OVERRIDES + cell-types.json "model"`,
+      );
+    }
+
     const kb = String(Math.round(size / 1024)).padStart(5);
-    process.stdout.write(`${key.padEnd(52)} ${kb} KB  `);
+    process.stdout.write(
+      `${(dest === key ? key : `${key} → ${dest}`).padEnd(52)} ${kb} KB  `,
+    );
+
+    // Trần cứng mỗi mô hình chặn TRƯỚC khi ghi, không báo sau khi đã lên.
+    const overHardCap =
+      isHashedModelKey(dest) &&
+      checkModelBudgets([{ key: dest, bytes: size }]).findings.some(
+        (f) => f.level === "CHẶN",
+      );
+    if (overHardCap) {
+      skipped += 1;
+      process.exitCode = 1;
+      console.log("CHẶN — vượt trần cứng mỗi mô hình, không đẩy (xem ngân sách ở cuối)");
+      continue;
+    }
 
     if (!write) {
       console.log("→ sẽ đẩy");
@@ -136,11 +187,11 @@ async function main() {
     }
 
     try {
-      await put(key, body, {
+      await put(dest, body, {
         "content-type": contentType,
-        "cache-control": cacheControl(key),
+        "cache-control": cacheControl(dest),
       });
-      const result = await verify(key, size);
+      const result = await verify(dest, size);
       if (result === "✓") done += 1;
       else process.exitCode = 1;
       console.log(result);
@@ -148,6 +199,24 @@ async function main() {
       process.exitCode = 1;
       console.log(`LỖI — ${error instanceof Error ? error.message : error}`);
     }
+  }
+
+  // Ngân sách GLB của đợt đẩy này (trần mỗi mô hình; tổng kho kiểm bằng
+  // `npm run models:budget -- --remote` vì ở đây chỉ thấy tệp cục bộ).
+  if (modelEntries.length > 0) {
+    const { findings } = checkModelBudgets(modelEntries);
+    for (const f of findings.filter((x) => !x.message.startsWith("Tổng"))) {
+      console.log(`${f.level}: ${f.message}`);
+      if (f.level === "CHẶN") process.exitCode = 1;
+    }
+    console.log(
+      `GLB trong đợt này: ${modelEntries.length} mô hình, ${formatBytes(modelEntries.reduce((n, e) => n + e.bytes, 0))}.`,
+    );
+  }
+  if (registrations.length > 0) {
+    console.log(
+      `\nĐăng ký khoá mới (đẩy tệp xong mới dán — xem docs/process/micro-world-glb-pipeline.md):\n${registrations.join("\n")}`,
+    );
   }
 
   console.log(

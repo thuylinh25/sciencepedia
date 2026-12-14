@@ -10,6 +10,7 @@ import {
 import dynamic from "next/dynamic";
 
 import { assetUrl } from "@/lib/asset";
+import { modelAssetKey } from "@/lib/glb-assets";
 import { cn } from "@/lib/utils";
 
 const HubCardScene = dynamic(
@@ -122,7 +123,7 @@ export function HubCard3D({
       {mounted && (
         <SceneBoundary>
           <HubCardScene
-            url={assetUrl(`models/${modelId}.glb`)}
+            url={assetUrl(modelAssetKey(modelId))}
             active={inView}
             interactive={finePointer}
             initialRotationY={initialRotationY}

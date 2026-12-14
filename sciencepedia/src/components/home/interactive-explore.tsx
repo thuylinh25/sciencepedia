@@ -31,7 +31,7 @@ import { AssetImage } from "@/components/ui/asset-image";
  * khỏi `CARDS` ở PR #339 và KHÔNG quay lại (không href, bất biến
  * registry cấm), nên thế giới sự sống chỉ còn 3 thẻ thật. Mọi thứ
  * khác của đợt Medium giữ nguyên: hero với link chữ thang kích
- * thước, rail "Tiếp tục khám phá", `ScaleRail`, trang `/tools`.
+ * thước, `ScaleRail`, trang `/tools`.
  * Lưới và thanh hành trình cùng tồn tại theo quyết định này — đừng
  * tự ý "gọn" lại lần nữa khi chưa có lệnh mới.
  *

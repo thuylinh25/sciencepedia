@@ -89,6 +89,8 @@ export async function SiteFooter() {
     // `listArticles` có sẵn sort theo lượt xem — đây là đích thật của nó.
     { href: "/articles?sort=popular", label: t("mostRead") },
     { href: "/tags", label: t("topics") },
+    // Cửa vào từ điển thuật ngữ (kiểm toán kiến trúc 2026-12-14, P1-7).
+    { href: "/glossary", label: tNav("glossary") },
   ];
 
   const fields = categories.map((category) => ({

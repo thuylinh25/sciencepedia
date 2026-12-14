@@ -28,11 +28,10 @@ import { cn } from "@/lib/utils";
  * ## Vì sao là Server Component thuần
  *
  * Tám trạm là dữ liệu tĩnh, hai liên kết là HTML thường — không state,
- * không JS phía client. Dấu "đã ghé" theo kho tiến độ
- * (`lib/progress.ts`) là dữ liệu localStorage chỉ có sau mount; gắn nó
- * vào đây sẽ ép cả thẻ thành client component. Đánh đổi có chủ ý: thẻ
- * giữ thuần server, dấu đã-ghé vẫn sống ở các bề mặt vốn đã là client
- * (hub vi mô, rail Tiếp tục khám phá ở trang chủ).
+ * không JS phía client. Dấu "đã ghé" là dữ liệu localStorage chỉ có
+ * sau mount; gắn nó vào đây sẽ ép cả thẻ thành client component. Đánh
+ * đổi có chủ ý: thẻ giữ thuần server, dấu đã-ghé sống ở các bề mặt
+ * vốn đã là client (hub vi mô, học chòm sao).
  */
 
 function StationLink({

@@ -125,6 +125,7 @@
   },
   {
     "slug": "vat-chat-toi",
+    "entitySlug": "vat-chat-toi",
     "term": "Vật chất tối",
     "termEn": "Dark matter",
     "shortDef": "Thành phần vật chất được suy ra từ tác dụng hấp dẫn lên các ngôi sao, thiên hà và ánh sáng, nhưng chưa từng được phát hiện trực tiếp. Nó không phát ra, không hấp thụ và không phản xạ ánh sáng. Bản chất của vật chất tối đến nay vẫn chưa được xác định.",
@@ -160,6 +161,7 @@
   },
   {
     "slug": "nang-luong-toi",
+    "entitySlug": "nang-luong-toi",
     "term": "Năng lượng tối",
     "termEn": "Dark energy",
     "shortDef": "Tên gọi các nhà thiên văn đặt cho nguyên nhân chưa rõ khiến vũ trụ giãn nở ngày càng nhanh. Sự giãn nở tăng tốc được suy ra từ quan sát, nhưng năng lượng tối thực chất là gì thì đến nay vẫn chưa được biết.",
@@ -753,6 +755,7 @@
   },
   {
     "slug": "hanh-tinh-lun",
+    "entitySlug": "hanh-tinh-lun",
     "term": "Hành tinh lùn",
     "termEn": "Dwarf planet",
     "shortDef": "Theo định nghĩa IAU năm 2006: thiên thể quay quanh Mặt Trời, đủ khối lượng để tự lực hấp dẫn kéo nó thành hình gần cầu, NHƯNG chưa dọn sạch vùng lân cận quỹ đạo, và không phải vệ tinh của thiên thể khác.",
@@ -1443,6 +1446,7 @@
   },
   {
     "slug": "crispr",
+    "entitySlug": "crispr",
     "term": "CRISPR",
     "termEn": "CRISPR",
     "shortDef": "Công nghệ các nhà nghiên cứu dùng để sửa DNA của sinh vật sống một cách có chọn lọc: một đoạn RNA dẫn đường đưa enzyme Cas9 tới đúng trình tự DNA đích, và Cas9 cắt bộ gen tại đó. Trong tự nhiên, vi khuẩn dùng CRISPR như một hệ miễn dịch để tiêu diệt virus xâm nhập; nó đã được phỏng theo để dùng trong phòng thí nghiệm.",
@@ -1908,6 +1912,7 @@
   },
   {
     "slug": "luc-hap-dan",
+    "entitySlug": "luc-hap-dan",
     "term": "Lực hấp dẫn",
     "termEn": "Gravity",
     "shortDef": "Lực hút giữa mọi vật có khối lượng. Theo định luật vạn vật hấp dẫn của Newton, độ lớn của lực tỉ lệ với tích hai khối lượng và tỉ lệ nghịch với bình phương khoảng cách giữa chúng.",
@@ -1985,6 +1990,7 @@
   },
   {
     "slug": "huyet-ap",
+    "entitySlug": "huyet-ap",
     "term": "Huyết áp",
     "termEn": "Blood pressure",
     "shortDef": "Lực máu đẩy vào thành động mạch. Chỉ số huyết áp gồm hai số: huyết áp tâm thu, mức cao nhất, khi tim co bóp đẩy máu đi; và huyết áp tâm trương, khi tim nghỉ giữa hai nhịp đập và huyết áp hạ xuống.",
@@ -2374,6 +2380,7 @@
   },
   {
     "slug": "he-vi-sinh-duong-ruot",
+    "entitySlug": "he-vi-sinh-duong-ruot",
     "term": "Hệ vi sinh đường ruột",
     "termEn": "Gut microbiota",
     "shortDef": "Cộng đồng vi sinh vật — chủ yếu là vi khuẩn — sống trong đường tiêu hoá của người. Ước tính được xem lại năm 2016 cho thấy số tế bào vi khuẩn trong cơ thể người xấp xỉ ngang với số tế bào của chính người đó, chứ không phải gấp mười lần như con số cũ hay được nhắc.",
@@ -2444,6 +2451,7 @@
   },
   {
     "slug": "he-than-kinh-ruot",
+    "entitySlug": "he-than-kinh-ruot",
     "term": "Hệ thần kinh ruột",
     "termEn": "Enteric nervous system",
     "shortDef": "Mạng thần kinh nằm trong thành ống tiêu hoá, điều khiển hoạt động của đường tiêu hoá. Ở người, nó chứa khoảng 200–600 triệu nơron, đủ nhiều để đôi khi được gọi là \"bộ não thứ hai\"; nó phối hợp với hệ thần kinh trung ương nhưng có thể điều khiển nhiều quá trình tiêu hoá một cách khá độc lập.",
@@ -2508,6 +2516,7 @@
   },
   {
     "slug": "non-anh-sang",
+    "entitySlug": "non-anh-sang",
     "term": "Nón ánh sáng",
     "termEn": "Light cone",
     "shortDef": "Trong thuyết tương đối, ranh giới hình nón kép quanh một sự kiện trong không-thời gian, tạo bởi đường đi của mọi tia sáng phát ra từ sự kiện ấy hoặc từ mọi hướng đi tới nó. Vì không ảnh hưởng hay tín hiệu nào truyền nhanh hơn ánh sáng, ranh giới này tách những sự kiện có thể ảnh hưởng qua lại với sự kiện ấy khỏi những sự kiện không thể.",
