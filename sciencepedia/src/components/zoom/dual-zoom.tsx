@@ -28,7 +28,7 @@ import {
   OUT_SPAN,
   OUT_STOPS,
   TOTAL_ORDERS,
-  currentStop,
+  dominantStop,
   dualFinished,
   elapsedSeconds,
   inExponent,
@@ -73,7 +73,7 @@ function DualPanel({
 }) {
   const t = useTranslations("zoom.dual");
   const blends = sceneBlend(stops, d, side);
-  const stop = currentStop(stops, d, side);
+  const stop = dominantStop(stops, d, side);
   const exponent = Math.round(side === "out" ? outExponent(d) : inExponent(d));
   const held = side === "in" && inHeld(d) && !dualFinished(d);
   const isOut = side === "out";
@@ -222,7 +222,7 @@ function StopChips({
   onJump: (d: number) => void;
 }) {
   const t = useTranslations("zoom.dual");
-  const now = currentStop(stops, d, side);
+  const now = dominantStop(stops, d, side);
   const isOut = side === "out";
   // Chip không gồm trạm mốc con người/lòng bàn tay — nút "chạy lại" lo việc đó.
   const chipStops = stops.slice(1);

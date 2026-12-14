@@ -8,6 +8,7 @@ import {
   OUT_STOPS,
   TOTAL_ORDERS,
   currentStop,
+  dominantStop,
   dualFinished,
   elapsedSeconds,
   inExponent,
@@ -104,6 +105,10 @@ test("nhảy tới trạm bằng chip: d của trạm đặt đúng số mũ hai
   assert.equal(Math.round(inExponent(dAtom)), -10);
   assert.equal(Math.round(outExponent(dAtom)), 10);
   assert.equal(currentStop(OUT_STOPS, dAtom, "out").id, "solar-system");
+  // Nhưng cảnh đang chiếm khung lúc đó vẫn là Trái Đất thu nhỏ, nên chú
+  // thích theo cảnh chiếm khung, không theo trạm gần nhất.
+  assert.equal(dominantStop(OUT_STOPS, dAtom, "out").id, "earth");
+  assert.equal(dominantStop(IN_STOPS, dAtom, "in").id, "atom");
 });
 
 test("trạm hiện tại theo chú thích: gần nhất theo khoảng log", () => {

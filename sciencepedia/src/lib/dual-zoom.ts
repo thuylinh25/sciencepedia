@@ -298,8 +298,24 @@ export function sceneBlend(
 }
 
 /**
- * Trạm đang "ở" theo chú thích trong khung: trạm gần nhất theo khoảng
- * log, với phía vào đứng yên ở trạm giới hạn một khi đã chạm đích.
+ * Trạm đang chiếm khung theo hoà mờ — chú thích và chip "đang ở đây"
+ * theo trạm này, để chữ không gọi tên một cảnh chưa hiện rõ (giữa
+ * Trái Đất và Hệ Mặt Trời, cảnh còn là Trái Đất thu nhỏ dù trạm gần
+ * nhất theo khoảng log đã là Hệ Mặt Trời).
+ */
+export function dominantStop(
+  stops: DualStop[],
+  d: number,
+  side: "out" | "in",
+): DualStop {
+  const blends = sceneBlend(stops, d, side);
+  return blends.reduce((best, b) => (b.opacity > best.opacity ? b : best))
+    .stop;
+}
+
+/**
+ * Trạm gần nhất theo khoảng log, với phía vào đứng yên ở trạm giới hạn
+ * một khi đã chạm đích.
  */
 export function currentStop(
   stops: DualStop[],
