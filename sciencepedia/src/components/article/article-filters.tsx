@@ -32,7 +32,7 @@ const READING_LABEL_KEY: Record<ReadingBucket, string> = {
 
 function chipClass(active: boolean) {
   return cn(
-    "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm transition-colors",
+    "inline-flex min-h-9 max-lg:min-h-11 items-center rounded-full border px-3.5 text-sm transition-colors",
     active
       ? "border-primary bg-primary font-medium text-primary-foreground"
       : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
