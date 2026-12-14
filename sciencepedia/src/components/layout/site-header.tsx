@@ -14,7 +14,7 @@ import {
 
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { SITE_TOOLS } from "@/lib/site-tools";
+import { SITE_TOOLS, SITE_TOOLS_BY_FIELD } from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
 import { isFocusedRoute } from "@/lib/auth-routes";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,9 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -50,8 +52,12 @@ export type NavCategory = {
  * Menu "Công cụ" dựng từ registry `SITE_TOOLS` — cùng nguồn với footer và
  * sitemap. Bản viết tay ở đây (`MODELS`, 9 mục) đã để sót hai công cụ mới
  * nhất là Khí hậu Trái Đất và Bảng tuần hoàn (kiểm toán 2026-12-08, H2):
- * mỗi danh sách chép tay là một chỗ công cụ mới rơi mất lặng lẽ. Thứ tự
- * hiển thị là thứ tự của registry — cũng là thứ tự footer dùng.
+ * mỗi danh sách chép tay là một chỗ công cụ mới rơi mất lặng lẽ.
+ *
+ * Từ 2026-12-14 menu nhóm theo bốn lĩnh vực khoa học
+ * (`SITE_TOOLS_BY_FIELD`) — cùng phép nhóm và cùng thứ tự với trang
+ * `/tools`, ở cả dropdown desktop lẫn drawer mobile. Nhãn lĩnh vực là
+ * `nav.fields.*`; footer giữ sáu mục tuyển chọn riêng, không theo nhóm.
  */
 
 /**
@@ -272,14 +278,27 @@ export function SiteHeader({
                 {t("models")}
                 <ChevronDown className="size-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                {SITE_TOOLS.map((item) => (
-                  <DropdownMenuItem key={item.href} asChild>
-                    <Link href={item.href}>
-                      <item.icon className="size-4" />
-                      {t(item.navKey)}
-                    </Link>
-                  </DropdownMenuItem>
+              {/* Bốn nhóm lĩnh vực, cùng thứ tự trang /tools. Nhãn nhóm là
+                  DropdownMenuLabel (không nhận focus, không bấm được) nên
+                  điều hướng bàn phím vẫn đi thẳng qua các mục như trước. */}
+              <DropdownMenuContent
+                align="start"
+                className="max-h-[calc(100dvh-6rem)] w-64 overflow-y-auto"
+              >
+                {SITE_TOOLS_BY_FIELD.map((group) => (
+                  <DropdownMenuGroup key={group.field}>
+                    <DropdownMenuLabel className="text-label font-bold tracking-[0.1em] text-primary-strong uppercase">
+                      {t(group.labelKey)}
+                    </DropdownMenuLabel>
+                    {group.tools.map((item) => (
+                      <DropdownMenuItem key={item.href} asChild>
+                        <Link href={item.href}>
+                          <item.icon className="size-4" />
+                          {t(item.navKey)}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
                 ))}
                 {/* Nhãn RIÊNG, không dùng lại `nav.models`.
 
@@ -484,19 +503,30 @@ export function SiteHeader({
                     >
                       {t("modelsLibrary")}
                     </Link>
-                    {SITE_TOOLS.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className={cn(
-                          "ml-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                          isActive(item.href) && "bg-muted text-primary-strong",
-                        )}
-                      >
-                        <item.icon className="size-4" />
-                        {t(item.navKey)}
-                      </Link>
+                    {/* Cùng bốn nhóm lĩnh vực như dropdown desktop và
+                        trang /tools. Hàng công cụ cao tối thiểu 44px
+                        (`min-h-11`) — sàn mục tiêu chạm trên điện thoại. */}
+                    {SITE_TOOLS_BY_FIELD.map((group) => (
+                      <div key={group.field} className="flex flex-col gap-1">
+                        <p className="mt-3 ml-3 px-3 text-label font-bold tracking-[0.1em] text-primary-strong uppercase">
+                          {t(group.labelKey)}
+                        </p>
+                        {group.tools.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={cn(
+                              "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                              isActive(item.href) &&
+                                "bg-muted text-primary-strong",
+                            )}
+                          >
+                            <item.icon className="size-4" />
+                            {t(item.navKey)}
+                          </Link>
+                        ))}
+                      </div>
                     ))}
 
                   </nav>
