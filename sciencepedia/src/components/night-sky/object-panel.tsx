@@ -15,6 +15,7 @@ import {
   findCatalogEntry,
   type CatalogEntry,
 } from "@/lib/night-sky/catalog";
+import { constellationMeaning } from "@/lib/night-sky/constellation-meaning";
 import {
   centuryOrdinalEn,
   lightDepartureEra,
@@ -358,12 +359,11 @@ export function ObjectPanel({
       value: isEnglish ? hostConstellation.nameEn : hostConstellation.nameVi,
     });
   }
-  if (entry.type === "constellation" && entry.brightestStar) {
-    stats.push({
-      label: t("statBrightest"),
-      value: isEnglish ? entry.brightestStar.en : entry.brightestStar.vi,
-    });
-  }
+
+  const meaning =
+    entry.type === "constellation"
+      ? constellationMeaning(entry.id)
+      : undefined;
 
   const isBody = entry.type === "sun" || entry.type === "moon" || entry.type === "planet";
 
@@ -378,7 +378,7 @@ export function ObjectPanel({
             })
           : undefined))
       : entry.type === "constellation"
-        ? t("constellationNote")
+        ? undefined
         : storyText;
 
   return (
@@ -460,6 +460,55 @@ export function ObjectPanel({
               </div>
             ))}
           </dl>
+
+          {meaning && (
+            <div className="mt-5 border-t pt-4">
+              <h3 className="font-display text-base font-bold tracking-tight">
+                {t("meaningTitle")}
+              </h3>
+              <dl className="mt-3 space-y-3">
+                <div>
+                  <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {t("meaningOrigin")}
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed">
+                    {isEnglish ? meaning.originEn : meaning.originVi}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {t("statBrightest")}
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed">
+                    {isEnglish ? meaning.brightestEn : meaning.brightestVi}
+                  </dd>
+                </div>
+                {(isEnglish ? meaning.notableEn : meaning.notableVi) && (
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      {t("meaningNotable")}
+                    </dt>
+                    <dd className="mt-1 text-sm leading-relaxed">
+                      {isEnglish ? meaning.notableEn : meaning.notableVi}
+                    </dd>
+                  </div>
+                )}
+                {(isEnglish ? meaning.tipEn : meaning.tipVi) && (
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      {t("meaningTip")}
+                    </dt>
+                    <dd className="mt-1 text-sm leading-relaxed">
+                      {isEnglish ? meaning.tipEn : meaning.tipVi}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {t("constellationNote")}
+              </p>
+            </div>
+          )}
 
           <p className="mt-4 text-sm leading-relaxed">{feasibility()}</p>
 
