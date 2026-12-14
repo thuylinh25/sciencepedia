@@ -37,7 +37,9 @@ import { Button } from "@/components/ui/button";
  *
  * Nhãn "Ctrl K" chỉ có nghĩa với người đã biết bảng lệnh tồn tại, và nó chiếm
  * đúng chỗ dễ thấy nhất của ô. Một nút chữ nói được việc phải làm, và trên di
- * động — nơi không có phím tắt nào — nó là thứ duy nhất bấm được.
+ * động — nơi không có phím tắt nào — nó là thứ duy nhất bấm được. Bảng lệnh
+ * ⌘K/Ctrl+K đã khôi phục ở P1-8 như lối tắt bàn phím thuần
+ * (`search-command-mount.tsx`), không quay lại dạng nút giả này.
  *
  * Nhãn nút là `search.submit` ("Tìm"), KHÔNG mượn `home.heroSearchCta`
  * ("Khám phá") như bản trước: "Khám phá" đã là tên của menu điều hướng đứng
@@ -57,9 +59,8 @@ import { Button } from "@/components/ui/button";
  * được ở phía client — còn component này phải là Server Component. Truyền một
  * cờ tĩnh xuống thì nó sai ngay khi người dùng cuộn.
  *
- * Nên ô dùng token trung tính `bg-background`: trắng ở giao diện sáng, tối ở
- * giao diện tối. Trên hero vũ trụ ở giao diện sáng nó là một viên thuốc trắng
- * nổi rõ — đúng hình dáng ô tìm kiếm cũ của hero mà nó thay thế.
+ * Nên ô dùng token trung tính `bg-background` (giao diện tối duy nhất,
+ * P1-8): viên thuốc tối nổi trên hero vũ trụ như mọi bề mặt khác.
  */
 export async function SearchHeaderForm({ locale }: { locale: Locale }) {
   const t = await getTranslations("nav");
@@ -102,12 +103,8 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
              trắng trên nền trắng. */
           /* Nền KÍNH từ 2026-12-07 (brief Bento): `bg-background/80` +
              `backdrop-blur-md` — trong mờ và mờ nền phía sau, nhưng vẫn là
-             token `background` chứ KHÔNG phải `bg-white/x` viết cứng. Lý do
-             là cái bẫy đã ghi ở đầu tệp: ở giao diện sáng, header trên hero
-             là nền navy `space-900` trong khi `text-foreground` là chữ tối
-             — nền trắng mờ phần trăm thấp sẽ cho navy xuyên qua và chữ tối
-             chìm hẳn. Token thì tự lật: trắng đục 80% ở giao diện sáng,
-             tối 80% ở giao diện tối, cả hai đều giữ tương phản. */
+             token `background` chứ KHÔNG phải `bg-white/x` viết cứng:
+             token giữ đúng cặp nền/chữ tương phản của giao diện tối. */
           className="h-11 w-full rounded-full border bg-background/80 text-foreground ps-11 pe-32 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] backdrop-blur-md outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
         />
         {/* `variant="secondary"` chứ không phải nút vàng mặc định.

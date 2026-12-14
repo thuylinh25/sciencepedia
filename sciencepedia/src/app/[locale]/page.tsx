@@ -78,12 +78,10 @@ export default async function HomePage({
 
       <Hero />
 
-      {/* Rail "Tiếp tục khám phá" từng đứng ở đây (2026-12-09,
-          Medium #6): chủ sản phẩm ra lệnh gỡ khỏi trang chủ cùng
-          ngày. Chỉ gỡ bề mặt trang chủ — kho tiến độ
-          (`lib/progress.ts`), `lib/continue-explore.ts` và các bề
-          mặt khác dùng chúng (hub vi mô, JourneyCard, học chòm sao)
-          giữ nguyên. */}
+      {/* Rail "Tiếp tục khám phá" từng đứng ở đây; chủ sản phẩm ra
+          lệnh gỡ khỏi trang chủ 2026-12-09 và điểm ghi tiến độ mồ côi
+          của nó đã gỡ hẳn ở P1-8 (docs/decisions/). Dấu vết còn sống
+          ở bề mặt riêng của chúng: hub vi mô, học chòm sao. */}
 
       {/* Thanh hành trình kích thước — CTA thật của hero không nút: tám
           trạm, mỗi trạm một cửa vào trải nghiệm ở tầng kích thước đó.
