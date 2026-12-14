@@ -416,10 +416,10 @@ export async function InteractiveExplore() {
 
       {/* KHÔNG có CTA "xem tất cả" ở cuối mục.
 
-          Đã thử một nút dẫn tới `/models`, và nó bị gỡ. Lý do gốc vẫn đứng:
-          các thẻ trên đây ĐÃ LÀ toàn bộ công cụ tương tác của site, còn
-          `/models` chỉ liệt kê ba mô hình quy mô — một nút "xem tất cả" dẫn
-          tới chỗ có ÍT hơn là lời hứa hụt.
+          Đã thử một nút dẫn tới `/models` (nay 301 về
+          `/tools?view=models`), và nó bị gỡ. Lý do gốc vẫn đứng: các thẻ
+          trên đây ĐÃ LÀ toàn bộ công cụ tương tác của site — một nút
+          "xem tất cả" dẫn tới cùng một danh sách là lời hứa hụt.
 
           Brief định vị 2026-12-04 đề xuất lại nút này ở đầu mục; mockup đã
           vẽ kèm, và Linh chốt bỏ nó lần nữa ("bỏ xem tất cả", 2026-12-04)

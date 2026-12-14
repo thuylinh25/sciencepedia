@@ -146,18 +146,40 @@ const nextConfig: NextConfig = {
    * gần như vĩnh viễn, nên đảo lại quyết định này về sau là đắt.
    */
   async redirects() {
-    return slugRedirects.flatMap(({ from, to }) => [
+    return [
+      /* Gộp mục lục (kiểm toán kiến trúc 2026-12-14, P1-2): trang
+         `/models` cũ đã gộp vào mục lục công cụ duy nhất `/tools` ở
+         chế độ xem Thư viện mô hình. 301 THẬT (`statusCode: 301`,
+         không phải `permanent: true` — Next dịch cờ đó thành 308)
+         để tín hiệu xếp hạng của `/models` gộp về địa chỉ mới và
+         link fanpage/bên ngoài dẫn tới `/models` còn sống. Dòng
+         không tiền tố trỏ về `/vi` như các luật slug dưới đây:
+         middleware next-intl không chèn locale cho đường dẫn này.
+         Tham số truy vấn lạ (utm_…) được Next giữ nguyên khi chuyển
+         hướng; `view=models` trong đích thắng nếu trùng khoá. */
       {
-        source: `/:locale(vi|en)/articles/${from}`,
-        destination: `/:locale/articles/${to}`,
-        permanent: true,
+        source: "/:locale(vi|en)/models",
+        destination: "/:locale/tools?view=models",
+        statusCode: 301,
       },
       {
-        source: `/articles/${from}`,
-        destination: `/vi/articles/${to}`,
-        permanent: true,
+        source: "/models",
+        destination: "/vi/tools?view=models",
+        statusCode: 301,
       },
-    ]);
+      ...slugRedirects.flatMap(({ from, to }) => [
+        {
+          source: `/:locale(vi|en)/articles/${from}`,
+          destination: `/:locale/articles/${to}`,
+          permanent: true,
+        },
+        {
+          source: `/articles/${from}`,
+          destination: `/vi/articles/${to}`,
+          permanent: true,
+        },
+      ]),
+    ];
   },
   async headers() {
     return [

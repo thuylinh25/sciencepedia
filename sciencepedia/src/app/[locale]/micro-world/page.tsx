@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import {
   MICRO_GROUPS,
   MICRO_MODELS,

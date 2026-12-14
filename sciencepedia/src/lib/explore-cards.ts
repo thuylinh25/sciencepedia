@@ -14,11 +14,12 @@ import { REACTIONS } from "@/lib/reaction-lab/reactions";
  * ## Vì sao tách, vì sao khoá (kiểm toán UX di động 2026-12-09, C-2/H-6)
  *
  * Phòng thí nghiệm phản ứng lên sóng 2026-12-09 (PR #327) và CÓ mặt ở
- * menu Công cụ lẫn trang /models, nhưng THIẾU trên lưới trang chủ — nơi
- * người vào lần đầu thật sự nhìn thấy danh mục công cụ. Nguyên nhân
- * không phải ai quên một chỗ: danh sách công cụ được chép tay ở HAI nơi
- * (mảng `CARDS` ở đây và `EXPLORE_TOOLS` ở `models.ts`), và không có gì
- * bắt hai bản chép phải khớp với registry `SITE_TOOLS`
+ * menu Công cụ lẫn trang /models (nay là `/tools?view=models`), nhưng
+ * THIẾU trên lưới trang chủ — nơi người vào lần đầu thật sự nhìn thấy
+ * danh mục công cụ. Nguyên nhân không phải ai quên một chỗ: danh sách
+ * công cụ khi ấy được chép tay ở HAI nơi (mảng `CARDS` ở đây và
+ * `EXPLORE_TOOLS` ở `models.ts` — bản thứ hai đã xoá ở P1-2), và
+ * không có gì bắt hai bản chép phải khớp với registry `SITE_TOOLS`
  * (`lib/site-tools.ts`) — bản chép nào cũng lệch lặng lẽ được.
  *
  * Cách sửa bền không phải thêm thẻ một lần, mà là rút dữ liệu ra khỏi
@@ -26,8 +27,9 @@ import { REACTIONS } from "@/lib/reaction-lab/reactions";
  * `explore-cards.test.ts` giữ bất biến: tập `href` của các thẻ thật ở
  * đây phải BẰNG ĐÚNG tập `href` của `SITE_TOOLS`. Thêm công cụ vào
  * registry mà quên thẻ trang chủ — hay ngược lại — là test đỏ ngay.
- * Cùng một bất biến giữ `MODEL_STEPS` + `EXPLORE_TOOLS` trong
- * `models.test.ts`.
+ * Từ P1-2 thẻ ở đây còn là nguồn ảnh/màu/mô tả duy nhất cho chế độ
+ * xem Thư viện mô hình của `/tools` (qua `TOOL_CARDS` trong
+ * `tools-index.ts`), nên bất biến này giữ luôn cả mục lục đó.
  */
 
 export type WorldId = "micro" | "earth" | "cosmos";
@@ -160,8 +162,8 @@ export const SKY_MAP_DESTINATIONS = SKY_TARGETS.length + PLANETS.length + 2;
  * avatar cho đúng với mô hình thật"): bảy thẻ từng dùng ảnh minh hoạ/
  * ảnh chụp phong cảnh (bản đồ bầu trời, thu phóng, Hệ Mặt Trời, bầu
  * trời đêm, Trái Đất L1, Ngân Hà, Vũ trụ) nay dùng khung chụp thật
- * 1600×1000 của chính công cụ, cùng khoá ở trang /models
- * (`src/lib/models.ts`) — một công cụ, một ảnh nhận diện. Sáu thẻ còn
+ * 1600×1000 của chính công cụ — một công cụ, một ảnh nhận diện ở mọi
+ * lối vào (trang chủ, thư viện mô hình, og:image). Sáu thẻ còn
  * lại vốn đã là ảnh mô hình/công cụ thật (Atlas, vi mô, bảng tuần
  * hoàn, phòng lab, cấu hình electron, khí hậu) nên giữ nguyên.
  */
@@ -294,7 +296,7 @@ export const CARDS: ExploreCard[] = [
   {
     /* Công cụ thật từ 2026-12-09 (PR #327): phòng lab kéo nguyên tố vào
        workspace 3D xem electron dịch chuyển và liên kết hình thành. Ảnh
-       thẻ là khoá R2 mà PR #327 đã đăng ký cho trang /models
+       thẻ là khoá R2 mà PR #327 đã đăng ký cho thư viện mô hình
        (`explore/reaction-lab.jpg`) — một công cụ, một ảnh nhận diện ở
        mọi lối vào. Đứng ngay sau Bảng tuần hoàn vì cùng một môn, và hai
        thẻ chia nhau hàng xl 6 + 6: trước lượt này bảng tuần hoàn chiếm
@@ -314,7 +316,7 @@ export const CARDS: ExploreCard[] = [
     /* Công cụ thật từ 2026-12-14: cấu hình electron — kéo Z 1→118 xem
        electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ là ảnh chụp
        chính sơ đồ ô orbital của sắt trên trang công cụ (khoá R2
-       `explore/electron-configuration.jpg`, cùng ảnh trang /models).
+       `explore/electron-configuration.jpg`).
        Đứng sau Phòng thí nghiệm phản ứng, khép dãy hoá học của thế
        giới vi mô; span 6 như hai thẻ hoá học trước nó — hàng cuối của
        lưới vi mô vì thế chỉ có thẻ này nửa hàng, cùng tiền lệ thẻ
@@ -334,7 +336,7 @@ export const CARDS: ExploreCard[] = [
     /*
      * Mô phỏng bầu trời (thêm 2026-10-28, yêu cầu của chủ sản phẩm): công cụ
      * planetarium ra mắt cùng ngày nhưng ban đầu chỉ có lối vào từ menu Công
-     * cụ và trang /models — khối này là chỗ người vào lần đầu thật sự nhìn
+     * cụ và thư viện mô hình — khối này là chỗ người vào lần đầu thật sự nhìn
      * thấy danh mục công cụ, nên thiếu nó ở đây là thiếu ở nơi quan trọng
      * nhất.
      *
