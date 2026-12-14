@@ -197,7 +197,6 @@ export function SolarPreview() {
               realScale: false,
               showMoons: false,
               showDwarfs: false,
-              showEcliptic: false,
             }}
             selectedId={null}
             onSelect={() => {}}

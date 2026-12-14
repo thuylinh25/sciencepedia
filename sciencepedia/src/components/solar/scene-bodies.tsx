@@ -23,6 +23,7 @@ import {
 
   realScaleOrbit,
   realScaleRadius,
+  SATURN_RING_TEXTURE,
   type Planet,
 } from "@/lib/solar-data";
 import {
@@ -76,9 +77,15 @@ export function Sun({ radius }: { radius: number }) {
         />
       </mesh>
 
-      {/* decay=2 là suy giảm theo bình phương khoảng cách, nên cường độ phải lớn
-          để các hành tinh ở bán kính 20-45 đơn vị vẫn được chiếu sáng đủ. */}
-      <pointLight intensity={6000} distance={0} decay={2} color="#fff2d0" />
+      {/* Ánh nắng KHÔNG suy giảm theo khoảng cách (decay=0).
+
+          Bán kính quỹ đạo trong cảnh đã nén (căn bậc hai / log), nên suy
+          giảm vật lý 1/r² cho tỉ lệ chiếu sáng 76 lần giữa Sao Thuỷ và Sao
+          Hải Vương (đo được 122 → 1,6 ở cường độ cũ 6000/decay 2): hành
+          tinh trong cháy trắng, hành tinh ngoài xám phẳng — đúng phàn nàn
+          "nhợt, phẳng" 2026-12-14. Nắng thật ở thang nén này phải coi như
+          đều; chênh lệch ngày/đêm trên từng quả cầu vẫn giữ nguyên. */}
+      <pointLight intensity={2.6} distance={0} decay={0} color="#fff2d0" />
     </group>
   );
 }
@@ -116,6 +123,99 @@ export function Sun({ radius }: { radius: number }) {
    thì không cần nghiêng cảnh cũng thấy: Eris 44°. */
 
 
+/**
+ * Vành đai có dải alpha thật (Sao Thổ) hoặc màu phẳng (Sao Thiên Vương).
+ *
+ * `RingGeometry` trải UV theo mặt phẳng xy, nên dán thẳng dải alpha ngang
+ * sẽ cho vệt thẳng chứ không phải vòng đồng tâm. Phải viết lại uv.x thành
+ * tỉ lệ bán kính (0 ở mép trong, 1 ở mép ngoài) — dải alpha của Solar
+ * System Scope chính là độ đục theo khoảng cách từ tâm, khe Cassini nằm
+ * sẵn trong đó. Chưa nạp xong ảnh thì giữ màu phẳng cũ.
+ */
+function RingBand({
+  radius,
+  ring,
+  map,
+}: {
+  radius: number;
+  ring: { inner: number; outer: number; color: string; opacity: number };
+  map: THREE.Texture | null;
+}) {
+  const geometry = useMemo(() => {
+    const inner = radius * ring.inner;
+    const outer = radius * ring.outer;
+    const geo = new THREE.RingGeometry(inner, outer, 160, 1);
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i += 1) {
+      const r = Math.hypot(pos.getX(i), pos.getY(i));
+      uv.setXY(i, (r - inner) / (outer - inner), 0.5);
+    }
+    return geo;
+  }, [radius, ring.inner, ring.outer]);
+
+  return (
+    <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]}>
+      <meshBasicMaterial
+        key={map ? "ring-textured" : "ring-flat"}
+        map={map}
+        color={ring.color}
+        transparent
+        opacity={map ? 1 : ring.opacity}
+        side={THREE.DoubleSide}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+/** Hành tinh có quầng khí quyển nhìn thấy được ở rìa đĩa. */
+const ATMOSPHERE: Record<string, string> = {
+  earth: "#4da3ff",
+  venus: "#e8c07a",
+};
+
+/**
+ * Quầng sáng rìa khí quyển: vỏ cầu lớn hơn hành tinh 2,5%, độ sáng theo
+ * Fresnel (mạnh nhất ở rìa đĩa, tắt ở tâm) cộng dồn — rẻ hơn bloom và
+ * không cần hậu kỳ. Chỉ là gợi ý thị giác của lớp khí, không phải mô hình
+ * tán xạ; màu lấy theo khí quyển thật (xanh Trái Đất, vàng kem Sao Kim).
+ */
+function AtmosphereRim({ radius, color }: { radius: number; color: string }) {
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(color) } },
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vView;
+          void main() {
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vView = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: `
+          uniform vec3 uColor;
+          varying vec3 vNormal;
+          varying vec3 vView;
+          void main() {
+            float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 3.0);
+            gl_FragColor = vec4(uColor, rim * 0.55);
+          }`,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    [color],
+  );
+  return (
+    <mesh material={material} scale={1.025}>
+      <sphereGeometry args={[radius, 48, 48]} />
+    </mesh>
+  );
+}
+
 // ------------------------------------------------------------------ Hành tinh
 
 export function PlanetBody({
@@ -145,6 +245,11 @@ export function PlanetBody({
 
   // Bản đồ bề mặt về tới đâu thay tới đó; trước khi có thì dùng màu phẳng.
   const map = useProgressiveTexture(planet.texture);
+  // Dải alpha vành đai chỉ Sao Thổ có; hành tinh khác truyền null, hook
+  // không nạp gì. Vành Sao Thiên Vương giữ màu phẳng như cũ.
+  const ringMap = useProgressiveTexture(
+    planet.id === "saturn" ? SATURN_RING_TEXTURE : null,
+  );
 
   const orbitRadius = settings.realScale
     ? realScaleOrbit(planet)
@@ -199,7 +304,7 @@ export function PlanetBody({
       ),
     [orbitRadius, planet.eccentricity, planet.inclinationDeg, startAngle],
   );
-  const spinRotation = useMemo<[number, number, number]>(
+  const tiltRotation = useMemo<[number, number, number]>(
     () => [0, 0, THREE.MathUtils.degToRad(planet.axialTilt)],
     [planet.axialTilt],
   );
@@ -256,50 +361,56 @@ export function PlanetBody({
             />
           ))}
 
-        <mesh ref={spinRef} rotation={spinRotation}
-          onClick={(event) => {
-            event.stopPropagation();
-            onSelect(planet.id);
-          }}
-          onPointerOver={() => (document.body.style.cursor = "pointer")}
-          onPointerOut={() => (document.body.style.cursor = "auto")}
-        >
-          <sphereGeometry args={[radius, 48, 48]} />
-          <meshStandardMaterial
-            key={map ? "textured" : "flat"}
-            map={map}
-            color={map ? "#ffffff" : planet.color}
-            emissive={planet.emissive ?? "#000000"}
-            emissiveIntensity={planet.emissive ? 0.22 : 0}
-            roughness={0.82}
-            metalness={0.06}
-          />
-        </mesh>
+        {/*
+          Nghiêng trục ở nhóm CHA, tự quay ở mesh con — không gộp hai góc
+          vào một Euler.
 
-        {/* Vành đai (Sao Thổ, Sao Thiên Vương) */}
-        {planet.ring && (
+          Bản cũ đặt rotation=[0,0,tilt] trên chính mesh rồi cộng
+          rotation.y mỗi khung. Euler XYZ của three.js nhân Ry·Rz, nên cực
+          hành tinh không đứng yên mà đảo quanh trục y thành một hình nón
+          nửa góc bằng độ nghiêng: cực Sao Thổ quét 53° trong 23 giây, Sao
+          Thiên Vương 164° — quả cầu trông như nhấp nhô/lăn trong vành đai
+          đứng yên (Linh báo 2026-12-14, sau khi PR #388 chữa phần nhịp
+          khung hình). Tách hai tầng thì cực cố định trong không gian và
+          hành tinh quay quanh đúng trục nghiêng của nó, cùng cách
+          globe-scene.tsx đã làm. Vành đai nằm trong nhóm nghiêng nên mặt
+          phẳng vành luôn là mặt phẳng xích đạo.
+        */}
+        <group rotation={tiltRotation}>
           <mesh
-            rotation={[
-              Math.PI / 2 + THREE.MathUtils.degToRad(planet.axialTilt - 90),
-              0,
-              0,
-            ]}
+            ref={spinRef}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelect(planet.id);
+            }}
+            onPointerOver={() => (document.body.style.cursor = "pointer")}
+            onPointerOut={() => (document.body.style.cursor = "auto")}
           >
-            <ringGeometry
-              args={[
-                radius * planet.ring.inner,
-                radius * planet.ring.outer,
-                96,
-              ]}
-            />
-            <meshBasicMaterial
-              color={planet.ring.color}
-              transparent
-              opacity={planet.ring.opacity}
-              side={THREE.DoubleSide}
+            <sphereGeometry args={[radius, 64, 64]} />
+            <meshStandardMaterial
+              key={map ? "textured" : "flat"}
+              map={map}
+              color={map ? "#ffffff" : planet.color}
+              emissive={planet.emissive ?? "#000000"}
+              emissiveIntensity={planet.emissive ? 0.1 : 0}
+              roughness={0.95}
+              metalness={0}
             />
           </mesh>
-        )}
+
+          {ATMOSPHERE[planet.id] && (
+            <AtmosphereRim radius={radius} color={ATMOSPHERE[planet.id]} />
+          )}
+
+          {/* Vành đai (Sao Thổ, Sao Thiên Vương) — mặt phẳng xích đạo */}
+          {planet.ring && (
+            <RingBand
+              radius={radius}
+              ring={planet.ring}
+              map={ringMap}
+            />
+          )}
+        </group>
 
         {/* Vòng sáng đánh dấu hành tinh đang chọn */}
         {selected && (

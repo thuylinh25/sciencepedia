@@ -27,7 +27,7 @@ import {
 
 import { AsteroidBelt, KuiperBelt, OortShell } from "./scene-belts";
 import { OuterWorlds, PlanetBody, Sun } from "./scene-bodies";
-import { EclipticPlane, OrbitPath } from "./scene-orbits";
+import { OrbitPath } from "./scene-orbits";
 
 import type { SceneSettings } from "./scene-shared";
 
@@ -119,10 +119,17 @@ export function SolarScene({
         powerPreference: "high-performance",
         alpha: transparent,
       }}
+      onCreated={({ gl }) => {
+        // ACES là mặc định của R3F; nâng phơi sáng nhẹ để texture 8k không
+        // bị nén xám ở vùng sáng trung, thay vì tăng sáng đèn (dễ cháy).
+        gl.toneMappingExposure = 1.12;
+      }}
       onPointerMissed={() => onSelect(null)}
     >
       {!transparent && <color attach="background" args={["#05070f"]} />}
-      <ambientLight intensity={0.28} />
+      {/* Ánh lấp rất nhẹ: mặt đêm không đen chết nhưng vẫn đọc là mặt đêm.
+          0,28 cũ cộng với nắng suy giảm làm cả cảnh phẳng và nhợt. */}
+      <hemisphereLight args={["#bcd3ff", "#1a140d", 0.22]} />
 
       {/* Lớp sao chạy ở MỌI trường hợp, kể cả khung trong suốt.
 
@@ -135,9 +142,9 @@ export function SolarScene({
       <Stars
         radius={220}
         depth={70}
-        count={lowPower ? 1800 : 5000}
-        factor={4}
-        saturation={0}
+        count={lowPower ? 1800 : 6500}
+        factor={3.4}
+        saturation={0.25}
         fade
         speed={0.4}
       />
@@ -147,16 +154,6 @@ export function SolarScene({
       <AsteroidBelt settings={settings} locale={locale} lowPower={lowPower} />
       <KuiperBelt settings={settings} locale={locale} lowPower={lowPower} />
       <OortShell settings={settings} locale={locale} />
-
-      {settings.showEcliptic && (
-        <EclipticPlane
-          radius={
-            settings.realScale
-              ? realScaleOrbit(PLANETS[PLANETS.length - 1])
-              : educationalOrbit(PLANETS[PLANETS.length - 1])
-          }
-        />
-      )}
 
       {settings.showDwarfs && (
         <OuterWorlds settings={settings} locale={locale} onSelect={onSelect} />

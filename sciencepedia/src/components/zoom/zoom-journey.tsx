@@ -280,7 +280,6 @@ function LevelScene({
             realScale: false,
             showMoons: false,
             showDwarfs: false,
-            showEcliptic: false,
           }}
           selectedId={null}
           onSelect={() => {}}
