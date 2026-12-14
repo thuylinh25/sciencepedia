@@ -24,21 +24,77 @@ import {
  *
  * `navKey` là khoá dịch trong namespace `nav`; nhãn dựng ở nơi hiển thị chứ
  * không nằm ở đây, để module này không phải là client component.
+ *
+ * ## Lĩnh vực (`field`, chốt 2026-12-14)
+ *
+ * Mỗi công cụ thuộc ĐÚNG MỘT lĩnh vực khoa học. Trang `/tools` và menu
+ * "Công cụ" (dropdown desktop + drawer mobile) nhóm theo lĩnh vực này —
+ * thay cho cách nhóm theo ba "thế giới" hành trình mà trang `/tools`
+ * dùng trước đó (lưới trang chủ vẫn giữ thế giới, không đổi; footer vẫn
+ * giữ sáu mục tuyển chọn riêng). Thứ tự mảng dưới đây LÀ thứ tự hiển thị:
+ * các khối lĩnh vực đứng theo `TOOL_FIELDS`, trong mỗi khối theo đúng
+ * thứ tự chủ sản phẩm đã duyệt. Thêm công cụ mới = thêm một dòng vào
+ * đúng khối lĩnh vực của nó, mọi nơi tự theo; `tools-index.test.ts`
+ * khoá bất biến phủ đủ, không trùng.
  */
+
+/** Lĩnh vực khoa học của một công cụ — xem `TOOL_FIELDS`. */
+export type ToolFieldId = "astronomy" | "earth" | "life" | "chemistry";
+
+/**
+ * Bốn lĩnh vực, theo thứ tự hiển thị đã duyệt (2026-12-14): vũ trụ &
+ * thiên văn → Trái Đất → cơ thể & sự sống → hoá học. `labelKey` là khoá
+ * trong namespace `nav` (`nav.fields.*`), cùng nơi giữ tên công cụ, để
+ * menu và trang `/tools` đọc cùng một nhãn.
+ */
+export const TOOL_FIELDS = [
+  { id: "astronomy", labelKey: "fields.astronomy" },
+  { id: "earth", labelKey: "fields.earth" },
+  { id: "life", labelKey: "fields.life" },
+  { id: "chemistry", labelKey: "fields.chemistry" },
+] as const satisfies readonly { id: ToolFieldId; labelKey: string }[];
+
 export const SITE_TOOLS = [
-  { href: "/solar-system", navKey: "solarSystem", icon: Orbit },
-  { href: "/milky-way", navKey: "milkyWay", icon: Disc3 },
-  { href: "/universe", navKey: "universe", icon: Aperture },
-  { href: "/zoom", navKey: "zoom", icon: Scaling },
-  { href: "/space-map", navKey: "spaceMap", icon: Telescope },
-  { href: "/night-sky", navKey: "nightSky", icon: MoonStar },
-  { href: "/earth-live", navKey: "earthLive", icon: Globe },
-  { href: "/earth-climate", navKey: "earthClimate", icon: Earth },
-  { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding },
-  { href: "/micro-world", navKey: "microWorld", icon: Microscope },
-  { href: "/periodic-table", navKey: "periodicTable", icon: Atom },
-  { href: "/reaction-lab", navKey: "reactionLab", icon: FlaskConical },
-] as const;
+  // Vũ trụ & thiên văn
+  { href: "/solar-system", navKey: "solarSystem", icon: Orbit, field: "astronomy" },
+  { href: "/milky-way", navKey: "milkyWay", icon: Disc3, field: "astronomy" },
+  { href: "/universe", navKey: "universe", icon: Aperture, field: "astronomy" },
+  { href: "/space-map", navKey: "spaceMap", icon: Telescope, field: "astronomy" },
+  { href: "/night-sky", navKey: "nightSky", icon: MoonStar, field: "astronomy" },
+  /* Hành trình thu phóng đi xuyên thang kích thước (nguyên tử → vũ trụ)
+     nhưng xếp vào thiên văn và đứng CUỐI nhóm: nó là mạch nối khép lại
+     nhóm, không phải cửa vào đầu tiên của nó (chốt 2026-12-14). */
+  { href: "/zoom", navKey: "zoom", icon: Scaling, field: "astronomy" },
+  // Trái Đất
+  { href: "/earth-live", navKey: "earthLive", icon: Globe, field: "earth" },
+  { href: "/earth-climate", navKey: "earthClimate", icon: Earth, field: "earth" },
+  // Cơ thể & sự sống — Thế giới vi mô nửa sinh học nửa hoá học, xếp ở
+  // đây vì thẻ dẫn của hub là tế bào (chốt 2026-12-14).
+  { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding, field: "life" },
+  { href: "/micro-world", navKey: "microWorld", icon: Microscope, field: "life" },
+  // Hoá học
+  { href: "/periodic-table", navKey: "periodicTable", icon: Atom, field: "chemistry" },
+  { href: "/reaction-lab", navKey: "reactionLab", icon: FlaskConical, field: "chemistry" },
+] as const satisfies readonly {
+  href: string;
+  navKey: string;
+  icon: unknown;
+  field: ToolFieldId;
+}[];
+
+export type SiteTool = (typeof SITE_TOOLS)[number];
+
+/**
+ * Công cụ nhóm theo lĩnh vực, đúng thứ tự `TOOL_FIELDS` và thứ tự
+ * registry trong từng nhóm. Đây là phép nhóm DUY NHẤT: menu header,
+ * drawer mobile và trang `/tools` (qua `tools-index.ts`) đều đọc từ
+ * đây, nên ba nơi không thể lệch thứ tự hay sót công cụ so với nhau.
+ */
+export const SITE_TOOLS_BY_FIELD = TOOL_FIELDS.map((field) => ({
+  field: field.id,
+  labelKey: field.labelKey,
+  tools: SITE_TOOLS.filter((tool) => tool.field === field.id),
+}));
 
 /**
  * Số công cụ tương tác — mọi mục trong `SITE_TOOLS` đều là mô hình/bản đồ
