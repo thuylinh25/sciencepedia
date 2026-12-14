@@ -34,7 +34,8 @@
     "microWorld": "The Micro World in 3D",
     "periodicTable": "Interactive Periodic Table",
     "earthClimate": "Earth Climate",
-    "reactionLab": "Chemical Reaction Lab"
+    "reactionLab": "Chemical Reaction Lab",
+    "electronConfig": "Electron Configuration"
   },
   "tools": {
     "title": "Tools",
@@ -1074,6 +1075,13 @@
         "metaB": "A guided water lesson, step by step",
         "cta": "Explore"
       },
+      "electronConfig": {
+        "title": "Electron Configuration",
+        "body": "Drag from hydrogen to oganesson and watch each electron fill its orbital by the Aufbau principle — including the 20 exceptions that break the textbook order.",
+        "metaA": "118 elements",
+        "metaB": "Aufbau principle · Madelung",
+        "cta": "Explore"
+      },
       "climate": {
         "title": "Earth’s Climate",
         "body": "A climate time machine, 1880 to 2100 — watch the Earth warm, ice shrink and seas rise through real data from NASA & NOAA.",
@@ -1417,6 +1425,7 @@
       "addToCompare": "Add to compare",
       "inCompare": "Selected for comparison",
       "predictedNote": "Predicted configuration, not yet experimentally confirmed.",
+      "viewElectronConfig": "Watch the orbitals fill →",
       "shellDistribution": "Shell distribution",
       "orbitalNotation": "Orbital notation"
     },
@@ -1902,5 +1911,46 @@
     "buildLegendOpen": "Ring = still open",
     "buildPanelBelowNote": "The panel sits below the canvas — scroll down to read · no overlay",
     "lessonStepsHeading": "The {name} lesson — 5 steps"
+  },
+  "electronConfig": {
+    "kicker": "Interactive tool · Chemistry",
+    "title": "Electron Configuration",
+    "subtitle": "Electrons do not take their seats at random: they fill atomic orbitals in a fixed order — the Aufbau principle. Drag the slider and watch each electron find its place, from hydrogen to oganesson.",
+    "metaDescription": "Watch electrons fill atomic orbitals by the Aufbau principle for all 118 elements: orbital box diagrams, the Madelung diagonal chart, Hund's rule, the Pauli principle, and the 20 real exceptions such as chromium, copper and palladium.",
+    "atomicNumber": "Atomic number",
+    "prevElement": "Previous element",
+    "nextElement": "Next element",
+    "pickFromTable": "Pick from the mini periodic table",
+    "pickerTitle": "Choose an element",
+    "diagramTitle": "Orbital box diagram — {name} ({symbol})",
+    "diagramSub": "Each box is one orbital, each arrow one electron. Row order = filling order.",
+    "electronsFull": "{count} e⁻ · full",
+    "electronsCount": "{count} e⁻",
+    "fillsBefore": "{first} fills before {second}",
+    "lastElectronHere": "electron #{n} lands here",
+    "semanticLabel": "Noble-gas shorthand",
+    "shellsLabel": "Electrons per shell",
+    "unpairedLabel": "Unpaired electrons",
+    "predictedBadge": "Predicted configuration",
+    "predictedNote": "This configuration is a theoretical prediction — the superheavy element has not been made in quantities that allow direct measurement.",
+    "replay": "Replay the filling",
+    "pause": "Pause",
+    "stepBack": "Previous electron",
+    "stepForward": "Next electron",
+    "progress": "Placed {placed} / {total} electrons",
+    "madelungTitle": "Madelung diagonal chart",
+    "madelungSub": "Read along the diagonals (the n + ℓ rule) to see which subshell fills first.",
+    "stopsAt": "{symbol} stops at {subshell}",
+    "fillingOrder": "Filling order:",
+    "aufbauTitle": "Aufbau principle",
+    "aufbauText": "Electrons fill the lowest-energy subshell that still has room first — which is why 4s fills before 3d.",
+    "pauliTitle": "Pauli principle",
+    "pauliText": "One orbital holds at most 2 electrons, and they must have opposite spins: ↑↓.",
+    "hundTitle": "Hund's rule",
+    "hundText": "Within one subshell, electrons take separate boxes first and only pair up afterwards — like iron's 4 unpaired electrons in 3d.",
+    "exceptionTitle": "Exception — the textbook order is not the whole story",
+    "exceptionBody": "{name} ({symbol}) is <strong>{actual}</strong> instead of <strike>{naive}</strike>. Neighbouring subshells sit so close in energy that the real configuration departs from the simple filling order — usually because a half-filled or fully filled subshell is extra stable. {count} of the 118 elements depart from Aufbau this way; this page always shows the real configuration.",
+    "footerLink": "See the element in the Periodic Table",
+    "footerNote": "Configuration data for the 118 elements comes from Sciencepedia's existing periodic-table dataset (Periodic-Table-JSON, CC BY-SA 3.0). For the superheavy elements the configuration is a prediction, and the page says so."
   }
 }
