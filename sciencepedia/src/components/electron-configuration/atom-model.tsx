@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { CATEGORY_COLORS, elementName, type ChemElement } from "@/lib/periodic-table/elements";
-import { fillingSequence, shellCountsAt } from "@/lib/electron-configuration/config";
+import {
+  fillingSequence,
+  shellCountsAt,
+  shellSlotAngle,
+  shellSlotForIndex,
+  type ElectronFlight,
+} from "@/lib/electron-configuration/config";
 import { ConfigTokens, SemanticText } from "./config-text";
 
 /**
@@ -24,10 +30,48 @@ import { ConfigTokens, SemanticText } from "./config-text";
  * Dừng quay khi tab orbital đang mở, khi tab trình duyệt ẩn, và khi
  * người dùng bật giảm chuyển động (cả JS lẫn media query trong
  * globals.css).
+ *
+ * Khi lấp (phát lại / bước tới), electron mới BAY TỪ NGOÀI VÀO lần
+ * lượt từng electron một (Linh, 2026-12-14): một chấm overlay xoắn
+ * từ ngoài vòng lớp ngoài cùng vào đúng vị trí của nó rồi nhập vào
+ * vòng quay; bước lui thì electron bay ngược ra ngoài. Đích đến được
+ * tính lại mỗi khung hình (pha quay đọc từ Web Animations API, số
+ * electron trong lớp đọc từ ref mới nhất) nên chấm hạ cánh đúng chỗ
+ * kể cả khi lớp đang giãn lại vì electron tiếp theo vừa vào. Kéo
+ * thanh trượt / nhảy nguyên tố không có chuyến bay — cha không gửi
+ * `flight`, electron hiện ngay tại chỗ. Giảm chuyển động: đặt ngay,
+ * không bay.
  */
 
 const SIZE = 480;
 const CENTER = SIZE / 2;
+/** Bán kính điểm xuất phát/kết thúc chuyến bay — ngoài khung SVG. */
+const ENTRY_RADIUS = CENTER + 115;
+/** Góc quét của đường xoắn khi bay vào/ra (radian). */
+const FLIGHT_SWEEP = 0.95;
+
+interface Airborne {
+  seq: number;
+  direction: "in" | "out";
+  shell: number;
+  slot: number;
+  /** Số electron trong lớp lúc bắt đầu bay (đích cho chuyến ra). */
+  countAtStart: number;
+  dotR: number;
+  startAngle: number;
+  startRadius: number;
+  endRadius: number;
+  startedAt: number;
+  durationMs: number;
+  history: { x: number; y: number; at: number }[];
+}
+
+interface ArrivalPulse {
+  seq: number;
+  x: number;
+  y: number;
+  startedAt: number;
+}
 
 /** Bán kính vòng lớp thứ i (0-based) trong tổng số `shellCount` lớp. */
 function ringRadius(i: number, shellCount: number): number {
@@ -41,6 +85,8 @@ export function AtomModel({
   element,
   placed,
   active,
+  flight,
+  flightDurationMs,
   configTokens,
   semantic,
   unpaired,
@@ -51,6 +97,12 @@ export function AtomModel({
   placed: number;
   /** Tab mô hình đang mở — tắt thì dừng quay để khỏi tốn pin. */
   active: boolean;
+  /**
+   * Chuyến bay của electron vừa đặt/gỡ — cha chỉ gửi khi phát lại
+   * hoặc bước từng electron; kéo thanh trượt/nhảy nguyên tố là null.
+   */
+  flight: ElectronFlight | null;
+  flightDurationMs: number;
   configTokens: { id: string; count: number }[];
   semantic: string;
   unpaired: number;
@@ -80,6 +132,184 @@ export function AtomModel({
   const shellCount = element.shells.length;
   const categoryColor = CATEGORY_COLORS[element.category];
   const spinning = active && !docHidden && !reducedMotion;
+
+  // ---- Chuyến bay electron vào/ra -------------------------------------
+  const [airborne, setAirborne] = useState<Airborne[]>([]);
+  const [pulses, setPulses] = useState<ArrivalPulse[]>([]);
+  const shellGroupRefs = useRef<(SVGGElement | null)[]>([]);
+  const flightNodeRefs = useRef(new Map<number, SVGGElement>());
+  const ghostNodeRefs = useRef(new Map<string, SVGCircleElement>());
+  const pulseNodeRefs = useRef(new Map<number, SVGCircleElement>());
+  const airborneRef = useRef<Airborne[]>([]);
+  const pulsesRef = useRef<ArrivalPulse[]>([]);
+  const rafRef = useRef<number | null>(null);
+  const shellCountsRef = useRef(shellCounts);
+  shellCountsRef.current = shellCounts;
+  const spinningRef = useRef(spinning);
+  spinningRef.current = spinning;
+
+  /** Pha quay hiện tại (radian) của lớp — đọc thẳng từ CSS animation. */
+  const shellPhase = useCallback((shell: number) => {
+    const node = shellGroupRefs.current[shell];
+    const anim = node?.getAnimations().find(
+      (a) => (a as CSSAnimation).animationName === "atom-orbit",
+    );
+    const currentTime = typeof anim?.currentTime === "number" ? anim.currentTime : 0;
+    const sign = shell % 2 === 1 ? -1 : 1;
+    return sign * ((currentTime / 1000 / (7 + shell * 5)) % 1) * Math.PI * 2;
+  }, []);
+
+  const runFlightLoop = useCallback(() => {
+    if (rafRef.current !== null) return;
+    const tick = (now: number) => {
+      rafRef.current = null;
+      let alive = false;
+
+      for (const f of airborneRef.current) {
+        const node = flightNodeRefs.current.get(f.seq);
+        if (!node) continue;
+        const t = Math.min(1, (now - f.startedAt) / f.durationMs);
+        const sign = f.shell % 2 === 1 ? -1 : 1;
+        let x: number, y: number, opacity: number, scale: number;
+        if (f.direction === "in") {
+          // Đích di động: góc vị trí theo số electron MỚI NHẤT trong
+          // lớp + pha quay hiện tại — hạ cánh đúng chỗ đang quay.
+          const countNow = Math.max(
+            f.countAtStart,
+            shellCountsRef.current[f.shell] ?? f.countAtStart,
+          );
+          const targetAngle =
+            shellSlotAngle(f.shell, f.slot, countNow) + shellPhase(f.shell);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const angle = f.startAngle + (targetAngle - f.startAngle) * eased;
+          const radius = f.startRadius + (f.endRadius - f.startRadius) * eased;
+          x = CENTER + radius * Math.cos(angle);
+          y = CENTER + radius * Math.sin(angle);
+          opacity = Math.min(1, t / 0.15);
+          scale = 1.55 - 0.55 * eased;
+        } else {
+          const eased = t * t;
+          const angle = f.startAngle + sign * FLIGHT_SWEEP * eased;
+          const radius = f.startRadius + (f.endRadius - f.startRadius) * eased;
+          x = CENTER + radius * Math.cos(angle);
+          y = CENTER + radius * Math.sin(angle);
+          opacity = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
+          scale = 1 + 0.4 * eased;
+        }
+        node.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+        node.style.opacity = String(opacity);
+        f.history.push({ x, y, at: now });
+        if (f.history.length > 14) f.history.shift();
+        // Vệt sáng: hai bóng ma ở vị trí 55ms và 115ms trước.
+        for (const [k, lag] of [55, 115].entries()) {
+          const ghost = ghostNodeRefs.current.get(`${f.seq}-${k}`);
+          if (!ghost) continue;
+          const past = [...f.history].reverse().find((h) => now - h.at >= lag);
+          if (past && t > 0.05 && t < 0.98) {
+            ghost.style.transform = `translate(${past.x}px, ${past.y}px)`;
+            ghost.style.opacity = String(opacity * (k === 0 ? 0.35 : 0.16));
+          } else {
+            ghost.style.opacity = "0";
+          }
+        }
+        if (t < 1) {
+          alive = true;
+        } else if (f.direction === "in") {
+          const pulse: ArrivalPulse = { seq: f.seq, x, y, startedAt: now };
+          pulsesRef.current = [...pulsesRef.current, pulse];
+          setPulses(pulsesRef.current);
+        }
+      }
+      const stillFlying = airborneRef.current.filter(
+        (f) => now - f.startedAt < f.durationMs,
+      );
+      if (stillFlying.length !== airborneRef.current.length) {
+        airborneRef.current = stillFlying;
+        setAirborne(stillFlying);
+      }
+
+      for (const p of pulsesRef.current) {
+        const node = pulseNodeRefs.current.get(p.seq);
+        const t = Math.min(1, (now - p.startedAt) / 380);
+        if (node) {
+          node.setAttribute("r", String(7 + 17 * t));
+          node.style.opacity = String(0.75 * (1 - t));
+        }
+        if (t < 1) alive = true;
+      }
+      const stillPulsing = pulsesRef.current.filter(
+        (p) => now - p.startedAt < 380,
+      );
+      if (stillPulsing.length !== pulsesRef.current.length) {
+        pulsesRef.current = stillPulsing;
+        setPulses(stillPulsing);
+      }
+
+      if (alive || airborneRef.current.length > 0 || pulsesRef.current.length > 0) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  }, [shellPhase]);
+
+  // Nhận chuyến bay mới từ cha. Giảm chuyển động / tab ẩn / tab
+  // orbital đang mở: đặt ngay tại chỗ, không bay.
+  const handledFlightSeq = useRef(0);
+  useEffect(() => {
+    if (!flight || flight.seq === handledFlightSeq.current) return;
+    handledFlightSeq.current = flight.seq;
+    if (reducedMotion || !active || document.hidden) return;
+    const { shell, slot, countInShell } = shellSlotForIndex(element, flight.index);
+    const radius = ringRadius(shell, shellCount);
+    const sign = shell % 2 === 1 ? -1 : 1;
+    const slotAngleNow =
+      shellSlotAngle(shell, slot, countInShell) + shellPhase(shell);
+    const dotR = countInShell > 24 ? 3.4 : countInShell > 12 ? 4.2 : 5.2;
+    const entry: Airborne = {
+      seq: flight.seq,
+      direction: flight.direction,
+      shell,
+      slot,
+      countAtStart: countInShell,
+      dotR,
+      startAngle:
+        flight.direction === "in"
+          ? slotAngleNow - sign * FLIGHT_SWEEP
+          : slotAngleNow,
+      startRadius: flight.direction === "in" ? ENTRY_RADIUS : radius,
+      endRadius: flight.direction === "in" ? radius : ENTRY_RADIUS,
+      startedAt: performance.now(),
+      durationMs: flightDurationMs,
+      history: [],
+    };
+    airborneRef.current = [...airborneRef.current, entry];
+    setAirborne(airborneRef.current);
+    runFlightLoop();
+    // element/shellCount cố ý đọc tại thời điểm chuyến bay bắt đầu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flight, reducedMotion, active, flightDurationMs, runFlightLoop, shellPhase]);
+
+  // Đổi nguyên tố (kéo thanh trượt/nhảy): huỷ mọi chuyến đang bay.
+  useEffect(() => {
+    airborneRef.current = [];
+    pulsesRef.current = [];
+    setAirborne([]);
+    setPulses([]);
+  }, [element.number]);
+
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
+
+  /** Chấm đang bay vào thì ẩn tại vị trí đích cho tới khi hạ cánh. */
+  const hiddenSlots = new Set(
+    airborne
+      .filter((f) => f.direction === "in")
+      .map((f) => `${f.shell}:${f.slot}`),
+  );
 
   // Electron vừa đặt: lớp của nó + thứ tự trong lớp, để viền vàng
   // giống ô chứa electron cuối ở sơ đồ ô orbital.
@@ -169,6 +399,9 @@ export function AtomModel({
             return (
               <g
                 key={`shell-${i}`}
+                ref={(node) => {
+                  shellGroupRefs.current[i] = node;
+                }}
                 className="atom-shell"
                 style={{
                   transformOrigin: `${CENTER}px ${CENTER}px`,
@@ -179,16 +412,18 @@ export function AtomModel({
                 }}
               >
                 {Array.from({ length: count }, (_, j) => {
-                  const angle = (j / count) * Math.PI * 2 - Math.PI / 2 + i * 0.7;
+                  const angle = shellSlotAngle(i, j, count);
                   const x = CENTER + r * Math.cos(angle);
                   const y = CENTER + r * Math.sin(angle);
                   const isLast = i === lastShell && j === count - 1 && placed > 0;
+                  const inFlight = hiddenSlots.has(`${i}:${j}`);
                   return (
                     <g
                       key={j}
                       style={{
                         transform: `translate(${x}px, ${y}px)`,
                         transition: reducedMotion ? undefined : "transform 0.35s ease",
+                        opacity: inFlight ? 0 : 1,
                       }}
                     >
                       <circle r={dotR * 2.7} fill="rgba(56,189,248,0.16)" />
@@ -213,6 +448,64 @@ export function AtomModel({
           >
             <title>{t("nucleusLabel", { z: element.number })}</title>
           </circle>
+
+          {/* Electron đang bay vào/ra + vệt sáng + xung hạ cánh.
+              Vị trí do vòng rAF đặt trực tiếp lên DOM (transform/
+              opacity) — không re-render React mỗi khung hình. */}
+          {airborne.map((f) => (
+            <g
+              key={`flight-${f.seq}`}
+              data-electron-flight={f.direction}
+              pointerEvents="none"
+            >
+              {[0, 1].map((k) => (
+                <circle
+                  key={k}
+                  ref={(node) => {
+                    if (node) ghostNodeRefs.current.set(`${f.seq}-${k}`, node);
+                    else ghostNodeRefs.current.delete(`${f.seq}-${k}`);
+                  }}
+                  r={f.dotR * (k === 0 ? 0.85 : 0.65)}
+                  fill="#7DD3FC"
+                  style={{ opacity: 0 }}
+                />
+              ))}
+              <g
+                ref={(node) => {
+                  if (node) flightNodeRefs.current.set(f.seq, node);
+                  else flightNodeRefs.current.delete(f.seq);
+                }}
+                style={{ opacity: 0 }}
+              >
+                <circle r={f.dotR * 3.1} fill="rgba(56,189,248,0.22)" />
+                <circle
+                  r={f.dotR + 4.5}
+                  fill="none"
+                  stroke="#F0BE2E"
+                  strokeWidth={1.5}
+                  opacity={0.9}
+                />
+                <circle r={f.dotR} fill="url(#atom-electron)" />
+              </g>
+            </g>
+          ))}
+          {pulses.map((p) => (
+            <circle
+              key={`pulse-${p.seq}`}
+              ref={(node) => {
+                if (node) pulseNodeRefs.current.set(p.seq, node);
+                else pulseNodeRefs.current.delete(p.seq);
+              }}
+              cx={p.x}
+              cy={p.y}
+              r={7}
+              fill="none"
+              stroke="#F0BE2E"
+              strokeWidth={1.6}
+              pointerEvents="none"
+              style={{ opacity: 0 }}
+            />
+          ))}
         </svg>
       </div>
 

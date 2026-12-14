@@ -7,11 +7,14 @@ import {
   SUBSHELL_BY_ID,
   elementConfigInfo,
   fillingSequence,
+  flyDurationMs,
   hundBoxes,
   naiveAufbau,
   parseConfig,
   semanticForm,
   shellCountsAt,
+  shellSlotAngle,
+  shellSlotForIndex,
 } from "./config";
 
 test("thứ tự Madelung: 19 phân lớp, sức chứa cộng đúng 118", () => {
@@ -229,5 +232,51 @@ test("shellCountsAt đặt đủ Z khớp shells của dữ kiện cho cả 118 
         assert.ok(count >= 0 && count <= 2 * (i + 1) * (i + 1));
       });
     }
+  }
+});
+
+test("shellSlotForIndex: đích đến chuyến bay khớp trình tự lấp", () => {
+  const fe = ELEMENT_BY_SYMBOL.get("Fe")!;
+  // Electron thứ 19 (index 18) vào 4s: lớp 4, electron đầu tiên của lớp.
+  assert.deepEqual(shellSlotForIndex(fe, 18), {
+    shell: 3,
+    slot: 0,
+    countInShell: 1,
+  });
+  // Electron cuối của Fe vào 3d: lớp 3 đủ 14 electron, slot cuối.
+  assert.deepEqual(shellSlotForIndex(fe, 25), {
+    shell: 2,
+    slot: 13,
+    countInShell: 14,
+  });
+  const he = ELEMENT_BY_SYMBOL.get("He")!;
+  assert.deepEqual(shellSlotForIndex(he, 1), {
+    shell: 0,
+    slot: 1,
+    countInShell: 2,
+  });
+  // Mọi nguyên tố, mọi electron: slot luôn là electron cuối của lớp
+  // tại thời điểm đặt, và tổng khớp shellCountsAt.
+  for (const element of ELEMENTS) {
+    for (let i = 0; i < element.number; i++) {
+      const { shell, slot, countInShell } = shellSlotForIndex(element, i);
+      assert.equal(slot, countInShell - 1, `${element.symbol} #${i + 1}`);
+      assert.equal(shellCountsAt(element, i + 1)[shell], countInShell);
+    }
+  }
+});
+
+test("flyDurationMs: bước tay 550ms, phát lại kẹp [260, 550]", () => {
+  assert.equal(flyDurationMs(null), 550);
+  assert.equal(flyDurationMs(160), 320);
+  assert.equal(flyDurationMs(138), 276);
+  assert.equal(flyDurationMs(28), 260);
+  assert.equal(flyDurationMs(400), 550);
+});
+
+test("shellSlotAngle: các chấm trong lớp giãn đều một vòng", () => {
+  const angles = [0, 1, 2, 3].map((slot) => shellSlotAngle(2, slot, 4));
+  for (let i = 1; i < angles.length; i++) {
+    assert.ok(Math.abs(angles[i] - angles[i - 1] - Math.PI / 2) < 1e-12);
   }
 });

@@ -13,7 +13,9 @@ import {
   SUBSHELL_COLORS,
   elementConfigInfo,
   fillingSequence,
+  flyDurationMs,
   hundBoxes,
+  type ElectronFlight,
   type SubshellLetter,
 } from "@/lib/electron-configuration/config";
 import { Link } from "@/i18n/navigation";
@@ -25,7 +27,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { MadelungChart } from "./madelung-chart";
 import { AtomModel } from "./atom-model";
 import { ConfigTokens, LETTER_TEXT, SemanticText } from "./config-text";
 
@@ -72,6 +73,24 @@ export function ElectronConfiguration({
   const [playing, setPlaying] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Chuyến bay electron vào/ra mô hình Bohr: chỉ phát lại và bước
+  // từng electron mới gửi chuyến bay; kéo thanh trượt/nhảy nguyên tố
+  // thì xoá — electron hiện ngay tại chỗ, không mưa bay.
+  const [flight, setFlight] = useState<ElectronFlight | null>(null);
+  const flightSeq = useRef(0);
+  const placedRef = useRef(placed);
+  placedRef.current = placed;
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  function sendFlight(direction: "in" | "out", index: number) {
+    if (viewRef.current !== "atom") {
+      setFlight(null);
+      return;
+    }
+    flightSeq.current += 1;
+    setFlight({ seq: flightSeq.current, direction, index });
+  }
 
   const element = ELEMENTS[z - 1];
   const info = useMemo(() => elementConfigInfo(element), [element]);
@@ -105,12 +124,14 @@ export function ElectronConfiguration({
   function selectElement(nextZ: number) {
     const clamped = Math.min(118, Math.max(1, nextZ));
     stopTimer();
+    setFlight(null);
     setZ(clamped);
     setPlaced(clamped);
   }
 
   function replay() {
     stopTimer();
+    setFlight(null);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPlaced(z);
       return;
@@ -119,24 +140,25 @@ export function ElectronConfiguration({
     setPlaying(true);
   }
 
+  // Nhịp bước phát lại: cả hành trình khoảng 3,6 giây dù Z nhỏ hay lớn.
+  const stepIntervalMs = Math.min(160, Math.max(28, 3600 / z));
+
   useEffect(() => {
     if (!playing) return;
-    // Cả hành trình khoảng 3,6 giây dù Z nhỏ hay lớn.
-    const interval = Math.min(160, Math.max(28, 3600 / z));
     timer.current = setInterval(() => {
-      setPlaced((p) => {
-        if (p >= z) {
-          stopTimer();
-          return p;
-        }
-        return p + 1;
-      });
-    }, interval);
+      const p = placedRef.current;
+      if (p >= z) {
+        stopTimer();
+        return;
+      }
+      sendFlight("in", p);
+      setPlaced(p + 1);
+    }, stepIntervalMs);
     return () => {
       if (timer.current) clearInterval(timer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, z]);
+  }, [playing, z, stepIntervalMs]);
 
   const categoryColor = CATEGORY_COLORS[element.category];
 
@@ -277,6 +299,8 @@ export function ElectronConfiguration({
                 element={element}
                 placed={placed}
                 active={view === "atom"}
+                flight={flight}
+                flightDurationMs={flyDurationMs(playing ? stepIntervalMs : null)}
                 configTokens={placedTokens}
                 semantic={info.semantic}
                 unpaired={info.unpaired}
@@ -461,6 +485,7 @@ export function ElectronConfiguration({
               disabled={placed <= 0}
               onClick={() => {
                 stopTimer();
+                sendFlight("out", placed - 1);
                 setPlaced((p) => Math.max(0, p - 1));
               }}
               className="min-h-11 rounded-xl border bg-background/60 px-4 text-sm font-semibold transition hover:bg-accent disabled:opacity-35"
@@ -472,6 +497,7 @@ export function ElectronConfiguration({
               disabled={complete}
               onClick={() => {
                 stopTimer();
+                sendFlight("in", placed);
                 setPlaced((p) => Math.min(z, p + 1));
               }}
               className="min-h-11 rounded-xl border bg-background/60 px-4 text-sm font-semibold transition hover:bg-accent disabled:opacity-35"
@@ -484,24 +510,11 @@ export function ElectronConfiguration({
           </div>
         </section>
 
-        {/* ---------- Cột phải ---------- */}
+        {/* ---------- Cột phải: ba nguyên lý + ngoại lệ ----------
+            Sơ đồ đường chéo Madelung đã gỡ theo yêu cầu của Linh
+            (2026-12-14); thứ tự lấp vẫn đọc được từ thứ tự hàng của
+            sơ đồ ô orbital và thẻ Aufbau dưới đây. */}
         <div className="flex flex-col gap-5">
-          <section className="rounded-2xl border bg-card p-4 sm:p-5">
-            <h2 className="text-lg font-bold">{t("madelungTitle")}</h2>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">
-              {t("madelungSub")}
-            </p>
-            <div className="mt-3">
-              <MadelungChart
-                occupiedIds={
-                  new Set(info.occupied.map((o) => o.subshell.id))
-                }
-                lastSubshellId={info.lastSubshell.id}
-                symbol={element.symbol}
-              />
-            </div>
-          </section>
-
           <section className="flex flex-col gap-2.5">
             {(
               [
