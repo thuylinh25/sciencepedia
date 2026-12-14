@@ -6,6 +6,13 @@ import {
   buildTierQueries,
   type SearchTierQueries,
 } from "@/lib/search-query";
+import {
+  articleTypeFromDb,
+  articleTypeToDb,
+  readingBucketRange,
+  type ArticleTypeSlug,
+  type ReadingBucket,
+} from "@/lib/article-type";
 
 /**
  * Full-text search bằng Postgres — phương án dự phòng khi không có Meilisearch.
@@ -36,6 +43,7 @@ export type SearchHitRow = {
   categoryNameEn: string;
   coverImage: string | null;
   readingTime: number;
+  articleType: ArticleTypeSlug;
   views: number;
   publishedAt: Date | null;
   /** Đoạn tóm tắt đã bọc <mark> quanh từ khớp, do ts_headline sinh ra */
@@ -76,6 +84,10 @@ const FOLDED_TITLE_VECTOR = `(
 export type PostgresSearchParams = {
   query: string;
   categorySlug?: string;
+  /** Lọc loại bài (P2-2). */
+  articleType?: ArticleTypeSlug;
+  /** Lọc khoảng thời gian đọc (P2-2). */
+  reading?: ReadingBucket;
   limit?: number;
   offset?: number;
   sort?: "relevance" | "newest" | "popular";
@@ -130,7 +142,14 @@ function accentedTierCondition(
 }
 
 async function runSearch(
-  { categorySlug, limit = 20, offset = 0, sort = "relevance" }: PostgresSearchParams,
+  {
+    categorySlug,
+    articleType,
+    reading,
+    limit = 20,
+    offset = 0,
+    sort = "relevance",
+  }: PostgresSearchParams,
   tiers: SearchTierQueries,
   tier: Tier,
   headlineQuery: string,
@@ -163,9 +182,18 @@ async function runSearch(
   const pLimit = hp(limit);
   const pOffset = hp(offset);
   const pCategory = categorySlug ? hp(categorySlug) : null;
+  const pType = articleType ? hp(articleTypeToDb(articleType)) : null;
+  const readingRange = reading ? readingBucketRange(reading) : null;
+  const pReadMin = readingRange ? hp(readingRange.min) : null;
+  const pReadMax =
+    readingRange && readingRange.max !== null ? hp(readingRange.max) : null;
 
   const categoryFilter = pCategory
     ? `AND (c."slug" = ${pCategory} OR parent."slug" = ${pCategory})`
+    : "";
+  const typeFilter = pType ? `AND a."articleType"::text = ${pType}` : "";
+  const readingFilter = pReadMin
+    ? `AND a."readingTime" >= ${pReadMin}${pReadMax ? ` AND a."readingTime" <= ${pReadMax}` : ""}`
     : "";
   const tierFilter = accentedTierCondition(tier, pAccented, pPhrase);
 
@@ -183,6 +211,7 @@ async function runSearch(
       c."nameEn" AS "categoryNameEn",
       a."coverImage",
       a."readingTime",
+      a."articleType"::text AS "articleType",
       a."views",
       a."publishedAt",
       -- Headline chạy trên văn bản gốc CÓ DẤU (kiểm toán 2026-12-08, C2):
@@ -239,6 +268,8 @@ async function runSearch(
       AND a."searchVector" @@ to_tsquery('simple', ${pMatch})
       ${tierFilter}
       ${categoryFilter}
+      ${typeFilter}
+      ${readingFilter}
     ORDER BY ${orderBy}
     LIMIT ${pLimit} OFFSET ${pOffset}
     `,
@@ -259,6 +290,10 @@ async function runSearch(
       ? cp(tiers.foldedTitlePhrase)
       : null;
   const cCategory = categorySlug ? cp(categorySlug) : null;
+  const cType = articleType ? cp(articleTypeToDb(articleType)) : null;
+  const cReadMin = readingRange ? cp(readingRange.min) : null;
+  const cReadMax =
+    readingRange && readingRange.max !== null ? cp(readingRange.max) : null;
 
   const countRows = await prisma.$queryRawUnsafe<{ count: bigint }[]>(
     `
@@ -270,11 +305,19 @@ async function runSearch(
       AND a."searchVector" @@ to_tsquery('simple', ${cMatch})
       ${accentedTierCondition(tier, cAccented, cPhrase)}
       ${cCategory ? `AND (c."slug" = ${cCategory} OR parent."slug" = ${cCategory})` : ""}
+      ${cType ? `AND a."articleType"::text = ${cType}` : ""}
+      ${cReadMin ? `AND a."readingTime" >= ${cReadMin}${cReadMax ? ` AND a."readingTime" <= ${cReadMax}` : ""}` : ""}
     `,
     ...countParams,
   );
 
-  return { hits, total: Number(countRows[0]?.count ?? 0) };
+  return {
+    hits: hits.map((hit) => ({
+      ...hit,
+      articleType: articleTypeFromDb(hit.articleType),
+    })),
+    total: Number(countRows[0]?.count ?? 0),
+  };
 }
 
 /** Kiểm tra cột searchVector đã tồn tại chưa — dùng cho /api/health. */

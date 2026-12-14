@@ -218,6 +218,12 @@ model Article {
   /// Ảnh dùng riêng cho og:image nếu khác cover
   ogImage            String?
   status             ArticleStatus            @default(DRAFT)
+  /// Loại bài (P2-2): khái niệm/hồ sơ/hiện tượng/phương pháp/tin sự kiện.
+  /// Mặc định CONCEPT cho bài chưa được biên tập phân loại — migration
+  /// 20261214190000_article_type thêm cột kèm DEFAULT nên bài cũ không
+  /// cần backfill mới đọc được; phân loại lại là việc biên tập qua form
+  /// admin, không suy đoán hàng loạt trong migration.
+  articleType        ArticleType              @default(CONCEPT)
   featured           Boolean                  @default(false)
   readingTime        Int                      @default(1)
   views              Int                      @default(0)
@@ -279,6 +285,7 @@ model Article {
 
   @@index([searchVector], type: Gin)
   @@index([status, publishedAt])
+  @@index([status, articleType])
   @@index([categoryId])
   @@index([authorId])
   @@index([featured])
@@ -623,6 +630,16 @@ enum ArticleStatus {
   REVIEW
   PUBLISHED
   ARCHIVED
+}
+
+/// Loại bài (kiểm toán kiến trúc 2026-12-14, P2-2). Slug URL chữ thường
+/// tương ứng nằm ở src/lib/article-type.ts — hai nơi phải khớp nhau.
+enum ArticleType {
+  CONCEPT
+  PROFILE
+  PHENOMENON
+  METHOD
+  NEWS
 }
 
 enum EntityType {

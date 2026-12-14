@@ -42,7 +42,6 @@ export const otherCategories: SeedCategory[] = [
 
 export const otherTags: SeedTag[] = [
   { slug: "luong-tu", name: "Lượng tử", nameEn: "Quantum", color: "#8b5cf6" },
-  { slug: "tien-hoa", name: "Tiến hoá", nameEn: "Evolution", color: "#16a34a" },
   { slug: "khi-hau", name: "Khí hậu", nameEn: "Climate", color: "#0d9488" },
   { slug: "dna", name: "DNA", nameEn: "DNA", color: "#db2777" },
 ];
@@ -57,7 +56,7 @@ export const otherArticles: SeedArticle[] = [
     summaryEn:
       "From two simple postulates, Einstein derived slowed clocks, contracted lengths, and mass as a form of energy.",
     categorySlug: "vat-ly",
-    tagSlugs: ["vat-ly", "thien-van"],
+    tagSlugs: ["thien-van"],
     seoKeywords: "thuyết tương đối hẹp, Einstein, giãn nở thời gian, E=mc2",
     content: `Năm 1905, Albert Einstein công bố một bài báo xây dựng lại toàn bộ cơ học từ hai giả định:
 
@@ -98,7 +97,8 @@ Các hạt muon sinh ra ở tầng cao khí quyển cũng là bằng chứng tr�
     summaryEn:
       "A bacterial immune mechanism turned into a precise, cheap and fast gene-editing tool - now an approved therapy.",
     categorySlug: "sinh-hoc",
-    tagSlugs: ["dna", "tien-hoa", "y-hoc"],
+    articleType: "METHOD",
+    tagSlugs: ["dna", "y-hoc"],
     seoKeywords: "CRISPR, Cas9, chỉnh sửa gene, liệu pháp gene",
     content: `CRISPR ban đầu không phải phát minh của con người. Đó là hệ miễn dịch thích ứng của vi khuẩn: khi bị virus tấn công, vi khuẩn lưu một đoạn DNA của kẻ tấn công vào bộ gene của mình để nhận diện lần sau.
 

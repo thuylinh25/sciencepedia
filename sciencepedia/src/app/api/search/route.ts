@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { search } from "@/lib/search";
+import { parseArticleType, parseReadingBucket } from "@/lib/article-type";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -30,6 +31,8 @@ export async function GET(request: NextRequest) {
   const result = await search({
     query,
     categorySlug: params.get("category") ?? undefined,
+    articleType: parseArticleType(params.get("type")),
+    reading: parseReadingBucket(params.get("reading")),
     limit,
     offset: (page - 1) * limit,
     sort,

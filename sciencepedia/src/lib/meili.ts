@@ -2,6 +2,12 @@ import { MeiliSearch, type Index } from "meilisearch";
 import type { Article, Category, Tag } from "@prisma/client";
 
 import { cleanQuery } from "@/lib/query-text";
+import {
+  articleTypeFromDb,
+  readingBucketRange,
+  type ArticleTypeSlug,
+  type ReadingBucket,
+} from "@/lib/article-type";
 import { stripGlossaryMarkup } from "@/lib/utils";
 
 export const ARTICLES_INDEX = "articles";
@@ -32,6 +38,8 @@ export type ArticleDocument = {
   featured: boolean;
   coverImage: string | null;
   readingTime: number;
+  /** Slug loại bài chữ thường (P2-2), xem src/lib/article-type.ts. */
+  articleType: ArticleTypeSlug;
   views: number;
   publishedAt: number | null;
 };
@@ -76,7 +84,14 @@ export async function ensureIndex() {
       "body",
       "bodyEn",
     ],
-    filterableAttributes: ["categorySlug", "tags", "status", "featured"],
+    filterableAttributes: [
+        "categorySlug",
+        "tags",
+        "status",
+        "featured",
+        "articleType",
+        "readingTime",
+      ],
     sortableAttributes: ["publishedAt", "views", "readingTime"],
     displayedAttributes: [
       "id",
@@ -92,6 +107,7 @@ export async function ensureIndex() {
       "tagNames",
       "coverImage",
       "readingTime",
+      "articleType",
       "views",
       "publishedAt",
       "featured",
@@ -175,6 +191,7 @@ export function toDocument(article: ArticleWithRelations): ArticleDocument {
     featured: article.featured,
     coverImage: article.coverImage,
     readingTime: article.readingTime,
+    articleType: articleTypeFromDb(article.articleType),
     views: article.views,
     publishedAt: article.publishedAt ? article.publishedAt.getTime() : null,
   };
@@ -209,6 +226,11 @@ export type SearchParams = {
   q: string;
   category?: string;
   tags?: string[];
+  /** Lọc loại bài (P2-2). Index cũ chưa có trường này sẽ lỗi filter và
+      lớp trên hạ xuống Postgres — chạy `npm run search:reindex` để bật. */
+  articleType?: ArticleTypeSlug;
+  /** Lọc khoảng thời gian đọc (P2-2). */
+  reading?: ReadingBucket;
   limit?: number;
   offset?: number;
   sort?: "relevance" | "newest" | "popular";
@@ -229,6 +251,8 @@ export async function searchArticles({
   q: query,
   category,
   tags,
+  articleType,
+  reading,
   limit = 20,
   offset = 0,
   sort = "relevance",
@@ -236,6 +260,12 @@ export async function searchArticles({
   const filter: string[] = [`status = ${q("PUBLISHED")}`];
   if (category) filter.push(`categorySlug = ${q(category)}`);
   if (tags?.length) filter.push(`tags IN [${tags.map(q).join(", ")}]`);
+  if (articleType) filter.push(`articleType = ${q(articleType)}`);
+  if (reading) {
+    const range = readingBucketRange(reading);
+    filter.push(`readingTime >= ${range.min}`);
+    if (range.max !== null) filter.push(`readingTime <= ${range.max}`);
+  }
 
   const options = {
     filter,

@@ -235,7 +235,19 @@
     "startTypingHint": "Type at least two characters, or browse by field below.",
     "submit": "Search",
     "onlyInVi": "This article is only available in Vietnamese",
-    "onlyInEn": "This article is only available in English"
+    "onlyInEn": "This article is only available in English",
+    "allTypes": "All article types",
+    "typeConcept": "Concept",
+    "typeProfile": "Profile",
+    "typePhenomenon": "Phenomenon",
+    "typeMethod": "Method",
+    "typeNews": "News & events",
+    "allReading": "Any length",
+    "readingShort": "Short (≤5 min)",
+    "readingMedium": "Medium (6–10 min)",
+    "readingLong": "Long (>10 min)",
+    "articleType": "Article type",
+    "readingLength": "Reading time"
   },
   "category": {
     "title": "Fields of science",

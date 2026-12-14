@@ -44,6 +44,17 @@ export type MicroModel = {
    * mô hình không khai thì trang của nó không có khối đọc thêm — kho bài
    * hiện tại không có bài nào đủ liên quan là chuyện bình thường, không
    * lấp bằng bài lạc đề.
+   *
+   * Đợt P2-4 (2026-12-14) khai thêm 8/14 mô hình còn thiếu, chỉ nơi kho
+   * bài có bằng chứng thật: tế bào/ribosome/ATP synthase → danh mục Tế
+   * bào và Phân tử; hồng cầu/hemoglobin → Sinh lý (bài thiếu máu nói
+   * thẳng về hồng cầu + hemoglobin); tế bào que → thẻ Não bộ (bài thị
+   * giác); vi khuẩn/herpes → Miễn dịch + Vi sinh vật (bài hệ miễn dịch
+   * nhận diện virus, hệ vi sinh, CRISPR từ vi khuẩn). Sáu mô hình cố ý
+   * CHƯA khai vì kho chưa có bài đủ gần — tiểu cầu, tế bào xương,
+   * insulin, tế bào thực vật, lục lạp, diệp lục a: khai danh mục rộng
+   * cho chúng sẽ hiện bài sinh lý/quang hợp lạc đề. Có bài thật về
+   * đông máu/xương/tiểu đường/quang hợp thì khai lúc đó.
    */
   articleMatch?: { categories: string[]; tags: string[] };
   /** Góc xoay Y ban đầu (rad) của mô hình 3D trên thẻ hub, khi góc mặc
@@ -60,6 +71,7 @@ export type MicroModel = {
 export const MICRO_MODELS: MicroModel[] = [
   {
     id: "animal-cell",
+    articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
     href: "/animal-cell",
     status: "live",
     name: "Tế bào động vật",
@@ -75,6 +87,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "red-blood-cell",
+    articleMatch: { categories: ["sinh-ly-va-trao-doi-chat"], tags: ["y-hoc"] },
     group: "blood-immunity",
     href: "/micro-world/red-blood-cell",
     status: "live",
@@ -226,6 +239,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "rod-cell",
+    articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
     href: "/micro-world/rod-cell",
     status: "live",
@@ -365,6 +379,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "hemoglobin",
+    articleMatch: { categories: ["sinh-ly-va-trao-doi-chat"], tags: ["y-hoc"] },
     group: "molecules",
     href: "/micro-world/hemoglobin",
     status: "live",
@@ -433,6 +448,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "ribosome",
+    articleMatch: { categories: ["te-bao-va-phan-tu"], tags: ["dna"] },
     group: "molecules",
     href: "/micro-world/ribosome",
     status: "live",
@@ -449,6 +465,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "atp-synthase",
+    articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
     group: "molecules",
     href: "/micro-world/atp-synthase",
     status: "live",
@@ -548,6 +565,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "bacterium",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "microbes-viruses",
     href: "/micro-world/bacterium",
     status: "live",
@@ -564,6 +582,7 @@ export const MICRO_MODELS: MicroModel[] = [
   },
   {
     id: "herpes-simplex-virus",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "microbes-viruses",
     href: "/micro-world/herpes-simplex-virus",
     status: "live",

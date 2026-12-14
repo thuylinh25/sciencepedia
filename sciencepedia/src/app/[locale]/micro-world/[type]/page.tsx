@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
-import { Link } from "@/i18n/navigation";
-import { getRelatedArticlesForModel } from "@/server/queries";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { assetUrl } from "@/lib/asset";
 import { absoluteUrl } from "@/lib/utils";
@@ -17,6 +15,7 @@ import { MarkVisited } from "@/components/micro-world/visited";
 import { JourneyCard } from "@/components/journey-card";
 import { DnaExperience } from "@/components/micro-world/dna/dna-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { FurtherReading } from "@/components/article/further-reading";
 
 export function generateStaticParams() {
   return CELL_TYPE_IDS.map((type) => ({ type }));
@@ -60,11 +59,6 @@ export default async function CellTypePage({
   const hubModel = MICRO_MODELS.find((m) => m.id === type);
   const detailAngle = hubModel?.detailAngle;
 
-  // Bài "Đọc thêm" (kiểm toán M7): chỉ các mô hình có khai articleMatch
-  // và có bài đã xuất bản đủ liên quan mới hiện khối này.
-  const related = hubModel?.articleMatch
-    ? await getRelatedArticlesForModel(hubModel.articleMatch)
-    : [];
 
   return (
     <div>
@@ -105,30 +99,7 @@ export default async function CellTypePage({
         heading={tHub("continueExploring")}
       />
 
-      {related.length > 0 && (
-        <section className="mt-10">
-          <h2 className="font-display text-2xl font-bold tracking-tight">
-            {tHub("furtherReading")}
-          </h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((a) => (
-              <li key={a.slug}>
-                <Link
-                  href={`/articles/${a.slug}`}
-                  className="group block h-full rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:bg-white/[0.06]"
-                >
-                  <span className="text-[11px] font-medium tracking-wide text-white/70 uppercase">
-                    {locale === "en" ? a.categoryNameEn : a.categoryName}
-                  </span>
-                  <span className="mt-1.5 block font-medium text-white group-hover:underline">
-                    {locale === "en" ? (a.titleEn ?? a.title) : a.title}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <FurtherReading spec={hubModel?.articleMatch} locale={locale} />
 
       {/* Cuối trang, SAU cả dải mô hình liên quan và khối Đọc thêm: thẻ
           hành trình thang bậc. Trang DNA là trạm DNA riêng; mọi trang

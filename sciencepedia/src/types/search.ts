@@ -4,6 +4,8 @@
  * Hình dạng này do `src/lib/search.ts` chuẩn hoá, giống nhau bất kể backend là
  * Meilisearch hay Postgres — phía client không cần biết đang dùng cái nào.
  */
+import type { ArticleTypeSlug } from "@/lib/article-type";
+
 export type SearchHit = {
   id: string;
   slug: string;
@@ -16,6 +18,7 @@ export type SearchHit = {
   categoryNameEn: string;
   coverImage: string | null;
   readingTime: number;
+  articleType: ArticleTypeSlug;
   views: number;
   publishedAt: number | null;
   /** Đã thoát HTML, chỉ còn lại thẻ <mark> — an toàn để render */

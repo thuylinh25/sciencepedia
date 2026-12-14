@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { MICRO_MODELS } from "./micro-world";
+import { TOOL_ARTICLE_MATCH } from "./related-tools";
+
+/**
+ * Slug danh mục/thẻ có bằng chứng trong repo: seed-data (cosmos/health/
+ * other), scripts/seed-taxonomy.ts (tầng 2 Sinh học/Trái Đất/Vật lý),
+ * scripts/seed-health-groups.ts (co-the-nguoi) và các thẻ seed còn lại
+ * sau đợt dọn P2-2. articleMatch khai slug ngoài danh sách này là khai
+ * vào hư không — khối Đọc thêm sẽ im lặng không bao giờ hiện, đúng
+ * dạng lỗi "khớp giả" mà triết lý khớp-thật-mới-hiện cấm.
+ */
+const KNOWN_CATEGORIES = new Set([
+  "vu-tru",
+  "he-mat-troi",
+  "sao-va-thien-ha",
+  "kham-pha-khong-gian",
+  "vu-tru-hoc",
+  "quan-sat-bau-troi",
+  "lich-su-thien-van",
+  "suc-khoe",
+  "giac-ngu",
+  "dinh-duong",
+  "mien-dich",
+  "co-the-nguoi",
+  "vat-ly",
+  "co-hoc",
+  "nhiet-va-nang-luong",
+  "dien-tu-va-anh-sang",
+  "vat-ly-hien-dai",
+  "sinh-hoc",
+  "te-bao-va-phan-tu",
+  "di-truyen",
+  "tien-hoa",
+  "sinh-ly-va-trao-doi-chat",
+  "trai-dat-va-khi-hau",
+  "dia-chat",
+  "khi-quyen-va-thoi-tiet",
+  "dai-duong",
+  "khi-hau-va-bien-doi",
+  "hoa-hoc",
+  "cong-nghe-va-ky-thuat",
+]);
+
+const KNOWN_TAGS = new Set([
+  "hanh-tinh",
+  "mat-troi",
+  "ho-den",
+  "thien-van",
+  "nasa",
+  "ngoi-sao",
+  "chom-sao",
+  "quan-sat",
+  "nao-bo",
+  "vi-sinh-vat",
+  "y-hoc",
+  "van-dong",
+  "luong-tu",
+  "khi-hau",
+  "dna",
+]);
+
+test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
+  const specs = [
+    ...MICRO_MODELS.flatMap((model) =>
+      model.articleMatch ? [{ id: model.id, spec: model.articleMatch }] : [],
+    ),
+    ...Object.entries(TOOL_ARTICLE_MATCH).map(([id, spec]) => ({ id, spec })),
+  ];
+  assert.ok(specs.length > 0);
+  for (const { id, spec } of specs) {
+    assert.ok(
+      spec.categories.length + spec.tags.length > 0,
+      `${id}: articleMatch rỗng`,
+    );
+    for (const slug of spec.categories) {
+      assert.ok(KNOWN_CATEGORIES.has(slug), `${id}: danh mục lạ "${slug}"`);
+    }
+    for (const slug of spec.tags) {
+      assert.ok(KNOWN_TAGS.has(slug), `${id}: thẻ lạ "${slug}"`);
+    }
+  }
+});
+
+test("P2-4: 26/32 mô hình khai khớp, 6 mô hình cố ý chưa khai", () => {
+  const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
+    (model) => model.id,
+  );
+  // Kho bài chưa có bài đủ gần cho sáu mô hình này (đông máu, xương,
+  // tiểu đường/insulin, quang hợp) — khai danh mục rộng sẽ hiện bài
+  // lạc đề. Có bài thật thì khai và sửa danh sách này trong cùng PR.
+  assert.deepEqual(unmatched.sort(), [
+    "chlorophyll-a",
+    "chloroplast",
+    "insulin",
+    "osteocyte",
+    "plant-cell",
+    "platelet",
+  ]);
+  assert.equal(MICRO_MODELS.length, 32);
+});
+
+test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {
+  for (const href of [
+    "/periodic-table",
+    "/reaction-lab",
+    "/electron-configuration",
+    "/earth-climate",
+  ]) {
+    assert.ok(TOOL_ARTICLE_MATCH[href], `${href} chưa khai articleMatch`);
+  }
+});

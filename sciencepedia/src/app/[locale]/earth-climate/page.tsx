@@ -8,6 +8,8 @@ import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { ClimateExperience } from "@/components/climate/climate-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { FurtherReading } from "@/components/article/further-reading";
+import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 
 export async function generateMetadata({
   params,
@@ -53,6 +55,10 @@ export default async function EarthClimatePage({
         })}
       />
       <ClimateExperience />
+
+      {/* Đọc thêm (P2-4): cùng điều kiện khớp với chiều bài → công cụ;
+          không bài khớp thì khối tự ẩn. */}
+      <FurtherReading spec={TOOL_ARTICLE_MATCH["/earth-climate"]} locale={locale} />
     </div>
   );
 }

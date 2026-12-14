@@ -9,6 +9,8 @@ import { JsonLd } from "@/components/json-ld";
 import { JourneyCard } from "@/components/journey-card";
 import { PeriodicTableExplorer } from "@/components/periodic-table/periodic-table";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { FurtherReading } from "@/components/article/further-reading";
+import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 
 export async function generateMetadata({
   params,
@@ -61,6 +63,10 @@ export default async function PeriodicTablePage({
       </header>
 
       <PeriodicTableExplorer />
+
+      {/* Đọc thêm (P2-4): cùng điều kiện khớp với chiều bài → công cụ;
+          không bài khớp thì khối tự ẩn. */}
+      <FurtherReading spec={TOOL_ARTICLE_MATCH["/periodic-table"]} locale={locale} />
 
       {/* Cuối trang: thẻ hành trình thang bậc — trang này là trạm
           Nguyên tử (đầu chuỗi), xem `components/journey-card.tsx`. */}
