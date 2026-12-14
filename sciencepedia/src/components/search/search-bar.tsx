@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
  * tiền tố ngôn ngữ. Có `action` + `method="get"` thì form vẫn gửi được khi tắt
  * JS; `onSubmit` chỉ chặn lại khi JS có mặt để điều hướng phía client.
  *
- * Ô tìm kiếm trên trang chủ KHÔNG dùng lại component này — xem `SearchHeroForm`.
+ * Ô tìm kiếm trên trang chủ KHÔNG dùng lại component này.
  */
 export function SearchBar({
   action,

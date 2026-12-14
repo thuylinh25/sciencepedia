@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-/** Tìm kiếm toàn văn — dùng bởi hộp tìm nhanh (⌘K) và trang /search. */
+/** Tìm kiếm toàn văn — dùng bởi ô tìm ở header và trang /search. */
 export async function GET(request: NextRequest) {
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
