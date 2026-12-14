@@ -31,7 +31,7 @@ export default async function ElectronConfigurationPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ z?: string }>;
+  searchParams: Promise<{ z?: string; view?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -40,10 +40,12 @@ export default async function ElectronConfigurationPage({
 
   // ?z= để hộp chi tiết nguyên tố ở Bảng tuần hoàn dẫn thẳng tới đúng
   // nguyên tố; không có hoặc ngoài thang thì mở ở sắt như mockup đã duyệt.
-  const { z } = await searchParams;
+  // ?view=boxes mở thẳng sơ đồ ô orbital; mặc định là mô hình nguyên tử.
+  const { z, view } = await searchParams;
   const parsed = Number(z);
   const initialZ =
     Number.isInteger(parsed) && parsed >= 1 && parsed <= 118 ? parsed : 26;
+  const initialView = view === "boxes" ? "boxes" : "atom";
 
   return (
     <div className="container-page py-8">
@@ -74,7 +76,7 @@ export default async function ElectronConfigurationPage({
         <p className="mt-2 max-w-3xl text-muted-foreground">{t("subtitle")}</p>
       </header>
 
-      <ElectronConfiguration initialZ={initialZ} />
+      <ElectronConfiguration initialZ={initialZ} initialView={initialView} />
     </div>
   );
 }
