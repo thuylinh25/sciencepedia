@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { SCALE_CHAIN } from "@/lib/scale-chain";
+import { activeScaleStationIndex } from "@/lib/scale-track-scroll";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,6 +40,15 @@ import { cn } from "@/lib/utils";
  * - **Không chặn gesto dọc:** rãnh là cuộn CSS thuần, trình duyệt tự
  *   phân xử hướng vuốt; không JS nào bắt gesture.
  *
+ * - **Không đệm hai đầu rãnh** (sửa 2026-12-12 theo ảnh chụp điện
+ *   thoại thật): bản đầu đệm nửa khung mỗi đầu để trạm đầu/cuối snap
+ *   vào giữa, khiến trạm Nguyên tử nằm giữa thẻ với nửa trái trống
+ *   chết. Nay trạm đầu sát mép trái, trạm cuối sát mép phải; các điểm
+ *   snap chia đều quãng cuộn thật bằng `scroll-margin-left` theo đơn
+ *   vị container (`cqw`) — toán ở `lib/scale-track-scroll.ts` — nên
+ *   cả 8 trạm vẫn lần lượt thành trạm active mà không cần khoảng
+ *   trống chết ở hai đầu.
+ *
  * Markup được server-render sẵn (client component vẫn SSR ở lần tải
  * đầu) nên không có layout shift khi hydrate; island chỉ lo scroll
  * state, không kéo thư viện chuyển động nào.
@@ -63,25 +73,21 @@ export function ScaleTrack() {
     }
   }, []);
 
-  /** Trạm active = trạm có tâm gần tâm rãnh nhất. `ol` là `relative`
-      nên `offsetLeft` của mỗi `li` đo từ chính rãnh — cùng hệ toạ độ
-      với `scrollLeft`. */
+  /** Trạm active = trạm có điểm snap gần vị trí cuộn nhất (điểm snap
+      chia đều quãng cuộn thật — xem lib/scale-track-scroll.ts). Hai
+      đầu quãng cuộn đáp án luôn là trạm đầu/cuối, khớp với việc chúng
+      sát mép trái/phải của rãnh. */
   const updateActive = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
-    const center = el.scrollLeft + el.clientWidth / 2;
-    let best = 0;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (let i = 0; i < el.children.length; i++) {
-      const child = el.children[i] as HTMLElement;
-      const childCenter = child.offsetLeft + child.offsetWidth / 2;
-      const dist = Math.abs(childCenter - center);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
-      }
-    }
-    setActive(best);
+    setActive(
+      activeScaleStationIndex(
+        el.scrollLeft,
+        el.clientWidth,
+        el.scrollWidth,
+        SCALE_CHAIN.length,
+      ),
+    );
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
   }, []);
 
@@ -147,14 +153,29 @@ export function ScaleTrack() {
           ref={trackRef}
           onScroll={handleScroll}
           onPointerDown={markUsed}
-          className="relative flex snap-x snap-mandatory overflow-x-auto px-[calc(50%-2.625rem)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          // Không đệm hai đầu (xem ghi chú đầu tệp): trạm đầu sát mép
+          // trái ngay khi tải. `containerType` để các ô trạm tính
+          // scroll-margin theo bề ngang thật của rãnh (đơn vị cqw).
+          style={{ containerType: "inline-size" }}
+          className="relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {SCALE_CHAIN.map((node, i) => {
             const isActive = i === active;
             const prev = SCALE_CHAIN[i - 1];
             const next = SCALE_CHAIN[i + 1];
             return (
-              <li key={node.id} className="relative w-[84px] shrink-0 snap-center">
+              <li
+                key={node.id}
+                className="relative w-[84px] shrink-0 snap-start"
+                // Điểm snap của trạm i = i/7 quãng cuộn thật: snap-start
+                // neo mép trái ô, scroll-margin kéo điểm neo về đúng
+                // phép chia đều đó (100cqw = bề ngang rãnh). Trạm đầu
+                // margin 0 (sát mép trái), trạm cuối snap ở quãng cuộn
+                // tối đa (sát mép phải) — không khoảng trống chết.
+                style={{
+                  scrollMarginLeft: `calc((100cqw - 84px) / ${SCALE_CHAIN.length - 1} * ${i})`,
+                }}
+              >
                 {/* Đường nối: mỗi trạm tự vẽ hai nửa đoạn của mình
                     (trạm trước → mình, mình → trạm sau) sau lưng chấm.
                     Tâm chấm ở 8px (đệm trên của link) + 28px (nửa vùng

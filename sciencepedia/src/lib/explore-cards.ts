@@ -1,4 +1,4 @@
-import { PersonStanding, type LucideIcon } from "lucide-react";
+import { PersonStanding, Shell, type LucideIcon } from "lucide-react";
 
 import { assetUrl } from "@/lib/asset";
 import { SKY_TARGETS } from "@/lib/sky-data";
@@ -301,6 +301,26 @@ export const CARDS: ExploreCard[] = [
     metaCount: REACTIONS.length,
   },
   {
+    /* Công cụ thật từ 2026-12-14: cấu hình electron — kéo Z 1→118 xem
+       electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ là ảnh chụp
+       chính sơ đồ ô orbital của sắt trên trang công cụ (khoá R2
+       `explore/electron-configuration.jpg`, cùng ảnh trang /models).
+       Đứng sau Phòng thí nghiệm phản ứng, khép dãy hoá học của thế
+       giới vi mô; span 6 như hai thẻ hoá học trước nó — hàng cuối của
+       lưới vi mô vì thế chỉ có thẻ này nửa hàng, cùng tiền lệ thẻ
+       nightSky ở thế giới vũ trụ (không chèn span riêng để "lấp").
+       Icon Shell trùng icon menu Công cụ (`site-tools.ts`): emoji gần
+       nhất (⚛️) đã là của Bảng tuần hoàn, 🌀 đọc ra xoáy nước. */
+    id: "electronConfig",
+    world: "micro",
+    span: 6,
+    href: "/electron-configuration",
+    image: assetUrl("explore/electron-configuration.jpg"),
+    emoji: "🌀",
+    icon: Shell,
+    accent: "#22d3ee",
+  },
+  {
     /*
      * Mô phỏng bầu trời (thêm 2026-10-28, yêu cầu của chủ sản phẩm): công cụ
      * planetarium ra mắt cùng ngày nhưng ban đầu chỉ có lối vào từ menu Công
@@ -397,7 +417,7 @@ export const CARDS: ExploreCard[] = [
  * test registry sẽ bắt nó khớp `SITE_TOOLS` như mọi công cụ khác.
  */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
-  micro: ["microWorld", "periodicTable", "reactionLab"],
+  micro: ["microWorld", "periodicTable", "reactionLab", "electronConfig"],
   earth: ["humanAtlas", "earthLive", "climate"],
   cosmos: ["zoom", "skyMap", "solarSystem", "nightSky", "milkyWay", "universe"],
 };

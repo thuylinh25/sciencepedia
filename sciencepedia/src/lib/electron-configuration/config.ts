@@ -1,0 +1,237 @@
+import type { ChemElement } from "@/lib/periodic-table/elements";
+
+/**
+ * Lõi tính toán của công cụ Cấu hình electron (/electron-configuration).
+ *
+ * Nguồn sự thật duy nhất là trường `config` trong bộ dữ kiện bảng tuần
+ * hoàn (`elements-data.json`, Bowserinator CC BY-SA 3.0) — module này
+ * không chứa một bảng cấu hình thứ hai nào để mà lệch. Mọi thứ khác
+ * (thứ tự lấp, ngoại lệ, electron độc thân, dạng rút gọn dự đoán theo
+ * Aufbau) đều SUY RA từ chuỗi đó cộng với thứ tự Madelung.
+ *
+ * Ngoại lệ không phải danh sách viết tay: nguyên tố nào có cấu hình
+ * thật khác cấu hình mà nguyên lý Aufbau dự đoán thì là ngoại lệ.
+ * Đếm trên dữ kiện hiện tại được đúng 20 (Cr, Cu, Nb, Mo, Ru, Rh, Pd,
+ * Ag, La, Ce, Gd, Pt, Au, Ac, Th, Pa, U, Np, Cm, Lr) — test khoá con
+ * số này để lần cập nhật dữ kiện sau mà nó đổi thì có người nhìn thấy.
+ */
+
+export type SubshellLetter = "s" | "p" | "d" | "f";
+
+export interface Subshell {
+  /** "1s", "3d", … */
+  id: string;
+  n: number;
+  letter: SubshellLetter;
+  /** Số orbital trong phân lớp: s 1, p 3, d 5, f 7. */
+  orbitals: number;
+  /** Sức chứa electron (Pauli): gấp đôi số orbital. */
+  capacity: number;
+}
+
+const ORBITALS: Record<SubshellLetter, number> = { s: 1, p: 3, d: 5, f: 7 };
+
+function subshell(id: string): Subshell {
+  const n = Number(id[0]);
+  const letter = id[1] as SubshellLetter;
+  const orbitals = ORBITALS[letter];
+  return { id, n, letter, orbitals, capacity: orbitals * 2 };
+}
+
+/**
+ * Thứ tự lấp đầy Madelung (quy tắc n + ℓ): 1s → 2s → 2p → … → 7p.
+ * 19 phân lớp chứa vừa đúng 118 electron của oganesson.
+ */
+export const AUFBAU_ORDER: readonly Subshell[] = [
+  "1s",
+  "2s",
+  "2p",
+  "3s",
+  "3p",
+  "4s",
+  "3d",
+  "4p",
+  "5s",
+  "4d",
+  "5p",
+  "6s",
+  "4f",
+  "5d",
+  "6p",
+  "7s",
+  "5f",
+  "6d",
+  "7p",
+].map(subshell);
+
+export const SUBSHELL_BY_ID = new Map(AUFBAU_ORDER.map((s) => [s.id, s]));
+
+/** Màu nhận diện phân lớp — chốt ở mockup đã duyệt 2026-12-14. */
+export const SUBSHELL_COLORS: Record<SubshellLetter, string> = {
+  s: "#22D3EE",
+  p: "#3ECF5A",
+  d: "#F59E0B",
+  f: "#AB5CF2",
+};
+
+/** "1s2 2s2 2p6" → Map { 1s: 2, 2s: 2, 2p: 6 }. */
+export function parseConfig(config: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const token of config.trim().split(/\s+/)) {
+    const m = token.match(/^(\d)([spdf])(\d+)$/);
+    if (!m) throw new Error(`Token cấu hình không đọc được: "${token}"`);
+    out.set(`${m[1]}${m[2]}`, Number(m[3]));
+  }
+  return out;
+}
+
+/**
+ * Cấu hình mà nguyên lý Aufbau DỰ ĐOÁN cho số hiệu z: cứ lấp đầy từng
+ * phân lớp theo thứ tự Madelung. Nguyên tố thật nào khác bản dự đoán
+ * này thì là ngoại lệ.
+ */
+export function naiveAufbau(z: number): Map<string, number> {
+  const out = new Map<string, number>();
+  let left = z;
+  for (const sub of AUFBAU_ORDER) {
+    if (left <= 0) break;
+    const take = Math.min(sub.capacity, left);
+    out.set(sub.id, take);
+    left -= take;
+  }
+  if (left > 0) throw new Error(`Z=${z} vượt quá sức chứa của 19 phân lớp`);
+  return out;
+}
+
+function sameOccupancy(a: Map<string, number>, b: Map<string, number>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [id, count] of a) if (b.get(id) !== count) return false;
+  return true;
+}
+
+export interface OccupiedSubshell {
+  subshell: Subshell;
+  electrons: number;
+}
+
+/**
+ * Các phân lớp có electron, xếp theo THỨ TỰ LẤP ĐẦY (4s trên 3d) —
+ * lựa chọn sư phạm đã duyệt ở mockup: hàng của sơ đồ ô orbital chính
+ * là trình tự electron tìm chỗ. (Chuỗi `config` của dữ kiện gần như
+ * luôn đã theo thứ tự này; riêng Ce viết "6s2 5d1 4f1" — xếp lại ở
+ * đây để mọi nguyên tố đọc cùng một mạch.)
+ */
+export function occupiedInFillingOrder(
+  occupancy: Map<string, number>,
+): OccupiedSubshell[] {
+  return AUFBAU_ORDER.filter((sub) => (occupancy.get(sub.id) ?? 0) > 0).map(
+    (sub) => ({ subshell: sub, electrons: occupancy.get(sub.id)! }),
+  );
+}
+
+/**
+ * Trạng thái từng ô orbital khi phân lớp đang chứa `electrons`
+ * electron, theo quy tắc Hund: mỗi ô một electron ↑ trước, đủ lượt
+ * mới ghép đôi ↓.
+ */
+export type BoxState = "empty" | "up" | "pair";
+
+export function hundBoxes(sub: Subshell, electrons: number): BoxState[] {
+  return Array.from({ length: sub.orbitals }, (_, i) => {
+    if (electrons > sub.orbitals + i) return "pair";
+    if (electrons > i) return "up";
+    return "empty";
+  });
+}
+
+/** Electron độc thân của một phân lớp đang chứa `electrons` electron. */
+export function unpairedIn(sub: Subshell, electrons: number): number {
+  return electrons <= sub.orbitals
+    ? electrons
+    : sub.capacity - electrons;
+}
+
+const NOBLE_CORES: { symbol: string; z: number }[] = [
+  { symbol: "He", z: 2 },
+  { symbol: "Ne", z: 10 },
+  { symbol: "Ar", z: 18 },
+  { symbol: "Kr", z: 36 },
+  { symbol: "Xe", z: 54 },
+  { symbol: "Rn", z: 86 },
+  { symbol: "Og", z: 118 },
+];
+
+const LETTER_ORDER: Record<SubshellLetter, number> = { s: 0, p: 1, d: 2, f: 3 };
+
+/**
+ * Dạng rút gọn kiểu khí hiếm của một bản đồ chiếm chỗ, viết theo đúng
+ * quy ước của dữ kiện (`configSemantic`): lõi khí hiếm gần nhất, phần
+ * còn lại xếp theo n rồi s < p < d < f — "[Ar] 3d6 4s2" chứ không
+ * phải thứ tự lấp. Dùng để dựng dạng rút gọn DỰ ĐOÁN của ngoại lệ,
+ * đặt cạnh dạng thật của dữ kiện mà không lệch quy ước.
+ */
+export function semanticForm(z: number, occupancy: Map<string, number>): string {
+  const core = [...NOBLE_CORES].reverse().find((c) => c.z < z);
+  const coreOccupancy = core ? naiveAufbau(core.z) : new Map<string, number>();
+  const rest = [...occupancy.entries()]
+    .map(([id, count]) => ({ id, count: count - (coreOccupancy.get(id) ?? 0) }))
+    .filter((t) => t.count > 0)
+    .sort((a, b) => {
+      const sa = SUBSHELL_BY_ID.get(a.id)!;
+      const sb = SUBSHELL_BY_ID.get(b.id)!;
+      return sa.n - sb.n || LETTER_ORDER[sa.letter] - LETTER_ORDER[sb.letter];
+    })
+    .map((t) => `${t.id}${t.count}`);
+  return core ? [`[${core.symbol}]`, ...rest].join(" ") : rest.join(" ");
+}
+
+export interface ElementConfigInfo {
+  /** Phân lớp có electron, theo thứ tự lấp đầy. */
+  occupied: OccupiedSubshell[];
+  /** Cấu hình thật khác dự đoán Aufbau. */
+  isException: boolean;
+  /** Dạng rút gọn thật (đã bỏ dấu * của nguồn). */
+  semantic: string;
+  /** Dạng rút gọn mà Aufbau dự đoán — chỉ khác `semantic` ở ngoại lệ. */
+  naiveSemantic: string;
+  /**
+   * Cấu hình chưa được thực nghiệm xác nhận. Nguồn đánh dấu bằng dấu
+   * * đứng đầu `configSemantic` (Db → Og, 14 nguyên tố); trường
+   * `configPredicted` của dữ kiện hiện toàn false nên không dùng nó.
+   */
+  predicted: boolean;
+  unpaired: number;
+  /** Phân lớp cuối cùng theo thứ tự lấp mà nguyên tố chạm tới. */
+  lastSubshell: Subshell;
+}
+
+export function elementConfigInfo(element: ChemElement): ElementConfigInfo {
+  const occupancy = parseConfig(element.config);
+  const naive = naiveAufbau(element.number);
+  const occupied = occupiedInFillingOrder(occupancy);
+  return {
+    occupied,
+    isException: !sameOccupancy(occupancy, naive),
+    semantic: element.configSemantic.replace(/^\*/, ""),
+    naiveSemantic: semanticForm(element.number, naive),
+    predicted: element.configSemantic.startsWith("*"),
+    unpaired: occupied.reduce(
+      (sum, o) => sum + unpairedIn(o.subshell, o.electrons),
+      0,
+    ),
+    lastSubshell: occupied[occupied.length - 1].subshell,
+  };
+}
+
+/**
+ * Trình tự đặt từng electron khi phát lại animation: đi theo thứ tự
+ * lấp đầy, mỗi phân lớp nhận đúng số electron THẬT của nó (ngoại lệ
+ * vì thế hiện nguyên hình: Cr đặt 1 electron vào 4s rồi 5 vào 3d).
+ * Phần tử thứ k là id phân lớp của electron thứ k + 1.
+ */
+export function fillingSequence(element: ChemElement): string[] {
+  const { occupied } = elementConfigInfo(element);
+  return occupied.flatMap((o) =>
+    Array.from({ length: o.electrons }, () => o.subshell.id),
+  );
+}

@@ -49,6 +49,7 @@ export default async function ModelsPage({
   const tPeriodic = await getTranslations("periodicTable");
   const tClimate = await getTranslations("earthClimate");
   const tReaction = await getTranslations("reactionLab");
+  const tElectron = await getTranslations("electronConfig");
   const loc = locale as Locale;
 
   const toolCopy = {
@@ -61,6 +62,7 @@ export default async function ModelsPage({
     microWorld: tMicro,
     periodicTable: tPeriodic,
     reactionLab: tReaction,
+    electronConfig: tElectron,
   } as const;
 
   return (

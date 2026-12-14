@@ -69,6 +69,10 @@ export const TOOL_ARTICLE_MATCH: Record<string, ArticleMatchSpec> = {
   "/micro-world": { categories: ["te-bao-va-phan-tu", "mien-dich"], tags: [] },
   "/periodic-table": { categories: ["hoa-hoc", "vat-ly-hien-dai"], tags: [] },
   "/reaction-lab": { categories: ["hoa-hoc"], tags: [] },
+  "/electron-configuration": {
+    categories: ["hoa-hoc", "vat-ly-hien-dai"],
+    tags: [],
+  },
 };
 
 type Candidate = RelatedToolPick & {
