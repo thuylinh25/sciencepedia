@@ -67,7 +67,7 @@ export default async function CellTypePage({
     : [];
 
   return (
-    <div className="container-page py-8">
+    <div>
       {/* Lượt xem tính cho công cụ Thế giới vi mô — các trang tế bào là một
           phần của hub đó, không phải công cụ riêng trong registry. */}
       <ToolViewTracker toolId="micro-world" />
@@ -85,21 +85,19 @@ export default async function CellTypePage({
           learningResourceType: "Interactive simulation",
         })}
       />
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {locale === "en" ? cellType.name.en : cellType.name.vi}
-        </h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
-          {locale === "en" ? cellType.tagline.en : cellType.tagline.vi}
-        </p>
-      </header>
-
+      {/* Sân khấu tràn viền đầu trang (mẫu Hệ Mặt Trời): tên mô hình
+          nằm trong chip tiêu đề của sân khấu, H1 thật sr-only; tagline
+          và nội dung đọc nằm dưới sân khấu trong container. */}
+      <h1 className="sr-only">{name}</h1>
       <MarkVisited modelId={type} />
       {type === "dna" ? (
         <DnaExperience type={cellType} />
       ) : (
         <CellTypeViewer type={cellType} detailAngle={detailAngle} />
       )}
+
+      <div className="container-page py-8">
+        <p className="max-w-2xl text-lg text-muted-foreground">{tagline}</p>
 
       <ContinueExploringRail
         modelId={type}
@@ -136,7 +134,8 @@ export default async function CellTypePage({
           hành trình thang bậc. Trang DNA là trạm DNA riêng; mọi trang
           mô hình còn lại thuộc trạm Tế bào (xem
           `components/journey-card.tsx`). */}
-      <JourneyCard current={type === "dna" ? "dna" : "cell"} />
+        <JourneyCard current={type === "dna" ? "dna" : "cell"} />
+      </div>
     </div>
   );
 }

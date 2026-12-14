@@ -79,8 +79,12 @@ export function CellTypeViewer({
     [type],
   );
 
+  const txt = (f: { vi: string; en: string }) =>
+    locale === "en" ? f.en : f.vi;
   return (
     <ModelViewerShell
+      title={txt(type.name)}
+      scaleLabel={txt(type.size)}
       backHref="/micro-world"
       labels={{
         back: t("backToHub"),
@@ -105,6 +109,18 @@ export function CellTypeViewer({
       renderPanel={({ selected, onSelect }) => (
         <CellTypePanel type={type} selected={selected} onSelect={onSelect} />
       )}
+      renderPeek={({ selected }) => {
+        const part = type.parts.find((p) => p.id === selected);
+        if (part) return { title: txt(part.name), summary: txt(part.note) };
+        // Chưa chọn phần: peek hiện ghi chú trình bày (nếu có) để
+        // công bố không bị chôn trong sheet đóng, không thì tagline.
+        return {
+          title: txt(type.name),
+          summary: type.presentationNote
+            ? txt(type.presentationNote)
+            : txt(type.tagline),
+        };
+      }}
       footerNote={
         <>
           {type.presentationNote &&

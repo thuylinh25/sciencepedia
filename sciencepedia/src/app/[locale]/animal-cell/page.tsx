@@ -62,7 +62,7 @@ export default async function AnimalCellPage({
   }
 
   return (
-    <div className="container-page py-8">
+    <div>
       {/* Lượt xem tính cho cả công cụ Thế giới vi mô — trang này là một
           phần của hub đó, không phải công cụ riêng trong registry. */}
       <ToolViewTracker toolId="micro-world" />
@@ -81,20 +81,21 @@ export default async function AnimalCellPage({
         })}
       />
 
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {t("humanNote")}
-        </p>
-      </header>
-
+      {/* Sân khấu tràn viền đầu trang (mẫu Hệ Mặt Trời): tên nằm trong
+          chip tiêu đề của sân khấu, H1 thật sr-only, phần đọc ở dưới. */}
+      <h1 className="sr-only">{t("title")}</h1>
       <MarkVisited modelId="animal-cell" />
       <AnimalCell articles={articles} />
 
-      <ContinueExploringRail
+      <div className="container-page py-8">
+        <p className="max-w-2xl text-lg text-muted-foreground">
+          {t("subtitle")}
+        </p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          {t("humanNote")}
+        </p>
+
+        <ContinueExploringRail
         modelId="animal-cell"
         locale={locale}
         heading={tHub("continueExploring")}
@@ -104,7 +105,8 @@ export default async function AnimalCellPage({
           này thuộc trạm Tế bào, và trạm SAU của nó là Cơ thể người:
           đúng cây cầu Tế bào → Atlas mà kiểm toán 2026-12-09 (§3) chỉ
           ra là còn thiếu ở các trang tế bào. */}
-      <JourneyCard current="cell" />
+        <JourneyCard current="cell" />
+      </div>
     </div>
   );
 }
