@@ -1,16 +1,21 @@
 "use client";
 
 
-import { useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
+import { useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   Pause,
   Play,
+  Rocket,
   RotateCcw,
   Tags,
+  X,
 } from "lucide-react";
 
 import {
@@ -37,6 +42,12 @@ import { Link } from "@/i18n/navigation";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { DistanceUnit } from "@/lib/universe-data";
+import {
+  IDLE_JOURNEY,
+  UNIVERSE_JOURNEY_STOPS,
+  journeyReducer,
+  type UniverseJourneyAction,
+} from "@/lib/universe-journey";
 import { Label } from "@/components/ui/label";
 import type { UniverseSettings } from "@/components/universe/universe-scene";
 
@@ -112,6 +123,64 @@ export function Universe() {
     value: UniverseSettings[K],
   ) => setSettings((previous) => ({ ...previous, [key]: value }));
 
+  /* Chuyến du hành qua vũ trụ (Linh yêu cầu 2026-12-14, giống trang
+   * Ngân Hà): máy trạng thái thuần ở `@/lib/universe-journey`, rig
+   * camera trong scene. Trong lúc bay mạng vũ trụ đứng yên (mốc đích
+   * không tự trôi), thoát/kết thúc thì khôi phục trạng thái quay và
+   * camera như trước chuyến bay. */
+  const [journey, dispatchJourneyRaw] = useReducer(
+    (state: typeof IDLE_JOURNEY, action: UniverseJourneyAction) =>
+      journeyReducer(state, action),
+    IDLE_JOURNEY,
+  );
+  const reducedMotion = useReducedMotion() ?? false;
+
+  const dispatchJourney = useCallback(
+    (action: UniverseJourneyAction) => {
+      dispatchJourneyRaw(action);
+    },
+    [],
+  );
+
+  const startJourney = () => {
+    setSelectedId(null);
+    dispatchJourney({ type: "start", playingBefore: settings.playing });
+    update("playing", false);
+  };
+
+  const endJourney = useCallback(() => {
+    dispatchJourney({ type: "exit" });
+  }, [dispatchJourney]);
+
+  /* Khôi phục vòng quay khi chuyến bay kết thúc bằng bất kỳ đường nào
+   * (thoát, Esc, hết chặng cuối): theo dõi cạnh active true → false. */
+  const [wasJourneyActive, setWasJourneyActive] = useState(false);
+  useEffect(() => {
+    if (journey.active) {
+      setWasJourneyActive(true);
+    } else if (wasJourneyActive) {
+      setWasJourneyActive(false);
+      update("playing", journey.playingBefore);
+    }
+    // update ổn định theo render; chỉ cạnh active mới là tín hiệu
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [journey.active, journey.playingBefore, wasJourneyActive]);
+
+  /* Esc thoát du hành — nhưng khi chrome đang ẩn, Esc thuộc về mẫu ẩn
+   * giao diện (hiện lại trước), Esc lần hai mới thoát chuyến bay. */
+  useEffect(() => {
+    if (!journey.active || chrome.hidden) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") endJourney();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [journey.active, chrome.hidden, endJourney]);
+
+  const journeyStop = journey.active
+    ? UNIVERSE_JOURNEY_STOPS[journey.step]
+    : null;
+
   /**
    * Thân thẻ mốc đang chọn (khoảng cách + ghi chú), dùng NGUYÊN VĂN ở
    * cả thẻ nổi desktop (từ lg) lẫn InfoSheet di động (dưới lg) — một
@@ -164,12 +233,23 @@ export function Universe() {
             settings={settings}
             locale={locale}
             onSelect={setSelectedId}
+            journey={{
+              active: journey.active,
+              step: journey.step,
+              paused: journey.paused,
+              reducedMotion,
+              onAdvance: () => dispatchJourney({ type: "advance" }),
+              onUserDrag: () => dispatchJourney({ type: "user-drag" }),
+            }}
           />
         )}
 
         {/* --------------------------------------------- Đây là mô hình gì
             Câu hỏi đầu tiên người xem đặt ra là "đang nhìn cái gì đây". Không
             trả lời thì mọi thứ còn lại đều vô nghĩa. Ẩn trên màn hình hẹp. */}
+        {/* Trong lúc du hành thẻ lời dẫn chiếm phía trên sân khấu và tự
+            mang dòng nhắc giả lập, nên thẻ chú giải nhường chỗ. */}
+        {!journey.active && (
         <div
           data-chrome
           className="pointer-events-none absolute top-4 left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-xl md:block"
@@ -219,6 +299,105 @@ export function Universe() {
             )}
           </ul>
         </div>
+        )}
+
+        {/* --------------------------------------------- Lời dẫn du hành
+            Cùng khuôn thẻ của trang Ngân Hà (nổi phía trên, giữa sân
+            khấu), thêm hàng điều khiển: lùi/tạm dừng/tiếp, chấm chặng,
+            thoát. Dòng nhắc giả lập luôn hiện trong chuyến bay. */}
+        {journeyStop && (
+          <div
+            data-chrome
+            className="absolute inset-x-4 top-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[11px] text-white/70">
+                {t("tourProgress", {
+                  step: journey.step + 1,
+                  total: UNIVERSE_JOURNEY_STOPS.length,
+                })}
+              </p>
+              <button
+                type="button"
+                onClick={endJourney}
+                aria-label={t("tourExit")}
+                title={t("tourExit")}
+                className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <h2 className="font-display text-lg font-bold text-white">
+              {locale === "en" ? journeyStop.nameEn : journeyStop.name}
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+              {locale === "en" ? journeyStop.captionEn : journeyStop.caption}
+            </p>
+            <p className="mt-2 text-[11px] leading-relaxed text-amber-200/80">
+              {t("tourSimulated")}
+            </p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => dispatchJourney({ type: "prev" })}
+                  disabled={journey.step === 0}
+                  aria-label={t("tourPrev")}
+                  title={t("tourPrev")}
+                  className="grid size-11 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-30"
+                >
+                  <ChevronLeft className="size-5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatchJourney({ type: "toggle-pause" })}
+                  aria-label={journey.paused ? t("tourResume") : t("tourPause")}
+                  title={journey.paused ? t("tourResume") : t("tourPause")}
+                  aria-pressed={journey.paused}
+                  className="grid size-11 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70"
+                >
+                  {journey.paused ? (
+                    <Play className="size-5" aria-hidden />
+                  ) : (
+                    <Pause className="size-5" aria-hidden />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatchJourney({ type: "next" })}
+                  aria-label={t("tourNext")}
+                  title={t("tourNext")}
+                  className="grid size-11 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70"
+                >
+                  <ChevronRight className="size-5" aria-hidden />
+                </button>
+              </div>
+              <div className="flex items-center">
+                {UNIVERSE_JOURNEY_STOPS.map((stop, index) => (
+                  <button
+                    key={stop.id}
+                    type="button"
+                    onClick={() =>
+                      dispatchJourney({ type: "goto", step: index })
+                    }
+                    aria-label={locale === "en" ? stop.nameEn : stop.name}
+                    aria-current={index === journey.step || undefined}
+                    className="grid h-11 w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white/70"
+                  >
+                    <span
+                      className={cn(
+                        "size-2 rounded-full transition-colors",
+                        index === journey.step
+                          ? "bg-amber-300"
+                          : "bg-white/35 hover:bg-white/60",
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* --------------------------------------------- Mốc đang chọn
             Desktop (từ lg): thẻ nổi đáy-phải như cũ, nút đóng của nó
@@ -281,8 +460,12 @@ export function Universe() {
             selected && "max-lg:bottom-[5.25rem]",
           )}
         >
+          {/* Trong lúc du hành mạng vũ trụ phải đứng yên để mốc đích
+              không trôi khỏi điểm ngắm — khoá nút quay, khôi phục khi
+              chuyến bay kết thúc. */}
           <PillButton
             onClick={() => update("playing", !settings.playing)}
+            disabled={journey.active}
             aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
             title={settings.playing ? tSolar("pause") : tSolar("play")}
           >
@@ -301,7 +484,21 @@ export function Universe() {
             <Tags className="size-4" aria-hidden />
           </PillButton>
           <PillButton
-            onClick={() => setSceneKey((key) => key + 1)}
+            onClick={() => (journey.active ? endJourney() : startJourney())}
+            pressed={journey.active}
+            aria-label={journey.active ? t("tourStop") : t("tourStart")}
+            title={journey.active ? t("tourStop") : t("tourStart")}
+          >
+            <Rocket className="size-4 shrink-0" aria-hidden />
+            <span className="hidden md:inline">
+              {journey.active ? t("tourStop") : t("tourStart")}
+            </span>
+          </PillButton>
+          <PillButton
+            onClick={() => {
+              endJourney();
+              setSceneKey((key) => key + 1);
+            }}
             aria-label={tSolar("reset")}
             title={tSolar("reset")}
           >
@@ -467,9 +664,9 @@ export function Universe() {
           {t("webIntro")}
         </p>
 
-        {/* Chế độ du hành không dựng lại ở đây: /zoom đã có sẵn hành trình bốn
-            cấp từ Trái Đất ra tới mạng vũ trụ, làm thêm một cái thứ hai là hai
-            thứ cùng làm một việc và phải bảo trì song song. */}
+        {/* Chuyến du hành trong trang này bay giữa các mốc của mạng vũ
+            trụ; hành trình /zoom là chuyến khác — từ Trái Đất ra tới
+            đây — nên vẫn giữ lối dẫn sang. */}
         <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">
           {t("tourHint")}{" "}
           <Link
