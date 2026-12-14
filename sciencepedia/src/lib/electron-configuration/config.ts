@@ -254,3 +254,52 @@ export function shellCountsAt(element: ChemElement, placed: number): number[] {
   }
   return counts;
 }
+
+/**
+ * Chuyến bay của một electron vào/ra mô hình Bohr (Linh, 2026-12-14:
+ * "khi lấp electron bay lần lượt từ ngoài vào"). Chỉ phát lại và bước
+ * từng electron mới có chuyến bay; kéo thanh trượt/nhảy nguyên tố thì
+ * electron hiện ngay tại chỗ — quyết định đó nằm ở component cha, còn
+ * ở đây là phần toán thuần để test khoá được.
+ */
+export type ElectronFlightDirection = "in" | "out";
+
+export interface ElectronFlight {
+  /** Tăng dần mỗi chuyến — component con nhận diện chuyến mới bằng số này. */
+  seq: number;
+  direction: ElectronFlightDirection;
+  /** Chỉ số 0-based của electron trong `fillingSequence`. */
+  index: number;
+}
+
+/**
+ * Electron thứ `index` (0-based) thuộc lớp nào, là electron thứ mấy
+ * trong lớp đó ngay sau khi đặt (slot 0-based), và lớp chứa bao nhiêu
+ * electron tại thời điểm ấy — đủ để mô hình Bohr biết đích đến của
+ * chuyến bay và ẩn đúng chấm đang bay.
+ */
+export function shellSlotForIndex(
+  element: ChemElement,
+  index: number,
+): { shell: number; slot: number; countInShell: number } {
+  const sequence = fillingSequence(element);
+  const shell = Number(sequence[index][0]) - 1;
+  const countInShell = shellCountsAt(element, index + 1)[shell];
+  return { shell, slot: countInShell - 1, countInShell };
+}
+
+/**
+ * Thời lượng một chuyến bay (ms). Bước tay: 550ms cho rõ cú bay.
+ * Phát lại: gấp đôi nhịp bước, kẹp trong [260, 550] — chuyến bay nối
+ * tiếp nhau thành dòng electron bay vào lần lượt mà không kéo dài
+ * hành trình (nhịp bước tự nó không đổi).
+ */
+export function flyDurationMs(stepIntervalMs: number | null): number {
+  if (stepIntervalMs === null) return 550;
+  return Math.min(550, Math.max(260, stepIntervalMs * 2));
+}
+
+/** Góc cơ sở của chấm thứ `slot` trong lớp `shell` (trước khi cộng pha quay). */
+export function shellSlotAngle(shell: number, slot: number, count: number): number {
+  return (slot / count) * Math.PI * 2 - Math.PI / 2 + shell * 0.7;
+}

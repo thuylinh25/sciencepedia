@@ -1132,7 +1132,7 @@
         "title": "Cấu hình electron",
         "body": "Kéo từ hiđro tới oganesson, xem từng electron lấp vào orbital theo nguyên lý Aufbau — kể cả 20 ngoại lệ không đúng sách.",
         "metaA": "118 nguyên tố",
-        "metaB": "Nguyên lý Aufbau · Madelung",
+        "metaB": "Nguyên lý Aufbau · Hund · Pauli",
         "cta": "Khám phá"
       },
       "climate": {
@@ -1969,7 +1969,7 @@
     "kicker": "Công cụ tương tác · Hoá học",
     "title": "Cấu hình electron",
     "subtitle": "Electron không xếp chỗ tuỳ tiện: chúng lấp đầy các orbital theo một thứ tự cố định — nguyên lý Aufbau. Kéo thanh trượt để xem từng electron tìm chỗ của mình, từ hiđro tới oganesson.",
-    "metaDescription": "Xem electron lấp đầy orbital theo nguyên lý Aufbau cho cả 118 nguyên tố: sơ đồ ô orbital, sơ đồ đường chéo Madelung, quy tắc Hund, nguyên lý Pauli và 20 ngoại lệ thật như crom, đồng, paladi.",
+    "metaDescription": "Xem electron lấp đầy orbital theo nguyên lý Aufbau cho cả 118 nguyên tố: mô hình nguyên tử Bohr, sơ đồ ô orbital, quy tắc Hund, nguyên lý Pauli và 20 ngoại lệ thật như crom, đồng, paladi.",
     "atomicNumber": "Số hiệu nguyên tử",
     "prevElement": "Nguyên tố trước",
     "nextElement": "Nguyên tố tiếp",
@@ -2000,10 +2000,6 @@
     "stepBack": "Electron trước",
     "stepForward": "Electron tiếp",
     "progress": "Đã lấp {placed} / {total} electron",
-    "madelungTitle": "Sơ đồ đường chéo Madelung",
-    "madelungSub": "Đọc theo các đường chéo (quy tắc n + ℓ) để biết phân lớp nào lấp trước.",
-    "stopsAt": "{symbol} dừng ở {subshell}",
-    "fillingOrder": "Thứ tự lấp:",
     "aufbauTitle": "Nguyên lý Aufbau",
     "aufbauText": "Electron lấp vào phân lớp có năng lượng thấp nhất còn trống trước — vì thế 4s đầy trước 3d.",
     "pauliTitle": "Nguyên lý Pauli",

@@ -1132,7 +1132,7 @@
         "title": "Electron Configuration",
         "body": "Drag from hydrogen to oganesson and watch each electron fill its orbital by the Aufbau principle — including the 20 exceptions that break the textbook order.",
         "metaA": "118 elements",
-        "metaB": "Aufbau principle · Madelung",
+        "metaB": "Aufbau · Hund · Pauli",
         "cta": "Explore"
       },
       "climate": {
@@ -1969,7 +1969,7 @@
     "kicker": "Interactive tool · Chemistry",
     "title": "Electron Configuration",
     "subtitle": "Electrons do not take their seats at random: they fill atomic orbitals in a fixed order — the Aufbau principle. Drag the slider and watch each electron find its place, from hydrogen to oganesson.",
-    "metaDescription": "Watch electrons fill atomic orbitals by the Aufbau principle for all 118 elements: orbital box diagrams, the Madelung diagonal chart, Hund's rule, the Pauli principle, and the 20 real exceptions such as chromium, copper and palladium.",
+    "metaDescription": "Watch electrons fill atomic orbitals by the Aufbau principle for all 118 elements: a Bohr atom model, orbital box diagrams, Hund's rule, the Pauli principle, and the 20 real exceptions such as chromium, copper and palladium.",
     "atomicNumber": "Atomic number",
     "prevElement": "Previous element",
     "nextElement": "Next element",
@@ -2000,10 +2000,6 @@
     "stepBack": "Previous electron",
     "stepForward": "Next electron",
     "progress": "Placed {placed} / {total} electrons",
-    "madelungTitle": "Madelung diagonal chart",
-    "madelungSub": "Read along the diagonals (the n + ℓ rule) to see which subshell fills first.",
-    "stopsAt": "{symbol} stops at {subshell}",
-    "fillingOrder": "Filling order:",
     "aufbauTitle": "Aufbau principle",
     "aufbauText": "Electrons fill the lowest-energy subshell that still has room first — which is why 4s fills before 3d.",
     "pauliTitle": "Pauli principle",
