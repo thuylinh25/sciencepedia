@@ -160,8 +160,8 @@ export function upcomingSkyEvents(
       instant,
       nameVi: shower.nameVi,
       nameEn: shower.nameEn,
-      noteVi: `Điểm phát xạ ở chòm ${shower.radiantVi} — càng về khuya chòm này càng lên cao, sao băng càng nhiều.`,
-      noteEn: `The radiant lies in ${shower.radiantEn} — the later the night, the higher it climbs and the more meteors appear.`,
+      noteVi: `Sao băng tỏa ra từ chòm ${shower.radiantVi} — càng về khuya chòm này càng lên cao, sao băng càng nhiều.`,
+      noteEn: `The meteors radiate from ${shower.radiantEn} — the later the night, the higher that point climbs and the more meteors appear.`,
     });
   }
 
