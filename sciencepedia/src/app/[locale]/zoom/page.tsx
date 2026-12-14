@@ -37,7 +37,7 @@ export default async function ZoomPage({
   const t = await getTranslations("zoom");
 
   return (
-    <div className="container-page py-8">
+    <>
       <ToolViewTracker toolId="zoom" />
       <JsonLd
         data={toolJsonLd({
@@ -53,10 +53,12 @@ export default async function ZoomPage({
         })}
       />
 
-      {/* Tiêu đề + nút chuyển chế độ nằm trong ZoomModes: chế độ hai
-          chiều (?mode=dual) có tiêu đề riêng, và route giữ tĩnh nên
-          chế độ được đọc ở client thay vì searchParams ở server. */}
+      {/* Sân khấu tràn viền (Linh duyệt 2026-12-14, mẫu Hệ Mặt Trời):
+          tiêu đề + nút chuyển chế độ nằm trong ZoomModes — hành trình
+          tràn viền sát mép, hai chiều giữ panel trong container dưới
+          cùng hàng pill kính nổi. Route giữ tĩnh nên chế độ được đọc
+          ở client thay vì searchParams ở server. */}
       <ZoomModes />
-    </div>
+    </>
   );
 }
