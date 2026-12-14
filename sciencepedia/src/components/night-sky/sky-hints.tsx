@@ -48,6 +48,7 @@ export function SkyHints({
 
   return (
     <div
+      data-chrome
       className={cn(
         "pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3",
         // Desktop: giữa khung, ngay trên sàn điều khiển (mockup).

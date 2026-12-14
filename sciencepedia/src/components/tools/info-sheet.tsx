@@ -66,6 +66,13 @@ export interface InfoSheetProps {
   /** Nội dung chi tiết đầy đủ, hiện (cuộn được) ở nấc expanded. */
   children: ReactNode;
   className?: string;
+  /**
+   * Đánh dấu sheet là chrome của mẫu "ẩn giao diện" (trang nhập vai,
+   * xem `components/immersive/immersive-chrome.tsx`): khi trang đặt
+   * `data-chrome-hidden="true"` lên tổ tiên, sheet mờ đi cùng mọi
+   * chrome khác. Mặc định tắt — trang không dùng mẫu thì không đổi.
+   */
+  dataChrome?: boolean;
 }
 
 /** Ngưỡng kéo (px) để chuyển nấc — cùng cỡ 48px của sheet night-sky. */
@@ -82,6 +89,7 @@ export function InfoSheet({
   resetKey,
   children,
   className,
+  dataChrome,
 }: InfoSheetProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [snap, setSnap] = useState<InfoSheetSnap>("peek");
@@ -102,6 +110,7 @@ export function InfoSheet({
   return (
     <section
       data-info-sheet
+      data-chrome={dataChrome || undefined}
       data-snap={snap}
       className={cn(
         "absolute inset-x-0 bottom-0 z-30 flex flex-col overflow-hidden rounded-t-3xl border-t border-white/10 bg-black/70 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",

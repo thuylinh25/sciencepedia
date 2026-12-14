@@ -169,6 +169,11 @@ import {
   type SkySelectionPos,
 } from "@/components/night-sky/sky-canvas";
 import { SkyDeck } from "@/components/night-sky/sky-deck";
+import {
+  HideUiButton,
+  RestoreUiButton,
+  useImmersiveChrome,
+} from "@/components/immersive/immersive-chrome";
 import { SkyCalendar } from "@/components/night-sky/sky-calendar";
 import { SkyHints } from "@/components/night-sky/sky-hints";
 import {
@@ -712,6 +717,14 @@ export function NightSky() {
      rộng thì thẻ đầy đủ hiện nguyên như cũ. Từ lg thẻ luôn hiện đầy đủ —
      trạng thái này chỉ áp dụng qua class max-lg. */
   const [toolbarOpen, setToolbarOpen] = useState(false);
+  /* Mẫu "pill kính + ẩn giao diện" (Linh duyệt 2026-12-14): sàn
+   * SkyDeck vốn đã là pill nổi đáy khung — nay mang thêm nút ẩn;
+   * ẩn thì mọi khối mang `data-chrome` mờ đi (thẻ công cụ, panel,
+   * sàn, HUD, thẻ tour, gợi ý, thanh bài học), còn lại bầu trời,
+   * nhãn trong cảnh, vòng ngắm và dòng ghi công ảnh (CC BY — không
+   * bao giờ ẩn). Nút mắt khôi phục nằm trong vùng trời để còn thấy
+   * ở toàn màn hình. */
+  const chrome = useImmersiveChrome();
   const [capturePulse, setCapturePulse] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [tourNotice, setTourNotice] = useState(false);
@@ -2475,7 +2488,10 @@ export function NightSky() {
       : undefined;
 
   return (
-    <div className="dark relative h-full overflow-hidden bg-[#030817] text-slate-100">
+    <div
+      data-chrome-hidden={chrome.hidden || undefined}
+      className="dark relative h-full overflow-hidden bg-[#030817] text-slate-100"
+    >
       {/* --------------------------------- sân khấu full-size (2026-12-07) */}
       {/* Bầu trời tràn toàn bộ section (trang đặt chiều cao = màn hình
           trừ header dính, cùng mẫu khung Human Atlas); mọi điều khiển
@@ -2485,6 +2501,7 @@ export function NightSky() {
           (class dark + nền #030817) ở cả hai giao diện sáng/tối của
           trang — phòng tối để ngắm sao. */}
       <div
+        data-chrome
         ref={stackRef}
         className={cn(
           "absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-3 sm:top-3 lg:w-fit lg:max-w-[calc(100%-396px)]",
@@ -2984,6 +3001,7 @@ export function NightSky() {
               )}
 
               <Button
+                data-chrome
                 type="button"
                 size="icon"
                 variant="secondary"
@@ -3000,6 +3018,7 @@ export function NightSky() {
 
               {sensorSupported && (
                 <Button
+                  data-chrome
                   type="button"
                   size="icon"
                   variant="secondary"
@@ -3025,6 +3044,7 @@ export function NightSky() {
                   đệm thanh co lại một nấc để thanh không phình. */}
               {ready && viewFov !== null && (
                 <div
+                  data-chrome
                   role="group"
                   aria-label={t("zoomLabel")}
                   className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1 py-1.5 text-white shadow-lg backdrop-blur-md lg:right-[24rem]"
@@ -3060,6 +3080,7 @@ export function NightSky() {
                   giây không di chuột trên khung (wakeHud). */}
               {viewAzimuth !== null && (
                 <div
+                  data-chrome
                   aria-hidden
                   className={cn(
                     cn(
@@ -3165,6 +3186,7 @@ export function NightSky() {
                   trí thiên thể đang chọn trên khung trời. */}
               {belowTarget && (
                 <button
+                  data-chrome
                   type="button"
                   disabled={!belowTarget.riseJump}
                   onClick={() => {
@@ -3200,6 +3222,7 @@ export function NightSky() {
                 </button>
               )}
               <div
+                data-chrome
                 aria-hidden
                 className={cn(
                   "pointer-events-none absolute right-3 bottom-[9.5rem] z-10 text-right transition-opacity duration-500 lg:bottom-3",
@@ -3249,7 +3272,7 @@ export function NightSky() {
 
               {/* Thẻ đề nghị nhảy hoàng hôn khi trời chưa đủ tối cho tour. */}
               {tourNotice && !tour && (
-                <div className="absolute bottom-[10.5rem] left-3 z-20 w-[calc(100%-1.5rem)] max-w-xs rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
+                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 w-[calc(100%-1.5rem)] max-w-xs rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm leading-relaxed">
                       {t("tourNeedsSunset")}
@@ -3285,7 +3308,7 @@ export function NightSky() {
                   THIÊN THỂ như panel "Tối nay" — điểm mở đầu ghi
                   nhãn riêng, không tính vào số điểm dừng. */}
               {tour && tourStop && (
-                <div className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
+                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
                   {(() => {
                     const objectCount = tour.stops.length - 1;
                     const playback = tour.playback;
@@ -3554,7 +3577,7 @@ export function NightSky() {
 
                   {/* Thanh bài học trên cùng (mockup đã duyệt): tên
                       chế độ + vị trí bài + nút thoát luôn nhìn thấy. */}
-                  <div className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[rgba(167,139,250,0.4)] bg-[#0D1730]/92 py-1.5 pr-1.5 pl-4 text-[13px] whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[rgba(167,139,250,0.4)] bg-[#0D1730]/92 py-1.5 pr-1.5 pl-4 text-[13px] whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
                     <GraduationCap
                       className="size-4 shrink-0 text-[#A78BFA]"
                       aria-hidden
@@ -3575,6 +3598,7 @@ export function NightSky() {
                             total: learnPath.total,
                           })}
                     </span>
+                    <HideUiButton onHide={chrome.hide} iconOnly />
                     <button
                       type="button"
                       onClick={exitLearn}
@@ -3592,7 +3616,7 @@ export function NightSky() {
                     learnBeat === BEAT_CHECK &&
                     learnLesson &&
                     learnLesson.tasks[taskFound.length] && (
-                      <div className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-[rgba(167,139,250,0.45)] bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
+                      <div data-chrome className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-[rgba(167,139,250,0.45)] bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
                         <span className="block text-[10.5px] font-bold tracking-[0.09em] text-slate-400 uppercase">
                           {t("learnBeatCheck")}
                         </span>
@@ -3613,6 +3637,12 @@ export function NightSky() {
                   )}
                 </div>
               )}
+
+              {/* Nút mắt khôi phục chrome (mẫu ẩn giao diện
+                  2026-12-14): nằm TRONG vùng trời — tức trong phần
+                  tử toàn màn hình — để ẩn giao diện ở toàn màn hình
+                  vẫn còn đường quay lại nhìn thấy được. */}
+              {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
             </div>
 
         {/* Sàn điều khiển TRONG KHUNG TRỜI: từ đợt Medium #2 phần 3
@@ -3628,6 +3658,7 @@ export function NightSky() {
             của SkyDeck). Lớp bọc không bắt sự kiện, chỉ pill bên
             trong bắt. */}
         <div
+          data-chrome
           className={cn(
             "pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3",
             isFullscreen
@@ -3651,6 +3682,7 @@ export function NightSky() {
               onSpeedChange={setSpeed}
               isFullscreen={isFullscreen}
               onExitFullscreen={toggleFullscreen}
+              onHideUi={chrome.hide}
             />
           </div>
         </div>
@@ -3669,6 +3701,7 @@ export function NightSky() {
             hình nó biến mất hẳn — điều khiển lúc đó là sàn điều khiển
             trong khung. */}
         <div
+          data-chrome
           className={cn(
             "lg:absolute lg:top-3 lg:right-3 lg:z-30 lg:flex lg:w-[360px] lg:max-h-[calc(100%-1.5rem)] lg:flex-col",
             !panelOpen && "lg:hidden",
@@ -3812,6 +3845,7 @@ export function NightSky() {
                 onSpeedChange={setSpeed}
                 isFullscreen={isFullscreen}
                 onExitFullscreen={toggleFullscreen}
+              onHideUi={chrome.hide}
               />
             </div>
           )}
@@ -3950,6 +3984,7 @@ export function NightSky() {
           trên-phải panel vừa rời đi. */}
       {!panelOpen && (
         <button
+          data-chrome
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label={t("panelExpand")}

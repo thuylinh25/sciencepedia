@@ -4,7 +4,14 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Loader2, Pause, Play, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  Loader2,
+  Pause,
+  Play,
+  RotateCcw,
+  Tags,
+} from "lucide-react";
 
 import {
   COSMIC_LANDMARKS,
@@ -16,10 +23,17 @@ import {
   UNIVERSE_SCALES,
 } from "@/lib/universe-data";
 import { cn } from "@/lib/utils";
+import {
+  GlassPill,
+  HideUiButton,
+  PillButton,
+  PillDivider,
+  RestoreUiButton,
+  useImmersiveChrome,
+} from "@/components/immersive/immersive-chrome";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { DistanceUnit } from "@/lib/universe-data";
@@ -87,6 +101,11 @@ export function Universe() {
   const selected =
     COSMIC_LANDMARKS.find((item) => item.id === selectedId) ?? null;
   const [sceneKey, setSceneKey] = useState(0);
+  /* Mẫu "pill kính + ẩn giao diện" (Linh duyệt 2026-12-14): điều
+   * khiển chính (chạy/dừng, nhãn, đặt lại) gom vào pill kính nổi đáy
+   * sân khấu; thanh dưới sân khấu còn tốc độ + công tắc phụ, thẻ tỉ
+   * lệ và số liệu ở dưới là nội dung đọc nên không mờ theo. */
+  const chrome = useImmersiveChrome();
 
   const update = <K extends keyof UniverseSettings>(
     key: K,
@@ -130,7 +149,7 @@ export function Universe() {
   }
 
   return (
-    <>
+    <div data-chrome-hidden={chrome.hidden || undefined}>
       {/* Dưới lg sân khấu thấp xuống 62dvh (quét mobile 2026-12-08, M3):
           ở 100dvh − 5rem nó cao 762px, đẩy toàn bộ thanh điều khiển xuống
           dưới fold. Desktop giữ nguyên khung lớn. */}
@@ -151,7 +170,10 @@ export function Universe() {
         {/* --------------------------------------------- Đây là mô hình gì
             Câu hỏi đầu tiên người xem đặt ra là "đang nhìn cái gì đây". Không
             trả lời thì mọi thứ còn lại đều vô nghĩa. Ẩn trên màn hình hẹp. */}
-        <div className="pointer-events-none absolute top-4 left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-xl md:block">
+        <div
+          data-chrome
+          className="pointer-events-none absolute top-4 left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-xl md:block"
+        >
           <h2 className="font-display text-sm font-bold text-white">
             {t("modelName")}
           </h2>
@@ -205,7 +227,10 @@ export function Universe() {
             thẻ (sheet đóng bằng kéo xuống quá peek hoặc chọn rỗng,
             kiểm toán §5/§13.5). */}
         {selected && (
-          <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/10 bg-black/65 p-4 backdrop-blur-xl max-lg:hidden sm:inset-x-auto sm:right-4 sm:max-w-sm">
+          <div
+            data-chrome
+            className="absolute inset-x-4 bottom-20 rounded-2xl border border-white/10 bg-black/65 p-4 backdrop-blur-xl max-lg:hidden sm:inset-x-auto sm:right-4 sm:max-w-sm"
+          >
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-display text-base font-bold text-white">
                 {locale === "en" ? selected.nameEn : selected.name}
@@ -228,6 +253,7 @@ export function Universe() {
         {/* Dưới lg: mốc đang chọn vào InfoSheet dùng chung — peek =
             tên + khoảng cách, expanded = thân thẻ cũ đầy đủ. */}
         <InfoSheet
+          dataChrome
           open={Boolean(selected)}
           onClose={() => setSelectedId(null)}
           resetKey={selectedId}
@@ -244,22 +270,57 @@ export function Universe() {
         >
           {selectedBody}
         </InfoSheet>
+
+        {/* Pill kính nổi đáy sân khấu (mẫu nhập vai 2026-12-14):
+            chạy/dừng, bật/tắt nhãn, đặt lại, ẩn giao diện. Khi
+            InfoSheet mở ở di động, pill nhấc lên trên nấc peek. */}
+        <GlassPill
+          label={t("controlsLabel")}
+          className={cn(
+            "absolute bottom-3 left-1/2 z-20 max-w-[calc(100%-1.5rem)] -translate-x-1/2",
+            selected && "max-lg:bottom-[5.25rem]",
+          )}
+        >
+          <PillButton
+            onClick={() => update("playing", !settings.playing)}
+            aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
+            title={settings.playing ? tSolar("pause") : tSolar("play")}
+          >
+            {settings.playing ? (
+              <Pause className="size-4" aria-hidden />
+            ) : (
+              <Play className="size-4" aria-hidden />
+            )}
+          </PillButton>
+          <PillButton
+            onClick={() => update("showLabels", !settings.showLabels)}
+            pressed={settings.showLabels}
+            aria-label={tSolar("showLabels")}
+            title={tSolar("showLabels")}
+          >
+            <Tags className="size-4" aria-hidden />
+          </PillButton>
+          <PillButton
+            onClick={() => setSceneKey((key) => key + 1)}
+            aria-label={tSolar("reset")}
+            title={tSolar("reset")}
+          >
+            <RotateCcw className="size-4" aria-hidden />
+          </PillButton>
+          <PillDivider />
+          <HideUiButton onHide={chrome.hide} />
+        </GlassPill>
+
+        {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
       </div>
 
-      {/* Thanh điều khiển nằm dưới khung cảnh chứ không đè lên nó */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border bg-card px-5 py-3.5">
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => update("playing", !settings.playing)}
-          aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
-        >
-          {settings.playing ? (
-            <Pause className="size-4" />
-          ) : (
-            <Play className="size-4" />
-          )}
-        </Button>
+      {/* Thanh điều khiển phụ nằm dưới khung cảnh: tốc độ + công tắc
+          phụ. Điều khiển chính đã lên pill kính (2026-12-14); thanh
+          này vẫn là chrome nên mờ cùng khi ẩn giao diện. */}
+      <div
+        data-chrome
+        className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border bg-card px-5 py-3.5"
+      >
 
         <div className="flex items-center gap-2.5">
           <Label
@@ -323,28 +384,6 @@ export function Universe() {
           </Label>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Switch
-            id="universe-labels"
-            checked={settings.showLabels}
-            onCheckedChange={(value) => update("showLabels", value)}
-          />
-          <Label
-            htmlFor="universe-labels"
-            className="text-xs text-muted-foreground"
-          >
-            {tSolar("showLabels")}
-          </Label>
-        </div>
-
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => setSceneKey((key) => key + 1)}
-          aria-label={tSolar("reset")}
-        >
-          <RotateCcw className="size-4" />
-        </Button>
       </div>
 
       {/* --------------------------------------------- Thanh tỉ lệ
@@ -507,6 +546,6 @@ export function Universe() {
           {t("disclaimer")}
         </p>
       </section>
-    </>
+    </div>
   );
 }
