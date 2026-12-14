@@ -346,6 +346,23 @@
   }
 }
 
+/* Lớp electron của mô hình Bohr (Cấu hình electron): cả lớp quay
+   quanh hạt nhân, transform-origin đặt inline theo tâm SVG. */
+@keyframes atom-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atom-shell {
+    animation: none !important;
+  }
+}
+
 @keyframes shimmer {
   from {
     background-position: -200% 0;
