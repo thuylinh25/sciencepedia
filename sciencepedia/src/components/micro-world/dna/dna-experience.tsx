@@ -40,6 +40,7 @@ import {
   ModelStageFrame,
 } from "@/components/model-viewer/model-viewer-shell";
 import { PillButton } from "@/components/immersive/immersive-chrome";
+import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
 import { DnaModelDetails } from "./dna-model-details";
@@ -67,18 +68,6 @@ const DnaScene = dynamic(
 );
 
 const INTRO_SEEN_KEY = "dna-intro-seen-v1";
-
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
-}
 
 type SelectedBase = { strand: 1 | 2; position: number };
 
@@ -131,7 +120,9 @@ export function DnaExperience({ type }: { type: CellType }) {
     );
   }, []);
 
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  /* Cổng WebGL lấy từ shell kit (trước đây trang tự chép hàm kiểm tra
+   * riêng — audit P1-6 gom về một chỗ như các sân khấu khác). */
+  const webgl = useWebGLSupport();
   const [started, setStarted] = useState(false);
   const [explored, setExplored] = useState<ReadonlySet<string>>(new Set());
   const [focus, setFocus] = useState<DnaFocus | null>(null);
@@ -150,10 +141,6 @@ export function DnaExperience({ type }: { type: CellType }) {
   const [introPhase, setIntroPhase] = useState<"unknown" | "playing" | "off">("unknown");
   const [introStep, setIntroStep] = useState(0);
   const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setWebgl(supportsWebGL());
-  }, []);
 
   useEffect(() => {
     if (introPhase !== "unknown") return;

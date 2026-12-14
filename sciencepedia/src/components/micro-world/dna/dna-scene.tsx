@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -336,81 +337,83 @@ export function DnaScene({
   const mainFocus = focus && focusKey ? (bounds[focusKey] ?? null) : null;
 
   return (
-    <Canvas
-      camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
-      dpr={[1, 2]}
-      gl={{ antialias: true }}
-      onPointerMissed={() => {
-        if (mode === "main") onClearFocus();
-      }}
-    >
-      <color attach="background" args={["#030817"]} />
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[4, 7, 3]} intensity={2.2} />
-      <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
-      <Suspense fallback={null}>
-        {mode === "intro" ? (
-          <IntroModel
-            key={`${step.model}-${step.focusNode ?? ""}`}
-            url={step.model === "dna" ? dnaUrl : INTRO_MODEL_URLS[step.model]}
-            focusNode={step.focusNode}
-            onBounds={(b) => {
-              setBounds(b);
-              onIntroReady?.();
-            }}
-          />
-        ) : (
-          <>
-            <DnaModel
-              url={dnaUrl}
-              focus={focus}
-              showBases={showBases}
-              showBackbone={showBackbone}
-              showHbonds={showHbonds}
-              onPickMesh={onPickMesh}
-              onBounds={setBounds}
+    <SceneErrorBoundary name="dna">
+      <Canvas
+        camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+        onPointerMissed={() => {
+          if (mode === "main") onClearFocus();
+        }}
+      >
+        <color attach="background" args={["#030817"]} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[4, 7, 3]} intensity={2.2} />
+        <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+        <Suspense fallback={null}>
+          {mode === "intro" ? (
+            <IntroModel
+              key={`${step.model}-${step.focusNode ?? ""}`}
+              url={step.model === "dna" ? dnaUrl : INTRO_MODEL_URLS[step.model]}
+              focusNode={step.focusNode}
+              onBounds={(b) => {
+                setBounds(b);
+                onIntroReady?.();
+              }}
             />
-            {started &&
-              HOTSPOTS.map((h, i) => {
-                const b = bounds[h.anchorKey];
-                if (!b) return null;
-                return (
-                  <HotspotMarker
-                    key={h.id}
-                    hotspot={h}
-                    index={i}
-                    bounds={b}
-                    labelsOn={labelsOn}
-                    active={activeHotspotId === h.id}
-                    locale={locale}
-                    onSelect={onHotspot}
-                  />
-                );
-              })}
-          </>
-        )}
-      </Suspense>
-      <OrbitControls
-        ref={controls}
-        makeDefault
-        enableDamping
-        dampingFactor={0.08}
-        minDistance={1}
-        maxDistance={44}
-        enabled={mode === "main"}
-      />
-      <CameraRig
-        home={bounds.__all ?? null}
-        focus={mode === "intro" ? introFocus : mainFocus}
-        focusDistScale={
-          focus?.kind === "base" ? 1.9 : focus?.kind === "pair" ? 1.4 : 1
-        }
-        homeSignal={homeSignal}
-        preset={mode === "main" ? preset : null}
-        exploreSignal={exploreSignal}
-        spin={autoRotate && !focus && mode === "main"}
-        controls={controls}
-      />
-    </Canvas>
+          ) : (
+            <>
+              <DnaModel
+                url={dnaUrl}
+                focus={focus}
+                showBases={showBases}
+                showBackbone={showBackbone}
+                showHbonds={showHbonds}
+                onPickMesh={onPickMesh}
+                onBounds={setBounds}
+              />
+              {started &&
+                HOTSPOTS.map((h, i) => {
+                  const b = bounds[h.anchorKey];
+                  if (!b) return null;
+                  return (
+                    <HotspotMarker
+                      key={h.id}
+                      hotspot={h}
+                      index={i}
+                      bounds={b}
+                      labelsOn={labelsOn}
+                      active={activeHotspotId === h.id}
+                      locale={locale}
+                      onSelect={onHotspot}
+                    />
+                  );
+                })}
+            </>
+          )}
+        </Suspense>
+        <OrbitControls
+          ref={controls}
+          makeDefault
+          enableDamping
+          dampingFactor={0.08}
+          minDistance={1}
+          maxDistance={44}
+          enabled={mode === "main"}
+        />
+        <CameraRig
+          home={bounds.__all ?? null}
+          focus={mode === "intro" ? introFocus : mainFocus}
+          focusDistScale={
+            focus?.kind === "base" ? 1.9 : focus?.kind === "pair" ? 1.4 : 1
+          }
+          homeSignal={homeSignal}
+          preset={mode === "main" ? preset : null}
+          exploreSignal={exploreSignal}
+          spin={autoRotate && !focus && mode === "main"}
+          controls={controls}
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

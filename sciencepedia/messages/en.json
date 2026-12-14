@@ -515,6 +515,8 @@
     "loading": "Loading…",
     "error": "Something went wrong",
     "retry": "Try again",
+    "sceneError": "The 3D scene ran into a problem and could not be shown. The rest of this page still works as usual.",
+    "reloadScene": "Reload scene",
     "errorDetails": "Technical details",
     "errorReloading": "Loading the new version…",
     "back": "Back",
