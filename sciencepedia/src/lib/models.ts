@@ -95,7 +95,7 @@ export type ExploreTool = {
   id: string;
   href: string;
   /** Namespace gốc của chính trang công cụ: thẻ dùng lại `title` của nó */
-  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "earthClimate" | "microWorld" | "periodicTable" | "reactionLab";
+  copyKey: "sky" | "nightSky" | "zoom" | "humanAtlas" | "earthLive" | "earthClimate" | "microWorld" | "periodicTable" | "reactionLab" | "electronConfig";
   /**
    * Khoá mô tả trong namespace đó. Mỗi trang đặt tên khác nhau (`subtitle`,
    * `description`, `metaDescription`) — lấy đúng câu trang ấy tự dùng làm mô
@@ -194,6 +194,17 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     descKey: "subtitle",
     image: assetUrl("explore/reaction-lab.jpg"),
     color: "#4ade80",
+  },
+  // Cấu hình electron (lên sóng 2026-12-14): cùng dãy hoá học, sau
+  // Phòng thí nghiệm phản ứng — electron lấp orbital theo nguyên lý
+  // Aufbau cho cả 118 nguyên tố, dữ kiện lấy từ chính bảng tuần hoàn.
+  {
+    id: "electron-configuration",
+    href: "/electron-configuration",
+    copyKey: "electronConfig",
+    descKey: "subtitle",
+    image: assetUrl("explore/electron-configuration.jpg"),
+    color: "#22d3ee",
   },
 ];
 

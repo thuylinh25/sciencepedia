@@ -34,10 +34,10 @@ const APPROVED_GROUPS: [string, string[]][] = [
   ],
   ["earth", ["/earth-live", "/earth-climate"]],
   ["life", ["/human-atlas", "/micro-world"]],
-  ["chemistry", ["/periodic-table", "/reaction-lab"]],
+  ["chemistry", ["/periodic-table", "/reaction-lab", "/electron-configuration"]],
 ];
 
-test("mọi công cụ thuộc đúng một lĩnh vực, bốn nhóm phủ đủ 12 công cụ đúng một lần", () => {
+test("mọi công cụ thuộc đúng một lĩnh vực, bốn nhóm phủ đủ 13 công cụ đúng một lần", () => {
   const fieldIds = new Set<string>(TOOL_FIELDS.map((field) => field.id));
   for (const tool of SITE_TOOLS) {
     assert.ok(
@@ -58,7 +58,7 @@ test("mọi công cụ thuộc đúng một lĩnh vực, bốn nhóm phủ đủ
     new Set(SITE_TOOLS.map((tool) => tool.href)),
     "bốn nhóm lĩnh vực không phủ đủ mọi công cụ trong SITE_TOOLS",
   );
-  assert.equal(SITE_TOOLS.length, 12);
+  assert.equal(SITE_TOOLS.length, 13);
 });
 
 test("thứ tự nhóm và công cụ trong nhóm đúng bản đã duyệt 2026-12-14", () => {

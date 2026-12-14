@@ -35,6 +35,7 @@
     "periodicTable": "Bảng tuần hoàn tương tác",
     "earthClimate": "Khí hậu Trái Đất",
     "reactionLab": "Phòng thí nghiệm phản ứng hoá học",
+    "electronConfig": "Cấu hình electron",
     "fields": {
       "astronomy": "Vũ trụ & thiên văn",
       "earth": "Trái Đất",
@@ -1079,6 +1080,13 @@
         "metaB": "Bài học nước dẫn dắt từng bước",
         "cta": "Khám phá"
       },
+      "electronConfig": {
+        "title": "Cấu hình electron",
+        "body": "Kéo từ hiđro tới oganesson, xem từng electron lấp vào orbital theo nguyên lý Aufbau — kể cả 20 ngoại lệ không đúng sách.",
+        "metaA": "118 nguyên tố",
+        "metaB": "Nguyên lý Aufbau · Madelung",
+        "cta": "Khám phá"
+      },
       "climate": {
         "title": "Khí hậu Trái Đất",
         "body": "Du hành thời gian khí hậu: từ 1880 tới 2100 — xem Trái Đất nóng lên, băng tan và mực biển dâng qua dữ liệu thật của NASA & NOAA.",
@@ -1422,6 +1430,7 @@
       "addToCompare": "Thêm vào so sánh",
       "inCompare": "Đã chọn để so sánh",
       "predictedNote": "Cấu hình dự đoán, chưa được thực nghiệm xác nhận.",
+      "viewElectronConfig": "Xem electron lấp orbital →",
       "shellDistribution": "Phân bố theo lớp",
       "orbitalNotation": "Ký hiệu orbital"
     },
@@ -1907,5 +1916,46 @@
     "buildLegendOpen": "Chấm vòng = còn trống",
     "buildPanelBelowNote": "Panel nằm dưới canvas — cuộn xuống để đọc · không lớp phủ",
     "lessonStepsHeading": "Bài học {name} — 5 bước"
+  },
+  "electronConfig": {
+    "kicker": "Công cụ tương tác · Hoá học",
+    "title": "Cấu hình electron",
+    "subtitle": "Electron không xếp chỗ tuỳ tiện: chúng lấp đầy các orbital theo một thứ tự cố định — nguyên lý Aufbau. Kéo thanh trượt để xem từng electron tìm chỗ của mình, từ hiđro tới oganesson.",
+    "metaDescription": "Xem electron lấp đầy orbital theo nguyên lý Aufbau cho cả 118 nguyên tố: sơ đồ ô orbital, sơ đồ đường chéo Madelung, quy tắc Hund, nguyên lý Pauli và 20 ngoại lệ thật như crom, đồng, paladi.",
+    "atomicNumber": "Số hiệu nguyên tử",
+    "prevElement": "Nguyên tố trước",
+    "nextElement": "Nguyên tố tiếp",
+    "pickFromTable": "Chọn từ bảng tuần hoàn thu nhỏ",
+    "pickerTitle": "Chọn nguyên tố",
+    "diagramTitle": "Sơ đồ ô orbital — {name} ({symbol})",
+    "diagramSub": "Mỗi ô là một orbital, mỗi mũi tên là một electron. Thứ tự hàng = thứ tự lấp đầy.",
+    "electronsFull": "{count} e⁻ · đầy",
+    "electronsCount": "{count} e⁻",
+    "fillsBefore": "{first} lấp trước {second}",
+    "lastElectronHere": "electron thứ {n} ở đây",
+    "semanticLabel": "Dạng rút gọn",
+    "shellsLabel": "Electron từng lớp",
+    "unpairedLabel": "Electron độc thân",
+    "predictedBadge": "Cấu hình dự đoán",
+    "predictedNote": "Cấu hình này là dự đoán lý thuyết — nguyên tố siêu nặng chưa được tạo ra đủ để đo trực tiếp.",
+    "replay": "Lấp lại từ đầu",
+    "pause": "Tạm dừng",
+    "stepBack": "Electron trước",
+    "stepForward": "Electron tiếp",
+    "progress": "Đã lấp {placed} / {total} electron",
+    "madelungTitle": "Sơ đồ đường chéo Madelung",
+    "madelungSub": "Đọc theo các đường chéo (quy tắc n + ℓ) để biết phân lớp nào lấp trước.",
+    "stopsAt": "{symbol} dừng ở {subshell}",
+    "fillingOrder": "Thứ tự lấp:",
+    "aufbauTitle": "Nguyên lý Aufbau",
+    "aufbauText": "Electron lấp vào phân lớp có năng lượng thấp nhất còn trống trước — vì thế 4s đầy trước 3d.",
+    "pauliTitle": "Nguyên lý Pauli",
+    "pauliText": "Một orbital chứa tối đa 2 electron, và chúng phải ngược chiều spin: ↑↓.",
+    "hundTitle": "Quy tắc Hund",
+    "hundText": "Trong cùng một phân lớp, electron ở riêng từng ô trước rồi mới ghép đôi — như 4 electron độc thân của sắt ở 3d.",
+    "exceptionTitle": "Ngoại lệ — không phải lúc nào cũng đúng sách",
+    "exceptionBody": "{name} ({symbol}) là <strong>{actual}</strong> thay vì <strike>{naive}</strike>. Năng lượng của các phân lớp kề nhau xít sao đến mức cấu hình thật lệch khỏi thứ tự lấp đơn giản — thường vì phân lớp bán bão hoà hoặc bão hoà hoàn toàn bền hơn. {count} trong 118 nguyên tố lệch khỏi Aufbau như vậy; trang này luôn hiện cấu hình thật.",
+    "footerLink": "Xem nguyên tố trong Bảng tuần hoàn",
+    "footerNote": "Dữ liệu cấu hình của 118 nguyên tố lấy từ bộ dữ liệu bảng tuần hoàn hiện có của Sciencepedia (Periodic-Table-JSON, CC BY-SA 3.0). Với các nguyên tố siêu nặng, cấu hình là dự đoán và được ghi rõ trên trang."
   }
 }

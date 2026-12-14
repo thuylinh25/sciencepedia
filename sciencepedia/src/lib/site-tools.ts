@@ -10,6 +10,7 @@ import {
   Orbit,
   PersonStanding,
   Scaling,
+  Shell,
   Telescope,
 } from "lucide-react";
 
@@ -75,6 +76,10 @@ export const SITE_TOOLS = [
   // Hoá học
   { href: "/periodic-table", navKey: "periodicTable", icon: Atom, field: "chemistry" },
   { href: "/reaction-lab", navKey: "reactionLab", icon: FlaskConical, field: "chemistry" },
+  // Cấu hình electron (2026-12-14): đứng cuối dãy hoá học — bảng tuần
+  // hoàn cho xem nguyên tố, phòng lab cho chúng phản ứng, trang này cho
+  // xem electron của chúng xếp chỗ ra sao.
+  { href: "/electron-configuration", navKey: "electronConfig", icon: Shell, field: "chemistry" },
 ] as const satisfies readonly {
   href: string;
   navKey: string;

@@ -11,6 +11,7 @@ import {
   kelvinToCelsius,
   type ChemElement,
 } from "@/lib/periodic-table/elements";
+import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -190,6 +191,12 @@ export function ElementDetail({
               <p className="mt-1 text-sm break-words">
                 <ConfigText config={element.config} />
               </p>
+              <Link
+                href={`/electron-configuration?z=${element.number}`}
+                className="mt-1.5 inline-block text-sm font-semibold text-cyan-700 hover:underline dark:text-cyan-200"
+              >
+                {t("detail.viewElectronConfig")}
+              </Link>
             </div>
           </div>
 
