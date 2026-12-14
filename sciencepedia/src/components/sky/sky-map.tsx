@@ -24,6 +24,13 @@ import {
 } from "@/components/sky/aladin-search";
 import { AladinViewer } from "@/components/sky/aladin-viewer";
 import { SkyObjectPanel } from "@/components/sky/sky-object-panel";
+import {
+  GlassPill,
+  HideUiButton,
+  PillDivider,
+  RestoreUiButton,
+  useImmersiveChrome,
+} from "@/components/immersive/immersive-chrome";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
@@ -78,6 +85,15 @@ export function SkyMap() {
   const [label, setLabel] = useState(nameOf(initial, locale));
   const [activeId, setActiveId] = useState<string | null>(initial.id);
   const [survey, setSurvey] = useState(initial.survey ?? DEFAULT_SURVEY);
+
+  /* Mẫu "pill kính + ẩn giao diện" (Linh duyệt 2026-12-14): bộ chọn
+   * khảo sát dời từ thanh dưới khung vào pill kính nổi đáy khung bản
+   * đồ; ẩn giao diện mờ ô tìm kiếm, pill và bảng thông tin. Danh
+   * sách thiên thể + chú giải khảo sát ở dưới là nội dung đọc nên
+   * không mờ. Toàn màn hình của Aladin là lớp fixed riêng (z-70)
+   * phủ trên pill — trong toàn màn hình, bảng fullscreenInfo vẫn là
+   * điều hướng như cũ, pill chỉ thuộc khung nhúng. */
+  const chrome = useImmersiveChrome();
 
   /**
    * Ghi lựa chọn vào URL để chia sẻ được, nhưng bằng `replaceState` chứ không
@@ -192,117 +208,124 @@ export function SkyMap() {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-chrome-hidden={chrome.hidden || undefined}>
       {/* Mốc để cuộn về khi bấm một thẻ thiên thể ở phía dưới.
           scroll-mt-20 chừa chỗ cho thanh điều hướng dính trên đỉnh, nếu
           không thì mép trên khung bản đồ nằm khuất sau nó. */}
       <div id="sky-map-frame" className="scroll-mt-20 space-y-4">
-        <AladinSearch onSelect={applySearch} className="max-w-xl" />
+        <div data-chrome>
+          <AladinSearch onSelect={applySearch} className="max-w-xl" />
+        </div>
 
-        <AladinViewer
-          view={view}
-          label={t("viewerLabel", { object: label })}
-          activation="visible"
-          posterCaption={t("posterCaption", { object: label })}
-          showFullscreenToggle
-          fullscreenInfo={
-            /*
-              Toàn màn hình thì khung Aladin là một lớp `fixed` phủ kín cửa
-              sổ, và nó nuốt sạch mọi thứ nằm dưới khung: tên thiên thể đang
-              xem, toạ độ, bộ chọn khảo sát, chú giải khảo sát, danh sách
-              thiên thể. Người xem còn lại một mảng trời không tên và không
-              đường đi — đúng lúc họ có nhiều chỗ nhất để dùng những thứ đó.
+        <div className="relative">
+          <AladinViewer
+            view={view}
+            label={t("viewerLabel", { object: label })}
+            activation="visible"
+            posterCaption={t("posterCaption", { object: label })}
+            showFullscreenToggle
+            fullscreenInfo={
+              /*
+                Toàn màn hình thì khung Aladin là một lớp `fixed` phủ kín cửa
+                sổ, và nó nuốt sạch mọi thứ nằm dưới khung: tên thiên thể đang
+                xem, toạ độ, bộ chọn khảo sát, chú giải khảo sát, danh sách
+                thiên thể. Người xem còn lại một mảng trời không tên và không
+                đường đi — đúng lúc họ có nhiều chỗ nhất để dùng những thứ đó.
 
-              Nên bảng này KHÔNG chỉ là chú thích: nó chở theo cả điều hướng.
-              Ba khối theo đúng thứ tự câu hỏi người xem hỏi — "tôi đang nhìn
-              đâu", "tôi đang nhìn bằng gì", "tôi đi đâu tiếp".
-            */
-            <div className="space-y-4">
-              <div className="pr-6">
-                <p className="text-[11px] text-white/70">
-                  {t("centeredOn")}
-                </p>
-                <p className="font-display text-base font-semibold">{label}</p>
-                <p className="mt-0.5 font-mono text-xs text-white/70">
-                  {formatCoordinates(view.ra, view.dec)}
-                </p>
+                Nên bảng này KHÔNG chỉ là chú thích: nó chở theo cả điều hướng.
+                Ba khối theo đúng thứ tự câu hỏi người xem hỏi — "tôi đang nhìn
+                đâu", "tôi đang nhìn bằng gì", "tôi đi đâu tiếp".
+              */
+              <div className="space-y-4">
+                <div className="pr-6">
+                  <p className="text-[11px] text-white/70">
+                    {t("centeredOn")}
+                  </p>
+                  <p className="font-display text-base font-semibold">{label}</p>
+                  <p className="mt-0.5 font-mono text-xs text-white/70">
+                    {formatCoordinates(view.ra, view.dec)}
+                  </p>
+                </div>
+
+                <div>
+                  <SurveySwitcher
+                    survey={survey}
+                    onSelect={applySurvey}
+                    locale={locale}
+                    label={t("surveyLabel")}
+                    tone="overlay"
+                  />
+
+                  {/* Không đặt `aria-live` ở bản này: dòng chú giải dưới khung
+                      vẫn nằm trong DOM khi toàn màn hình, và hai vùng live cùng
+                      đọc một nội dung thì trình đọc màn hình nói hai lần. */}
+                  <p className="mt-2 text-xs leading-relaxed text-white/70">
+                    <span className="font-medium text-white">
+                      {active.fullName}
+                    </span>
+                    {" — "}
+                    {locale === "en" ? active.blurbEn : active.blurb}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-[11px] text-white/70">
+                    {t("catalogTitle")}
+                  </p>
+                  <ul className="-mx-2 mt-1.5">
+                    {SKY_TARGETS.map((target) => (
+                      <li key={target.id}>
+                        <button
+                          type="button"
+                          onClick={() => applyTarget(target)}
+                          aria-current={
+                            activeId === target.id ? "true" : undefined
+                          }
+                          className={cn(
+                            "flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-white/10",
+                            activeId === target.id
+                              ? "bg-white/10 font-medium text-white"
+                              : "text-white/70",
+                          )}
+                        >
+                          <span className="truncate">
+                            {nameOf(target, locale)}
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] text-white/70">
+                            {target.catalogId}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
+            }
+              className="h-[calc(100dvh-16rem)] min-h-[30rem]"
+            />
 
-              <div>
-                <SurveySwitcher
-                  survey={survey}
-                  onSelect={applySurvey}
-                  locale={locale}
-                  label={t("surveyLabel")}
-                  tone="overlay"
-                />
+          {/* Pill kính nổi đáy khung bản đồ: bộ chọn khảo sát (bản
+              overlay) + ẩn giao diện. Trước 2026-12-14 bộ chọn nằm
+              ở thanh riêng dưới khung; dời vào pill theo mẫu nhập
+              vai Linh duyệt — chú giải khảo sát đang chọn vẫn ở
+              dưới khung như cũ. */}
+          <GlassPill
+            label={t("surveyLabel")}
+            className="absolute bottom-3 left-1/2 z-20 w-[min(26rem,calc(100%-1.5rem))] -translate-x-1/2 sm:w-auto"
+          >
+            <SurveySwitcher
+              survey={survey}
+              onSelect={applySurvey}
+              locale={locale}
+              label={t("surveyLabel")}
+              tone="overlay"
+            />
+            <PillDivider />
+            <HideUiButton onHide={chrome.hide} />
+          </GlassPill>
 
-                {/* Không đặt `aria-live` ở bản này: dòng chú giải dưới khung
-                    vẫn nằm trong DOM khi toàn màn hình, và hai vùng live cùng
-                    đọc một nội dung thì trình đọc màn hình nói hai lần. */}
-                <p className="mt-2 text-xs leading-relaxed text-white/70">
-                  <span className="font-medium text-white">
-                    {active.fullName}
-                  </span>
-                  {" — "}
-                  {locale === "en" ? active.blurbEn : active.blurb}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[11px] text-white/70">
-                  {t("catalogTitle")}
-                </p>
-                <ul className="-mx-2 mt-1.5">
-                  {SKY_TARGETS.map((target) => (
-                    <li key={target.id}>
-                      <button
-                        type="button"
-                        onClick={() => applyTarget(target)}
-                        aria-current={
-                          activeId === target.id ? "true" : undefined
-                        }
-                        className={cn(
-                          "flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-white/10",
-                          activeId === target.id
-                            ? "bg-white/10 font-medium text-white"
-                            : "text-white/70",
-                        )}
-                      >
-                        <span className="truncate">
-                          {nameOf(target, locale)}
-                        </span>
-                        <span className="shrink-0 font-mono text-[10px] text-white/70">
-                          {target.catalogId}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          }
-          className="h-[calc(100dvh-16rem)] min-h-[30rem]"
-        />
-      </div>
-
-      {/* ------------------------------------------------ Bộ chọn khảo sát
-
-          Đứng RIÊNG một hàng ngay dưới khung, không còn ghép chung với dòng
-          "đang hướng vào". Hai thứ ấy trả lời hai câu khác nhau — "nhìn bằng
-          gì" và "nhìn cái gì" — và câu thứ hai nay có hẳn một bảng bên dưới,
-          nên nhồi cả hai vào một thanh chỉ làm cả hai khó thấy. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border bg-card px-5 py-3.5">
-        <p className="text-xs font-semibold text-muted-foreground">
-          {t("surveyLabel")}
-        </p>
-
-        <SurveySwitcher
-          survey={survey}
-          onSelect={applySurvey}
-          locale={locale}
-          label={t("surveyLabel")}
-        />
+          {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
+        </div>
       </div>
 
       {/* Chú giải cho khảo sát ĐANG CHỌN, luôn hiện.
@@ -327,15 +350,18 @@ export function SkyMap() {
       </p>
 
       {/* Bảng thông tin thiên thể: hộp dữ kiện, các nút đi tiếp, khối "bạn
-          đang nhìn thấy gì" và dải thiên thể liên quan. */}
-      <SkyObjectPanel
-        target={activeTarget}
-        label={label}
-        ra={view.ra}
-        dec={view.dec}
-        survey={active}
-        onSelect={applyTarget}
-      />
+          đang nhìn thấy gì" và dải thiên thể liên quan. Là chrome của
+          mẫu ẩn giao diện nên mờ cùng pill/ô tìm kiếm. */}
+      <div data-chrome>
+        <SkyObjectPanel
+          target={activeTarget}
+          label={label}
+          ra={view.ra}
+          dec={view.dec}
+          survey={active}
+          onSelect={applyTarget}
+        />
+      </div>
 
       {/* --------------------------------------------------- Danh sách thiên thể
           Render ở server cùng phần còn lại của trang: đây là nội dung có chữ,

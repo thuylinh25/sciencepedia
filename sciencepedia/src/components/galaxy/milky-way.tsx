@@ -18,9 +18,16 @@ import {
   VERTICAL_EXAGGERATION,
 } from "@/lib/galaxy-data";
 import { cn } from "@/lib/utils";
+import {
+  GlassPill,
+  HideUiButton,
+  PillButton,
+  PillDivider,
+  RestoreUiButton,
+  useImmersiveChrome,
+} from "@/components/immersive/immersive-chrome";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
-import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -88,6 +95,11 @@ export function MilkyWay() {
     scientific: false,
   });
   const [tourStep, setTourStep] = useState(0);
+  /* Mẫu "pill kính + ẩn giao diện" (Linh duyệt 2026-12-14): điều
+   * khiển chính (chạy/dừng, góc máy, chuyến bay, đặt lại) gom vào
+   * pill kính nổi đáy sân khấu; nút ẩn làm mờ mọi chrome. Thanh dưới
+   * sân khấu còn lại tốc độ + các công tắc phụ. */
+  const chrome = useImmersiveChrome();
   // Đổi key để dựng lại Canvas — vừa để đặt lại góc nhìn, vừa để đổi vị trí
   // camera khi bật/tắt chế độ nhìn ngang đĩa.
   const [sceneKey, setSceneKey] = useState(0);
@@ -175,7 +187,7 @@ export function MilkyWay() {
   }
 
   return (
-    <>
+    <div data-chrome-hidden={chrome.hidden || undefined}>
       {/* Dưới lg sân khấu thấp xuống 62dvh (quét mobile 2026-12-08, M3):
           ở 100dvh − 5rem nó cao 762px, đẩy toàn bộ thanh điều khiển xuống
           dưới fold — phải cuộn qua gần hết mô hình mới chạm được nút của
@@ -199,7 +211,10 @@ export function MilkyWay() {
         {/* ------------------------------------------------ Bảng số liệu
             Ẩn trên màn hình hẹp: ở đó nó che mất chính mô hình. */}
         {!selected && (
-          <dl className="pointer-events-none absolute top-4 right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-xl sm:block">
+          <dl
+            data-chrome
+            className="pointer-events-none absolute top-4 right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-xl sm:block"
+          >
             <div className="flex items-baseline justify-between gap-6">
               <dt className="text-white/70">{t("dashStars")}</dt>
               <dd className="font-mono text-white/90">
@@ -221,7 +236,10 @@ export function MilkyWay() {
 
         {/* ------------------------------------------------ Lời dẫn chuyến bay */}
         {settings.tour && TOUR_STOPS[tourStep] && (
-          <div className="absolute inset-x-4 top-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2">
+          <div
+            data-chrome
+            className="absolute inset-x-4 top-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
+          >
             <p className="text-[11px] text-white/70">
               {t("tourProgress", {
                 step: tourStep + 1,
@@ -247,7 +265,10 @@ export function MilkyWay() {
             trải gần hết bề ngang sân khấu ở phía trên, che mô hình và
             mỗi trang một vị trí khác nhau; kiểm toán §5). */}
         {selected && (
-          <div className="absolute top-4 right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl max-lg:hidden sm:left-auto">
+          <div
+            data-chrome
+            className="absolute top-4 right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl max-lg:hidden sm:left-auto"
+          >
             <div className="flex items-start justify-between gap-3">
               <h2
                 className="font-display text-xl font-bold"
@@ -272,6 +293,7 @@ export function MilkyWay() {
             peek = tên + dữ kiện chính, expanded = thân thẻ cũ đầy đủ;
             đóng bằng kéo xuống quá peek hoặc chọn rỗng. */}
         <InfoSheet
+          dataChrome
           open={Boolean(selected)}
           onClose={() => setSelectedId(null)}
           resetKey={selectedId}
@@ -289,24 +311,99 @@ export function MilkyWay() {
         >
           {selectedBody}
         </InfoSheet>
+
+        {/* Pill kính nổi đáy sân khấu (mẫu nhập vai 2026-12-14): điều
+            khiển CHÍNH ở đây — chạy/dừng, góc máy, chuyến bay, đặt
+            lại, ẩn giao diện. Tốc độ + công tắc phụ ở thanh dưới
+            sân khấu: nhồi cả chúng vào pill thì pill che thiên hà
+            trên điện thoại, đúng lỗi thanh cũ đã tránh. Khi InfoSheet
+            mở ở di động, pill nhấc lên trên nấc peek của sheet. */}
+        <GlassPill
+          label={t("controlsLabel")}
+          className={cn(
+            "absolute bottom-3 left-1/2 z-20 max-w-[calc(100%-1.5rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            selected && "max-lg:bottom-[5.25rem]",
+          )}
+        >
+          <PillButton
+            onClick={() => update("playing", !settings.playing)}
+            aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
+            title={settings.playing ? tSolar("pause") : tSolar("play")}
+          >
+            {settings.playing ? (
+              <Pause className="size-4" aria-hidden />
+            ) : (
+              <Play className="size-4" aria-hidden />
+            )}
+          </PillButton>
+          <PillDivider />
+          <div
+            role="group"
+            aria-label={t("viewLabel")}
+            className="flex shrink-0 items-center gap-0.5 rounded-full bg-black/30 p-0.5"
+          >
+            {(["top", "side", "free"] as const).map((view) => (
+              <button
+                key={view}
+                type="button"
+                onClick={() => update("view", view as CameraView)}
+                aria-pressed={settings.view === view}
+                className={cn(
+                  "inline-flex h-10 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70",
+                  settings.view === view
+                    ? "bg-white/15 text-white"
+                    : "text-white/70 hover:text-white",
+                )}
+              >
+                {t(`view.${view}`)}
+              </button>
+            ))}
+          </div>
+          <PillDivider />
+          <PillButton
+            onClick={() => {
+              setSelectedId(null);
+              // Tour bám theo mốc cố định nên phải dừng thiên hà lại
+              setSettings((previous) => ({
+                ...previous,
+                tour: !previous.tour,
+                playing: previous.tour,
+              }));
+            }}
+            aria-pressed={settings.tour}
+            aria-label={settings.tour ? t("tourStop") : t("tourStart")}
+            title={settings.tour ? t("tourStop") : t("tourStart")}
+          >
+            <Rocket className="size-4 shrink-0" aria-hidden />
+            <span className="hidden md:inline">
+              {settings.tour ? t("tourStop") : t("tourStart")}
+            </span>
+          </PillButton>
+          <PillButton
+            onClick={() => {
+              setSelectedId(null);
+              setSceneKey((key) => key + 1);
+            }}
+            aria-label={tSolar("reset")}
+            title={tSolar("reset")}
+          >
+            <RotateCcw className="size-4" aria-hidden />
+          </PillButton>
+          <PillDivider />
+          <HideUiButton onHide={chrome.hide} />
+        </GlassPill>
+
+        {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
       </div>
 
-      {/* Thanh điều khiển nằm dưới khung cảnh chứ không đè lên: trên màn hình
-          hẹp nó xuống ba hàng và che mất phần lớn thiên hà. */}
+      {/* Thanh điều khiển phụ nằm dưới khung cảnh: tốc độ + công tắc.
+          Điều khiển chính đã lên pill kính trong sân khấu (2026-12-14);
+          thanh này vẫn là chrome nên mờ cùng khi ẩn giao diện. */}
       {/* ------------------------------------------------ Bảng điều khiển */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border bg-card px-5 py-3.5">
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => update("playing", !settings.playing)}
-          aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
-        >
-          {settings.playing ? (
-            <Pause className="size-4" />
-          ) : (
-            <Play className="size-4" />
-          )}
-        </Button>
+      <div
+        data-chrome
+        className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border bg-card px-5 py-3.5"
+      >
         <div className="flex items-center gap-2.5">
           <Label
             htmlFor="galaxy-speed"
@@ -363,23 +460,6 @@ export function MilkyWay() {
             {t("scientificMode")}
           </Label>
         </div>
-        <div className="flex items-center gap-1 rounded-full border bg-muted/40 p-0.5">
-          {(["top", "side", "free"] as const).map((view) => (
-            <button
-              key={view}
-              type="button"
-              onClick={() => update("view", view as CameraView)}
-              className={cn(
-                "rounded-full px-2.5 py-1 text-xs font-medium transition-colors max-lg:min-h-10 max-lg:px-3",
-                settings.view === view
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t(`view.${view}`)}
-            </button>
-          ))}
-        </div>
         <div className="flex items-center gap-2">
           <Switch
             id="galaxy-objects"
@@ -393,34 +473,6 @@ export function MilkyWay() {
             {t("showObjects")}
           </Label>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setSelectedId(null);
-            // Tour bám theo mốc cố định nên phải dừng thiên hà lại
-            setSettings((previous) => ({
-              ...previous,
-              tour: !previous.tour,
-              playing: previous.tour,
-            }));
-          }}
-          className="gap-2"
-        >
-          <Rocket className="size-4" />
-          {settings.tour ? t("tourStop") : t("tourStart")}
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => {
-            setSelectedId(null);
-            setSceneKey((key) => key + 1);
-          }}
-          aria-label={tSolar("reset")}
-        >
-          <RotateCcw className="size-4" />
-        </Button>
       </div>
 
       {/* ------------------------------------------------ Thang đo
@@ -517,6 +569,6 @@ export function MilkyWay() {
           {t("disclaimer")}
         </p>
       </section>
-    </>
+    </div>
   );
 }

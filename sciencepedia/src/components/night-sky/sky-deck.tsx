@@ -6,6 +6,11 @@ import { Minimize, Pause, Play } from "lucide-react";
 import { formatTimeInTz } from "@/lib/night-sky/timezone";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import {
+  glassPillClass,
+  HideUiButton,
+  PillDivider,
+} from "@/components/immersive/immersive-chrome";
 
 /**
  * Sàn điều khiển thời gian NẰM TRONG khung trời — vị trí là lý do tồn tại
@@ -35,6 +40,7 @@ export function SkyDeck({
   onSpeedChange,
   isFullscreen,
   onExitFullscreen,
+  onHideUi,
 }: {
   tz: string;
   time: Date;
@@ -50,6 +56,8 @@ export function SkyDeck({
   onSpeedChange: (speed: number) => void;
   isFullscreen: boolean;
   onExitFullscreen: () => void;
+  /** Ẩn mọi chrome (mẫu nhập vai 2026-12-14) — nút mắt gạch ở cuối sàn. */
+  onHideUi: () => void;
 }) {
   const t = useTranslations("nightSky");
   const locale = useLocale();
@@ -62,7 +70,7 @@ export function SkyDeck({
 
   return (
     <div
-      className="relative z-20 flex items-center gap-1.5 rounded-2xl border border-white/15 bg-black/45 px-2.5 py-2 text-white shadow-lg backdrop-blur-md sm:gap-2.5 sm:px-3.5"
+      className={cn(glassPillClass, "relative z-20 sm:gap-2.5 sm:px-3.5")}
       role="group"
       aria-label={t("deckLabel")}
     >
@@ -138,6 +146,9 @@ export function SkyDeck({
           <Minimize className="size-4" />
         </button>
       )}
+
+      <PillDivider />
+      <HideUiButton onHide={onHideUi} iconOnly />
     </div>
   );
 }

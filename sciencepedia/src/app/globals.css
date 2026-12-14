@@ -1162,6 +1162,42 @@
 }
 
 /**
+ * Mẫu "pill kính + ẩn giao diện" của các trang nhập vai (bầu trời đêm,
+ * Ngân Hà, Vũ trụ, bản đồ bầu trời — Linh duyệt 2026-12-14): trang đặt
+ * `data-chrome-hidden="true"` lên tổ tiên chung và đánh dấu từng khối
+ * chrome bằng `data-chrome`; luật ở đây làm mờ tất cả cùng lúc. Cảnh,
+ * nhãn trong cảnh và ghi công bắt buộc không mang `data-chrome` nên
+ * ở lại. Xem `components/immersive/immersive-chrome.tsx`.
+ *
+ * `visibility` đi cùng `opacity`: chỉ mờ thôi thì chrome vô hình vẫn
+ * bắt cú chạm và vẫn nằm trong thứ tự Tab. `!important` ở opacity/
+ * pointer-events vì vài khối chrome tự đặt opacity inline (HUD bầu
+ * trời đêm mờ dần theo thời gian) — ẩn giao diện phải thắng mọi độ
+ * mờ cục bộ đó. Transition kèm `height`/`bottom` để không giết
+ * animation sẵn có của sheet/pill khi chúng mang `data-chrome`
+ * (luật không layer này thắng utility `transition-*` của Tailwind).
+ */
+[data-chrome] {
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s,
+    height 0.3s ease,
+    bottom 0.3s ease;
+}
+
+[data-chrome-hidden="true"] [data-chrome] {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-chrome] {
+    transition: none;
+  }
+}
+
+/**
  * Aladin Lite đặt `.aladin-fullscreen` thành `position: fixed` phủ kín cửa sổ
  * nhưng KHÔNG đặt `z-index`. Không có z-index thì lớp toàn màn hình chỉ xếp
  * theo thứ tự DOM, nên mọi thẻ đứng sau nó trong lưới đều vẽ đè lên — bấm nút
