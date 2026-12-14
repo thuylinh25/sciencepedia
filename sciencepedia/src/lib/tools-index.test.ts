@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { SITE_TOOLS } from "./site-tools";
-import { TOOL_GROUPS, TOOL_WORLD_ORDER } from "./tools-index";
+import { SITE_TOOLS, SITE_TOOLS_BY_FIELD, TOOL_FIELDS } from "./site-tools";
+import { TOOL_GROUPS } from "./tools-index";
 
 /**
  * Kiểm toán UX di động 2026-12-09 (C-2, Medium #1): trang `/tools` là
@@ -10,10 +10,77 @@ import { TOOL_GROUPS, TOOL_WORLD_ORDER } from "./tools-index";
  * lệch khỏi registry `SITE_TOOLS` lặng lẽ (Phòng phản ứng thiếu trên
  * trang chủ — xem `explore-cards.test.ts`). Các test dưới đây khoá
  * trang `/tools` vào registry theo đúng cách lưới trang chủ đã được
- * khoá: thêm công cụ mới vào `SITE_TOOLS` mà quên khai thế giới của nó
- * trong `CARDS` (nơi duy nhất giữ ánh xạ href → thế giới) thì test đỏ
- * ngay tại đây, thay vì trang mục lục thiếu một công cụ mà không ai biết.
+ * khoá: thêm công cụ mới vào `SITE_TOOLS` mà quên thẻ trang chủ cho nó
+ * trong `CARDS` (nơi giữ mô tả một dòng) thì test đỏ ngay tại đây,
+ * thay vì trang mục lục thiếu một công cụ mà không ai biết.
+ *
+ * Từ 2026-12-14 nhóm là bốn LĨNH VỰC KHOA HỌC (chủ sản phẩm duyệt),
+ * thay cho ba thế giới hành trình của bản đầu. Thứ tự nhóm và thứ tự
+ * công cụ trong từng nhóm được khoá nguyên văn dưới đây: đổi thứ tự là
+ * một quyết định sản phẩm, không phải hệ quả phụ của việc sửa registry.
  */
+
+const APPROVED_GROUPS: [string, string[]][] = [
+  [
+    "astronomy",
+    [
+      "/solar-system",
+      "/milky-way",
+      "/universe",
+      "/space-map",
+      "/night-sky",
+      "/zoom",
+    ],
+  ],
+  ["earth", ["/earth-live", "/earth-climate"]],
+  ["life", ["/human-atlas", "/micro-world"]],
+  ["chemistry", ["/periodic-table", "/reaction-lab"]],
+];
+
+test("mọi công cụ thuộc đúng một lĩnh vực, bốn nhóm phủ đủ 12 công cụ đúng một lần", () => {
+  const fieldIds = new Set<string>(TOOL_FIELDS.map((field) => field.id));
+  for (const tool of SITE_TOOLS) {
+    assert.ok(
+      fieldIds.has(tool.field),
+      `${tool.href} khai lĩnh vực lạ "${tool.field}"`,
+    );
+  }
+  const groupedHrefs = SITE_TOOLS_BY_FIELD.flatMap((group) =>
+    group.tools.map((tool) => tool.href),
+  );
+  assert.equal(
+    new Set(groupedHrefs).size,
+    groupedHrefs.length,
+    "một công cụ xuất hiện ở hai nhóm lĩnh vực khác nhau",
+  );
+  assert.deepEqual(
+    new Set(groupedHrefs),
+    new Set(SITE_TOOLS.map((tool) => tool.href)),
+    "bốn nhóm lĩnh vực không phủ đủ mọi công cụ trong SITE_TOOLS",
+  );
+  assert.equal(SITE_TOOLS.length, 12);
+});
+
+test("thứ tự nhóm và công cụ trong nhóm đúng bản đã duyệt 2026-12-14", () => {
+  assert.deepEqual(
+    SITE_TOOLS_BY_FIELD.map((group) => [
+      group.field,
+      group.tools.map((tool) => tool.href),
+    ]),
+    APPROVED_GROUPS,
+  );
+  assert.deepEqual(
+    TOOL_FIELDS.map((field) => field.id),
+    ["astronomy", "earth", "life", "chemistry"],
+  );
+  for (const group of SITE_TOOLS_BY_FIELD) {
+    assert.ok(group.tools.length > 0, `nhóm ${group.field} rỗng`);
+    for (const tool of group.tools) {
+      assert.equal(tool.field, group.field);
+    }
+  }
+});
+
 test("mọi công cụ trong SITE_TOOLS xuất hiện đúng một lần trong các nhóm của /tools", () => {
   const groupedHrefs = TOOL_GROUPS.flatMap((group) =>
     group.tools.map((tool) => tool.href),
@@ -21,31 +88,28 @@ test("mọi công cụ trong SITE_TOOLS xuất hiện đúng một lần trong c
   assert.equal(
     new Set(groupedHrefs).size,
     groupedHrefs.length,
-    "một công cụ xuất hiện ở hai nhóm (hai thế giới) khác nhau",
+    "một công cụ xuất hiện ở hai nhóm khác nhau trên /tools",
   );
   assert.deepEqual(
     new Set(groupedHrefs),
     new Set(SITE_TOOLS.map((tool) => tool.href)),
-    "công cụ trong SITE_TOOLS thiếu thế giới trong CARDS nên vắng mặt ở /tools",
+    "công cụ trong SITE_TOOLS thiếu thẻ trong CARDS nên vắng mặt ở /tools",
   );
-});
-
-test("thứ tự nhóm đúng mockup đã duyệt và không nhóm nào rỗng", () => {
+  // /tools đọc cùng phép nhóm với menu header: cùng nhóm, cùng thứ tự.
   assert.deepEqual(
-    TOOL_GROUPS.map((group) => group.world),
-    TOOL_WORLD_ORDER,
+    TOOL_GROUPS.map((group) => [
+      group.field,
+      group.tools.map((tool) => tool.href),
+    ]),
+    APPROVED_GROUPS,
   );
-  assert.deepEqual(TOOL_WORLD_ORDER, ["cosmos", "micro", "earth"]);
-  for (const group of TOOL_GROUPS) {
-    assert.ok(group.tools.length > 0, `nhóm ${group.world} rỗng`);
-  }
 });
 
-test("mọi công cụ có thẻ trang chủ mang mô tả (cardId) và đúng thế giới đã khai", () => {
+test("mọi công cụ có thẻ trang chủ mang mô tả (cardId) và đúng lĩnh vực đã khai", () => {
   for (const group of TOOL_GROUPS) {
     for (const tool of group.tools) {
       assert.ok(tool.cardId, `${tool.href} thiếu cardId — không có mô tả để hiển thị`);
-      assert.equal(tool.world, group.world);
+      assert.equal(tool.field, group.field);
     }
   }
 });
