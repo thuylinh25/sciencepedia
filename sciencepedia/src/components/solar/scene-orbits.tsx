@@ -82,35 +82,3 @@ export function OrbitPath({
     </mesh>
   );
 }
-
-/**
- * Mặt phẳng hoàng đạo — mặt phẳng quỹ đạo Trái Đất, mốc để đo mọi độ nghiêng.
- *
- * Vẽ bằng vài vòng tròn đồng tâm chứ không phải một mặt đĩa trong suốt: đĩa
- * trong suốt cộng dồn qua nhiều lớp sẽ thành một màn sữa che mất chính các
- * hành tinh, còn vòng tròn thì để lộ mọi thứ bên trong nó.
- */
-export function EclipticPlane({ radius }: { radius: number }) {
-  const rings = useMemo(
-    () => [0.25, 0.5, 0.75, 1].map((k) => radius * k),
-    [radius],
-  );
-
-  return (
-    <group>
-      {rings.map((r) => (
-        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[r - 0.03, r + 0.03, 128]} />
-          <meshBasicMaterial
-            color="#38bdf8"
-            transparent
-            opacity={0.1}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-

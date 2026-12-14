@@ -14,8 +14,6 @@ export type SceneSettings = {
   showMoons: boolean;
   /** Hành tinh lùn ngoài Sao Hải Vương và ba tiểu hành tinh có tên */
   showDwarfs: boolean;
-  /** Mặt phẳng hoàng đạo — mốc để đo mọi độ nghiêng quỹ đạo */
-  showEcliptic: boolean;
 };
 
 /**

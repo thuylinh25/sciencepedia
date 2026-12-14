@@ -130,7 +130,14 @@ export type BodySurface = {
 };
 
 /**
- * Bản đồ bề mặt hành tinh, bộ 2k của Solar System Scope (giấy phép CC BY 4.0),
+ * Bản đồ bề mặt hành tinh của Solar System Scope (giấy phép CC BY 4.0) —
+ * bản 8k ở những thiên thể bộ này có 8k (Mặt Trời, Sao Thuỷ, Trái Đất, Sao
+ * Hoả, Sao Mộc, Sao Thổ, Mặt Trăng), còn lại bản 2k (Sao Kim: bản 8k trên
+ * Commons là bề mặt radar, không phải đỉnh mây như mắt thấy; Sao Thiên Vương
+ * và Sao Hải Vương bộ này không phát hành 8k). Lấy thumb 1280–1920px tuỳ thiên thể
+ * (Trái Đất/Sao Mộc/Sao Thổ 1920 vì hay được phóng cận; còn lại 1280 từ
+ * nguồn 8k vẫn nét hơn hẳn thumb 1280 từ nguồn 2k cũ): mỗi tấm ~25–340 KB,
+ * nạp dần sau màu phẳng nên không chặn khung hình đầu.
  * lấy qua Wikimedia Commons vì máy chủ đó trả về `access-control-allow-origin: *`
  * — WebGL không nạp được texture từ nguồn không cho phép CORS.
  *
@@ -160,7 +167,15 @@ const SURFACE_BASE = `${SURFACE_HIPS_ORIGIN}/Planets`;
  * đoán đầu tiên ra `2/2c` và trả 404. Bản gốc 2048×1024, lấy thumb 1280 cho
  * cùng cỡ với các bản đồ bề mặt khác.
  */
-export const EARTH_CLOUDS_TEXTURE = `${TEXTURE_BASE}/e/ed/Solarsystemscope_texture_2k_earth_clouds.jpg/1280px-Solarsystemscope_texture_2k_earth_clouds.jpg`;
+export const EARTH_CLOUDS_TEXTURE = `${TEXTURE_BASE}/7/7a/Solarsystemscope_texture_8k_earth_clouds.jpg/960px-Solarsystemscope_texture_8k_earth_clouds.jpg`;
+
+/**
+ * Dải alpha vành đai Sao Thổ, cùng bộ Solar System Scope (CC BY 4.0) —
+ * TEXTURE_CREDIT phủ luôn. Ảnh là một dải ngang 8192×500: trục ngang là
+ * khoảng cách từ tâm, độ đục của từng vòng (khe Cassini nằm trong đó).
+ * Lấy thumb 1920px (~14 KB).
+ */
+export const SATURN_RING_TEXTURE = `${TEXTURE_BASE}/2/29/Solarsystemscope_texture_8k_saturn_ring_alpha.png/1920px-Solarsystemscope_texture_8k_saturn_ring_alpha.png`;
 
 export const TEXTURE_CREDIT = {
   name: "Solar System Scope",
@@ -296,7 +311,7 @@ export const SUN = {
   nameEn: "The Sun",
   articleSlug: "mat-troi-lo-phan-ung-giu-ca-he-hanh-tinh",
   color: "#ffb703",
-  texture: `${TEXTURE_BASE}/c/cb/Solarsystemscope_texture_2k_sun.jpg/1280px-Solarsystemscope_texture_2k_sun.jpg`,
+  texture: `${TEXTURE_BASE}/a/a4/Solarsystemscope_texture_8k_sun.jpg/1280px-Solarsystemscope_texture_8k_sun.jpg`,
   displayRadius: 3.2,
   realRadiusKm: 696_340,
   temperatureC: 5500,
@@ -352,7 +367,7 @@ export const MOON = {
   nameEn: "The Moon",
   articleSlug: "mat-trang",
   color: "#cbd5e1",
-  texture: `${TEXTURE_BASE}/2/26/Solarsystemscope_texture_2k_moon.jpg/1280px-Solarsystemscope_texture_2k_moon.jpg`,
+  texture: `${TEXTURE_BASE}/d/d1/Solarsystemscope_texture_8k_moon.jpg/1280px-Solarsystemscope_texture_8k_moon.jpg`,
   realRadiusKm: 1737.4,
   temperatureC: -20,
   gravity: 1.62,
@@ -392,7 +407,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 0.03,
     eccentricity: 0.2056,
     inclinationDeg: 7,
-    texture: `${TEXTURE_BASE}/9/92/Solarsystemscope_texture_2k_mercury.jpg/1280px-Solarsystemscope_texture_2k_mercury.jpg`,
+    texture: `${TEXTURE_BASE}/2/27/Solarsystemscope_texture_8k_mercury.jpg/1280px-Solarsystemscope_texture_8k_mercury.jpg`,
     realRadiusKm: 2439.7,
     realDistanceKm: 57_900_000,
     orbitalPeriodDays: 88,
@@ -449,7 +464,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 177.4,
     eccentricity: 0.0068,
     inclinationDeg: 3.39,
-    texture: `${TEXTURE_BASE}/6/63/Solarsystemscope_texture_2k_venus_atmosphere.jpg/1280px-Solarsystemscope_texture_2k_venus_atmosphere.jpg`,
+    texture: `${TEXTURE_BASE}/6/63/Solarsystemscope_texture_2k_venus_atmosphere.jpg/1920px-Solarsystemscope_texture_2k_venus_atmosphere.jpg`,
     realRadiusKm: 6051.8,
     realDistanceKm: 108_200_000,
     orbitalPeriodDays: 224.7,
@@ -504,7 +519,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 23.4,
     eccentricity: 0.0167,
     inclinationDeg: 0,
-    texture: `${TEXTURE_BASE}/c/c3/Solarsystemscope_texture_2k_earth_daymap.jpg/1280px-Solarsystemscope_texture_2k_earth_daymap.jpg`,
+    texture: `${TEXTURE_BASE}/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg/1920px-Solarsystemscope_texture_8k_earth_daymap.jpg`,
     realRadiusKm: 6371,
     realDistanceKm: 149_600_000,
     orbitalPeriodDays: 365.2,
@@ -553,7 +568,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 25.2,
     eccentricity: 0.0934,
     inclinationDeg: 1.85,
-    texture: `${TEXTURE_BASE}/4/46/Solarsystemscope_texture_2k_mars.jpg/1280px-Solarsystemscope_texture_2k_mars.jpg`,
+    texture: `${TEXTURE_BASE}/7/70/Solarsystemscope_texture_8k_mars.jpg/1280px-Solarsystemscope_texture_8k_mars.jpg`,
     realRadiusKm: 3389.5,
     realDistanceKm: 228_000_000,
     orbitalPeriodDays: 687,
@@ -610,7 +625,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 3.1,
     eccentricity: 0.0489,
     inclinationDeg: 1.3,
-    texture: `${TEXTURE_BASE}/b/be/Solarsystemscope_texture_2k_jupiter.jpg/1280px-Solarsystemscope_texture_2k_jupiter.jpg`,
+    texture: `${TEXTURE_BASE}/5/5e/Solarsystemscope_texture_8k_jupiter.jpg/1920px-Solarsystemscope_texture_8k_jupiter.jpg`,
     realRadiusKm: 69_911,
     realDistanceKm: 778_500_000,
     orbitalPeriodDays: 4331,
@@ -652,7 +667,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 26.7,
     eccentricity: 0.0565,
     inclinationDeg: 2.49,
-    texture: `${TEXTURE_BASE}/e/ea/Solarsystemscope_texture_2k_saturn.jpg/1280px-Solarsystemscope_texture_2k_saturn.jpg`,
+    texture: `${TEXTURE_BASE}/1/1e/Solarsystemscope_texture_8k_saturn.jpg/1920px-Solarsystemscope_texture_8k_saturn.jpg`,
     /*
      * Đơn vị là BÁN KÍNH HÀNH TINH, không phải đơn vị cảnh.
      *
@@ -701,7 +716,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 97.8,
     eccentricity: 0.0457,
     inclinationDeg: 0.77,
-    texture: `${TEXTURE_BASE}/9/95/Solarsystemscope_texture_2k_uranus.jpg/1280px-Solarsystemscope_texture_2k_uranus.jpg`,
+    texture: `${TEXTURE_BASE}/9/95/Solarsystemscope_texture_2k_uranus.jpg/1920px-Solarsystemscope_texture_2k_uranus.jpg`,
     // Vành ε nằm ở 51.149 km, chia cho bán kính 25.559 km ra đúng 2,00
     ring: { inner: 1.64, outer: 2.0, color: "#8fbfd0", opacity: 0.35 },
     realRadiusKm: 25_362,
@@ -739,7 +754,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 28.3,
     eccentricity: 0.0113,
     inclinationDeg: 1.77,
-    texture: `${TEXTURE_BASE}/1/1e/Solarsystemscope_texture_2k_neptune.jpg/1280px-Solarsystemscope_texture_2k_neptune.jpg`,
+    texture: `${TEXTURE_BASE}/1/1e/Solarsystemscope_texture_2k_neptune.jpg/1920px-Solarsystemscope_texture_2k_neptune.jpg`,
     realRadiusKm: 24_622,
     realDistanceKm: 4_515_000_000,
     orbitalPeriodDays: 59_800,
