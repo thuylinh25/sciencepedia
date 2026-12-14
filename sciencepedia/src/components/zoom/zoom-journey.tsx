@@ -79,7 +79,7 @@ function supportsWebGL(): boolean {
     const canvas = document.createElement("canvas");
     return Boolean(
       window.WebGLRenderingContext &&
-        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
+      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
     );
   } catch {
     return false;
@@ -229,7 +229,6 @@ function LevelScene({
 }) {
   const earth = PLANETS.find((planet) => planet.id === "earth");
 
-
   switch (level.id) {
     case "universe":
       return (
@@ -370,9 +369,7 @@ export function ZoomJourney() {
   /* Các cấp đang được gắn, theo thứ tự vẽ (cảnh ra đi trước, cảnh hiện tại
      sau = nằm trên). Mỗi cấp có đúng một wrapper bền theo id — xem ghi chú
      ở chỗ vẽ các lớp: đổi vai KHÔNG được gắn lại cảnh. */
-  const [mountedIds, setMountedIds] = useState<string[]>([
-    ZOOM_LEVELS[0].id,
-  ]);
+  const [mountedIds, setMountedIds] = useState<string[]>([ZOOM_LEVELS[0].id]);
   const [reducedMotion, setReducedMotion] = useState(false);
   /* Cảnh đầu tiên đã có canvas thật chưa — cho lớp chờ M4 ở dưới. */
   const [sceneReady, setSceneReady] = useState(false);
@@ -444,11 +441,14 @@ export function ZoomJourney() {
     setWebgl(supportsWebGL());
     setReducedMotion(prefersReducedMotion());
   }, []);
-  useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    if (shipTimer.current) window.clearTimeout(shipTimer.current);
-    if (centerTimer.current) window.clearTimeout(centerTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+      if (shipTimer.current) window.clearTimeout(shipTimer.current);
+      if (centerTimer.current) window.clearTimeout(centerTimer.current);
+    },
+    [],
+  );
 
   const frameAspect = useCallback(() => {
     const frame = frameRef.current;
@@ -631,8 +631,7 @@ export function ZoomJourney() {
     };
 
     frame.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    return () =>
-      frame.removeEventListener("wheel", onWheel, { capture: true });
+    return () => frame.removeEventListener("wheel", onWheel, { capture: true });
   }, [webgl]);
 
   /* Vuốt hai ngón đổi cấp (quét mobile 2026-12-09, M-5): trên điện thoại,
@@ -766,15 +765,23 @@ export function ZoomJourney() {
     }).format(ratio);
   if (webgl === false) {
     return (
-      <div className="grid h-[70vh] place-items-center rounded-2xl border border-dashed bg-muted/30 px-6 text-center">
-        <p className="max-w-md text-muted-foreground">{tSolar("webglError")}</p>
+      <div className="container-page py-8">
+        <div className="grid h-[70vh] place-items-center rounded-2xl border border-dashed bg-muted/30 px-6 text-center">
+          <p className="max-w-md text-muted-foreground">
+            {tSolar("webglError")}
+          </p>
+        </div>
       </div>
     );
   }
 
-  /* Trên điện thoại khung thấp hơn 4rem: nút "Hỏi AI" nổi ở góc phải-dưới màn
-     hình, khung cao `100dvh − 14rem` thì đáy khung — chỗ nút "Thu vào" — nằm
-     đúng dưới nút nổi đó. */
+  /* Sân khấu tràn viền (Linh duyệt 2026-12-14, cùng mẫu Hệ Mặt Trời
+     PR #388): sát mép trái/phải/dưới dưới header dính, chiều cao trừ
+     header (h-16, lg:h-20) và, dưới lg, trừ thanh tab cố định 56px +
+     vùng an toàn để hàng nút đáy sân khấu không chui xuống dưới thanh
+     tab. Trước đây khung hộp trong container trừ tới 18rem cho header
+     chữ + pill chuyển chế độ — nay pill kính nổi trên sân khấu
+     (ZoomModes) nên cảnh được trọn chiều cao. */
   return (
     <>
       <div
@@ -784,7 +791,7 @@ export function ZoomJourney() {
         aria-label={t("frameLabel")}
         aria-describedby="zoom-hint"
         onKeyDown={onKeyDown}
-        className="relative h-[calc(100dvh-18rem)] min-h-[24rem] w-full sm:h-[calc(100dvh-14rem)] sm:min-h-[28rem] overflow-hidden rounded-2xl border bg-[#02030a] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+        className="relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#02030a] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none lg:h-[calc(100dvh-5rem)]"
       >
         {webgl === null ? (
           <div className="grid h-full place-items-center text-sm text-white/70">
@@ -809,9 +816,7 @@ export function ZoomJourney() {
                 camera và pha quay; hết lượt chuyển mới cắt khỏi `mountedIds`
                 và bị gỡ. */}
             {mountedIds.map((id) => {
-              const lvlIndex = ZOOM_LEVELS.findIndex(
-                (item) => item.id === id,
-              );
+              const lvlIndex = ZOOM_LEVELS.findIndex((item) => item.id === id);
               const lvl = ZOOM_LEVELS[lvlIndex];
               const isOutgoing = outgoing?.id === id;
               if (!lvl || (!isOutgoing && lvlIndex !== index)) return null;
@@ -852,18 +857,21 @@ export function ZoomJourney() {
                 chiều vào có ngay lúc bấm, chiều ra chờ cảnh cha báo đích
                 (hoặc quá hạn thì dùng tâm). Vệt sao đọc điểm sống mỗi khung
                 nên tự bám đích đang di chuyển. */}
-            {outgoing && !reducedMotion && ship && ship.seq === outgoing.seq && (
-              <WarpTransition
-                key={`warp-${outgoing.seq}`}
-                direction={outgoing.direction}
-                durationMs={FADE_MS}
-                focusRef={focusRef}
-                shipX={ship.x}
-                shipY={ship.y}
-                shipRot={ship.rot}
-                shipFlip={ship.flip}
-              />
-            )}
+            {outgoing &&
+              !reducedMotion &&
+              ship &&
+              ship.seq === outgoing.seq && (
+                <WarpTransition
+                  key={`warp-${outgoing.seq}`}
+                  direction={outgoing.direction}
+                  durationMs={FADE_MS}
+                  focusRef={focusRef}
+                  shipX={ship.x}
+                  shipY={ship.y}
+                  shipRot={ship.rot}
+                  shipFlip={ship.flip}
+                />
+              )}
 
             {/* Vòng đánh dấu đích cấp kế tiếp — bấm vào cũng là thu vào.
                 Đang chuyển cấp thì ẩn: đích của cảnh cũ không còn ý nghĩa
@@ -942,7 +950,7 @@ export function ZoomJourney() {
             Lùi ra. */}
         <div
           id="zoom-hint"
-          className="pointer-events-none absolute top-4 right-4 text-right text-xs text-white/70"
+          className="pointer-events-none absolute top-16 right-4 text-right text-xs text-white/70"
         >
           <p className="[@media(pointer:coarse)]:hidden">{t("hint")}</p>
           <p className="hidden [@media(pointer:coarse)]:block">
@@ -1003,7 +1011,8 @@ export function ZoomJourney() {
                   <span className="mt-0.5 font-mono text-[11px] whitespace-nowrap opacity-70">
                     <PowerOfTen exp={magnitude(step)} />
                     <span className={cn(i !== index && "hidden sm:inline")}>
-                      {" "}m
+                      {" "}
+                      m
                     </span>
                   </span>
                 </button>
@@ -1025,8 +1034,10 @@ export function ZoomJourney() {
         </div>
       </div>
 
-      {/* ------------------------------------------------ Mô tả cấp hiện tại */}
-      <div className="mt-3">
+      {/* ------------------------------------------------ Mô tả cấp hiện tại
+          Nội dung đọc ở lại luồng cuộn trong container dưới sân khấu
+          tràn viền, như JourneyCard/ScaleLadder của Hệ Mặt Trời. */}
+      <div className="container-page py-6">
         <div className="min-w-0">
           <p className="text-sm leading-relaxed text-muted-foreground">
             {locale === "en" ? level.blurbEn : level.blurb}
