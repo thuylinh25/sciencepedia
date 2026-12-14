@@ -26,6 +26,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MadelungChart } from "./madelung-chart";
+import { AtomModel } from "./atom-model";
+import { ConfigTokens, LETTER_TEXT, SemanticText } from "./config-text";
 
 /**
  * Công cụ Cấu hình electron — dựng theo mockup Linh duyệt 2026-12-14.
@@ -42,70 +44,31 @@ const EXCEPTION_COUNT = ELEMENTS.filter(
   (e) => elementConfigInfo(e).isException,
 ).length;
 
-/** Chữ mũi tên/nhãn phân lớp: tông sáng trên nền tối, tông đậm trên nền sáng. */
-const LETTER_TEXT: Record<SubshellLetter, string> = {
-  s: "text-cyan-700 dark:text-cyan-200",
-  p: "text-green-700 dark:text-green-200",
-  d: "text-amber-700 dark:text-amber-200",
-  f: "text-purple-700 dark:text-purple-200",
-};
+export type ElectronView = "atom" | "boxes";
 
-/** "3d6" / "[Ar] 3d6 4s2" → chữ có số mũ, giữ màu theo phân lớp. */
-function ConfigTokens({
-  tokens,
-  className,
+export function ElectronConfiguration({
+  initialZ,
+  initialView = "atom",
 }: {
-  tokens: { id: string; count: number }[];
-  className?: string;
+  initialZ: number;
+  initialView?: ElectronView;
 }) {
-  return (
-    <span className={className}>
-      {tokens.map((tok, i) => (
-        <span
-          key={tok.id}
-          className={LETTER_TEXT[tok.id[1] as SubshellLetter]}
-        >
-          {i > 0 ? " " : ""}
-          {tok.id}
-          <sup>{tok.count}</sup>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Dạng rút gọn dạng chuỗi của dữ kiện, tô màu từng token phân lớp. */
-function SemanticText({ semantic }: { semantic: string }) {
-  return (
-    <span>
-      {semantic.split(" ").map((tok, i) => {
-        const m = tok.match(/^(\d)([spdf])(\d+)$/);
-        return (
-          <span key={i}>
-            {i > 0 ? " " : ""}
-            {m ? (
-              <span className={LETTER_TEXT[m[2] as SubshellLetter]}>
-                {m[1]}
-                {m[2]}
-                <sup>{m[3]}</sup>
-              </span>
-            ) : (
-              tok
-            )}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-export function ElectronConfiguration({ initialZ }: { initialZ: number }) {
   const t = useTranslations("electronConfig");
   const tCategories = useTranslations("periodicTable.categories");
   const locale = useLocale();
 
   const [z, setZ] = useState(initialZ);
   const [placed, setPlaced] = useState(initialZ);
+  // Hai tab của sân khấu dùng chung z/placed: đổi tab không mất
+  // nguyên tố hay tiến độ phát lại (Linh duyệt 2026-12-14).
+  const [view, setView] = useState<ElectronView>(initialView);
+
+  function selectView(next: ElectronView) {
+    setView(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", next);
+    window.history.replaceState(null, "", url);
+  }
   const [playing, setPlaying] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -125,6 +88,13 @@ export function ElectronConfiguration({ initialZ }: { initialZ: number }) {
   }, [sequence, placed]);
 
   const lastPlacedSubshell = placed > 0 ? sequence[placed - 1] : null;
+
+  const placedTokens = info.occupied
+    .filter((o) => (placedBySubshell.get(o.subshell.id) ?? 0) > 0)
+    .map((o) => ({
+      id: o.subshell.id,
+      count: placedBySubshell.get(o.subshell.id)!,
+    }));
 
   function stopTimer() {
     if (timer.current) clearInterval(timer.current);
@@ -257,36 +227,80 @@ export function ElectronConfiguration({ initialZ }: { initialZ: number }) {
       </section>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.52fr_1fr]">
-        {/* ---------- Sân khấu chính: sơ đồ ô orbital ---------- */}
+        {/* ---------- Sân khấu chính: hai tab dùng chung trạng thái ---------- */}
         <section className="rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start gap-3">
             <div>
               <h2 className="text-lg font-bold">
-                {t("diagramTitle", {
+                {t(view === "atom" ? "atomTitle" : "diagramTitle", {
                   name: elementName(element, locale),
                   symbol: element.symbol,
                 })}
               </h2>
               <p className="mt-0.5 text-[13px] text-muted-foreground">
-                {t("diagramSub")}
+                {t(view === "atom" ? "atomSub" : "diagramSub")}
               </p>
             </div>
-            <div className="ml-auto flex gap-3 pt-1 text-xs text-muted-foreground max-sm:ml-0">
-              {(Object.keys(SUBSHELL_COLORS) as SubshellLetter[]).map(
-                (letter) => (
-                  <span key={letter}>
-                    <i
-                      className="mr-1 inline-block size-2.5 rounded-[3px] align-[-1px]"
-                      style={{ backgroundColor: SUBSHELL_COLORS[letter] }}
-                    />
-                    {letter}
-                  </span>
-                ),
-              )}
+            <div
+              role="tablist"
+              aria-label={t("viewTabsLabel")}
+              className="ml-auto flex rounded-xl border bg-background/60 p-1 max-sm:ml-0 max-sm:w-full"
+            >
+              {(
+                [
+                  ["atom", "tabAtom"],
+                  ["boxes", "tabBoxes"],
+                ] as const
+              ).map(([value, labelKey]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === value}
+                  onClick={() => selectView(value)}
+                  className={cn(
+                    "min-h-11 flex-1 rounded-lg px-3.5 text-sm font-semibold whitespace-nowrap transition",
+                    view === value
+                      ? "bg-amber-300 text-[#1A1602]"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  {t(labelKey)}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col gap-2.5">
+          {view === "atom" ? (
+            <div className="mt-5">
+              <AtomModel
+                element={element}
+                placed={placed}
+                active={view === "atom"}
+                configTokens={placedTokens}
+                semantic={info.semantic}
+                unpaired={info.unpaired}
+                complete={complete}
+                predicted={info.predicted}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="mt-4 flex justify-end gap-3 text-xs text-muted-foreground">
+                {(Object.keys(SUBSHELL_COLORS) as SubshellLetter[]).map(
+                  (letter) => (
+                    <span key={letter}>
+                      <i
+                        className="mr-1 inline-block size-2.5 rounded-[3px] align-[-1px]"
+                        style={{ backgroundColor: SUBSHELL_COLORS[letter] }}
+                      />
+                      {letter}
+                    </span>
+                  ),
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-col gap-2.5">
             {info.occupied.map(({ subshell: sub, electrons }) => {
               const here = placedBySubshell.get(sub.id) ?? 0;
               if (here === 0) return null;
@@ -372,12 +386,7 @@ export function ElectronConfiguration({ initialZ }: { initialZ: number }) {
           <div className="mt-5 border-t pt-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <ConfigTokens
-                tokens={info.occupied
-                  .filter((o) => (placedBySubshell.get(o.subshell.id) ?? 0) > 0)
-                  .map((o) => ({
-                    id: o.subshell.id,
-                    count: placedBySubshell.get(o.subshell.id)!,
-                  }))}
+                tokens={placedTokens}
                 className="text-xl font-extrabold tracking-wide break-words sm:text-2xl"
               />
               {info.predicted && (
@@ -423,6 +432,9 @@ export function ElectronConfiguration({ initialZ }: { initialZ: number }) {
               </div>
             </dl>
           </div>
+
+            </>
+          )}
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             {playing ? (

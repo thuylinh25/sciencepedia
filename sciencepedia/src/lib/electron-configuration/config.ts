@@ -235,3 +235,22 @@ export function fillingSequence(element: ChemElement): string[] {
     Array.from({ length: o.electrons }, () => o.subshell.id),
   );
 }
+
+/**
+ * Electron trên từng LỚP (n = 1, 2, …) sau khi đã đặt `placed`
+ * electron theo trình tự lấp — dữ kiện cho mô hình Bohr. Vì thứ tự
+ * lấp không đi theo lớp (4s trước 3d), giữa chừng phát lại một lớp
+ * ngoài có thể đã có electron trong khi lớp trong chưa đầy: sắt ở
+ * electron thứ 19 là [2, 8, 8, 1] chứ không phải [2, 8, 9]. Đặt đủ Z
+ * thì kết quả khớp trường `shells` của dữ kiện (test khoá điều này
+ * cho cả 118 nguyên tố).
+ */
+export function shellCountsAt(element: ChemElement, placed: number): number[] {
+  const counts = new Array<number>(element.shells.length).fill(0);
+  const sequence = fillingSequence(element);
+  const n = Math.min(Math.max(placed, 0), sequence.length);
+  for (let i = 0; i < n; i++) {
+    counts[Number(sequence[i][0]) - 1] += 1;
+  }
+  return counts;
+}

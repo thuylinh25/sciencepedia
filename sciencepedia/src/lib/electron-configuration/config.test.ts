@@ -11,6 +11,7 @@ import {
   naiveAufbau,
   parseConfig,
   semanticForm,
+  shellCountsAt,
 } from "./config";
 
 test("thứ tự Madelung: 19 phân lớp, sức chứa cộng đúng 118", () => {
@@ -185,5 +186,48 @@ test("electron từng lớp suy từ cấu hình khớp trường shells của d
       .sort((a, b) => a[0] - b[0])
       .map(([, count]) => count);
     assert.deepEqual(shells, element.shells, element.symbol);
+  }
+});
+
+test("shellCountsAt: mô hình Bohr đồng bộ trình tự lấp, kể cả nghịch 4s/3d", () => {
+  const fe = ELEMENT_BY_SYMBOL.get("Fe")!;
+  // Electron thứ 19 vào 4s (lớp 4) trước khi 3d có electron nào.
+  assert.deepEqual(shellCountsAt(fe, 19), [2, 8, 8, 1]);
+  assert.deepEqual(shellCountsAt(fe, 20), [2, 8, 8, 2]);
+  assert.deepEqual(shellCountsAt(fe, 26), [2, 8, 14, 2]);
+  assert.deepEqual(shellCountsAt(fe, 0), [0, 0, 0, 0]);
+
+  const he = ELEMENT_BY_SYMBOL.get("He")!;
+  assert.deepEqual(shellCountsAt(he, 1), [1]);
+  assert.deepEqual(shellCountsAt(he, 2), [2]);
+
+  // Ngoại lệ hiện nguyên hình trên vòng lớp: Cr kết thúc 3d5 4s1.
+  const cr = ELEMENT_BY_SYMBOL.get("Cr")!;
+  assert.deepEqual(shellCountsAt(cr, 24), [2, 8, 13, 1]);
+
+  const og = ELEMENT_BY_SYMBOL.get("Og")!;
+  assert.deepEqual(shellCountsAt(og, 118), [2, 8, 18, 32, 32, 18, 8]);
+});
+
+test("shellCountsAt đặt đủ Z khớp shells của dữ kiện cho cả 118 nguyên tố", () => {
+  for (const element of ELEMENTS) {
+    assert.deepEqual(
+      shellCountsAt(element, element.number),
+      element.shells,
+      element.symbol,
+    );
+    // Mọi bước giữa chừng: tổng bằng số đã đặt, không lớp nào âm
+    // hay vượt sức chứa 2n².
+    for (const placed of [0, 1, Math.floor(element.number / 2), element.number]) {
+      const counts = shellCountsAt(element, placed);
+      assert.equal(
+        counts.reduce((a, b) => a + b, 0),
+        placed,
+        `${element.symbol} @ ${placed}`,
+      );
+      counts.forEach((count, i) => {
+        assert.ok(count >= 0 && count <= 2 * (i + 1) * (i + 1));
+      });
+    }
   }
 });
