@@ -151,3 +151,78 @@ test("d ngoài khoảng bị kẹp, không vỡ toán", () => {
   assert.ok(Math.abs(outExponent(999) - Math.log10(8.8e26)) < EPS);
   assert.ok(Math.abs(inExponent(999) - -18) < EPS);
 });
+
+import {
+  PLAYBACK_SPEEDS,
+  advanceDual,
+  clampSide,
+  relockSync,
+  sideExponent,
+  sideFinished,
+} from "./dual-zoom";
+
+test("trạm mới: nhóm thiên hà, cơ quan, phân tử đúng thứ tự thang", () => {
+  const outIds = OUT_STOPS.map((s) => s.id);
+  const inIds = IN_STOPS.map((s) => s.id);
+  assert.deepEqual(outIds, ["human", "earth", "solar-system", "milky-way", "galaxy-group", "universe"]);
+  assert.deepEqual(inIds, ["palm", "organ", "cell", "dna", "molecule", "atom", "nucleus", "proton", "quark-limit"]);
+  // Kích thước đơn điệu theo chiều đi và nằm trong khoảng đã công bố
+  for (let i = 1; i < OUT_STOPS.length; i += 1)
+    assert.ok(OUT_STOPS[i].metres > OUT_STOPS[i - 1].metres, OUT_STOPS[i].id);
+  for (let i = 1; i < IN_STOPS.length; i += 1)
+    assert.ok(IN_STOPS[i].metres < IN_STOPS[i - 1].metres, IN_STOPS[i].id);
+  const group = OUT_STOPS.find((s) => s.id === "galaxy-group")!;
+  assert.ok(group.metres > 5e22 && group.metres < 2e23, `galaxy-group=${group.metres}`);
+  const organ = IN_STOPS.find((s) => s.id === "organ")!;
+  assert.ok(organ.metres >= 0.05 && organ.metres <= 1, `organ=${organ.metres}`);
+  const molecule = IN_STOPS.find((s) => s.id === "molecule")!;
+  assert.ok(molecule.metres > 1e-10 && molecule.metres < 1e-9, `molecule=${molecule.metres}`);
+  // Mọi trạm có giải thích + sự kiện song ngữ; mô hình minh hoạ được đánh dấu
+  for (const s of [...OUT_STOPS, ...IN_STOPS]) {
+    assert.ok(s.explain.length > 10 && s.explainEn.length > 10, s.id);
+    assert.ok(s.fact.length > 10 && s.factEn.length > 10, s.id);
+  }
+  for (const id of ["atom", "nucleus", "proton", "quark-limit", "molecule"])
+    assert.equal(IN_STOPS.find((s) => s.id === id)!.illustrative, true, id);
+});
+
+test("đồng bộ vẫn là lõi: advanceDual sync giữ cùng khoảng, phía vào dừng chờ", () => {
+  const s = advanceDual({ out: 0, inn: 0 }, 10, 1, "sync", { out: true, inn: true });
+  assert.ok(Math.abs(s.out - 10) < EPS && Math.abs(s.inn - 10) < EPS);
+  const held = advanceDual({ out: 20, inn: IN_SPAN }, 3, 1, "sync", { out: true, inn: true });
+  assert.ok(Math.abs(held.out - 23) < EPS);
+  assert.ok(Math.abs(held.inn - IN_SPAN) < EPS, "phía vào đứng yên ở giới hạn");
+  const done = advanceDual({ out: OUT_SPAN - 1, inn: IN_SPAN }, 5, 1, "sync", { out: true, inn: true });
+  assert.equal(sideFinished("out", done.out), true);
+  assert.equal(sideFinished("in", done.inn), true);
+});
+
+test("độc lập: chỉ phía đang phát tiến; phía hoàn thành đứng yên", () => {
+  const s = advanceDual({ out: 5, inn: 5 }, 2, 1, "independent", { out: true, inn: false });
+  assert.ok(Math.abs(s.out - 7) < EPS && Math.abs(s.inn - 5) < EPS);
+  const s2 = advanceDual({ out: OUT_SPAN, inn: 0 }, 4, 2, "independent", { out: true, inn: true });
+  assert.ok(Math.abs(s2.out - OUT_SPAN) < EPS, "phía ra đã hoàn thành không đi quá đích");
+  assert.ok(Math.abs(s2.inn - 8) < EPS, "tốc độ 2x nhân đôi bước đi");
+});
+
+test("tốc độ phát 0.5/1/2/4 nhân đúng bước đi; kẹp biên hai phía", () => {
+  assert.deepEqual([...PLAYBACK_SPEEDS], [0.5, 1, 2, 4]);
+  for (const speed of PLAYBACK_SPEEDS) {
+    const s = advanceDual({ out: 0, inn: 0 }, 2, speed, "sync", { out: true, inn: true });
+    assert.ok(Math.abs(s.out - 2 * speed) < EPS, `speed=${speed}`);
+  }
+  assert.equal(clampSide("out", -3), 0);
+  assert.equal(clampSide("in", 999), IN_SPAN);
+  assert.equal(clampSide("out", 999), OUT_SPAN);
+});
+
+test("khoá lại đồng bộ lấy khoảng phía ra; số mũ từng phía đúng", () => {
+  const locked = relockSync({ out: 21, inn: 3 });
+  assert.ok(Math.abs(locked.out - 21) < EPS);
+  assert.ok(Math.abs(locked.inn - IN_SPAN) < EPS, "phía vào kẹp ở giới hạn khi phía ra đã qua 18,2");
+  const locked2 = relockSync({ out: 10, inn: 17 });
+  assert.ok(Math.abs(locked2.inn - 10) < EPS);
+  assert.ok(Math.abs(sideExponent("out", 0) - LOG_HUMAN) < EPS);
+  assert.ok(Math.abs(sideExponent("in", IN_SPAN) - -18) < EPS);
+  assert.ok(Math.abs(sideExponent("out", OUT_SPAN) - Math.log10(8.8e26)) < EPS);
+});
