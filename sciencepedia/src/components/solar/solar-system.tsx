@@ -122,7 +122,6 @@ export function SolarSystem({
     realScale: false,
     showMoons: true,
     showDwarfs: true,
-    showEcliptic: false,
   });
   // Đổi key để buộc Canvas dựng lại — cách đơn giản nhất để "đặt lại góc nhìn"
   const [sceneKey, setSceneKey] = useState(0);
@@ -471,20 +470,6 @@ export function SolarSystem({
               </Label>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Switch
-                id="solar-ecliptic"
-                checked={settings.showEcliptic}
-                onCheckedChange={(value) => update("showEcliptic", value)}
-                className="data-[state=unchecked]:bg-white/25"
-              />
-              <Label
-                htmlFor="solar-ecliptic"
-                className="text-xs text-slate-200"
-              >
-                {t("showEcliptic")}
-              </Label>
-            </div>
           </div>
 
           <Button

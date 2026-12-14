@@ -558,8 +558,8 @@ function showerCandidate(
     magnitude: null,
     headlineVi: `${shower.nameVi}${peakNight ? " — đêm cực điểm" : building ? " — đang vào mùa" : " — cuối mùa"}`,
     headlineEn: `${shower.nameEn}${peakNight ? " — peak night" : building ? " — season building" : " — season's tail"}`,
-    reasonVi: `Điểm phát xạ ở chòm ${shower.radiantVi} lên cao dần về khuya. ${moonClause.vi}`,
-    reasonEn: `The radiant in ${shower.radiantEn} climbs higher as the night goes on. ${moonClause.en}`,
+    reasonVi: `Sao băng tỏa ra từ chòm ${shower.radiantVi}, nơi đó lên cao dần về khuya nên càng muộn càng thấy nhiều. ${moonClause.vi}`,
+    reasonEn: `The meteors radiate from ${shower.radiantEn}, and that point climbs higher as the night goes on, so later is better. ${moonClause.en}`,
     score,
   };
 }

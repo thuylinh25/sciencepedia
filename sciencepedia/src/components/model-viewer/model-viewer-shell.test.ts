@@ -1,0 +1,91 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+/**
+ * Tràn viền 32 trang mô hình Thế giới vi mô (Linh duyệt 2026-12-14):
+ * khoá các bất biến bố cục ở mức nguồn — sân khấu sát mép trừ thanh
+ * tab dưới (công thức Hệ Mặt Trời), chip tiêu đề + pill kính + ẩn
+ * giao diện, panel lớp phủ (cột phải desktop / sheet peek mobile),
+ * ghi chú trình bày + ghi công luôn tới được, và biến thể DNA giữ
+ * panel 4 tab trong cùng khung.
+ */
+
+const read = (rel: string) =>
+  readFileSync(path.join(process.cwd(), rel), "utf8");
+
+const shell = read("src/components/model-viewer/model-viewer-shell.tsx");
+const dna = read("src/components/micro-world/dna/dna-experience.tsx");
+const typePage = read("src/app/[locale]/micro-world/[type]/page.tsx");
+const animalPage = read("src/app/[locale]/animal-cell/page.tsx");
+const cellViewer = read("src/components/micro-world/cell-type-viewer.tsx");
+
+test("sân khấu tràn viền trừ header + thanh tab dưới, fullscreen trọn màn hình", () => {
+  assert.ok(
+    shell.includes(
+      "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))]",
+    ),
+    "thiếu công thức chiều cao trừ thanh tab dưới",
+  );
+  assert.ok(shell.includes("lg:h-[calc(100dvh-5rem)]"));
+  assert.ok(shell.includes("requestFullscreen"));
+  assert.ok(shell.includes("data-model-stage"));
+});
+
+test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome", () => {
+  for (const piece of [
+    "useImmersiveChrome",
+    "GlassPill",
+    "HideUiButton",
+    "RestoreUiButton",
+    "data-chrome-hidden",
+    "scaleLabel",
+  ]) {
+    assert.ok(shell.includes(piece), `vỏ thiếu ${piece}`);
+  }
+});
+
+test("panel lớp phủ: cột phải 364px desktop, sheet peek mobile kéo/chạm mở", () => {
+  assert.ok(shell.includes("lg:w-[364px]"), "panel desktop phải rộng 364px");
+  assert.ok(shell.includes("lg:right-[396px]"), "vùng vẽ phải chừa panel");
+  assert.ok(shell.includes("bottom-40"), "vùng vẽ mobile phải chừa peek+pill");
+  assert.ok(shell.includes("aria-expanded={sheetOpen}"));
+  assert.ok(shell.includes("peek.title") && shell.includes("peek.summary"));
+  assert.ok(shell.includes("onPointerUp"), "peek phải kéo được");
+});
+
+test("ghi chú trình bày/ghi công nằm trong panel và peek ưu tiên hiện nó", () => {
+  assert.ok(shell.includes("footerNote"), "vỏ phải render footerNote");
+  assert.ok(
+    cellViewer.includes("type.presentationNote"),
+    "peek loại tế bào phải hiện presentationNote khi chưa chọn phần",
+  );
+  assert.ok(
+    dna.includes("type.presentationNote"),
+    "peek/footer DNA phải hiện presentationNote",
+  );
+});
+
+test("biến thể DNA: cùng khung, panel 4 tab + intro ẩn panel", () => {
+  assert.ok(dna.includes("ModelStageFrame"));
+  assert.ok(dna.includes("panelHidden={inIntro}"));
+  assert.ok(dna.includes("<DnaPanel"));
+  assert.ok(dna.includes("DnaModeSwitch"));
+  assert.ok(dna.includes("startExploring"));
+});
+
+test("trang mô hình: H1 sr-only, sân khấu trước container nội dung", () => {
+  for (const [name, page] of [
+    ["[type]", typePage],
+    ["animal-cell", animalPage],
+  ] as const) {
+    assert.ok(page.includes('className="sr-only"'), `${name} thiếu H1 sr-only`);
+    const stage = page.search(/CellTypeViewer|DnaExperience|AnimalCell/);
+    const container = page.indexOf("container-page");
+    assert.ok(
+      stage !== -1 && container !== -1 && stage < container,
+      `${name}: sân khấu phải đứng trước container nội dung`,
+    );
+  }
+});

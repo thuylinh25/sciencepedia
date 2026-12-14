@@ -62,7 +62,7 @@ export default async function SpaceMapPage({
   const isEnglish = locale === "en";
 
   return (
-    <div className="container-page py-8">
+    <>
       <ToolViewTracker toolId="space-map" />
       {/*
         Bắt tay TLS với CDS tốn khoảng một vòng đi-về; làm sớm ở đây thì lúc
@@ -110,18 +110,19 @@ export default async function SpaceMapPage({
         }}
       />
 
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
-      </header>
+      {/* Sân khấu tràn viền kiểu đài quan sát (Linh duyệt 2026-12-14,
+          cùng mẫu Hệ Mặt Trời): H1 rút thành sr-only cho SEO/trình đọc
+          màn hình, tiêu đề nhìn thấy là chip kính trong sân khấu của
+          `SkyMap`. Thư viện hành tinh, sơ đồ Oort và dòng ghi công ở
+          lại luồng cuộn trong container phía dưới. */}
+      <h1 className="sr-only">{t("title")}</h1>
 
       <SkyMap />
 
-      <PlanetGallery />
+      <div className="container-page pb-8">
+        <PlanetGallery />
 
-      {/* --------------------------------------------- Sơ đồ Đám mây Oort
+        {/* --------------------------------------------- Sơ đồ Đám mây Oort
 
           Nấc "Đám mây Oort" trong bậc thang kích thước trỏ về đây. Trước đó
           nó là nấc duy nhất không có chỗ nào để tới, vì đám mây Oort không có
@@ -131,43 +132,43 @@ export default async function SpaceMapPage({
           đều là hình vẽ, và mượn một hình vẽ về rồi đặt giữa một trang mang
           tên "ảnh bầu trời thật" là làm đúng điều trang này dạy người đọc
           đừng làm. Giải pháp là vẽ một sơ đồ và dán nhãn nó là sơ đồ. */}
-      <section id="oort-cloud" className="section-gap scroll-mt-24">
-        <h2 className="font-display text-2xl font-bold tracking-tight">
-          {t("oortTitle")}
-        </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          {t("oortLead")}
-        </p>
+        <section id="oort-cloud" className="section-gap scroll-mt-24">
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {t("oortTitle")}
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            {t("oortLead")}
+          </p>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center">
-          <OortCloudFigure />
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center">
+            <OortCloudFigure />
 
-          <div className="space-y-4">
-            <ul className="space-y-2.5 text-sm leading-relaxed">
-              <li className="flex gap-3">
-                <span
-                  aria-hidden
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#a78bfa]"
-                />
-                {t("oortKuiper")}
-              </li>
-              <li className="flex gap-3">
-                <span
-                  aria-hidden
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#7dd3fc]"
-                />
-                {t("oortInner")}
-              </li>
-              <li className="flex gap-3">
-                <span
-                  aria-hidden
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#bae6fd]"
-                />
-                {t("oortOuter")}
-              </li>
-            </ul>
+            <div className="space-y-4">
+              <ul className="space-y-2.5 text-sm leading-relaxed">
+                <li className="flex gap-3">
+                  <span
+                    aria-hidden
+                    className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#a78bfa]"
+                  />
+                  {t("oortKuiper")}
+                </li>
+                <li className="flex gap-3">
+                  <span
+                    aria-hidden
+                    className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#7dd3fc]"
+                  />
+                  {t("oortInner")}
+                </li>
+                <li className="flex gap-3">
+                  <span
+                    aria-hidden
+                    className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#bae6fd]"
+                  />
+                  {t("oortOuter")}
+                </li>
+              </ul>
 
-            {/* AU được giải nghĩa NGAY DƯỚI chú giải, không đẩy xuống cuối.
+              {/* AU được giải nghĩa NGAY DƯỚI chú giải, không đẩy xuống cuối.
 
                 Cả ba dòng chú giải và cả sáu nhãn trên hình đều đo bằng AU,
                 nên người chưa biết đơn vị ấy thì ba dòng trên là ba con số
@@ -178,24 +179,25 @@ export default async function SpaceMapPage({
                 Kèm mốc "hơn tám phút ánh sáng" vì một con số kilômét chín chữ
                 số không hình dung được — mà thời gian ánh sáng thì có, và nó
                 nối thẳng với cách trang này mô tả các khoảng cách khác. */}
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {t("oortAu")}
-            </p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {t("oortAu")}
+              </p>
 
-            <p className="rounded-2xl border border-accent/25 bg-accent/[0.06] p-4 text-sm leading-relaxed">
-              {t("oortScaleNote")}
-            </p>
+              <p className="rounded-2xl border border-accent/25 bg-accent/[0.06] p-4 text-sm leading-relaxed">
+                {t("oortScaleNote")}
+              </p>
 
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {t("oortUnknown")}
-            </p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {t("oortUnknown")}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
-        {t("credit")}
-      </p>
-    </div>
+        <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
+          {t("credit")}
+        </p>
+      </div>
+    </>
   );
 }
