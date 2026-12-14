@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useForm, Controller, type FieldErrors } from "react-hook-form";
+import { useForm, Controller, useFieldArray, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Eye, Loader2, RefreshCw, Save, Sparkles, Wand2 } from "lucide-react";
+import { Eye, Loader2, Plus, RefreshCw, Save, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
@@ -12,6 +12,7 @@ import { articleSchema, type ArticleInput } from "@/lib/validations";
 import { readingTime, slugify } from "@/lib/utils";
 import { isAltTiedToOldCover } from "@/lib/cover-alt";
 import { parseSketchfabId } from "@/lib/sketchfab";
+import { publishGateBlocks } from "@/lib/publish-gate";
 import { createArticle, updateArticle } from "@/server/actions/articles";
 import { ArticleContent } from "@/components/article/article-content";
 import { ImageUpload } from "@/components/admin/image-upload";
@@ -67,6 +68,10 @@ const FIELD_ORDER: (keyof ArticleInput)[] = [
   "seoDescription",
   "seoKeywords",
   "categoryId",
+  "entityId",
+  "reviewedById",
+  "factCheck",
+  "sources",
   "coverImage",
   "coverImageCredit",
   "coverImageCreditEn",
@@ -85,11 +90,15 @@ export function ArticleForm({
   defaultValues,
   categories,
   tags,
+  entities,
+  reviewers,
 }: {
   articleId?: string;
   defaultValues: ArticleInput;
   categories: Option[];
   tags: Option[];
+  entities: Option[];
+  reviewers: Option[];
 }) {
   const t = useTranslations("admin");
   const tStatus = useTranslations("status");
@@ -276,6 +285,12 @@ export function ArticleForm({
 
   const selectedTags = watch("tagIds");
 
+  const {
+    fields: sourceFields,
+    append: appendSource,
+    remove: removeSource,
+  } = useFieldArray({ control, name: "sources" });
+
   function generateSlug() {
     if (!title) return;
     setValue("slug", slugify(title), { shouldDirty: true });
@@ -293,6 +308,37 @@ export function ArticleForm({
   }
 
   function onSubmit(values: ArticleInput) {
+    /* Kiểm cổng phía client khi CHUYỂN sang PUBLISHED để báo ngay tại form;
+       server action kiểm lại với kho thật (link resolve + link vào) và là
+       nơi cưỡng chế cuối cùng. Sửa bài đã PUBLISHED giữ nguyên trạng thái
+       thì không gate lại — xem src/server/actions/articles.ts. */
+    if (values.status === "PUBLISHED" && defaultValues.status !== "PUBLISHED") {
+      const blocks = publishGateBlocks({
+        slug: values.slug?.trim() || slugify(values.title),
+        content: values.content,
+        contentEn: values.contentEn,
+        coverImage: values.coverImage,
+        entityId: values.entityId,
+        factCheck: values.factCheck ?? "PENDING",
+        reviewedById: values.reviewedById,
+        sources: (values.sources ?? []).map((source) => ({
+          title: source.title,
+          tier: Number(source.tier),
+          retractedAt: source.retracted ? "retracted" : null,
+        })),
+        publishedSlugs: null,
+        inboundCount: null,
+      });
+      if (blocks.length > 0) {
+        setError("status", { message: blocks.join("; ") });
+        toast.error(`${t("form.gateBlocked")}: ${blocks[0]}`);
+        document
+          .getElementById("status")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+
     startTransition(async () => {
       const result = articleId
         ? await updateArticle(articleId, values)
@@ -496,6 +542,138 @@ export function ArticleForm({
               </div>
             </TabsContent>
           </Tabs>
+
+          {/* Nguồn tham khảo — một trong ba trường của cổng xuất bản (P0-1).
+              Trước đây form không có ô này nên bài qua form lên trang với
+              0 nguồn và chỉ hậu kiểm mới thấy. */}
+          <div className="space-y-3 rounded-2xl border bg-card p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-muted-foreground">
+                {t("form.sourcesField")}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  appendSource({
+                    title: "",
+                    url: "",
+                    publisher: "",
+                    year: "",
+                    tier: "2",
+                    doi: "",
+                    retracted: false,
+                  })
+                }
+              >
+                <Plus className="size-4" />
+                {t("form.sourceAdd")}
+              </Button>
+            </div>
+            {sourceFields.map((field, index) => (
+              <div key={field.id} className="space-y-2 rounded-xl border p-3">
+                <div className="flex items-start gap-2">
+                  <div className="flex-1 space-y-1">
+                    <Label htmlFor={`sources.${index}.title`} className="text-xs">
+                      {t("form.sourceTitle")}
+                    </Label>
+                    <Input
+                      id={`sources.${index}.title`}
+                      {...register(`sources.${index}.title`)}
+                    />
+                    {errors.sources?.[index]?.title && (
+                      <p className="text-xs text-destructive">
+                        {errors.sources[index].title.message}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("form.sourceRemove")}
+                    onClick={() => removeSource(index)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+                {field.retracted && (
+                  <p className="text-xs text-destructive">
+                    {t("form.sourceRetracted")}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label htmlFor={`sources.${index}.url`} className="text-xs">
+                      {t("form.sourceUrl")}
+                    </Label>
+                    <Input id={`sources.${index}.url`} {...register(`sources.${index}.url`)} />
+                    {errors.sources?.[index]?.url && (
+                      <p className="text-xs text-destructive">
+                        {errors.sources[index].url.message}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor={`sources.${index}.publisher`} className="text-xs">
+                      {t("form.sourcePublisher")}
+                    </Label>
+                    <Input
+                      id={`sources.${index}.publisher`}
+                      {...register(`sources.${index}.publisher`)}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor={`sources.${index}.doi`} className="text-xs">
+                      {t("form.sourceDoi")}
+                    </Label>
+                    <Input id={`sources.${index}.doi`} {...register(`sources.${index}.doi`)} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label htmlFor={`sources.${index}.year`} className="text-xs">
+                        {t("form.sourceYear")}
+                      </Label>
+                      <Input
+                        id={`sources.${index}.year`}
+                        inputMode="numeric"
+                        {...register(`sources.${index}.year`)}
+                      />
+                      {errors.sources?.[index]?.year && (
+                        <p className="text-xs text-destructive">
+                          {errors.sources[index].year.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`sources.${index}.tier`} className="text-xs">
+                        {t("form.sourceTier")}
+                      </Label>
+                      <Controller
+                        control={control}
+                        name={`sources.${index}.tier`}
+                        render={({ field: tierField }) => (
+                          <Select value={tierField.value} onValueChange={tierField.onChange}>
+                            <SelectTrigger id={`sources.${index}.tier`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(["1", "2", "3", "4"] as const).map((tier) => (
+                                <SelectItem key={tier} value={tier}>
+                                  {tier}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* ------------------------------------------------ Cột thiết lập */}
@@ -590,6 +768,107 @@ export function ArticleForm({
                 )}
               />
             </div>
+          </div>
+
+
+          {/* Cổng xuất bản (P0-1): entity + người duyệt + fact-check. Nguồn
+              nằm ở cột nội dung vì mỗi hàng nguồn cần bề ngang. */}
+          <div className="space-y-4 rounded-2xl border bg-card p-5">
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("form.gate")}
+            </p>
+            <p className="text-xs text-muted-foreground">{t("form.gateNote")}</p>
+
+            <div className="space-y-2">
+              <Label htmlFor="entityId">{t("form.entityField")}</Label>
+              <Controller
+                control={control}
+                name="entityId"
+                render={({ field }) => (
+                  <Select
+                    value={field.value || "__none__"}
+                    onValueChange={(value) =>
+                      field.onChange(value === "__none__" ? "" : value)
+                    }
+                  >
+                    <SelectTrigger id="entityId">
+                      <SelectValue placeholder={t("form.entityNone")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">{t("form.entityNone")}</SelectItem>
+                      {entities.map((entity) => (
+                        <SelectItem key={entity.id} value={entity.id}>
+                          {entity.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.entityId && (
+                <p className="text-xs text-destructive">{errors.entityId.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="reviewedById">{t("form.reviewerField")}</Label>
+              <Controller
+                control={control}
+                name="reviewedById"
+                render={({ field }) => (
+                  <Select
+                    value={field.value || "__none__"}
+                    onValueChange={(value) =>
+                      field.onChange(value === "__none__" ? "" : value)
+                    }
+                  >
+                    <SelectTrigger id="reviewedById">
+                      <SelectValue placeholder={t("form.reviewerNone")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">{t("form.reviewerNone")}</SelectItem>
+                      {reviewers.map((reviewer) => (
+                        <SelectItem key={reviewer.id} value={reviewer.id}>
+                          {reviewer.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.reviewedById && (
+                <p className="text-xs text-destructive">
+                  {errors.reviewedById.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="factCheck">{t("form.factCheckField")}</Label>
+              <Controller
+                control={control}
+                name="factCheck"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="factCheck">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(["PENDING", "PASSED", "REVISE", "FAILED"] as const).map(
+                        (state) => (
+                          <SelectItem key={state} value={state}>
+                            {state}
+                          </SelectItem>
+                        ),
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+            {errors.status && (
+              <p className="text-xs text-destructive">{errors.status.message}</p>
+            )}
           </div>
 
           <div className="space-y-3 rounded-2xl border bg-card p-5">

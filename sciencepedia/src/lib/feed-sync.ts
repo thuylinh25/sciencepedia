@@ -11,7 +11,13 @@ import {
 
 /**
  * Theo dõi feed của các nguồn khoa học chính thống, nhờ Claude biên tập lại
- * thành bài tiếng Việt rồi đăng thẳng.
+ * thành bài tiếng Việt rồi để ở DRAFT chờ thẩm định.
+ *
+ * P0-1 (kiểm toán kiến trúc 2026-12-14): module này KHÔNG bao giờ tạo
+ * PUBLISHED nữa. Bài nhập tự động thiếu entity, thiếu đủ 3 nguồn bậc 1–2,
+ * chưa fact-check, chưa người duyệt — đăng thẳng là đường bypass cổng xuất
+ * bản (`src/lib/publish-gate.ts`). Biên tập viên hoàn thiện các trường đó
+ * trong form quản trị rồi mới chuyển PUBLISHED qua cổng.
  *
  * Ba quy tắc định hình module này:
  *
@@ -20,10 +26,10 @@ import {
  *    Việt mới; câu chữ đăng lên là của Sciencepedia, và luôn dẫn nguồn về
  *    trang gốc.
  *
- * 2. **Claude hỏng thì rơi về DRAFT, không đăng bừa.** Hết quota, mô hình trả
- *    bài rỗng, không lấy được trang gốc — mọi trường hợp đều cho ra bản nháp
- *    kèm cảnh báo thay vì một bài dở trên site. Chưa đặt ANTHROPIC_API_KEY thì
- *    toàn bộ rơi về nhánh nháp, tính năng vẫn chạy chứ không chết.
+ * 2. **Mọi bài đều là DRAFT.** Claude viết được thì nháp là bài tiếng Việt
+ *    hoàn chỉnh chờ thẩm định; Claude hỏng (hết quota, bài rỗng, không lấy
+ *    được trang gốc) thì nháp kèm cảnh báo và tóm tắt gốc. Chưa đặt
+ *    ANTHROPIC_API_KEY thì toàn bộ rơi về nhánh nháp thô.
  *
  * 3. **Có hạn thời gian.** Mỗi bài tốn một lượt gọi mô hình, mà hàm serverless
  *    thì có trần thời gian chạy. Vòng lặp dừng khi hết ngân sách thay vì để
@@ -40,7 +46,7 @@ export type FeedSyncResult = {
     title: string;
     url: string;
     source: string;
-    status: "PUBLISHED" | "DRAFT";
+    status: "DRAFT";
   }[];
   skipped: number;
   errors: string[];
@@ -312,8 +318,8 @@ async function importFeed(
 
     const article = await tryRewrite(item, feed, category.name, result);
 
-    // Claude viết được thì đăng luôn; hỏng thì giữ nháp để người biên tập xử lý
-    const published = article !== null;
+    // Claude viết được hay không, bài cũng chỉ là DRAFT chờ thẩm định (P0-1)
+    const rewritten = article !== null;
     const title = article?.title ?? item.title;
 
     const slug = await freeSlug(slugify(title).slice(0, 80) || feed.id, feed.id);
@@ -322,7 +328,7 @@ async function importFeed(
       data: {
         slug,
         title,
-        titleEn: published ? item.title : null,
+        titleEn: rewritten ? item.title : null,
         summary:
           article?.summary ??
           (item.summary || item.title).slice(0, 280).replace(/\s+\S*$/, "") + "…",
@@ -331,8 +337,8 @@ async function importFeed(
           : draftBody(item, feed),
         seoKeywords: article?.seoKeywords || null,
         readingTime: article?.readingTime ?? 1,
-        status: published ? "PUBLISHED" : "DRAFT",
-        publishedAt: published ? (item.published ?? new Date()) : null,
+        status: "DRAFT",
+        publishedAt: null,
         categoryId: category.id,
         authorId,
         sources: {
@@ -352,7 +358,7 @@ async function importFeed(
       title,
       url: item.link,
       source: feed.publisher,
-      status: published ? "PUBLISHED" : "DRAFT",
+      status: "DRAFT",
     });
     imported += 1;
   }
