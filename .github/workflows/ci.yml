@@ -1,0 +1,59 @@
+name: CI
+
+# Cổng kiểm tra mã tối thiểu (kiểm toán kiến trúc 2026-12-14, P0-2):
+# typecheck + lint + test chạy tự động trên mọi PR và push vào main.
+# Trước đây ba workflow hiện có chỉ chạy pipeline nội dung / rà link /
+# visual-check tay, nên ~580 test không được cổng tự động nào chạy —
+# chất lượng dựa hoàn toàn vào kỷ luật thủ công của từng đợt.
+#
+# Không cần secret: DATABASE_URL/DIRECT_URL dưới đây là giá trị giả chỉ để
+# `prisma generate` (postinstall) qua được bước kiểm tra biến môi trường
+# trong schema; không bước nào kết nối CSDL thật.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sciencepedia
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sciencepedia/package-lock.json
+
+      # Lock file do npm 12 ở máy phát triển viết ra (xem giải thích trong
+      # content-pipeline.yml): ghim cùng một npm để `npm ci` không kết
+      # luận lệch lock.
+      - name: Dùng npm cùng phiên bản với máy phát triển
+        run: npm i -g npm@12
+
+      - name: Cài đặt
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
