@@ -28,6 +28,7 @@ import {
 } from "@/lib/galaxy-data";
 import { cn } from "@/lib/utils";
 import {
+  GlassPill,
   HideUiButton,
   PillButton,
   PillDivider,
@@ -410,10 +411,8 @@ export function MilkyWay() {
             đáy nên tấm lớn lên phía trên); tốc độ ở lại hàng dưới
             cùng nút tuỳ chọn + ẩn giao diện. Khi InfoSheet mở ở di
             động, thanh nhấc lên trên nấc peek của sheet. */}
-          <div
-            data-chrome
-            role="group"
-            aria-label={t("controlsLabel")}
+          <GlassPill
+            label={t("controlsLabel")}
             className={cn(
               "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-[#0D1730]/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
               selected && "max-lg:bottom-[5.25rem]",
@@ -603,7 +602,7 @@ export function MilkyWay() {
               onHide={chrome.hide}
               className="order-8 sm:order-none"
             />
-          </div>
+          </GlassPill>
 
           {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
         </div>
