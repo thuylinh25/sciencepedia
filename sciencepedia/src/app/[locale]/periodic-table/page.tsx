@@ -12,6 +12,10 @@ import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { FurtherReading } from "@/components/article/further-reading";
 import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 
+/** Khối Đọc thêm lấy bài từ DB (P2-4) — dựng lại theo nhịp giờ như animal-cell,
+ *  để bài mới khớp chủ đề tự hiện mà không cần deploy lại. */
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {
