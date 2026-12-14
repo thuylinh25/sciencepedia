@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { assetUrl } from "@/lib/asset";
 import {
@@ -62,6 +62,7 @@ export function AnimalCell({
   articles: Record<string, OrganelleArticle[]>;
 }) {
   const t = useTranslations("cell");
+  const locale = useLocale();
   const accentById = useMemo(
     () => Object.fromEntries(ORGANELLES.map((o) => [o.id, o.color])),
     [],
@@ -69,6 +70,8 @@ export function AnimalCell({
 
   return (
     <ModelViewerShell
+      title={t("title")}
+      scaleLabel="~10–30 µm"
       backHref="/micro-world"
       labels={{
         back: t("backToHub"),
@@ -96,6 +99,14 @@ export function AnimalCell({
           onSelect={onSelect}
         />
       )}
+      renderPeek={({ selected }) => {
+        const organelle = ORGANELLES.find((o) => o.id === selected);
+        const txt = (f: { vi: string; en: string }) =>
+          locale === "en" ? f.en : f.vi;
+        return organelle
+          ? { title: txt(organelle.name), summary: txt(organelle.function) }
+          : { title: t("panelTitle"), summary: t("selectHint") };
+      }}
       footerNote={
         <>
           {t("schematicNote")} {t("credit")}
