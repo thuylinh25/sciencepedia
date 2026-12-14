@@ -128,6 +128,7 @@ test("daylightOverlay: hoàng hôn còn ấm và đã sáng đáng kể", () => 
 test("daylightOverlay: lớp ngày đơn điệu theo độ cao Mặt Trời", () => {
   assert.ok(daylightOverlay(0).day > daylightOverlay(-6).day);
   assert.ok(daylightOverlay(-6).day > daylightOverlay(-12).day);
+});
 
 test("altitudeBand: mốc lời thường cho độ cao con trỏ", () => {
   assert.equal(altitudeBand(-3), "below");
@@ -177,7 +178,6 @@ test("needsOrientationPermission: chỉ iOS/iPadOS", () => {
     needsOrientationPermission("Mozilla/5.0 (Linux; Android 14; Pixel 8)", "Linux armv8l", 5),
     false,
   );
-});
 });
 
 test("pinchFov: mở ngón phóng to, chụm ngón thu nhỏ", () => {
