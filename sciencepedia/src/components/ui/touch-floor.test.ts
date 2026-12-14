@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { buttonVariants } from "./button";
@@ -169,5 +169,88 @@ test("ui/slider: các thanh trượt DOM đã về component dùng chung", () =>
       'type="range"',
     ),
     "climate giữ input trần có chủ đích",
+  );
+});
+
+/**
+ * Sàn chạm TOÀN CỤC (audit P2-6): quét tĩnh mọi thẻ tương tác trong
+ * `src/**` — button/a/Link/input/select/summary — và đỏ nếu một thẻ
+ * khai chiều cao dưới 44px (`h-*`/`size-*`/`min-h-*` < 11, hoặc đệm
+ * dọc `py-0…1.5` không kèm chiều cao tối thiểu) mà không có sàn
+ * `min-h-11`/`max-lg:min-h-11` (44px dưới lg, mật độ desktop giữ
+ * nguyên như luật button/chip ở trên).
+ *
+ * Ngoại lệ có chủ đích, ghi rõ tại đây thay vì im lặng bỏ qua:
+ *  - thẻ `hidden … lg:` — chỉ hiện ở desktop, nơi sàn 44px không áp;
+ *  - hộp chạm mở rộng bằng `after:-inset-2.5` quanh nút size-6
+ *    (24 + 2×10 = 44px vùng chạm, hình tròn vẽ giữ nguyên).
+ *
+ * Quét theo thẻ mở với đếm ngoặc nhọn: `onClick={() => …}` chứa `>`
+ * nên regex thẻ đơn giản sẽ cắt cụt và bỏ sót đúng những nút cần bắt.
+ */
+test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dưới lg", () => {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (entry.endsWith(".tsx")) files.push(full);
+    }
+  };
+  walk(path.join(process.cwd(), "src"));
+
+  const smallHeight = /(?<![\w:-])(?:h|size|min-h)-(?:[0-9]|10)\b/;
+  const smallPad = /(?<![\w:-])py-(?:0|0\.5|1|1\.5)\b/;
+  const violations: string[] = [];
+
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const tagStart = /<(button|Link|a|input|select|summary)\b/g;
+    let match: RegExpExecArray | null;
+    while ((match = tagStart.exec(source)) !== null) {
+      let i = match.index + match[0].length;
+      let depth = 0;
+      let quote: string | null = null;
+      while (i < source.length) {
+        const char = source[i];
+        if (quote) {
+          if (char === quote) quote = null;
+        } else if (char === '"' || char === "'" || char === "`") quote = char;
+        else if (char === "{") depth += 1;
+        else if (char === "}") depth -= 1;
+        else if (char === ">" && depth === 0) break;
+        i += 1;
+      }
+      const tag = source.slice(match.index, i + 1);
+      const classAt = tag.indexOf("className=");
+      if (classAt === -1) continue;
+      const classes = [...tag.slice(classAt).matchAll(/"([^"]*)"|`([^`]*)`/g)]
+        .map((part) => part[1] ?? part[2] ?? "")
+        .join(" ");
+
+      if (
+        classes.includes("min-h-11") ||
+        classes.includes("h-11") ||
+        classes.includes("size-11")
+      ) {
+        continue;
+      }
+      if (classes.split(/\s+/).includes("hidden") && classes.includes("lg:")) {
+        continue;
+      }
+      if (classes.includes("after:-inset-2.5")) continue;
+      if (!smallHeight.test(classes) && !smallPad.test(classes)) continue;
+
+      const line = source.slice(0, match.index).split("\n").length;
+      violations.push(
+        `${path.relative(process.cwd(), file)}:${line} <${match[1]}> ${classes.slice(0, 100)}`,
+      );
+    }
+  }
+
+  assert.deepEqual(
+    violations,
+    [],
+    `thẻ dưới sàn chạm 44px (thêm max-lg:min-h-11):\n${violations.join("\n")}`,
   );
 });

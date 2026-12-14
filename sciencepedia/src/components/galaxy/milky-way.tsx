@@ -36,6 +36,7 @@ import {
   useImmersiveChrome,
 } from "@/components/immersive/immersive-chrome";
 import { InfoSheet } from "@/components/tools/info-sheet";
+import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -298,6 +299,21 @@ export function MilkyWay() {
               <Maximize className="size-4" />
             )}
           </Button>
+
+          {/* Chọn cấu trúc bằng bàn phím (audit P2-6): đối tượng Ngân Hà
+              trước đây chỉ bấm được trên canvas. Bảng listbox này hiện
+              khi Tab tới — mũi tên di chuyển, Enter mở thẻ thông tin
+              như bấm trên cảnh. */}
+          <ObjectListboxPanel
+            label={t("objectListLabel")}
+            items={[...GALAXY_FEATURES, ...GALAXY_OBJECTS].map((item) => ({
+              id: item.id,
+              label: locale === "en" ? item.nameEn : item.name,
+              color: item.color,
+            }))}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
 
           {/* ------------------------------------------------ Bảng số liệu
             Ẩn trên màn hình hẹp: ở đó nó che mất chính mô hình. */}

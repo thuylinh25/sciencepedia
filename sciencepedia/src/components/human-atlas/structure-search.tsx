@@ -160,7 +160,7 @@ export function StructureSearch({
                 type="button"
                 onClick={() => onTogglePicked(c)}
                 aria-label={t("searchUnpick", { name })}
-                className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="max-lg:min-h-11 inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <span className="truncate">{name}</span>
                 <X aria-hidden className="size-3 shrink-0" />
@@ -256,7 +256,7 @@ export function StructureSearch({
                   onTogglePicked(concept);
                 }}
                 className={cn(
-                  "grid size-7 shrink-0 place-items-center self-center rounded-md border text-muted-foreground outline-none hover:bg-background hover:text-foreground",
+                  "max-lg:min-h-11 max-lg:min-w-11 grid size-7 shrink-0 place-items-center self-center rounded-md border text-muted-foreground outline-none hover:bg-background hover:text-foreground",
                   isPicked && "border-accent bg-accent/15 text-foreground",
                 )}
               >

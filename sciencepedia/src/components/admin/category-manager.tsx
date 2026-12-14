@@ -340,7 +340,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
                         shouldDirty: true,
                       })
                     }
-                    className="size-10 shrink-0 cursor-pointer rounded-lg border bg-transparent"
+                    className="max-lg:min-h-11 max-lg:min-w-11 size-10 shrink-0 cursor-pointer rounded-lg border bg-transparent"
                     aria-label="Màu"
                   />
                   <Input

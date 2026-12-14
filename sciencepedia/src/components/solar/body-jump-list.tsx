@@ -69,7 +69,7 @@ export function BodyJumpList({
                     ?.scrollIntoView({ behavior: "smooth", block: "center" });
                 });
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+              className="max-lg:min-h-11 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-white/80 transition-colors hover:bg-white/15 hover:text-white"
             >
               <span aria-hidden className="text-sm leading-none">
                 {BODY_SYMBOL[target.id]}

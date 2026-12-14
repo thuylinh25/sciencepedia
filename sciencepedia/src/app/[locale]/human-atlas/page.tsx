@@ -257,7 +257,7 @@ export default async function HumanAtlasPage({
                             <li key={model.id}>
                               <Link
                                 href={model.href ?? "/micro-world"}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04]"
+                                className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04]"
                               >
                                 <span
                                   aria-hidden

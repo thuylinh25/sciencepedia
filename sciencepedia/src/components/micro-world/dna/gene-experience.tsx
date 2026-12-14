@@ -85,7 +85,7 @@ export function GeneExperience() {
             aria-pressed={s.id === selected}
             onClick={() => setSelected(s.id)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              "max-lg:min-h-11 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
               s.id === selected
                 ? "border-amber-300/60 bg-amber-400/15 text-amber-200"
                 : "border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.08] hover:text-white",
@@ -228,14 +228,14 @@ export function GeneExperience() {
               key={s.id}
               type="button"
               onClick={() => setSelected(s.id)}
-              className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/[0.08]"
+              className="max-lg:min-h-11 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/[0.08]"
             >
               {s.id === "exon" ? txt(GENE_UI.exonChip) : txt(s.name)}
             </button>
           ))}
           <Link
             href="/glossary/gen"
-            className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/20"
+            className="max-lg:min-h-11 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/20"
           >
             {txt(GENE_UI.geneToProtein)}
             <ArrowRight className="size-3.5" />

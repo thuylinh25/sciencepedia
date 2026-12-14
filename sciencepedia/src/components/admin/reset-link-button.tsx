@@ -71,7 +71,7 @@ export function ResetLinkButton({ email }: { email: string }) {
             readOnly
             value={link}
             onFocus={(event) => event.currentTarget.select()}
-            className="w-full rounded-lg border bg-muted/40 px-2 py-1 font-mono text-[11px]"
+            className="max-lg:min-h-11 w-full rounded-lg border bg-muted/40 px-2 py-1 font-mono text-[11px]"
           />
           <Button
             size="icon-sm"

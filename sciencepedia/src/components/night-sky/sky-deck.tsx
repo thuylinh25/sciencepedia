@@ -122,7 +122,7 @@ export function SkyDeck({
         value={speed}
         onChange={(event) => onSpeedChange(Number(event.target.value))}
         aria-label={t("deckSpeed")}
-        className="h-10 shrink-0 cursor-pointer rounded-full border border-white/15 bg-white/10 px-1.5 text-xs font-medium text-white [&>option]:text-black lg:h-8"
+        className="max-lg:min-h-11 h-10 shrink-0 cursor-pointer rounded-full border border-white/15 bg-white/10 px-1.5 text-xs font-medium text-white [&>option]:text-black lg:h-8"
       >
         {[60, 300, 900].map((option) => (
           <option key={option} value={option}>

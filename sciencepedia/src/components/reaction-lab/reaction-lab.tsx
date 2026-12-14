@@ -49,6 +49,7 @@ import {
   BUILD_MOLECULE_CONTENT,
   BUILD_VALENCE_TEXT,
 } from "@/lib/reaction-lab/content";
+import { useObjectListbox } from "@/components/tools/object-listbox";
 import type {
   DepthLevel,
   LessonStepContent,
@@ -649,7 +650,7 @@ export function ReactionLab() {
               onClick={() => setMode(item.key)}
               aria-pressed={mode === item.key}
               className={cn(
-                "min-h-10 rounded-full px-3.5 text-[12.5px] font-medium transition-colors",
+                "max-lg:min-h-11 min-h-10 rounded-full px-3.5 text-[12.5px] font-medium transition-colors",
                 mode === item.key
                   ? "bg-cyan-400 font-semibold text-cyan-950"
                   : "text-slate-300 hover:text-white",
@@ -664,7 +665,7 @@ export function ReactionLab() {
           onClick={() => setMode("build")}
           aria-pressed={mode === "build"}
           className={cn(
-            "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-bold transition-colors",
+            "max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-bold transition-colors",
             mode === "build"
               ? "bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 shadow"
               : "border border-amber-300/50 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20",
@@ -784,7 +785,7 @@ export function ReactionLab() {
                         type="button"
                         aria-label={t("removeElement", { symbol })}
                         onClick={() => removeElement(symbol)}
-                        className="grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+                        className="max-lg:min-h-11 max-lg:min-w-11 grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
                       >
                         <Minus className="size-3" />
                       </button>
@@ -792,7 +793,7 @@ export function ReactionLab() {
                         type="button"
                         aria-label={t("addElement", { symbol })}
                         onClick={() => addElement(symbol)}
-                        className="grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+                        className="max-lg:min-h-11 max-lg:min-w-11 grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
                       >
                         <Plus className="size-3" />
                       </button>
@@ -801,7 +802,7 @@ export function ReactionLab() {
                 <button
                   type="button"
                   onClick={() => { setPresetId(null); setCounts({}); }}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-[#0D1730]/90 px-2.5 text-[12px] font-medium text-slate-300 hover:text-white"
+                  className="max-lg:min-h-11 inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-[#0D1730]/90 px-2.5 text-[12px] font-medium text-slate-300 hover:text-white"
                 >
                   <Trash2 className="size-3.5" />
                   {t("clearAll")}
@@ -815,7 +816,7 @@ export function ReactionLab() {
               <button
                 type="button"
                 onClick={() => setResetSignal((s) => s + 1)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/15 bg-[#0D1730]/85 px-2.5 text-label font-semibold text-slate-300 hover:text-white"
+                className="max-lg:min-h-11 inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/15 bg-[#0D1730]/85 px-2.5 text-label font-semibold text-slate-300 hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
                 {t("resetView")}
@@ -852,7 +853,7 @@ export function ReactionLab() {
                         type="button"
                         aria-label={t("removeElement", { symbol })}
                         onClick={() => removeLastBuildOf(symbol)}
-                        className="grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+                        className="max-lg:min-h-11 max-lg:min-w-11 grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
                       >
                         <Minus className="size-3" />
                       </button>
@@ -860,7 +861,7 @@ export function ReactionLab() {
                         type="button"
                         aria-label={t("addElement", { symbol })}
                         onClick={() => addBuildAtom(symbol)}
-                        className="grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+                        className="max-lg:min-h-11 max-lg:min-w-11 grid size-5 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
                       >
                         <Plus className="size-3" />
                       </button>
@@ -870,7 +871,7 @@ export function ReactionLab() {
                 <button
                   type="button"
                   onClick={clearBuild}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-[#0D1730]/90 px-2.5 text-[12px] font-medium text-slate-300 hover:text-white"
+                  className="max-lg:min-h-11 inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-[#0D1730]/90 px-2.5 text-[12px] font-medium text-slate-300 hover:text-white"
                 >
                   <Trash2 className="size-3.5" />
                   {t("clearAll")}
@@ -1118,6 +1119,15 @@ function ElementStrip({
     ).slice(0, 24);
   }, [search]);
 
+  // Chọn phản ứng bằng bàn phím (audit P2-6): danh mục là listbox —
+  // một điểm dừng Tab, mũi tên di chuyển, Enter nạp/bắt đầu bài học.
+  const reactionListbox = useObjectListbox({
+    count: REACTIONS.length,
+    selectedIndex: REACTIONS.findIndex(
+      (reaction) => reaction.id === activeReactionId,
+    ),
+  });
+
   return (
     <aside
       className={cn(
@@ -1162,27 +1172,31 @@ function ElementStrip({
         <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-slate-400">
           {t("catalogueHeading")}
         </h3>
-        <div className="flex flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5">
-          {REACTIONS.map((reaction) => {
+        <div
+          {...reactionListbox.containerProps}
+          aria-label={t("objectListLabel")}
+          className="flex flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5"
+        >
+          {REACTIONS.map((reaction, index) => {
             const Icon = REACTION_ICONS[reaction.id];
             const active = activeReactionId === reaction.id;
             return (
               <button
                 key={reaction.id}
                 type="button"
+                {...reactionListbox.getItemProps(index, active)}
                 onClick={() =>
                   mode === "lesson"
                     ? onStartLesson(reaction.id)
                     : onLoadReaction(reaction)
                 }
-                aria-pressed={active}
                 title={mode === "lesson" ? t("startLesson") : t("loadCatalogue")}
                 className={cn(
                   // flex-wrap: ở cột bài học hẹp (224px), hàng "Gỉ sắt"
                   // gồm icon + tên + phương trình + nhãn đơn giản hoá
                   // không vừa một dòng — phương trình tự xuống dòng
                   // thay vì bị cắt ở mép phải (báo 2026-12-09).
-                  "flex min-h-10 flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-300 transition-colors",
+                  "flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 lg:min-h-10 text-left text-[12.5px] text-slate-300 transition-colors",
                   active
                     ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                     : "border border-transparent hover:bg-white/5 hover:text-white",
@@ -1335,7 +1349,7 @@ function EducationPanel({
           onClick={() => onDepthChange(item.key)}
           aria-pressed={depth === item.key}
           className={cn(
-            "min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors",
+            "max-lg:min-h-11 min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors",
             depth === item.key
               ? "bg-cyan-800 font-semibold text-white shadow"
               : "text-slate-400 hover:text-slate-200",
@@ -1653,7 +1667,7 @@ function BondOrderControl({
           aria-pressed={value === option.order}
           onClick={() => onChange(option.order)}
           className={cn(
-            "min-h-9 rounded-md px-2.5 text-label font-semibold transition-colors",
+            "max-lg:min-h-11 min-h-9 rounded-md px-2.5 text-label font-semibold transition-colors",
             value === option.order
               ? "bg-cyan-400 text-cyan-950"
               : "text-slate-300 hover:text-white",
@@ -2099,14 +2113,14 @@ function BuildPanelBody({
             <button
               type="button"
               onClick={onCancelSelect}
-              className="min-h-9 flex-1 rounded-lg border border-white/15 px-2 text-xs font-semibold text-slate-100 hover:bg-white/5"
+              className="max-lg:min-h-11 min-h-9 flex-1 rounded-lg border border-white/15 px-2 text-xs font-semibold text-slate-100 hover:bg-white/5"
             >
               {t("buildCancelSelect")}
             </button>
             <button
               type="button"
               onClick={onRemoveSelected}
-              className="min-h-9 flex-1 rounded-lg border border-red-300/40 px-2 text-xs font-semibold text-red-200 hover:bg-red-300/10"
+              className="max-lg:min-h-11 min-h-9 flex-1 rounded-lg border border-red-300/40 px-2 text-xs font-semibold text-red-200 hover:bg-red-300/10"
             >
               {t("buildRemoveSelected")}
             </button>

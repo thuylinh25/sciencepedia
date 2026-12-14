@@ -271,6 +271,7 @@
     "allTags": "All topics"
   },
   "solar": {
+    "objectListLabel": "Choose a body with the keyboard: arrow keys to move, Enter to open",
     "title": "The Solar System",
     "stageTitle": "3D Solar System",
     "fullscreen": "Full screen",
@@ -527,6 +528,10 @@
     "reloadScene": "Reload scene",
     "errorDetails": "Technical details",
     "errorReloading": "Loading the new version…",
+    "toolLoading": "Loading the interactive model…",
+    "toolErrorHint": "This tool could not load. Try again, or head back to the catalogue to open another tool.",
+    "backToTools": "Back to the tool catalogue",
+    "adminErrorHint": "The admin page could not load. Try again, or return to the admin home.",
     "back": "Back",
     "next": "Next",
     "previous": "Previous",
@@ -583,6 +588,7 @@
     "sources": "NASA, ESA, WHO, NIH, Nature"
   },
   "galaxy": {
+    "objectListLabel": "Choose a Milky Way structure with the keyboard: arrow keys to move, Enter to open",
     "title": "The Milky Way",
     "subtitle": "Left-drag to rotate · Scroll to zoom · Right-drag (or two fingers) to pan",
     "subtitleTouch": "Drag to rotate · Pinch to zoom · Two fingers to pan",
@@ -620,6 +626,7 @@
     "millionYears": "million years"
   },
   "universe": {
+    "objectListLabel": "Choose a cosmic landmark with the keyboard: arrow keys to move, Enter to open",
     "title": "The Universe",
     "subtitle": "Drag to rotate · Scroll to zoom · The cosmic web at hundreds of millions of light-years",
     "subtitleTouch": "Drag to rotate · Pinch to zoom · The cosmic web at hundreds of millions of light-years",
@@ -1913,6 +1920,7 @@
     }
   },
   "reactionLab": {
+    "objectListLabel": "Choose a reaction with the keyboard: arrow keys to move, Enter to open",
     "title": "Chemical Reaction Lab",
     "subtitle": "Drag elements into a 3D workspace, watch electrons move and bonds form — with 9 verified reactions, each with its own step-by-step guided lesson.",
     "metaDescription": "Chemical Reaction Lab: drag elements into a 3D workspace and explore valence electrons, covalent and ionic bonds through 9 verified reactions — water, table salt, CO₂, ammonia, rust, methane combustion, water electrolysis, burning magnesium and zinc + acid.",
