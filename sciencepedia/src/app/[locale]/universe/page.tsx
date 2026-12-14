@@ -38,7 +38,7 @@ export default async function UniversePage({
   const t = await getTranslations("universe");
 
   return (
-    <div className="container-page py-8">
+    <>
       <ToolViewTracker toolId="universe" />
       <JsonLd
         data={toolJsonLd({
@@ -54,20 +54,13 @@ export default async function UniversePage({
         })}
       />
 
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        {/* Hướng dẫn theo loại con trỏ (quét mobile 2026-12-08, L10): bản
-            chuột nói "cuộn để phóng to" — trên điện thoại thao tác là chụm
-            hai ngón; bản cảm ứng hiện đúng ở thiết bị pointer: coarse. */}
-        <p className="mt-2 text-muted-foreground [@media(pointer:coarse)]:hidden">
-          {t("subtitle")}
-        </p>
-        <p className="mt-2 hidden text-muted-foreground [@media(pointer:coarse)]:block">
-          {t("subtitleTouch")}
-        </p>
-      </header>
+      {/* Sân khấu tràn viền sát mép dưới header (Linh duyệt
+          2026-12-14, mẫu Hệ Mặt Trời): H1 rút thành sr-only cho
+          SEO/trình đọc màn hình, tiêu đề nhìn thấy là chip kính góc
+          trên-trái của sân khấu trong `Universe`, kèm dòng hướng dẫn
+          theo loại con trỏ và nhãn "Dữ liệu giả lập" ở đó. Thẻ hành
+          trình ở lại luồng cuộn trong container phía dưới. */}
+      <h1 className="sr-only">{t("title")}</h1>
 
       <Universe />
 
@@ -83,7 +76,9 @@ export default async function UniversePage({
           hướng chuỗi thang bậc (trạm trước/sau + vị trí) dùng chung mọi
           trang chuỗi — trang này là trạm cuối (Vũ trụ) nên chỉ có thẻ
           "trạm trước" về Ngân Hà. */}
-      <JourneyCard current="universe" />
-    </div>
+      <div className="container-page pb-8">
+        <JourneyCard current="universe" />
+      </div>
+    </>
   );
 }

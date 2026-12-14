@@ -39,7 +39,7 @@ export default async function MilkyWayPage({
   const t = await getTranslations("galaxy");
 
   return (
-    <div className="container-page py-8">
+    <>
       <ToolViewTracker toolId="milky-way" />
       <JsonLd
         data={toolJsonLd({
@@ -55,29 +55,24 @@ export default async function MilkyWayPage({
         })}
       />
 
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        {/* Hướng dẫn theo loại con trỏ (quét mobile 2026-12-08, L10): bản
-            chuột nói "chuột phải / cuộn" — thứ không tồn tại trên điện
-            thoại; bản cảm ứng hiện đúng ở thiết bị pointer: coarse. */}
-        <p className="mt-2 text-muted-foreground [@media(pointer:coarse)]:hidden">
-          {t("subtitle")}
-        </p>
-        <p className="mt-2 hidden text-muted-foreground [@media(pointer:coarse)]:block">
-          {t("subtitleTouch")}
-        </p>
-      </header>
+      {/* Sân khấu tràn viền sát mép dưới header (Linh duyệt
+          2026-12-14, mẫu Hệ Mặt Trời): H1 rút thành sr-only cho
+          SEO/trình đọc màn hình, tiêu đề nhìn thấy là chip kính góc
+          trên-trái của sân khấu trong `MilkyWay`, kèm dòng hướng dẫn
+          theo loại con trỏ ở đó. Thang tỉ lệ + thẻ hành trình ở lại
+          luồng cuộn trong container phía dưới. */}
+      <h1 className="sr-only">{t("title")}</h1>
 
       <MilkyWay />
 
-      <ScaleLadder current="milky-way" />
+      <div className="container-page pb-8">
+        <ScaleLadder current="milky-way" />
 
-      {/* Sau bậc thang mô hình vũ trụ ở trên (thang RIÊNG của các mô
+        {/* Sau bậc thang mô hình vũ trụ ở trên (thang RIÊNG của các mô
           hình không gian): thẻ hành trình thang bậc dùng chung — trang
           này là trạm Ngân Hà (xem `components/journey-card.tsx`). */}
-      <JourneyCard current="milkyway" />
-    </div>
+        <JourneyCard current="milkyway" />
+      </div>
+    </>
   );
 }
