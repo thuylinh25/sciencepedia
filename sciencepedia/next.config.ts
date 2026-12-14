@@ -47,8 +47,9 @@ const nextConfig: NextConfig = {
       // một nguồn sự thật, nên đổi sang tên miền riêng không thể quên mở cổng
       // ở đây rồi ngồi đoán vì sao `next/image` trả 400.
       { protocol: "https", hostname: ASSET_HOST },
-      // Supabase Storage — ảnh bài viết và ảnh danh mục do biên tập tải lên.
-      // Chỉ mở đúng đường dẫn public object, không mở cả domain.
+      // Supabase Storage — bucket CŨ: ảnh mới đã sang R2, nhưng URL cũ còn
+      // trỏ vào đây (xem trang privacy) nên cổng này giữ tới khi chắc chắn
+      // không còn URL nào dùng. Chỉ mở đúng đường dẫn public object.
       {
         protocol: "https",
         hostname: "*.supabase.co",

@@ -7,8 +7,6 @@
 #   docker build \
 #     --build-arg DATABASE_URL="postgresql://...6543/postgres?pgbouncer=true&connection_limit=10" \
 #     --build-arg NEXT_PUBLIC_SITE_URL="https://sciencepedia.vn" \
-#     --build-arg NEXT_PUBLIC_SUPABASE_URL="https://<ref>.supabase.co" \
-#     --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="sb_publishable_..." \
 #     -t sciencepedia .
 
 FROM node:22-alpine AS base
@@ -35,15 +33,11 @@ ARG DATABASE_URL
 ARG DIRECT_URL
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_SITE_NAME="Sciencepedia"
-ARG NEXT_PUBLIC_SUPABASE_URL
-ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 ENV DATABASE_URL=$DATABASE_URL \
     DIRECT_URL=$DIRECT_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME \
-    NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY \
     NEXT_OUTPUT_STANDALONE=true \
     NEXT_TELEMETRY_DISABLED=1
 
