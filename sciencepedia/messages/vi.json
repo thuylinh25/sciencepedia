@@ -8,6 +8,7 @@
   "nav": {
     "home": "Trang chủ",
     "explore": "Khám phá",
+    "glossary": "Từ điển thuật ngữ",
     "articles": "Bài viết",
     "categories": "Danh mục",
     "cosmos": "Vũ trụ",
@@ -147,6 +148,7 @@
     "noFullDef": "Mục từ này chưa có định nghĩa đầy đủ.",
     "loadError": "Không tải được chi tiết thuật ngữ.",
     "related": "Bài viết dùng thuật ngữ này",
+    "entityConcept": "Khái niệm trong đồ thị tri thức:",
     "imageCredit": "Ảnh: {credit}",
     "explainSimply": "Giải thích dễ hiểu",
     "explainAgain": "Giải thích cách khác",

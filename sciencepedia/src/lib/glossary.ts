@@ -35,6 +35,12 @@ export type GlossaryDetail = {
   category: string | null;
   image: { src: string; srcSet?: string; credit: string | null } | null;
   related: { slug: string; title: string }[];
+  /**
+   * Khái niệm trong knowledge graph mà mục từ nối vào (entityId), kèm bài
+   * trình bày khái niệm đó nếu đã có. Null khi mục từ chưa được nối —
+   * phần lớn mục từ hiện ở trạng thái này (kiểm toán 2026-12-14, P1-4).
+   */
+  entity: { name: string; articleSlug: string | null } | null;
   updatedAt: string;
 };
 

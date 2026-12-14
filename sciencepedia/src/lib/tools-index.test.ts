@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { SITE_TOOLS, SITE_TOOLS_BY_FIELD, TOOL_FIELDS } from "./site-tools";
+import {
+  ROOT_CATEGORY_SLUGS,
+  SITE_TOOLS,
+  SITE_TOOLS_BY_FIELD,
+  TOOL_FIELDS,
+  TOOL_FIELD_CATEGORIES,
+} from "./site-tools";
 import { TOOL_GROUPS } from "./tools-index";
 
 /**
@@ -110,6 +116,29 @@ test("mọi công cụ có thẻ trang chủ mang mô tả (cardId) và đúng l
     for (const tool of group.tools) {
       assert.ok(tool.cardId, `${tool.href} thiếu cardId — không có mô tả để hiển thị`);
       assert.equal(tool.field, group.field);
+    }
+  }
+});
+
+/**
+ * Ánh xạ lĩnh vực công cụ ↔ danh mục gốc (kiểm toán kiến trúc 2026-12-14,
+ * P1-7): mọi lĩnh vực phải có ánh xạ, mọi slug phải là danh mục gốc thật,
+ * không danh mục nào bị hai lĩnh vực giành nhau. Hai danh mục chưa có
+ * công cụ (vat-ly, cong-nghe-va-ky-thuat) được phép vắng — đó là khoảng
+ * trống đã ghi rõ, không phải lệch lặng lẽ.
+ */
+test("ánh xạ lĩnh vực công cụ ↔ danh mục gốc đầy đủ và không chồng chéo", () => {
+  const mapped: string[] = [];
+  for (const field of TOOL_FIELDS) {
+    const categories = TOOL_FIELD_CATEGORIES[field.id];
+    assert.ok(categories.length > 0, `lĩnh vực ${field.id} chưa ánh xạ danh mục`);
+    for (const slug of categories) {
+      assert.ok(
+        (ROOT_CATEGORY_SLUGS as readonly string[]).includes(slug),
+        `${slug} không phải danh mục gốc`,
+      );
+      assert.ok(!mapped.includes(slug), `${slug} bị ánh xạ hai lần`);
+      mapped.push(slug);
     }
   }
 });
