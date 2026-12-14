@@ -9,7 +9,7 @@ import {
   getUntranslatedSlugs,
 } from "@/server/queries";
 import { getGlossarySlugs } from "@/server/glossary";
-import { TOOL_SITEMAP_ENTRIES } from "@/lib/sitemap-tools";
+import { MODEL_SITEMAP_ENTRIES, TOOL_SITEMAP_ENTRIES } from "@/lib/sitemap-tools";
 
 /**
  * Sinh cả hai bản ngôn ngữ cho mỗi đường dẫn, kèm hreflang alternates.
@@ -82,36 +82,19 @@ function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Site
       entry(href, { changeFrequency, priority }),
     ),
 
-    /* Trang vệ tinh của hub Thế giới vi mô: không đứng một mình trong
-       registry công cụ nên vẫn liệt kê tay ở đây và ngay dưới. */
-    ...entry("/animal-cell", { changeFrequency: "monthly", priority: 0.7 }),
-    ...entry("/micro-world/red-blood-cell", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/neuron", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/cardiac-muscle", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/skeletal-muscle", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/smooth-muscle", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/sperm", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/white-blood-cell", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/platelet", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/lymphocyte", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/monocyte", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/eosinophil", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/basophil", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/macrophage", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/rod-cell", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/osteocyte", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/egg-cell", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/dna", { changeFrequency: "monthly", priority: 0.6 }),
+    /* Mục lục công cụ theo lĩnh vực. Từng vắng mặt trong sitemap dù là
+       cửa vào chính của 13 công cụ (kiểm toán kiến trúc 2026-12-14, P1-1)
+       — trong khi `/models` ở dưới thì có mặt. */
+    ...entry("/tools", { changeFrequency: "weekly", priority: 0.8 }),
+
+    /* 32 mô hình Thế giới vi mô — suy ra từ `MICRO_MODELS` qua
+       `MODEL_SITEMAP_ENTRIES`, KHÔNG chép tay nữa: bản chép tay thiếu
+       5 mô hình mới nhất. Chỉ `/micro-world/chromosome` (route vệ tinh
+       ngoài registry mô hình) và `/models` còn liệt kê tay ngay dưới. */
+    ...MODEL_SITEMAP_ENTRIES.flatMap(({ href, changeFrequency, priority }) =>
+      entry(href, { changeFrequency, priority }),
+    ),
     ...entry("/micro-world/chromosome", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/hemoglobin", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/insulin", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/antibody", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/spike-protein", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/ribosome", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/atp-synthase", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/nucleosome", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/astrocyte", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/micro-world/oligodendrocyte", { changeFrequency: "monthly", priority: 0.6 }),
     ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
     /* Liên hệ: ưu tiên thấp, gần như không đổi, nhưng phải có mặt vì nó là
