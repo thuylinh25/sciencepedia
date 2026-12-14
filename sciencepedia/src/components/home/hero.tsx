@@ -1,8 +1,10 @@
 import { useTranslations } from "next-intl";
 import { Sparkles } from "lucide-react";
 
+import type { Locale } from "@/i18n/routing";
 import { assetUrl } from "@/lib/asset";
 import { AssetImage } from "@/components/ui/asset-image";
+import { SearchHeroForm } from "@/components/search/search-hero-form";
 
 /**
  * Hero: tiêu đề + một câu giới thiệu. (Dòng thang kích thước từng
@@ -14,13 +16,16 @@ import { AssetImage } from "@/components/ui/asset-image";
  * redesign Bento 2026-12-07) đã bị LINH BỎ hẳn chiều 2026-12-07 bằng
  * ảnh chụp khoanh đỏ, chỉ vài giờ sau khi lên live. Đừng lắp lại: các
  * con số đó vẫn tới được ở chính các trang công cụ và hub tương ứng,
- * hero chỉ còn tiêu đề, một câu giới thiệu và chip thang. Nút "Khám
- * phá ngay" của brief 2026-12-04 cũng đã bị bỏ ngay khi thấy bản thật;
- * hero không nút, không số là trạng thái Linh chốt.
+ * hero chỉ còn tiêu đề và một câu giới thiệu. Nút "Khám phá ngay" của
+ * brief 2026-12-04 cũng đã bị bỏ ngay khi thấy bản thật; hero không
+ * hàng nút, không số vẫn là trạng thái Linh chốt.
  *
- * Ô tìm kiếm vẫn ở header (đứng trên MỌI trang); hàng chip lĩnh vực bị
- * bỏ hẳn 2026-12-04 — lĩnh vực tới được qua menu Khám phá, mục "Duyệt
- * theo lĩnh vực" ở dưới và trang Danh mục.
+ * Ngoại lệ duy nhất (audit P2-1, chủ sản phẩm chỉ đạo 2026-12-14):
+ * hero có MỘT hành động — ô tìm kiếm (`SearchHeroForm`). Kiểm toán
+ * chỉ ra hero không hành động là cửa vào chính bị thiếu cho người mới;
+ * ô tìm kiếm không phải hàng lựa chọn nên không phá kết luận cũ. Hàng
+ * chip lĩnh vực vẫn bị bỏ hẳn từ 2026-12-04 — lĩnh vực tới được qua
+ * menu Khám phá, mục "Duyệt theo lĩnh vực" ở dưới và trang Danh mục.
  *
  * ## Không còn framer-motion (Major #5, 2026-12-09)
  *
@@ -38,7 +43,7 @@ import { AssetImage } from "@/components/ui/asset-image";
  * cuộn-hiện bên dưới hero qua `components/motion/reveal` — ngoài phạm
  * vi lượt này).
  */
-export function Hero() {
+export function Hero({ locale }: { locale: Locale }) {
   const t = useTranslations("home");
 
   return (
@@ -282,12 +287,18 @@ export function Hero() {
               trình kích thước ngay dưới hero vẫn là mục lục thang
               bậc duy nhất của trang. */}
 
-          {/* Lịch sử của khoảng trống này (đã rút gọn): bốn lượt thử lấp
-              nó — nút lớn, chip, card công cụ, thẻ nội dung động — đều bị
-              gỡ, và kết luận cũ là hero không chịu thêm tầng lựa chọn nào.
-              Bản hiện tại khác ở chỗ nó KHÔNG thêm lựa chọn: một nút cuộn
-              xuống đúng mục đã liệt kê sẵn bên dưới + ba con số tự tính.
-              Nếu sau này lại gỡ, hãy gỡ cả ghi chú này. */}
+          {/* Hành động duy nhất của hero (audit P2-1): ô tìm kiếm.
+              Lịch sử khoảng trống này: bốn lượt thử lấp nó — nút lớn,
+              chip, card công cụ, thẻ nội dung động — đều bị gỡ vì hero
+              không chịu thêm tầng LỰA CHỌN. Tìm kiếm không thêm lựa
+              chọn, nó nhận ý định người đọc đã có sẵn; khám phá theo
+              thang kích thước vẫn là thanh hành trình ngay dưới. */}
+          <div
+            className="animate-hero-rise mt-7"
+            style={{ animationDelay: "240ms" }}
+          >
+            <SearchHeroForm locale={locale} />
+          </div>
         </div>
       </div>
     </section>

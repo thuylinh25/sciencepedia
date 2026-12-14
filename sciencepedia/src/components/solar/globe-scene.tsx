@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -314,78 +315,80 @@ export function GlobeScene({
   const reducedMotion = usePrefersReducedMotion();
 
   return (
-    <Canvas
-      camera={{ position: [0, 0.5, distance], fov: 42 }}
-      dpr={[1, 2]}
-      /**
-       * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
-       *
-       * Hành trình thu phóng đặt `transform: scale` lên đúng div bọc canvas để
-       * hoà mờ giữa hai cấp. getBoundingClientRect() tính cả transform, nên lúc
-       * mount canvas đo được kích thước đã bị thu nhỏ rồi giữ nguyên cỡ đó —
-       * kết quả là cảnh 3D nằm gọn ở góc trên trái, chừa hai dải đen. offsetSize
-       * đọc kích thước bố cục thật, không bị transform làm sai.
-       */
-      resize={{ offsetSize: true }}
-      gl={{ alpha: transparent }}
-    >
-      {!transparent && <color attach="background" args={["#05070f"]} />}
+    <SceneErrorBoundary name="planet-globe">
+      <Canvas
+        camera={{ position: [0, 0.5, distance], fov: 42 }}
+        dpr={[1, 2]}
+        /**
+         * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
+         *
+         * Hành trình thu phóng đặt `transform: scale` lên đúng div bọc canvas để
+         * hoà mờ giữa hai cấp. getBoundingClientRect() tính cả transform, nên lúc
+         * mount canvas đo được kích thước đã bị thu nhỏ rồi giữ nguyên cỡ đó —
+         * kết quả là cảnh 3D nằm gọn ở góc trên trái, chừa hai dải đen. offsetSize
+         * đọc kích thước bố cục thật, không bị transform làm sai.
+         */
+        resize={{ offsetSize: true }}
+        gl={{ alpha: transparent }}
+      >
+        {!transparent && <color attach="background" args={["#05070f"]} />}
 
-      {/* Trường sao nền, mật độ thấp.
+        {/* Trường sao nền, mật độ thấp.
 
-          Nền phẳng một màu làm hành tinh trôi trong hư không và mất hẳn cảm
-          giác xa gần. Vài trăm điểm sáng mờ đủ để mắt có mốc, và vì chúng nằm
-          ở bán kính rất lớn nên chúng gần như đứng yên khi người xem xoay —
-          đúng như bầu trời thật.
+            Nền phẳng một màu làm hành tinh trôi trong hư không và mất hẳn cảm
+            giác xa gần. Vài trăm điểm sáng mờ đủ để mắt có mốc, và vì chúng nằm
+            ở bán kính rất lớn nên chúng gần như đứng yên khi người xem xoay —
+            đúng như bầu trời thật.
 
-          `count` cố tình thấp và `saturation={0}` để sao trắng chứ không màu
-          mè: đây là nền, không phải nội dung. `speed` rất chậm vì một trường
-          sao lấp lánh nhanh sẽ tranh chú ý với chính hành tinh. */}
-      {showStars && (
-        <Stars
-          radius={90}
-          depth={45}
-          count={700}
-          factor={2.6}
-          saturation={0}
-          fade
-          speed={reducedMotion ? 0 : 0.25}
-        />
-      )}
+            `count` cố tình thấp và `saturation={0}` để sao trắng chứ không màu
+            mè: đây là nền, không phải nội dung. `speed` rất chậm vì một trường
+            sao lấp lánh nhanh sẽ tranh chú ý với chính hành tinh. */}
+        {showStars && (
+          <Stars
+            radius={90}
+            depth={45}
+            count={700}
+            factor={2.6}
+            saturation={0}
+            fade
+            speed={reducedMotion ? 0 : 0.25}
+          />
+        )}
 
-      {/* Mặt Trời tự sáng nên không cần đèn; các thiên thể khác lấy sáng từ
-          một nguồn lệch bên để thấy được đường phân giới ngày–đêm. */}
-      {!body.emissive && (
-        <>
-          {/* Ambient nhích 0,22 → 0,30 và thêm một đèn phụ rất yếu chiếu
-              ngược hướng đèn chính.
+        {/* Mặt Trời tự sáng nên không cần đèn; các thiên thể khác lấy sáng từ
+            một nguồn lệch bên để thấy được đường phân giới ngày–đêm. */}
+        {!body.emissive && (
+          <>
+            {/* Ambient nhích 0,22 → 0,30 và thêm một đèn phụ rất yếu chiếu
+                ngược hướng đèn chính.
 
-              Mục đích là nửa ĐÊM vẫn đọc ra hình cầu thay vì tan vào nền đen.
-              Dùng đèn phụ chứ không chỉ nâng ambient: ambient nâng đều cả hai
-              nửa nên nó làm nhạt luôn đường phân giới ngày–đêm — thứ đắt nhất
-              trong cảnh này. Một đèn hướng ngược lại chỉ vuốt sáng phần rìa
-              của nửa tối, giữ nguyên chỗ giao nhau.
+                Mục đích là nửa ĐÊM vẫn đọc ra hình cầu thay vì tan vào nền đen.
+                Dùng đèn phụ chứ không chỉ nâng ambient: ambient nâng đều cả hai
+                nửa nên nó làm nhạt luôn đường phân giới ngày–đêm — thứ đắt nhất
+                trong cảnh này. Một đèn hướng ngược lại chỉ vuốt sáng phần rìa
+                của nửa tối, giữ nguyên chỗ giao nhau.
 
-              0,30 và 0,32 là mức giữ được đường phân giới còn nhìn rõ. Nâng
-              nữa thì hành tinh bắt đầu trông như được chiếu đèn phòng chụp. */}
-          <ambientLight intensity={0.3} />
-          <directionalLight position={[4, 1.5, 3]} intensity={2.6} />
-          <directionalLight position={[-5, -1.5, -3]} intensity={0.32} />
-        </>
-      )}
+                0,30 và 0,32 là mức giữ được đường phân giới còn nhìn rõ. Nâng
+                nữa thì hành tinh bắt đầu trông như được chiếu đèn phòng chụp. */}
+            <ambientLight intensity={0.3} />
+            <directionalLight position={[4, 1.5, 3]} intensity={2.6} />
+            <directionalLight position={[-5, -1.5, -3]} intensity={0.32} />
+          </>
+        )}
 
-      <Body body={body} spinning={spinning} />
+        <Body body={body} spinning={spinning} />
 
-      {interactive && (
-        <OrbitControls
-          enablePan
-          minDistance={Math.min(1.15, distance * 0.9)}
-          maxDistance={7}
-          zoomSpeed={0.6}
-          rotateSpeed={0.5}
-          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
-        />
-      )}
-    </Canvas>
+        {interactive && (
+          <OrbitControls
+            enablePan
+            minDistance={Math.min(1.15, distance * 0.9)}
+            maxDistance={7}
+            zoomSpeed={0.6}
+            rotateSpeed={0.5}
+            touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+          />
+        )}
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

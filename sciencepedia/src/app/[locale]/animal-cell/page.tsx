@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import {
   ORGANELLES,
   ORGANELLE_ARTICLE_SLUGS,

@@ -1,36 +1,17 @@
 "use client";
 
-import {
-  Component,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { assetUrl } from "@/lib/asset";
 import { modelAssetKey } from "@/lib/glb-assets";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { cn } from "@/lib/utils";
 
 const HubCardScene = dynamic(
   () => import("./hub-card-scene").then((mod) => mod.HubCardScene),
   { ssr: false },
 );
-
-/** Sập khung 3D (WebGL lỗi, tải hỏng) thì im lặng giữ nguyên ảnh tĩnh. */
-class SceneBoundary extends Component<
-  { children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 /**
  * Lớp 3D sống phủ lên ảnh tĩnh của thẻ hub (yêu cầu của Linh 2026-12-04:
@@ -120,8 +101,10 @@ export function HubCard3D({
         }
       }}
     >
+      {/* Boundary im lặng dùng chung (P1-6): bắt cả lỗi tải chunk
+          cảnh lẫn lỗi render — ảnh tĩnh ở dưới cứ thế ở lại. */}
       {mounted && (
-        <SceneBoundary>
+        <SceneErrorBoundary name="hub-card" silent>
           <HubCardScene
             url={assetUrl(modelAssetKey(modelId))}
             active={inView}
@@ -129,7 +112,7 @@ export function HubCard3D({
             initialRotationY={initialRotationY}
             onReady={() => setReady(true)}
           />
-        </SceneBoundary>
+        </SceneErrorBoundary>
       )}
     </div>
   );

@@ -43,7 +43,7 @@ region Supabase thì sửa lại chỗ này.
 
 ## 3. Biến môi trường
 
-Danh sách trong yêu cầu ban đầu **thiếu 4 biến bắt buộc** — không có chúng thì
+Danh sách trong yêu cầu ban đầu **thiếu vài biến bắt buộc** — không có chúng thì
 build đổ ngay hoặc đăng nhập không hoạt động. Đây là danh sách đầy đủ:
 
 ### Bắt buộc
@@ -54,9 +54,6 @@ build đổ ngay hoặc đăng nhập không hoạt động. Đây là danh sác
 | `DIRECT_URL` | Supabase → Database → **Direct connection (5432)**. `prisma migrate deploy` cần cái này. |
 | `AUTH_SECRET` | `openssl rand -base64 32`. Thiếu là NextAuth không chạy. |
 | `NEXT_PUBLIC_SITE_URL` | `https://<project>.vercel.app`. Ảnh hưởng canonical, sitemap, OG image. |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → API. **Không** thêm tiền tố `NEXT_PUBLIC_`. |
 
 ### Tuỳ chọn
 
@@ -67,7 +64,6 @@ build đổ ngay hoặc đăng nhập không hoạt động. Đây là danh sác
 | `OPENROUTER_API_KEY` | Không có dự phòng khi Gemini hết quota |
 | `OPENROUTER_MODELS` | Mặc định `z-ai/glm-5.2:free,minimax/minimax-m3:free,google/gemma-4-31b-it:free` |
 | `MEILISEARCH_HOST` | **Bỏ trống trên Vercel.** Tự dùng Postgres FTS. |
-| `SUPABASE_STORAGE_BUCKET` | Mặc định `article-images` |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | Ẩn nút đăng nhập GitHub |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Ẩn nút đăng nhập Google |
 | `NEXT_PUBLIC_SITE_NAME` | Mặc định `Sciencepedia` |
@@ -115,7 +111,6 @@ DATABASE_URL="postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.co
 
 ```bash
 # Chạy từ máy local, trỏ vào Supabase production
-npm run storage:setup   # tạo bucket ảnh (chạy một lần)
 npm run db:seed         # dữ liệu mẫu — bỏ qua nếu tự nhập nội dung
 ```
 

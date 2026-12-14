@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { ASSET_BASE_URL } from "@/lib/asset";
 import { pick } from "@/lib/i18n-content";

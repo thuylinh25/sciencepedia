@@ -11,7 +11,7 @@
  *
  * Sự cố 2026-09-11: 4/5 ảnh bìa trang chủ trả NoSuchKey mà không nơi nào
  * báo — trang vẫn vẽ ô trống lặng lẽ. `check-covers.ts` ra đời từ đó
- * nhưng chỉ nhìn CSDL: ảnh trong cấu hình thẻ (SITE_TOOLS/EXPLORE_TOOLS),
+ * nhưng chỉ nhìn CSDL: ảnh trong cấu hình thẻ (registry SITE_TOOLS + CARDS),
  * og:image của trang công cụ, hay ảnh một trang bất kỳ trỏ tới đều nằm
  * ngoài tầm của nó, và nó không chạy theo lịch nên chỉ ai nhớ mới chạy.
  *
@@ -28,8 +28,7 @@
  */
 import { assetKey } from "../src/lib/asset";
 import { assetSrcSet } from "../src/lib/image-variants";
-import { EXPLORE_TOOLS } from "../src/lib/models";
-import { SITE_TOOLS } from "../src/lib/site-tools";
+import { TOOL_CARDS } from "../src/lib/tools-index";
 
 const USER_AGENT =
   "SciencepediaImageLinkCheck/1.0 (+https://sciencepedia-sciencepedia.vercel.app)";
@@ -134,14 +133,12 @@ async function main() {
     found.set(url, entry);
   };
 
-  // 1) Ảnh khai trong cấu hình thẻ ở mã nguồn (không cần mạng)
-  const configured = [...SITE_TOOLS, ...EXPLORE_TOOLS] as {
-    id?: string;
-    href?: string;
-    image?: string;
-  }[];
-  for (const tool of configured) {
-    if (tool.image) add(tool.image, `config:${tool.id ?? tool.href ?? "?"}`);
+  // 1) Ảnh khai trong cấu hình thẻ ở mã nguồn (không cần mạng):
+  //    TOOL_CARDS nối registry SITE_TOOLS với thẻ CARDS — đủ 13 công
+  //    cụ (bản cũ đọc EXPLORE_TOOLS nên sót ba mô hình quy mô vũ trụ;
+  //    danh sách đó đã xoá ở P1-2).
+  for (const tool of TOOL_CARDS) {
+    add(tool.image, `config:${tool.href}`);
   }
 
   // 2) Sitemap của site đang chạy → từng trang → og:image + <img>

@@ -50,14 +50,12 @@ docker compose up -d
 cp .env.example .env
 #    → DATABASE_URL  : Connection string → Transaction pooler (cổng 6543)
 #    → DIRECT_URL    : Connection string → Direct connection (cổng 5432)
-#    → NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY: Project Settings → API
 #    → AUTH_SECRET   : openssl rand -base64 32
 #    → GEMINI_API_KEY nếu muốn dùng trợ lý AI (https://aistudio.google.com/apikey)
 
 # 4. Cài đặt và khởi tạo
 npm install
 npm run db:migrate     # dùng DIRECT_URL, tạo bảng trên Supabase
-npm run storage:setup  # tạo bucket ảnh + kiểm tra quyền ghi/đọc
 npm run db:seed        # admin + danh mục + bài viết mẫu + đẩy lên Meilisearch
 
 # 5. Chạy
@@ -217,11 +215,11 @@ Trả về `{ id, url, path, alt }`. `url` là public URL, lưu thẳng vào `Ar
 Nguyên tắc quyền:
 
 - Bucket **công khai để đọc** — ảnh bài viết phải hiện với mọi khách truy cập.
-- **Mọi thao tác ghi đi qua server**, dùng `SUPABASE_SERVICE_ROLE_KEY` trong `/api/upload`,
-  và endpoint đó yêu cầu quyền `EDITOR` trở lên. Không có policy ghi nào cho `anon`, nên
-  client không thể ghi thẳng vào bucket.
+- **Mọi thao tác ghi đi qua server** (`/api/upload` → Cloudflare R2, xem
+  `src/lib/storage.ts`), và endpoint đó yêu cầu quyền `EDITOR` trở lên — client
+  không có khoá ghi nào để ghi thẳng vào bucket.
 - `src/lib/storage.ts` được đánh dấu `server-only`: lỡ import từ Client Component thì build
-  báo lỗi thay vì âm thầm đưa service role key vào bundle trình duyệt.
+  báo lỗi thay vì âm thầm đưa khoá R2 vào bundle trình duyệt.
 
 Đường dẫn file có dạng `articles/2026/09/<slug>-<random>.<ext>` — chia theo tháng để một
 thư mục không phình lên hàng chục nghìn file, và tên có phần ngẫu nhiên nên ảnh là bất biến,
@@ -342,8 +340,7 @@ Checklist trước khi lên production:
 - [ ] `NEXT_PUBLIC_SITE_URL` trỏ đúng domain thật (ảnh hưởng canonical, sitemap, OG)
 - [ ] `DATABASE_URL` dùng pooler 6543 + `pgbouncer=true` + `connection_limit=5`
 - [ ] `DIRECT_URL` chỉ đặt ở nơi chạy migration, không cần trong runtime của app
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` là biến server (không có tiền tố `NEXT_PUBLIC_`)
-- [ ] Đã chạy `supabase/storage-setup.sql`; kiểm tra bucket không có policy ghi cho `anon`
+- [ ] `CLOUDFLARE_R2_SECRET_ACCESS_KEY` là biến server (không có tiền tố `NEXT_PUBLIC_`)
 - [ ] Bật Point-in-Time Recovery hoặc lịch backup cho project Supabase
 - [ ] `MEILI_MASTER_KEY` mạnh; client chỉ dùng khoá search-only nếu gọi trực tiếp
 - [ ] Đổi mật khẩu tài khoản seed
@@ -361,7 +358,6 @@ Checklist trước khi lên production:
 | `npm run lint` | ESLint |
 | `npm run db:studio` | Mở Prisma Studio |
 | `npm run db:seed` | Nạp lại dữ liệu mẫu |
-| `npm run storage:setup` | Tạo/cập nhật bucket ảnh trên Supabase Storage |
 | `npm run search:reindex` | Nạp lại Meilisearch |
 | `npm run import:notion` | Nhập từ Notion |
 

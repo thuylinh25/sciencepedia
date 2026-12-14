@@ -42,7 +42,7 @@ export const TOOL_SITEMAP_ENTRIES: readonly {
  * `/animal-cell` là thẻ mở đầu của hub, giữ priority 0.7 như bản chép
  * tay cũ; các mô hình còn lại 0.6. `/micro-world/chromosome` KHÔNG nằm
  * trong `MICRO_MODELS` (route vệ tinh riêng) nên vẫn liệt kê tay trong
- * `sitemap.ts` cùng `/models`.
+ * `sitemap.ts`.
  */
 export const MODEL_SITEMAP_ENTRIES: readonly {
   href: string;

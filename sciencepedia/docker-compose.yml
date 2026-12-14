@@ -1,4 +1,4 @@
-# PostgreSQL và Storage do Supabase cung cấp (dịch vụ ngoài), nên compose này
+# PostgreSQL do Supabase cung cấp, ảnh ở Cloudflare R2 (dịch vụ ngoài), nên compose này
 # chỉ chạy Meilisearch — thành phần duy nhất cần tự vận hành khi phát triển.
 #
 # Muốn chạy toàn bộ Supabase ở máy local thì dùng Supabase CLI thay vì file này:

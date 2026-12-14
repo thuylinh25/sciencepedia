@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { checkCronSecret } from "@/lib/cron-secret";
 import { revalidateArticles } from "@/server/revalidate-articles";
 
 export const runtime = "nodejs";
@@ -43,16 +44,19 @@ const SLUG = /^[a-z0-9-]{1,200}$/;
 const MAX_SLUGS = 100;
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
+  const check = checkCronSecret(
+    request.headers.get("authorization"),
+    process.env.CRON_SECRET,
+  );
 
-  if (!secret) {
+  if (check === "missing-secret") {
     return Response.json(
       { error: "Chưa đặt CRON_SECRET nên không cho revalidate" },
       { status: 503 },
     );
   }
 
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (check !== "ok") {
     return Response.json({ error: "Không được phép" }, { status: 401 });
   }
 

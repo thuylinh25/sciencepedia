@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-import { isToolViewId } from "@/lib/models";
+import { isToolViewId } from "@/lib/site-tools";
 import { incrementToolViews } from "@/server/queries";
 import { rateLimit } from "@/lib/rate-limit";
 

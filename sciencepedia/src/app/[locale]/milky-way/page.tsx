@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import { JourneyCard } from "@/components/journey-card";
 import { ScaleLadder } from "@/components/models/scale-ladder";
 import { MilkyWay } from "@/components/galaxy/milky-way";

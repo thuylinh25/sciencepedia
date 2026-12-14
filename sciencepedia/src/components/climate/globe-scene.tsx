@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -217,29 +218,31 @@ export function GlobeScene(props: {
   };
 
   return (
-    <Canvas
-      camera={{ position: [0, 0.6, 2.9], fov: 42 }}
-      dpr={[1, 2]}
-      gl={{ antialias: true }}
-    >
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[5, 3, 5]} intensity={1.1} />
-      <Suspense fallback={null}>
-        <Earth {...props} spin={spin} />
-      </Suspense>
-      <CameraFit controls={controls} />
-      <OrbitControls
-        ref={controls}
-        enablePan={false}
-        enableDamping
-        dampingFactor={0.08}
-        rotateSpeed={0.55}
-        zoomSpeed={0.55}
-        minDistance={1.55}
-        maxDistance={MAX_DISTANCE}
-        onStart={handleStart}
-        onEnd={handleEnd}
-      />
-    </Canvas>
+    <SceneErrorBoundary name="earth-climate">
+      <Canvas
+        camera={{ position: [0, 0.6, 2.9], fov: 42 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+      >
+        <ambientLight intensity={1.15} />
+        <directionalLight position={[5, 3, 5]} intensity={1.1} />
+        <Suspense fallback={null}>
+          <Earth {...props} spin={spin} />
+        </Suspense>
+        <CameraFit controls={controls} />
+        <OrbitControls
+          ref={controls}
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.08}
+          rotateSpeed={0.55}
+          zoomSpeed={0.55}
+          minDistance={1.55}
+          maxDistance={MAX_DISTANCE}
+          onStart={handleStart}
+          onEnd={handleEnd}
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

@@ -9,13 +9,13 @@ Cập nhật: 2026-09-02
 
 ## Truy cập dữ liệu
 
-**Prisma, không phải Supabase client.** Supabase chỉ dùng cho Storage. Không viết
-truy vấn bảng bằng `@supabase/supabase-js`.
+**Prisma, không phải Supabase client.** Supabase chỉ còn là PostgreSQL host;
+ảnh ở Cloudflare R2. `@supabase/supabase-js` đã gỡ khỏi dependencies (2026-12-14).
 
 `DATABASE_URL` trỏ Transaction pooler (6543), `DIRECT_URL` trỏ Direct connection
 (5432). `prisma migrate deploy` cần `DIRECT_URL` — pooler không chạy migration được.
 
-`SUPABASE_SERVICE_ROLE_KEY` chỉ được import trong module có `import "server-only"`.
+Khoá ghi R2 (`CLOUDFLARE_R2_SECRET_ACCESS_KEY`) chỉ đọc trong module có `import "server-only"` (`src/lib/storage.ts`).
 
 ---
 
@@ -1525,7 +1525,7 @@ Production deploy từ `main`. Xem `docs/process/` cho quy trình phát hành.
 | Kho | Chứa gì | Vì sao ở đó |
 |---|---|---|
 | **Cloudflare R2** | Toàn bộ ảnh tĩnh: hero, bìa thiên thể, ô "khám phá", và bìa tự vẽ của bài khái niệm | 50 tệp, ~5,4 MB, gần như không đổi. Để trong `public/` thì mỗi deploy đóng gói lại toàn bộ và mọi lượt tải tính vào băng thông Vercel. R2 **không tính phí egress**. |
-| **Supabase Storage** | Không còn ảnh mới nào. Bucket cũ giữ lại vì `npm run covers:mirror` đã sao hết sang R2, nhưng chưa xoá | Xoá bucket là thao tác một chiều; để đó tới khi chắc chắn không còn URL nào trỏ vào. `scripts/setup-storage.ts` từ đó thành script chết. |
+| **Supabase Storage** | Không còn ảnh mới nào. Bucket cũ giữ lại vì `npm run covers:mirror` đã sao hết sang R2, nhưng chưa xoá | Xoá bucket là thao tác một chiều; để đó tới khi chắc chắn không còn URL nào trỏ vào. `scripts/setup-storage.ts` đã xoá 2026-12-14 (audit P2-5) cùng `@supabase/supabase-js`. |
 | **`public/`** | Chỉ còn `icon.svg` | Favicon phải nằm cùng gốc với trang. |
 
 Hai script dựng ảnh — `npm run covers:build` (bìa tự vẽ) và `npm run covers:bodies`

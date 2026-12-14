@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -204,42 +205,44 @@ export function AtomScene({
   const camPos: [number, number, number] = [0, fitDist * 0.27, fitDist * 0.963];
 
   return (
-    <Canvas
-      camera={{ position: camPos, fov: FOV }}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true }}
-      style={{ background: "radial-gradient(circle at 50% 45%, #0b1530 0%, #020617 70%)" }}
-    >
-      <ambientLight intensity={0.75} />
-      <pointLight position={[6, 6, 6]} intensity={60} />
-      <pointLight position={[-6, -3, -4]} intensity={25} color="#38bdf8" />
-      <Nucleus protons={protons} neutrons={neutrons} />
-      {mode === "bohr"
-        ? shells.map((count, i) => (
-            <BohrShell
-              key={i}
-              radius={1.7 + i * 0.95}
-              count={count}
-              speed={0.9 / (i + 1)}
-              tilt={[i * 0.16, 0, i * 0.1]}
-              playing={playing}
-            />
-          ))
-        : shells.map((count, i) => (
-            <QuantumShell
-              key={i}
-              radius={1.7 + i * 0.95}
-              count={count}
-              playing={playing}
-            />
-          ))}
-      <OrbitControls
-        enablePan={false}
-        minDistance={2.5}
-        maxDistance={fitDist * 1.8}
-        autoRotate={spin}
-        autoRotateSpeed={1.1}
-      />
-    </Canvas>
+    <SceneErrorBoundary name="atom">
+      <Canvas
+        camera={{ position: camPos, fov: FOV }}
+        dpr={[1, 1.75]}
+        gl={{ antialias: true }}
+        style={{ background: "radial-gradient(circle at 50% 45%, #0b1530 0%, #020617 70%)" }}
+      >
+        <ambientLight intensity={0.75} />
+        <pointLight position={[6, 6, 6]} intensity={60} />
+        <pointLight position={[-6, -3, -4]} intensity={25} color="#38bdf8" />
+        <Nucleus protons={protons} neutrons={neutrons} />
+        {mode === "bohr"
+          ? shells.map((count, i) => (
+              <BohrShell
+                key={i}
+                radius={1.7 + i * 0.95}
+                count={count}
+                speed={0.9 / (i + 1)}
+                tilt={[i * 0.16, 0, i * 0.1]}
+                playing={playing}
+              />
+            ))
+          : shells.map((count, i) => (
+              <QuantumShell
+                key={i}
+                radius={1.7 + i * 0.95}
+                count={count}
+                playing={playing}
+              />
+            ))}
+        <OrbitControls
+          enablePan={false}
+          minDistance={2.5}
+          maxDistance={fitDist * 1.8}
+          autoRotate={spin}
+          autoRotateSpeed={1.1}
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -101,26 +102,28 @@ export function HubCardScene({
   onReady: () => void;
 }) {
   return (
-    <Canvas
-      camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: true }}
-      frameloop={active ? "always" : "never"}
-    >
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[4, 7, 3]} intensity={2.2} />
-      <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
-      <Suspense fallback={null}>
-        <CardModel url={url} initialRotationY={initialRotationY} onReady={onReady} />
-      </Suspense>
-      <OrbitControls
-        makeDefault
-        enableDamping
-        dampingFactor={0.08}
-        enablePan={false}
-        enableZoom={false}
-        enabled={interactive}
-      />
-    </Canvas>
+    <SceneErrorBoundary name="hub-card" silent>
+      <Canvas
+        camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
+        dpr={[1, 1.75]}
+        gl={{ antialias: true, alpha: true }}
+        frameloop={active ? "always" : "never"}
+      >
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[4, 7, 3]} intensity={2.2} />
+        <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+        <Suspense fallback={null}>
+          <CardModel url={url} initialRotationY={initialRotationY} onReady={onReady} />
+        </Suspense>
+        <OrbitControls
+          makeDefault
+          enableDamping
+          dampingFactor={0.08}
+          enablePan={false}
+          enableZoom={false}
+          enabled={interactive}
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }
