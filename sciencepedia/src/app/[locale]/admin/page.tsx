@@ -3,7 +3,7 @@ import { Eye, FileText, PenLine, Users } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { EXPLORE_TOOLS, MODEL_STEPS } from "@/lib/models";
+import { TOOL_CARDS } from "@/lib/tools-index";
 import { getAdminStats } from "@/server/queries";
 import { formatDate, formatNumber } from "@/lib/utils";
 import { ReindexButton } from "@/components/admin/reindex-button";
@@ -42,32 +42,27 @@ export default async function AdminDashboard({
     ...stats.byCategory.map((c) => c.views),
   );
 
-  // Tên và màu của từng mô hình/công cụ cho mục "Lượt xem theo mô hình".
-  // Mô hình trên bậc thang có sẵn tên hai thứ tiếng trong registry; công cụ
-  // ngoài thang thì lấy ĐÚNG tiêu đề của chính trang chúng (như thẻ ở
-  // /models, không viết nhãn riêng cho admin) — tra cả hai locale vì mục này
-  // chọn tên theo locale đang xem, như mục lĩnh vực ở trên.
-  const toolTitles = new Map<string, { name: string; nameEn: string }>();
-  for (const tool of EXPLORE_TOOLS) {
-    const tVi = await getTranslations({ locale: "vi", namespace: tool.copyKey });
-    const tEn = await getTranslations({ locale: "en", namespace: tool.copyKey });
-    toolTitles.set(tool.id, { name: tVi("title"), nameEn: tEn("title") });
-  }
+  // Tên và màu của từng công cụ cho mục "Lượt xem theo mô hình": suy từ
+  // mục lục duy nhất `TOOL_CARDS` (registry `SITE_TOOLS` + thẻ `CARDS`)
+  // — tên là nhãn `nav` hai thứ tiếng như menu Công cụ, màu là màu nhận
+  // dạng của thẻ. Trước P1-2 khối này đọc danh sách chép tay thứ ba
+  // trong `lib/models.ts` (đã xoá). Id lượt xem là slug của href, khớp
+  // `TOOL_VIEW_IDS` trong `lib/site-tools.ts`.
+  const tNavVi = await getTranslations({ locale: "vi", namespace: "nav" });
+  const tNavEn = await getTranslations({ locale: "en", namespace: "nav" });
   const toolMeta = new Map(
-    [
-      ...MODEL_STEPS.map((step) => ({
-        id: step.id,
-        name: step.name,
-        nameEn: step.nameEn,
-        color: step.color,
-      })),
-      ...EXPLORE_TOOLS.map((tool) => ({
-        id: tool.id,
-        name: toolTitles.get(tool.id)?.name ?? tool.id,
-        nameEn: toolTitles.get(tool.id)?.nameEn ?? tool.id,
-        color: tool.color,
-      })),
-    ].map((meta) => [meta.id, meta]),
+    TOOL_CARDS.map((tool) => {
+      const id = tool.href.slice(1);
+      return [
+        id,
+        {
+          id,
+          name: tNavVi(tool.navKey),
+          nameEn: tNavEn(tool.navKey),
+          color: tool.accent,
+        },
+      ] as const;
+    }),
   );
   const maxToolViews = Math.max(1, ...stats.byTool.map((tool) => tool.views));
 

@@ -46,7 +46,21 @@
   },
   "tools": {
     "title": "Tools",
-    "subtitle": "Sciencepedia's {count} interactive tools, grouped by scientific field — universe & astronomy, Earth, body & life, and chemistry."
+    "subtitle": "Sciencepedia's {count} interactive tools, grouped by scientific field — universe & astronomy, Earth, body & life, and chemistry.",
+    "viewLabel": "Catalogue view",
+    "viewTools": "By field",
+    "viewModels": "Model library",
+    "modelsTitle": "3D model library",
+    "modelsSubtitle": "{tools} interactive tools and {models} Micro-world models — from molecules a few nanometres across to the observable universe, every Sciencepedia model in one catalogue.",
+    "scaleGroup": "Cosmic-scale models",
+    "scaleGroupNote": "Three rungs of scale, each hundreds of thousands of times larger than the last.",
+    "otherGroup": "Maps, journeys and laboratories",
+    "otherGroupNote": "The remaining tools: the real sky, the living Earth, the human body, the periodic table and the chemistry laboratories.",
+    "microGroup": "Micro-world models",
+    "microGroupNote": "Cells, microbes and molecules — each model has its own page to turn, zoom and click into, part by part.",
+    "microLead": "Opening model",
+    "open": "Open the model",
+    "openTool": "Open the tool"
   },
   "auth": {
     "login": "Sign in",
@@ -645,23 +659,12 @@
     "webIntro": "On the largest scales the universe is not laid out at random. Hundreds of billions of galaxies gather along vast filaments of matter — the cosmic web — separated by enormous voids that hold almost no galaxies at all."
   },
   "models": {
-    "title": "Interactive tools",
-    "subtitle": "Seven tools for turning, zooming and exploring the universe — and the human body — yourself",
-    "modelsGroup": "3D models",
-    "modelsGroupNote": "Three rungs of scale, each hundreds of thousands of times larger than the last",
-    "toolsGroup": "Maps, journeys and the human body",
-    "toolsGroupNote": "Four tools that sit off the ladder: roam the real sky, run through every rung of scale in one pass, open each system of the human body, and see Earth from 1.5 million km",
-    "open": "Open the model",
-    "openTool": "Open the tool",
     "ladderLead": "Start from familiar objects and zoom out step by step, to see where the Solar System sits inside the Milky Way.",
     "youAreHere": "You are here",
     "explore": "Explore",
     "noPage": "No model of its own yet",
-    "nextTitle": "Explore next",
     "ladderTitle": "Scale ladder",
-    "zoomIn": "One rung in",
-    "zoomOut": "One rung out",
-    "allModels": "See all three models"
+    "allModels": "3D model library"
   },
   "zoom": {
     "title": "The zoom journey",
@@ -1121,6 +1124,7 @@
       "solarSystem": {
         "title": "The Solar System in 3D",
         "body": "Watch the planets move along their real orbits in three dimensions.",
+        "scale": "~9 billion km",
         "cta": "Explore",
         "metaA": "8 planets",
         "metaB": "Positions from NASA Horizons"
@@ -1128,6 +1132,7 @@
       "milkyWay": {
         "title": "The Milky Way in 3D",
         "body": "Explore the structure of our galaxy and where the Solar System sits inside it.",
+        "scale": "~100,000 light-years",
         "cta": "Explore",
         "metaA": "4 spiral arms",
         "metaB": "Where the Sun sits"
@@ -1135,6 +1140,7 @@
       "universe": {
         "title": "Map of the Universe in 3D",
         "body": "Travel through the cosmic web — matter filaments, galaxy clusters and vast empty voids.",
+        "scale": "46.5 billion light-years in radius",
         "cta": "Explore",
         "metaA": "Filaments and voids",
         "metaB": "Large-scale structure"

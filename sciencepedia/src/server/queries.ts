@@ -5,7 +5,7 @@ import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
-import { TOOL_VIEW_IDS } from "@/lib/models";
+import { TOOL_VIEW_IDS } from "@/lib/site-tools";
 import { prisma } from "@/lib/prisma";
 import {
   pickRelated,

@@ -15,7 +15,11 @@ import {
 
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { SITE_TOOLS, SITE_TOOLS_BY_FIELD } from "@/lib/site-tools";
+import {
+  MODELS_VIEW_HREF,
+  SITE_TOOLS,
+  SITE_TOOLS_BY_FIELD,
+} from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
 import { isFocusedRoute } from "@/lib/auth-routes";
 import { Button } from "@/components/ui/button";
@@ -312,16 +316,14 @@ export function SiteHeader({
                     ))}
                   </DropdownMenuGroup>
                 ))}
-                {/* Nhãn RIÊNG, không dùng lại `nav.models`.
-
-                    Từ khi menu đổi tên thành "Công cụ", dùng lại nhãn ấy cho
-                    mục này là hứa sai: `/models` chỉ có ba mô hình 3D, còn
-                    menu thì gồm cả bản đồ bầu trời, hành trình thu phóng và
-                    Trái Đất từ L1. Một mục "xem tất cả" dẫn tới nơi có ít hơn
-                    những gì vừa liệt kê là điều hướng nói dối. */}
+                {/* Nhãn RIÊNG, không dùng lại `nav.models`: mục này dẫn tới
+                    chế độ xem Thư viện mô hình của mục lục `/tools`
+                    (`?view=models`, nơi trang `/models` cũ đã gộp vào ở
+                    P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô,
+                    khác chế độ xem theo lĩnh vực mà menu này vừa liệt kê. */}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/models">{t("modelsLibrary")}</Link>
+                  <Link href={MODELS_VIEW_HREF}>{t("modelsLibrary")}</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -518,11 +520,11 @@ export function SiteHeader({
                     </Link>
 
                     <Link
-                      href="/models"
+                      href={MODELS_VIEW_HREF}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
-                        isActive("/models") && "bg-muted text-primary-strong",
+                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        isActive("/tools") && "bg-muted text-primary-strong",
                       )}
                     >
                       {t("modelsLibrary")}

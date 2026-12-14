@@ -82,20 +82,24 @@ function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Site
       entry(href, { changeFrequency, priority }),
     ),
 
-    /* Mục lục công cụ theo lĩnh vực. Từng vắng mặt trong sitemap dù là
-       cửa vào chính của 13 công cụ (kiểm toán kiến trúc 2026-12-14, P1-1)
-       — trong khi `/models` ở dưới thì có mặt. */
+    /* Mục lục công cụ duy nhất, hai chế độ xem (P1-2 gộp `/models` cũ
+       vào đây): theo lĩnh vực và Thư viện mô hình. Cả hai đều là trang
+       đích thật có canonical riêng nên cả hai vào sitemap; `/models`
+       không còn ở đây nữa — nó 301 về chế độ xem mô hình. */
     ...entry("/tools", { changeFrequency: "weekly", priority: 0.8 }),
+    ...entry("/tools?view=models", {
+      changeFrequency: "monthly",
+      priority: 0.6,
+    }),
 
     /* 32 mô hình Thế giới vi mô — suy ra từ `MICRO_MODELS` qua
        `MODEL_SITEMAP_ENTRIES`, KHÔNG chép tay nữa: bản chép tay thiếu
        5 mô hình mới nhất. Chỉ `/micro-world/chromosome` (route vệ tinh
-       ngoài registry mô hình) và `/models` còn liệt kê tay ngay dưới. */
+       ngoài registry mô hình) còn liệt kê tay ngay dưới. */
     ...MODEL_SITEMAP_ENTRIES.flatMap(({ href, changeFrequency, priority }) =>
       entry(href, { changeFrequency, priority }),
     ),
     ...entry("/micro-world/chromosome", { changeFrequency: "monthly", priority: 0.6 }),
-    ...entry("/models", { changeFrequency: "monthly", priority: 0.6 }),
 
     /* Liên hệ: ưu tiên thấp, gần như không đổi, nhưng phải có mặt vì nó là
        một trong ba trang mà bên xét duyệt ứng dụng đi tìm — cùng nhóm với
