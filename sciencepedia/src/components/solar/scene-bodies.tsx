@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -32,6 +32,7 @@ import {
   type SceneSettings,
 } from "./scene-shared";
 import { OrbitPath, orbitPoint } from "./scene-orbits";
+import type { RegisterBody } from "./camera-rig";
 
 // ------------------------------------------------------------------ Mặt Trời
 
@@ -227,6 +228,7 @@ export function PlanetBody({
   realLongitude,
   targetRef,
   worldRef,
+  registerBody,
 }: {
   planet: Planet;
   settings: SceneSettings;
@@ -239,6 +241,8 @@ export function PlanetBody({
   worldRef?: ZoomTargetWorldRef;
   /** Kinh độ hoàng đạo thật lấy từ JPL Horizons, radian; undefined thì dùng góc tượng trưng */
   realLongitude?: number;
+  /** Đăng ký thân hành tinh cho rig camera bay tới khi được chọn. */
+  registerBody?: RegisterBody;
 }) {
   const orbitRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Mesh>(null);
@@ -343,6 +347,13 @@ export function PlanetBody({
   });
 
   const moons = MOONS.filter((moon) => moon.planetId === planet.id);
+
+  // Đăng ký cho rig camera: khung hình phải chứa cả vành đai nếu có.
+  const frameRadius = planet.ring ? radius * planet.ring.outer : radius;
+  useEffect(() => {
+    registerBody?.(planet.id, bodyRef.current, frameRadius);
+    return () => registerBody?.(planet.id, null, 0);
+  }, [registerBody, planet.id, frameRadius]);
 
   return (
     <group ref={orbitRef}>
@@ -543,10 +554,12 @@ export function OuterWorlds({
   settings,
   locale,
   onSelect,
+  registerBody,
 }: {
   settings: SceneSettings;
   locale: string;
   onSelect: (id: string) => void;
+  registerBody?: RegisterBody;
 }) {
   const place = (au: number, eccentricity: number, inclinationDeg: number, seed: string) => {
     const semiMajor = settings.realScale
@@ -587,7 +600,12 @@ export function OuterWorlds({
                 opacity={0.18}
               />
             )}
-            <group position={position}>
+            <group
+              position={position}
+              ref={(node) => {
+                registerBody?.(world.id, node, 0.22);
+              }}
+            >
               <mesh
                 onClick={(event) => {
                   event.stopPropagation();

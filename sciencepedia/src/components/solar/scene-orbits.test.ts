@@ -3,6 +3,7 @@ import test from "node:test";
 import * as THREE from "three";
 
 import { orbitPoint } from "./scene-orbits";
+import { framingDistance } from "./camera-rig";
 
 /**
  * Hồi quy lỗi "hành tinh nhấp nhô lên xuống" (2026-12-14).
@@ -64,4 +65,14 @@ test("nghiêng trục ở nhóm cha: cực cố định khi tự quay", () => {
   // Và cực đúng là nghiêng 26,7° khỏi trục y.
   const angle = poles[0].angleTo(new THREE.Vector3(0, 1, 0));
   assert.ok(Math.abs(angle - tilt) < 1e-9);
+});
+
+
+test("framingDistance: đĩa chiếm ~45% chiều cao khung, có sàn cho thiên thể nhỏ", () => {
+  // Sao Kim r=0,62: sàn 3,2; Sao Mộc r=1,9: 8,36; vành Sao Thổ 3,76: 16,5.
+  assert.equal(framingDistance(0.62), 3.2);
+  assert.ok(Math.abs(framingDistance(1.9) - 8.36) < 1e-9);
+  assert.ok(Math.abs(framingDistance(3.76) - 16.544) < 1e-9);
+  // Hành tinh lùn r=0,22 vẫn đóng khung được nhờ sàn.
+  assert.equal(framingDistance(0.22), 3.2);
 });
