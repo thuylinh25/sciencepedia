@@ -414,7 +414,7 @@ export function MilkyWay() {
           <GlassPill
             label={t("controlsLabel")}
             className={cn(
-              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-[#0D1730]/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
+              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-[#0D1730]/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
               selected && "max-lg:bottom-[5.25rem]",
             )}
           >
@@ -549,7 +549,7 @@ export function MilkyWay() {
                 />
                 <Label
                   htmlFor="galaxy-labels"
-                  className="text-xs text-slate-200"
+                  className="text-xs whitespace-nowrap text-slate-200"
                 >
                   {tSolar("showLabels")}
                 </Label>
@@ -561,7 +561,7 @@ export function MilkyWay() {
                   onCheckedChange={(value) => update("showSun", value)}
                   className="data-[state=unchecked]:bg-white/25"
                 />
-                <Label htmlFor="galaxy-sun" className="text-xs text-slate-200">
+                <Label htmlFor="galaxy-sun" className="text-xs whitespace-nowrap text-slate-200">
                   {t("showSun")}
                 </Label>
               </div>
@@ -574,7 +574,7 @@ export function MilkyWay() {
                 />
                 <Label
                   htmlFor="galaxy-scientific"
-                  className="text-xs text-slate-200"
+                  className="text-xs whitespace-nowrap text-slate-200"
                 >
                   {t("scientificMode")}
                 </Label>
@@ -588,7 +588,7 @@ export function MilkyWay() {
                 />
                 <Label
                   htmlFor="galaxy-objects"
-                  className="text-xs text-slate-200"
+                  className="text-xs whitespace-nowrap text-slate-200"
                 >
                   {t("showObjects")}
                 </Label>
