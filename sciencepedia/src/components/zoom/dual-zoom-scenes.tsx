@@ -819,19 +819,20 @@ const QuarkLimitScene = memo(function QuarkLimitScene({
  * 2026-12-14: "ảnh đẹp hơn, giống mô hình thật hơn"). Nguồn gốc từng
  * trạm — toàn bộ là ảnh/render sẵn có của site, không nguồn mới:
  * human/organ/cell/dna: render mô hình thật của hub Thế giới vi mô và
- * Bản đồ cơ thể; earth/solar-system/milky-way/universe: ảnh bìa công
- * cụ tương ứng; galaxy-group: ảnh thiên hà Andromeda (sky/m31) của
- * thư viện bầu trời sâu. Trạm không có ảnh thật (lòng bàn tay, phân
+ * Bản đồ cơ thể; earth/solar-system/milky-way/universe: khung chụp thật
+ * của chính công cụ tương ứng (khoá `-v2`, PR #392 — cùng ảnh thẻ khám
+ * phá trang chủ; khoá cũ là ảnh bìa minh hoạ); galaxy-group: ảnh thiên
+ * hà Andromeda (sky/m31) của thư viện bầu trời sâu. Trạm không có ảnh thật (lòng bàn tay, phân
  * tử, nguyên tử, hạt nhân, proton, quark) giữ cảnh vẽ — phân tử và
  * nguyên tử là mô hình minh hoạ, quark không có bề mặt để chụp.
  */
 export const DUAL_PHOTO_KEYS: Record<string, string> = {
   human: "explore/human-atlas-v2.jpg",
-  earth: "explore/earth-live.jpg",
-  "solar-system": "explore/solar-system.jpg",
-  "milky-way": "explore/milky-way.jpg",
+  earth: "explore/earth-live-v2.jpg",
+  "solar-system": "explore/solar-system-v2.jpg",
+  "milky-way": "explore/milky-way-v2.jpg",
   "galaxy-group": "sky/m31.jpg",
-  universe: "explore/cosmic-web.jpg",
+  universe: "explore/universe-v2.jpg",
   organ: "explore/cardiac-muscle.jpg",
   cell: "explore/micro-world.jpg",
   dna: "explore/dna.jpg",
