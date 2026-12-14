@@ -495,6 +495,8 @@
     "loading": "Đang tải…",
     "error": "Đã có lỗi xảy ra",
     "retry": "Thử lại",
+    "sceneError": "Cảnh 3D gặp sự cố nên chưa hiển thị được. Phần còn lại của trang vẫn dùng bình thường.",
+    "reloadScene": "Tải lại cảnh",
     "errorDetails": "Chi tiết kỹ thuật",
     "errorReloading": "Đang tải lại phiên bản mới…",
     "back": "Quay lại",

@@ -77,7 +77,8 @@ export function MilkyWay() {
    * riêng). Khối báo lỗi bên dưới vẫn là của riêng trang vì nó THAY cả
    * bố cục (trang rút còn một thẻ báo lỗi, không còn sân khấu lẫn thanh
    * điều khiển), khác trường hợp sân khấu vẫn đứng và chỉ cảnh bị thay
-   * của `WebGLGate` — cùng cách Hệ Mặt Trời đã di trú. */
+   * của `WebGLGate`. Hệ Mặt Trời cũng giữ khối báo lỗi riêng theo đúng
+   * cách này (cùng lấy `useWebGLSupport` từ shell kit). */
   const webgl = useWebGLSupport();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /**
