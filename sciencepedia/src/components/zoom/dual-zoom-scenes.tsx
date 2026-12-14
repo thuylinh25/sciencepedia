@@ -21,6 +21,9 @@
 
 import { memo } from "react";
 
+import { assetUrl } from "@/lib/asset";
+import { AssetImage } from "@/components/ui/asset-image";
+
 /** RNG tất định: cảnh render giống hệt nhau mọi lần, mọi máy. */
 function rng(seed: number) {
   let s = seed;
@@ -279,6 +282,50 @@ const MilkyWayScene = memo(function MilkyWayScene({
   );
 });
 
+
+/* Nhóm thiên hà: vài xoắn ốc nhỏ + thiên hà lùn mờ, nối bằng sợi mờ —
+   cấu trúc đo được là vị trí tương đối, hình từng thiên hà là minh hoạ. */
+const GROUP_GALAXIES = [
+  { x: 205, y: 250, rx: 88, ry: 34, rot: -18, core: "#FFE3B3" },
+  { x: 372, y: 178, rx: 104, ry: 40, rot: 24, core: "#DCE6FF" },
+  { x: 330, y: 322, rx: 42, ry: 18, rot: -30, core: "#C4B5FD" },
+  { x: 128, y: 128, rx: 34, ry: 15, rot: 12, core: "#B9C8FF" },
+  { x: 452, y: 300, rx: 30, ry: 13, rot: 40, core: "#FFE3B3" },
+  { x: 262, y: 96, rx: 24, ry: 11, rot: -8, core: "#FFFFFF" },
+];
+
+const GalaxyGroupScene = memo(function GalaxyGroupScene({
+  locale,
+}: {
+  locale: string;
+}) {
+  return (
+    <SceneSvg>
+      <Stars stars={OUT_STARS} />
+      <path
+        d="M205 250 Q290 190 372 178 M205 250 Q270 300 330 322 M372 178 Q420 240 452 300"
+        fill="none"
+        stroke="rgba(129,140,248,.28)"
+        strokeWidth="1.4"
+        strokeDasharray="2 6"
+      />
+      {GROUP_GALAXIES.map((g, i) => (
+        <g key={i} transform={`rotate(${g.rot} ${g.x} ${g.y})`}>
+          <ellipse cx={g.x} cy={g.y} rx={g.rx} ry={g.ry} fill="rgba(148,163,255,.13)" />
+          <ellipse cx={g.x} cy={g.y} rx={g.rx * 0.62} ry={g.ry * 0.62} fill="rgba(196,181,253,.20)" />
+          <circle cx={g.x} cy={g.y} r={Math.max(g.ry * 0.34, 4)} fill={g.core} opacity="0.95" />
+        </g>
+      ))}
+      <text x="205" y="322" fill="#FFE9A8" fontSize="12.5" fontWeight="600" textAnchor="middle">
+        {locale === "en" ? "Milky Way" : "Ngân Hà"}
+      </text>
+      <text x="372" y="112" fill="#DCE6FF" fontSize="12.5" fontWeight="600" textAnchor="middle">
+        Andromeda
+      </text>
+    </SceneSvg>
+  );
+});
+
 const UNIVERSE_NODES: { x: number; y: number; r: number }[] = (() => {
   const R = rng(99);
   return Array.from({ length: 90 }, () => ({
@@ -347,6 +394,77 @@ const PalmScene = memo(function PalmScene() {
       </g>
       <circle cx="282" cy="318" r="52" fill="none" stroke="rgba(255,216,77,.5)" strokeDasharray="3 6" />
       <circle cx="282" cy="318" r="4" fill="#FFD84D" />
+    </SceneSvg>
+  );
+});
+
+
+/* Cơ quan: trái tim cách điệu với mạch lớn — sơ đồ minh hoạ, không
+   phải hình giải phẫu theo tỉ lệ. */
+const OrganScene = memo(function OrganScene() {
+  return (
+    <SceneSvg>
+      <Stars stars={IN_STARS} />
+      <defs>
+        <radialGradient id="dz-heart" cx="42%" cy="34%" r="80%">
+          <stop offset="0%" stopColor="#FCA5A5" />
+          <stop offset="55%" stopColor="#DC2626" />
+          <stop offset="100%" stopColor="#7F1D1D" />
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#991B1B" strokeWidth="17" strokeLinecap="round">
+        <path d="M252 158 Q238 104 282 84 Q326 66 340 112" />
+        <path d="M318 150 L352 96" />
+        <path d="M228 168 L196 118" />
+      </g>
+      <path
+        d="M280 392 Q168 300 178 206 Q186 138 252 132 Q280 130 292 156 Q306 128 340 136 Q402 150 396 224 Q388 306 280 392Z"
+        fill="url(#dz-heart)"
+        stroke="rgba(254,202,202,.55)"
+        strokeWidth="2"
+      />
+      <path
+        d="M292 168 Q286 250 268 330"
+        fill="none"
+        stroke="rgba(127,29,29,.65)"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <ellipse cx="238" cy="196" rx="30" ry="46" fill="rgba(255,255,255,.20)" transform="rotate(-18 238 196)" />
+    </SceneSvg>
+  );
+});
+
+/* Phân tử nước: mô hình bóng-và-que minh hoạ góc liên kết 104,5 độ —
+   nguyên tử không phải quả bóng cứng có bề mặt như vậy. */
+const MoleculeScene = memo(function MoleculeScene({
+  locale,
+}: {
+  locale: string;
+}) {
+  const ox = 280, oy = 238;
+  const ang = (104.5 / 2) * (Math.PI / 180);
+  const len = 138;
+  const h1 = { x: ox - Math.sin(ang) * len, y: oy + Math.cos(ang) * len };
+  const h2 = { x: ox + Math.sin(ang) * len, y: oy + Math.cos(ang) * len };
+  return (
+    <SceneSvg>
+      <Stars stars={IN_STARS} />
+      <line x1={ox} y1={oy} x2={h1.x} y2={h1.y} stroke="rgba(165,243,252,.75)" strokeWidth="13" strokeLinecap="round" />
+      <line x1={ox} y1={oy} x2={h2.x} y2={h2.y} stroke="rgba(165,243,252,.75)" strokeWidth="13" strokeLinecap="round" />
+      <circle cx={ox} cy={oy} r="66" fill="#DC2626" opacity="0.94" />
+      <circle cx={ox - 22} cy={oy - 24} r="18" fill="rgba(255,255,255,.45)" />
+      <text x={ox} y={oy + 10} fill="#FFF" fontSize="34" fontWeight="800" textAnchor="middle">O</text>
+      {[h1, h2].map((h, i) => (
+        <g key={i}>
+          <circle cx={h.x} cy={h.y} r="40" fill="#E2E8F0" opacity="0.96" />
+          <circle cx={h.x - 13} cy={h.y - 14} r="11" fill="rgba(255,255,255,.8)" />
+          <text x={h.x} y={h.y + 8} fill="#0B142E" fontSize="24" fontWeight="800" textAnchor="middle">H</text>
+        </g>
+      ))}
+      <text x="280" y="112" fill="#A5F3FC" fontSize="13.5" fontWeight="600" textAnchor="middle">
+        {locale === "en" ? "water molecule · bond angle 104.5°" : "phân tử nước · góc liên kết 104,5°"}
+      </text>
     </SceneSvg>
   );
 });
@@ -632,6 +750,20 @@ const ProtonScene = memo(function ProtonScene() {
   );
 });
 
+const QUARK_FIELD = (() => {
+  const R = rng(31);
+  return Array.from({ length: 90 }, () => {
+    const a = R() * Math.PI * 2;
+    const rad = Math.pow(R(), 1.6) * 118;
+    return {
+      x: 280 + Math.cos(a) * rad,
+      y: 222 + Math.sin(a) * rad * 0.92,
+      r: R() * 2 + 0.5,
+      opacity: (1 - rad / 130) * 0.85 + 0.08,
+    };
+  });
+})();
+
 const QuarkLimitScene = memo(function QuarkLimitScene({
   locale,
 }: {
@@ -650,8 +782,12 @@ const QuarkLimitScene = memo(function QuarkLimitScene({
         strokeWidth="2.4"
         strokeDasharray="9 8"
       />
-      <circle cx="280" cy="222" r="7" fill="#FFD84D" />
-      <circle cx="280" cy="222" r="20" fill="none" stroke="rgba(255,216,77,.5)" />
+      {/* Trường điểm lấp lánh, không phải quả cầu đặc: quark chưa từng
+          được đo thấy bề mặt hay cấu trúc bên trong. */}
+      {QUARK_FIELD.map((pt, i) => (
+        <circle key={i} cx={pt.x} cy={pt.y} r={pt.r} fill="#FFD84D" opacity={pt.opacity} />
+      ))}
+      <circle cx="280" cy="222" r="20" fill="none" stroke="rgba(255,216,77,.5)" strokeDasharray="3 5" />
       <text
         x="280"
         y="300"
@@ -677,6 +813,45 @@ const QuarkLimitScene = memo(function QuarkLimitScene({
   );
 });
 
+
+/**
+ * Ảnh thật cho các trạm có sẵn tư liệu trên R2 (chủ sản phẩm yêu cầu
+ * 2026-12-14: "ảnh đẹp hơn, giống mô hình thật hơn"). Nguồn gốc từng
+ * trạm — toàn bộ là ảnh/render sẵn có của site, không nguồn mới:
+ * human/organ/cell/dna: render mô hình thật của hub Thế giới vi mô và
+ * Bản đồ cơ thể; earth/solar-system/milky-way/universe: ảnh bìa công
+ * cụ tương ứng; galaxy-group: ảnh thiên hà Andromeda (sky/m31) của
+ * thư viện bầu trời sâu. Trạm không có ảnh thật (lòng bàn tay, phân
+ * tử, nguyên tử, hạt nhân, proton, quark) giữ cảnh vẽ — phân tử và
+ * nguyên tử là mô hình minh hoạ, quark không có bề mặt để chụp.
+ */
+export const DUAL_PHOTO_KEYS: Record<string, string> = {
+  human: "explore/human-atlas-v2.jpg",
+  earth: "explore/earth-live.jpg",
+  "solar-system": "explore/solar-system.jpg",
+  "milky-way": "explore/milky-way.jpg",
+  "galaxy-group": "sky/m31.jpg",
+  universe: "explore/cosmic-web.jpg",
+  organ: "explore/cardiac-muscle.jpg",
+  cell: "explore/micro-world.jpg",
+  dna: "explore/dna.jpg",
+};
+
+const PhotoScene = memo(function PhotoScene({ assetKey }: { assetKey: string }) {
+  return (
+    <div className="absolute inset-0" aria-hidden>
+      <AssetImage
+        src={assetUrl(assetKey)}
+        alt=""
+        sizes="(min-width: 1024px) 45vw, 100vw"
+        className="object-cover"
+      />
+      {/* Vignette giữ chữ chú thích đọc được trên ảnh sáng */}
+      <div className="absolute inset-0 bg-[radial-gradient(90%_80%_at_50%_42%,transparent_55%,rgba(2,5,16,.55)_100%)]" />
+    </div>
+  );
+});
+
 /** Cảnh theo id trạm; id lạ trả null thay vì vẽ sai. */
 export function DualStopScene({
   stopId,
@@ -685,6 +860,8 @@ export function DualStopScene({
   stopId: string;
   locale: string;
 }) {
+  const photoKey = DUAL_PHOTO_KEYS[stopId];
+  if (photoKey) return <PhotoScene assetKey={photoKey} />;
   switch (stopId) {
     case "human":
       return <HumanOutScene />;
@@ -694,14 +871,20 @@ export function DualStopScene({
       return <SolarScene />;
     case "milky-way":
       return <MilkyWayScene locale={locale} />;
+    case "galaxy-group":
+      return <GalaxyGroupScene locale={locale} />;
     case "universe":
       return <UniverseScene />;
     case "palm":
       return <PalmScene />;
+    case "organ":
+      return <OrganScene />;
     case "cell":
       return <CellScene />;
     case "dna":
       return <DnaScene />;
+    case "molecule":
+      return <MoleculeScene locale={locale} />;
     case "atom":
       return <AtomScene locale={locale} />;
     case "nucleus":
