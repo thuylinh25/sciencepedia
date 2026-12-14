@@ -15,6 +15,7 @@ import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 import { HashScroll } from "@/components/layout/hash-scroll";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Toaster } from "@/components/ui/sonner";
+import { SearchCommandMount } from "@/components/search/search-command-mount";
 import { absoluteUrl } from "@/lib/utils";
 import { websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
@@ -104,8 +105,9 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable}`}
+      // `dark` tĩnh: giao diện tối là chính thức duy nhất (P1-8,
+      // docs/decisions/) — không còn next-themes chèn lớp lúc chạy.
+      className={`dark ${inter.variable} ${playfair.variable}`}
     >
       <body className="min-h-dvh font-sans">
         {/* Hiệu ứng hiện dần dựng sẵn opacity:0 vào HTML rồi mới gỡ ra bằng JS.
@@ -141,6 +143,9 @@ export default async function LocaleLayout({
                 Component tự render khoảng đệm trong luồng kèm theo để
                 cuối footer không bị thanh che. */}
             <BottomTabBar />
+            {/* Lối tắt bàn phím ⌘K/Ctrl+K (P1-8) — không render gì
+                cho tới lần bấm đầu tiên. */}
+            <SearchCommandMount />
             <Toaster />
           </Providers>
         </NextIntlClientProvider>

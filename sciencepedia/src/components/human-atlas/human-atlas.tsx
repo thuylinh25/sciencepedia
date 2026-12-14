@@ -17,7 +17,6 @@ import {
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useTheme } from "next-themes";
 import {
   Activity,
   AlertTriangle,
@@ -37,7 +36,6 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { markAtlasSystemVisited } from "@/lib/progress";
 import {
   DEFAULT_VISIBLE,
   ORGAN_PRESET,
@@ -226,9 +224,9 @@ export function HumanAtlas({
 }) {
   const t = useTranslations("humanAtlas");
   const locale = useLocale();
-  const { resolvedTheme } = useTheme();
-  // Site mặc định tối; trước khi next-themes đọc xong thì coi như tối.
-  const dark = resolvedTheme !== "light";
+  // Giao diện tối là chính thức duy nhất (P1-8, docs/decisions/) —
+  // cảnh atlas luôn dựng trên nền tối.
+  const dark = true;
 
   const [attempt, setAttempt] = useState(0);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
@@ -532,17 +530,12 @@ export function HumanAtlas({
   const showOnly = (ids: SystemId[]) => {
     setDetails(false);
     leaveViewParam();
-    // Dấu tiến độ tổng quát (lib/progress): hiện riêng (các) hệ này là
-    // một lần "mở hệ" — ghi để rail "Tiếp tục khám phá" biết đã xem gì.
-    ids.forEach((id) => markAtlasSystemVisited(id));
     setState((s) => ({ ...s, visible: ids, selected: [], isolate: false, explode: 0, viewId: null }));
   };
 
   const toggle = (id: SystemId) => {
     setDetails(false);
     leaveViewParam();
-    // Chỉ BẬT thêm một hệ mới là "đã xem"; tắt đi không ghi gì.
-    if (!state.visible.includes(id)) markAtlasSystemVisited(id);
     setState((s) => ({
       ...s,
       selected: [],
@@ -623,8 +616,6 @@ export function HumanAtlas({
   const showSystem = useCallback((id: SystemId) => {
     // Hệ đã gỡ (REMOVED_SYSTEMS) không mở được bằng bất cứ đường nào.
     if (REMOVED_SYSTEMS.includes(id)) return;
-    // Mở một hệ (thẻ hệ, deep link ?system=, bấm lại thẻ) = đã xem hệ ấy.
-    markAtlasSystemVisited(id);
     setChosen(null);
     setDetails(false);
     if (lastViewParam.current !== null) {
@@ -689,10 +680,6 @@ export function HumanAtlas({
       if (!isUsableView(id)) return;
       setChosen(null);
       setDetails(false);
-      // Góc nhìn THEO HỆ (tổng quan một hệ) cũng là một lần mở hệ ấy;
-      // góc nhìn vùng (regional) không thuộc riêng hệ nào nên không ghi.
-      const viewDef = viewById(id);
-      if (viewDef && isSystemView(viewDef)) markAtlasSystemVisited(viewDef.systemId);
       // Góc nhìn theo hệ: "hệ đang bật" là các hệ có mảnh trong góc nhìn (thanh
       // quản lấy sụn từ hệ xương, cơ từ hệ cơ). Thiếu hệ cơ trong danh sách là
       // thang bóc lớp coi cơ như đã bóc — cơ thanh quản biến mất ở 0%.
@@ -887,7 +874,7 @@ export function HumanAtlas({
   return (
     <TooltipProvider>
     <div
-      className="relative isolate size-full overflow-hidden bg-[#eef0f1] text-foreground dark:bg-[#05070a]"
+      className="relative isolate size-full overflow-hidden bg-[#05070a] text-foreground"
       onPointerDownCapture={interacted ? undefined : () => setInteracted(true)}
       onWheelCapture={interacted ? undefined : () => setInteracted(true)}
     >

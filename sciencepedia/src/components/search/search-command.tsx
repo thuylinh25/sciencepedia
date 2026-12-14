@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Clock, FileText, Loader2, Search } from "lucide-react";
 
@@ -10,6 +10,29 @@ import { Badge } from "@/components/ui/badge";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { SearchHit } from "@/types/search";
 import { cn } from "@/lib/utils";
+import { SITE_TOOLS } from "@/lib/site-tools";
+import {
+  matchDestinations,
+  microModelDestinations,
+  type DestinationCandidate,
+} from "@/lib/search-destinations";
+
+/**
+ * Hộp tìm nhanh ⌘K / Ctrl+K — khôi phục ở kiểm toán kiến trúc
+ * 2026-12-14 (P1-8) sau thời gian chết: component còn nguyên nhưng
+ * không nơi nào gắn, trong khi comment/API vẫn khẳng định nó sống.
+ *
+ * Nay nó là lối tắt bàn phím thuần (xem `search-command-mount.tsx`):
+ * ô tìm kiếm header vẫn là form thật đi thẳng `/search`, hộp này chỉ
+ * hiện khi bấm tổ hợp phím. Kết quả gồm đích tĩnh (công cụ + mô hình
+ * vi mô, khớp ngay trên máy qua `search-destinations` như trang
+ * /search) đứng trước bài viết từ `/api/search`; Enter khi không chọn
+ * kết quả nào thì đi trang /search đầy đủ (nơi có cả thuật ngữ).
+ */
+
+type PaletteItem =
+  | { kind: "destination"; href: string; title: string; badge: string }
+  | { kind: "article"; hit: SearchHit };
 
 export function SearchCommand({
   open,
@@ -19,6 +42,7 @@ export function SearchCommand({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("search");
+  const tNav = useTranslations("nav");
   const locale = useLocale();
   const router = useRouter();
 
@@ -30,6 +54,47 @@ export function SearchCommand({
 
   const debounced = useDebounce(query, 220);
 
+  // Đích tĩnh khớp ngay trên máy, không chờ mạng: công cụ lấy nhãn
+  // ngôn ngữ đang xem từ namespace `nav` (cùng nhãn menu), mô hình
+  // suy từ registry như trang /search.
+  const destinations = useMemo<PaletteItem[]>(() => {
+    const term = query.trim();
+    if (term.length < 2) return [];
+    const toolCandidates: DestinationCandidate[] = SITE_TOOLS.map((tool) => ({
+      href: tool.href,
+      titleVi: tNav(tool.navKey),
+    }));
+    const toolMatches = matchDestinations(term, toolCandidates, 4);
+    const modelMatches = matchDestinations(
+      term,
+      microModelDestinations(),
+      Math.max(0, 6 - toolMatches.length),
+    );
+    return [
+      ...toolMatches.map((match) => ({
+        kind: "destination" as const,
+        href: match.href,
+        title: match.titleVi,
+        badge: t("destinationTool"),
+      })),
+      ...modelMatches.map((match) => ({
+        kind: "destination" as const,
+        href: match.href,
+        title:
+          locale === "en" ? (match.titleEn ?? match.titleVi) : match.titleVi,
+        badge: t("destinationModel"),
+      })),
+    ];
+  }, [query, t, tNav, locale]);
+
+  const items = useMemo<PaletteItem[]>(
+    () => [
+      ...destinations,
+      ...hits.map((hit) => ({ kind: "article" as const, hit })),
+    ],
+    [destinations, hits],
+  );
+
   useEffect(() => {
     if (!open) {
       setQuery("");
@@ -37,6 +102,10 @@ export function SearchCommand({
       setActive(0);
     }
   }, [open]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [items.length]);
 
   useEffect(() => {
     const term = debounced.trim();
@@ -55,7 +124,6 @@ export function SearchCommand({
       .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
       .then((data: { hits: SearchHit[] }) => {
         setHits(data.hits ?? []);
-        setActive(0);
       })
       .catch((error) => {
         if ((error as Error)?.name !== "AbortError") setHits([]);
@@ -65,27 +133,32 @@ export function SearchCommand({
     return () => controller.abort();
   }, [debounced, locale]);
 
-  function go(slug: string) {
+  function go(item: PaletteItem) {
     onOpenChange(false);
-    router.push(`/articles/${slug}`);
+    router.push(
+      item.kind === "destination" ? item.href : `/articles/${item.hit.slug}`,
+    );
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive((i) => Math.min(i + 1, hits.length - 1));
+      setActive((i) => Math.min(i + 1, items.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (hits[active]) go(hits[active].slug);
+      if (items[active]) go(items[active]);
       else if (query.trim()) {
         onOpenChange(false);
         router.push(`/search?q=${encodeURIComponent(query.trim())}`);
       }
     }
   }
+
+  const showEmpty =
+    query.trim().length >= 2 && items.length === 0 && !loading;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -116,7 +189,7 @@ export function SearchCommand({
             <p className="px-4 py-10 text-center text-sm text-muted-foreground">
               {t("startTyping")}
             </p>
-          ) : hits.length === 0 && !loading ? (
+          ) : showEmpty ? (
             <div className="px-4 py-10 text-center">
               <p className="text-sm font-medium">{t("noResults")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -125,20 +198,33 @@ export function SearchCommand({
             </div>
           ) : (
             <ul className="search-highlight space-y-1">
-              {hits.map((hit, index) => {
-                const title =
-                  locale === "en" ? (hit.titleEn ?? hit.title) : hit.title;
-                const summary =
-                  locale === "en" ? (hit.summaryEn ?? hit.summary) : hit.summary;
-                const category =
-                  locale === "en" ? hit.categoryNameEn : hit.categoryName;
-
-                return (
-                  <li key={hit.id}>
+              {items.map((item, index) =>
+                item.kind === "destination" ? (
+                  <li key={`dest-${item.href}`}>
                     <button
                       type="button"
                       onMouseEnter={() => setActive(index)}
-                      onClick={() => go(hit.slug)}
+                      onClick={() => go(item)}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors",
+                        index === active ? "bg-muted" : "hover:bg-muted/60",
+                      )}
+                    >
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {item.title}
+                      </span>
+                      <Badge variant="soft" className="shrink-0">
+                        {item.badge}
+                      </Badge>
+                    </button>
+                  </li>
+                ) : (
+                  <li key={item.hit.id}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setActive(index)}
+                      onClick={() => go(item)}
                       className={cn(
                         "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors",
                         index === active ? "bg-muted" : "hover:bg-muted/60",
@@ -148,37 +234,45 @@ export function SearchCommand({
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
                           <span className="truncate text-sm font-medium">
-                            {title}
+                            {locale === "en"
+                              ? (item.hit.titleEn ?? item.hit.title)
+                              : item.hit.title}
                           </span>
                           <Badge variant="soft" className="shrink-0">
-                            {category}
+                            {locale === "en"
+                              ? item.hit.categoryNameEn
+                              : item.hit.categoryName}
                           </Badge>
-                          {hit.otherLanguageOnly && (
+                          {item.hit.otherLanguageOnly && (
                             <Badge
                               variant="outline"
                               className="shrink-0"
                               title={t(
-                                hit.matchedLocales.includes("en")
+                                item.hit.matchedLocales.includes("en")
                                   ? "onlyInEn"
                                   : "onlyInVi",
                               )}
                             >
-                              {hit.matchedLocales.includes("en") ? "EN" : "VI"}
+                              {item.hit.matchedLocales.includes("en")
+                                ? "EN"
+                                : "VI"}
                             </Badge>
                           )}
                         </span>
                         <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
-                          {summary}
+                          {locale === "en"
+                            ? (item.hit.summaryEn ?? item.hit.summary)
+                            : item.hit.summary}
                         </span>
                       </span>
                       <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                         <Clock className="size-3" />
-                        {hit.readingTime}
+                        {item.hit.readingTime}
                       </span>
                     </button>
                   </li>
-                );
-              })}
+                ),
+              )}
             </ul>
           )}
         </div>
