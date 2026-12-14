@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { TOOL_VIEW_IDS } from "@/lib/site-tools";
 import { prisma } from "@/lib/prisma";
+import { pickCategoryStarters } from "@/lib/category-starters";
 import {
   pickRelated,
   type ArticleMatchSpec,
@@ -109,6 +110,40 @@ export const getRecentlyUpdatedArticles = unstable_cache(
   ["recently-updated-articles"],
   { revalidate: 120, tags: ["articles"] },
 );
+
+/**
+ * Bài "Bắt đầu từ đây" của một lĩnh vực (audit P2-1): featured trong
+ * lĩnh vực (kể cả danh mục con, cùng điều kiện lọc với `listArticles`)
+ * trước, lấp bằng bài được đọc nhiều nhất. Logic chọn ở
+ * `lib/category-starters.ts` — ở đây chỉ là hai truy vấn.
+ *
+ * `popular` lấy dư (8) vì một phần có thể trùng featured và bị loại
+ * khi gộp; tie-break `publishedAt` cùng lý do với `getPopularArticles`.
+ */
+export async function getCategoryStarters(categorySlug: string, take = 4) {
+  const inCategory = {
+    category: {
+      OR: [{ slug: categorySlug }, { parent: { slug: categorySlug } }],
+    },
+  };
+
+  const [featured, popular] = await Promise.all([
+    prisma.article.findMany({
+      where: { ...PUBLISHED, featured: true, ...inCategory },
+      select: articleCardSelect,
+      orderBy: { publishedAt: "desc" },
+      take,
+    }),
+    prisma.article.findMany({
+      where: { ...PUBLISHED, ...inCategory },
+      select: articleCardSelect,
+      orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
+      take: take * 2,
+    }),
+  ]);
+
+  return pickCategoryStarters(featured, popular, take);
+}
 
 export type ListArticlesParams = {
   page?: number;
