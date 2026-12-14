@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 
 import { assetUrl } from "@/lib/asset";
+import { modelAssetKey } from "@/lib/glb-assets";
 import {
   ORGANELLES,
   ORGANELLE_IDS,
@@ -28,7 +29,7 @@ function SceneLoadingFallback() {
   return <ModelLoaderOverlay label={t("loadingModel")} />;
 }
 
-const MODEL_URL = assetUrl("models/animal-cell.glb");
+const MODEL_URL = assetUrl(modelAssetKey("animal-cell"));
 
 /**
  * Cảnh 3D chỉ chạy ở trình duyệt (WebGL) — nạp động với ssr: false, cùng

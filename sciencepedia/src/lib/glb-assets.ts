@@ -1,0 +1,157 @@
+/**
+ * Quy ước tệp GLB của Thế giới vi mô — một chỗ duy nhất cho tên khoá,
+ * đệm, MIME và ngân sách dung lượng (kiểm toán kiến trúc 2026-12-14, P1-5).
+ *
+ * Trước đây pipeline GLB nằm ngoài repo: mô hình được nén và đẩy lên R2
+ * bằng quy trình không ghi lại, khoá là tên theo CHỖ (`models/<id>.glb`),
+ * không `Cache-Control`, và 7/32 mô hình mang `Content-Type: undefined`
+ * (đo bằng HEAD ngày 2026-12-14: hemoglobin, insulin, antibody,
+ * spike-protein, ribosome, atp-synthase, nucleosome). Thêm mô hình thứ 33 từ một bản clone sạch là không tái
+ * lập được. Quy trình đầy đủ: `docs/process/micro-world-glb-pipeline.md`.
+ *
+ * ## Tên theo nội dung, như human-atlas
+ *
+ * Bản tải lên mới mang dấu vân nội dung trong tên:
+ * `models/<id>.<sha256 10 ký tự>.glb`. Nội dung đổi → tên đổi → tệp cũ
+ * không bị ghi đè, nên đệm `immutable` một năm là an toàn (cùng lý do
+ * với `HASHED_VARIANT` của ảnh và khoá phiên bản của human-atlas).
+ * `scripts/upload-assets.ts` tính dấu vân và in ra dòng đăng ký để dán
+ * vào `MODEL_KEY_OVERRIDES` dưới đây — đẩy tệp TRƯỚC, đổi hằng số SAU.
+ *
+ * 32 mô hình hiện tại vẫn ở khoá trơn `models/<id>.glb` trên R2; chúng
+ * chỉ chuyển sang tên có dấu vân khi được tải lên lại qua pipeline này.
+ * Đệm cho khoá trơn giữ một ngày: ghi đè đúng khoá cũ mà đệm một năm
+ * thì bản cũ sống trong trình duyệt lâu hơn trí nhớ người sửa.
+ */
+
+/** MIME theo đuôi tệp cho các script tải lên. `.glb` là lý do module này tồn tại. */
+export const ASSET_MIME: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".gif": "image/gif",
+  ".glb": "model/gltf-binary",
+};
+
+/** `models/<id>.<10 hex>.glb` — tên theo nội dung, được đệm vĩnh viễn. */
+export const HASHED_MODEL_KEY = /^models\/[a-z0-9-]+\.[0-9a-f]{10}\.glb$/;
+
+/** `models/<id>.glb` — tên theo chỗ của 32 mô hình hiện tại. */
+export const PLAIN_MODEL_KEY = /^models\/[a-z0-9-]+\.glb$/;
+
+export function isHashedModelKey(key: string): boolean {
+  return HASHED_MODEL_KEY.test(key);
+}
+
+export function isModelKey(key: string): boolean {
+  return HASHED_MODEL_KEY.test(key) || PLAIN_MODEL_KEY.test(key);
+}
+
+/** Khoá có dấu vân cho một mô hình, từ dấu vân sha256 (hex) của nội dung tệp. */
+export function hashedModelKey(id: string, sha256Hex: string): string {
+  return `models/${id}.${sha256Hex.slice(0, 10).toLowerCase()}.glb`;
+}
+
+/**
+ * Khoá R2 thật của mô hình đã tải lên qua pipeline có dấu vân, theo id.
+ * Rỗng nghĩa là mọi mô hình vẫn ở khoá trơn — đúng trạng thái 2026-12-14.
+ * Thêm dòng ở đây SAU khi `assets:upload -- --write` in ra khoá, và sửa
+ * trường `model` trong `src/lib/cell/cell-types.json` thành cùng khoá
+ * (test `glb-assets.test.ts` khoá hai nơi phải khớp).
+ */
+export const MODEL_KEY_OVERRIDES: Record<string, string> = {};
+
+/** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */
+export function modelAssetKey(id: string): string {
+  return MODEL_KEY_OVERRIDES[id] ?? `models/${id}.glb`;
+}
+
+/**
+ * Đệm bao lâu tuỳ tên có mang dấu vân nội dung hay không.
+ * `hashedImage` là kết quả của `HASHED_VARIANT` (ảnh biến thể) — truyền
+ * vào thay vì import để module này không kéo theo bản kê biến thể ảnh.
+ */
+export function cacheControlForKey(key: string, hashedImage = false): string {
+  return hashedImage || isHashedModelKey(key)
+    ? "public, max-age=31536000, immutable"
+    : "public, max-age=86400";
+}
+
+/**
+ * Ngân sách dung lượng GLB, chốt từ số đo thật ngày 2026-12-14 (HEAD
+ * công khai trên R2, 32 mô hình): tổng 24,63 MiB, trung vị 551 KB,
+ * trung bình 788 KB, lớn nhất plant-cell 3.392.100 B (~3,23 MiB),
+ * 7 mô hình trên 1 MiB, 2 trên 2 MiB, không mô hình nào trên 5 MiB.
+ *
+ * - Mục tiêu mỗi mô hình ≤ 1 MiB: 25/32 mô hình hiện tại đã đạt; vượt
+ *   là CẢNH, phải ghi lý do trong PR (chi tiết hình học thật sự cần).
+ * - Trần cứng mỗi mô hình 4 MiB: trên mô hình lớn nhất hiện tại ~24%.
+ *   Vượt trần là CHẶN — nén Meshopt/giảm đa giác trước, đừng nới trần
+ *   cho một mô hình (xem quy trình trong docs).
+ * - Tổng kho mô hình: cảnh ở 32 MiB, trần 48 MiB (~gấp đôi hiện tại).
+ *   Tổng không phải chi phí một lượt xem (mỗi trang tải một mô hình)
+ *   mà là phanh tăng trưởng của kho và của thẻ hub 3D.
+ */
+export const MODEL_BUDGET = {
+  /** Mục tiêu mỗi mô hình — vượt là cảnh báo. */
+  perModelTargetBytes: 1 * 1024 * 1024,
+  /** Trần cứng mỗi mô hình — vượt là chặn. */
+  perModelMaxBytes: 4 * 1024 * 1024,
+  /** Tổng kho mô hình — vượt là cảnh báo. */
+  totalTargetBytes: 32 * 1024 * 1024,
+  /** Trần cứng tổng kho — vượt là chặn. */
+  totalMaxBytes: 48 * 1024 * 1024,
+} as const;
+
+export type ModelSizeEntry = { key: string; bytes: number };
+
+export type BudgetFinding = {
+  level: "CHẶN" | "CẢNH";
+  message: string;
+};
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(2)} MiB`;
+}
+
+/** Kiểm một danh sách mô hình (khoá + dung lượng) với ngân sách. Thuần, không I/O. */
+export function checkModelBudgets(
+  entries: readonly ModelSizeEntry[],
+  budget: typeof MODEL_BUDGET = MODEL_BUDGET,
+): { totalBytes: number; findings: BudgetFinding[] } {
+  const findings: BudgetFinding[] = [];
+  let totalBytes = 0;
+
+  for (const { key, bytes } of entries) {
+    totalBytes += bytes;
+    if (bytes > budget.perModelMaxBytes) {
+      findings.push({
+        level: "CHẶN",
+        message: `${key}: ${formatBytes(bytes)} vượt trần cứng mỗi mô hình ${formatBytes(budget.perModelMaxBytes)} — nén Meshopt/giảm đa giác trước khi tải lên.`,
+      });
+    } else if (bytes > budget.perModelTargetBytes) {
+      findings.push({
+        level: "CẢNH",
+        message: `${key}: ${formatBytes(bytes)} vượt mục tiêu mỗi mô hình ${formatBytes(budget.perModelTargetBytes)} — ghi lý do trong PR nếu giữ nguyên.`,
+      });
+    }
+  }
+
+  if (totalBytes > budget.totalMaxBytes) {
+    findings.push({
+      level: "CHẶN",
+      message: `Tổng ${entries.length} mô hình ${formatBytes(totalBytes)} vượt trần tổng ${formatBytes(budget.totalMaxBytes)}.`,
+    });
+  } else if (totalBytes > budget.totalTargetBytes) {
+    findings.push({
+      level: "CẢNH",
+      message: `Tổng ${entries.length} mô hình ${formatBytes(totalBytes)} vượt mục tiêu tổng ${formatBytes(budget.totalTargetBytes)}.`,
+    });
+  }
+
+  return { totalBytes, findings };
+}

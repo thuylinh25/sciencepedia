@@ -6,19 +6,31 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, AuthError } from "@/lib/rbac";
 import { intakeCover } from "@/lib/cover-intake";
 import { fillCoverAlt } from "@/server/cover-alt";
-import { articleSchema, type ArticleInput } from "@/lib/validations";
+import {
+  articleSchema,
+  type ArticleInput,
+  type ArticleSourceInput,
+} from "@/lib/validations";
+import { internalLinkSlugs, publishGateBlocks } from "@/lib/publish-gate";
 import { readingTime, slugify } from "@/lib/utils";
 import { parseSketchfabId } from "@/lib/sketchfab";
 import { removeArticle, syncArticle } from "@/lib/meili";
 import { revalidateArticles } from "@/server/revalidate-articles";
 import type { ActionResult } from "@/server/actions/types";
 
-/* Các action ở đây ghi thẳng `status: PUBLISHED`, KHÔNG gọi `check-publish`.
-   Có chủ ý: form quản trị là đường xuất bản tay của chủ sản phẩm (quyết định
-   2026-09-25, docs/architecture.md mục "Form quản trị KHÔNG đi qua khoá").
-   Bài xuất bản ở đây vẫn hiện CHẶN trong `npm run publish:check` — đó là trạng
-   thái thật, dọn sau bằng script, đừng nới gate. Chặn duy nhất còn lại là dấu
-   trích dẫn của công cụ AI, nằm trong `articleSchema`. */
+/* Cổng xuất bản (kiểm toán kiến trúc 2026-12-14, P0-1 — đảo quyết định
+   2026-09-25 "form quản trị KHÔNG đi qua khoá", xem docs/architecture.md):
+   mọi lượt CHUYỂN sang PUBLISHED ở đây — tạo mới thẳng PUBLISHED, sửa từ
+   DRAFT/REVIEW/ARCHIVED lên PUBLISHED, nút bật nhanh — phải qua
+   `publishGateBlocks` (cùng luật CHẶN với `scripts/check-publish.ts`).
+
+   Ngoại lệ duy nhất, có chủ ý: sửa một bài ĐÃ PUBLISHED và giữ nguyên
+   PUBLISHED thì không gate lại. Đó không phải đường bypass mới (bài đã ở
+   trên trang từ trước P0-1, hoặc đã qua gate lúc chuyển trạng thái), và
+   gate lại sẽ bắt biên tập viên gỡ bài đang sống xuống mới sửa được lỗi
+   chính tả. Form nay có đủ trường entity/nguồn/reviewer để đưa bài cũ về
+   chuẩn dần; `npm run publish:check` vẫn rà toàn kho và báo CHẶN ở bài
+   chưa đạt — đừng nới gate cho xanh. */
 
 /** Quan hệ cần có để đẩy một bài viết lên Meilisearch. */
 const syncInclude = {
@@ -62,6 +74,9 @@ function normalise(input: ArticleInput) {
     coverImageAltEn: input.coverImageAltEn?.trim() || null,
     sketchfabModelId: parseSketchfabId(input.sketchfabModelId),
     categoryId: input.categoryId,
+    entityId: input.entityId?.trim() || null,
+    reviewedById: input.reviewedById?.trim() || null,
+    factCheck: input.factCheck ?? "PENDING",
     status: input.status,
     featured: input.featured,
     readingTime: readingTime(input.content),
@@ -69,6 +84,100 @@ function normalise(input: ArticleInput) {
     seoDescription: input.seoDescription?.trim() || null,
     seoKeywords: input.seoKeywords?.trim() || null,
   };
+}
+
+/** Nguồn từ form về dạng ghi CSDL; `retractedAt` không bao giờ lấy từ form. */
+function normaliseSource(source: ArticleSourceInput) {
+  return {
+    title: source.title.trim(),
+    url: source.url?.trim() || null,
+    publisher: source.publisher?.trim() || null,
+    year: source.year ? Number(source.year) : null,
+    tier: Number(source.tier),
+    doi: source.doi?.trim() || null,
+  };
+}
+
+type GateCandidate = {
+  slug: string;
+  content: string;
+  contentEn: string | null;
+  coverImage: string | null;
+  entityId: string | null;
+  factCheck: string;
+  reviewedById: string | null;
+  sources: { title: string; tier: number; retractedAt: Date | null }[];
+};
+
+/**
+ * Chạy cổng xuất bản với ngữ cảnh kho thật: slug đã publish (link ra có
+ * resolve không) và link vào từ bài đã publish. `excludeId` là chính bài
+ * đang xét khi nó đã nằm trong kho publish.
+ */
+async function gateBlocks(
+  candidate: GateCandidate,
+  excludeId?: string,
+): Promise<string[]> {
+  const corpus = await prisma.article.findMany({
+    where: {
+      status: "PUBLISHED",
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+    select: { slug: true, content: true },
+  });
+  const inboundCount = corpus.filter((other) =>
+    internalLinkSlugs(other.content, other.slug).includes(candidate.slug),
+  ).length;
+
+  return publishGateBlocks({
+    ...candidate,
+    publishedSlugs: new Set(corpus.map((a) => a.slug)),
+    inboundCount,
+  });
+}
+
+function gateFailure(blocks: string[]): ActionResult<never> {
+  return {
+    ok: false,
+    error: `Chưa qua cổng xuất bản: ${blocks.join("; ")}`,
+    fieldErrors: { status: blocks },
+  };
+}
+
+/** Entity/reviewer gửi lên phải tồn tại; reviewer phải là EDITOR/ADMIN. */
+async function validateGateRefs(data: {
+  entityId: string | null;
+  reviewedById: string | null;
+}): Promise<ActionResult<never> | null> {
+  if (data.entityId) {
+    const entity = await prisma.entity.findUnique({
+      where: { id: data.entityId },
+      select: { id: true },
+    });
+    if (!entity) {
+      return {
+        ok: false,
+        error: "INVALID_INPUT",
+        fieldErrors: { entityId: ["Entity không tồn tại"] },
+      };
+    }
+  }
+  if (data.reviewedById) {
+    const reviewer = await prisma.user.findUnique({
+      where: { id: data.reviewedById },
+      select: { role: true },
+    });
+    if (!reviewer || reviewer.role === "USER") {
+      return {
+        ok: false,
+        error: "INVALID_INPUT",
+        fieldErrors: {
+          reviewedById: ["Người duyệt phải là tài khoản EDITOR hoặc ADMIN"],
+        },
+      };
+    }
+  }
+  return null;
 }
 
 export async function createArticle(
@@ -89,10 +198,22 @@ export async function createArticle(
       };
     }
 
+    const base = normalise(parsed.data);
+    const refFailure = await validateGateRefs(base);
+    if (refFailure) return refFailure;
+
+    const sources = (parsed.data.sources ?? []).map(normaliseSource);
+    if (base.status === "PUBLISHED") {
+      const blocks = await gateBlocks({
+        ...base,
+        sources: sources.map((s) => ({ ...s, retractedAt: null })),
+      });
+      if (blocks.length > 0) return gateFailure(blocks);
+    }
+
     /* Dán URL ảnh ngoài thì kéo về R2 ngay trong lượt lưu — xem
        `src/lib/cover-intake.ts`. Hỏng thì vẫn lưu, chỉ là bìa còn trỏ ra
        ngoài cho tới lượt `covers:mirror` kế tiếp. */
-    const base = normalise(parsed.data);
     const intaken = await intakeCover(base, {
       prefix: "articles",
       name: base.slug,
@@ -106,6 +227,8 @@ export async function createArticle(
         ...data,
         authorId: user.id,
         publishedAt: data.status === "PUBLISHED" ? new Date() : null,
+        reviewedAt: data.reviewedById ? new Date() : null,
+        sources: { create: sources },
         tags: {
           create: parsed.data.tagIds.map((tagId) => ({ tagId })),
         },
@@ -159,14 +282,60 @@ export async function updateArticle(
         coverImage: true,
         coverImageAlt: true,
         coverImageAltEn: true,
+        entityId: true,
+        reviewedById: true,
+        reviewedAt: true,
+        factCheck: true,
+        sources: { select: { id: true, title: true, tier: true, retractedAt: true } },
       },
     });
     if (!existing) return { ok: false, error: "NOT_FOUND" };
 
+    const base = normalise(parsed.data);
+    /* Khách API cũ không gửi các trường gate: giữ nguyên giá trị trong CSDL
+       thay vì lặng lẽ xoá entity/reviewer/factCheck/nguồn của bài. Form
+       luôn gửi đủ (chuỗi rỗng = xoá có chủ ý). */
+    if (parsed.data.entityId === undefined) base.entityId = existing.entityId;
+    if (parsed.data.reviewedById === undefined) {
+      base.reviewedById = existing.reviewedById;
+    }
+    if (parsed.data.factCheck === undefined) base.factCheck = existing.factCheck;
+
+    const refFailure = await validateGateRefs(base);
+    if (refFailure) return refFailure;
+
+    /* Nguồn gửi lên: hàng có `id` thuộc bài này thì cập nhật tại chỗ (giữ
+       retractedAt/accessedAt), id lạ bị coi là hàng mới — không bao giờ
+       chạm nguồn của bài khác. Không gửi `sources` = giữ nguyên. */
+    const existingSourceById = new Map(existing.sources.map((s) => [s.id, s]));
+    const submittedSources = parsed.data.sources?.map((source) => ({
+      id:
+        source.id && existingSourceById.has(source.id) ? source.id : undefined,
+      data: normaliseSource(source),
+      retractedAt:
+        source.id && existingSourceById.has(source.id)
+          ? existingSourceById.get(source.id)!.retractedAt
+          : null,
+    }));
+
+    // Gate chỉ khi CHUYỂN sang PUBLISHED — xem chú thích đầu file.
+    if (base.status === "PUBLISHED" && existing.status !== "PUBLISHED") {
+      const blocks = await gateBlocks(
+        {
+          ...base,
+          sources: submittedSources
+            ? submittedSources.map((s) => ({ ...s.data, retractedAt: s.retractedAt }))
+            : existing.sources,
+        },
+        id,
+      );
+      if (blocks.length > 0) return gateFailure(blocks);
+    }
+
     /* Dán URL ảnh ngoài thì kéo về R2 ngay trong lượt lưu — xem
        `src/lib/cover-intake.ts`. Hỏng thì vẫn lưu, chỉ là bìa còn trỏ ra
        ngoài cho tới lượt `covers:mirror` kế tiếp. */
-    const base = normalise(parsed.data);
+
     const intaken = await intakeCover(base, {
       prefix: "articles",
       name: base.slug,
@@ -184,11 +353,41 @@ export async function updateArticle(
         ? (existing.publishedAt ?? new Date())
         : existing.publishedAt;
 
+    /* Dấu duyệt: đổi người duyệt (hoặc lần đầu có người duyệt) thì đóng dấu
+       thời điểm lượt lưu này — đó là lời chứng của biên tập viên đang đăng
+       nhập. Giữ nguyên người duyệt cũ thì giữ nguyên reviewedAt cũ; xoá
+       người duyệt thì xoá cả dấu. */
+    const reviewedAt = !data.reviewedById
+      ? null
+      : data.reviewedById === existing.reviewedById && existing.reviewedAt
+        ? existing.reviewedAt
+        : new Date();
+
     const article = await prisma.article.update({
       where: { id },
       data: {
         ...data,
         publishedAt,
+        reviewedAt,
+        ...(submittedSources
+          ? {
+              sources: {
+                deleteMany: {
+                  id: {
+                    notIn: submittedSources
+                      .map((s) => s.id)
+                      .filter((sid): sid is string => Boolean(sid)),
+                  },
+                },
+                update: submittedSources
+                  .filter((s) => s.id)
+                  .map((s) => ({ where: { id: s.id! }, data: s.data })),
+                create: submittedSources
+                  .filter((s) => !s.id)
+                  .map((s) => s.data),
+              },
+            }
+          : {}),
         tags: {
           deleteMany: {},
           create: parsed.data.tagIds.map((tagId) => ({ tagId })),
@@ -245,11 +444,28 @@ export async function toggleArticleStatus(
 
     const current = await prisma.article.findUnique({
       where: { id },
-      select: { status: true, publishedAt: true },
+      select: {
+        slug: true,
+        status: true,
+        publishedAt: true,
+        content: true,
+        contentEn: true,
+        coverImage: true,
+        entityId: true,
+        factCheck: true,
+        reviewedById: true,
+        sources: { select: { title: true, tier: true, retractedAt: true } },
+      },
     });
     if (!current) return { ok: false, error: "NOT_FOUND" };
 
     const nextStatus = current.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
+
+    // Bật nhanh cũng là chuyển sang PUBLISHED: qua cùng cổng (P0-1).
+    if (nextStatus === "PUBLISHED") {
+      const blocks = await gateBlocks(current, id);
+      if (blocks.length > 0) return gateFailure(blocks);
+    }
 
     const article = await prisma.article.update({
       where: { id },

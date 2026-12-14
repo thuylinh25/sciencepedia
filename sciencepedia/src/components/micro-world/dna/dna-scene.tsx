@@ -11,6 +11,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
 import { assetUrl } from "@/lib/asset";
+import { modelAssetKey } from "@/lib/glb-assets";
 import {
   HOTSPOTS,
   INTRO_STEPS,
@@ -28,9 +29,9 @@ const SPIN_RAD_PER_SEC = 0.1;
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 const INTRO_MODEL_URLS = {
-  cell: assetUrl("models/animal-cell.glb"),
-  nucleosome: assetUrl("models/nucleosome.glb"),
-  dna: assetUrl("models/dna.glb"),
+  cell: assetUrl(modelAssetKey("animal-cell")),
+  nucleosome: assetUrl(modelAssetKey("nucleosome")),
+  dna: assetUrl(modelAssetKey("dna")),
 } as const;
 
 /** Bộ máy bay camera mở rộng từ cell-type-scene: ngoài bay-về-nhà và

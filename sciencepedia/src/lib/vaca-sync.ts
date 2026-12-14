@@ -7,7 +7,9 @@ import { isRewriteConfigured, rewriteArticle } from "@/lib/rewrite";
 /**
  * Đồng bộ bài mới từ thienvanvietnam.org (VACA).
  *
- * Claude biên tập lại rồi đăng thẳng; hỏng thì bài rơi về bản nháp.
+ * Claude biên tập lại rồi để ở DRAFT chờ thẩm định; hỏng thì nháp thô.
+ * P0-1 (2026-12-14): không bao giờ tạo thẳng PUBLISHED — bài nhập tự động
+ * chưa qua cổng xuất bản (`src/lib/publish-gate.ts`).
  *
  * Cảnh báo về nguồn này: trong 15 bài đã biên tập tay từ VACA, bài nào cũng có
  * ít nhất một chỗ sai hoặc đã lỗi thời — WIMP, hố Chicxulub, phân loại
@@ -59,7 +61,7 @@ export type SyncResult = {
     slug: string;
     title: string;
     url: string;
-    status: "PUBLISHED" | "DRAFT";
+    status: "DRAFT";
   }[];
   skipped: number;
   errors: string[];
@@ -266,7 +268,6 @@ export async function syncNewArticles({
           })
         : null;
 
-      const published = rewritten !== null;
 
       await prisma.article.create({
         data: {
@@ -289,11 +290,9 @@ export async function syncNewArticles({
               ].join("\n"),
           seoKeywords: rewritten?.seoKeywords || null,
           readingTime: rewritten?.readingTime ?? 1,
-          // Claude viết được thì đăng; hỏng thì giữ nháp — xem chú thích đầu file
-          status: published ? "PUBLISHED" : "DRAFT",
-          publishedAt: published
-            ? (article.created ? new Date(article.created) : new Date())
-            : null,
+          // Luôn DRAFT chờ thẩm định, Claude viết được hay không (P0-1)
+          status: "DRAFT",
+          publishedAt: null,
           categoryId: category.id,
           authorId: author.id,
           sources: {
@@ -323,7 +322,7 @@ export async function syncNewArticles({
         slug,
         title: rewritten?.title ?? article.title,
         url: candidate.url,
-        status: published ? "PUBLISHED" : "DRAFT",
+        status: "DRAFT",
       });
     } catch (error) {
       result.errors.push(`${candidate.url}: ${(error as Error).message}`);

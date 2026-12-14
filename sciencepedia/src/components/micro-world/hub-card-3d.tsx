@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { assetUrl } from "@/lib/asset";
+import { modelAssetKey } from "@/lib/glb-assets";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { cn } from "@/lib/utils";
 
@@ -105,7 +106,7 @@ export function HubCard3D({
       {mounted && (
         <SceneErrorBoundary name="hub-card" silent>
           <HubCardScene
-            url={assetUrl(`models/${modelId}.glb`)}
+            url={assetUrl(modelAssetKey(modelId))}
             active={inView}
             interactive={finePointer}
             initialRotationY={initialRotationY}

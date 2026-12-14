@@ -110,10 +110,8 @@ export default async function ProfilePage({
               avatar và điểm nhấn lớn nhất của site giờ cùng một màu.
 
               Đi kèm `text-accent-foreground` chứ không phải `text-white`:
-              cặp token này đã được chọn để tương phản ở CẢ hai theme — ở giao
-              diện sáng nền xanh đậm chữ gần trắng, ở giao diện tối nền xanh
-              nhạt chữ gần đen. Viết cứng `text-white` thì theme sáng còn đúng,
-              theme tối thành trắng trên xanh nhạt.
+              nền xanh nhạt của giao diện tối (duy nhất, P1-8) cần chữ gần
+              đen; viết cứng `text-white` thành trắng trên xanh nhạt.
 
               Vòng sáng đổi từ `primary` (vàng) sang `accent`: một vành vàng
               quanh đĩa xanh là hai màu thương hiệu chọi nhau ở cùng một chỗ. */}

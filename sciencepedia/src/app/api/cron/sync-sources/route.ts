@@ -16,7 +16,9 @@ const SAFETY_MS = 8_000;
 const VACA_SHARE = 0.3;
 
 /**
- * Quét các nguồn khoa học đang dùng, nhờ Claude biên tập lại rồi đăng.
+ * Quét các nguồn khoa học đang dùng, nhờ Claude biên tập lại rồi để DRAFT
+ * chờ thẩm định (P0-1: không đường nhập tự động nào tạo thẳng PUBLISHED;
+ * xuất bản chỉ qua cổng trong form quản trị).
  *
  * Hai nhánh: `feed-sync` đọc RSS/Atom của NASA, ESA, WHO, IPCC… (xem
  * `knowledge-feeds.ts`), còn `vaca-sync` cào trực tiếp thienvanvietnam.org vì
@@ -25,7 +27,8 @@ const VACA_SHARE = 0.3;
  * Chạy tuần tự chứ không song song: cả hai nhánh chia nhau cùng một quỹ thời
  * gian, chạy song song thì cả hai cùng đâm vào trần 60 giây và cùng mất bài.
  *
- * Chạy hằng ngày qua Vercel Cron (lịch trong vercel.json). Vercel gửi kèm
+ * Hiện KHÔNG có lịch trong vercel.json (cron đã gỡ); route còn để gọi tay
+ * có kiểm soát. Khi chạy qua Vercel Cron, Vercel gửi kèm
  * header `Authorization: Bearer $CRON_SECRET`, và route từ chối mọi lời gọi
  * không mang đúng bí mật đó — nếu không thì đây là một endpoint công khai ai
  * cũng gọi được để bắt máy chủ đi cào và đốt quota mô hình.
@@ -71,7 +74,8 @@ export async function GET(request: NextRequest) {
   });
 
   const imported = [...feeds.imported, ...vaca.imported];
-  const published = imported.filter((row) => row.status === "PUBLISHED").length;
+  // P0-1: nhập tự động chỉ tạo DRAFT, không bao giờ PUBLISHED.
+  const published = 0;
 
   // Cùng cơ chế với form quản trị — xem `revalidateArticles`.
   if (imported.length > 0) revalidateArticles(imported.map((row) => row.slug));

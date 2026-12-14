@@ -20,9 +20,18 @@ export default async function NewArticlePage({
   const t = await getTranslations("admin");
   const loc = locale as Locale;
 
-  const [categories, tags] = await Promise.all([
+  const [categories, tags, entities, reviewers] = await Promise.all([
     prisma.category.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] }),
     prisma.tag.findMany({ orderBy: { name: "asc" } }),
+    prisma.entity.findMany({
+      orderBy: { canonicalName: "asc" },
+      select: { id: true, canonicalName: true, canonicalNameEn: true },
+    }),
+    prisma.user.findMany({
+      where: { role: { in: ["EDITOR", "ADMIN"] } },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
   ]);
 
   return (
@@ -47,6 +56,10 @@ export default async function NewArticlePage({
           coverImageAltEn: "",
           sketchfabModelId: "",
           categoryId: categories[0]?.id ?? "",
+          entityId: "",
+          reviewedById: "",
+          factCheck: "PENDING",
+          sources: [],
           tagIds: [],
           status: "DRAFT",
           featured: false,
@@ -63,6 +76,14 @@ export default async function NewArticlePage({
           id: tag.id,
           name: loc === "en" ? tag.nameEn : tag.name,
           color: tag.color,
+        }))}
+        entities={entities.map((entity) => ({
+          id: entity.id,
+          name: loc === "en" ? entity.canonicalNameEn : entity.canonicalName,
+        }))}
+        reviewers={reviewers.map((reviewer) => ({
+          id: reviewer.id,
+          name: reviewer.name ?? reviewer.id,
         }))}
       />
     </div>
