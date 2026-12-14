@@ -36,7 +36,7 @@ export const MODEL_STEPS: ModelStep[] = [
       "Tám hành tinh chuyển động quanh Mặt Trời, mỗi hành tinh mang bản đồ bề mặt thật và nghiêng đúng trục quay của nó. Bấm vào một hành tinh để xem thông số và mở bài viết.",
     blurbEn:
       "Eight planets orbiting the Sun, each with its real surface map and true axial tilt. Click a planet for its figures and article.",
-    image: assetUrl("explore/planets-2013.jpg"),
+    image: assetUrl("explore/solar-system-v2.jpg"),
     color: "#f59e0b",
   },
   {
@@ -51,7 +51,7 @@ export const MODEL_STEPS: ModelStep[] = [
       "Thiên hà của chúng ta với bốn nhánh xoắn ốc, phần phình trung tâm và quầng cụm sao cầu. Có chế độ nhìn ngang đĩa để thấy nó mỏng tới mức nào, và nhãn đánh dấu vị trí Mặt Trời.",
     blurbEn:
       "Our galaxy with its four spiral arms, central bulge and globular-cluster halo. An edge-on view shows how thin the disk is, and a marker gives the Sun's position.",
-    image: assetUrl("explore/milky-way-alma.jpg"),
+    image: assetUrl("explore/milky-way-v2.jpg"),
     color: "#8b5cf6",
   },
   {
@@ -66,7 +66,7 @@ export const MODEL_STEPS: ModelStep[] = [
       "Mạng vũ trụ ở quy mô lớn nhất: các đám thiên hà nối nhau thành sợi, bao quanh những khoảng rỗng khổng lồ. Kèm bậc thang kích thước từ Ngân Hà ra tới chân trời vũ trụ.",
     blurbEn:
       "The cosmic web at the largest scale: galaxy clusters strung into filaments around enormous voids. Includes a scale ladder from the Milky Way out to the cosmic horizon.",
-    image: assetUrl("explore/cosmic-web.jpg"),
+    image: assetUrl("explore/universe-v2.jpg"),
     color: "#6366f1",
   },
 ];
@@ -112,7 +112,7 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     href: "/space-map",
     copyKey: "sky",
     descKey: "subtitle",
-    image: assetUrl("explore/sky-map.jpg"),
+    image: assetUrl("explore/sky-map-v2.jpg"),
     color: "#38bdf8",
   },
   // Đứng ngay sau Bản đồ bầu trời vì hai trang là một cặp: một trang soi
@@ -124,7 +124,7 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     href: "/night-sky",
     copyKey: "nightSky",
     descKey: "subtitle",
-    image: assetUrl("explore/night-sky.jpg"),
+    image: assetUrl("explore/night-sky-v2.jpg"),
     color: "#818cf8",
   },
   {
@@ -132,7 +132,7 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     href: "/zoom",
     copyKey: "zoom",
     descKey: "subtitle",
-    image: assetUrl("explore/zoom.jpg"),
+    image: assetUrl("explore/zoom-v2.jpg"),
     color: "#10b981",
   },
   // Hai công cụ này từng chỉ có ở trang chủ và menu; trang /models — nơi nút
@@ -162,7 +162,7 @@ export const EXPLORE_TOOLS: ExploreTool[] = [
     href: "/earth-live",
     copyKey: "earthLive",
     descKey: "metaDescription",
-    image: assetUrl("explore/earth-live.jpg"),
+    image: assetUrl("explore/earth-live-v2.jpg"),
     color: "#60a5fa",
   },
   // Cỗ máy thời gian khí hậu (lên sóng 2026-12-07): đứng cạnh Trái Đất L1
