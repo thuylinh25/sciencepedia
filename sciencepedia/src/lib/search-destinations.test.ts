@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { matchDestinations, type DestinationCandidate } from "./search-destinations";
+import {
+  matchDestinations,
+  microModelDestinations,
+  type DestinationCandidate,
+} from "./search-destinations";
+import { MICRO_MODELS } from "./micro-world";
 
 const CANDIDATES: DestinationCandidate[] = [
   { href: "/periodic-table", titleVi: "Bảng tuần hoàn tương tác", titleEn: "Interactive Periodic Table" },
@@ -43,4 +48,47 @@ test("giới hạn số đích trả về, giữ thứ tự đầu vào", () => 
     many.map((m) => m.href),
     ["/periodic-table"],
   );
+});
+
+
+/**
+ * Kiểm toán kiến trúc 2026-12-14 (P1-1): tìm kiếm từng mù cả 32 mô hình
+ * Thế giới vi mô. Ứng viên suy ra từ `MICRO_MODELS` phải phủ đủ mô hình
+ * live và khớp được qua tên, nhóm lẫn mô tả, cả hai ngôn ngữ, không dấu.
+ */
+test("ứng viên mô hình phủ đủ mọi mô hình live, đúng một lần", () => {
+  const candidates = microModelDestinations();
+  const live = MICRO_MODELS.filter((m) => m.status === "live" && m.href);
+  assert.equal(candidates.length, live.length);
+  assert.equal(new Set(candidates.map((c) => c.href)).size, candidates.length);
+});
+
+test("tìm 'tế bào' / 'te bao' thấy mô hình tế bào, khớp tên đứng trước", () => {
+  for (const query of ["tế bào", "te bao"]) {
+    const matched = matchDestinations(query, microModelDestinations(), 6);
+    assert.ok(matched.length > 0, `không thấy mô hình nào cho "${query}"`);
+    assert.equal(matched[0].href, "/animal-cell");
+    // Tế bào thực vật khớp nhan đề nhưng đứng sau các tế bào máu/thần
+    // kinh theo thứ tự registry — kiểm ở danh sách đầy đủ, không ép vào
+    // trần 6 của trang kết quả.
+    const all = matchDestinations(query, microModelDestinations(), 32);
+    assert.ok(
+      all.some((m) => m.href === "/micro-world/plant-cell"),
+      `thiếu tế bào thực vật cho "${query}"`,
+    );
+  }
+});
+
+test("tìm 'DNA' và 'ribosome' ra đúng mô hình", () => {
+  const candidates = microModelDestinations();
+  assert.equal(matchDestinations("DNA", candidates)[0]?.href, "/micro-world/dna");
+  assert.equal(
+    matchDestinations("ribosome", candidates)[0]?.href,
+    "/micro-world/ribosome",
+  );
+});
+
+test("tìm theo nhóm/mô tả: 'quang hợp' thấy lục lạp", () => {
+  const matched = matchDestinations("quang hop", microModelDestinations(), 6);
+  assert.ok(matched.some((m) => m.href === "/micro-world/chloroplast"));
 });
