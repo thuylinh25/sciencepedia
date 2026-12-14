@@ -57,6 +57,23 @@ export type MicroModel = {
    * đông máu/xương/tiểu đường/quang hợp thì khai lúc đó.
    */
   articleMatch?: { categories: string[]; tags: string[] };
+  /**
+   * Slug của entity trong knowledge graph mà mô hình này trình bày
+   * (kiểm toán kiến trúc 2026-12-14, P3 — mô hình thành node graph
+   * nhẹ). CHỈ khai khi entity THẬT SỰ tồn tại: có trong
+   * `docs/content/entity-plan*.json` hoặc do script biên tập đã tạo,
+   * cùng quy tắc với `entitySlug` của glossary (P1-4). Test
+   * `journeys.test.ts` kiểm mọi giá trị khai ở đây đều thuộc tập
+   * entity có bằng chứng trong repo.
+   *
+   * Rà 2026-12-14: 0/32 mô hình có entity khớp trong repo — kế hoạch
+   * entity hiện phủ chủ yếu thiên văn/sức khoẻ, chưa tới tế bào/phân
+   * tử. Trường để trống cho cả 32 là nói đúng sự thật; tạo entity mới
+   * (kèm loại, Wikidata QID, cạnh) là quyết định biên tập qua
+   * entity-plan, không suy từ tên mô hình. Hàng đợi việc ấy nằm trong
+   * báo cáo lỗ hổng tiên quyết (`docs/reports/`).
+   */
+  entitySlug?: string;
   /** Góc xoay Y ban đầu (rad) của mô hình 3D trên thẻ hub, khi góc mặc
    *  định không phải góc đẹp nhất của mô hình đó */
   cardAngle?: number;

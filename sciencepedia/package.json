@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "db:generate": "prisma generate",
@@ -60,7 +60,8 @@
     "links:reading": "tsx --env-file-if-exists=.env scripts/add-reading-links.ts",
     "glossary:usedin": "tsx --env-file-if-exists=.env scripts/sync-glossary-usedin.ts",
     "models:budget": "tsx scripts/check-model-budgets.ts",
-    "report:coverage": "tsx --env-file-if-exists=.env scripts/coverage-report.ts"
+    "report:coverage": "tsx --env-file-if-exists=.env scripts/coverage-report.ts",
+    "report:prereq-gaps": "tsx scripts/prereq-gap-report.ts"
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"
