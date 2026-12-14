@@ -155,6 +155,16 @@ export type ExploreCard = {
  */
 export const SKY_MAP_DESTINATIONS = SKY_TARGETS.length + PLANETS.length + 2;
 
+/*
+ * Ảnh thẻ `-v2` (2026-12-14, yêu cầu của chủ sản phẩm "thay lại ảnh
+ * avatar cho đúng với mô hình thật"): bảy thẻ từng dùng ảnh minh hoạ/
+ * ảnh chụp phong cảnh (bản đồ bầu trời, thu phóng, Hệ Mặt Trời, bầu
+ * trời đêm, Trái Đất L1, Ngân Hà, Vũ trụ) nay dùng khung chụp thật
+ * 1600×1000 của chính công cụ, cùng khoá ở trang /models
+ * (`src/lib/models.ts`) — một công cụ, một ảnh nhận diện. Sáu thẻ còn
+ * lại vốn đã là ảnh mô hình/công cụ thật (Atlas, vi mô, bảng tuần
+ * hoàn, phòng lab, cấu hình electron, khí hậu) nên giữ nguyên.
+ */
 export const CARDS: ExploreCard[] = [
   {
     /*
@@ -181,7 +191,7 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 7,
     href: "/space-map",
-    image: assetUrl("explore/sky-map.jpg"),
+    image: assetUrl("explore/sky-map-v2.jpg"),
     emoji: "⭐",
     accent: "#2dd4bf",
     /* Không còn là chủ lực của vũ trụ từ 2026-12-07: Hành trình thu
@@ -257,7 +267,7 @@ export const CARDS: ExploreCard[] = [
     span: 7,
     feature: true,
     href: "/zoom",
-    image: assetUrl("explore/zoom.jpg"),
+    image: assetUrl("explore/zoom-v2.jpg"),
     emoji: "🔍",
     accent: "#38bdf8",
   },
@@ -266,7 +276,7 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 5,
     href: "/solar-system",
-    image: assetUrl("explore/solar-system.jpg"),
+    image: assetUrl("explore/solar-system-v2.jpg"),
     emoji: "☀️",
     accent: "#f59e0b",
   },
@@ -334,15 +344,17 @@ export const CARDS: ExploreCard[] = [
      * lưới bên dưới: ở `xl` hàng cuối chỉ có thẻ này (3/12) — không chèn span
      * riêng để "lấp" hàng cuối.
      *
-     * Ảnh dùng lại đúng ảnh bìa của trang công cụ (`explore/night-sky.jpg`
-     * trên R2, ảnh Dải Ngân Hà phong cách ảnh chụp) — một công cụ, một ảnh
+     * Ảnh dùng lại đúng ảnh bìa của trang công cụ (`explore/night-sky-v2.jpg`
+     * trên R2, ảnh chụp chính mô phỏng lúc 22:00 — thay ảnh Dải Ngân Hà
+     * phong cách ảnh chụp cũ 2026-12-14 theo yêu cầu của chủ sản phẩm:
+     * ảnh thẻ phải là mô hình thật) — một công cụ, một ảnh
      * nhận diện ở mọi lối vào.
      */
     id: "nightSky",
     world: "cosmos",
     span: 4,
     href: "/night-sky",
-    image: assetUrl("explore/night-sky.jpg"),
+    image: assetUrl("explore/night-sky-v2.jpg"),
     emoji: "🔭",
     accent: "#f0abfc",
     metaCount: SKY_LOCATIONS.length,
@@ -365,7 +377,7 @@ export const CARDS: ExploreCard[] = [
      * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
      */
     href: "/earth-live",
-    image: assetUrl("explore/earth-live.jpg"),
+    image: assetUrl("explore/earth-live-v2.jpg"),
     emoji: "🌍",
     accent: "#34d399",
   },
@@ -387,7 +399,7 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 4,
     href: "/milky-way",
-    image: assetUrl("explore/milky-way.jpg"),
+    image: assetUrl("explore/milky-way-v2.jpg"),
     emoji: "🌌",
     accent: "#818cf8",
   },
@@ -396,7 +408,7 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 4,
     href: "/universe",
-    image: assetUrl("explore/universe.jpg"),
+    image: assetUrl("explore/universe-v2.jpg"),
     emoji: "🌠",
     accent: "#c084fc",
   },

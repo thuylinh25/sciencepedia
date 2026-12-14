@@ -3,22 +3,21 @@
 /**
  * Thu phóng hai chiều — chế độ `?mode=dual` của trang /zoom.
  *
- * Một tham số `d` (số bậc độ lớn đã đi từ con người) lái cả hai phía
- * qua `lib/dual-zoom.ts`, nên hai phía không thể lệch tốc độ: cùng một
- * `d` thì cùng một khoảng log tính từ con người. Phía vào chạm giới
- * hạn hiểu biết ở d ≈ 18,2 rồi dừng chờ; phía ra đi tiếp tới d ≈ 26,7.
- * Không nắn tốc độ để hai cảnh đẹp trùng nhau — chủ sản phẩm chốt khi
- * duyệt mockup (2026-12-14).
+ * MẶC ĐỊNH là đồng bộ cùng tốc độ (chủ sản phẩm chốt "giữ đúng cùng
+ * tốc độ", 2026-12-14): một khoảng log chung lái cả hai phía, phía
+ * vào chạm giới hạn hiểu biết ở ~18,2 bậc rồi dừng chờ trong khi phía
+ * ra đi tiếp tới ~26,7 bậc. Chế độ độc lập là lựa chọn chủ động của
+ * người xem (nâng cấp cùng ngày): mỗi phía tự chạy/tự tua; quay lại
+ * đồng bộ khoá theo khoảng của phía ra (xem lib/dual-zoom.ts).
  *
- * Cảnh là SVG minh hoạ cách điệu (xem dual-zoom-scenes.tsx), hoà mờ
- * giữa các trạm; khung ghi rõ điều đó. Không WebGL: hai panel chạy
- * được trên mọi điện thoại, và hành trình bốn cấp vẫn là nơi xem cảnh
- * 3D thật.
+ * Cảnh là SVG minh hoạ cách điệu (dual-zoom-scenes.tsx), hoà mờ giữa
+ * các trạm; khung ghi rõ điều đó và hồ sơ từng trạm phân biệt mô hình
+ * minh hoạ với cấu trúc đo được.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { Info, Pause, Play, RotateCcw, X } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -27,26 +26,36 @@ import {
   IN_STOPS,
   OUT_SPAN,
   OUT_STOPS,
-  TOTAL_ORDERS,
+  PLAYBACK_SPEEDS,
+  advanceDual,
+  clampSide,
   dominantStop,
-  dualFinished,
-  elapsedSeconds,
   inExponent,
-  inHeld,
   outExponent,
-  remainingSeconds,
+  relockSync,
   sceneBlend,
+  sideExponent,
+  sideFinished,
+  sideSpan,
   stopDistance,
   stopExponent,
+  type DualMode,
+  type DualSide,
+  type DualState,
   type DualStop,
+  type PlaybackSpeed,
 } from "@/lib/dual-zoom";
-import { DualStopScene, HumanFigure } from "@/components/zoom/dual-zoom-scenes";
+import {
+  DUAL_PHOTO_KEYS,
+  DualStopScene,
+  HumanFigure,
+} from "@/components/zoom/dual-zoom-scenes";
+import { assetUrl } from "@/lib/asset";
 
 const OUT_COLOR = "#8B5CF6";
 const IN_COLOR = "#22D3EE";
 const GOLD = "#FFD84D";
 
-/** 27 → 10²⁷, −10 → 10⁻¹⁰. Dùng `<sup>` như hành trình bốn cấp. */
 function PowerOfTen({ exp }: { exp: number }) {
   return (
     <>
@@ -59,29 +68,37 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Một phía của sân khấu: cảnh hoà mờ, thẻ hướng, chú thích trạm, chip số mũ. */
+type Selected = { side: DualSide; stop: DualStop } | null;
+
+/** Một phía của sân khấu: cảnh hoà mờ, thẻ hướng, tên + kích thước, nút hồ sơ. */
 function DualPanel({
   side,
   stops,
   d,
   locale,
+  completed,
+  waiting,
+  onSelect,
 }: {
-  side: "out" | "in";
+  side: DualSide;
   stops: DualStop[];
   d: number;
   locale: string;
+  completed: boolean;
+  waiting: boolean;
+  onSelect: (sel: Selected) => void;
 }) {
   const t = useTranslations("zoom.dual");
   const blends = sceneBlend(stops, d, side);
   const stop = dominantStop(stops, d, side);
-  const exponent = Math.round(side === "out" ? outExponent(d) : inExponent(d));
-  const held = side === "in" && inHeld(d) && !dualFinished(d);
+  const exponent = Math.round(sideExponent(side, d));
   const isOut = side === "out";
+  const name = locale === "en" ? stop.nameEn : stop.name;
 
   return (
     <div
       className={cn(
-        "relative min-h-[300px] overflow-hidden border-white/10 lg:min-h-[520px]",
+        "relative min-h-[280px] overflow-hidden border-white/10 lg:min-h-[500px]",
         isOut
           ? "rounded-t-2xl border border-b-0 bg-[radial-gradient(120%_100%_at_50%_40%,#101B3D_0%,#070D21_55%,#03061A_100%)] lg:rounded-l-2xl lg:rounded-tr-none lg:border-r-0 lg:border-b"
           : "rounded-b-2xl border border-t-0 bg-[radial-gradient(120%_100%_at_50%_45%,#0A2438_0%,#061426_55%,#020A18_100%)] lg:rounded-r-2xl lg:rounded-bl-none lg:border-l-0 lg:border-t",
@@ -91,10 +108,7 @@ function DualPanel({
         <div
           key={blend.stop.id}
           className="absolute inset-0"
-          style={{
-            opacity: blend.opacity,
-            transform: `scale(${blend.scale})`,
-          }}
+          style={{ opacity: blend.opacity, transform: `scale(${blend.scale})` }}
         >
           <DualStopScene stopId={blend.stop.id} locale={locale} />
         </div>
@@ -111,9 +125,21 @@ function DualPanel({
         {isOut ? t("tagOut") : t("tagIn")}
       </div>
 
-      {held ? (
+      <button
+        type="button"
+        onClick={() => onSelect({ side, stop })}
+        aria-label={t("openInfo", { name })}
+        className={cn(
+          "absolute top-3 z-10 inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55",
+          isOut ? "right-3" : "left-3",
+        )}
+      >
+        <Info className="size-5" />
+      </button>
+
+      {waiting || completed ? (
         <div className="absolute top-16 right-4 z-10 max-w-[240px] rounded-xl border border-dashed border-amber-300/60 bg-amber-300/10 px-3 py-2 text-right text-xs font-semibold text-amber-100 backdrop-blur-sm">
-          {t("heldBadge")}
+          {completed && !waiting ? t("completed") : t("heldBadge")}
         </div>
       ) : null}
 
@@ -123,17 +149,13 @@ function DualPanel({
           !isOut && "text-right",
         )}
       >
-        <div className="font-display text-2xl font-bold text-white">
-          {locale === "en" ? stop.nameEn : stop.name}
+        <div className="font-display text-2xl font-bold text-white sm:text-[28px]">
+          {name}
         </div>
         <div className="mt-0.5 text-[13.5px] text-slate-300/90">
           {locale === "en" ? stop.captionEn : stop.caption}
         </div>
-        <div
-          className={cn(
-            "mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[15px] font-extrabold text-white",
-          )}
-        >
+        <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[15px] font-extrabold text-white">
           <PowerOfTen exp={exponent} /> m
         </div>
       </div>
@@ -142,9 +164,8 @@ function DualPanel({
 }
 
 /** Sống giữa: mốc con người + thước log (desktop) / dải ngang (mobile). */
-function DualSpine({ d }: { d: number }) {
+function DualSpine({ state }: { state: DualState }) {
   const t = useTranslations("zoom.dual");
-  // Thước chạy từ số mũ vũ trụ quan sát được (26,94) xuống giới hạn (−18).
   const top = Math.log10(8.8e26);
   const bottom = -18;
   const pct = (exp: number) => ((top - exp) / (top - bottom)) * 100;
@@ -190,14 +211,13 @@ function DualSpine({ d }: { d: number }) {
             </span>
           </div>
         ))}
-        {/* Chấm vị trí hiện tại hai phía + mốc con người */}
         <div
           className="absolute left-1/2 size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0B142E]"
-          style={{ top: `${pct(outExponent(d))}%`, background: OUT_COLOR }}
+          style={{ top: `${pct(sideExponent("out", state.out))}%`, background: OUT_COLOR }}
         />
         <div
           className="absolute left-1/2 size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0B142E]"
-          style={{ top: `${pct(inExponent(d))}%`, background: IN_COLOR }}
+          style={{ top: `${pct(sideExponent("in", state.inn))}%`, background: IN_COLOR }}
         />
         <div
           className="absolute left-1/2 size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0B142E]"
@@ -208,6 +228,83 @@ function DualSpine({ d }: { d: number }) {
   );
 }
 
+/** Hồ sơ thang đo của trạm được chọn — nằm dưới sân khấu, không che cảnh. */
+function InfoPanel({
+  selected,
+  locale,
+  onClose,
+}: {
+  selected: NonNullable<Selected>;
+  locale: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations("zoom.dual");
+  const { side, stop } = selected;
+  const isOut = side === "out";
+  return (
+    <section
+      aria-label={t("infoTitle")}
+      className={cn(
+        "mt-3 rounded-2xl border bg-card p-4 sm:p-5",
+        isOut ? "border-violet-500/35" : "border-cyan-500/35",
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p
+            className={cn(
+              "text-xs font-extrabold tracking-[0.14em] uppercase",
+              isOut ? "text-violet-600 dark:text-violet-300" : "text-cyan-700 dark:text-cyan-300",
+            )}
+          >
+            {t("infoTitle")} · {isOut ? t("readoutOut") : t("readoutIn")}
+          </p>
+          <h3 className="font-display mt-1 text-xl font-bold">
+            {locale === "en" ? stop.nameEn : stop.name}
+            <span className="ml-2.5 align-middle text-sm font-extrabold text-muted-foreground">
+              <PowerOfTen exp={stopExponent(stop)} /> m
+            </span>
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("closeInfo")}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 transition-colors hover:bg-muted"
+        >
+          <X className="size-5" />
+        </button>
+      </div>
+      <dl className="mt-3 grid gap-3 text-sm leading-relaxed sm:grid-cols-2">
+        <div>
+          <dt className="text-xs font-extrabold tracking-[0.12em] text-muted-foreground uppercase">
+            {t("scaleLabel")}
+          </dt>
+          <dd className="mt-0.5">{locale === "en" ? stop.captionEn : stop.caption}</dd>
+          <dd className="mt-1.5 text-xs font-semibold text-amber-700 dark:text-amber-200">
+            {stop.illustrative ? t("illustrativeModel") : t("measuredStructure")}
+          </dd>
+        </div>
+        <div>
+          <dd>{locale === "en" ? stop.explainEn : stop.explain}</dd>
+          <dt className="mt-2.5 text-xs font-extrabold tracking-[0.12em] text-muted-foreground uppercase">
+            {t("factLabel")}
+          </dt>
+          <dd className="mt-0.5">{locale === "en" ? stop.factEn : stop.fact}</dd>
+        </div>
+      </dl>
+      {stop.href ? (
+        <Link
+          href={stop.href}
+          className="mt-3 inline-flex min-h-11 items-center font-semibold text-cyan-700 hover:underline dark:text-cyan-300"
+        >
+          {t("related")} →
+        </Link>
+      ) : null}
+    </section>
+  );
+}
+
 function StopChips({
   side,
   stops,
@@ -215,16 +312,15 @@ function StopChips({
   locale,
   onJump,
 }: {
-  side: "out" | "in";
+  side: DualSide;
   stops: DualStop[];
   d: number;
   locale: string;
-  onJump: (d: number) => void;
+  onJump: (side: DualSide, stop: DualStop) => void;
 }) {
   const t = useTranslations("zoom.dual");
   const now = dominantStop(stops, d, side);
   const isOut = side === "out";
-  // Chip không gồm trạm mốc con người/lòng bàn tay — nút "chạy lại" lo việc đó.
   const chipStops = stops.slice(1);
 
   return (
@@ -247,7 +343,7 @@ function StopChips({
             <button
               key={stop.id}
               type="button"
-              onClick={() => onJump(distance)}
+              onClick={() => onJump(side, stop)}
               aria-label={t("jumpTo", { name })}
               aria-current={isNow ? "true" : undefined}
               className={cn(
@@ -273,17 +369,158 @@ function StopChips({
   );
 }
 
+/** Một thanh tua tương tác đầy đủ: mốc trạm, bong bóng khi kéo, trạng thái. */
+function SideSlider({
+  side,
+  stops,
+  d,
+  locale,
+  playing,
+  completed,
+  waiting,
+  independent,
+  onScrub,
+  onToggleSide,
+}: {
+  side: DualSide;
+  stops: DualStop[];
+  d: number;
+  locale: string;
+  playing: boolean;
+  completed: boolean;
+  waiting: boolean;
+  independent: boolean;
+  onScrub: (side: DualSide, d: number) => void;
+  onToggleSide: (side: DualSide) => void;
+}) {
+  const t = useTranslations("zoom.dual");
+  const [dragging, setDragging] = useState(false);
+  const isOut = side === "out";
+  const span = sideSpan(side);
+  const stop = dominantStop(stops, d, side);
+  const stopName = locale === "en" ? stop.nameEn : stop.name;
+  const exponent = Math.round(sideExponent(side, d));
+  const stateText = completed
+    ? waiting
+      ? t("waiting")
+      : t("completed")
+    : playing
+      ? t("statePlaying")
+      : d > 0
+        ? t("statePaused")
+        : t("stateReady");
+
+  return (
+    <div className="grid grid-cols-[64px_1fr_auto] items-center gap-x-3 sm:grid-cols-[84px_1fr_auto]">
+      <span
+        className={cn(
+          "text-xs font-extrabold tracking-[0.1em] uppercase",
+          isOut ? "text-violet-600 dark:text-violet-300" : "text-cyan-700 dark:text-cyan-300",
+        )}
+      >
+        {isOut ? t("readoutOut") : t("readoutIn")}
+      </span>
+
+      <div className="relative pt-1">
+        {dragging ? (
+          <div
+            className="pointer-events-none absolute -top-6 z-10 -translate-x-1/2 rounded-lg border border-white/15 bg-black/80 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white"
+            style={{ left: `${Math.min(Math.max((d / span) * 100, 6), 94)}%` }}
+            aria-hidden
+          >
+            {stopName} · <PowerOfTen exp={exponent} /> m
+          </div>
+        ) : null}
+        <input
+          type="range"
+          min={0}
+          max={span}
+          step={0.01}
+          value={d}
+          onChange={(e) => onScrub(side, Number(e.target.value))}
+          onPointerDown={() => setDragging(true)}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          onFocus={() => setDragging(true)}
+          onBlur={() => setDragging(false)}
+          aria-label={isOut ? t("scrubOut") : t("scrubIn")}
+          aria-valuetext={`${stopName}, 10^${exponent} m`}
+          className={cn(
+            "h-11 w-full cursor-pointer",
+            isOut ? "accent-violet-500" : "accent-cyan-400",
+          )}
+        />
+        {/* Mốc trạm trên thanh tua — tooltip bằng title, bấm chip để nhảy */}
+        <div className="pointer-events-none relative -mt-3.5 h-2" aria-hidden>
+          {stops.slice(1).map((s) => (
+            <span
+              key={s.id}
+              title={`${locale === "en" ? s.nameEn : s.name} · 10^${stopExponent(s)} m`}
+              className={cn(
+                "absolute top-0 size-[7px] -translate-x-1/2 rounded-full border",
+                s.limit
+                  ? "border-amber-400 bg-amber-300/40"
+                  : isOut
+                    ? "border-violet-400/70 bg-background"
+                    : "border-cyan-400/70 bg-background",
+              )}
+              style={{ left: `${(stopDistance(s) / span) * 100}%` }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <span className="flex items-center gap-2">
+        <span
+          className={cn(
+            "hidden text-xs font-bold whitespace-nowrap sm:inline",
+            completed ? "text-amber-700 dark:text-amber-200" : "text-muted-foreground",
+          )}
+        >
+          {stateText}
+        </span>
+        {independent ? (
+          <button
+            type="button"
+            onClick={() => onToggleSide(side)}
+            aria-label={
+              playing
+                ? isOut
+                  ? t("pauseOut")
+                  : t("pauseIn")
+                : isOut
+                  ? t("playOut")
+                  : t("playIn")
+            }
+            className="inline-flex size-11 items-center justify-center rounded-full border bg-muted/50 transition-colors hover:bg-muted"
+          >
+            {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+          </button>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
 export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
   const t = useTranslations("zoom.dual");
   const locale = useLocale();
-  const [d, setD] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [mode, setMode] = useState<DualMode>("sync");
+  const [state, setState] = useState<DualState>({ out: 0, inn: 0 });
+  const [playing, setPlaying] = useState({ out: false, inn: false });
+  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
+  const [selected, setSelected] = useState<Selected>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const rafRef = useRef<number | null>(null);
   const lastRef = useRef<number | null>(null);
-  const dRef = useRef(0);
-  dRef.current = d;
+  const liveRef = useRef({ state, playing, speed, mode });
+  liveRef.current = { state, playing, speed, mode };
 
-  const finished = dualFinished(d);
+  const outDone = sideFinished("out", state.out);
+  const inDone = sideFinished("in", state.inn);
+  const anyPlaying = playing.out || playing.inn;
+  const syncFinished = mode === "sync" && outDone;
+  const inWaiting = mode === "sync" && inDone && !outDone;
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -292,18 +529,28 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (!playing) {
+    if (!anyPlaying) {
       stopLoop();
       return;
     }
     const tick = (now: number) => {
       if (lastRef.current === null) lastRef.current = now;
-      const dt = (now - lastRef.current) / 1000;
+      const dt = Math.min((now - lastRef.current) / 1000, 0.1);
       lastRef.current = now;
-      const next = Math.min(dRef.current + dt, TOTAL_ORDERS);
-      setD(next);
-      if (next >= TOTAL_ORDERS) {
-        setPlaying(false);
+      const live = liveRef.current;
+      const next = advanceDual(live.state, dt, live.speed, live.mode, live.playing);
+      setState(next);
+      const nextPlaying = {
+        out: live.playing.out && !sideFinished("out", next.out),
+        inn:
+          live.playing.inn &&
+          !sideFinished("in", next.inn) &&
+          !(live.mode === "sync" && sideFinished("out", next.out)),
+      };
+      if (nextPlaying.out !== live.playing.out || nextPlaying.inn !== live.playing.inn) {
+        setPlaying(nextPlaying);
+      }
+      if (!nextPlaying.out && !nextPlaying.inn) {
         stopLoop();
         return;
       }
@@ -311,147 +558,273 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
     };
     rafRef.current = requestAnimationFrame(tick);
     return stopLoop;
-  }, [playing, stopLoop]);
+  }, [anyPlaying, stopLoop]);
 
-  // Vào chế độ là chạy ngay — trừ khi người xem bật giảm chuyển động,
-  // khi đó đứng ở con người và để họ tự tua/bấm trạm.
   useEffect(() => {
-    if (!prefersReducedMotion()) setPlaying(true);
-  }, []);
-
-  const jump = useCallback((next: number) => {
-    setPlaying(false);
-    setD(Math.min(Math.max(next, 0), TOTAL_ORDERS));
+    if (!prefersReducedMotion()) setPlaying({ out: true, inn: true });
+    // Tải trước ảnh thật của các trạm lúc rảnh để hoà mờ không bị trống
+    // khung lần đầu; ảnh cỡ panel qua srcset của AssetImage khi render.
+    const idle = window.setTimeout(() => {
+      for (const key of Object.values(DUAL_PHOTO_KEYS)) {
+        const img = new Image();
+        img.src = assetUrl(key);
+      }
+    }, 600);
+    return () => window.clearTimeout(idle);
   }, []);
 
   const restart = useCallback(() => {
-    setD(0);
-    setPlaying(true);
+    setState({ out: 0, inn: 0 });
+    setPlaying({ out: true, inn: true });
   }, []);
 
-  const togglePlay = useCallback(() => {
-    if (dualFinished(dRef.current)) {
+  const toggleMain = useCallback(() => {
+    const live = liveRef.current;
+    if (live.mode === "sync" && sideFinished("out", live.state.out)) {
       restart();
       return;
     }
-    setPlaying((p) => !p);
+    if (live.playing.out || live.playing.inn) {
+      setPlaying({ out: false, inn: false });
+    } else {
+      setPlaying({
+        out: !sideFinished("out", live.state.out),
+        inn: !sideFinished("in", live.state.inn),
+      });
+    }
   }, [restart]);
+
+  const toggleSide = useCallback((side: DualSide) => {
+    setPlaying((p) => {
+      const live = liveRef.current;
+      const key = side === "out" ? "out" : "inn";
+      if (!p[key] && sideFinished(side, live.state[key])) {
+        // Phía đã hoàn thành: chạy lại riêng phía đó từ con người.
+        setState((s) => ({ ...s, [key]: 0 }));
+        return { ...p, [key]: true };
+      }
+      return { ...p, [key]: !p[key] };
+    });
+  }, []);
+
+  const scrub = useCallback(
+    (side: DualSide, d: number) => {
+      setPlaying((p) =>
+        mode === "sync" ? { out: false, inn: false } : { ...p, [side === "out" ? "out" : "inn"]: false },
+      );
+      setState((s) => {
+        if (mode === "sync") {
+          const shared = clampSide("out", d);
+          return { out: shared, inn: Math.min(shared, IN_SPAN) };
+        }
+        return side === "out"
+          ? { ...s, out: clampSide("out", d) }
+          : { ...s, inn: clampSide("in", d) };
+      });
+    },
+    [mode],
+  );
+
+  const jumpToStop = useCallback(
+    (side: DualSide, stop: DualStop) => {
+      scrub(side, stopDistance(stop));
+      setSelected({ side, stop });
+    },
+    [scrub],
+  );
+
+  const switchMode = useCallback((next: DualMode) => {
+    setMode((prev) => {
+      if (prev === next) return prev;
+      if (next === "sync") {
+        setState((s) => relockSync(s));
+        setPlaying((p) => {
+          const both = p.out || p.inn;
+          return { out: both, inn: both };
+        });
+      }
+      return next;
+    });
+  }, []);
 
   const spanText = (span: number) =>
     locale === "en" ? span.toFixed(1) : span.toFixed(1).replace(".", ",");
 
+  const mainLabel = syncFinished
+    ? t("replay")
+    : anyPlaying
+      ? t("pause")
+      : state.out > 0 || state.inn > 0
+        ? t("resume")
+        : t("play");
+
   return (
     <div role="region" aria-label={t("frameLabel")}>
-      {/* Sân khấu chia đôi */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_76px_1fr]">
-        <DualPanel side="out" stops={OUT_STOPS} d={d} locale={locale} />
-        <DualSpine d={d} />
-        <DualPanel side="in" stops={IN_STOPS} d={d} locale={locale} />
+        <DualPanel
+          side="out"
+          stops={OUT_STOPS}
+          d={state.out}
+          locale={locale}
+          completed={outDone}
+          waiting={false}
+          onSelect={setSelected}
+        />
+        <DualSpine state={state} />
+        <DualPanel
+          side="in"
+          stops={IN_STOPS}
+          d={state.inn}
+          locale={locale}
+          completed={inDone}
+          waiting={inWaiting}
+          onSelect={setSelected}
+        />
       </div>
       <p className="mt-2 text-right text-xs text-muted-foreground">
         {t("illustrative")}
       </p>
 
-      {/* Readout + tiến độ + điều khiển */}
-      <div className="mt-3 rounded-[18px] border bg-card p-5">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-xs font-extrabold tracking-[0.12em] text-violet-600 uppercase dark:text-violet-300">
-              {t("readoutOut")}
-            </span>
-            <span className="text-[27px] font-extrabold">
-              <PowerOfTen exp={Math.round(outExponent(d))} /> m
-            </span>
+      {selected ? (
+        <InfoPanel
+          selected={selected}
+          locale={locale}
+          onClose={() => setSelected(null)}
+        />
+      ) : null}
+
+      {/* Bảng điều khiển gọn: hàng nút + hai thanh tua; số liệu chi tiết gập lại */}
+      <div className="mt-3 rounded-[18px] border bg-card px-4 py-3 sm:px-5">
+        <div className="flex flex-col gap-x-5 lg:flex-row lg:items-center">
+        <div className="flex flex-wrap items-center gap-2.5 lg:max-w-[580px]">
+          <button
+            type="button"
+            onClick={toggleMain}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            {syncFinished ? (
+              <RotateCcw className="size-4" />
+            ) : anyPlaying ? (
+              <Pause className="size-4" />
+            ) : (
+              <Play className="size-4" />
+            )}
+            {mainLabel}
+          </button>
+          <button
+            type="button"
+            onClick={restart}
+            className="inline-flex min-h-11 items-center rounded-xl border bg-muted/50 px-3.5 text-[13px] font-semibold transition-colors hover:bg-muted"
+          >
+            {t("restart")}
+          </button>
+
+          <div
+            role="group"
+            aria-label={t("modeSync")}
+            className="inline-flex rounded-full border bg-muted/40 p-1"
+          >
+            {(
+              [
+                ["sync", t("modeSync")],
+                ["independent", t("modeIndependent")],
+              ] as [DualMode, string][]
+            ).map(([m, label]) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => switchMode(m)}
+                aria-pressed={mode === m}
+                className={cn(
+                  "min-h-9 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-colors",
+                  mode === m
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-xs font-extrabold tracking-[0.12em] text-cyan-700 uppercase dark:text-cyan-300">
-              {t("readoutIn")}
+
+          <div
+            role="group"
+            aria-label={t("speed")}
+            className="inline-flex items-center gap-1 rounded-full border bg-muted/40 p-1"
+          >
+            <span className="pr-1 pl-2 text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
+              {t("speed")}
             </span>
-            <span className="text-[27px] font-extrabold">
-              <PowerOfTen exp={Math.round(inExponent(d))} /> m
-            </span>
+            {PLAYBACK_SPEEDS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSpeed(s)}
+                aria-pressed={speed === s}
+                className={cn(
+                  "min-h-9 min-w-11 rounded-full px-2 text-xs font-bold tabular-nums transition-colors",
+                  speed === s
+                    ? "bg-amber-400 text-black"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {locale === "en" ? `${s}×` : `${String(s).replace(".", ",")}×`}
+              </button>
+            ))}
           </div>
-          <div className="ml-auto flex flex-wrap gap-x-7 gap-y-2">
-            <div className="text-right">
-              <span className="block text-xs font-bold tracking-[0.1em] text-muted-foreground uppercase">
-                {t("speedLabel")}
-              </span>
-              <span className="mt-0.5 block text-[15px] font-bold">
-                {t.rich("speedValue", {
-                  small: (chunks) => (
-                    <small className="font-medium text-muted-foreground">{chunks}</small>
-                  ),
-                })}
-              </span>
-            </div>
-            <div className="text-right">
-              <span className="block text-xs font-bold tracking-[0.1em] text-muted-foreground uppercase">
-                {t("elapsedLabel")}
-              </span>
-              <span className="mt-0.5 block text-[15px] font-bold tabular-nums">
-                {t("seconds", { value: Math.floor(elapsedSeconds(d)) })}
-              </span>
-            </div>
-            <div className="text-right">
-              <span className="block text-xs font-bold tracking-[0.1em] text-muted-foreground uppercase">
-                {t("remainingLabel")}
-              </span>
-              <span className="mt-0.5 block text-[15px] font-bold tabular-nums">
-                {t.rich("remainingOut", {
-                  value: Math.ceil(remainingSeconds(d)),
-                  small: (chunks) => (
-                    <small className="font-medium text-muted-foreground">{chunks}</small>
-                  ),
-                })}
-              </span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            aria-expanded={showAdvanced}
+            className="inline-flex min-h-11 items-center text-[13px] font-semibold text-muted-foreground hover:text-foreground"
+          >
+            {t("advanced")} {showAdvanced ? "▴" : "▾"}
+          </button>
         </div>
 
-        <div className="mt-5 flex flex-col gap-4">
-          <div className="grid grid-cols-[76px_1fr] items-center gap-x-3.5 gap-y-1.5 sm:grid-cols-[88px_1fr]">
-            <div className="text-xs font-extrabold tracking-[0.1em] text-violet-600 uppercase dark:text-violet-300">
-              {t("readoutOut")}
-            </div>
-            <div className="relative h-[9px] w-full rounded-full bg-foreground/10">
-              <div
-                className="absolute top-0 bottom-0 left-0 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
-                style={{ width: `${(Math.min(d, OUT_SPAN) / OUT_SPAN) * 100}%` }}
-              />
-              <div
-                className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-background bg-white shadow"
-                style={{ left: `${(Math.min(d, OUT_SPAN) / OUT_SPAN) * 100}%` }}
-              />
-              <div className="absolute top-1/2 right-0 size-[15px] translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-violet-500 bg-background" />
-            </div>
-            <p className="col-start-2 text-xs leading-relaxed text-muted-foreground">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <SideSlider
+            side="out"
+            stops={OUT_STOPS}
+            d={state.out}
+            locale={locale}
+            playing={playing.out}
+            completed={outDone}
+            waiting={false}
+            independent={mode === "independent"}
+            onScrub={scrub}
+            onToggleSide={toggleSide}
+          />
+          <SideSlider
+            side="in"
+            stops={IN_STOPS}
+            d={state.inn}
+            locale={locale}
+            playing={playing.inn}
+            completed={inDone}
+            waiting={inWaiting}
+            independent={mode === "independent"}
+            onScrub={scrub}
+            onToggleSide={toggleSide}
+          />
+        </div>
+        </div>
+
+        {showAdvanced ? (
+        <div className="mt-2 border-t pt-3">
+          <p className="pb-2 text-xs leading-relaxed text-muted-foreground">
+            {mode === "sync" ? t("syncNote") : t("independentNote")}
+          </p>
+          <div className="grid gap-2 pb-2 text-[13px] leading-relaxed text-muted-foreground sm:grid-cols-2">
+            <p>
               {t.rich("flagOut", {
                 span: spanText(OUT_SPAN),
                 b: (chunks) => <b className="text-foreground">{chunks}</b>,
               })}
+              {" · "}
+              <PowerOfTen exp={Math.round(outExponent(state.out))} /> m
             </p>
-          </div>
-
-          <div className="grid grid-cols-[76px_1fr] items-center gap-x-3.5 gap-y-1.5 sm:grid-cols-[88px_1fr]">
-            <div className="text-xs font-extrabold tracking-[0.1em] text-cyan-700 uppercase dark:text-cyan-300">
-              {t("readoutIn")}
-            </div>
-            {/* Thanh phía vào ngắn hơn theo đúng tỉ lệ 18,2/26,7 — không giấu */}
-            <div
-              className="relative h-[9px] rounded-full bg-foreground/10"
-              style={{ width: `${(IN_SPAN / OUT_SPAN) * 100}%` }}
-            >
-              <div
-                className="absolute top-0 bottom-0 left-0 rounded-full bg-gradient-to-r from-cyan-700 to-cyan-400"
-                style={{ width: `${(Math.min(d, IN_SPAN) / IN_SPAN) * 100}%` }}
-              />
-              <div
-                className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-background bg-white shadow"
-                style={{ left: `${(Math.min(d, IN_SPAN) / IN_SPAN) * 100}%` }}
-              />
-              <div className="absolute top-1/2 right-0 size-[15px] translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-400 bg-amber-300/25" />
-            </div>
-            <p className="col-start-2 text-xs leading-relaxed text-muted-foreground">
+            <p>
               {t.rich("flagIn", {
                 span: spanText(IN_SPAN),
                 limit: () => <PowerOfTen exp={-18} />,
@@ -459,58 +832,30 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
                   <b className="text-amber-700 dark:text-amber-200">{chunks}</b>
                 ),
               })}
+              {" · "}
+              <PowerOfTen exp={Math.round(inExponent(state.out))} /> m
+            </p>
+            <p>
+              {t("speedLabel")}:{" "}
+              {t.rich("speedValue", {
+                small: (chunks) => <small>{chunks}</small>,
+              })}{" "}
+              × {speed}
+            </p>
+            <p>
+              {outDone ? t("completed") : t("statePlaying")} ·{" "}
+              {inDone ? t("completed") : t("statePlaying")}
             </p>
           </div>
         </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={togglePlay}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            {finished ? (
-              <>
-                <RotateCcw className="size-4" /> {t("replay")}
-              </>
-            ) : playing ? (
-              <>
-                <Pause className="size-4" /> {t("pause")}
-              </>
-            ) : (
-              <>
-                <Play className="size-4" /> {t("play")}
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={restart}
-            className="inline-flex min-h-11 items-center rounded-xl border bg-muted/50 px-4 text-[13px] font-semibold transition-colors hover:bg-muted"
-          >
-            {t("restart")}
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={TOTAL_ORDERS}
-            step={0.01}
-            value={d}
-            onChange={(e) => jump(Number(e.target.value))}
-            aria-label={t("scrubLabel")}
-            className="h-11 min-w-[160px] flex-1 cursor-pointer accent-amber-400"
-          />
-          <span className="text-[11.5px] text-muted-foreground">{t("scrubHint")}</span>
-        </div>
+        ) : null}
       </div>
 
-      {/* Chip các trạm */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <StopChips side="out" stops={OUT_STOPS} d={d} locale={locale} onJump={jump} />
-        <StopChips side="in" stops={IN_STOPS} d={d} locale={locale} onJump={jump} />
+        <StopChips side="out" stops={OUT_STOPS} d={state.out} locale={locale} onJump={jumpToStop} />
+        <StopChips side="in" stops={IN_STOPS} d={state.inn} locale={locale} onJump={jumpToStop} />
       </div>
 
-      {/* Khối kết — cái kết trung thực của cùng tốc độ */}
       <div className="mt-5 rounded-[18px] border border-amber-400/40 bg-gradient-to-b from-amber-300/10 to-amber-300/[0.03] px-6 py-7 text-center">
         <p className="font-display mx-auto max-w-3xl text-[21px] leading-snug font-bold sm:text-2xl">
           {t.rich("closingQuote", {
