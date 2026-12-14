@@ -6,7 +6,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/models";
-import { ZoomJourney } from "@/components/zoom/zoom-journey";
+import { ZoomModes } from "@/components/zoom/zoom-modes";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
 export async function generateMetadata({
@@ -53,14 +53,10 @@ export default async function ZoomPage({
         })}
       />
 
-      <header className="mb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
-      </header>
-
-      <ZoomJourney />
+      {/* Tiêu đề + nút chuyển chế độ nằm trong ZoomModes: chế độ hai
+          chiều (?mode=dual) có tiêu đề riêng, và route giữ tĩnh nên
+          chế độ được đọc ở client thay vì searchParams ở server. */}
+      <ZoomModes />
     </div>
   );
 }
