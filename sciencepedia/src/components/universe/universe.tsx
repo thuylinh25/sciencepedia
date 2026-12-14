@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useReducedMotion } from "framer-motion";
@@ -37,7 +37,9 @@ import {
   PillDivider,
   RestoreUiButton,
   useImmersiveChrome,
+  useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
+import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { Button } from "@/components/ui/button";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
@@ -125,25 +127,9 @@ export function Universe() {
    * tốc độ + công tắc. Mặc định đóng như Hệ Mặt Trời. */
   const [optionsOpen, setOptionsOpen] = useState(false);
 
-  /* Toàn màn hình thật trên khung sân khấu — đúng cơ chế Hệ Mặt
-   * Trời/bầu trời đêm; trạng thái lấy từ sự kiện `fullscreenchange`
-   * vì Esc của trình duyệt cũng đổi được nó. */
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void frameRef.current?.requestFullscreen?.();
-    }
-  }, []);
-
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
+  /* Toàn màn hình thật trên khung sân khấu — bản dùng chung trong
+   * immersive-chrome (P2-3). */
+  const { frameRef, isFullscreen, toggleFullscreen } = useStageFullscreen();
 
   const update = <K extends keyof UniverseSettings>(
     key: K,
@@ -255,12 +241,10 @@ export function Universe() {
             định 56px + vùng an toàn để đáy sân khấu (thanh điều khiển
             nổi, InfoSheet) không chui xuống dưới thanh tab — thay cho
             khung hộp 62dvh cũ. Vào fullscreen thật thì trọn màn hình. */}
-        <div
+        <StageFrame
           ref={frameRef}
-          className={cn(
-            "relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#02030a] text-slate-100 lg:h-[calc(100dvh-5rem)]",
-            isFullscreen && "h-dvh min-h-0 lg:h-dvh",
-          )}
+          isFullscreen={isFullscreen}
+          className="bg-[#02030a] text-slate-100"
         >
           {webgl === null ? (
             <div className="grid h-full place-items-center text-sm text-white/70">
@@ -695,7 +679,7 @@ export function Universe() {
           </GlassPill>
 
           {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
-        </div>
+        </StageFrame>
       </div>
 
       {/* Nội dung đọc ở lại luồng cuộn trong container dưới sân khấu
@@ -857,9 +841,7 @@ export function Universe() {
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-            {t("disclaimer")}
-          </p>
+          <SourceNote className="mt-5">{t("disclaimer")}</SourceNote>
         </section>
       </div>
     </>

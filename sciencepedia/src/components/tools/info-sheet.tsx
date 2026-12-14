@@ -24,8 +24,11 @@ import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion"
  * - Đúng HAI nấc người dùng chuyển được: `peek` 72px (4.5rem — tên vật
  *   thể + một dòng dữ kiện chính + affordance mở) và `expanded` 55dvh
  *   (toàn bộ nội dung chi tiết truyền qua `children`, cuộn độc lập).
- *   Không có nấc thứ ba do người dùng luân phiên (khác sheet riêng của
- *   night-sky, vốn chưa di trú ở đợt này).
+ *   Không có nấc thứ ba do người dùng luân phiên. Panel bầu trời đêm
+ *   giữ sheet riêng theo quyết định chính thức (P2-3, ADR
+ *   docs/decisions/2026-12-14-p2-3-p2-7-stage-infra.md): nó là panel
+ *   điều khiển chính chứa sàn thời gian + trạng thái nội dung `full`,
+ *   không phải thẻ vật thể đã chọn như khuôn này.
  * - Chuyển nấc bằng KÉO tay cầm hoặc CHẠM vào tay cầm/tiêu đề. Kéo xuống
  *   quá peek = đóng (gọi `onClose`); chọn rỗng ở trang cha cũng đóng vì
  *   sheet chỉ hiện khi `open`.

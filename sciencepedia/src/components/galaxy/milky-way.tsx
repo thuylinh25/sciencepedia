@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -34,7 +34,9 @@ import {
   PillDivider,
   RestoreUiButton,
   useImmersiveChrome,
+  useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
+import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
@@ -119,26 +121,9 @@ export function MilkyWay() {
    * thiên hà. Mặc định đóng như Hệ Mặt Trời. */
   const [optionsOpen, setOptionsOpen] = useState(false);
 
-  /* Toàn màn hình thật trên khung sân khấu — đúng cơ chế Hệ Mặt
-   * Trời/bầu trời đêm: chip tiêu đề, thẻ nổi và thanh điều khiển đi
-   * theo, header/thanh tab biến mất; trạng thái lấy từ sự kiện
-   * `fullscreenchange` vì Esc của trình duyệt cũng đổi được nó. */
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void frameRef.current?.requestFullscreen?.();
-    }
-  }, []);
-
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
+  /* Toàn màn hình thật trên khung sân khấu — bản dùng chung trong
+   * immersive-chrome (P2-3). */
+  const { frameRef, isFullscreen, toggleFullscreen } = useStageFullscreen();
 
   /** Nhãn bấm được gồm cả mốc thiên hà lẫn tinh vân/cụm sao, nên tra cả hai */
   const selected = useMemo(() => {
@@ -236,12 +221,10 @@ export function MilkyWay() {
             định 56px + vùng an toàn để đáy sân khấu (thanh điều khiển
             nổi, InfoSheet) không chui xuống dưới thanh tab — thay cho
             khung hộp 62dvh cũ. Vào fullscreen thật thì trọn màn hình. */}
-        <div
+        <StageFrame
           ref={frameRef}
-          className={cn(
-            "relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#04060e] text-slate-100 lg:h-[calc(100dvh-5rem)]",
-            isFullscreen && "h-dvh min-h-0 lg:h-dvh",
-          )}
+          isFullscreen={isFullscreen}
+          className="bg-[#04060e] text-slate-100"
         >
           {webgl === null ? (
             <div className="grid h-full place-items-center text-sm text-white/70">
@@ -605,7 +588,7 @@ export function MilkyWay() {
           </GlassPill>
 
           {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
-        </div>
+        </StageFrame>
       </div>
 
       {/* Nội dung đọc ở lại luồng cuộn trong container dưới sân khấu
@@ -701,9 +684,7 @@ export function MilkyWay() {
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-            {t("disclaimer")}
-          </p>
+          <SourceNote className="mt-5">{t("disclaimer")}</SourceNote>
         </section>
       </div>
     </>

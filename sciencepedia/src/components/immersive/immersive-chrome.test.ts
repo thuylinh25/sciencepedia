@@ -99,10 +99,12 @@ test("Ngân Hà + Vũ trụ tràn viền mẫu Hệ Mặt Trời, nhãn giả l�
     "src/components/universe/universe.tsx",
   ]) {
     const source = read(rel);
-    // Sân khấu trừ header + thanh tab di động, không còn khung 62dvh
+    // Sân khấu qua StageFrame dùng chung (P2-3): công thức trừ header
+    // + thanh tab di động sống ở stage-frame.tsx, không còn khung 62dvh
+    assert.ok(source.includes("<StageFrame"), `${rel} dùng StageFrame`);
     assert.ok(
-      source.includes("100dvh-4rem-3.5rem-env(safe-area-inset-bottom)"),
-      `${rel} sân khấu tràn viền trừ thanh tab`,
+      !source.includes("100dvh-4rem"),
+      `${rel} không chép công thức chiều cao`,
     );
     assert.ok(!source.includes("h-[62dvh]"), `${rel} bỏ khung hộp cũ`);
     assert.ok(source.includes("toggleFullscreen"), `${rel} có toàn màn hình`);

@@ -21,16 +21,20 @@ const typePage = read("src/app/[locale]/micro-world/[type]/page.tsx");
 const animalPage = read("src/app/[locale]/animal-cell/page.tsx");
 const cellViewer = read("src/components/micro-world/cell-type-viewer.tsx");
 
-test("sân khấu tràn viền trừ header + thanh tab dưới, fullscreen trọn màn hình", () => {
-  assert.ok(
-    shell.includes(
-      "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))]",
-    ),
-    "thiếu công thức chiều cao trừ thanh tab dưới",
-  );
-  assert.ok(shell.includes("lg:h-[calc(100dvh-5rem)]"));
-  assert.ok(shell.includes("requestFullscreen"));
+test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bản", () => {
+  // P2-3: công thức chiều cao (trừ header + thanh tab dưới) sống ở
+  // StageFrame, fullscreen sống ở immersive-chrome — vỏ không chép lại.
+  assert.ok(shell.includes("<StageFrame"), "vỏ phải dùng StageFrame");
+  assert.ok(shell.includes("useStageFullscreen"));
+  assert.ok(!shell.includes("requestFullscreen"), "fullscreen không chép ở vỏ");
+  assert.ok(!shell.includes("100dvh-4rem"), "công thức chiều cao không chép ở vỏ");
   assert.ok(shell.includes("data-model-stage"));
+  const frame = read("src/components/immersive/stage-frame.tsx");
+  assert.ok(
+    frame.includes("h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))]"),
+    "StageFrame giữ công thức trừ thanh tab dưới",
+  );
+  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem)]"));
 });
 
 test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome", () => {
@@ -55,8 +59,12 @@ test("panel lớp phủ: cột phải 364px desktop, sheet peek mobile kéo/ch�
   assert.ok(shell.includes("onPointerUp"), "peek phải kéo được");
 });
 
-test("ghi chú trình bày/ghi công nằm trong panel và peek ưu tiên hiện nó", () => {
+test("ghi chú trình bày/ghi công là SourceNote ngoài chrome, peek ưu tiên hiện nó", () => {
   assert.ok(shell.includes("footerNote"), "vỏ phải render footerNote");
+  assert.ok(
+    shell.includes('<SourceNote') && shell.includes('variant="panel"'),
+    "footerNote phải qua SourceNote (không mang data-chrome)",
+  );
   assert.ok(
     cellViewer.includes("type.presentationNote"),
     "peek loại tế bào phải hiện presentationNote khi chưa chọn phần",

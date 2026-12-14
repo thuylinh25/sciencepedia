@@ -38,7 +38,13 @@ export type CellType = {
   role: Localized;
   facts: CellFact[];
   parts: CellPart[];
-  /** Ghi chú trình bày khi mô hình gốc đã bị thay đổi (vd tô lại màu) */
+  /**
+   * Ghi chú trình bày trung thực, song ngữ: mô hình gốc đã bị thay
+   * đổi thế nào (tô lại màu, giảm lưới, cắt lớp) hoặc trang trình bày
+   * nó ra sao (gom phần, đóng băng khoảnh khắc, màu minh hoạ, cấu trúc
+   * PDB nào). Mọi mô hình đều phải có — khoá bằng cell-types.test.ts
+   * (kiểm toán P2-3: 12 mô hình cuối bổ sung 2026-12-14).
+   */
   presentationNote?: Localized;
   credit: {
     author: string;

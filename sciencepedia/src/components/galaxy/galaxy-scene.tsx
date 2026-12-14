@@ -7,7 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 import { cn } from "@/lib/utils";
-import { smoothDelta } from "@/lib/three/smooth-delta";
+import { createSmoothDelta } from "@/lib/three/smooth-delta";
 import { useRadialSprite, type GradientStop } from "@/lib/three/sprites";
 import {
   useBulgeGeometry,
@@ -33,6 +33,9 @@ import {
   CenterTargetRig,
   type CenterTargetRef,
 } from "@/components/zoom/center-target-rig";
+
+/** EMA delta riêng của họ cảnh này — xem lib/three/smooth-delta. */
+const smoothDelta = createSmoothDelta();
 
 export type CameraView = "top" | "side" | "free";
 

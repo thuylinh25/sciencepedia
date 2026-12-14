@@ -73,6 +73,47 @@ export function useImmersiveChrome() {
 }
 
 /**
+ * Toàn màn hình thật trên khung sân khấu — bản cài đặt DUY NHẤT của
+ * họ tràn viền (kiểm toán §14 P2-3). Trước hook này, cùng một khối
+ * `requestFullscreen` + nghe `fullscreenchange` bị chép ở Hệ Mặt
+ * Trời, Ngân Hà, Vũ Trụ, vỏ xem mô hình và bầu trời đêm.
+ *
+ * Trạng thái lấy từ sự kiện `fullscreenchange` chứ không tự lật khi
+ * bấm, vì Esc/thao tác của trình duyệt cũng đổi được trạng thái mà
+ * nút bấm không biết. Gắn `frameRef` lên chính phần tử sân khấu
+ * (StageFrame) để chip tiêu đề, panel và pill điều khiển đi theo
+ * vào toàn màn hình, còn header/thanh tab của site biến mất.
+ *
+ * Ngoại lệ có chủ đích: bản đồ Aladin (`hooks/use-aladin.ts`) không
+ * dùng Fullscreen API mà gắn lớp CSS `aladin-fullscreen` — API đòi
+ * cử chỉ người dùng, bị iframe chặn và không có trên iOS Safari cho
+ * phần tử thường, trong khi bản đồ bề mặt thiên thể phải mở thẳng ở
+ * toàn màn hình ngay khi bấm bìa. Lý do đầy đủ nằm ở hook đó và ADR
+ * docs/decisions/2026-12-14-p2-3-p2-7-stage-infra.md.
+ */
+export function useStageFullscreen<T extends HTMLElement = HTMLDivElement>() {
+  const frameRef = useRef<T>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void frameRef.current?.requestFullscreen?.();
+    }
+  }, []);
+
+  useEffect(() => {
+    const onChange = () =>
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  return { frameRef, isFullscreen, toggleFullscreen };
+}
+
+/**
  * Bề mặt pill kính: navy trong mờ + blur + viền tóc, bo tròn hẳn.
  * Cùng ngôn ngữ lớp phủ với sàn điều khiển bầu trời đêm và thẻ nổi
  * Ngân Hà/Vũ trụ (`bg-black/45 backdrop-blur` trên nền trời tối) —
