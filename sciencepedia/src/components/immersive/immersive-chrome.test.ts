@@ -92,3 +92,32 @@ test("nhãn ẩn/hiện giao diện có cả hai ngôn ngữ", () => {
     assert.ok(messages.common.showUi, `${locale} có common.showUi`);
   }
 });
+
+test("Ngân Hà + Vũ trụ tràn viền mẫu Hệ Mặt Trời, nhãn giả lập không ẩn theo chrome", () => {
+  for (const rel of [
+    "src/components/galaxy/milky-way.tsx",
+    "src/components/universe/universe.tsx",
+  ]) {
+    const source = read(rel);
+    // Sân khấu trừ header + thanh tab di động, không còn khung 62dvh
+    assert.ok(
+      source.includes("100dvh-4rem-3.5rem-env(safe-area-inset-bottom)"),
+      `${rel} sân khấu tràn viền trừ thanh tab`,
+    );
+    assert.ok(!source.includes("h-[62dvh]"), `${rel} bỏ khung hộp cũ`);
+    assert.ok(source.includes("toggleFullscreen"), `${rel} có toàn màn hình`);
+  }
+  // Chip tiêu đề Vũ trụ mang dòng "Dữ liệu giả lập" và không mang
+  // data-chrome: ẩn giao diện vẫn phải thấy nhãn trung thực.
+  const universe = read("src/components/universe/universe.tsx");
+  const chipIndex = universe.indexOf('t("kindSimulated")');
+  assert.ok(chipIndex > 0);
+  const before = universe.slice(Math.max(0, chipIndex - 900), chipIndex);
+  // Chỉ xét thẻ mở của chip (chú thích phía trên có nhắc data-chrome
+  // bằng chữ): thẻ div cuối cùng trước dòng nhãn không mang thuộc tính.
+  const chipTag = before.slice(before.lastIndexOf("<div"));
+  assert.ok(
+    !chipTag.includes("data-chrome"),
+    "chip tiêu đề + nhãn giả lập không bị đánh dấu chrome",
+  );
+});

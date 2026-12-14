@@ -7,6 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 import { buildCosmicWeb, voidDiameterMly } from "@/lib/cosmic-web";
+import { smoothDelta } from "@/lib/three/smooth-delta";
 import {
   useCanvasTexture,
   useRadialSprite,
@@ -301,8 +302,8 @@ function Landmarks({
                   onClick={() => onSelect(landmark.id)}
                   className={
                     home
-                      ? "rounded-full border border-yellow-300/70 bg-yellow-300/15 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap backdrop-blur"
-                      : "rounded-full border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap backdrop-blur transition-colors hover:border-white/60"
+                      ? "rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
+                      : "rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
                   }
                   style={{ color }}
                 >
@@ -350,7 +351,7 @@ function ScaleShells({
               zIndexRange={[20, 0]}
             >
               <span
-                className="rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap backdrop-blur"
+                className="rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap"
                 style={{ color: scale.color }}
               >
                 {locale === "en" ? scale.nameEn : scale.name}
@@ -387,9 +388,14 @@ function Web({
   const labelSlots = useLabelSlots(locale, settings.showScales);
   const hiddenLabels = useLabelDeclutter(labelSlots, settings.showLabels);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!group.current || !settings.playing) return;
-    group.current.rotation.y += delta * 0.03 * settings.speed;
+    // Delta đã mượt: delta thô theo nhịp khung hình không đều làm cả
+    // mạng quay bước ngắn/bước dài luân phiên, nhãn neo theo mốc
+    // ("208 Mly", "Đám Coma") rung lắc lên xuống — Linh báo
+    // 2026-12-14, cùng họ lỗi hành tinh Hệ Mặt Trời PR #388.
+    group.current.rotation.y +=
+      smoothDelta(delta, clock.elapsedTime) * 0.03 * settings.speed;
   });
 
   return (
@@ -513,7 +519,7 @@ function Voids({
 
           {showLabels && (
             <Html center distanceFactor={SHELL_FACTOR} zIndexRange={[8, 0]}>
-              <span className="rounded-full bg-slate-900/70 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-slate-300 backdrop-blur">
+              <span className="rounded-full bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-slate-300">
                 {voidDiameterMly(cosmicVoid).toLocaleString()} Mly
               </span>
             </Html>

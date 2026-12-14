@@ -1,10 +1,19 @@
 "use client";
 
-
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, Pause, Play, Rocket, RotateCcw, X } from "lucide-react";
+import {
+  Loader2,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  Rocket,
+  RotateCcw,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 
 import {
   GALAXY_FACTS,
@@ -28,6 +37,7 @@ import {
 } from "@/components/immersive/immersive-chrome";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
+import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -103,6 +113,32 @@ export function MilkyWay() {
   // Đổi key để dựng lại Canvas — vừa để đặt lại góc nhìn, vừa để đổi vị trí
   // camera khi bật/tắt chế độ nhìn ngang đĩa.
   const [sceneKey, setSceneKey] = useState(0);
+  /* Công tắc phụ gập sau nút tuỳ chọn dưới `sm` (mẫu thanh kính Hệ
+   * Mặt Trời): thanh nổi đáy sân khấu chứa cả điều khiển chính lẫn
+   * tốc độ + công tắc, ở 390px bày hết ra thì thanh cao ba hàng che
+   * thiên hà. Mặc định đóng như Hệ Mặt Trời. */
+  const [optionsOpen, setOptionsOpen] = useState(false);
+
+  /* Toàn màn hình thật trên khung sân khấu — đúng cơ chế Hệ Mặt
+   * Trời/bầu trời đêm: chip tiêu đề, thẻ nổi và thanh điều khiển đi
+   * theo, header/thanh tab biến mất; trạng thái lấy từ sự kiện
+   * `fullscreenchange` vì Esc của trình duyệt cũng đổi được nó. */
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void frameRef.current?.requestFullscreen?.();
+    }
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
 
   /** Nhãn bấm được gồm cả mốc thiên hà lẫn tinh vân/cụm sao, nên tra cả hai */
   const selected = useMemo(() => {
@@ -180,395 +216,496 @@ export function MilkyWay() {
 
   if (webgl === false) {
     return (
-      <div className="grid h-[70vh] place-items-center rounded-2xl border border-dashed bg-muted/30 px-6 text-center">
-        <p className="max-w-md text-muted-foreground">{tSolar("webglError")}</p>
+      <div className="container-page py-8">
+        <div className="grid h-[70vh] place-items-center rounded-2xl border border-dashed bg-muted/30 px-6 text-center">
+          <p className="max-w-md text-muted-foreground">
+            {tSolar("webglError")}
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div data-chrome-hidden={chrome.hidden || undefined}>
-      {/* Dưới lg sân khấu thấp xuống 62dvh (quét mobile 2026-12-08, M3):
-          ở 100dvh − 5rem nó cao 762px, đẩy toàn bộ thanh điều khiển xuống
-          dưới fold — phải cuộn qua gần hết mô hình mới chạm được nút của
-          chính nó. Desktop giữ nguyên khung lớn. */}
-      <div className="relative h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden rounded-2xl border bg-[#04060e] max-lg:h-[62dvh] max-lg:min-h-[26rem]">
-        {webgl === null ? (
-          <div className="grid h-full place-items-center text-sm text-white/70">
-            <Loader2 className="size-5 animate-spin" />
-          </div>
-        ) : (
-          <GalaxyScene
-            key={sceneKey}
-            settings={settings}
-            onSelect={setSelectedId}
-            locale={locale}
-            onTourStep={setTourStep}
-            onTourEnd={() => update("tour", false)}
-          />
-        )}
+    <>
+      <div data-chrome-hidden={chrome.hidden || undefined}>
+        {/* Sân khấu tràn viền (Linh duyệt 2026-12-14, sao chép mẫu Hệ
+            Mặt Trời PR #388): sát mép trái/phải/dưới dưới header dính,
+            không khung bo góc, không header chữ phía trên. Chiều cao
+            trừ header (h-16, lg:h-20) và, dưới lg, trừ thanh tab cố
+            định 56px + vùng an toàn để đáy sân khấu (thanh điều khiển
+            nổi, InfoSheet) không chui xuống dưới thanh tab — thay cho
+            khung hộp 62dvh cũ. Vào fullscreen thật thì trọn màn hình. */}
+        <div
+          ref={frameRef}
+          className={cn(
+            "relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#04060e] text-slate-100 lg:h-[calc(100dvh-5rem)]",
+            isFullscreen && "h-dvh min-h-0 lg:h-dvh",
+          )}
+        >
+          {webgl === null ? (
+            <div className="grid h-full place-items-center text-sm text-white/70">
+              <Loader2 className="size-5 animate-spin" />
+            </div>
+          ) : (
+            <GalaxyScene
+              key={sceneKey}
+              settings={settings}
+              onSelect={setSelectedId}
+              locale={locale}
+              onTourStep={setTourStep}
+              onTourEnd={() => update("tour", false)}
+            />
+          )}
 
-        {/* ------------------------------------------------ Bảng số liệu
+          {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
+            sân khấu (H1 thật là sr-only ở page), dòng hướng dẫn theo
+            loại con trỏ và ẩn dưới sm như mẫu Hệ Mặt Trời. Không mang
+            `data-chrome`: ẩn giao diện để ngắm cảnh thì tên mô hình
+            vẫn ở lại, đúng như chip Hệ Mặt Trời. Khi chuyến bay đang
+            chạy, thẻ lời dẫn chiếm phía trên nên chip rút đi. */}
+          {!settings.tour && (
+            <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+              <p className="font-display text-base font-bold text-white sm:text-xl">
+                {t("title")}
+              </p>
+              <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:fine)]:sm:block">
+                {t("subtitle")}
+              </p>
+              <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:coarse)]:sm:block">
+                {t("subtitleTouch")}
+              </p>
+            </div>
+          )}
+
+          {/* Nút toàn màn hình góc trên-phải — đúng công thức Hệ Mặt
+            Trời (kính white/10, 44px dưới lg). Bảng số liệu và thẻ
+            vật thể dời xuống dưới nút này để không bao giờ đè nhau. */}
+          <Button
+            type="button"
+            size="icon"
+            variant="secondary"
+            onClick={toggleFullscreen}
+            aria-label={
+              isFullscreen ? tSolar("exitFullscreen") : tSolar("fullscreen")
+            }
+            className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20 sm:top-4 sm:right-4"
+          >
+            {isFullscreen ? (
+              <Minimize className="size-4" />
+            ) : (
+              <Maximize className="size-4" />
+            )}
+          </Button>
+
+          {/* ------------------------------------------------ Bảng số liệu
             Ẩn trên màn hình hẹp: ở đó nó che mất chính mô hình. */}
-        {!selected && (
-          <dl
-            data-chrome
-            className="pointer-events-none absolute top-4 right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-xl sm:block"
-          >
-            <div className="flex items-baseline justify-between gap-6">
-              <dt className="text-white/70">{t("dashStars")}</dt>
-              <dd className="font-mono text-white/90">
-                100–400 {t("billion")}
-              </dd>
-            </div>
-            <div className="mt-1.5 flex items-baseline justify-between gap-6">
-              <dt className="text-white/70">{t("dashPlanets")}</dt>
-              <dd className="font-mono text-white/90">~1 {t("trillion")}</dd>
-            </div>
-            <div className="mt-1.5 flex items-baseline justify-between gap-6">
-              <dt className="text-white/70">{t("scaleSunLabel")}</dt>
-              <dd className="font-mono text-yellow-300">
-                {SUN_LY_FROM_CENTRE.toLocaleString(locale)} ly
-              </dd>
-            </div>
-          </dl>
-        )}
+          {!selected && (
+            <dl
+              data-chrome
+              className="pointer-events-none absolute top-[4.25rem] right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-xl sm:block"
+            >
+              <div className="flex items-baseline justify-between gap-6">
+                <dt className="text-white/70">{t("dashStars")}</dt>
+                <dd className="font-mono text-white/90">
+                  100–400 {t("billion")}
+                </dd>
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between gap-6">
+                <dt className="text-white/70">{t("dashPlanets")}</dt>
+                <dd className="font-mono text-white/90">~1 {t("trillion")}</dd>
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between gap-6">
+                <dt className="text-white/70">{t("scaleSunLabel")}</dt>
+                <dd className="font-mono text-yellow-300">
+                  {SUN_LY_FROM_CENTRE.toLocaleString(locale)} ly
+                </dd>
+              </div>
+            </dl>
+          )}
 
-        {/* ------------------------------------------------ Lời dẫn chuyến bay */}
-        {settings.tour && TOUR_STOPS[tourStep] && (
-          <div
-            data-chrome
-            className="absolute inset-x-4 top-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
-          >
-            <p className="text-[11px] text-white/70">
-              {t("tourProgress", {
-                step: tourStep + 1,
-                total: TOUR_STOPS.length,
-              })}
-            </p>
-            <h2 className="mt-1 font-display text-lg font-bold text-white">
-              {locale === "en"
-                ? TOUR_STOPS[tourStep].nameEn
-                : TOUR_STOPS[tourStep].name}
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-white/75">
-              {locale === "en"
-                ? TOUR_STOPS[tourStep].captionEn
-                : TOUR_STOPS[tourStep].caption}
-            </p>
-          </div>
-        )}
+          {/* ------------------------------------------------ Lời dẫn chuyến bay */}
+          {settings.tour && TOUR_STOPS[tourStep] && (
+            <div
+              data-chrome
+              className="absolute top-4 right-[4.75rem] left-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:right-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
+            >
+              <p className="text-[11px] text-white/70">
+                {t("tourProgress", {
+                  step: tourStep + 1,
+                  total: TOUR_STOPS.length,
+                })}
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold text-white">
+                {locale === "en"
+                  ? TOUR_STOPS[tourStep].nameEn
+                  : TOUR_STOPS[tourStep].name}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+                {locale === "en"
+                  ? TOUR_STOPS[tourStep].captionEn
+                  : TOUR_STOPS[tourStep].caption}
+              </p>
+            </div>
+          )}
 
-        {/* ------------------------------------------------ Bảng thông tin
+          {/* ------------------------------------------------ Bảng thông tin
             Desktop (từ lg): thẻ nổi góc trên-phải như cũ. Dưới lg thẻ
             nổi này ẩn — InfoSheet ở ngay dưới đảm nhiệm (trước đây thẻ
             trải gần hết bề ngang sân khấu ở phía trên, che mô hình và
             mỗi trang một vị trí khác nhau; kiểm toán §5). */}
-        {selected && (
-          <div
-            data-chrome
-            className="absolute top-4 right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl max-lg:hidden sm:left-auto"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h2
-                className="font-display text-xl font-bold"
-                style={{ color: selected.color }}
-              >
-                {locale === "en" ? selected.nameEn : selected.name}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                aria-label={t("close")}
-                className="shrink-0 rounded-full p-1 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <X className="size-4" />
-              </button>
+          {selected && (
+            <div
+              data-chrome
+              className="absolute top-[4.25rem] right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl max-lg:hidden sm:left-auto"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h2
+                  className="font-display text-xl font-bold"
+                  style={{ color: selected.color }}
+                >
+                  {locale === "en" ? selected.nameEn : selected.name}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  aria-label={t("close")}
+                  className="shrink-0 rounded-full p-1 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+              {selectedBody}
             </div>
-            {selectedBody}
-          </div>
-        )}
+          )}
 
-        {/* Dưới lg: thẻ vật thể đã chọn vào InfoSheet dùng chung —
+          {/* Dưới lg: thẻ vật thể đã chọn vào InfoSheet dùng chung —
             peek = tên + dữ kiện chính, expanded = thân thẻ cũ đầy đủ;
             đóng bằng kéo xuống quá peek hoặc chọn rỗng. */}
-        <InfoSheet
-          dataChrome
-          open={Boolean(selected)}
-          onClose={() => setSelectedId(null)}
-          resetKey={selectedId}
-          title={
-            selected
-              ? locale === "en"
-                ? selected.nameEn
-                : selected.name
-              : ""
-          }
-          titleStyle={selected ? { color: selected.color } : undefined}
-          peekFact={selectedPeekFact}
-          expandLabel={tCommon("expandDetails")}
-          collapseLabel={tCommon("collapseDetails")}
-        >
-          {selectedBody}
-        </InfoSheet>
-
-        {/* Pill kính nổi đáy sân khấu (mẫu nhập vai 2026-12-14): điều
-            khiển CHÍNH ở đây — chạy/dừng, góc máy, chuyến bay, đặt
-            lại, ẩn giao diện. Tốc độ + công tắc phụ ở thanh dưới
-            sân khấu: nhồi cả chúng vào pill thì pill che thiên hà
-            trên điện thoại, đúng lỗi thanh cũ đã tránh. Khi InfoSheet
-            mở ở di động, pill nhấc lên trên nấc peek của sheet. */}
-        <GlassPill
-          label={t("controlsLabel")}
-          className={cn(
-            "absolute bottom-3 left-1/2 z-20 max-w-[calc(100%-1.5rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            selected && "max-lg:bottom-[5.25rem]",
-          )}
-        >
-          <PillButton
-            onClick={() => update("playing", !settings.playing)}
-            aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
-            title={settings.playing ? tSolar("pause") : tSolar("play")}
+          <InfoSheet
+            dataChrome
+            open={Boolean(selected)}
+            onClose={() => setSelectedId(null)}
+            resetKey={selectedId}
+            title={
+              selected
+                ? locale === "en"
+                  ? selected.nameEn
+                  : selected.name
+                : ""
+            }
+            titleStyle={selected ? { color: selected.color } : undefined}
+            peekFact={selectedPeekFact}
+            expandLabel={tCommon("expandDetails")}
+            collapseLabel={tCommon("collapseDetails")}
           >
-            {settings.playing ? (
-              <Pause className="size-4" aria-hidden />
-            ) : (
-              <Play className="size-4" aria-hidden />
+            {selectedBody}
+          </InfoSheet>
+
+          {/* Thanh kính nổi đáy sân khấu (mẫu Hệ Mặt Trời, Linh duyệt
+            full-bleed 2026-12-14): điều khiển chính (chạy/dừng, góc
+            máy, chuyến bay, đặt lại, ẩn giao diện) cùng tốc độ + công
+            tắc phụ gom vào MỘT thanh — thanh phụ dưới khung cũ biến
+            mất. Dưới sm công tắc gập sau nút tuỳ chọn và mở thành
+            lưới 2 cột phía trên hàng chính trong cùng tấm kính (neo
+            đáy nên tấm lớn lên phía trên); tốc độ ở lại hàng dưới
+            cùng nút tuỳ chọn + ẩn giao diện. Khi InfoSheet mở ở di
+            động, thanh nhấc lên trên nấc peek của sheet. */}
+          <GlassPill
+            label={t("controlsLabel")}
+            className={cn(
+              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-[#0D1730]/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
+              selected && "max-lg:bottom-[5.25rem]",
             )}
-          </PillButton>
-          <PillDivider />
-          <div
-            role="group"
-            aria-label={t("viewLabel")}
-            className="flex shrink-0 items-center gap-0.5 rounded-full bg-black/30 p-0.5"
           >
-            {(["top", "side", "free"] as const).map((view) => (
-              <button
-                key={view}
-                type="button"
-                onClick={() => update("view", view as CameraView)}
-                aria-pressed={settings.view === view}
-                className={cn(
-                  "inline-flex h-10 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70",
-                  settings.view === view
-                    ? "bg-white/15 text-white"
-                    : "text-white/70 hover:text-white",
-                )}
-              >
-                {t(`view.${view}`)}
-              </button>
-            ))}
-          </div>
-          <PillDivider />
-          <PillButton
-            onClick={() => {
-              setSelectedId(null);
-              // Tour bám theo mốc cố định nên phải dừng thiên hà lại
-              setSettings((previous) => ({
-                ...previous,
-                tour: !previous.tour,
-                playing: previous.tour,
-              }));
-            }}
-            aria-pressed={settings.tour}
-            aria-label={settings.tour ? t("tourStop") : t("tourStart")}
-            title={settings.tour ? t("tourStop") : t("tourStart")}
-          >
-            <Rocket className="size-4 shrink-0" aria-hidden />
-            <span className="hidden md:inline">
-              {settings.tour ? t("tourStop") : t("tourStart")}
+            <PillButton
+              onClick={() => update("playing", !settings.playing)}
+              aria-label={settings.playing ? tSolar("pause") : tSolar("play")}
+              title={settings.playing ? tSolar("pause") : tSolar("play")}
+              className="order-1 sm:order-none"
+            >
+              {settings.playing ? (
+                <Pause className="size-4" aria-hidden />
+              ) : (
+                <Play className="size-4" aria-hidden />
+              )}
+            </PillButton>
+            <span className="order-1 hidden sm:order-none sm:contents">
+              <PillDivider />
             </span>
-          </PillButton>
-          <PillButton
-            onClick={() => {
-              setSelectedId(null);
-              setSceneKey((key) => key + 1);
-            }}
-            aria-label={tSolar("reset")}
-            title={tSolar("reset")}
-          >
-            <RotateCcw className="size-4" aria-hidden />
-          </PillButton>
-          <PillDivider />
-          <HideUiButton onHide={chrome.hide} />
-        </GlassPill>
+            <div
+              role="group"
+              aria-label={t("viewLabel")}
+              className="order-2 flex shrink-0 items-center gap-0.5 rounded-full bg-black/30 p-0.5 sm:order-none"
+            >
+              {(["top", "side", "free"] as const).map((view) => (
+                <button
+                  key={view}
+                  type="button"
+                  onClick={() => update("view", view as CameraView)}
+                  aria-pressed={settings.view === view}
+                  className={cn(
+                    "inline-flex h-11 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70",
+                    settings.view === view
+                      ? "bg-white/15 text-white"
+                      : "text-white/70 hover:text-white",
+                  )}
+                >
+                  {t(`view.${view}`)}
+                </button>
+              ))}
+            </div>
+            <span className="order-2 hidden sm:order-none sm:contents">
+              <PillDivider />
+            </span>
+            <PillButton
+              onClick={() => {
+                setSelectedId(null);
+                // Tour bám theo mốc cố định nên phải dừng thiên hà lại
+                setSettings((previous) => ({
+                  ...previous,
+                  tour: !previous.tour,
+                  playing: previous.tour,
+                }));
+              }}
+              aria-pressed={settings.tour}
+              aria-label={settings.tour ? t("tourStop") : t("tourStart")}
+              title={settings.tour ? t("tourStop") : t("tourStart")}
+              className="order-3 sm:order-none"
+            >
+              <Rocket className="size-4 shrink-0" aria-hidden />
+              <span className="hidden md:inline">
+                {settings.tour ? t("tourStop") : t("tourStart")}
+              </span>
+            </PillButton>
+            <PillButton
+              onClick={() => {
+                setSelectedId(null);
+                setSceneKey((key) => key + 1);
+              }}
+              aria-label={tSolar("reset")}
+              title={tSolar("reset")}
+              className="order-4 sm:order-none"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+            </PillButton>
+            <span className="order-4 hidden sm:order-none sm:contents">
+              <PillDivider />
+            </span>
 
-        {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
+            {/* Tốc độ: nhãn sr-only dưới sm chứ KHÔNG xoá (thanh trượt
+              vẫn cần nhãn cho trình đọc màn hình, như Hệ Mặt Trời). */}
+            <div className="order-6 flex min-w-[8rem] flex-1 items-center gap-2.5 sm:order-none sm:flex-none">
+              <Label
+                htmlFor="galaxy-speed"
+                className="sr-only text-xs whitespace-nowrap text-slate-300 sm:not-sr-only"
+              >
+                {tSolar("speed")}
+              </Label>
+              <Slider
+                id="galaxy-speed"
+                min={0.1}
+                max={5}
+                step={0.1}
+                value={settings.speed}
+                onChange={(event) =>
+                  update("speed", Number(event.target.value))
+                }
+                className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
+              />
+              <span className="w-9 shrink-0 font-mono text-xs text-slate-300">
+                {settings.speed.toFixed(1)}×
+              </span>
+            </div>
+
+            {/* Nút gập công tắc, chỉ dưới sm — từ sm công tắc luôn hiện
+              nên nút này ẩn hẳn (mẫu Hệ Mặt Trời). */}
+            <PillButton
+              onClick={() => setOptionsOpen((open) => !open)}
+              aria-expanded={optionsOpen}
+              aria-controls="galaxy-options"
+              aria-label={tSolar("options")}
+              title={tSolar("options")}
+              pressed={optionsOpen}
+              className="order-7 sm:hidden"
+            >
+              <SlidersHorizontal className="size-4" aria-hidden />
+            </PillButton>
+
+            {/* Gập bằng LỚP chứ không thuộc tính `hidden`: lớp `grid`
+              của Tailwind thắng `[hidden]` của trình duyệt (bài học
+              ghi ở Hệ Mặt Trời). `sm:contents` để từ sm các công tắc
+              thành con trực tiếp của thanh. */}
+            <div
+              id="galaxy-options"
+              className={`${optionsOpen ? "grid" : "hidden"} order-5 w-full grid-cols-2 gap-x-4 gap-y-1 pb-1 sm:contents`}
+            >
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="galaxy-labels"
+                  checked={settings.showLabels}
+                  onCheckedChange={(value) => update("showLabels", value)}
+                  className="data-[state=unchecked]:bg-white/25"
+                />
+                <Label
+                  htmlFor="galaxy-labels"
+                  className="text-xs whitespace-nowrap text-slate-200"
+                >
+                  {tSolar("showLabels")}
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="galaxy-sun"
+                  checked={settings.showSun}
+                  onCheckedChange={(value) => update("showSun", value)}
+                  className="data-[state=unchecked]:bg-white/25"
+                />
+                <Label htmlFor="galaxy-sun" className="text-xs whitespace-nowrap text-slate-200">
+                  {t("showSun")}
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="galaxy-scientific"
+                  checked={settings.scientific}
+                  onCheckedChange={(value) => update("scientific", value)}
+                  className="data-[state=unchecked]:bg-white/25"
+                />
+                <Label
+                  htmlFor="galaxy-scientific"
+                  className="text-xs whitespace-nowrap text-slate-200"
+                >
+                  {t("scientificMode")}
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="galaxy-objects"
+                  checked={settings.showObjects}
+                  onCheckedChange={(value) => update("showObjects", value)}
+                  className="data-[state=unchecked]:bg-white/25"
+                />
+                <Label
+                  htmlFor="galaxy-objects"
+                  className="text-xs whitespace-nowrap text-slate-200"
+                >
+                  {t("showObjects")}
+                </Label>
+              </div>
+            </div>
+
+            <span className="order-7 hidden sm:order-none sm:contents">
+              <PillDivider />
+            </span>
+            <HideUiButton
+              onHide={chrome.hide}
+              className="order-8 sm:order-none"
+            />
+          </GlassPill>
+
+          {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
+        </div>
       </div>
 
-      {/* Thanh điều khiển phụ nằm dưới khung cảnh: tốc độ + công tắc.
-          Điều khiển chính đã lên pill kính trong sân khấu (2026-12-14);
-          thanh này vẫn là chrome nên mờ cùng khi ẩn giao diện. */}
-      {/* ------------------------------------------------ Bảng điều khiển */}
-      <div
-        data-chrome
-        className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border bg-card px-5 py-3.5"
-      >
-        <div className="flex items-center gap-2.5">
-          <Label
-            htmlFor="galaxy-speed"
-            className="text-xs whitespace-nowrap text-muted-foreground"
-          >
-            {tSolar("speed")}
-          </Label>
-          <Slider
-            id="galaxy-speed"
-            min={0.1}
-            max={5}
-            step={0.1}
-            value={settings.speed}
-            onChange={(event) => update("speed", Number(event.target.value))}
-            className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-muted accent-[var(--color-accent)]"
-          />
-          <span className="w-9 font-mono text-xs text-muted-foreground">
-            {settings.speed.toFixed(1)}×
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            id="galaxy-labels"
-            checked={settings.showLabels}
-            onCheckedChange={(value) => update("showLabels", value)}
-          />
-          <Label
-            htmlFor="galaxy-labels"
-            className="text-xs text-muted-foreground"
-          >
-            {tSolar("showLabels")}
-          </Label>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            id="galaxy-sun"
-            checked={settings.showSun}
-            onCheckedChange={(value) => update("showSun", value)}
-          />
-          <Label htmlFor="galaxy-sun" className="text-xs text-muted-foreground">
-            {t("showSun")}
-          </Label>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            id="galaxy-scientific"
-            checked={settings.scientific}
-            onCheckedChange={(value) => update("scientific", value)}
-          />
-          <Label
-            htmlFor="galaxy-scientific"
-            className="text-xs text-muted-foreground"
-          >
-            {t("scientificMode")}
-          </Label>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            id="galaxy-objects"
-            checked={settings.showObjects}
-            onCheckedChange={(value) => update("showObjects", value)}
-          />
-          <Label
-            htmlFor="galaxy-objects"
-            className="text-xs text-muted-foreground"
-          >
-            {t("showObjects")}
-          </Label>
-        </div>
-      </div>
-
-      {/* ------------------------------------------------ Thang đo
+      {/* Nội dung đọc ở lại luồng cuộn trong container dưới sân khấu
+          tràn viền — đúng mẫu Hệ Mặt Trời. */}
+      <div className="container-page">
+        {/* ------------------------------------------------ Thang đo
           Nằm ngay dưới khung cảnh chứ không nổi lên trên nó: đặt chồng lên
           cảnh thì che mất chính thứ nó đang mô tả. */}
-      <dl className="mt-3 flex flex-wrap items-baseline gap-x-8 gap-y-2 text-xs text-muted-foreground">
-        <div className="flex items-baseline gap-2">
-          <dt>{t("scaleSunLabel")}</dt>
-          <dd className="font-mono font-medium text-foreground">
-            {SUN_LY_FROM_CENTRE.toLocaleString(locale)} {t("lightYears")}
-          </dd>
-        </div>
-        <div className="flex items-baseline gap-2">
-          <dt>{t("scaleDiameterLabel")}</dt>
-          <dd className="font-mono font-medium text-foreground">
-            ~105.000 {t("lightYears")}
-          </dd>
-        </div>
-      </dl>
+        <dl className="mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2 text-xs text-muted-foreground">
+          <div className="flex items-baseline gap-2">
+            <dt>{t("scaleSunLabel")}</dt>
+            <dd className="font-mono font-medium text-foreground">
+              {SUN_LY_FROM_CENTRE.toLocaleString(locale)} {t("lightYears")}
+            </dd>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <dt>{t("scaleDiameterLabel")}</dt>
+            <dd className="font-mono font-medium text-foreground">
+              ~105.000 {t("lightYears")}
+            </dd>
+          </div>
+        </dl>
 
-      {/* ------------------------------------ Số liệu quỹ đạo, chế độ khoa học
+        {/* ------------------------------------ Số liệu quỹ đạo, chế độ khoa học
           Hệ số phóng đại nằm NGAY CẠNH biên độ chứ không nằm trong một chú
           thích cuối trang. Một con số đã bị phóng đại mà người đọc phải đi tìm
           mới biết là đã phóng đại thì tốt hơn hết là đừng hiện. */}
-      {settings.scientific && (
-        <section className="mt-4 rounded-2xl border bg-muted/30 p-4">
-          <h3 className="font-display text-sm font-semibold">
-            {t("orbitTitle")}
-          </h3>
-          <p className="mt-2 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-            {t("orbitBody")}
-          </p>
+        {settings.scientific && (
+          <section className="mt-4 rounded-2xl border bg-muted/30 p-4">
+            <h3 className="font-display text-sm font-semibold">
+              {t("orbitTitle")}
+            </h3>
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+              {t("orbitBody")}
+            </p>
 
-          <dl className="mt-3 grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
-              <dt className="text-muted-foreground">{t("orbitRadius")}</dt>
-              <dd className="font-mono font-medium">
-                {SUN_LY_FROM_CENTRE.toLocaleString(locale)} {t("lightYears")}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
-              <dt className="text-muted-foreground">{t("orbitPeriod")}</dt>
-              <dd className="font-mono font-medium">
-                ~{SUN_ORBIT_PERIOD_MYR} {t("millionYears")}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
-              <dt className="text-muted-foreground">{t("orbitAmplitude")}</dt>
-              <dd className="font-mono font-medium">
-                ±{SUN_VERTICAL_AMPLITUDE_LY} {t("lightYears")}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
-              <dt className="text-muted-foreground">
-                {t("orbitVerticalPeriod")}
-              </dt>
-              <dd className="font-mono font-medium">
-                ~{Math.round(SUN_ORBIT_PERIOD_MYR / VERTICAL_CYCLES_PER_LAP)}{" "}
-                {t("millionYears")}
-              </dd>
-            </div>
+            <dl className="mt-3 grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
+                <dt className="text-muted-foreground">{t("orbitRadius")}</dt>
+                <dd className="font-mono font-medium">
+                  {SUN_LY_FROM_CENTRE.toLocaleString(locale)} {t("lightYears")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
+                <dt className="text-muted-foreground">{t("orbitPeriod")}</dt>
+                <dd className="font-mono font-medium">
+                  ~{SUN_ORBIT_PERIOD_MYR} {t("millionYears")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
+                <dt className="text-muted-foreground">{t("orbitAmplitude")}</dt>
+                <dd className="font-mono font-medium">
+                  ±{SUN_VERTICAL_AMPLITUDE_LY} {t("lightYears")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
+                <dt className="text-muted-foreground">
+                  {t("orbitVerticalPeriod")}
+                </dt>
+                <dd className="font-mono font-medium">
+                  ~{Math.round(SUN_ORBIT_PERIOD_MYR / VERTICAL_CYCLES_PER_LAP)}{" "}
+                  {t("millionYears")}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="mt-3 text-xs leading-relaxed text-amber-600 dark:text-amber-400">
+              {t("orbitExaggeration")}: ×{VERTICAL_EXAGGERATION}
+            </p>
+            <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+              {t("orbitNotClosed")}
+            </p>
+          </section>
+        )}
+
+        {/* ------------------------------------------------ Số liệu */}
+        <section className="mt-8">
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {t("factsTitle")}
+          </h2>
+          <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {GALAXY_FACTS.map((fact) => (
+              <div
+                key={fact.labelEn}
+                className="flex items-baseline justify-between gap-4 border-b py-2"
+              >
+                <dt className="text-sm text-muted-foreground">
+                  {locale === "en" ? fact.labelEn : fact.labelVi}
+                </dt>
+                <dd className="text-right text-sm font-medium">
+                  {locale === "en" ? fact.valueEn : fact.value}
+                </dd>
+              </div>
+            ))}
           </dl>
-
-          <p className="mt-3 text-xs leading-relaxed text-amber-600 dark:text-amber-400">
-            {t("orbitExaggeration")}: ×{VERTICAL_EXAGGERATION}
-          </p>
-          <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-            {t("orbitNotClosed")}
+          <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+            {t("disclaimer")}
           </p>
         </section>
-      )}
-
-      {/* ------------------------------------------------ Số liệu */}
-      <section className="mt-8">
-        <h2 className="font-display text-2xl font-bold tracking-tight">
-          {t("factsTitle")}
-        </h2>
-        <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {GALAXY_FACTS.map((fact) => (
-            <div
-              key={fact.labelEn}
-              className="flex items-baseline justify-between gap-4 border-b py-2"
-            >
-              <dt className="text-sm text-muted-foreground">
-                {locale === "en" ? fact.labelEn : fact.labelVi}
-              </dt>
-              <dd className="text-right text-sm font-medium">
-                {locale === "en" ? fact.valueEn : fact.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-          {t("disclaimer")}
-        </p>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
