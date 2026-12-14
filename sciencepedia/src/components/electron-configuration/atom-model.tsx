@@ -453,7 +453,11 @@ export function AtomModel({
               Vị trí do vòng rAF đặt trực tiếp lên DOM (transform/
               opacity) — không re-render React mỗi khung hình. */}
           {airborne.map((f) => (
-            <g key={`flight-${f.seq}`} pointerEvents="none">
+            <g
+              key={`flight-${f.seq}`}
+              data-electron-flight={f.direction}
+              pointerEvents="none"
+            >
               {[0, 1].map((k) => (
                 <circle
                   key={k}
