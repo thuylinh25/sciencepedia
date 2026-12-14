@@ -110,3 +110,34 @@ test("sky deck: bản trong khung không còn nổi trên peek ở điện tho�
     "toàn màn hình vẫn giữ sàn trong khung vì sheet biến mất",
   );
 });
+
+test("ghi công ảnh: mobile nằm trong hàng tiêu đề sheet, không nổi giữa trời", () => {
+  // Linh chụp 2026-12-12: "Ảnh: ESO/S. Brunier · CC BY 4.0" lơ lửng ở
+  // bottom 9.5rem trên sheet. CC BY bắt buộc ghi nguồn nên dòng này phải
+  // luôn hiện — nhưng ở mép sheet, không giữa khung trời.
+  assert.ok(
+    !src.includes('bottom-[9.5rem] left-3'),
+    "không còn ghi công/trạng thái tải nổi ở bottom 9.5rem phía trái",
+  );
+  const sheetHeaderAt = src.indexOf("Hàng tiêu đề sheet");
+  assert.ok(sheetHeaderAt >= 0, "hàng tiêu đề sheet có chú thích tại chỗ");
+  const sheetHeaderBlock = src.slice(sheetHeaderAt, sheetHeaderAt + 1400);
+  assert.ok(
+    sheetHeaderBlock.includes('t("photoCreditShort")'),
+    "ghi công rút gọn nằm trong hàng tiêu đề sheet",
+  );
+  assert.ok(
+    sheetHeaderBlock.includes("photoActive || photoLoading"),
+    "sheet hiện ghi công khi ảnh hiện, dòng chờ khi đang tải",
+  );
+  // Toàn màn hình sheet biến mất: bản trong khung sát trên sàn điều khiển.
+  assert.ok(
+    src.includes('bottom-[4.75rem] left-3'),
+    "toàn màn hình: ghi công sát trên sàn điều khiển ở góc dưới-trái",
+  );
+  // Desktop giữ nguyên góc dưới-trái với bản ghi công đầy đủ.
+  assert.ok(
+    src.includes('bottom-3 left-3') && src.includes('t("photoCredit")'),
+    "desktop: ghi công đầy đủ ở góc dưới-trái",
+  );
+});

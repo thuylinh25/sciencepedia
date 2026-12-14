@@ -15,17 +15,18 @@ import { SectionHeading } from "@/components/section-heading";
  * `medium-tabbar-home.html` khung B).
  *
  * Danh sách KHÔNG viết tay ở đây: nó sinh từ `TOOL_GROUPS`
- * (`lib/tools-index.ts`), vốn nối registry `SITE_TOOLS` với ánh xạ thế
- * giới trong `CARDS` của trang chủ, và có test khoá mọi công cụ của
- * registry phải có mặt đúng một lần. Thêm công cụ mới vào registry là
- * trang này tự có thêm một hàng — đúng ghi chú dưới khung B của mockup.
+ * (`lib/tools-index.ts`), vốn nối registry `SITE_TOOLS` (nhóm theo lĩnh
+ * vực khoa học, chốt 2026-12-14) với thẻ trang chủ trong `CARDS`, và có
+ * test khoá mọi công cụ của registry phải có mặt đúng một lần. Thêm
+ * công cụ mới vào registry là trang này tự có thêm một hàng — đúng ghi
+ * chú dưới khung B của mockup.
  *
- * Tên công cụ lấy từ namespace `nav` (cùng nhãn menu Công cụ dùng), mô
- * tả một dòng lấy lại `explore.cards.<cardId>.body` — ĐÚNG chuỗi trang
- * chủ đã hiển thị cho công cụ đó, không viết bản rút gọn thứ hai (hai
- * bản mô tả cho cùng một thứ là hai bản sẽ lệch nhau). Tiêu đề nhóm là
- * tên thế giới của namespace `journey`, cùng nguồn với tiêu đề các mục
- * trong lưới khám phá trên trang chủ.
+ * Tên công cụ và tiêu đề nhóm lĩnh vực đều lấy từ namespace `nav`
+ * (`nav.fields.*`) — cùng nhãn menu Công cụ ở header dùng, để hai lối
+ * vào đọc giống hệt nhau. Mô tả một dòng lấy lại
+ * `explore.cards.<cardId>.body` — ĐÚNG chuỗi trang chủ đã hiển thị cho
+ * công cụ đó, không viết bản rút gọn thứ hai (hai bản mô tả cho cùng
+ * một thứ là hai bản sẽ lệch nhau).
  */
 export async function generateMetadata({
   params,
@@ -53,7 +54,6 @@ export default async function ToolsPage({
 
   const t = await getTranslations("tools");
   const tNav = await getTranslations("nav");
-  const tJourney = await getTranslations("journey");
   const tExplore = await getTranslations("explore");
 
   return (
@@ -65,12 +65,12 @@ export default async function ToolsPage({
       />
       <div className="space-y-10">
         {TOOL_GROUPS.map((group) => (
-          <section key={group.world} aria-labelledby={`tools-world-${group.world}`}>
+          <section key={group.field} aria-labelledby={`tools-field-${group.field}`}>
             <h2
-              id={`tools-world-${group.world}`}
+              id={`tools-field-${group.field}`}
               className="mb-3 text-label font-bold tracking-[0.1em] text-primary-strong uppercase"
             >
-              {tJourney(`worlds.${group.world}.name`)}
+              {tNav(group.labelKey)}
             </h2>
             <ul className="grid gap-2 sm:grid-cols-2">
               {group.tools.map((tool) => (

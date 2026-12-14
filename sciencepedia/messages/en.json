@@ -34,11 +34,17 @@
     "microWorld": "The Micro World in 3D",
     "periodicTable": "Interactive Periodic Table",
     "earthClimate": "Earth Climate",
-    "reactionLab": "Chemical Reaction Lab"
+    "reactionLab": "Chemical Reaction Lab",
+    "fields": {
+      "astronomy": "Universe & Astronomy",
+      "earth": "Earth",
+      "life": "Body & Life",
+      "chemistry": "Chemistry"
+    }
   },
   "tools": {
     "title": "Tools",
-    "subtitle": "Sciencepedia's {count} interactive tools, grouped by three worlds — the cosmos, the microscopic world, and life & Earth."
+    "subtitle": "Sciencepedia's {count} interactive tools, grouped by scientific field — universe & astronomy, Earth, body & life, and chemistry."
   },
   "auth": {
     "login": "Sign in",
@@ -1003,7 +1009,6 @@
     "railTitle": "The scale journey",
     "railSubtitle": "Tap a station to jump straight to the experience at that scale.",
     "railHint": "Swipe to move · Tap a point to explore",
-    "railZoomLink": "Travel the whole Zoom Journey",
     "nodes": {
       "atom": { "name": "Atom", "scale": "10⁻¹⁰ m" },
       "dna": { "name": "DNA", "scale": "2 nm" },
