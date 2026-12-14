@@ -7,7 +7,12 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata, breadcrumbJsonLd } from "@/lib/seo";
 import { absoluteUrl, cn } from "@/lib/utils";
 import { categoryNotice } from "@/lib/category-notices";
-import { getAllCategories, getCategoryBySlug, listArticles } from "@/server/queries";
+import {
+  getAllCategories,
+  getCategoryBySlug,
+  getCategoryStarters,
+  listArticles,
+} from "@/server/queries";
 
 import { JsonLd } from "@/components/json-ld";
 import { CategoryIcon } from "@/components/category-icon";
@@ -15,6 +20,7 @@ import { ArticleGrid } from "@/components/article/article-grid";
 import { Pagination } from "@/components/pagination";
 import { CategoryCard } from "@/components/category/category-card";
 import { CategoryNotice } from "@/components/category/category-notice";
+import { CategoryStarters } from "@/components/category/category-starters";
 import { AssetImage } from "@/components/ui/asset-image";
 
 export const revalidate = 300;
@@ -114,6 +120,13 @@ export default async function CategoryPage({
     perPage: PER_PAGE,
     categorySlug: category.slug,
   });
+
+  // "Bắt đầu từ đây" (audit P2-1) chỉ ở trang đầu: người đã lật sang
+  // trang 2 đang duyệt kho, không cần lối vào cho người mới nữa. Chỉ
+  // hiện khi có ít nhất 2 bài mở đầu — một hàng đơn độc không thành
+  // một lộ trình, và nó đã nằm trong lưới ngay dưới.
+  const starters =
+    page === 1 ? await getCategoryStarters(category.slug) : [];
 
   return (
     <>
@@ -245,6 +258,10 @@ export default async function CategoryPage({
               ))}
             </div>
           </section>
+        )}
+
+        {starters.length >= 2 && (
+          <CategoryStarters articles={starters} locale={loc} />
         )}
 
         <ArticleGrid articles={items} locale={loc} headingLevel={2} />

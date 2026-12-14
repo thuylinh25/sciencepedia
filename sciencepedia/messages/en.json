@@ -113,14 +113,6 @@
     "featured": "Featured",
     "featuredSubtitle": "Our most carefully edited pieces this week",
     "latestSubtitle": "Freshly added to the library",
-    "toolsTitle": "Explore by interacting",
-    "toolsSubtitle": "Drive 3D models, explore visual data and experience science interactively.",
-    "toolChips": {
-      "model3d": "3D model",
-      "map3d": "3D map",
-      "simulation": "Simulation",
-      "interactiveTable": "Interactive table"
-    },
     "browseCategories": "Browse by field",
     "browseCategoriesSubtitle": "Pick a field and go deep",
     "discoverTitle": "Explore today",
@@ -243,6 +235,8 @@
     "articleCount": "{count} articles",
     "metaDescription": "Articles about {name} on Sciencepedia: science explained clearly, every article with its sources cited.",
     "subcategories": "Subtopics",
+    "startHere": "Start here",
+    "startHereSubtitle": "A few opening reads for this field — editor-picked first, then most read. Follow the order, or jump straight to whatever catches your eye.",
     "empty": "This field has no articles yet.",
     "notice": {
       "health": {

@@ -13,7 +13,6 @@ import {
 import { Hero } from "@/components/home/hero";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
-import { InteractiveTools } from "@/components/home/interactive-tools";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleCard } from "@/components/article/article-card";
@@ -76,7 +75,7 @@ export default async function HomePage({
           trang chủ trả chi phí này. */}
       <div aria-hidden className="home-ambient" />
 
-      <Hero />
+      <Hero locale={locale as Locale} />
 
       {/* Rail "Tiếp tục khám phá" từng đứng ở đây; chủ sản phẩm ra
           lệnh gỡ khỏi trang chủ 2026-12-09 và điểm ghi tiến độ mồ côi
@@ -161,12 +160,13 @@ export default async function HomePage({
         </StaggerGroup>
       </section>
 
-      {/* ------------------------------------- Khám phá bằng tương tác */}
-      {/* Section cuối trang (2026-12-09): thay "Mới trong kho tri thức"
-          — trang chủ đã có ba khu vực bài viết phía trên, thêm một lưới
-          bài nữa là trùng lặp; vị trí chốt trang thuộc về hệ sinh thái
-          công cụ tương tác. Xem `interactive-tools.tsx`. */}
-      <InteractiveTools />
+      {/* Không còn section công cụ chốt trang (audit P2-1, 2026-12-14):
+          trang chủ từng giới thiệu công cụ ở BA lớp — thanh hành trình
+          kích thước, lưới bento "Khám phá tương tác", rồi dải 6 thẻ
+          "Khám phá bằng tương tác" lặp nguyên văn một tập con của lưới.
+          Lớp thứ ba bị gỡ; hai lớp còn lại giữ nguyên giá trị riêng:
+          hành trình theo thang kích thước và mục lục bento đầy đủ.
+          Mục lục tra cứu đầy đủ sống ở /tools. */}
     </>
   );
 }

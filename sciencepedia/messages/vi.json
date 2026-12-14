@@ -113,14 +113,6 @@
     "featured": "Bài viết nổi bật",
     "featuredSubtitle": "Những chủ đề được biên tập kỹ lưỡng nhất tuần này",
     "latestSubtitle": "Kiến thức vừa được bổ sung vào kho",
-    "toolsTitle": "Khám phá bằng tương tác",
-    "toolsSubtitle": "Điều khiển mô hình 3D, khám phá dữ liệu trực quan và trải nghiệm khoa học theo cách tương tác.",
-    "toolChips": {
-      "model3d": "Mô hình 3D",
-      "map3d": "Bản đồ 3D",
-      "simulation": "Mô phỏng",
-      "interactiveTable": "Bảng tương tác"
-    },
     "browseCategories": "Duyệt theo lĩnh vực",
     "browseCategoriesSubtitle": "Chọn một lĩnh vực để đi sâu",
     "discoverTitle": "Khám phá hôm nay",
@@ -243,6 +235,8 @@
     "articleCount": "{count} bài viết",
     "metaDescription": "Bài viết về {name} trên Sciencepedia: kiến thức khoa học trình bày dễ hiểu, mỗi bài đều dẫn nguồn đầy đủ.",
     "subcategories": "Chủ đề con",
+    "startHere": "Bắt đầu từ đây",
+    "startHereSubtitle": "Vài bài mở đầu của lĩnh vực này — bài được biên tập chọn trước, rồi tới bài được đọc nhiều. Đọc theo thứ tự cũng được, nhảy thẳng tới bài mình tò mò cũng được.",
     "empty": "Lĩnh vực này chưa có bài viết.",
     "notice": {
       "health": {
