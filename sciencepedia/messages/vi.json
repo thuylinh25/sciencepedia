@@ -261,6 +261,9 @@
   },
   "solar": {
     "title": "Hệ Mặt Trời",
+    "stageTitle": "Hệ Mặt Trời 3D",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
     "subtitle": "Kéo để xoay · Cuộn để phóng to · Nhấp vào hành tinh để xem thông tin",
     "subtitleTouch": "Kéo để xoay · Chụm để phóng to · Chạm vào hành tinh để xem thông tin",
     "play": "Chạy",

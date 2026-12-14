@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ExternalLink,
   Loader2,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   RotateCcw,
@@ -27,9 +29,7 @@ import { Label } from "@/components/ui/label";
 import { PlanetPanel } from "@/components/solar/planet-panel";
 import type { SceneSettings } from "@/components/solar/scene";
 import {
-  PANEL,
   SceneLoadOverlay,
-  STAGE_DARK,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
@@ -142,6 +142,32 @@ export function SolarSystem({
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   /*
+   * Toàn màn hình thật trên chính khung sân khấu — đúng cơ chế
+   * night-sky: `requestFullscreen` trên khung mô hình nên chip tiêu
+   * đề, danh sách hành tinh và thanh điều khiển nổi đi theo, còn
+   * header/thanh tab của site biến mất; Esc thoát theo mặc định của
+   * trình duyệt. Trạng thái lấy từ sự kiện `fullscreenchange` chứ
+   * không tự lật khi bấm, vì Esc/thao tác của trình duyệt cũng đổi
+   * được trạng thái mà nút bấm không biết.
+   */
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void frameRef.current?.requestFullscreen?.();
+    }
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  /*
    * Giá trị khởi tạo của useState chỉ chạy một lần. Đi từ /solar-system?body=mars
    * sang ?body=venus bằng điều hướng phía client thì component không mount
    * lại, nên nếu chỉ đặt ở khởi tạo thì lần chuyển thứ hai sẽ không đổi gì.
@@ -167,8 +193,10 @@ export function SolarSystem({
 
   if (webgl === false) {
     return (
-      <div className="grid h-[70vh] place-items-center rounded-2xl border border-dashed bg-muted/30 px-6 text-center">
-        <p className="max-w-md text-muted-foreground">{t("webglError")}</p>
+      <div className="container-page py-8">
+        <div className="grid h-[70vh] place-items-center rounded-2xl border border-dashed bg-muted/30 px-6 text-center">
+          <p className="max-w-md text-muted-foreground">{t("webglError")}</p>
+        </div>
       </div>
     );
   }
@@ -176,26 +204,31 @@ export function SolarSystem({
   return (
     <>
       <div
+        ref={frameRef}
         className={cn(
-          STAGE_DARK,
-          "h-[calc(100dvh-5rem)] min-h-[34rem] w-full overflow-hidden",
+          /* Sân khấu tràn viền (mockup Linh duyệt 2026-12-14): sát mép
+             trái/phải/dưới dưới header dính, không khung bo góc, không
+             hai dải trống — cùng mẫu night-sky. Chiều cao trừ header
+             (h-16, lg:h-20) và, dưới lg, trừ thanh tab cố định 56px +
+             vùng an toàn để đáy sân khấu (và thanh điều khiển nổi ở
+             đáy) không chui xuống dưới thanh tab. Vào fullscreen thật
+             thì chiều cao phải là trọn màn hình, không còn phép trừ
+             nào đúng nữa. */
+          "relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#020617] text-slate-100 lg:h-[calc(100dvh-5rem)]",
+          isFullscreen && "h-dvh min-h-0 lg:h-dvh",
         )}
       >
-        {/* Vùng vẽ chiếm TRỌN khung, không phải chừa chỗ cho bảng nữa.
+        {/* Vùng vẽ chiếm TRỌN khung.
 
-            Đây là lượt thứ ba của cùng một lỗi "bảng điều khiển đè lên mô
-            hình", và hai lượt trước đều chữa trong cùng một giả định sai —
-            rằng bảng phải nổi trên cảnh:
-
-              1. thu bảng về một hàng → vẫn đè, chỉ đè ít hơn;
-              2. cắt vùng vẽ tới `bottom-[4.5rem]` dưới sm → hết đè trên điện
-                 thoại, nhưng từ sm trở lên bảng vẫn nằm trên cảnh, và ở đó nó
-                 che đúng vành đai tiểu hành tinh cùng quỹ đạo các hành tinh
-                 trong.
-
-            Lượt này bỏ giả định: bảng ra HẲN ngoài khung, thành một thẻ nằm
-            dưới — đúng cách trang Vũ trụ 3D đã làm từ đầu và chưa bị báo lỗi
-            lần nào. Không còn gì nổi trên cảnh thì không còn gì để đè. */}
+            Lịch sử thanh điều khiển, ghi lại để không ai "sửa" ngược
+            một cách vô thức: ba lượt sửa lỗi "bảng nổi che vành đai
+            tiểu hành tinh + quỹ đạo trong" kết thúc bằng việc đưa bảng
+            ra HẲN ngoài khung, nằm dưới sân khấu. Ngày 2026-12-14 Linh
+            duyệt mockup full-bleed đưa thanh trở lại nổi trên cảnh —
+            một hàng kính mỏng, mờ — với đánh đổi đã nói rõ: mép dưới
+            vành đai/quỹ đạo vẫn có thể bị thanh che một phần khi xoay
+            cảnh xuống thấp. Đó là quyết định của chủ sản phẩm, không
+            phải lỗi sót lại. */}
         <div className="absolute inset-0">
           {webgl === null ? (
             <div className="grid h-full place-items-center text-sm text-white/70">
@@ -215,24 +248,47 @@ export function SolarSystem({
 
         <SceneLoadOverlay label={t("loading")} variant="pill" />
 
-        {/* ------------------------------------------------ Bảng điều khiển
+        {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
+            sân khấu (H1 thật là sr-only ở page). Dòng hướng dẫn theo
+            loại con trỏ như header cũ (quét mobile 2026-12-09, H-4)
+            và ẩn dưới sm như mockup — điện thoại chỉ còn tên mô hình.
+            Từ lg, khi một hành tinh đang chọn, bảng thông tin chiếm
+            đúng góc này nên chip rút đi thay vì bị bảng đè. */}
+        <div
+          className={cn(
+            "absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5",
+            selected && "lg:hidden",
+          )}
+        >
+          <p className="font-display text-base font-bold text-white sm:text-xl">
+            {t("stageTitle")}
+          </p>
+          <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:fine)]:sm:block">
+            {t("subtitle")}
+          </p>
+          <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:coarse)]:sm:block">
+            {t("subtitleTouch")}
+          </p>
+        </div>
 
-            Dưới `sm` bảng phải gói gọn trong MỘT hàng.
+        {/* Nút toàn màn hình góc trên-phải — đúng công thức night-sky
+            (kính white/10, icon Maximize/Minimize). Kích thước theo
+            cỡ `icon` dùng chung: 44px dưới lg (sàn chạm), 40px từ lg. */}
+        <Button
+          type="button"
+          size="icon"
+          variant="secondary"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
+          className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+        >
+          {isFullscreen ? (
+            <Minimize className="size-4" />
+          ) : (
+            <Maximize className="size-4" />
+          )}
+        </Button>
 
-            Bản cũ dùng `gap-x-5`, `px-5` và một nhãn "Tốc độ" hiện rõ. Ở
-            360px thì hàng ấy tràn, `flex-wrap` đẩy nút tuỳ chọn và nút đặt
-            lại xuống hàng hai, và tấm thẻ cao gấp đôi — nó phủ lên vành đai
-            tiểu hành tinh và quỹ đạo các hành tinh trong. Đây là lần thứ hai
-            một tấm nổi che mất mô hình trên điện thoại; lần trước là bảng
-            thông tin hành tinh.
-
-            Nhãn chuyển sang `sr-only` chứ KHÔNG xoá: thanh trượt vẫn cần một
-            nhãn cho trình đọc màn hình, và một thanh trượt không nhãn là lỗi
-            a11y chứ không phải một lựa chọn bố cục. Người nhìn thấy đã có nút
-            phát/dừng ngay bên trái và số nhân "1.0×" ngay bên phải.
-
-            Thanh trượt co giãn thay vì rộng cố định `w-24`: ở một hàng thì
-            phần còn thừa nên thuộc về thứ duy nhất cần kéo. */}
         {/* ------------------------------------------------ Bảng thông tin */}
         <PlanetPanel
           planet={selected}
@@ -240,8 +296,9 @@ export function SolarSystem({
           locale={locale}
         />
 
-        {/* Danh sách chọn nhanh hành tinh */}
-        <div className="absolute top-4 right-4 hidden max-w-[9rem] flex-col gap-1 lg:flex">
+        {/* Danh sách chọn nhanh hành tinh — dời xuống dưới nút toàn
+            màn hình (top 60px) để hai thứ không bao giờ đè nhau. */}
+        <div className="absolute top-[3.75rem] right-4 hidden max-w-[9rem] flex-col gap-1 lg:flex">
           {PLANETS.map((planet) => (
             <button
               key={planet.id}
@@ -261,234 +318,252 @@ export function SolarSystem({
             </button>
           ))}
         </div>
-      </div>
 
-      {/* --------------------------------------------- Bảng điều khiển
+        {/* ------------------------------------------- Bảng điều khiển
 
-          Nằm DƯỚI khung, không nổi trên cảnh. Xem lý do ở chú thích vùng vẽ.
-          Màu theo thẻ bình thường chứ không phải kính đen: ra khỏi nền vũ
-          trụ thì chữ trắng trên nền mờ không còn chỗ dựa nào. */}
-      <div
-        className={cn(
-          PANEL,
-          "mt-3 flex flex-wrap items-center gap-x-3 gap-y-3 px-3 py-3 sm:gap-x-5 sm:px-5 sm:py-3.5",
-        )}
-      >
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => update("playing", !settings.playing)}
-          aria-label={settings.playing ? t("pause") : t("play")}
-        >
-          {settings.playing ? (
-            <Pause className="size-4" />
-          ) : (
-            <Play className="size-4" />
-          )}
-        </Button>
+            Thanh kính nổi ở đáy sân khấu (mockup Linh duyệt
+            2026-12-14 — xem lịch sử đánh đổi ở chú thích vùng vẽ).
+            Desktop một hàng căn giữa; dưới sm một hàng mỏng
+            dừng/phát · tốc độ co giãn · tuỳ chọn · đặt lại, sáu công
+            tắc gập sau nút tuỳ chọn và mở thành lưới 2 cột ngay phía
+            trên hàng đó trong cùng tấm kính (neo đáy nên tấm lớn lên
+            phía trên, tâm cảnh không bị che).
 
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:flex-none">
-          <Label
-            htmlFor="speed"
-            className="sr-only text-xs whitespace-nowrap text-muted-foreground sm:not-sr-only"
+            Nhãn "Tốc độ" sr-only dưới sm chứ KHÔNG xoá: thanh trượt
+            vẫn cần nhãn cho trình đọc màn hình. */}
+        <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-[#0f172a]/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5">
+          <Button
+            size="icon-sm"
+            variant="outline"
+            onClick={() => update("playing", !settings.playing)}
+            aria-label={settings.playing ? t("pause") : t("play")}
+            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           >
-            {t("speed")}
-          </Label>
-          <Slider
-            id="speed"
-            min={0.1}
-            max={5}
-            step={0.1}
-            value={settings.speed}
-            onChange={(event) => update("speed", Number(event.target.value))}
-            className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-muted accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
-          />
-          <span className="w-9 shrink-0 font-mono text-xs text-muted-foreground">
-            {settings.speed.toFixed(1)}×
-          </span>
+            {settings.playing ? (
+              <Pause className="size-4" />
+            ) : (
+              <Play className="size-4" />
+            )}
+          </Button>
+
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:flex-none">
+            <Label
+              htmlFor="speed"
+              className="sr-only text-xs whitespace-nowrap text-slate-300 sm:not-sr-only"
+            >
+              {t("speed")}
+            </Label>
+            <Slider
+              id="speed"
+              min={0.1}
+              max={5}
+              step={0.1}
+              value={settings.speed}
+              onChange={(event) => update("speed", Number(event.target.value))}
+              className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
+            />
+            <span className="w-9 shrink-0 font-mono text-xs text-slate-300">
+              {settings.speed.toFixed(1)}×
+            </span>
+          </div>
+
+          {/* Nút gập, chỉ có dưới `sm`. Từ `sm` trở lên các công tắc luôn hiện
+              nên nút này không còn việc gì để làm và bị ẩn hẳn — để lại một nút
+              không đổi được gì là tệ hơn không có nút. */}
+          <Button
+            size="icon-sm"
+            variant="outline"
+            onClick={() => setOptionsOpen((open) => !open)}
+            aria-expanded={optionsOpen}
+            aria-controls="solar-options"
+            aria-label={t("options")}
+            className={cn(
+              "border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white sm:hidden",
+              optionsOpen &&
+                "border-yellow-400/50 bg-yellow-400/15 text-yellow-300 hover:bg-yellow-400/20 hover:text-yellow-200",
+            )}
+          >
+            <SlidersHorizontal className="size-4" />
+          </Button>
+
+          {/* Khi mở dưới `sm`: nhóm công tắc là lưới 2 cột `order-first`
+              `w-full` — nằm trọn phía trên hàng tốc độ trong cùng tấm
+              kính, không chen tiếp vào hàng đó.
+
+              `sm:contents` chứ không phải `sm:flex`: từ `sm` trở lên nhóm này
+              phải BIẾN MẤT khỏi cây bố cục để sáu công tắc trở thành con trực
+              tiếp của bảng, đúng như bản cũ. Bọc chúng trong một flex lồng sẽ
+              đổi cách `flex-wrap` của bảng ngắt hàng, và hàng điều khiển trên
+              desktop sẽ gãy khác đi. */}
+          {/* Gập bằng LỚP, không bằng thuộc tính `hidden`.
+
+              `[hidden]{display:none}` nằm trong stylesheet của trình duyệt, mà
+              một lớp `flex` của Tailwind là khai báo của tác giả nên thắng
+              nó. Đặt `hidden` cạnh `flex` thì nhóm vẫn hiện, và lỗi chỉ lộ ra
+              trên máy thật. */}
+          <div
+            id="solar-options"
+            className={`${optionsOpen ? "grid" : "hidden"} order-first w-full grid-cols-2 gap-x-4 gap-y-1 pb-1 sm:contents`}
+          >
+            <div className="flex items-center gap-2">
+              <Switch
+                id="orbits"
+                checked={settings.showOrbits}
+                onCheckedChange={(value) => update("showOrbits", value)}
+                className="data-[state=unchecked]:bg-white/25"
+              />
+              <Label htmlFor="orbits" className="text-xs text-slate-200">
+                {t("showOrbits")}
+              </Label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Switch
+                id="labels"
+                checked={settings.showLabels}
+                onCheckedChange={(value) => update("showLabels", value)}
+                className="data-[state=unchecked]:bg-white/25"
+              />
+              <Label htmlFor="labels" className="text-xs text-slate-200">
+                {t("showLabels")}
+              </Label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Switch
+                id="scale"
+                checked={settings.realScale}
+                onCheckedChange={(value) => update("realScale", value)}
+                className="data-[state=unchecked]:bg-white/25"
+              />
+              <Label htmlFor="scale" className="text-xs text-slate-200">
+                {t("realScale")}
+              </Label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Switch
+                id="solar-moons"
+                checked={settings.showMoons}
+                onCheckedChange={(value) => update("showMoons", value)}
+                className="data-[state=unchecked]:bg-white/25"
+              />
+              <Label
+                htmlFor="solar-moons"
+                className="text-xs text-slate-200"
+              >
+                {t("showMoons")}
+              </Label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Switch
+                id="solar-dwarfs"
+                checked={settings.showDwarfs}
+                onCheckedChange={(value) => update("showDwarfs", value)}
+                className="data-[state=unchecked]:bg-white/25"
+              />
+              <Label
+                htmlFor="solar-dwarfs"
+                className="text-xs text-slate-200"
+              >
+                {t("showDwarfs")}
+              </Label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Switch
+                id="solar-ecliptic"
+                checked={settings.showEcliptic}
+                onCheckedChange={(value) => update("showEcliptic", value)}
+                className="data-[state=unchecked]:bg-white/25"
+              />
+              <Label
+                htmlFor="solar-ecliptic"
+                className="text-xs text-slate-200"
+              >
+                {t("showEcliptic")}
+              </Label>
+            </div>
+          </div>
+
+          <Button
+            size="icon-sm"
+            variant="outline"
+            onClick={() => {
+              setSelectedId(null);
+              setSceneKey((key) => key + 1);
+            }}
+            aria-label={t("reset")}
+            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+          >
+            <RotateCcw className="size-4" />
+          </Button>
         </div>
-
-        {/* Nút gập, chỉ có dưới `sm`. Từ `sm` trở lên các công tắc luôn hiện
-            nên nút này không còn việc gì để làm và bị ẩn hẳn — để lại một nút
-            không đổi được gì là tệ hơn không có nút. */}
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => setOptionsOpen((open) => !open)}
-          aria-expanded={optionsOpen}
-          aria-controls="solar-options"
-          aria-label={t("options")}
-          className="sm:hidden"
-        >
-          <SlidersHorizontal className="size-4" />
-        </Button>
-
-        {/* `w-full` khi mở dưới `sm`: nhóm công tắc phải bắt đầu ở một hàng
-            mới, không chen tiếp vào hàng có thanh tốc độ.
-
-            `sm:contents` chứ không phải `sm:flex`: từ `sm` trở lên nhóm này
-            phải BIẾN MẤT khỏi cây bố cục để sáu công tắc trở thành con trực
-            tiếp của bảng, đúng như bản cũ. Bọc chúng trong một flex lồng sẽ
-            đổi cách `flex-wrap` của bảng ngắt hàng, và hàng điều khiển trên
-            desktop sẽ gãy khác đi. */}
-        {/* Gập bằng LỚP, không bằng thuộc tính `hidden`.
-
-            `[hidden]{display:none}` nằm trong stylesheet của trình duyệt, mà
-            một lớp `flex` của Tailwind là khai báo của tác giả nên thắng
-            nó. Đặt `hidden` cạnh `flex` thì nhóm vẫn hiện, và lỗi chỉ lộ ra
-            trên máy thật. */}
-        <div
-          id="solar-options"
-          className={`${optionsOpen ? "flex" : "hidden"} w-full flex-wrap items-center gap-x-5 gap-y-3 sm:contents`}
-        >
-          <div className="flex items-center gap-2">
-            <Switch
-              id="orbits"
-              checked={settings.showOrbits}
-              onCheckedChange={(value) => update("showOrbits", value)}
-            />
-            <Label htmlFor="orbits" className="text-xs text-muted-foreground">
-              {t("showOrbits")}
-            </Label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Switch
-              id="labels"
-              checked={settings.showLabels}
-              onCheckedChange={(value) => update("showLabels", value)}
-            />
-            <Label htmlFor="labels" className="text-xs text-muted-foreground">
-              {t("showLabels")}
-            </Label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Switch
-              id="scale"
-              checked={settings.realScale}
-              onCheckedChange={(value) => update("realScale", value)}
-            />
-            <Label htmlFor="scale" className="text-xs text-muted-foreground">
-              {t("realScale")}
-            </Label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Switch
-              id="solar-moons"
-              checked={settings.showMoons}
-              onCheckedChange={(value) => update("showMoons", value)}
-            />
-            <Label
-              htmlFor="solar-moons"
-              className="text-xs text-muted-foreground"
-            >
-              {t("showMoons")}
-            </Label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Switch
-              id="solar-dwarfs"
-              checked={settings.showDwarfs}
-              onCheckedChange={(value) => update("showDwarfs", value)}
-            />
-            <Label
-              htmlFor="solar-dwarfs"
-              className="text-xs text-muted-foreground"
-            >
-              {t("showDwarfs")}
-            </Label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Switch
-              id="solar-ecliptic"
-              checked={settings.showEcliptic}
-              onCheckedChange={(value) => update("showEcliptic", value)}
-            />
-            <Label
-              htmlFor="solar-ecliptic"
-              className="text-xs text-muted-foreground"
-            >
-              {t("showEcliptic")}
-            </Label>
-          </div>
-        </div>
-
-        <Button
-          size="icon-sm"
-          variant="outline"
-          onClick={() => {
-            setSelectedId(null);
-            setSceneKey((key) => key + 1);
-          }}
-          aria-label={t("reset")}
-        >
-          <RotateCcw className="size-4" />
-        </Button>
       </div>
 
       {/* --------------------------------------------- Nguồn và độ tin cậy
-          Người xem cần biết mình đang nhìn cấu hình thật của hôm nay hay chỉ
-          là bố cục minh hoạ — hai thứ đó nói lên những điều rất khác nhau. */}
-      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-        {positions ? (
+          Ở lại luồng cuộn dưới sân khấu tràn viền. Người xem cần biết
+          mình đang nhìn cấu hình thật của hôm nay hay chỉ là bố cục
+          minh hoạ — hai thứ đó nói lên những điều rất khác nhau. */}
+      <div className="container-page">
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+          {positions ? (
+            <span>
+              {t("positionsReal", { date: positions.epoch })}{" "}
+              <a
+                href="https://ssd.jpl.nasa.gov/horizons/"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline underline-offset-2"
+              >
+                JPL Horizons
+              </a>
+            </span>
+          ) : (
+            <span>{t("positionsSchematic")}</span>
+          )}
+
+          {/* Hệ số nén nói ra thay vì để người xem tự đoán.
+
+              Ở chế độ giáo dục hệ số đổi theo khoảng cách, và chính vì thế nó
+              cần được nói: hai hành tinh cách nhau gấp đôi trên màn hình thì
+              thật ra cách nhau gấp bốn. Một mô hình nén tỉ lệ mà không ghi
+              mình nén bao nhiêu thì người xem sẽ đọc khoảng cách trên màn hình
+              như khoảng cách thật. */}
           <span>
-            {t("positionsReal", { date: positions.epoch })}{" "}
+            {settings.realScale ? t("scaleRealNote") : t("scaleEducationalNote")}{" "}
+            {t("scaleNeptune", {
+              factor: Math.round(
+                compressionAt(PLANETS[PLANETS.length - 1].realDistanceKm / AU_KM),
+              ),
+            })}
+          </span>
+
+          <span>
+            {t("texturesFrom")}{" "}
             <a
-              href="https://ssd.jpl.nasa.gov/horizons/"
+              href={TEXTURE_CREDIT.url}
               target="_blank"
               rel="noreferrer noopener"
               className="underline underline-offset-2"
             >
-              JPL Horizons
-            </a>
+              {TEXTURE_CREDIT.name}
+            </a>{" "}
+            ({TEXTURE_CREDIT.license})
           </span>
-        ) : (
-          <span>{t("positionsSchematic")}</span>
-        )}
 
-        {/* Hệ số nén nói ra thay vì để người xem tự đoán.
-
-            Ở chế độ giáo dục hệ số đổi theo khoảng cách, và chính vì thế nó
-            cần được nói: hai hành tinh cách nhau gấp đôi trên màn hình thì
-            thật ra cách nhau gấp bốn. Một mô hình nén tỉ lệ mà không ghi
-            mình nén bao nhiêu thì người xem sẽ đọc khoảng cách trên màn hình
-            như khoảng cách thật. */}
-        <span>
-          {settings.realScale ? t("scaleRealNote") : t("scaleEducationalNote")}{" "}
-          {t("scaleNeptune", {
-            factor: Math.round(
-              compressionAt(PLANETS[PLANETS.length - 1].realDistanceKm / AU_KM),
-            ),
-          })}
-        </span>
-
-        <span>
-          {t("texturesFrom")}{" "}
           <a
-            href={TEXTURE_CREDIT.url}
+            href="https://eyes.nasa.gov/apps/solar-system/"
             target="_blank"
             rel="noreferrer noopener"
-            className="underline underline-offset-2"
+            className="inline-flex items-center gap-1.5 font-medium text-primary-strong hover:underline"
           >
-            {TEXTURE_CREDIT.name}
-          </a>{" "}
-          ({TEXTURE_CREDIT.license})
-        </span>
-
-        <a
-          href="https://eyes.nasa.gov/apps/solar-system/"
-          target="_blank"
-          rel="noreferrer noopener"
-          className="inline-flex items-center gap-1.5 font-medium text-primary-strong hover:underline"
-        >
-          {t("nasaEyes")}
-          <ExternalLink className="size-3.5" />
-        </a>
-      </p>
+            {t("nasaEyes")}
+            <ExternalLink className="size-3.5" />
+          </a>
+        </p>
+      </div>
     </>
   );
 }

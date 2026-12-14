@@ -25,7 +25,11 @@ import {
   realScaleRadius,
   type Planet,
 } from "@/lib/solar-data";
-import { BASE_TIME_RATE, type SceneSettings } from "./scene-shared";
+import {
+  BASE_TIME_RATE,
+  smoothDelta,
+  type SceneSettings,
+} from "./scene-shared";
 import { OrbitPath, orbitPoint } from "./scene-orbits";
 
 // ------------------------------------------------------------------ Mặt Trời
@@ -34,8 +38,10 @@ export function Sun({ radius }: { radius: number }) {
   const ref = useRef<THREE.Mesh>(null);
   const map = useProgressiveTexture(SUN.texture);
 
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * 0.05;
+  useFrame((state, delta) => {
+    if (ref.current)
+      ref.current.rotation.y +=
+        smoothDelta(delta, state.clock.elapsedTime) * 0.05;
   });
 
   return (
@@ -172,9 +178,38 @@ export function PlanetBody({
   const angleRef = useRef(startAngle);
   const bodyRef = useRef<THREE.Group>(null);
 
-  useFrame((_, delta) => {
+  /*
+   * Vị trí khởi tạo và góc nghiêng trục phải là tham chiếu ỔN ĐỊNH.
+   *
+   * `position={orbitPoint(...)}` tạo Vector3 mới mỗi lần render, và
+   * R3F áp lại mọi prop đổi tham chiếu — hành tinh bị đặt về vị trí
+   * xuất phát ở mỗi lần component render lại (texture nạp xong,
+   * chọn hành tinh, gạt công tắc). Đang chạy thì useFrame ghi đè
+   * trước khung vẽ kế nên không thấy; đang tạm dừng thì hành tinh
+   * nhảy hẳn về điểm xuất phát và đứng đó. Mảng `rotation` mới mỗi
+   * render cũng reset góc tự quay về 0 theo cùng cơ chế.
+   */
+  const initialPosition = useMemo(
+    () =>
+      orbitPoint(
+        orbitRadius,
+        planet.eccentricity,
+        THREE.MathUtils.degToRad(planet.inclinationDeg),
+        startAngle,
+      ),
+    [orbitRadius, planet.eccentricity, planet.inclinationDeg, startAngle],
+  );
+  const spinRotation = useMemo<[number, number, number]>(
+    () => [0, 0, THREE.MathUtils.degToRad(planet.axialTilt)],
+    [planet.axialTilt],
+  );
+
+  useFrame((state, delta) => {
     if (!settings.playing) return;
-    const step = delta * settings.speed * BASE_TIME_RATE;
+    const step =
+      smoothDelta(delta, state.clock.elapsedTime) *
+      settings.speed *
+      BASE_TIME_RATE;
 
     angleRef.current += step * planet.orbitSpeed * 0.28;
 
@@ -206,15 +241,7 @@ export function PlanetBody({
 
   return (
     <group ref={orbitRef}>
-      <group
-        ref={bodyRef}
-        position={orbitPoint(
-          orbitRadius,
-          planet.eccentricity,
-          THREE.MathUtils.degToRad(planet.inclinationDeg),
-          startAngle,
-        )}
-      >
+      <group ref={bodyRef} position={initialPosition}>
         {targetRef && <TargetTracker targetRef={targetRef} worldRef={worldRef} />}
         {settings.showMoons &&
           moons.map((moon, index) => (
@@ -229,9 +256,7 @@ export function PlanetBody({
             />
           ))}
 
-        <mesh
-          ref={spinRef}
-          rotation={[0, 0, THREE.MathUtils.degToRad(planet.axialTilt)]}
+        <mesh ref={spinRef} rotation={spinRotation}
           onClick={(event) => {
             event.stopPropagation();
             onSelect(planet.id);
@@ -284,6 +309,11 @@ export function PlanetBody({
           </mesh>
         )}
 
+        {/* Nhãn trong cảnh KHÔNG dùng backdrop-blur: mỗi nhãn là một
+            lớp DOM di chuyển mỗi khung hình, và ~20 lớp blur trên
+            canvas WebGL là chi phí compositing đủ làm nhịp khung
+            hình gãy — một phần của lỗi rung lắc 2026-12-14. Nền đen
+            mờ đục hơn một nấc bù lại độ đọc. */}
         {settings.showLabels && (
           <Html
             position={[0, radius + 0.55, 0]}
@@ -292,7 +322,7 @@ export function PlanetBody({
             occlude={false}
             wrapperClass="pointer-events-none"
           >
-            <span className="rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white backdrop-blur-sm">
+            <span className="rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white">
               {locale === "en" ? planet.nameEn : planet.name}
             </span>
           </Html>
@@ -349,14 +379,19 @@ export function MoonBody({
     planetRadius * (moon.realRadiusKm / planetRealRadiusKm) * 0.6,
   );
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!settings.playing || !group.current) return;
     /*
      * Dấu của `periodDays` mang thông tin: Triton âm vì nó nghịch hành, quay
      * ngược chiều Sao Hải Vương tự quay. Chia cho chu kỳ nên dấu đi thẳng vào
      * chiều quay, không cần xử lý riêng.
      */
-    angle.current += (delta * settings.speed * BASE_TIME_RATE * 2.2) / moon.periodDays;
+    angle.current +=
+      (smoothDelta(delta, state.clock.elapsedTime) *
+        settings.speed *
+        BASE_TIME_RATE *
+        2.2) /
+      moon.periodDays;
     group.current.position.set(
       Math.cos(angle.current) * orbit,
       0,
@@ -373,7 +408,7 @@ export function MoonBody({
 
       {settings.showLabels && (
         <Html center distanceFactor={26} zIndexRange={[8, 0]}>
-          <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white/80 backdrop-blur-sm">
+          <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white/80">
             {locale === "en" ? moon.nameEn : moon.name}
           </span>
         </Html>
@@ -456,7 +491,7 @@ export function OuterWorlds({
 
               {settings.showLabels && (
                 <Html center distanceFactor={60} zIndexRange={[9, 0]}>
-                  <span className="rounded-full bg-black/65 px-2 py-0.5 text-[10px] whitespace-nowrap text-white/85 backdrop-blur-sm">
+                  <span className="rounded-full bg-black/65 px-2 py-0.5 text-[10px] whitespace-nowrap text-white/85">
                     {locale === "en" ? world.nameEn : world.name}
                   </span>
                 </Html>
@@ -476,7 +511,7 @@ export function OuterWorlds({
             </mesh>
             {settings.showLabels && (
               <Html center distanceFactor={40} zIndexRange={[8, 0]}>
-                <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white/75 backdrop-blur-sm">
+                <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white/75">
                   {locale === "en" ? asteroid.nameEn : asteroid.name}
                 </span>
               </Html>
