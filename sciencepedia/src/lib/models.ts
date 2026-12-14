@@ -51,7 +51,7 @@ export const MODEL_STEPS: ModelStep[] = [
       "Thiên hà của chúng ta với bốn nhánh xoắn ốc, phần phình trung tâm và quầng cụm sao cầu. Có chế độ nhìn ngang đĩa để thấy nó mỏng tới mức nào, và nhãn đánh dấu vị trí Mặt Trời.",
     blurbEn:
       "Our galaxy with its four spiral arms, central bulge and globular-cluster halo. An edge-on view shows how thin the disk is, and a marker gives the Sun's position.",
-    image: assetUrl("explore/milky-way-v2.jpg"),
+    image: assetUrl("explore/milky-way-v3.jpg"),
     color: "#8b5cf6",
   },
   {
@@ -66,7 +66,7 @@ export const MODEL_STEPS: ModelStep[] = [
       "Mạng vũ trụ ở quy mô lớn nhất: các đám thiên hà nối nhau thành sợi, bao quanh những khoảng rỗng khổng lồ. Kèm bậc thang kích thước từ Ngân Hà ra tới chân trời vũ trụ.",
     blurbEn:
       "The cosmic web at the largest scale: galaxy clusters strung into filaments around enormous voids. Includes a scale ladder from the Milky Way out to the cosmic horizon.",
-    image: assetUrl("explore/universe-v2.jpg"),
+    image: assetUrl("explore/universe-v3.jpg"),
     color: "#6366f1",
   },
 ];
