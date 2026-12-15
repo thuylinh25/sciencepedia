@@ -2,17 +2,28 @@
 // còn lại chuyển thẳng cho Next handler.
 //
 // Lịch cron khai trong wrangler.jsonc ("0 1 * * *" = 08:00 ICT, khớp
-// vercel.json). TRONG LÚC DUAL-RUN: chỉ bật cron ở MỘT phía. Vercel đang
-// chạy lịch này ở production; bản Cloudflare preview giữ nguyên khai báo
-// nhưng route tự từ chối khi thiếu CRON_SECRET — muốn Cloudflare nhận
-// việc thì đặt CRON_SECRET ở đây VÀ gỡ crons khỏi vercel.json cùng một
-// lượt deploy, nếu không người dùng nhận thư nhắc hai lần.
+// vercel.json). TRONG LÚC DUAL-RUN: chỉ MỘT phía được gửi. Cổng cứng ở
+// cron-guard.mjs: scheduled() no-op trừ khi biến runtime
+// CRON_OWNER="cloudflare" (mặc định "vercel" trong wrangler.jsonc) —
+// đặt CRON_SECRET lên Worker một mình KHÔNG còn đủ để bật gửi trùng.
+// Cắt chuyển: đặt CRON_SECRET + CRON_OWNER="cloudflare" ở Worker VÀ gỡ
+// crons khỏi vercel.json cùng một lượt deploy. Xem
+// docs/cloudflare-migration.md.
 import handler from "../.open-next/worker.js";
+import { shouldRunScheduledCron } from "./cron-guard.mjs";
 
 export default {
   fetch: handler.fetch,
 
   async scheduled(_event, env, ctx) {
+    if (!shouldRunScheduledCron(env)) {
+      console.log(
+        "[cron] bỏ qua phía Cloudflare: CRON_OWNER=" +
+          JSON.stringify(env?.CRON_OWNER ?? null) +
+          " (Vercel đang là phía gửi thư nhắc)",
+      );
+      return;
+    }
     const url = new URL("/api/cron/sky-reminders", "https://sciencepedia.internal");
     const request = new Request(url, {
       headers: env.CRON_SECRET

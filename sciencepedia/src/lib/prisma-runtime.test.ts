@@ -1,0 +1,88 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  CloudflareDatabaseUrlMissingError,
+  pgPoolConfig,
+  resolvePrismaRuntimeMode,
+} from "./prisma-runtime";
+
+/**
+ * Batch 0 (delta audit 2026-12-15, A1/P0): thiếu DATABASE_URL trên
+ * Cloudflare từng lặng lẽ rơi về engine nhị phân và mọi trang DB thành
+ * khung tải 200. Ba trạng thái chọn runtime + cấu hình pool pg phải
+ * khoá bằng test.
+ */
+
+test("cloudflare + có DATABASE_URL thì đi adapter-pg", () => {
+  assert.equal(
+    resolvePrismaRuntimeMode({
+      SCIENCEPEDIA_RUNTIME: "cloudflare",
+      DATABASE_URL: "postgresql://u:p@host:6543/db",
+    }),
+    "adapter-pg",
+  );
+});
+
+test("cloudflare + thiếu DATABASE_URL thì ném lỗi rõ tên, không dự phòng", () => {
+  assert.throws(
+    () => resolvePrismaRuntimeMode({ SCIENCEPEDIA_RUNTIME: "cloudflare" }),
+    (error: unknown) =>
+      error instanceof CloudflareDatabaseUrlMissingError &&
+      /DATABASE_URL/.test((error as Error).message),
+  );
+  assert.throws(
+    () =>
+      resolvePrismaRuntimeMode({
+        SCIENCEPEDIA_RUNTIME: "cloudflare",
+        DATABASE_URL: "",
+      }),
+    CloudflareDatabaseUrlMissingError,
+  );
+});
+
+test("runtime khác giữ engine nhị phân kể cả khi thiếu URL (build local/CI)", () => {
+  assert.equal(resolvePrismaRuntimeMode({}), "binary-engine");
+  assert.equal(
+    resolvePrismaRuntimeMode({ SCIENCEPEDIA_RUNTIME: "vercel" }),
+    "binary-engine",
+  );
+});
+
+test("pool gỡ tham số Prisma/pgbouncer, giữ max 5 và timeout kết nối", () => {
+  const config = pgPoolConfig(
+    "postgresql://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=5&pool_timeout=30",
+  );
+  assert.equal(config.max, 5);
+  assert.equal(config.connectionTimeoutMillis, 10_000);
+  assert.ok(!config.connectionString.includes("pgbouncer"));
+  assert.ok(!config.connectionString.includes("connection_limit"));
+  assert.ok(!config.connectionString.includes("pool_timeout"));
+});
+
+test("pooler Supabase không có sslmode vẫn bật TLS (pooler bắt buộc)", () => {
+  const config = pgPoolConfig(
+    "postgresql://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres",
+  );
+  assert.deepEqual(config.ssl, { rejectUnauthorized: false });
+});
+
+test("sslmode=require bật TLS và không còn nằm trong chuỗi kết nối", () => {
+  const config = pgPoolConfig(
+    "postgresql://u:p@db.example.com:5432/postgres?sslmode=require",
+  );
+  assert.deepEqual(config.ssl, { rejectUnauthorized: false });
+  assert.ok(!config.connectionString.includes("sslmode"));
+});
+
+test("sslmode=disable được tôn trọng kể cả trên pooler Supabase", () => {
+  const config = pgPoolConfig(
+    "postgresql://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=disable",
+  );
+  assert.equal(config.ssl, undefined);
+});
+
+test("host thường không sslmode giữ mặc định pg, không tự bật TLS", () => {
+  const config = pgPoolConfig("postgresql://u:p@localhost:5432/sciencepedia");
+  assert.equal(config.ssl, undefined);
+});

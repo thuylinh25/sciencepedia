@@ -1,0 +1,101 @@
+/**
+ * Chọn đường kết nối Prisma theo runtime — phần thuần, tách khỏi
+ * `prisma.ts` để test được mà không nạp PrismaClient.
+ *
+ * ## Vì sao phải ném lỗi rõ tên thay vì lặng lẽ dự phòng (Batch 0, 2026-12-15)
+ *
+ * Trên Cloudflare Workers, engine nhị phân mặc định của Prisma không chạy
+ * được; đường duy nhất là driver adapter `pg`. Bản trước chỉ đi đường
+ * adapter khi `SCIENCEPEDIA_RUNTIME=cloudflare` **và** có `DATABASE_URL`;
+ * thiếu `DATABASE_URL` ở runtime (secret chưa đặt trên Worker — biến build
+ * không tự thành biến runtime) thì nó lặng lẽ rơi về engine nhị phân, và
+ * mọi trang đọc CSDL thành khung "Đang tải…" 200 với digest khó hiểu,
+ * sitemap co còn 136/592 URL mà không ai thấy lỗi ở đâu ngoài
+ * `/api/health`. Cấu hình sai phải hỏng ồn ào, đúng tên, ngay lúc tạo
+ * client — không được giả dạng thành trang trống.
+ */
+
+export class CloudflareDatabaseUrlMissingError extends Error {
+  constructor() {
+    super(
+      "SCIENCEPEDIA_RUNTIME=cloudflare nhưng thiếu DATABASE_URL ở runtime: " +
+        "đặt DATABASE_URL trong Settings → Variables and secrets của Worker " +
+        "(biến Build không dùng được lúc chạy). Engine nhị phân của Prisma " +
+        "không chạy trên Workers nên không có đường dự phòng.",
+    );
+    this.name = "CloudflareDatabaseUrlMissingError";
+  }
+}
+
+export type PrismaRuntimeMode = "adapter-pg" | "binary-engine";
+
+/**
+ * `cloudflare` + có URL → adapter. `cloudflare` + thiếu URL → ném lỗi.
+ * Mọi runtime khác giữ engine nhị phân như cũ (Vercel/local/Docker),
+ * kể cả khi thiếu URL (build không CSDL vẫn import được module).
+ */
+export function resolvePrismaRuntimeMode(env: {
+  SCIENCEPEDIA_RUNTIME?: string;
+  DATABASE_URL?: string;
+}): PrismaRuntimeMode {
+  if (env.SCIENCEPEDIA_RUNTIME !== "cloudflare") return "binary-engine";
+  if (!env.DATABASE_URL) throw new CloudflareDatabaseUrlMissingError();
+  return "adapter-pg";
+}
+
+export interface PgPoolConfig {
+  connectionString: string;
+  max: number;
+  connectionTimeoutMillis: number;
+  idleTimeoutMillis: number;
+  ssl?: { rejectUnauthorized: boolean };
+}
+
+/**
+ * Cấu hình `pg.Pool` cho pooler Supabase trên Workers.
+ *
+ * - Gỡ tham số của Prisma (`connection_limit`, `pool_timeout`) và
+ *   `pgbouncer=true`: `pg` không hiểu chúng, để lại chỉ gây cảnh báo/
+ *   hành vi lạ ở tầng kết nối. `max: 5` giữ đúng con số đã lý giải
+ *   trong `prisma.ts` (sức chứa pooler), không nâng.
+ * - SSL: pooler Supabase bắt TLS. Chuỗi kết nối chép từ dashboard
+ *   thường KHÔNG có `sslmode`, và `pg` mặc định không bật TLS khi
+ *   thiếu `sslmode` — kết nối sẽ bị pooler từ chối. Vì vậy: host
+ *   `*.pooler.supabase.com` hoặc `sslmode` thuộc nhóm bắt buộc
+ *   (`require`/`verify-ca`/`verify-full`/`prefer`) thì bật
+ *   `ssl: { rejectUnauthorized: false }` (mã hoá đường truyền; chứng
+ *   chỉ pooler không kiểm được bằng CA mặc định của Workers).
+ *   `sslmode=disable` thì tôn trọng, không bật. Host khác không có
+ *   `sslmode` thì giữ mặc định của `pg` — không tự ý đổi hành vi
+ *   cho CSDL tự host.
+ * - `connectionTimeoutMillis: 10s`: hỏng thì hỏng nhanh để trang hiện
+ *   trạng thái lỗi + thử lại, thay vì treo khung tải vô hạn.
+ */
+export function pgPoolConfig(rawUrl: string): PgPoolConfig {
+  const url = new URL(rawUrl);
+  const sslmode = url.searchParams.get("sslmode")?.toLowerCase();
+  url.searchParams.delete("connection_limit");
+  url.searchParams.delete("pool_timeout");
+  url.searchParams.delete("pgbouncer");
+  // Đã chuyển sslmode thành cấu hình `ssl` tường minh bên dưới; để lại
+  // trong chuỗi khiến pg-connection-string tự suy ra cấu hình riêng và
+  // có thể ghi đè lựa chọn ở đây.
+  url.searchParams.delete("sslmode");
+
+  const isSupabasePooler = url.hostname.endsWith(".pooler.supabase.com");
+  const sslRequired =
+    sslmode !== "disable" &&
+    (isSupabasePooler ||
+      sslmode === "require" ||
+      sslmode === "verify-ca" ||
+      sslmode === "verify-full" ||
+      sslmode === "prefer");
+
+  return {
+    connectionString: url.toString(),
+    max: 5,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    ...(sslRequired ? { ssl: { rejectUnauthorized: false } } : {}),
+  };
+}

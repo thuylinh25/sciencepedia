@@ -1,8 +1,35 @@
 # Chuyển Sciencepedia sang Cloudflare Workers
 
-Nhánh `cloudflare-workers` (2026-12-15), theo đường Tuệ Pháp đã chạy thật.
-Vercel vẫn là production/fallback trong lúc dual-run; **chưa cắt DNS, chưa
-đổi Production branch** cho tới khi chủ sở hữu duyệt bản preview.
+Nhánh `cloudflare-workers` đã gộp vào `main` (PR #421, 2026-12-15).
+Vercel vẫn là production/fallback trong lúc dual-run; **chưa cắt DNS**.
+Bản Cloudflare là preview tại `sciencepedia.lethuylinh25.workers.dev`.
+
+## Sự cố Batch 0 (2026-12-15) — đọc trước khi đụng cấu hình
+
+Delta audit phát hiện mọi trang đọc CSDL trên Cloudflare trả 200 nhưng
+chỉ là khung "Đang tải…", sitemap 136 URL so với 592 trên Vercel.
+`/api/health` phía Cloudflare báo lỗi engine nhị phân của Prisma +
+`search`/`storage` chưa cấu hình: **secret runtime trên Worker thiếu**
+(biến đã đặt ở Builds là biến *build*, không tới được runtime), và mã
+cũ lặng lẽ rơi về engine nhị phân khi thiếu `DATABASE_URL` thay vì báo
+lỗi. Đã sửa trong mã:
+
+- Thiếu `DATABASE_URL` khi `SCIENCEPEDIA_RUNTIME=cloudflare` →
+  `CloudflareDatabaseUrlMissingError` rõ tên ở lần truy vấn đầu tiên;
+  `/api/health` trả JSON chứa lỗi đó, trang DB hiện lỗi + thử lại.
+  Không còn đường dự phòng lặng lẽ (`src/lib/prisma-runtime.ts`).
+- Pool `pg`: TLS bật cho pooler Supabase kể cả khi chuỗi kết nối thiếu
+  `sslmode`, `max: 5`, timeout kết nối 10s (hỏng nhanh, không treo).
+- Sitemap hỏng CSDL thì ném lỗi (ISR giữ bản đầy đủ gần nhất; build
+  hỏng ồn ào) thay vì xuất bản tĩnh rút gọn 136 URL với 200.
+- Cron có cổng cứng `CRON_OWNER` (xem mục Cron).
+- Host `*.workers.dev` mang `X-Robots-Tag: noindex` tới lúc cắt domain
+  (xem mục Tên miền).
+- Sau mỗi deploy chạy smoke-check **nội dung**, không chỉ 200:
+  `npm run smoke:content` (health DB, link bài/thuật ngữ thật trên
+  trang chủ/từ điển, tiêu đề + canonical của một bài, sitemap ≥592 và
+  không cụt hơn phía Vercel). Chạy cho một host:
+  `node scripts/smoke-content.mjs https://sciencepedia.lethuylinh25.workers.dev`.
 
 ## Kiến trúc
 
@@ -16,11 +43,15 @@ Vercel vẫn là production/fallback trong lúc dual-run; **chưa cắt DNS, ch�
   nối thẳng pooler Supabase qua `nodejs_compat`. Mọi môi trường khác giữ
   nguyên đường cũ. Nâng cấp sau: Hyperdrive (thay chuỗi kết nối vào
   `DATABASE_URL`, không sửa mã) nếu độ trễ/kết nối thành vấn đề.
-- **Cron**: Cron Trigger `0 1 * * *` (08:00 ICT) gọi
-  `/api/cron/sky-reminders` kèm `Authorization: Bearer $CRON_SECRET`.
-  Dual-run chỉ bật cron ở **một** phía: Vercel đang chạy; muốn Cloudflare
-  nhận thì đặt `CRON_SECRET` ở Worker **và** gỡ `crons` khỏi
-  `vercel.json` cùng một lượt, tránh thư nhắc hai lần.
+- **Cron**: Cron Trigger `0 1 * * *` (08:00 ICT) khai ở cả
+  `vercel.json` lẫn `wrangler.jsonc`, nhưng chỉ MỘT phía được gửi.
+  Cổng cứng: `worker/index.mjs` no-op trừ khi biến runtime
+  `CRON_OWNER="cloudflare"`; mặc định khai trong `wrangler.jsonc` là
+  `"vercel"` — **Vercel là phía gửi trong dual-run**, đặt
+  `CRON_SECRET` lên Worker một mình không bật được gửi trùng.
+  Cắt chuyển sang Cloudflare = một lượt gồm cả ba: đặt `CRON_SECRET`
+  runtime ở Worker, đổi `CRON_OWNER` thành `"cloudflare"`, gỡ `crons`
+  khỏi `vercel.json`. Kiểm chứng: sáng hôm sau đúng một thư nhắc.
 - **sharp**: thư viện native, không chạy trên Workers. Đã chuyển sang nạp
   lười (`src/lib/sharp.ts`): tải ảnh biên tập/dựng biến thể WebP tạm thời
   vẫn làm qua bản Vercel; mô tả alt tự động gửi nguyên byte khi định dạng
@@ -28,48 +59,64 @@ Vercel vẫn là production/fallback trong lúc dual-run; **chưa cắt DNS, ch�
   ngoài Worker — quyết định riêng, chưa làm.
 - Ảnh tĩnh vẫn ở R2 (`NEXT_PUBLIC_ASSET_BASE_URL`), `public/` chỉ ~3,5 MB.
 
-## Việc chủ sở hữu làm trên dashboard (một lần)
+## Việc chủ sở hữu làm trên dashboard
 
 Token API hiện có không đủ quyền Workers/Builds nên các bước này làm tay,
 đúng như Tuệ Pháp:
 
-1. Cloudflare Dashboard → Workers & Pages → Create → Worker tên
-   `sciencepedia`, kết nối Builds với repo `thuylinh25/sciencepedia`.
-2. Build settings: root directory `sciencepedia`, build command
-   `npm run cf:build`, deploy command `npx wrangler deploy`,
-   production branch `cloudflare-workers` (preview); đổi sang `main`
-   chỉ sau khi duyệt preview và gộp nhánh.
-3. Biến môi trường build + secrets runtime: chép từ Vercel Production
-   (không dán vào chat). Tối thiểu để preview chạy thật:
+1. **Production branch của Workers Builds phải là `main`** (nhánh
+   `cloudflare-workers` đã gộp xong ở PR #421; để nguyên nhánh cũ thì
+   push `main` không deploy Cloudflare). Dashboard → Workers & Pages →
+   `sciencepedia` → Settings → Builds → Production branch: `main`.
+   Build settings: root directory `sciencepedia`, build command
+   `npm run cf:build`, deploy command `npx wrangler deploy`.
+2. **Secret RUNTIME** — Dashboard → Worker `sciencepedia` → Settings →
+   **Variables and secrets** (KHÔNG phải Builds → Build variables;
+   biến build không dùng được lúc chạy — đó là nguyên nhân sự cố
+   Batch 0). Chép từ Vercel Production, không dán vào chat:
    `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID`,
    `AUTH_GITHUB_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
-   `AUTH_FACEBOOK_ID`, `AUTH_FACEBOOK_SECRET`, `CRON_SECRET`,
-   `RESEND_API_KEY`, `MAIL_FROM`, `MEILISEARCH_HOST`,
-   `MEILISEARCH_MASTER_KEY`, `NEXT_PUBLIC_MEILISEARCH_HOST`,
-   `NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY`, `GEMINI_API_KEY`,
-   `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`,
-   `CLOUDFLARE_R2_BUCKET`, `CLOUDFLARE_R2_ACCESS_KEY_ID`,
-   `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `UNSPLASH_ACCESS_KEY`,
-   `NEXT_PUBLIC_ASSET_BASE_URL`, `NEXT_PUBLIC_SITE_URL`
-   (đặt bằng URL preview trong lúc thử).
-   Lưu ý build dựng trang tĩnh có truy vấn DB nên `DATABASE_URL` phải có
-   ở **build** như trên Vercel hiện nay.
+   `AUTH_FACEBOOK_ID`, `AUTH_FACEBOOK_SECRET`, `RESEND_API_KEY`,
+   `MAIL_FROM`, `MEILISEARCH_HOST`, `MEILISEARCH_MASTER_KEY`,
+   `NEXT_PUBLIC_MEILISEARCH_HOST`, `NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY`,
+   `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`,
+   `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_R2_BUCKET`,
+   `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`,
+   `UNSPLASH_ACCESS_KEY`, `NEXT_PUBLIC_ASSET_BASE_URL`.
+   (`NEXT_PUBLIC_SITE_URL` + `SCIENCEPEDIA_RUNTIME` + `CRON_OWNER` đã
+   khai trong `wrangler.jsonc` vars, không cần đặt tay.)
+   **Cố ý CHƯA đặt `CRON_SECRET` phía Cloudflare** trong dual-run —
+   Vercel đang gửi thư nhắc; cổng `CRON_OWNER` vẫn chặn gửi trùng kể
+   cả khi đã đặt, nhưng không đặt thì càng rõ trạng thái.
    Biến tuỳ chọn (code có mặc định, chép nếu Vercel đang đặt):
    `ANTHROPIC_MODEL`, `GEMINI_MODEL`, `OPENROUTER_MODELS`,
    `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_NASA_API_KEY`,
    `NEXT_PUBLIC_ALADIN_SCRIPT_URL`, `NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL`.
+3. **Biến BUILD** (Builds → Build variables) giữ riêng cho bước dựng:
+   build dựng trang tĩnh có truy vấn DB nên `DATABASE_URL`/`DIRECT_URL`
+   phải có ở build như trên Vercel hiện nay. Có ở build không thay
+   được secret runtime ở bước 2 — cần cả hai chỗ.
 4. OAuth callback: thêm redirect URI của URL preview vào GitHub/Google/
    Facebook app (giữ nguyên URI Vercel), nếu không đăng nhập preview hỏng.
-5. Kiểm tra preview: trang chủ VI/EN, một bài viết (đọc DB), bầu trời
-   đêm/Hệ Mặt Trời, tìm kiếm, đăng nhập, sitemap. Duyệt xong mới gộp
-   `cloudflare-workers` vào `main` và đổi Production branch.
+5. Sau khi đặt secret + deploy: chạy `npm run smoke:content` và mở
+   máy thật kiểm trang chủ/bài viết/từ điển. Chỉ cắt DNS/domain khi
+   smoke-check đạt cả hai host.
 
-## Tên miền
+## Tên miền + canonical/noindex
 
-Production hiện là `sciencepedia-sciencepedia.vercel.app`.
-`sciencepedia.vn` là tên fanpage, chưa xác nhận quyền sở hữu/quản lý tên
-miền — không gắn domain khi chưa rõ. Preview dùng
-`sciencepedia.lethuylinh25.workers.dev`.
+Production hiện là `sciencepedia-sciencepedia.vercel.app` (đang noindex
+phía Vercel). `sciencepedia.vn` là tên fanpage, chưa xác nhận quyền sở
+hữu/quản lý tên miền — không gắn domain khi chưa rõ. Preview dùng
+`sciencepedia.lethuylinh25.workers.dev`, tự canonical về chính nó qua
+`NEXT_PUBLIC_SITE_URL`.
+
+Quyết định Batch 0 (delta audit A4): **workers.dev mang
+`X-Robots-Tag: noindex`** (middleware, `src/lib/host-robots.ts`) trong
+suốt dual-run — bản preview không được là bản duy nhất index được.
+Cắt chuyển nguyên tử sang tên miền thật thì đổi `NEXT_PUBLIC_SITE_URL`
+theo domain trong cùng lượt; host phục vụ không còn là workers.dev nên
+header noindex tự hết, không cần sửa mã. Không cắt DNS/index trước khi
+smoke-check nội dung đạt.
 
 ## Giới hạn gói Free cần theo dõi
 

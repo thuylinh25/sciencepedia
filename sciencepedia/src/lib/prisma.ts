@@ -1,4 +1,8 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+
+import { pgPoolConfig, resolvePrismaRuntimeMode } from "./prisma-runtime";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -77,19 +81,26 @@ const log =
  * `pool_timeout`) nên gỡ chúng khỏi chuỗi kết nối và đặt `max` của Pool
  * bằng đúng con số 5 đã lý giải ở trên. Khi có Hyperdrive, chuỗi kết nối
  * của nó thay vào `DATABASE_URL` là đủ, không sửa mã.
+ *
+ * Import tĩnh thay cho `require()` lười trước đây (Batch 0, 2026-12-15):
+ * `require` trong mã ESM bị bundler của OpenNext xử lý kém tin cậy hơn
+ * import tĩnh — nếu nó bị rớt khỏi bundle Worker thì lỗi chỉ lộ lúc chạy.
+ * Đổi lại bundle server của Vercel mang thêm `pg` (JS thuần, module này
+ * vốn chỉ chạy phía server); không route edge nào import `prisma`.
+ *
+ * Thiếu `DATABASE_URL` trên Cloudflare thì `resolvePrismaRuntimeMode`
+ * ném `CloudflareDatabaseUrlMissingError` — KHÔNG lặng lẽ rơi về engine
+ * nhị phân như trước (nguyên nhân khung "Đang tải…" 200 + sitemap co
+ * 136/592 ở delta audit A1). Xem `prisma-runtime.ts`.
  */
 function createPrisma(): PrismaClient {
-  if (process.env.SCIENCEPEDIA_RUNTIME === "cloudflare" && url) {
-    // Nạp lười: bundle Vercel không phải mang theo `pg` vào đường nóng,
-    // và build không cần DATABASE_URL thật để import module này.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { PrismaPg } = require("@prisma/adapter-pg");
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Pool } = require("pg");
-    const clean = new URL(url);
-    clean.searchParams.delete("connection_limit");
-    clean.searchParams.delete("pool_timeout");
-    const pool = new Pool({ connectionString: clean.toString(), max: 5 });
+  const mode = resolvePrismaRuntimeMode({
+    SCIENCEPEDIA_RUNTIME: process.env.SCIENCEPEDIA_RUNTIME,
+    DATABASE_URL: url,
+  });
+  if (mode === "adapter-pg") {
+    // url chắc chắn có: resolvePrismaRuntimeMode đã ném lỗi nếu thiếu.
+    const pool = new Pool(pgPoolConfig(url as string));
     return new PrismaClient({ adapter: new PrismaPg(pool), log: [...log] });
   }
   return new PrismaClient({
@@ -98,6 +109,28 @@ function createPrisma(): PrismaClient {
   });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrisma();
+/**
+ * Tạo client ngay lúc nạp module, nhưng lỗi cấu hình không được giết cả
+ * module: `/api/health` import `prisma` để BÁO lỗi — nếu import ném thì
+ * health thành trang 500 HTML và mất đúng thông tin cần chẩn đoán.
+ * Vì vậy lỗi được giữ lại và ném ra ở lần chạm đầu tiên vào client
+ * (mọi truy vấn, kể cả `$queryRaw` của health): trang DB hiện trạng
+ * thái lỗi + thử lại, health trả JSON chứa tên lỗi, log có nguyên nhân.
+ * Đường bình thường không qua proxy — client thật như cũ.
+ */
+function createPrismaOrThrowingProxy(): PrismaClient {
+  try {
+    return globalForPrisma.prisma ?? createPrisma();
+  } catch (error) {
+    console.error("[prisma] không tạo được client:", error);
+    return new Proxy({} as PrismaClient, {
+      get() {
+        throw error;
+      },
+    });
+  }
+}
+
+export const prisma = createPrismaOrThrowingProxy();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
