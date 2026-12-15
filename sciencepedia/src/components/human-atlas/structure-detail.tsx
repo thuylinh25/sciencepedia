@@ -274,7 +274,7 @@ export function StructureDetail({
             người đọc muốn làm tiếp sau khi biết mình vừa chạm vào gì. Ở đáy
             bảng nó bị đọc như nút phụ và ít ai tìm thấy. */}
         <Button
-          className="h-auto min-h-10 w-full shrink-0 py-2 whitespace-normal"
+          className="h-auto min-h-11 w-full shrink-0 py-2 whitespace-normal lg:min-h-10"
           variant={isolate ? "secondary" : "outline"}
           onClick={onIsolate}
           aria-pressed={isolate}

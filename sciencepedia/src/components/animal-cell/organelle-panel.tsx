@@ -81,7 +81,7 @@ export function OrganellePanel({
               type="button"
               onClick={() => onSelect(null)}
               aria-label={t("closeDetail")}
-              className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="size-4" />
             </button>

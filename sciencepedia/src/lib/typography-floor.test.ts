@@ -67,32 +67,16 @@ function upperTrackedLines(source: string): number {
   return count;
 }
 
-/** Nợ cỡ dưới 11px theo tệp → theo cỡ → số chỗ. Chỉ được co lại. */
-const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {
-  // SourceNote overlay (P2-3) gom ba dòng ghi công 10px của night-sky
-  // về một chỗ: night-sky 5→2, tổng nợ giảm 2.
-  "micro-world/dna/dna-experience.tsx": { "10": 6 },
-  "micro-world/dna/dna-panel.tsx": { "10": 2 },
-  "night-sky/learn-panel.tsx": { "10": 1 },
-  "night-sky/night-sky.tsx": { "10": 2, "10.5": 1 }, // badge "MỚI" 9.5px đã theo chip Học chòm sao bị bỏ 2026-12-11
-  "night-sky/sky-calendar.tsx": { "9.5": 1 },
-  "night-sky/visible-panel.tsx": { "10.5": 2 },
-  "periodic-table/periodic-tile.tsx": { "10": 5 },
-  "sky/sky-map.tsx": { "10": 2 },
-  "solar/scene-belts.tsx": { "10": 2 },
-  "solar/scene-bodies.tsx": { "9": 2, "10": 1 },
-  "universe/universe-scene.tsx": { "10": 2 },
-  "universe/universe.tsx": { "10": 1 },
-};
+/** Nợ cỡ dưới 11px theo tệp → theo cỡ → số chỗ. Chỉ được co lại.
+ * TOOL-11 (2026-12-15) nâng nốt 30 chỗ cuối trong cảnh công cụ
+ * (nhãn vệ tinh/tiểu hành tinh, mốc vũ trụ, DNA, ô nguyên tố,
+ * bầu trời đêm) lên text-meta/text-label — bảng nợ nay TRỐNG và
+ * phải ở yên trống: mọi cỡ dưới 11px mới đều làm test đỏ. */
+const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {};
 
-/** Nợ dòng uppercase + tracking dưới 12px theo tệp. Chỉ được co lại. */
-const LEGACY_UPPER_TRACKED: Record<string, number> = {
-  // Phần còn lại là nhãn trong cảnh công cụ (batch TOOL-11): DNA 10px,
-  // night-sky 10,5px. Các dòng uppercase+tracking ở 11px ngoài cảnh
-  // đã nâng lên text-label 12px (MOB-15/DS-05, 2026-12-15).
-  "micro-world/dna/dna-experience.tsx": 2,
-  "night-sky/night-sky.tsx": 1,
-};
+/** Nợ dòng uppercase + tracking dưới 12px theo tệp. Chỉ được co lại.
+ * TOOL-11 nâng nốt DNA + bầu trời đêm lên text-label — bảng trống. */
+const LEGACY_UPPER_TRACKED: Record<string, number> = {};
 
 test("globals.css khai ba token thang chữ meta/label/value đúng cỡ sàn", () => {
   const css = readFileSync(path.join(SRC_DIR, "app/globals.css"), "utf8");

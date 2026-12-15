@@ -248,7 +248,7 @@ export function SkyObjectPanel({
                   onClick={() => onSelect(item)}
                   className="group flex w-full items-center gap-3 overflow-hidden rounded-xl border p-2 text-left transition-colors hover:border-accent lg:flex-col lg:items-stretch lg:p-0"
                 >
-                  <span className="relative block size-12 shrink-0 overflow-hidden rounded-lg bg-[#04060e] lg:aspect-video lg:size-auto lg:w-full lg:rounded-none">
+                  <span className="relative block size-12 shrink-0 overflow-hidden rounded-lg bg-stage-void lg:aspect-video lg:size-auto lg:w-full lg:rounded-none">
                     <AssetImage
                       src={item.image}
                       alt=""
@@ -275,7 +275,7 @@ export function SkyObjectPanel({
 }
 
 const ctaClass =
-  "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent lg:min-h-10";
 
 function Row({
   term,

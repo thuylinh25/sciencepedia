@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -308,7 +309,7 @@ function Landmarks({
                   className={
                     home
                       ? "max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-meta font-semibold whitespace-nowrap"
-                      : "max-lg:min-h-11 inline-flex items-center rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
+                      : "max-lg:min-h-11 inline-flex items-center rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-meta font-medium whitespace-nowrap transition-colors hover:border-white/60"
                   }
                   style={{ color }}
                 >
@@ -524,7 +525,7 @@ function Voids({
 
           {showLabels && (
             <Html center distanceFactor={SHELL_FACTOR} zIndexRange={[8, 0]}>
-              <span className="rounded-full bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-slate-300">
+              <span className="rounded-full bg-stage-panel/80 px-2 py-0.5 font-mono text-meta whitespace-nowrap text-stage-dim">
                 {voidDiameterMly(cosmicVoid).toLocaleString()} Mly
               </span>
             </Html>
@@ -728,6 +729,7 @@ export function UniverseScene({
   journey?: UniverseJourneySceneProps;
 }) {
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
+  const lowPower = useLowPower();
   const controls = useRef<OrbitControlsImpl>(null);
   return (
     <SceneErrorBoundary name="universe">
@@ -747,7 +749,7 @@ export function UniverseScene({
            tạm dừng). Rig tỉ lệ/du hành tự invalidate khi còn bay. */
         frameloop={!settings.playing && !journey?.active ? "demand" : "always"}
         camera={{ position: [0, 8, 26], fov: 45, near: 0.1, far: 400 }}
-        dpr={[1, 2]}
+        dpr={stageDpr(lowPower)}
         gl={{
           antialias: true,
           alpha: false,

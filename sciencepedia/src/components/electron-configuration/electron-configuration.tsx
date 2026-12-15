@@ -297,7 +297,7 @@ export function ElectronConfiguration({
                   className={cn(
                     "min-h-11 flex-1 rounded-lg px-3.5 text-sm font-semibold whitespace-nowrap transition",
                     view === value
-                      ? "bg-amber-300 text-[#1A1602]"
+                      ? "bg-amber-300 text-stage-accent-ink"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
@@ -413,7 +413,7 @@ export function ElectronConfiguration({
                     </span>
                   )}
                   {isLastRow && complete && (
-                    <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap text-[#1A1602] max-sm:ml-12">
+                    <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap text-stage-accent-ink max-sm:ml-12">
                       {t("lastElectronHere", { n: z })}
                     </span>
                   )}
@@ -480,7 +480,7 @@ export function ElectronConfiguration({
               <button
                 type="button"
                 onClick={stopTimer}
-                className="flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-5 text-sm font-bold text-[#1A1602] transition hover:brightness-105"
+                className="flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-5 text-sm font-bold text-stage-accent-ink transition hover:brightness-105"
               >
                 <Pause className="size-4" />
                 {t("pause")}
@@ -489,7 +489,7 @@ export function ElectronConfiguration({
               <button
                 type="button"
                 onClick={replay}
-                className="flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-5 text-sm font-bold text-[#1A1602] transition hover:brightness-105"
+                className="flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-5 text-sm font-bold text-stage-accent-ink transition hover:brightness-105"
               >
                 <Play className="size-4" />
                 {t("replay")}

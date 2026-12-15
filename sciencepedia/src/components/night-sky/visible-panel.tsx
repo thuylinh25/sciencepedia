@@ -222,14 +222,14 @@ export function VisiblePanel({
             <ChevronDown
               aria-hidden
               className={cn(
-                "size-4 shrink-0 text-slate-300 transition-transform duration-300",
+                "size-4 shrink-0 text-stage-dim transition-transform duration-300",
                 tonightOpen && "rotate-180",
               )}
             />
           </button>
         </h2>
         {feed && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-label font-semibold whitespace-nowrap text-slate-100">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-label font-semibold whitespace-nowrap text-stage-fg">
             <span
               aria-hidden
               className="size-[13px] rounded-full"
@@ -266,7 +266,7 @@ export function VisiblePanel({
       )}
 
       {subLine && (
-        <p className="mt-2 text-panel leading-relaxed text-slate-300/90">
+        <p className="mt-2 text-panel leading-relaxed text-stage-dim/90">
           {subLine}
         </p>
       )}
@@ -301,7 +301,7 @@ export function VisiblePanel({
           <div className="flex items-center gap-2 text-panel font-bold text-stage-violet-fg">
             <GraduationCap className="size-4 shrink-0" aria-hidden />
             {t("learnPathTitle")}
-            <span className="ml-auto text-label font-semibold text-slate-300">
+            <span className="ml-auto text-label font-semibold text-stage-dim">
               {t("learnProgress", {
                 done: learnPath.done,
                 total: learnPath.total,
@@ -326,7 +326,7 @@ export function VisiblePanel({
                 <span className="block truncate text-panel font-semibold text-slate-50">
                   {learnPath.nextLabel}
                 </span>
-                <span className="block truncate text-label text-slate-400">
+                <span className="block truncate text-label text-stage-faint">
                   {learnPath.nextGoodTonight
                     ? t("learnTonightBadge")
                     : t("learnPathNext")}
@@ -340,7 +340,7 @@ export function VisiblePanel({
             <button
               type="button"
               onClick={() => onOpenLearn()}
-              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-panel font-semibold text-slate-100 transition-colors hover:bg-[rgba(4,8,20,0.65)]"
+              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-panel font-semibold text-stage-fg transition-colors hover:bg-[rgba(4,8,20,0.65)]"
             >
               {t("learnNotebook")}
             </button>
@@ -450,7 +450,7 @@ function CollapsibleRegion({
 }
 
 function KindIcon({ kind }: { kind: TonightEntryKind | "darkness" }) {
-  const className = "size-3.5 text-slate-200";
+  const className = "size-3.5 text-stage-soft";
   switch (kind) {
     case "moon":
     case "darkness":
@@ -556,13 +556,13 @@ function FeedRow({
         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {name}
           <span
-            className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold tracking-[0.02em] ${VISIBILITY_CLASSES[entry.visibility]}`}
+            className={`rounded-full border px-2 py-0.5 text-meta font-bold tracking-[0.02em] ${VISIBILITY_CLASSES[entry.visibility]}`}
           >
             {visibilityLabel}
           </span>
         </div>
-        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-label text-slate-400">
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-px text-[10.5px] font-semibold text-slate-200">
+        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-label text-stage-faint">
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-px text-meta font-semibold text-stage-soft">
             {equipmentLabel}
           </span>
           {meta && <span>{meta}</span>}

@@ -43,7 +43,7 @@ export function ContinueExploringRail({
               href={model.href!}
               className="group overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-lg"
             >
-              <div className="relative aspect-[16/7] overflow-hidden bg-[#030817]">
+              <div className="relative aspect-[16/7] overflow-hidden bg-stage-deep">
                 {model.image && (
                   <Image
                     src={model.image}

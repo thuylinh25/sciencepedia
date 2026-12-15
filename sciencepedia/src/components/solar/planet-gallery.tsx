@@ -308,7 +308,7 @@ export async function PlanetGallery() {
                   posterFit={POSTER_FIT[body.id] ?? "contain"}
                 />
               ) : (
-                <div className="relative aspect-square bg-[#04060e]">
+                <div className="relative aspect-square bg-stage-void">
                   {/* `object-contain` chứ KHÔNG `object-cover`.
 
                       `cover` phóng ảnh cho phủ kín khung rồi cắt phần thừa, nên

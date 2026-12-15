@@ -52,11 +52,15 @@ import type {
 import { useObjectListbox } from "@/components/tools/object-listbox";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
+  ContextLostGuard,
+  GestureHint,
   SceneLoadOverlay,
   STAGE_BAR_DARK,
   STAGE_DARK,
+  StageFullscreenButton,
   WebGLGate,
 } from "@/components/tools/shell-kit";
+import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { StageSpec } from "./lab-scene";
@@ -199,6 +203,8 @@ export function ReactionLab() {
   const [lessonRunId, setLessonRunId] = useState(0);
   const [depth, setDepth] = useState<DepthLevel>("simple");
   const [resetSignal, setResetSignal] = useState(0);
+  const { frameRef, isFullscreen, toggleFullscreen } =
+    useStageFullscreen<HTMLElement>();
 
   // Vào bước có cảnh phản ứng của bài học (bước 3 và bước 5; hoặc bấm
   // chạy lại) thì cảnh chạy lại từ đầu. Bài nước ở bước 3 dùng cảnh
@@ -275,7 +281,7 @@ export function ReactionLab() {
         </span>
         <div className="text-[15px] font-bold leading-tight">
           Chemical Reaction Lab
-          <small className="block text-meta font-medium text-slate-400">
+          <small className="block text-meta font-medium text-stage-faint">
             {t("title")}
           </small>
         </div>
@@ -285,20 +291,28 @@ export function ReactionLab() {
         </span>
       </div>
 
+      {/* Mobile (TOOL-16): sân khấu lên đầu, rồi phương trình, panel
+          bài học, timeline, danh mục cuối — ấn tượng đầu là mô hình,
+          không phải danh mục 21 mục. Desktop giữ lưới 3 cột bằng
+          col/row tường minh nên order không tác động. */}
       <div className="flex flex-col lg:grid lg:grid-cols-[248px_minmax(0,1fr)_336px] lg:grid-rows-[minmax(0,1fr)_auto_auto]">
         {/* Danh mục phản ứng — 21 mục chia 4 nhóm, cuộn trong cột */}
         <Catalogue activeReactionId={lessonId} onStartLesson={startLesson} />
 
         {/* Sân khấu 3D */}
-        <section className="relative order-2 lg:col-start-2 lg:row-start-1">
+        <section ref={frameRef} className="relative order-1 lg:col-start-2 lg:row-start-1">
           <div
-            className="relative h-[340px] w-full sm:h-[400px] lg:h-full lg:min-h-[560px]"
+            className={cn(
+              "relative h-[340px] w-full sm:h-[400px] lg:h-full lg:min-h-[560px]",
+              isFullscreen && "h-full sm:h-full",
+            )}
             style={{
               background:
                 "radial-gradient(90% 90% at 55% 25%, #0A1B33 0%, #04081A 62%, #02040C 100%)",
             }}
           >
             <WebGLGate unsupportedLabel={t("webglUnsupported")}>
+              <ContextLostGuard>
               <LabScene
                 stage={stage}
                 // Electron + nhãn nguyên tử luôn hiện (mặc định cũ);
@@ -320,7 +334,13 @@ export function ReactionLab() {
                 lonePairLabel={t("lonePairLabel")}
                 reactionCaption={captionKey ? t(captionKey) : null}
               />
+              </ContextLostGuard>
               <SceneLoadOverlay label={t("loadingScene")} variant="pill" />
+              <GestureHint
+                storageKey="reaction-lab"
+                variant="rotate"
+                className="bottom-3"
+              />
             </WebGLGate>
 
             {/* Điều khiển góc nhìn — chỉ còn Đặt lại góc; hai nút
@@ -331,11 +351,15 @@ export function ReactionLab() {
                 variant="stage-ghost"
                 size="sm"
                 onClick={() => setResetSignal((s) => s + 1)}
-                className="min-h-9 gap-1 rounded-lg border border-white/15 bg-stage-bar/85 px-2.5 text-label font-semibold text-slate-300 hover:bg-stage-bar/85 hover:text-white"
+                className="gap-1 rounded-lg border border-white/15 bg-stage-bar/85 px-2.5 text-label font-semibold text-stage-dim hover:bg-stage-bar/85 hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
                 {t("resetView")}
               </Button>
+              <StageFullscreenButton
+                isFullscreen={isFullscreen}
+                onToggle={toggleFullscreen}
+              />
             </div>
           </div>
         </section>
@@ -343,7 +367,7 @@ export function ReactionLab() {
         {/* Thanh phương trình */}
         <div
           className={cn(
-            "order-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t px-4 py-3 lg:col-span-3 lg:row-start-2",
+            "order-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t px-4 py-3 lg:col-span-3 lg:row-start-2",
             STAGE_BAR_DARK,
           )}
         >
@@ -359,7 +383,7 @@ export function ReactionLab() {
               {t("simplifiedBadge")} · Simplified
             </span>
           )}
-          <span className="text-xs text-slate-400">{t("balancedNote")}</span>
+          <span className="text-xs text-stage-faint">{t("balancedNote")}</span>
         </div>
 
         {/* Panel bài học */}
@@ -379,7 +403,7 @@ export function ReactionLab() {
           aria-label={t("lessonStepsHeading", {
             name: L(REACTION_CONTENT[lessonId].name),
           })}
-          className="order-5 flex border-t border-white/5 bg-[#090F20]/90 px-2 py-2.5 lg:col-span-3 lg:row-start-3 lg:px-4"
+          className="order-4 flex border-t border-white/5 bg-[#090F20]/90 px-2 py-2.5 lg:col-span-3 lg:row-start-3 lg:px-4"
         >
           {lesson.steps.map((step, i) => {
             const state =
@@ -400,7 +424,7 @@ export function ReactionLab() {
                     state === "on" &&
                       "border-amber-300 bg-amber-300 text-amber-950 shadow-[0_0_0_5px_rgba(255,216,77,.18)]",
                     state === "todo" &&
-                      "border-white/25 bg-stage-bar text-slate-400",
+                      "border-white/25 bg-stage-bar text-stage-faint",
                   )}
                 >
                   {state === "done" ? "✓" : i + 1}
@@ -408,7 +432,7 @@ export function ReactionLab() {
                 <span
                   className={cn(
                     "text-label font-semibold leading-tight",
-                    state === "on" ? "text-amber-200" : "text-slate-400",
+                    state === "on" ? "text-amber-200" : "text-stage-faint",
                   )}
                 >
                   {L(step.title)}
@@ -447,13 +471,13 @@ function Catalogue({
   return (
     <aside
       className={cn(
-        "order-1 border-b lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:border-b-0 lg:border-r",
+        "order-5 border-t lg:col-start-1 lg:border-t-0 lg:row-start-1 lg:min-h-0 lg:border-b-0 lg:border-r",
         STAGE_BAR_DARK,
         "bg-stage-bar/55",
       )}
     >
       <div className="px-3 py-3 lg:flex lg:max-h-full lg:flex-col">
-        <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-slate-400">
+        <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-stage-faint">
           {t("catalogueHeading")} · {REACTIONS.length}
         </h3>
         <div
@@ -463,7 +487,7 @@ function Catalogue({
         >
           {REACTION_GROUPS.map((group) => (
             <div key={group} className="contents">
-              <h4 className="flex flex-none items-center px-2.5 text-label font-bold uppercase tracking-widest text-slate-500 lg:pb-1 lg:pt-2.5">
+              <h4 className="flex flex-none items-center px-2.5 text-label font-bold uppercase tracking-widest text-stage-ghost lg:pb-1 lg:pt-2.5">
                 {t(GROUP_LABEL_KEYS[group])}
               </h4>
               {REACTIONS.filter((r) => r.group === group).map((reaction) => {
@@ -479,7 +503,7 @@ function Catalogue({
                     onClick={() => onStartLesson(reaction.id)}
                     title={t("startLesson")}
                     className={cn(
-                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-panel text-slate-300 transition-colors lg:min-h-10 lg:flex-none",
+                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-panel text-stage-dim transition-colors lg:min-h-10 lg:flex-none",
                       active
                         ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                         : "border border-transparent hover:bg-white/5 hover:text-white",
@@ -491,7 +515,7 @@ function Catalogue({
                         ? REACTION_CONTENT[reaction.id].name.en
                         : REACTION_CONTENT[reaction.id].name.vi}
                     </span>
-                    <span className="ml-auto hidden text-meta text-slate-400 xl:inline">
+                    <span className="ml-auto hidden text-meta text-stage-faint xl:inline">
                       <EquationLine reaction={reaction} />
                     </span>
                     {reaction.simplified && (
@@ -554,10 +578,10 @@ function EducationPanel({
           onClick={() => onDepthChange(item.key)}
           aria-pressed={depth === item.key}
           className={cn(
-            "min-h-9 rounded-full px-3 text-xs font-medium",
+            "rounded-full px-3 text-xs font-medium",
             depth === item.key
               ? "bg-cyan-800 font-semibold text-white shadow hover:bg-cyan-800"
-              : "text-slate-400 hover:bg-transparent hover:text-slate-200",
+              : "text-stage-faint hover:bg-transparent hover:text-stage-soft",
           )}
         >
           {item.label}
@@ -569,7 +593,7 @@ function EducationPanel({
   return (
     <aside
       className={cn(
-        "order-4 flex flex-col border-t p-4 lg:col-start-3 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0",
+        "order-3 flex flex-col border-t p-4 lg:col-start-3 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0",
         STAGE_BAR_DARK,
         "bg-stage-bar/92",
       )}
@@ -584,7 +608,7 @@ function EducationPanel({
         onStepChange={onStepChange}
         onLessonReplay={onLessonReplay}
       />
-      <p className="mt-auto hidden pt-4 text-meta leading-relaxed text-slate-400 lg:block">
+      <p className="mt-auto hidden pt-4 text-meta leading-relaxed text-stage-faint lg:block">
         {t("balancedNote")}
       </p>
     </aside>
@@ -624,9 +648,9 @@ function LessonPanelBody({
         {L(content.title)}
       </h2>
       {step === 0 && (
-        <p className="mt-1 text-xs text-slate-400">{L(reactionContent.tagline)}</p>
+        <p className="mt-1 text-xs text-stage-faint">{L(reactionContent.tagline)}</p>
       )}
-      <p className="mt-2.5 text-panel leading-relaxed text-slate-200">
+      <p className="mt-2.5 text-panel leading-relaxed text-stage-soft">
         {L(content.body)}
       </p>
       {step === 1 && (
@@ -661,10 +685,10 @@ function LessonPanelBody({
       )}
       {isLast && (
         <>
-          <h3 className="mt-4 text-panel font-bold text-slate-100">
+          <h3 className="mt-4 text-panel font-bold text-stage-fg">
             {t("whyHeading")}
           </h3>
-          <p className="mt-1.5 text-panel leading-relaxed text-slate-200">
+          <p className="mt-1.5 text-panel leading-relaxed text-stage-soft">
             {L(reactionContent.why[depth])}
           </p>
           <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
@@ -681,7 +705,7 @@ function LessonPanelBody({
           variant="stage-ghost"
           disabled={step === 0}
           onClick={() => onStepChange(step - 1)}
-          className="min-h-11 flex-1 rounded-xl border border-white/15 px-3 text-panel font-semibold whitespace-normal text-slate-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35"
+          className="min-h-11 flex-1 rounded-xl border border-white/15 px-3 text-panel font-semibold whitespace-normal text-stage-soft hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35"
         >
           ← {t("prevStep")}
         </Button>

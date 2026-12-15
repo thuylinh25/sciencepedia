@@ -200,7 +200,9 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
   walk(path.join(process.cwd(), "src"));
 
   const smallHeight = /(?<![\w:-])(?:h|size|min-h)-(?:[0-9]|10)\b/;
-  const smallPad = /(?<![\w:-])py-(?:0|0\.5|1|1\.5)\b/;
+  // TOOL-10: đệm đều p-1/p-1.5 quanh icon cũng là nút nhỏ (24–28px)
+  // dù không khai chiều cao — quét cả họ này, không chỉ py-*.
+  const smallPad = /(?<![\w:-])(?:py|p)-(?:0|0\.5|1|1\.5)\b/;
   const violations: string[] = [];
 
   for (const file of files) {
@@ -231,7 +233,11 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
       if (
         classes.includes("min-h-11") ||
         classes.includes("h-11") ||
-        classes.includes("size-11")
+        classes.includes("size-11") ||
+        // Cao tối thiểu trên sàn (vd ô di động min-h-16) và ô vuông
+        // theo tỉ lệ (ô nguyên tố) vốn đã ≥44px.
+        /(?<![\w:-])min-h-(?:1[2-9]|[2-9][0-9])\b/.test(classes) ||
+        classes.includes("aspect-square")
       ) {
         continue;
       }

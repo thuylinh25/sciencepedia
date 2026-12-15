@@ -332,7 +332,7 @@
     "gravity": "Gravity",
     "readMore": "Read the full article",
     "loading": "Loading the 3D model…",
-    "webglError": "Your browser does not support WebGL, so the 3D model cannot be shown.",
+    "webglError": "Your browser does not support WebGL2, so the 3D model cannot be shown.",
     "dragToRotate": "Drag to rotate · Scroll to zoom",
     "openFullModel": "Open the full model",
     "globeCaption": "3D model of {name}. Surface map:",
@@ -602,7 +602,15 @@
     "exploredModels": "Explored {count}/{total} micro-world models",
     "exploreMicroWorld": "Explore the Micro World",
     "noProgressYet": "You have not started a series in this browser yet.",
-    "browseSeries": "Browse reading series"
+    "browseSeries": "Browse reading series",
+    "resetView": "Reset view",
+    "gestureHintTouch": "Drag to rotate · Pinch to zoom · Tap to select",
+    "gestureHintFine": "Drag to rotate · Scroll to zoom · Click to select",
+    "gestureHintTouchRotate": "Drag to rotate · Pinch to zoom",
+    "gestureHintFineRotate": "Drag to rotate · Scroll to zoom",
+    "dismissHint": "Dismiss hint",
+    "contextLost": "The system reclaimed the 3D model’s graphics memory.",
+    "contextLostHint": "This usually happens with many tabs or several 3D models open at once. Rebuild the scene to keep exploring — the rest of the page is unaffected."
   },
   "series": {
     "eyebrow": "Read in order",
@@ -1305,7 +1313,7 @@
         "scenarioReadout": "{name}: {value} °C vs 1880–1900",
         "scenarioPrompt": "Past 2025: pick a scenario in Chapter 4",
         "loadingGlobe": "Loading the globe",
-        "webglUnsupported": "This device does not support WebGL, so the 3D globe cannot appear — every chart and chapter below is still complete."
+        "webglUnsupported": "This device does not support WebGL2, so the 3D globe cannot appear — every chart and chapter below is still complete."
       },
       "layers": {
         "temperature": {
@@ -1574,6 +1582,9 @@
     "clearFilters": "Clear filters",
     "matchCount": "{count} elements match",
     "allCount": "All 118 elements",
+    "viewLabel": "Table view",
+    "viewList": "List",
+    "viewMap": "Table map",
     "filterCategory": "Category",
     "filterState": "State",
     "filterPeriod": "Period",
@@ -1644,7 +1655,7 @@
       "nucleusNote": "Nucleus: {p} protons · {n} neutrons (most common isotope)",
       "quantumNote": "Electron cloud: the region where electrons are most likely to be found, instead of fixed orbits.",
       "loading": "Building the atom…",
-      "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed."
+      "webglUnsupported": "Your browser does not support WebGL2, so the 3D model cannot be displayed."
     },
     "flame": {
       "title": "Flame Test Laboratory",
@@ -1696,7 +1707,13 @@
     "exploredCount": "You have explored {count} of {total} models",
     "exploredBadge": "Explored",
     "continueExploring": "Continue exploring",
-    "journeysTitle": "Exploration journeys"
+    "journeysTitle": "Exploration journeys",
+    "searchLabel": "Search models",
+    "searchPlaceholder": "Search models by name…",
+    "allGroups": "All",
+    "resultCount": "{count} models",
+    "noResults": "No model matches “{query}”.",
+    "clearSearch": "Clear search"
   },
   "cell": {
     "title": "Animal Cell 3D",
@@ -1715,7 +1732,7 @@
     "autoRotate": "Auto-rotate",
     "resetView": "Reset view",
     "loadingModel": "Loading model",
-    "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed. Please try a newer browser.",
+    "webglUnsupported": "Your browser does not support WebGL2, so the 3D model cannot be displayed. Please try a newer browser.",
     "schematicNote": "This is a schematic teaching model: relative sizes are not to scale (a real ribosome is hundreds of times smaller than the nucleus beside it).",
     "credit": "Model “Animal cell 2.0” by montanna, based on “Animal cell” by Lauri Purhonen, CC BY 4.0; processed for this page (meshes grouped by organelle, decimated). Organelle content follows OpenStax Biology 2e (CC BY 4.0)."
   },
@@ -1724,7 +1741,7 @@
     "autoRotate": "Auto-rotate",
     "resetView": "Reset view",
     "loadingModel": "Loading model…",
-    "webglUnsupported": "Your browser does not support WebGL, so the 3D model cannot be displayed.",
+    "webglUnsupported": "Your browser does not support WebGL2, so the 3D model cannot be displayed.",
     "selectHint": "Click a part of the model, or pick a chip below",
     "infoHint": "Drag to rotate, scroll to zoom — everything about this cell is in this panel",
     "infoHintTouch": "Drag to rotate, pinch to zoom — everything about this cell is in this panel",
@@ -2010,7 +2027,7 @@
     "catalogueHeading": "Reaction catalogue",
     "simplifiedBadge": "Simplified",
     "resetView": "Reset view",
-    "webglUnsupported": "Your device or browser does not support WebGL, so the 3D stage cannot be shown.",
+    "webglUnsupported": "Your device or browser does not support WebGL2, so the 3D stage cannot be shown.",
     "loadingScene": "Loading 3D scene…",
     "depthLabel": "Depth level",
     "depthSimple": "Simple",

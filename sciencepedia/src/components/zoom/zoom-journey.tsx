@@ -23,7 +23,13 @@ import { classifyZoomSwipe } from "@/lib/zoom-swipe";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StageFrame } from "@/components/immersive/stage-frame";
-import { useWebGLSupport } from "@/components/tools/shell-kit";
+import {
+  ContextLostGuard,
+  StageFullscreenButton,
+  useWebGLSupport,
+} from "@/components/tools/shell-kit";
+import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
+import { useLowPower } from "@/lib/hooks/use-low-power";
 import { WarpTransition } from "@/components/zoom/warp-transition";
 import type {
   ZoomTargetPoint,
@@ -203,11 +209,14 @@ function TargetMarker({
 function LevelScene({
   level,
   locale,
+  lowPower,
   targetRef,
   centerRef,
 }: {
   level: ZoomLevel;
   locale: string;
+  /** TOOL-05: máy yếu thưa hạt/hạ DPR ở cả bốn cấp. */
+  lowPower: boolean;
   /** Hộp để cảnh ghi toạ độ màn hình của đích cấp kế tiếp (Ngân Hà trong
       mạng vũ trụ, Mặt Trời trong đĩa, Trái Đất trên quỹ đạo). Cấp Trái Đất
       không có cấp kế tiếp nên không dùng. */
@@ -250,6 +259,7 @@ function LevelScene({
           }}
           onSelect={() => {}}
           locale={locale}
+          lowPower={lowPower}
           onTourStep={() => {}}
           onTourEnd={() => {}}
           targetRef={targetRef}
@@ -271,6 +281,7 @@ function LevelScene({
           selectedId={null}
           onSelect={() => {}}
           locale={locale}
+          lowPower={lowPower}
           targetRef={targetRef}
           centerRef={centerRef}
         />
@@ -364,7 +375,12 @@ export function ZoomJourney() {
   /* Cảnh đầu tiên đã có canvas thật chưa — cho lớp chờ M4 ở dưới. */
   const [sceneReady, setSceneReady] = useState(false);
   const timer = useRef<number | null>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
+  // Toàn màn hình thật trên khung sân khấu (TOOL-09) — cùng hook với
+  // các sân khấu tràn viền khác; frameRef vẫn là ref của StageFrame
+  // nên các phép đo canvas/gestures phía dưới không đổi.
+  const { frameRef, isFullscreen, toggleFullscreen } =
+    useStageFullscreen<HTMLDivElement>();
+  const lowPower = useLowPower();
 
   /* Lớp chờ của sân khấu (quét mobile 2026-12-08, M4): trước đây trong
      vài giây đầu — lúc các cảnh 3D còn đang dựng và nạp texture — khung
@@ -386,7 +402,7 @@ export function ZoomJourney() {
       }
     }, 150);
     return () => window.clearInterval(timer);
-  }, [webgl, sceneReady]);
+  }, [webgl, sceneReady, frameRef]);
 
   /* Một hộp đích cho mỗi cấp, cảnh của cấp đó ghi toạ độ màn hình của cấp
      kế tiếp vào hộp của mình (xem `target-tracker.tsx`). Tạo một lần rồi giữ
@@ -443,7 +459,7 @@ export function ZoomJourney() {
     const frame = frameRef.current;
     if (!frame || frame.clientHeight === 0) return 16 / 10;
     return frame.clientWidth / frame.clientHeight;
-  }, []);
+  }, [frameRef]);
 
   /* Ghi tâm phóng vào biến CSS trên khung: hai lớp cảnh (transform-origin),
      quầng tối của lớp bay đều đọc từ đây. Ghi thẳng vào style chứ không qua
@@ -453,7 +469,7 @@ export function ZoomJourney() {
     if (!frame) return;
     frame.style.setProperty("--ox", `${point.x}%`);
     frame.style.setProperty("--oy", `${point.y}%`);
-  }, []);
+  }, [frameRef]);
 
   const go = useCallback(
     (next: number) => {
@@ -572,7 +588,7 @@ export function ZoomJourney() {
     if (!frame) return;
     frame.style.removeProperty("--ox");
     frame.style.removeProperty("--oy");
-  }, [outgoing]);
+  }, [outgoing, frameRef]);
 
   /* Con lăn đổi cấp, theo quy ước bản đồ: cuộn tới (deltaY < 0) là thu vào.
 
@@ -621,7 +637,7 @@ export function ZoomJourney() {
 
     frame.addEventListener("wheel", onWheel, { capture: true, passive: false });
     return () => frame.removeEventListener("wheel", onWheel, { capture: true });
-  }, [webgl]);
+  }, [webgl, frameRef]);
 
   /* Vuốt hai ngón đổi cấp (quét mobile 2026-12-09, M-5): trên điện thoại,
      trước đây đổi cấp chỉ có nút/thanh cấp/vòng đích — không có cử chỉ nào.
@@ -721,7 +737,7 @@ export function ZoomJourney() {
       frame.removeEventListener("touchend", onTouchEnd);
       frame.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [webgl]);
+  }, [webgl, frameRef]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const keys: Record<string, number> = {
@@ -775,12 +791,13 @@ export function ZoomJourney() {
     <>
       <StageFrame
         ref={frameRef}
+        isFullscreen={isFullscreen}
         tabIndex={0}
         role="region"
         aria-label={t("frameLabel")}
         aria-describedby="zoom-hint"
         onKeyDown={onKeyDown}
-        className="bg-[#02030a] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+        className="bg-stage-abyss focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
       >
         {webgl === null ? (
           <div className="grid h-full place-items-center text-sm text-white/70">
@@ -804,6 +821,7 @@ export function ZoomJourney() {
                 thì cảnh ra đi chính là cảnh vừa xem, nguyên trạng thái
                 camera và pha quay; hết lượt chuyển mới cắt khỏi `mountedIds`
                 và bị gỡ. */}
+            <ContextLostGuard className="absolute inset-0">
             {mountedIds.map((id) => {
               const lvlIndex = ZOOM_LEVELS.findIndex((item) => item.id === id);
               const lvl = ZOOM_LEVELS[lvlIndex];
@@ -835,12 +853,14 @@ export function ZoomJourney() {
                   <LevelScene
                     level={lvl}
                     locale={locale}
+                    lowPower={lowPower}
                     targetRef={targetRefs.current[lvlIndex]}
                     centerRef={centerRefs.current[lvlIndex]}
                   />
                 </div>
               );
             })}
+            </ContextLostGuard>
 
             {/* Lớp bay chỉ gắn khi thông số tàu của ĐÚNG lượt này đã có:
                 chiều vào có ngay lúc bấm, chiều ra chờ cảnh cha báo đích
@@ -885,7 +905,7 @@ export function ZoomJourney() {
         {!sceneReady && webgl === true && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-[#02030a]"
+            className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-stage-abyss"
           >
             <div className="flex flex-col items-center gap-3 px-6 text-center">
               <Loader2 className="size-6 animate-spin text-white/70" />
@@ -937,6 +957,11 @@ export function ZoomJourney() {
             chuột nói "cuộn chuột / phím", bản cảm ứng nói vuốt hai
             ngón (cử chỉ đổi cấp trên điện thoại, M-5) và nút Thu vào /
             Lùi ra. */}
+        <StageFullscreenButton
+          isFullscreen={isFullscreen}
+          onToggle={toggleFullscreen}
+          className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
+        />
         <div
           id="zoom-hint"
           className="pointer-events-none absolute top-16 right-4 text-right text-xs text-white/70"
@@ -965,7 +990,7 @@ export function ZoomJourney() {
             onClick={() => requestGo(index - 1)}
             disabled={index === 0}
             aria-label={t("zoomOut")}
-            className="h-10 gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 lg:h-9"
+            className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 lg:h-9"
           >
             <ZoomOut className="size-4" />
             <span className="hidden sm:inline">{t("zoomOut")}</span>
@@ -985,7 +1010,7 @@ export function ZoomJourney() {
                   className={cn(
                     "flex min-h-11 min-w-11 flex-col items-center justify-center rounded-full px-2 leading-none transition-colors sm:px-3",
                     i === index
-                      ? "bg-white text-[#02030a]"
+                      ? "bg-white text-stage-abyss"
                       : "text-white/70 hover:bg-white/15 hover:text-white",
                   )}
                 >
@@ -1015,7 +1040,7 @@ export function ZoomJourney() {
             onClick={() => requestGo(index + 1)}
             disabled={index === ZOOM_LEVELS.length - 1}
             aria-label={t("zoomIn")}
-            className="h-10 gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 lg:h-9"
+            className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 lg:h-9"
           >
             <span className="hidden sm:inline">{t("zoomIn")}</span>
             <ZoomIn className="size-4" />
@@ -1034,7 +1059,7 @@ export function ZoomJourney() {
           {level.href && (
             <Link
               href={level.href}
-              className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
             >
               {t("openFull")}
               <ExternalLink className="size-3.5" />
@@ -1048,7 +1073,7 @@ export function ZoomJourney() {
           {level.id === "earth" && (
             <Link
               href="/micro-world"
-              className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
             >
               {t("continueDown")}
               <ArrowDown className="size-3.5" />

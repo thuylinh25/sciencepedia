@@ -135,7 +135,7 @@ export function PlanetPanel({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
+                  className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
                   aria-label="Đóng"
                 >
                   <X className="size-4" />

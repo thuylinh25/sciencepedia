@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -1721,6 +1722,7 @@ export function LabScene({
   reactionCaption: string | null;
 }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
+  const lowPower = useLowPower();
   const sceneGroupRef = useRef<THREE.Group>(null);
   const progressRef = useRef(0);
   // Cảnh cấu trúc sản phẩm (bước 4 bài học) luôn ở trạng thái cuối.
@@ -1846,7 +1848,7 @@ export function LabScene({
            hoạt cảnh liên tục nên always. */
         frameloop={reducedMotion ? "demand" : "always"}
         camera={{ position: [0, 0.7, 7.4], fov: 40 }}
-        dpr={[1, 2]}
+        dpr={stageDpr(lowPower)}
         gl={{ antialias: true, alpha: true }}
         style={{ background: "transparent" }}
       >

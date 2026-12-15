@@ -67,11 +67,15 @@ export function PeriodicMap({
   selectedNumber,
   compareNumbers,
   onSelect,
+  className = "hidden sm:block xl:hidden",
 }: {
   matches: Set<number> | null;
   selectedNumber: number | null;
   compareNumbers: Set<number>;
   onSelect: (e: ChemElement) => void;
+  /** Lớp hiển thị của khung ngoài — PeriodicGrid đổi khi điện thoại
+   * chọn xem bản đồ (TOOL-13); mặc định giữ dải sm→xl như cũ. */
+  className?: string;
 }) {
   const t = useTranslations("periodicTable");
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -347,7 +351,7 @@ export function PeriodicMap({
   const colRange = ready ? visibleColumnRange(view, size) : null;
 
   return (
-    <div className="hidden sm:block xl:hidden">
+    <div className={className}>
       {/* Chip “Nhảy tới” theo họ nguyên tố (khung C của bản duyệt) */}
       <div
         className="flex flex-wrap items-center gap-1.5 pb-2"

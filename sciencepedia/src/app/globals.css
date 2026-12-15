@@ -166,6 +166,20 @@
   --stage-violet: #a78bfa;
   --stage-violet-fg: #d9cfff;
   --stage-violet-ink: #160b2e;
+  /* Thang chữ phụ trên sân khấu tối (DS-01 đợt 2): bằng đúng
+     slate-200/300/400/500 mà các công cụ đang dùng cho chữ phụ —
+     trước đây cùng vai trò "chữ phụ" viết bằng bốn class palette
+     khác nhau, nay một thang token duy nhất. */
+  --stage-soft: #e2e8f0;
+  --stage-dim: #cbd5e1;
+  --stage-faint: #94a3b8;
+  --stage-ghost: #64748b;
+  /* Nền không gian sâu của từng họ sân khấu tràn viền: Ngân Hà
+     #04060e, Vũ trụ/Zoom #02030a — giữ nguyên sắc riêng của từng
+     trang nhưng qua token thay vì hex rải rác. */
+  --stage-void: #04060e;
+  --stage-abyss: #02030a;
+  --stage-space: #05070f;
 
   /* Nền “không gian sâu” dùng cho hero và trang 3D */
   --space-900: oklch(0.135 0.04 262);
@@ -242,6 +256,13 @@
   --color-stage-violet: var(--stage-violet);
   --color-stage-violet-fg: var(--stage-violet-fg);
   --color-stage-violet-ink: var(--stage-violet-ink);
+  --color-stage-soft: var(--stage-soft);
+  --color-stage-dim: var(--stage-dim);
+  --color-stage-faint: var(--stage-faint);
+  --color-stage-ghost: var(--stage-ghost);
+  --color-stage-void: var(--stage-void);
+  --color-stage-abyss: var(--stage-abyss);
+  --color-stage-space: var(--stage-space);
   --color-space-900: var(--space-900);
   --color-space-800: var(--space-800);
   --color-space-700: var(--space-700);

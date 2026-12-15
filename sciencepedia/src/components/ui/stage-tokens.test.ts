@@ -33,6 +33,15 @@ const STAGE_TOKENS: Record<string, string> = {
   "--stage-violet": "#a78bfa",
   "--stage-violet-fg": "#d9cfff",
   "--stage-violet-ink": "#160b2e",
+  // Đợt 2 (DS-01 phần dư): thang chữ phụ = slate-200/300/400/500 cũ,
+  // nền không gian sâu của Ngân Hà (#04060e) và Vũ trụ/Zoom (#02030a).
+  "--stage-soft": "#e2e8f0",
+  "--stage-dim": "#cbd5e1",
+  "--stage-faint": "#94a3b8",
+  "--stage-ghost": "#64748b",
+  "--stage-void": "#04060e",
+  "--stage-abyss": "#02030a",
+  "--stage-space": "#05070f",
 };
 
 test("token --stage-* còn đủ, đúng giá trị màu gốc, và có utility Tailwind", () => {
@@ -103,4 +112,37 @@ test("cặp mực/nền sân khấu đạt sàn tương phản", () => {
   assert.ok(ratio("#1a1602", "#ffd84d") >= 4.5);
   assert.ok(ratio("#160b2e", "#a78bfa") >= 4.5);
   assert.ok(ratio("#d9cfff", "#0d1730") >= 4.5);
+});
+
+test("thang chữ phụ stage đạt AA trên mọi nền sân khấu", () => {
+  const backgrounds = [
+    "#020617",
+    "#0d1730",
+    "#0f172a",
+    "#030817",
+    "#04060e",
+    "#02030a",
+  ];
+  // soft/dim là chữ phụ chính: sàn 7:1 như chữ chính.
+  for (const fg of ["#e2e8f0", "#cbd5e1"]) {
+    for (const bg of backgrounds) {
+      assert.ok(
+        ratio(fg, bg) >= 7,
+        `${fg} trên ${bg} chỉ đạt ${ratio(fg, bg).toFixed(2)}:1`,
+      );
+    }
+  }
+  // faint là chú thích nhỏ: sàn AA 4.5:1. ghost chỉ dùng cho nhãn
+  // trang trí/tiêu đề nhóm in hoa — khoá tối thiểu 3:1 để không trôi
+  // xuống mức không đọc được.
+  for (const bg of backgrounds) {
+    assert.ok(
+      ratio("#94a3b8", bg) >= 4.5,
+      `stage-faint trên ${bg} chỉ đạt ${ratio("#94a3b8", bg).toFixed(2)}:1`,
+    );
+    assert.ok(
+      ratio("#64748b", bg) >= 3,
+      `stage-ghost trên ${bg} chỉ đạt ${ratio("#64748b", bg).toFixed(2)}:1`,
+    );
+  }
 });

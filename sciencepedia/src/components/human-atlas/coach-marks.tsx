@@ -113,7 +113,7 @@ export function AtlasCoachMarks() {
           type="button"
           onClick={dismiss}
           aria-label={t("coach.skip")}
-          className="shrink-0 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="relative after:absolute after:-inset-2.5 after:content-[''] shrink-0 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <X aria-hidden className="size-4" />
         </button>

@@ -983,7 +983,7 @@ export function SkyCanvas({
           className="absolute inset-0 z-[3] grid place-items-center px-6 text-center"
         >
           <div className="flex max-w-sm flex-col items-center gap-4">
-            <p className="text-sm text-slate-300">{t("engineError")}</p>
+            <p className="text-sm text-stage-dim">{t("engineError")}</p>
             <button
               type="button"
               onClick={() => {

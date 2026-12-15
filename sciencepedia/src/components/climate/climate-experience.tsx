@@ -17,7 +17,14 @@ import {
   type ScenarioKey,
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
-import { PANEL_DARK, STAGE_DARK } from "@/components/tools/shell-kit";
+import {
+  GestureHint,
+  PANEL_DARK,
+  STAGE_DARK,
+  StageFullscreenButton,
+  StageResetButton,
+} from "@/components/tools/shell-kit";
+import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { GlobeViewer } from "./globe-viewer";
 import { StagePanel } from "./stage-panel";
 import { TimeMachineBar, type Speed } from "./time-machine-bar";
@@ -70,6 +77,9 @@ export function ClimateExperience() {
   const [activeChapter, setActiveChapter] = useState(1);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [birthYear, setBirthYear] = useState<number | null>(null);
+  const [resetSignal, setResetSignal] = useState(0);
+  const { frameRef, isFullscreen, toggleFullscreen } =
+    useStageFullscreen<HTMLDivElement>();
 
   useEffect(() => {
     setBirthYear(loadBirthYear());
@@ -241,7 +251,13 @@ export function ClimateExperience() {
               lớp, rồi mới tới vùng địa cầu riêng; không chữ/nút nào vẽ
               đè lên đĩa địa cầu. Từ lg các khối ấy quay về overlay góc
               sân khấu như cũ. */}
-          <div className="relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]">
+          <div
+            ref={frameRef}
+            className={cn(
+              "relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]",
+              isFullscreen && "h-full rounded-none bg-stage-bg",
+            )}
+          >
             {/* Chiều cao vùng địa cầu dưới lg theo svh (Linh duyệt
                 2026-12-15): 380px cố định đẩy thanh thời gian xuống dưới
                 nếp gấp — đáy thanh 864px ở khung 390×844, thanh trượt bị
@@ -249,7 +265,12 @@ export function ClimateExperience() {
                 đưa trọn thanh thời gian lên khung đầu; sàn 220px giữ
                 địa cầu đọc được ở điện thoại nằm ngang, trần 380px giữ
                 nguyên cỡ cũ ở khung cao. */}
-            <div className="relative order-3 mt-2 h-[clamp(220px,33svh,380px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
+            <div
+              className={cn(
+                "relative order-3 mt-2 h-[clamp(220px,33svh,380px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto",
+                isFullscreen && "mt-0 h-auto min-h-0 flex-1",
+              )}
+            >
               <GlobeViewer
                 tempVsPI={globeTemp}
                 showTemp={layers.temperature}
@@ -258,8 +279,26 @@ export function ClimateExperience() {
                 capNorthTheta={capNorth}
                 capSouthTheta={capSouth}
                 autoRotate={!reducedMotion}
+                resetSignal={resetSignal}
                 loadingLabel={t("stage.loadingGlobe")}
                 webglUnsupportedLabel={t("stage.webglUnsupported")}
+              />
+              {/* Lối về khi lạc góc + toàn màn hình (TOOL-09) và gợi ý
+                  cử chỉ (TOOL-08) — góc dưới-trái vùng địa cầu, không
+                  đè đĩa ở tâm; chú thích lớp giữ góc dưới-phải. */}
+              <div className="absolute bottom-3 left-3 z-10 flex gap-1.5">
+                <StageResetButton
+                  onReset={() => setResetSignal((n) => n + 1)}
+                />
+                <StageFullscreenButton
+                  isFullscreen={isFullscreen}
+                  onToggle={toggleFullscreen}
+                />
+              </div>
+              <GestureHint
+                storageKey="climate"
+                variant="rotate"
+                className="bottom-16 lg:bottom-4"
               />
             </div>
             <div className="pointer-events-none order-1 flex items-start justify-between gap-4 px-4 pt-4 lg:absolute lg:top-4 lg:right-5 lg:block lg:px-0 lg:pt-0 lg:text-right">

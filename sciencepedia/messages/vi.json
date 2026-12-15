@@ -332,7 +332,7 @@
     "gravity": "Trọng lực",
     "readMore": "Đọc bài chi tiết",
     "loading": "Đang tải mô hình 3D…",
-    "webglError": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D.",
+    "webglError": "Trình duyệt của bạn không hỗ trợ WebGL2 nên không hiển thị được mô hình 3D.",
     "dragToRotate": "Kéo để xoay · Cuộn để phóng to",
     "openFullModel": "Mở mô hình đầy đủ",
     "globeCaption": "Mô hình 3D của {name}. Bản đồ bề mặt:",
@@ -602,7 +602,15 @@
     "exploredModels": "Đã khám phá {count}/{total} mô hình vi mô",
     "exploreMicroWorld": "Khám phá Thế giới vi mô",
     "noProgressYet": "Bạn chưa bắt đầu lộ trình nào trên trình duyệt này.",
-    "browseSeries": "Xem các lộ trình đọc"
+    "browseSeries": "Xem các lộ trình đọc",
+    "resetView": "Đặt lại góc nhìn",
+    "gestureHintTouch": "Kéo để xoay · Chụm để phóng to · Chạm để chọn",
+    "gestureHintFine": "Kéo để xoay · Cuộn để phóng to · Nhấp để chọn",
+    "gestureHintTouchRotate": "Kéo để xoay · Chụm để phóng to",
+    "gestureHintFineRotate": "Kéo để xoay · Cuộn để phóng to",
+    "dismissHint": "Đóng gợi ý",
+    "contextLost": "Mô hình 3D vừa bị hệ thống thu hồi bộ nhớ đồ hoạ.",
+    "contextLostHint": "Điều này thường xảy ra khi mở nhiều tab hoặc nhiều mô hình 3D cùng lúc. Dựng lại cảnh để xem tiếp — phần còn lại của trang không bị ảnh hưởng."
   },
   "series": {
     "eyebrow": "Đọc theo lộ trình",
@@ -1305,7 +1313,7 @@
         "scenarioReadout": "{name}: {value} °C so với 1880–1900",
         "scenarioPrompt": "Sau 2025: hãy chọn một kịch bản ở Chương 4",
         "loadingGlobe": "Đang tải địa cầu",
-        "webglUnsupported": "Thiết bị này không hỗ trợ WebGL nên địa cầu 3D không hiện — mọi biểu đồ và các chương bên dưới vẫn đầy đủ."
+        "webglUnsupported": "Thiết bị này không hỗ trợ WebGL2 nên địa cầu 3D không hiện — mọi biểu đồ và các chương bên dưới vẫn đầy đủ."
       },
       "layers": {
         "temperature": {
@@ -1574,6 +1582,9 @@
     "clearFilters": "Xoá bộ lọc",
     "matchCount": "{count} nguyên tố khớp",
     "allCount": "Đủ 118 nguyên tố",
+    "viewLabel": "Cách xem bảng",
+    "viewList": "Danh sách",
+    "viewMap": "Bản đồ bảng",
     "filterCategory": "Nhóm nguyên tố",
     "filterState": "Trạng thái",
     "filterPeriod": "Chu kỳ",
@@ -1644,7 +1655,7 @@
       "nucleusNote": "Hạt nhân: {p} proton · {n} neutron (đồng vị phổ biến nhất)",
       "quantumNote": "Đám mây electron: vùng không gian electron có khả năng xuất hiện cao nhất, thay cho quỹ đạo cố định.",
       "loading": "Đang dựng nguyên tử…",
-      "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D."
+      "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL2 nên không hiển thị được mô hình 3D."
     },
     "flame": {
       "title": "Phòng thí nghiệm thử lửa",
@@ -1696,7 +1707,13 @@
     "exploredCount": "Bạn đã khám phá {count}/{total} mô hình",
     "exploredBadge": "Đã khám phá",
     "continueExploring": "Tiếp tục khám phá",
-    "journeysTitle": "Hành trình khám phá"
+    "journeysTitle": "Hành trình khám phá",
+    "searchLabel": "Tìm mô hình",
+    "searchPlaceholder": "Tìm mô hình theo tên…",
+    "allGroups": "Tất cả",
+    "resultCount": "{count} mô hình",
+    "noResults": "Không có mô hình nào khớp với “{query}”.",
+    "clearSearch": "Xoá tìm kiếm"
   },
   "cell": {
     "title": "Tế bào động vật 3D",
@@ -1715,7 +1732,7 @@
     "autoRotate": "Tự xoay",
     "resetView": "Về toàn cảnh",
     "loadingModel": "Đang tải mô hình",
-    "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D. Hãy thử một trình duyệt mới hơn.",
+    "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL2 nên không hiển thị được mô hình 3D. Hãy thử một trình duyệt mới hơn.",
     "schematicNote": "Mô hình mang tính minh hoạ giảng dạy: kích thước tương đối giữa các bào quan không theo đúng tỉ lệ thật (một ribosome thật nhỏ hơn nhân tế bào hàng trăm lần).",
     "credit": "Mô hình “Animal cell 2.0” của montanna, dựa trên “Animal cell” của Lauri Purhonen, giấy phép CC BY 4.0; đã xử lý lại cho trang này (gộp mesh theo bào quan, giảm lưới). Nội dung bào quan theo OpenStax Biology 2e (CC BY 4.0)."
   },
@@ -1724,7 +1741,7 @@
     "autoRotate": "Tự xoay",
     "resetView": "Đặt lại góc nhìn",
     "loadingModel": "Đang tải mô hình…",
-    "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được mô hình 3D.",
+    "webglUnsupported": "Trình duyệt của bạn không hỗ trợ WebGL2 nên không hiển thị được mô hình 3D.",
     "selectHint": "Bấm vào một phần trong mô hình, hoặc chọn chip bên dưới",
     "infoHint": "Kéo để xoay, cuộn để phóng to — thông tin của tế bào ở ngay trong panel này",
     "infoHintTouch": "Kéo để xoay, chụm để phóng to — thông tin của tế bào ở ngay trong panel này",
@@ -2010,7 +2027,7 @@
     "catalogueHeading": "Danh mục phản ứng",
     "simplifiedBadge": "Đơn giản hoá",
     "resetView": "Đặt lại góc",
-    "webglUnsupported": "Thiết bị hoặc trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được sân khấu 3D.",
+    "webglUnsupported": "Thiết bị hoặc trình duyệt của bạn không hỗ trợ WebGL2 nên không hiển thị được sân khấu 3D.",
     "loadingScene": "Đang tải cảnh 3D…",
     "depthLabel": "Mức độ sâu",
     "depthSimple": "Đơn giản",

@@ -39,6 +39,12 @@ export function HubCard3D({
   const dragged = useRef(false);
 
   useEffect(() => {
+    // TOOL-15: Save-Data thì giữ ảnh tĩnh, không nạp GLB sống cho
+    // từng thẻ khi cuộn hub — chạm thẻ vẫn mở trang mô hình như cũ.
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    if (connection?.saveData) return;
     setFinePointer(window.matchMedia("(pointer: fine)").matches);
     const el = wrapRef.current;
     if (!el) return;
@@ -80,7 +86,7 @@ export function HubCard3D({
         // Nền đặc trùng màu nền vùng ảnh: khi lớp 3D hiện lên nó CHE HẲN
         // ảnh tĩnh bên dưới — trước đây nền trong suốt làm hai bản (tĩnh
         // + xoay) chồng bóng lên nhau (Linh báo 2026-12-04).
-        "absolute inset-0 bg-[#030817] transition-opacity duration-700",
+        "absolute inset-0 bg-stage-deep transition-opacity duration-700",
         ready ? "opacity-100" : "pointer-events-none opacity-0",
       )}
       onPointerDown={(e) => {

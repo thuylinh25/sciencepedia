@@ -426,13 +426,13 @@ export function AladinCanvas({
            bảng gần như tan vào nền, chữ vẫn đọc được nhưng mắt không thấy đâu
            là mép bảng. slate-900 là xanh đen chứ không phải đen tuyệt đối,
            nên nó tách khỏi nền bằng sắc màu chứ không chỉ bằng độ sáng. */
-        <div className="fixed top-16 left-4 z-[70] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/[0.08] bg-slate-900/85 p-4 text-white shadow-2xl backdrop-blur-xl">
+        <div className="fixed top-16 left-4 z-[70] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/[0.08] bg-stage-panel/85 p-4 text-white shadow-2xl backdrop-blur-xl">
           <button
             type="button"
             onClick={() => setInfoOpen(false)}
             aria-label={t("close")}
             title={t("close")}
-            className="absolute top-3 right-3 rounded-full p-1 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+            className="absolute top-3 right-3 rounded-full p-1 text-white/50 after:absolute after:-inset-2.5 after:content-[''] transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -494,7 +494,7 @@ export function AladinCanvas({
       )}
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-[#04060e]">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-stage-void">
           <span className="flex items-center gap-3 text-sm text-white/70">
             <Loader2 className="size-4 animate-spin" />
             {t("loading")}
@@ -503,7 +503,7 @@ export function AladinCanvas({
       )}
 
       {status === "error" && (
-        <div className="absolute inset-0 grid place-items-center bg-[#04060e] px-6">
+        <div className="absolute inset-0 grid place-items-center bg-stage-void px-6">
           <div className="max-w-sm text-center">
             <AlertTriangle
               className="mx-auto size-6 text-amber-400"

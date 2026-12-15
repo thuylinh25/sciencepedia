@@ -303,7 +303,7 @@ export function ScaleTrack() {
           className="mt-2 h-[5px] overflow-hidden rounded-full bg-white/10"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#a78bfa] via-[#38bdf8] to-[#f472b6] transition-[width] duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-stage-violet via-[#38bdf8] to-[#f472b6] transition-[width] duration-300"
             style={{
               width: `${((active + 1) / SCALE_CHAIN.length) * 100}%`,
             }}
