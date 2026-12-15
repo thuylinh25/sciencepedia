@@ -129,21 +129,17 @@
   --input: oklch(1 0 0 / 32%);
   --ring: oklch(0.68 0.14 256);
 
-  /* Màu biểu đồ / danh mục */
+  /* Màu biểu đồ / danh mục. DS-09 (2026-12-15): GIỮ cả thang —
+     --chart-1 đang dùng thật (quầng hero), 2–5 là phần còn lại của
+     cùng một thang màu danh mục cho biểu đồ khoa học; xoá lẻ sẽ phá
+     thang. Ngược lại --sidebar-* thừa hưởng shadcn đã gỡ: rà toàn
+     repo không nơi nào dùng (sidebar admin tự dựng bằng token nền). */
   --chart-1: oklch(0.68 0.19 264);
   --chart-2: oklch(0.75 0.15 195);
   --chart-3: oklch(0.78 0.13 78);
   --chart-4: oklch(0.7 0.13 290);
   --chart-5: oklch(0.72 0.17 145);
 
-  --sidebar: oklch(0.175 0.028 265);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.24 0.03 265);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: var(--ring);
 
   /* ---------------------------------------------------------------- */
   /*  Token "sân khấu tối" cho vùng công cụ (DS-01, kiểm toán UX       */
@@ -180,6 +176,24 @@
   --stage-void: #04060e;
   --stage-abyss: #02030a;
   --stage-space: #05070f;
+  /* DS-01 đợt 3 (P3): màu giao diện lặp lại ở panel bầu trời đêm /
+     bảng tuần hoàn / atlas — giá trị bằng đúng hex đang dùng.
+     accent-deep là đầu đậm của gradient nút vàng, accent-soft là
+     mực vàng nhạt trên nền tối, success-soft/steel là mực trạng
+     thái trong visible-panel, ink/ink-deep là nền gợi ý và nền
+     lõm panel, popover là nền tooltip bảng tuần hoàn, atlas là
+     nền gần đen của Bản đồ cơ thể, selected là nền đoạn đã chọn
+     của bầu trời đêm. Hex một lần dùng (gradient nghệ thuật, màu
+     vật liệu 3D, dữ liệu khoa học) vẫn ở tại chỗ, không token-hoá. */
+  --stage-accent-deep: #f0be2e;
+  --stage-accent-soft: #ffe9a8;
+  --stage-success-soft: #7ee2a0;
+  --stage-steel: #b9c6de;
+  --stage-ink: #040814;
+  --stage-ink-deep: #04081a;
+  --stage-popover: #0b1530;
+  --stage-atlas: #05070a;
+  --stage-selected: #1e2c4f;
 
   /* Nền “không gian sâu” dùng cho hero và trang 3D */
   --space-900: oklch(0.135 0.04 262);
@@ -235,14 +249,6 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
   --color-stage-bg: var(--stage-bg);
   --color-stage-bar: var(--stage-bar);
@@ -263,6 +269,62 @@
   --color-stage-void: var(--stage-void);
   --color-stage-abyss: var(--stage-abyss);
   --color-stage-space: var(--stage-space);
+  --color-stage-accent-deep: var(--stage-accent-deep);
+  --color-stage-accent-soft: var(--stage-accent-soft);
+  --color-stage-success-soft: var(--stage-success-soft);
+  --color-stage-steel: var(--stage-steel);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-ink-deep: var(--stage-ink-deep);
+  --color-stage-popover: var(--stage-popover);
+  --color-stage-atlas: var(--stage-atlas);
+  --color-stage-selected: var(--stage-selected);
+
+  /* ---------------------------------------------------------------- */
+  /*  Thang độ sâu (DS-07) + thang lớp (DS-08), kiểm toán UX          */
+  /*  2026-12-15. Giá trị BẰNG ĐÚNG công thức đang dùng nên di trú     */
+  /*  không đổi diện mạo hay thứ tự chồng lớp:                        */
+  /*                                                                  */
+  /*  Độ sâu 3 cấp: raised (thẻ/nút, = shadow-sm cũ) < floating       */
+  /*  (pill/panel nổi trên sân khấu, công thức 0 14px 34px của thanh  */
+  /*  kính) < overlay (dialog/sheet/panel lớn, = shadow-2xl cũ).      */
+  /*  shadow-xs/md/lg/xl của Tailwind còn lại là bậc trung gian/hover */
+  /*  trong component dùng chung, không phải cấp mới tự chế; bóng     */
+  /*  phát sáng/màu (glow nguyên tố, quầng vàng) là hiệu ứng, không   */
+  /*  phải độ sâu, nên giữ công thức tại chỗ.                         */
+  /*  Kính mờ đi cùng thang: glass-sm 4px (chip nhỏ, màn che dialog), */
+  /*  glass 8px (pill nhỏ), glass-md 12px (chip tiêu đề/panel),       */
+  /*  glass-xl 24px (panel lớn/thanh kính) — đúng bốn mức cũ.         */
+  /*                                                                  */
+  /*  Lớp: scene 1 < scene-veil 2 < scene-overlay 3 (trong cảnh bầu   */
+  /*  trời đêm) < stage 10 (chrome trong sân khấu) < panel 20 <       */
+  /*  stage-sheet 30 (sheet/listbox trong sân khấu) < tab-bar/tray    */
+  /*  40 < header/overlay 50 (header dính, dialog, sheet, popover) <  */
+  /*  progress 60 (thanh tiến độ đọc) < fullscreen-backdrop 61 (nền   */
+  /*  sao toàn màn hình Aladin) < fullscreen 70 (chrome toàn         */
+  /*  màn hình Aladin) < skip-link 100. Số 10/20 còn lại trong cảnh   */
+  /*  là chồng lớp cục bộ của từng sân khấu, giữ nguyên số.           */
+  /* ---------------------------------------------------------------- */
+  --shadow-raised: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-floating: 0 14px 34px rgb(0 0 0 / 0.45);
+  --shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --blur-glass-sm: 4px;
+  --blur-glass: 8px;
+  --blur-glass-md: 12px;
+  --blur-glass-xl: 24px;
+  --z-index-scene: 1;
+  --z-index-scene-veil: 2;
+  --z-index-scene-overlay: 3;
+  --z-index-stage: 10;
+  --z-index-panel: 20;
+  --z-index-stage-sheet: 30;
+  --z-index-tab-bar: 40;
+  --z-index-tray: 40;
+  --z-index-header: 50;
+  --z-index-overlay: 50;
+  --z-index-progress: 60;
+  --z-index-fullscreen-backdrop: 61;
+  --z-index-fullscreen: 70;
+  --z-index-skip-link: 100;
   --color-space-900: var(--space-900);
   --color-space-800: var(--space-800);
   --color-space-700: var(--space-700);
@@ -758,7 +820,7 @@
 
   /* Kính mờ kiểu Apple cho header và thẻ nổi */
   .glass {
-    @apply border border-white/10 bg-white/70 backdrop-blur-xl dark:bg-white/5;
+    @apply border border-white/10 bg-white/70 backdrop-blur-glass-xl dark:bg-white/5;
   }
 
   /* Thanh header dính. KHÔNG dùng chung với `.glass` — `.glass` là nền của

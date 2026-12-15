@@ -62,7 +62,7 @@ export function ReadingProgress() {
       ref={barRef}
       aria-hidden
       style={{ transform: "scaleX(0)" }}
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-accent"
+      className="fixed inset-x-0 top-0 z-progress h-0.5 origin-left bg-accent"
     />
   );
 }

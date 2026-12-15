@@ -323,7 +323,7 @@ export function ClimateExperience() {
                     onClick={() => toggleLayer(id)}
                     aria-pressed={on}
                     className={cn(
-                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-meta font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
+                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-meta font-semibold backdrop-blur-glass-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
                       on
                         ? "border-sky-400/60 bg-sky-400/20 text-white"
                         : "border-white/15 bg-black/45 text-white/70 hover:text-white",
@@ -347,7 +347,7 @@ export function ClimateExperience() {
               <p className="text-label font-extrabold tracking-[0.16em] text-sky-400">
                 {tc(`ch${activeChapter}.kicker`)}
               </p>
-              <p className="mt-2 font-display text-[26px] leading-snug font-bold text-white">
+              <p className="mt-2 font-display text-[1.625rem] leading-snug font-bold text-white">
                 {tc(`ch${activeChapter}.title`)}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-white/70">

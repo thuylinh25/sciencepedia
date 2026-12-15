@@ -955,7 +955,7 @@ export function SkyCanvas({
      riêng dưới vùng trời ở mọi kích thước nên không cần biến thể
      theo breakpoint ở đây nữa.
      Lớp ảnh thật (khi đã từng bật) là một lớp `absolute inset-0` nữa
-     nằm DƯỚI lớp engine (z-0 < z-[1]): engine ở chế độ ảnh thật vẽ
+     nằm DƯỚI lớp engine (z-0 < z-scene): engine ở chế độ ảnh thật vẽ
      trong suốt (PATCH-SCIENCEPEDIA-10) nên sao/đường/nhãn của nó nổi
      trên ảnh, còn các lớp phủ DOM của trang (z ≥ 2) không đổi. */
   return (
@@ -974,13 +974,13 @@ export function SkyCanvas({
           />
         </div>
       )}
-      <div className="absolute inset-0 z-[1]">
+      <div className="absolute inset-0 z-scene">
         <div ref={mountRef} id={ENGINE_ID} className="h-full w-full" />
       </div>
       {engineFailed && (
         <div
           role="alert"
-          className="absolute inset-0 z-[3] grid place-items-center px-6 text-center"
+          className="absolute inset-0 z-scene-overlay grid place-items-center px-6 text-center"
         >
           <div className="flex max-w-sm flex-col items-center gap-4">
             <p className="text-sm text-stage-dim">{t("engineError")}</p>

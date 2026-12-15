@@ -2509,7 +2509,7 @@ export function NightSky() {
           năng của thẻ đầy đủ còn nguyên, cách đúng một chạm. */}
       <div
         className={cn(
-          "flex items-center gap-1.5 rounded-2xl border border-white/10 bg-stage-bar/90 p-1.5 shadow-2xl backdrop-blur-md lg:hidden",
+          "flex items-center gap-1.5 rounded-2xl border border-white/10 bg-stage-bar/90 p-1.5 shadow-overlay backdrop-blur-glass-md lg:hidden",
           toolbarOpen && "hidden",
         )}
       >
@@ -2579,7 +2579,7 @@ export function NightSky() {
           gọn ở trên thay thế) cho tới khi người đọc bấm mở rộng (H2). */}
       <div
         className={cn(
-          "rounded-2xl border border-white/10 bg-stage-bar/90 p-2.5 shadow-2xl backdrop-blur-md",
+          "rounded-2xl border border-white/10 bg-stage-bar/90 p-2.5 shadow-overlay backdrop-blur-glass-md",
           !toolbarOpen && "max-lg:hidden",
         )}
       >
@@ -2753,10 +2753,10 @@ export function NightSky() {
                      44px dưới lg. Giọng màu riêng của thanh công cụ trời
                      đêm truyền đè qua className: không viền, chưa chọn =
                      slate-200 trong suốt (L14: chỉ chip disabled mới mờ
-                     40%), đã chọn = nền #1E2C4F đặc. */
+                     40%), đã chọn = nền stage-selected đặc. */
                   "border-transparent whitespace-nowrap transition-colors hover:border-transparent disabled:opacity-40",
                   preset.active
-                    ? "bg-[#1E2C4F] text-white shadow"
+                    ? "bg-stage-selected text-white shadow"
                     : "bg-transparent text-stage-soft hover:text-white",
                 )}
               >
@@ -2812,7 +2812,7 @@ export function NightSky() {
           mở form / đã áp dụng) nên bố cục mặc định không đổi. */}
       {birthdayOpen && (
         <form
-          className="flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-3 shadow-2xl"
+          className="flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-3 shadow-overlay"
           onSubmit={(event) => {
             event.preventDefault();
             applyBirthday();
@@ -2835,7 +2835,7 @@ export function NightSky() {
       )}
 
       {activeMoment && (
-        <div className="rounded-2xl border bg-card p-4 shadow-2xl">
+        <div className="rounded-2xl border bg-card p-4 shadow-overlay">
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-base font-bold">
               {t("birthdayTitle")}
@@ -2974,7 +2974,7 @@ export function NightSky() {
                   Thứ tự: ngày dưới, ấm trên nó. */}
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-[#2e6bc2] via-[#5b97d9] to-[#9cc3ea] transition-opacity duration-700"
+                className="pointer-events-none absolute inset-0 z-scene-veil bg-gradient-to-b from-[#2e6bc2] via-[#5b97d9] to-[#9cc3ea] transition-opacity duration-700"
                 style={{ opacity: overlay.day }}
               />
               {/* Lớp ấm nằm trên lớp ngày: ở hoàng hôn lớp ngày đã rút
@@ -2982,7 +2982,7 @@ export function NightSky() {
                   đúng cảm giác chạng vạng thay vì xanh trưa kéo dài. */}
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 z-[2] transition-opacity duration-700"
+                className="pointer-events-none absolute inset-0 z-scene-veil transition-opacity duration-700"
                 style={{
                   opacity: overlay.twilight,
                   // Dải ấm phải nhô lên từ ~55% chiều cao khung: nếu chỉ
@@ -3006,7 +3006,7 @@ export function NightSky() {
                 variant="secondary"
                 onClick={toggleFullscreen}
                 aria-label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
-                className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20 max-lg:hidden lg:right-[24rem]"
+                className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur-glass hover:bg-white/20 max-lg:hidden lg:right-[24rem]"
               >
                 {isFullscreen ? (
                   <Minimize className="size-4" />
@@ -3025,7 +3025,7 @@ export function NightSky() {
                   aria-label={sensorOn ? t("sensorDisable") : t("sensorEnable")}
                   aria-pressed={sensorOn}
                   className={cn(
-                    "absolute right-3 bottom-[13.75rem] z-10 backdrop-blur lg:top-16 lg:right-[24rem] lg:bottom-auto",
+                    "absolute right-3 bottom-[13.75rem] z-10 backdrop-blur-glass lg:top-16 lg:right-[24rem] lg:bottom-auto",
                     sensorOn
                       ? "bg-amber-400 text-stage-panel hover:bg-amber-300"
                       : "bg-white/10 text-white hover:bg-white/20",
@@ -3046,7 +3046,7 @@ export function NightSky() {
                   data-chrome
                   role="group"
                   aria-label={t("zoomLabel")}
-                  className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1 py-1.5 text-white shadow-lg backdrop-blur-md lg:right-[24rem]"
+                  className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/45 px-1 py-1.5 text-white shadow-lg backdrop-blur-glass-md lg:right-[24rem]"
                 >
                   <button
                     type="button"
@@ -3083,7 +3083,7 @@ export function NightSky() {
                   aria-hidden
                   className={cn(
                     cn(
-                      "pointer-events-none absolute bottom-[11.75rem] left-3 z-10 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white tabular-nums backdrop-blur-sm transition-opacity duration-500 lg:bottom-14",
+                      "pointer-events-none absolute bottom-[11.75rem] left-3 z-10 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white tabular-nums backdrop-blur-glass-sm transition-opacity duration-500 lg:bottom-14",
                       report?.sun.state === "day" ? "bg-black/60" : "bg-black/35",
                     ),
                     hudDimmed && "opacity-40",
@@ -3106,7 +3106,7 @@ export function NightSky() {
                 ref={cursorBoxRef}
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute top-0 left-0 z-30 max-w-[calc(100%-1.5rem)] rounded-2xl border border-white/15 px-3 py-1.5 text-white opacity-0 backdrop-blur-sm transition-opacity duration-300",
+                  "pointer-events-none absolute top-0 left-0 z-30 max-w-[calc(100%-1.5rem)] rounded-2xl border border-white/15 px-3 py-1.5 text-white opacity-0 backdrop-blur-glass-sm transition-opacity duration-300",
                   report?.sun.state === "day" ? "bg-black/65" : "bg-black/35",
                 )}
               >
@@ -3193,7 +3193,7 @@ export function NightSky() {
                     setPlaying(false);
                     setTime(belowTarget.riseJump);
                   }}
-                  className="max-lg:min-h-11 absolute bottom-[10.5rem] left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs whitespace-nowrap text-white backdrop-blur-sm transition-colors enabled:hover:bg-black/80 lg:bottom-20"
+                  className="max-lg:min-h-11 absolute bottom-[10.5rem] left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs whitespace-nowrap text-white backdrop-blur-glass-sm transition-colors enabled:hover:bg-black/80 lg:bottom-20"
                 >
                   <ArrowDown className="size-3.5 shrink-0" aria-hidden />
                   <span className="truncate">
@@ -3278,7 +3278,7 @@ export function NightSky() {
 
               {/* Thẻ đề nghị nhảy hoàng hôn khi trời chưa đủ tối cho tour. */}
               {tourNotice && !tour && (
-                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 w-[calc(100%-1.5rem)] max-w-xs rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
+                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 w-[calc(100%-1.5rem)] max-w-xs rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-glass-md lg:bottom-20">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm leading-relaxed">
                       {t("tourNeedsSunset")}
@@ -3314,7 +3314,7 @@ export function NightSky() {
                   THIÊN THỂ như panel "Tối nay" — điểm mở đầu ghi
                   nhãn riêng, không tính vào số điểm dừng. */}
               {tour && tourStop && (
-                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-md lg:bottom-20">
+                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-glass-md lg:bottom-20">
                   {(() => {
                     const objectCount = tour.stops.length - 1;
                     const playback = tour.playback;
@@ -3576,14 +3576,14 @@ export function NightSky() {
                       className="absolute inset-0"
                       style={{
                         background:
-                          "radial-gradient(90% 90% at 60% 20%, #0A1430 0%, #04081A 60%, #02040C 100%)",
+                          "radial-gradient(90% 90% at 60% 20%, #0A1430 0%, var(--stage-ink-deep) 60%, #02040C 100%)",
                       }}
                     />
                   )}
 
                   {/* Thanh bài học trên cùng (mockup đã duyệt): tên
                       chế độ + vị trí bài + nút thoát luôn nhìn thấy. */}
-                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-stage-violet/40 bg-stage-bar/92 py-1.5 pr-1.5 pl-4 text-panel whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-stage-violet/40 bg-stage-bar/92 py-1.5 pr-1.5 pl-4 text-panel whitespace-nowrap shadow-floating backdrop-blur-glass-md">
                     <GraduationCap
                       className="size-4 shrink-0 text-stage-violet"
                       aria-hidden
@@ -3622,7 +3622,7 @@ export function NightSky() {
                     learnBeat === BEAT_CHECK &&
                     learnLesson &&
                     learnLesson.tasks[taskFound.length] && (
-                      <div data-chrome className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-stage-violet/45 bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
+                      <div data-chrome className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-stage-violet/45 bg-stage-ink/85 px-4 py-2.5 text-center shadow-floating backdrop-blur-glass-md lg:block">
                         <span className="block text-label font-bold tracking-[0.09em] text-stage-faint uppercase">
                           {t("learnBeatCheck")}
                         </span>
@@ -3994,7 +3994,7 @@ export function NightSky() {
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label={t("panelExpand")}
-          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-stage-bar/90 text-stage-soft shadow-xl backdrop-blur-md transition-colors hover:text-white lg:grid"
+          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-stage-bar/90 text-stage-soft shadow-xl backdrop-blur-glass-md transition-colors hover:text-white lg:grid"
         >
           <PanelRightOpen className="size-5" aria-hidden />
         </button>

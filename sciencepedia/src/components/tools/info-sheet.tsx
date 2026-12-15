@@ -116,7 +116,7 @@ export function InfoSheet({
       data-chrome={dataChrome || undefined}
       data-snap={snap}
       className={cn(
-        "absolute inset-x-0 bottom-0 z-30 flex flex-col overflow-hidden rounded-t-3xl border-t border-white/10 bg-black/70 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
+        "absolute inset-x-0 bottom-0 z-stage-sheet flex flex-col overflow-hidden rounded-t-3xl border-t border-white/10 bg-black/70 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-glass-xl lg:hidden",
         expanded
           ? "h-[min(55dvh,20rem)] max-h-[calc(100%-1rem)]"
           : "h-[4.5rem]",

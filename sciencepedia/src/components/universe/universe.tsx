@@ -62,7 +62,10 @@ import type { UniverseSettings } from "@/components/universe/universe-scene";
 function UniverseSceneFallback() {
   const t = useTranslations("solar");
   return (
-    <div className="grid h-full w-full place-items-center bg-stage-abyss">
+    <div
+      role="status"
+      className="grid h-full w-full place-items-center bg-stage-abyss"
+    >
       <span className="flex items-center gap-3 text-sm text-white/70">
         <Loader2 className="size-4 animate-spin" />
         {t("loading")}
@@ -256,8 +259,12 @@ export function Universe() {
           className="bg-stage-abyss text-stage-fg"
         >
           {webgl === null ? (
-            <div className="grid h-full place-items-center text-sm text-white/70">
-              <Loader2 className="size-5 animate-spin" />
+            <div
+              role="status"
+              className="grid h-full place-items-center text-sm text-white/70"
+            >
+              <Loader2 className="size-5 animate-spin" aria-hidden />
+              <span className="sr-only">{t("loading")}</span>
             </div>
           ) : (
             <ContextLostGuard>
@@ -285,7 +292,7 @@ export function Universe() {
             nhãn trung thực phải còn nhìn thấy cả khi ẩn giao diện và
             cả trên điện thoại (trước đây nó nằm trong thẻ mô hình bị
             ẩn dưới md và mờ theo chrome). */}
-          <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+          <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
@@ -295,8 +302,10 @@ export function Universe() {
             <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
               {t("subtitleTouch")}
             </p>
+            {/* TOOL-19: dòng ngắn cạnh sân khấu trỏ tới disclaimer đầy
+                đủ cuối trang; kindSimulated vẫn ở thẻ chú giải. */}
             <p className="mt-1 text-xs font-medium text-amber-300">
-              {t("kindSimulated")}
+              {t("disclaimerShort")}
             </p>
           </div>
 
@@ -331,7 +340,7 @@ export function Universe() {
           {!journey.active && (
           <div
             data-chrome
-            className="pointer-events-none absolute top-[8.5rem] left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-xl md:block"
+            className="pointer-events-none absolute top-[8.5rem] left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-glass-xl md:block"
           >
             <h2 className="font-display text-sm font-bold text-white">
               {t("modelName")}
@@ -392,7 +401,7 @@ export function Universe() {
           {journeyStop && (
             <div
               data-chrome
-              className="absolute inset-x-4 top-[6.5rem] rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 lg:top-4"
+              className="absolute inset-x-4 top-[6.5rem] rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-glass-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 lg:top-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <p className="text-meta text-white/70">
@@ -492,7 +501,7 @@ export function Universe() {
           {selected && (
             <div
               data-chrome
-              className="absolute inset-x-4 bottom-24 rounded-2xl border border-white/10 bg-black/65 p-4 backdrop-blur-xl max-lg:hidden sm:inset-x-auto sm:right-4 sm:max-w-sm"
+              className="absolute inset-x-4 bottom-24 rounded-2xl border border-white/10 bg-black/65 p-4 backdrop-blur-glass-xl max-lg:hidden sm:inset-x-auto sm:right-4 sm:max-w-sm"
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-base font-bold text-white">
@@ -544,7 +553,7 @@ export function Universe() {
           <GlassPill
             label={t("controlsLabel")}
             className={cn(
-              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-stage-bar/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
+              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-stage-bar/70 px-3 py-2 text-white shadow-floating backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
               selected && "max-lg:bottom-[5.25rem]",
             )}
           >
@@ -727,7 +736,7 @@ export function Universe() {
                     className={cn(
                       "max-lg:min-h-11 rounded-full px-2 py-0.5 font-mono text-meta transition-colors max-lg:min-h-10 max-lg:px-2.5",
                       unit === key
-                        ? "bg-background text-foreground shadow-sm"
+                        ? "bg-background text-foreground shadow-raised"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >

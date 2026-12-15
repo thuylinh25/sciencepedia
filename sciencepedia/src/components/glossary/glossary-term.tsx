@@ -180,7 +180,7 @@ export function GlossaryTerm({ term, definition, slug, children }: Props) {
             if (event.pointerType === "mouse") window.clearTimeout(closeTimer.current);
           }}
           onPointerLeave={(event) => event.pointerType === "mouse" && scheduleClose()}
-          className="z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border bg-popover p-4 text-popover-foreground shadow-xl outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none"
+          className="z-overlay w-[min(22rem,calc(100vw-2rem))] rounded-2xl border bg-popover p-4 text-popover-foreground shadow-xl outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none"
         >
           <p className="font-display text-base font-semibold leading-snug">{term}</p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">

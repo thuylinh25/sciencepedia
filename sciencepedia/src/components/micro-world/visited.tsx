@@ -31,7 +31,7 @@ export function VisitedChip({ modelId }: { modelId: string }) {
   }, [modelId]);
   if (!visited) return null;
   return (
-    <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-meta font-medium text-white backdrop-blur">
+    <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-meta font-medium text-white backdrop-blur-glass">
       <Check className="size-3" aria-hidden />
       {t("exploredBadge")}
     </span>

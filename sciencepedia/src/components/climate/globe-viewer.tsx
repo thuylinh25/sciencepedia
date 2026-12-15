@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 
 import {
@@ -9,15 +10,21 @@ import {
   WebGLGate,
 } from "@/components/tools/shell-kit";
 
+function GlobeLoadingFallback() {
+  const t = useTranslations("common");
+  return (
+    <div role="status" className="grid h-full w-full place-items-center">
+      <Loader2 className="size-6 animate-spin text-white/50" aria-hidden />
+      <span className="sr-only">{t("loading")}</span>
+    </div>
+  );
+}
+
 const GlobeScene = dynamic(
   () => import("./globe-scene").then((mod) => mod.GlobeScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center">
-        <Loader2 className="size-6 animate-spin text-white/50" />
-      </div>
-    ),
+    loading: () => <GlobeLoadingFallback />,
   },
 );
 

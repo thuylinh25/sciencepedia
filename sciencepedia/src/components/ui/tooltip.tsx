@@ -43,7 +43,7 @@ function TooltipContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          "z-50 max-w-[min(16rem,calc(100vw-1rem))] rounded-lg bg-foreground px-2.5 py-1.5 text-xs leading-snug text-background shadow-md",
+          "z-overlay max-w-[min(16rem,calc(100vw-1rem))] rounded-lg bg-foreground px-2.5 py-1.5 text-xs leading-snug text-background shadow-md",
           "animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           className,
         )}

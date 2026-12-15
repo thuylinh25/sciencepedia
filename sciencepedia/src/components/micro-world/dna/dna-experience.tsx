@@ -397,7 +397,7 @@ export function DnaExperience({ type }: { type: CellType }) {
       aria-pressed={on}
       onClick={() => set(!on)}
       className={cn(
-        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-meta font-medium backdrop-blur transition-all",
+        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-meta font-medium backdrop-blur-glass transition-all",
         on
           ? "border-white/50 bg-white/15 text-white"
           : "border-white/15 bg-stage-bg/60 text-white/70",
@@ -563,7 +563,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               <DnaModeSwitch active={mode} onSelect={selectMode} />
             </div>
             {!started && !inIntro && (
-              <p className="mt-2 max-w-md rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 text-xs leading-relaxed text-white/80 backdrop-blur-md">
+              <p className="mt-2 max-w-md rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 text-xs leading-relaxed text-white/80 backdrop-blur-glass-md">
                 {txt(DNA_UI.startHint)}
               </p>
             )}
@@ -678,7 +678,7 @@ export function DnaExperience({ type }: { type: CellType }) {
 
               {/* Chú thích màu thường trực */}
               {!inIntro && (
-                <div data-chrome className="absolute top-[10.75rem] left-3 z-40 rounded-2xl border border-white/12 bg-stage-bg/70 px-3 py-2.5 backdrop-blur lg:top-[9.5rem]">
+                <div data-chrome className="absolute top-[10.75rem] left-3 z-40 rounded-2xl border border-white/12 bg-stage-bg/70 px-3 py-2.5 backdrop-blur-glass lg:top-[9.5rem]">
                   <p className="hidden text-label font-semibold tracking-wider text-white/70 uppercase sm:block">
                     {txt(DNA_UI.legend)}
                   </p>
@@ -729,7 +729,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                       key={label}
                       type="button"
                       onClick={() => applyPreset(dir)}
-                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
+                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur-glass transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
                     >
                       {label}
                     </button>
@@ -737,7 +737,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                   <button
                     type="button"
                     onClick={resetView}
-                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
+                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur-glass transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
                   >
                     ⟲ {t("resetView")}
                   </button>
@@ -756,7 +756,7 @@ export function DnaExperience({ type }: { type: CellType }) {
 
               {/* Thẻ chi tiết nổi trong khung (desktop) */}
               {!inIntro && detailCard && (
-                <div data-chrome className="absolute bottom-16 left-3 z-40 hidden w-[340px] max-w-[calc(100%-24px)] rounded-3xl border border-white/15 bg-stage-bg/80 p-4 shadow-2xl backdrop-blur lg:block">
+                <div data-chrome className="absolute bottom-16 left-3 z-40 hidden w-[340px] max-w-[calc(100%-24px)] rounded-3xl border border-white/15 bg-stage-bg/80 p-4 shadow-overlay backdrop-blur-glass lg:block">
                   {detailCard}
                 </div>
               )}
@@ -777,14 +777,14 @@ export function DnaExperience({ type }: { type: CellType }) {
                   </div>
                   <p
                     key={introStep}
-                    className="max-w-md rounded-2xl border border-white/12 bg-stage-bg/75 px-4 py-3 text-center text-sm leading-relaxed text-white/90 backdrop-blur"
+                    className="max-w-md rounded-2xl border border-white/12 bg-stage-bg/75 px-4 py-3 text-center text-sm leading-relaxed text-white/90 backdrop-blur-glass"
                   >
                     {txt(INTRO_STEPS[introStep].caption)}
                   </p>
                   <button
                     type="button"
                     onClick={endIntro}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-stage-bg/70 px-4 py-2 text-xs font-medium text-white backdrop-blur transition-colors hover:border-amber-200/70"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-stage-bg/70 px-4 py-2 text-xs font-medium text-white backdrop-blur-glass transition-colors hover:border-amber-200/70"
                   >
                     {txt(DNA_UI.skipIntro)}
                     <ArrowRight className="size-3.5" />

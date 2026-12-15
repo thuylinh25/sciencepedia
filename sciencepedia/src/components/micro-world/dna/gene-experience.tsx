@@ -110,7 +110,7 @@ export function GeneExperience() {
       <div className="mt-4 lg:flex lg:items-stretch lg:gap-4">
         {/* Sân khấu sơ đồ */}
         <div className="relative flex-1 overflow-hidden rounded-3xl border bg-stage-deep px-2 py-4 sm:px-4">
-          <span className="absolute top-3 left-3 z-10 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-label font-semibold tracking-wider text-white/75 uppercase backdrop-blur">
+          <span className="absolute top-3 left-3 z-10 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-label font-semibold tracking-wider text-white/75 uppercase backdrop-blur-glass">
             {txt(GENE_UI.schematicLabel)}
           </span>
           <svg

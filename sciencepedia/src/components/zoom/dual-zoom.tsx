@@ -21,6 +21,7 @@ import { Info, Pause, Play, RotateCcw, X } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   IN_SPAN,
   IN_STOPS,
@@ -116,7 +117,7 @@ function DualPanel({
 
       <div
         className={cn(
-          "absolute top-4 z-10 rounded-full border px-3.5 py-1.5 text-xs font-extrabold tracking-[0.16em] uppercase backdrop-blur-sm",
+          "absolute top-4 z-10 rounded-full border px-3.5 py-1.5 text-xs font-extrabold tracking-[0.16em] uppercase backdrop-blur-glass-sm",
           isOut
             ? "left-4 border-violet-400/55 bg-indigo-500/15 text-violet-200"
             : "right-4 border-cyan-400/50 bg-cyan-400/10 text-cyan-200",
@@ -130,7 +131,7 @@ function DualPanel({
         onClick={() => onSelect({ side, stop })}
         aria-label={t("openInfo", { name })}
         className={cn(
-          "absolute top-3 z-10 inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55",
+          "absolute top-3 z-10 inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-glass-sm transition-colors hover:bg-black/55",
           isOut ? "right-3" : "left-3",
         )}
       >
@@ -138,7 +139,7 @@ function DualPanel({
       </button>
 
       {waiting || completed ? (
-        <div className="absolute top-16 right-4 z-10 max-w-[240px] rounded-xl border border-dashed border-amber-300/60 bg-amber-300/10 px-3 py-2 text-right text-xs font-semibold text-amber-100 backdrop-blur-sm">
+        <div className="absolute top-16 right-4 z-10 max-w-[240px] rounded-xl border border-dashed border-amber-300/60 bg-amber-300/10 px-3 py-2 text-right text-xs font-semibold text-amber-100 backdrop-blur-glass-sm">
           {completed && !waiting ? t("completed") : t("heldBadge")}
         </div>
       ) : null}
@@ -149,13 +150,13 @@ function DualPanel({
           !isOut && "text-right",
         )}
       >
-        <div className="font-display text-2xl font-bold text-white sm:text-[28px]">
+        <div className="font-display text-2xl font-bold text-white sm:text-[1.75rem]">
           {name}
         </div>
         <div className="mt-0.5 text-panel text-stage-dim/90">
           {locale === "en" ? stop.captionEn : stop.caption}
         </div>
-        <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[15px] font-extrabold text-white">
+        <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[0.9375rem] font-extrabold text-white">
           <PowerOfTen exp={exponent} /> m
         </div>
       </div>
@@ -266,14 +267,16 @@ function InfoPanel({
             </span>
           </h3>
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           onClick={onClose}
           aria-label={t("closeInfo")}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 transition-colors hover:bg-muted"
+          className="size-11 shrink-0 bg-muted/50 hover:bg-muted lg:size-11"
         >
           <X className="size-5" />
-        </button>
+        </Button>
       </div>
       <dl className="mt-3 grid grid-cols-1 gap-3 text-sm leading-relaxed sm:grid-cols-2">
         <div>
@@ -697,10 +700,10 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
       <div className="mt-3 rounded-[18px] border bg-card px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-x-5 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-2.5 lg:max-w-[580px]">
-          <button
+          <Button
             type="button"
             onClick={toggleMain}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+            className="min-h-11 rounded-xl px-4 font-bold hover:bg-primary hover:opacity-90 lg:h-11"
           >
             {syncFinished ? (
               <RotateCcw className="size-4" />
@@ -710,14 +713,15 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
               <Play className="size-4" />
             )}
             {mainLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             onClick={restart}
-            className="inline-flex min-h-11 items-center rounded-xl border bg-muted/50 px-3.5 text-panel font-semibold transition-colors hover:bg-muted"
+            className="min-h-11 rounded-xl bg-muted/50 px-3.5 text-panel font-semibold hover:bg-muted lg:h-11"
           >
             {t("restart")}
-          </button>
+          </Button>
 
           <div
             role="group"
@@ -857,7 +861,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
       </div>
 
       <div className="mt-5 rounded-[18px] border border-amber-400/40 bg-gradient-to-b from-amber-300/10 to-amber-300/[0.03] px-6 py-7 text-center">
-        <p className="font-display mx-auto max-w-3xl text-[21px] leading-snug font-bold sm:text-2xl">
+        <p className="font-display mx-auto max-w-3xl text-[1.3125rem] leading-snug font-bold sm:text-2xl">
           {t.rich("closingQuote", {
             em: (chunks) => (
               <em className="text-amber-600 not-italic dark:text-amber-200">{chunks}</em>

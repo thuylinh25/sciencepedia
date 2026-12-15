@@ -73,7 +73,7 @@ export function SearchBar({
         onChange={(event) => setValue(event.target.value)}
         placeholder={shortHint ? t("shortPlaceholder") : t("placeholder")}
         aria-label={t("title")}
-        className="h-14 w-full rounded-full border bg-card pe-28 ps-13 text-base shadow-sm outline-none transition-shadow focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:pe-32"
+        className="h-14 w-full rounded-full border bg-card pe-28 ps-13 text-base shadow-raised outline-none transition-shadow focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:pe-32"
       />
       <Button
         type="submit"

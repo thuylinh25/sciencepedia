@@ -34,9 +34,9 @@ function Card({
       data-variant={variant}
       className={cn(
         variant === "media" &&
-          "group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl",
+          "group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-raised transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl",
         variant === "panel" &&
-          "flex flex-col gap-6 rounded-2xl border bg-card py-6 text-card-foreground shadow-sm",
+          "flex flex-col gap-6 rounded-2xl border bg-card py-6 text-card-foreground shadow-raised",
         variant === "stage" &&
           "flex flex-col gap-4 rounded-2xl border border-stage-border bg-stage-panel text-stage-fg",
         className,

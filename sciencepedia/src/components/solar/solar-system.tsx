@@ -45,7 +45,10 @@ import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 function SolarSceneFallback() {
   const t = useTranslations("solar");
   return (
-    <div className="grid h-full w-full place-items-center bg-stage-space">
+    <div
+      role="status"
+      className="grid h-full w-full place-items-center bg-stage-space"
+    >
       <span className="flex items-center gap-3 text-sm text-white/70">
         <Loader2 className="size-4 animate-spin" />
         {t("loading")}
@@ -216,8 +219,12 @@ export function SolarSystem({
             phải lỗi sót lại. */}
         <div className="absolute inset-0">
           {webgl === null ? (
-            <div className="grid h-full place-items-center text-sm text-white/70">
-              <Loader2 className="size-5 animate-spin" />
+            <div
+              role="status"
+              className="grid h-full place-items-center text-sm text-white/70"
+            >
+              <Loader2 className="size-5 animate-spin" aria-hidden />
+              <span className="sr-only">{t("loading")}</span>
             </div>
           ) : (
             <ContextLostGuard>
@@ -245,7 +252,7 @@ export function SolarSystem({
             đúng góc này nên chip rút đi thay vì bị bảng đè. */}
         <div
           className={cn(
-            "absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5",
+            "absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5",
             selected && "lg:hidden",
           )}
         >
@@ -316,7 +323,7 @@ export function SolarSystem({
 
             Nhãn "Tốc độ" sr-only dưới sm chứ KHÔNG xoá: thanh trượt
             vẫn cần nhãn cho trình đọc màn hình. */}
-        <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5">
+        <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5">
           <Button
             size="icon-sm"
             variant="outline"

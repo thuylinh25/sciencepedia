@@ -226,7 +226,7 @@ export function ScaleTrack() {
                     aria-hidden
                     className={cn(
                       "mt-1 leading-none transition-all duration-300",
-                      isActive ? "text-[25px]" : "text-xl",
+                      isActive ? "text-[1.5625rem]" : "text-xl",
                     )}
                   >
                     {node.icon}

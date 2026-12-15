@@ -333,7 +333,7 @@ export function AladinCanvas({
           onClick={toggleFullscreen}
           aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
           title={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
-          className="absolute top-2 right-2 z-20 inline-flex items-center justify-center rounded-full bg-black/70 p-2.5 text-white ring-1 ring-white/15 backdrop-blur-sm transition-[background-color,transform,box-shadow] hover:scale-105 hover:bg-black/90 hover:ring-white/40"
+          className="absolute top-2 right-2 z-20 inline-flex items-center justify-center rounded-full bg-black/70 p-2.5 text-white ring-1 ring-white/15 backdrop-blur-glass-sm transition-[background-color,transform,box-shadow] hover:scale-105 hover:bg-black/90 hover:ring-white/40"
         >
           {isFullscreen ? (
             <Minimize2 className="size-4" aria-hidden />
@@ -374,7 +374,7 @@ export function AladinCanvas({
             onClick={onClose}
             aria-label={t("backToList")}
             title={t("backToList")}
-            className="absolute top-2 left-2 z-10 inline-flex items-center justify-center rounded-full bg-black/65 p-2 text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+            className="absolute top-2 left-2 z-10 inline-flex items-center justify-center rounded-full bg-black/65 p-2 text-white backdrop-blur-glass-sm transition-colors hover:bg-black/85"
           >
             <ArrowLeft className="size-4" aria-hidden />
           </button>
@@ -395,7 +395,7 @@ export function AladinCanvas({
       {canSpin && status === "ready" && isFullscreen && (
         <div
           aria-hidden
-          className="aladin-starfield pointer-events-none fixed inset-0 z-[61]"
+          className="aladin-starfield pointer-events-none fixed inset-0 z-fullscreen-backdrop"
         />
       )}
 
@@ -404,7 +404,7 @@ export function AladinCanvas({
           aria-label={
             crumbRoot ? `${crumbRoot} / ${crumbCurrent ?? ""}` : undefined
           }
-          className="fixed top-4 left-4 z-[70] flex items-center gap-1.5 rounded-full bg-black/65 px-2 py-1.5 text-xs text-white backdrop-blur-sm"
+          className="fixed top-4 left-4 z-fullscreen flex items-center gap-1.5 rounded-full bg-black/65 px-2 py-1.5 text-xs text-white backdrop-blur-glass-sm"
         >
           <button
             type="button"
@@ -440,7 +440,7 @@ export function AladinCanvas({
            bảng gần như tan vào nền, chữ vẫn đọc được nhưng mắt không thấy đâu
            là mép bảng. slate-900 là xanh đen chứ không phải đen tuyệt đối,
            nên nó tách khỏi nền bằng sắc màu chứ không chỉ bằng độ sáng. */
-        <div className="fixed top-16 left-4 z-[70] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/[0.08] bg-stage-panel/85 p-4 text-white shadow-2xl backdrop-blur-xl">
+        <div className="fixed top-16 left-4 z-fullscreen max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/[0.08] bg-stage-panel/85 p-4 text-white shadow-overlay backdrop-blur-glass-xl">
           <button
             type="button"
             onClick={() => setInfoOpen(false)}
@@ -463,7 +463,7 @@ export function AladinCanvas({
           onClick={() => setInfoOpen(true)}
           aria-label={t("showInfo")}
           title={t("showInfo")}
-          className="max-lg:min-h-11 fixed top-4 right-28 z-[70] inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+          className="max-lg:min-h-11 fixed top-4 right-28 z-fullscreen inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-glass-sm transition-colors hover:bg-black/85"
         >
           <Info className="size-3.5" aria-hidden />
           <span className="hidden sm:inline">{t("showInfo")}</span>
@@ -473,14 +473,22 @@ export function AladinCanvas({
       {status === "ready" && hintVisible && (
         <div
           className={cn(
-            "pointer-events-none flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-xs text-white/85 backdrop-blur-sm transition-opacity duration-500",
+            "pointer-events-none flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-xs text-white/85 backdrop-blur-glass-sm transition-opacity duration-500",
             isFullscreen
-              ? "fixed bottom-6 left-1/2 z-[70] -translate-x-1/2"
+              ? "fixed bottom-6 left-1/2 z-fullscreen -translate-x-1/2"
               : "absolute bottom-3 left-1/2 z-10 -translate-x-1/2",
           )}
         >
           <MousePointer2 className="size-3.5" aria-hidden />
-          {t("dragHint")}
+          {/* TOOL-18: hint tách theo loại con trỏ — "cuộn để phóng to"
+              là thao tác chuột, trên cảm ứng phải nói chụm hai ngón
+              (mẫu zoom-journey). */}
+          <span className="[@media(pointer:coarse)]:hidden">
+            {t("dragHint")}
+          </span>
+          <span className="hidden [@media(pointer:coarse)]:inline">
+            {t("dragHintTouch")}
+          </span>
         </div>
       )}
 
@@ -492,9 +500,9 @@ export function AladinCanvas({
           title={t("autoRotate")}
           aria-pressed={effectiveSpinning}
           className={cn(
-            "max-lg:min-h-11 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85",
+            "max-lg:min-h-11 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-glass-sm transition-colors hover:bg-black/85",
             isFullscreen
-              ? "fixed top-4 right-16 z-[70]"
+              ? "fixed top-4 right-16 z-fullscreen"
               : "absolute top-2 right-12 z-10",
           )}
         >
@@ -508,9 +516,12 @@ export function AladinCanvas({
       )}
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-stage-void">
+        <div
+          role="status"
+          className="pointer-events-none absolute inset-0 grid place-items-center bg-stage-void"
+        >
           <span className="flex items-center gap-3 text-sm text-white/70">
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-4 animate-spin" aria-hidden />
             {t("loading")}
           </span>
         </div>
@@ -557,7 +568,7 @@ export function AladinCanvas({
         <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center px-4">
           <div
             role="status"
-            className="flex max-w-md items-start gap-3 rounded-xl border border-amber-300/25 bg-[#0a0e1a]/95 px-4 py-3 shadow-2xl backdrop-blur"
+            className="flex max-w-md items-start gap-3 rounded-xl border border-amber-300/25 bg-[#0a0e1a]/95 px-4 py-3 shadow-overlay backdrop-blur-glass"
           >
             <AlertTriangle
               className="mt-0.5 size-5 shrink-0 text-amber-400"

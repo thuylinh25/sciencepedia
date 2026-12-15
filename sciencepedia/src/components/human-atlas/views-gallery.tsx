@@ -147,7 +147,7 @@ export function ViewsGallery({ locale, activeViewId, thumbnails, onChoose, onClo
       aria-modal="true"
       aria-labelledby="atlas-views-title"
       style={{ top: frame.top, minHeight: frame.height }}
-      className="atlas-gallery absolute inset-x-0 z-40 bg-(--gallery-page)/95 px-4 pt-5 pb-10 backdrop-blur-sm sm:px-8"
+      className="atlas-gallery absolute inset-x-0 z-40 bg-(--gallery-page)/95 px-4 pt-5 pb-10 backdrop-blur-glass-sm sm:px-8"
     >
       <div className="relative mx-auto max-w-6xl">
         {/*

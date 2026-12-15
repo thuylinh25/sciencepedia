@@ -199,7 +199,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="tag-color">Màu</Label>
+              <Label htmlFor="tag-color">{t("color")}</Label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -208,7 +208,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
                     setValue("color", event.target.value, { shouldDirty: true })
                   }
                   className="max-lg:min-h-11 max-lg:min-w-11 size-10 shrink-0 cursor-pointer rounded-lg border bg-transparent"
-                  aria-label="Màu"
+                  aria-label={t("color")}
                 />
                 <Input
                   id="tag-color"

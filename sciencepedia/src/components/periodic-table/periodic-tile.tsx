@@ -101,7 +101,7 @@ export function Tile({
           <span className="size-1.5 rounded-full bg-white" aria-hidden />
         )}
       </span>
-      <span className="text-center font-display text-[15px] leading-none font-bold text-white sm:text-base">
+      <span className="text-center font-display text-[0.9375rem] leading-none font-bold text-white sm:text-base">
         {element.symbol}
       </span>
       <span className="min-w-0 truncate text-center text-meta leading-tight text-white/70">
@@ -111,7 +111,7 @@ export function Tile({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-32 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0b1530]/97 px-2.5 py-2 text-center shadow-xl group-hover:block group-focus-visible:block",
+          "pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-32 -translate-x-1/2 rounded-lg border border-white/15 bg-stage-popover/97 px-2.5 py-2 text-center shadow-xl group-hover:block group-focus-visible:block",
           preview && "block",
         )}
       >

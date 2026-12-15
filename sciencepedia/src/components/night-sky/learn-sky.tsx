@@ -135,7 +135,7 @@ export function LearnSky({
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(90% 90% at 60% 20%, #0A1430 0%, #04081A 60%, #02040C 100%)",
+            "radial-gradient(90% 90% at 60% 20%, #0A1430 0%, var(--stage-ink-deep) 60%, #02040C 100%)",
         }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}

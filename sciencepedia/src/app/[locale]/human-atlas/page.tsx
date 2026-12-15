@@ -155,7 +155,7 @@ export default async function HumanAtlasPage({
       >
         {/* Suspense: viewer đọc `?system=` bằng useSearchParams — route vẫn tĩnh,
             chỉ khung viewer dựng ở client (nó vốn là canvas, không có chữ để SEO). */}
-        <Suspense fallback={<div className="size-full bg-[#eef0f1] dark:bg-[#05070a]" />}>
+        <Suspense fallback={<div className="size-full bg-[#eef0f1] dark:bg-stage-atlas" />}>
           <HumanAtlas articles={articles} />
         </Suspense>
       </StageFrame>

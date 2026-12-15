@@ -10,11 +10,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow-md",
+          "bg-primary text-primary-foreground shadow-raised hover:bg-primary/90 hover:shadow-md",
         accent:
-          "bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 hover:shadow-md",
+          "bg-accent text-accent-foreground shadow-raised hover:bg-accent/90 hover:shadow-md",
         destructive:
-          "bg-destructive-surface text-destructive-foreground shadow-sm hover:bg-destructive-surface/90",
+          "bg-destructive-surface text-destructive-foreground shadow-raised hover:bg-destructive-surface/90",
         outline:
           "border bg-background shadow-xs hover:border-accent/60 hover:bg-accent/10",
         secondary:
@@ -22,12 +22,12 @@ const buttonVariants = cva(
         ghost: "hover:bg-muted hover:text-foreground",
         link: "text-primary-strong underline-offset-4 hover:underline",
         glass:
-          "glass text-foreground shadow-sm hover:bg-white/80 dark:hover:bg-white/10",
+          "glass text-foreground shadow-raised hover:bg-white/80 dark:hover:bg-white/10",
         /* Tông sân khấu tối cho vùng công cụ (DS-02): dùng token
            --stage-* thay hex tự chế; giá trị bằng đúng màu các nút
            thô ở night-sky/reaction-lab đang mang. */
         stage:
-          "bg-stage-accent text-stage-accent-ink shadow-sm hover:bg-stage-accent/90",
+          "bg-stage-accent text-stage-accent-ink shadow-raised hover:bg-stage-accent/90",
         "stage-ghost":
           "text-stage-fg hover:bg-white/[0.07] hover:text-white",
       },

@@ -116,11 +116,11 @@ export function useStageFullscreen<T extends HTMLElement = HTMLDivElement>() {
 /**
  * Bề mặt pill kính: navy trong mờ + blur + viền tóc, bo tròn hẳn.
  * Cùng ngôn ngữ lớp phủ với sàn điều khiển bầu trời đêm và thẻ nổi
- * Ngân Hà/Vũ trụ (`bg-black/45 backdrop-blur` trên nền trời tối) —
+ * Ngân Hà/Vũ trụ (`bg-black/45 backdrop-blur-glass` trên nền trời tối) —
  * pill luôn ngồi trên cảnh tối nên không theo theme sáng/tối.
  */
 export const glassPillClass =
-  "flex items-center gap-1.5 rounded-full border border-white/15 bg-stage-bar/70 px-2 py-1.5 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl";
+  "flex items-center gap-1.5 rounded-full border border-white/15 bg-stage-bar/70 px-2 py-1.5 text-white shadow-floating backdrop-blur-glass-xl";
 
 export function GlassPill({
   label,
@@ -242,7 +242,7 @@ export function RestoreUiButton({
       aria-keyshortcuts="h"
       title={`${t("showUi")} (H)`}
       className={cn(
-        "absolute right-3 bottom-3 z-50 grid size-11 place-items-center rounded-full border border-white/15 bg-black/45 text-white/80 opacity-45 shadow-lg backdrop-blur-md transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white/70",
+        "absolute right-3 bottom-3 z-50 grid size-11 place-items-center rounded-full border border-white/15 bg-black/45 text-white/80 opacity-45 shadow-lg backdrop-blur-glass-md transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white/70",
         className,
       )}
     >

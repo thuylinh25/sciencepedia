@@ -44,7 +44,7 @@ export function StoriesSection({
               key={story.symbol}
               type="button"
               onClick={() => onSelect(el)}
-              className="group flex flex-col gap-3 rounded-3xl border bg-card/70 p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_44px_-18px_var(--tile)] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+              className="group flex flex-col gap-3 rounded-3xl border bg-card/70 p-5 text-left shadow-raised transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_44px_-18px_var(--tile)] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
               style={{ "--tile": color } as React.CSSProperties}
             >
               <div className="flex items-center justify-between">

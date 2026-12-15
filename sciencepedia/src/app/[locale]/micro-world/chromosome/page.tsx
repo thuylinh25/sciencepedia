@@ -77,7 +77,7 @@ function NeighborLink({
     >
       <span
         aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-amber-400/15 text-[22px] leading-none"
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-amber-400/15 text-[1.375rem] leading-none"
       >
         {isNext ? "🧫" : "🧬"}
       </span>

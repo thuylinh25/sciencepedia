@@ -35,6 +35,8 @@ import {
 } from "@/components/immersive/immersive-chrome";
 import { StageFrame } from "@/components/immersive/stage-frame";
 import { AssetImage } from "@/components/ui/asset-image";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 /**
  * Vỏ trang bản đồ bầu trời: ô tìm kiếm, khung bản đồ, bộ chọn survey và danh
@@ -322,7 +324,7 @@ export function SkyMap() {
           data-chrome
           className="absolute top-3 left-3 z-20 flex w-[min(24rem,calc(100%-6rem))] flex-col gap-2 sm:top-4 sm:left-4"
         >
-          <div className="w-fit max-w-full rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
+          <div className="w-fit max-w-full rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:px-4 sm:py-2.5">
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
@@ -345,51 +347,53 @@ export function SkyMap() {
             data-chrome
             role="dialog"
             aria-label={t("catalogTitle")}
-            className="absolute inset-x-3 bottom-20 z-20 max-h-[52%] overflow-y-auto rounded-2xl border border-white/15 bg-stage-bar/85 p-3 text-white shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-20 sm:max-h-none sm:w-80"
+            className="absolute inset-x-3 bottom-20 z-20 max-h-[52%] overflow-y-auto rounded-2xl border border-white/15 bg-stage-bar/85 p-3 text-white shadow-overlay backdrop-blur-glass-xl sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-20 sm:max-h-none sm:w-80"
           >
             <div className="flex items-center justify-between gap-3 px-1">
               <p className="font-display text-sm font-semibold">
                 {t("catalogTitle")}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="stage-ghost"
+                size="icon"
                 onClick={() => setCatalogOpen(false)}
                 aria-label={t("close")}
-                className="grid size-11 shrink-0 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                className="size-11 shrink-0 text-white/80 hover:bg-white/10 hover:text-white lg:size-11"
               >
                 <X className="size-4" aria-hidden />
-              </button>
+              </Button>
             </div>
 
             <div className="mt-1 flex flex-wrap gap-1.5 px-1">
-              <button
-                type="button"
+              <Chip
+                tone="stage"
+                selected={kind === null}
                 onClick={() => setKind(null)}
-                aria-pressed={kind === null}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium transition-colors sm:min-h-9",
+                  "min-h-11 px-3 transition-colors sm:min-h-9",
                   kind === null
-                    ? "border-white bg-white text-stage-panel"
-                    : "border-white/20 text-white/75 hover:bg-white/10 hover:text-white",
+                    ? "border-white bg-white text-stage-panel hover:bg-white"
+                    : "border-white/20 bg-transparent text-white/75 hover:bg-white/10 hover:text-white",
                 )}
               >
                 {t("filterAll")}
-              </button>
+              </Chip>
               {PRESENT_KINDS.map((item) => (
-                <button
+                <Chip
                   key={item}
-                  type="button"
+                  tone="stage"
+                  selected={kind === item}
                   onClick={() => setKind(item === kind ? null : item)}
-                  aria-pressed={kind === item}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium transition-colors sm:min-h-9",
+                    "min-h-11 px-3 transition-colors sm:min-h-9",
                     kind === item
-                      ? "border-white bg-white text-stage-panel"
-                      : "border-white/20 text-white/75 hover:bg-white/10 hover:text-white",
+                      ? "border-white bg-white text-stage-panel hover:bg-white"
+                      : "border-white/20 bg-transparent text-white/75 hover:bg-white/10 hover:text-white",
                   )}
                 >
                   {t(`kind.${item}`)}
-                </button>
+                </Chip>
               ))}
             </div>
 
@@ -509,35 +513,33 @@ export function SkyMap() {
           {/* Bộ lọc nhóm. Nút "tất cả" đứng đầu và là mặc định — vào trang
             lần đầu thì thấy hết, không phải chọn gì mới thấy gì. */}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="button"
+            <Chip
+              selected={kind === null}
               onClick={() => setKind(null)}
-              aria-pressed={kind === null}
               className={cn(
-                "max-lg:min-h-11 inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
+                "min-h-10 px-3 py-1 transition-colors lg:min-h-0",
                 kind === null
-                  ? "border-accent bg-accent/10 text-foreground"
-                  : "text-muted-foreground hover:border-accent/60 hover:text-foreground",
+                  ? "border-accent bg-accent/10 text-foreground hover:border-accent"
+                  : "bg-transparent text-muted-foreground hover:border-accent/60 hover:text-foreground",
               )}
             >
               {t("filterAll")}
-            </button>
+            </Chip>
 
             {PRESENT_KINDS.map((item) => (
-              <button
+              <Chip
                 key={item}
-                type="button"
+                selected={kind === item}
                 onClick={() => setKind(item === kind ? null : item)}
-                aria-pressed={kind === item}
                 className={cn(
-                  "max-lg:min-h-11 inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
+                  "min-h-10 px-3 py-1 transition-colors lg:min-h-0",
                   kind === item
-                    ? "border-accent bg-accent/10 text-foreground"
-                    : "text-muted-foreground hover:border-accent/60 hover:text-foreground",
+                    ? "border-accent bg-accent/10 text-foreground hover:border-accent"
+                    : "bg-transparent text-muted-foreground hover:border-accent/60 hover:text-foreground",
                 )}
               >
                 {t(`kind.${item}`)}
-              </button>
+              </Chip>
             ))}
           </div>
 
@@ -571,7 +573,7 @@ export function SkyMap() {
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
 
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-meta text-white/90 backdrop-blur-sm">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-meta text-white/90 backdrop-blur-glass-sm">
                         <span aria-hidden>{visibility.emoji}</span>
                         {locale === "en"
                           ? visibility.labelEn
@@ -722,7 +724,7 @@ function SurveySwitcher({
                     ? "bg-white text-stage-panel"
                     : "text-white/70 hover:bg-white/10 hover:text-white"
                   : selected
-                    ? "bg-primary text-primary-foreground shadow-sm"
+                    ? "bg-primary text-primary-foreground shadow-raised"
                     : "text-muted-foreground hover:bg-background hover:text-foreground",
               )}
             >

@@ -161,7 +161,7 @@ export async function ScaleRail() {
                       />
                       <span
                         aria-hidden
-                        className="mt-2.5 text-[22px] leading-none"
+                        className="mt-2.5 text-[1.375rem] leading-none"
                       >
                         {node.icon}
                       </span>

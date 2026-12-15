@@ -157,7 +157,7 @@ export function SiteHeader({
            thường và desktop inset = 0, không đổi hình. */
         style={{ paddingTop: "env(safe-area-inset-top)" }}
         className={cn(
-          "sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow,color] duration-300",
+          "sticky top-0 z-header w-full transition-[background-color,border-color,box-shadow,color] duration-300",
           /* Nền `space-900` ở giao diện SÁNG, trong suốt ở giao diện tối.
 
              Header là `sticky` nên nó chiếm chỗ trong luồng: hero bắt đầu
@@ -171,7 +171,7 @@ export function SiteHeader({
              `top-[49%]` theo chiều cao hero, thêm đệm là lệch hàng chip. */
           onDark
             ? "nav-on-dark border-b border-transparent bg-space-900 text-white dark:bg-transparent"
-            : "glass-bar shadow-sm",
+            : "glass-bar shadow-raised",
         )}
       >
         <div className="container-page flex h-16 min-w-0 items-center gap-2 sm:gap-4 max-lg:short-screen:h-12 lg:h-20">

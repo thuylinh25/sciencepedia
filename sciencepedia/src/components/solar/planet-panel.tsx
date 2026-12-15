@@ -117,7 +117,7 @@ export function PlanetPanel({
                thanh điều khiển của hai đời bố cục trước (kiểm toán L-4)
                và nút đóng ~28px của nó (H-1) biến mất cùng tấm trượt —
                sheet đóng bằng kéo xuống quá peek hoặc chọn rỗng. */
-            className="absolute top-4 left-4 w-[min(22rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-black/55 text-white backdrop-blur-xl max-lg:hidden"
+            className="absolute top-4 left-4 w-[min(22rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-black/55 text-white backdrop-blur-glass-xl max-lg:hidden"
           >
             <div
               className="h-1.5 w-full"
@@ -136,7 +136,7 @@ export function PlanetPanel({
                   type="button"
                   onClick={onClose}
                   className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
-                  aria-label="Đóng"
+                  aria-label={tCommon("close")}
                 >
                   <X className="size-4" />
                 </button>
