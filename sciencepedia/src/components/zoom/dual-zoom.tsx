@@ -152,7 +152,7 @@ function DualPanel({
         <div className="font-display text-2xl font-bold text-white sm:text-[28px]">
           {name}
         </div>
-        <div className="mt-0.5 text-panel text-slate-300/90">
+        <div className="mt-0.5 text-panel text-stage-dim/90">
           {locale === "en" ? stop.captionEn : stop.caption}
         </div>
         <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[15px] font-extrabold text-white">
@@ -177,12 +177,12 @@ function DualSpine({ state }: { state: DualState }) {
         <HumanFigure className="h-9 w-5 lg:h-[52px] lg:w-[30px]" />
         <div className="text-xs leading-tight font-bold text-amber-100 lg:text-meta">
           {t("humanAnchor")}
-          <small className="block font-medium text-slate-400">
+          <small className="block font-medium text-stage-faint">
             {t("humanStart")}
           </small>
         </div>
       </div>
-      <div className="ml-auto text-right text-meta leading-snug text-slate-400 lg:hidden">
+      <div className="ml-auto text-right text-meta leading-snug text-stage-faint lg:hidden">
         {t.rich("scaleNote", {
           top: () => <PowerOfTen exp={27} />,
           bottom: () => <PowerOfTen exp={-18} />,
@@ -194,7 +194,7 @@ function DualSpine({ state }: { state: DualState }) {
         {ticks.map((exp) => (
           <div
             key={exp}
-            className="absolute right-0 left-0 flex -translate-y-1/2 items-center text-meta font-semibold text-slate-500"
+            className="absolute right-0 left-0 flex -translate-y-1/2 items-center text-meta font-semibold text-stage-ghost"
             style={{ top: `${pct(exp)}%` }}
           >
             <i className="mx-auto h-[1.5px] w-[7px] bg-white/35" />

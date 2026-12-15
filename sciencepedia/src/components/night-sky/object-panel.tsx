@@ -408,7 +408,7 @@ export function ObjectPanel({
               aria-pressed={isFavorite ?? false}
               aria-label={isFavorite ? t("favoriteRemove") : t("favoriteAdd")}
               title={isFavorite ? t("favoriteRemove") : t("favoriteAdd")}
-              className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <Star
                 className={

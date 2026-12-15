@@ -215,7 +215,7 @@ export function KuiperBelt({
           distanceFactor={60}
           zIndexRange={[6, 0]}
         >
-          <span className="rounded-full bg-slate-900/70 px-2 py-0.5 text-[10px] whitespace-nowrap text-slate-300">
+          <span className="rounded-full bg-stage-panel/70 px-2 py-0.5 text-meta whitespace-nowrap text-stage-dim">
             {locale === "en" ? KUIPER_BELT.nameEn : KUIPER_BELT.name}
           </span>
         </Html>
@@ -266,7 +266,7 @@ export function OortShell({
           distanceFactor={60}
           zIndexRange={[6, 0]}
         >
-          <span className="rounded-full bg-slate-900/70 px-2 py-0.5 text-[10px] whitespace-nowrap text-slate-300">
+          <span className="rounded-full bg-stage-panel/70 px-2 py-0.5 text-meta whitespace-nowrap text-stage-dim">
             {locale === "en" ? OORT_CLOUD.nameEn : OORT_CLOUD.name} ·{" "}
             {OORT_CLOUD.innerAu.toLocaleString(locale)}–
             {OORT_CLOUD.outerAu.toLocaleString(locale)} AU

@@ -152,7 +152,7 @@ export function TimeMachineBar({
           {/* Điểm rẽ */}
           <div
             aria-hidden
-            className="absolute top-1/2 size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-300 bg-[#0f172a]"
+            className="absolute top-1/2 size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-300 bg-stage-panel"
             style={{ left: `${forkPct}%` }}
           />
           {/* Núm kéo */}

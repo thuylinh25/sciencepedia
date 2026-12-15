@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from "react";
+import { useTranslations } from "next-intl";
+import { Loader2, Maximize, Minimize, RotateCcw, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export { PANEL } from "@/components/human-atlas/panel";
 export { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
@@ -52,13 +60,23 @@ export const BOTTOM_BAR_PANEL =
 export const FLOATING_TRAY =
   "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85 lg:bottom-4";
 
+/**
+ * Cổng kiểm tra DUY NHẤT cho mọi sân khấu three.js (TOOL-06): kiểm tra
+ * đúng `webgl2` vì three 0.180 bỏ WebGL1 — bản cũ tạo context `webgl`
+ * nên máy chỉ có WebGL1 qua cổng rồi Canvas mới hỏng thành trang
+ * trắng, không fallback. Nay máy ấy nhận khối báo lỗi trung thực của
+ * từng trang (nhãn đã ghi rõ WebGL2). Context kiểm tra được giải
+ * phóng ngay bằng `WEBGL_lose_context`: trình duyệt di động giới hạn
+ * số context sống, một context kiểm tra rò rỉ là một cảnh thật bị giết
+ * oan về sau.
+ */
 export function supportsWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
+    const gl = canvas.getContext("webgl2");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -189,4 +207,277 @@ export function SceneLoadOverlay({
 /** Gộp lớp tuỳ chọn vào lớp nền của kit — tiện cho các thẻ panel. */
 export function panelDark(extra?: string): string {
   return cn(PANEL_DARK, extra);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Gợi ý cử chỉ dùng chung (TOOL-08)                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Pill gợi ý cử chỉ cho sân khấu 3D: trước đây 7/12 công cụ không có
+ * gợi ý xoay/chụm nào (Hệ Mặt Trời/Ngân Hà/Vũ trụ chỉ có dòng phụ ẩn
+ * dưới `sm` — đúng nhóm cảm ứng cần nó nhất lại không thấy). Mẫu theo
+ * các hint đã có (bầu trời đêm, Zoom): tách chữ theo loại con trỏ,
+ * tự tắt sau tương tác đầu tiên ngoài pill, và nhớ đã xem theo từng
+ * công cụ trong localStorage để không làm phiền lần sau. Nút đóng có
+ * vùng chạm 44px bằng hộp giả `after:-inset-2.5` quanh icon 24px —
+ * pill giữ mỏng mà vẫn đạt sàn chạm.
+ *
+ * `variant="select"` cho cảnh chạm/bấm chọn được đối tượng;
+ * `"rotate"` cho cảnh chỉ xoay/phóng (Khí hậu, Phòng phản ứng, nguyên
+ * tử) — không hứa thao tác chọn mà cảnh không có.
+ */
+export function GestureHint({
+  storageKey,
+  variant = "select",
+  className,
+}: {
+  /** Định danh công cụ, vd "solar" — khoá nhớ đã xem riêng từng nơi. */
+  storageKey: string;
+  variant?: "select" | "rotate";
+  className?: string;
+}) {
+  const t = useTranslations("common");
+  const [visible, setVisible] = useState(false);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const key = `sciencepedia:hint:${storageKey}`;
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(key) !== "1") setVisible(true);
+    } catch {
+      // localStorage bị chặn (cửa sổ riêng tư): cứ hiện, đóng tay được.
+      setVisible(true);
+    }
+  }, [key]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const dismiss = () => {
+      setVisible(false);
+      try {
+        window.localStorage.setItem(key, "1");
+      } catch {
+        // Không nhớ được thì lần sau hiện lại — không phải lỗi.
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (pillRef.current?.contains(event.target as Node)) return;
+      dismiss();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => window.removeEventListener("pointerdown", onPointerDown, true);
+  }, [visible, key]);
+
+  if (!visible) return null;
+
+  const touchKey =
+    variant === "select" ? "gestureHintTouch" : "gestureHintTouchRotate";
+  const fineKey =
+    variant === "select" ? "gestureHintFine" : "gestureHintFineRotate";
+
+  return (
+    <div
+      ref={pillRef}
+      data-chrome
+      className={cn(
+        "absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/55 py-1 pr-1.5 pl-3.5 text-xs whitespace-nowrap text-white/85 shadow-lg backdrop-blur-md",
+        className,
+      )}
+    >
+      <span className="[@media(pointer:fine)]:hidden">{t(touchKey)}</span>
+      <span className="hidden [@media(pointer:fine)]:inline">{t(fineKey)}</span>
+      <button
+        type="button"
+        aria-label={t("dismissHint")}
+        onClick={() => {
+          setVisible(false);
+          try {
+            window.localStorage.setItem(key, "1");
+          } catch {
+            // Như trên: không nhớ được cũng không sao.
+          }
+        }}
+        className="relative grid size-6 shrink-0 place-items-center rounded-full text-white/70 transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70"
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Nút sân khấu dùng chung (TOOL-09)                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Nút icon kính trên sân khấu tối — một hình dạng duy nhất cho toàn
+ * màn hình/đặt lại góc nhìn ở mọi công cụ, thay mỗi trang tự pha
+ * (kính white/10 ở Hệ Mặt Trời, pill ở Ngân Hà, nút chữ ở Phòng phản
+ * ứng…). Sàn chạm 44px dưới lg, 40px từ lg — cùng tầng với
+ * `ui/button` cỡ icon.
+ */
+export function StageIconButton({
+  label,
+  className,
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={cn(
+        "grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-40 lg:size-10",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Nút toàn màn hình sân khấu (dùng với `useStageFullscreen`). */
+export function StageFullscreenButton({
+  isFullscreen,
+  onToggle,
+  className,
+}: {
+  isFullscreen: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  const t = useTranslations("common");
+  return (
+    <StageIconButton
+      label={t(isFullscreen ? "exitFullscreen" : "fullscreen")}
+      onClick={onToggle}
+      className={className}
+    >
+      {isFullscreen ? (
+        <Minimize className="size-4" aria-hidden />
+      ) : (
+        <Maximize className="size-4" aria-hidden />
+      )}
+    </StageIconButton>
+  );
+}
+
+/** Nút đặt lại góc nhìn — lối về khi lạc camera ở mọi sân khấu 3D. */
+export function StageResetButton({
+  onReset,
+  label,
+  className,
+}: {
+  onReset: () => void;
+  /** Nhãn riêng của trang nếu có (vd `solar.reset`); mặc định common. */
+  label?: string;
+  className?: string;
+}) {
+  const t = useTranslations("common");
+  return (
+    <StageIconButton
+      label={label ?? t("resetView")}
+      onClick={onReset}
+      className={className}
+    >
+      <RotateCcw className="size-4" aria-hidden />
+    </StageIconButton>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Mất WebGL context (TOOL-17)                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Lớp bảo vệ mất WebGL context dùng chung: trước đây chỉ Human Atlas
+ * nghe `webglcontextlost` — mọi cảnh R3F còn lại đóng băng/trắng lặng
+ * khi hệ điều hành thu hồi context (nhiều tab, nhiều canvas như hub/
+ * Zoom, máy yếu). Bọc quanh cảnh: nghe sự kiện trên canvas thật bên
+ * trong (tìm qua MutationObserver vì canvas do R3F dựng sau), hiện
+ * lớp phủ trung thực + nút dựng lại cảnh (đổi key remount toàn bộ
+ * cây con → context mới). `preventDefault` trên sự kiện lost cho phép
+ * trình duyệt tự khôi phục; nếu nó khôi phục được (`restored`) lớp
+ * phủ tự rút, người dùng không phải làm gì.
+ */
+export function ContextLostGuard({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const t = useTranslations("common");
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [lost, setLost] = useState(false);
+  const [epoch, setEpoch] = useState(0);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    let canvas: HTMLCanvasElement | null = null;
+
+    const onLost = (event: Event) => {
+      // Cho phép khôi phục: không preventDefault thì context chết hẳn.
+      event.preventDefault();
+      setLost(true);
+    };
+    const onRestored = () => setLost(false);
+
+    const attach = () => {
+      const next = wrap.querySelector("canvas");
+      if (next === canvas) return;
+      canvas?.removeEventListener("webglcontextlost", onLost);
+      canvas?.removeEventListener("webglcontextrestored", onRestored);
+      canvas = next;
+      canvas?.addEventListener("webglcontextlost", onLost);
+      canvas?.addEventListener("webglcontextrestored", onRestored);
+    };
+    attach();
+    const observer = new MutationObserver(attach);
+    observer.observe(wrap, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      canvas?.removeEventListener("webglcontextlost", onLost);
+      canvas?.removeEventListener("webglcontextrestored", onRestored);
+    };
+  }, [epoch]);
+
+  return (
+    <div ref={wrapRef} className={cn("relative h-full w-full", className)}>
+      <div key={epoch} className="h-full w-full">
+        {children}
+      </div>
+      {lost && (
+        <div
+          role="alert"
+          className="absolute inset-0 z-30 grid place-items-center bg-black/60 px-6 backdrop-blur-sm"
+        >
+          <div className="max-w-sm text-center">
+            <p className="text-sm font-semibold text-white">
+              {t("contextLost")}
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+              {t("contextLostHint")}
+            </p>
+            <Button
+              type="button"
+              variant="stage"
+              onClick={() => {
+                setLost(false);
+                setEpoch((n) => n + 1);
+              }}
+              className="mt-4 gap-2 px-4 text-sm font-semibold"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              {t("reloadScene")}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

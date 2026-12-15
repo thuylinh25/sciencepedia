@@ -3,6 +3,7 @@
 import { Suspense, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -250,6 +251,7 @@ export function ModelScene({
   framing: ModelFraming;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
+  const lowPower = useLowPower();
   const [bounds, setBounds] = useState<PartBoundsMap>({});
 
   return (
@@ -261,7 +263,7 @@ export function ModelScene({
           near: framing.camera.near,
           far: framing.camera.far,
         }}
-        dpr={[1, 2]}
+        dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}
         onPointerMissed={() => onSelect(null)}
       >

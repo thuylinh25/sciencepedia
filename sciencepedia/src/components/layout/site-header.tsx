@@ -179,7 +179,7 @@ export function SiteHeader({
               dưới sm (tab dưới đã có tab Tìm kiếm) — xem UserMenu. */}
           <Link
             href="/"
-            className="-m-1 shrink-0 p-1"
+            className="-m-1 inline-flex min-h-11 shrink-0 items-center p-1"
             aria-label="Sciencepedia"
           >
             <Logo tone={onDark ? "onDark" : "auto"} />

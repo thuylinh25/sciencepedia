@@ -10,6 +10,7 @@ import {
   type ChemElement,
 } from "@/lib/periodic-table/elements";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 import { PeriodicMap } from "./periodic-map";
 import { Placeholder, Tile } from "./periodic-tile";
 import { useRovingGrid } from "./use-roving-grid";
@@ -102,6 +103,10 @@ export function PeriodicGrid({
   // danh mục), không theo hình học bảng.
   const listRef = useRef<HTMLDivElement>(null);
   const [listActive, setListActive] = useState(selectedNumber ?? 1);
+  // TOOL-13: điện thoại (<sm) chọn được bản đồ chụm/kéo để giữ cấu
+  // trúc bảng 18 cột (chu kỳ/nhóm) thay vì chỉ danh sách theo danh
+  // mục. Mặc định vẫn danh sách — ô chạm lớn, đọc tên dễ.
+  const [mobileView, setMobileView] = useState<"list" | "map">("list");
 
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: "repeat(18, minmax(0, 1fr))",
@@ -117,10 +122,35 @@ export function PeriodicGrid({
 
   return (
     <>
+      {/* Chọn cách xem trên điện thoại (TOOL-13) */}
+      <div
+        className="flex pb-3 sm:hidden"
+        role="group"
+        aria-label={t("viewLabel")}
+      >
+        <div className="inline-flex gap-1.5">
+          {(
+            [
+              { key: "list", label: t("viewList") },
+              { key: "map", label: t("viewMap") },
+            ] as const
+          ).map((item) => (
+            <Chip
+              key={item.key}
+              selected={mobileView === item.key}
+              onClick={() => setMobileView(item.key)}
+              className="px-3.5"
+            >
+              {item.label}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
       {/* Di động (< sm): chip nhảy nhóm + các mục theo danh mục */}
       <div
         ref={listRef}
-        className="sm:hidden"
+        className={mobileView === "map" ? "hidden" : "sm:hidden"}
         onFocus={(ev) => {
           const num = Number((ev.target as HTMLElement).dataset?.number);
           if (num) setListActive(num);
@@ -194,6 +224,9 @@ export function PeriodicGrid({
       selectedNumber={selectedNumber}
       compareNumbers={compareNumbers}
       onSelect={onSelect}
+      className={
+        mobileView === "map" ? "block xl:hidden" : "hidden sm:block xl:hidden"
+      }
     />
 
     <div className="hidden xl:block">

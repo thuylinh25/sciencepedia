@@ -21,7 +21,7 @@ const AladinCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="absolute inset-0 grid place-items-center bg-[#04060e]">
+      <div className="absolute inset-0 grid place-items-center bg-stage-void">
         <Loader2 className="size-5 animate-spin text-white/60" />
       </div>
     ),
@@ -193,7 +193,7 @@ export function AladinViewer({
         // thành `position: fixed`; một stacking context riêng sẽ nhốt nó lại
         // trong thẻ này và các thẻ đứng sau trong lưới sẽ vẽ đè lên.
         // Xem quy tắc `.aladin-fullscreen` trong `globals.css`.
-        "relative w-full overflow-hidden rounded-2xl border bg-[#04060e]",
+        "relative w-full overflow-hidden rounded-2xl border bg-stage-void",
         // Đánh dấu để CSS ép khung toàn màn hình về vuông — đĩa hành tinh là
         // hình tròn, khung bẹt thì cụt hai cực. Xem `.aladin-body-view`.
         view.planetary && "aladin-body-view",

@@ -9,8 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  Maximize,
-  Minimize,
   Pause,
   Play,
   Rocket,
@@ -42,8 +40,12 @@ import {
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { ObjectListboxPanel } from "@/components/tools/object-listbox";
-import { Button } from "@/components/ui/button";
-import { useWebGLSupport } from "@/components/tools/shell-kit";
+import {
+  ContextLostGuard,
+  GestureHint,
+  StageFullscreenButton,
+  useWebGLSupport,
+} from "@/components/tools/shell-kit";
 import { Link } from "@/i18n/navigation";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -57,6 +59,18 @@ import {
 import { Label } from "@/components/ui/label";
 import type { UniverseSettings } from "@/components/universe/universe-scene";
 
+function UniverseSceneFallback() {
+  const t = useTranslations("solar");
+  return (
+    <div className="grid h-full w-full place-items-center bg-stage-abyss">
+      <span className="flex items-center gap-3 text-sm text-white/70">
+        <Loader2 className="size-4 animate-spin" />
+        {t("loading")}
+      </span>
+    </div>
+  );
+}
+
 const UniverseScene = dynamic(
   () =>
     import("@/components/universe/universe-scene").then(
@@ -64,14 +78,7 @@ const UniverseScene = dynamic(
     ),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#02030a]">
-        <span className="flex items-center gap-3 text-sm text-white/70">
-          <Loader2 className="size-4 animate-spin" />
-          Đang tải mô hình 3D…
-        </span>
-      </div>
-    ),
+    loading: () => <UniverseSceneFallback />,
   },
 );
 
@@ -246,27 +253,29 @@ export function Universe() {
         <StageFrame
           ref={frameRef}
           isFullscreen={isFullscreen}
-          className="bg-[#02030a] text-slate-100"
+          className="bg-stage-abyss text-stage-fg"
         >
           {webgl === null ? (
             <div className="grid h-full place-items-center text-sm text-white/70">
               <Loader2 className="size-5 animate-spin" />
             </div>
           ) : (
-            <UniverseScene
-              key={sceneKey}
-              settings={settings}
-              locale={locale}
-              onSelect={setSelectedId}
-              journey={{
-                active: journey.active,
-                step: journey.step,
-                paused: journey.paused,
-                reducedMotion,
-                onAdvance: () => dispatchJourney({ type: "advance" }),
-                onUserDrag: () => dispatchJourney({ type: "user-drag" }),
-              }}
-            />
+            <ContextLostGuard>
+              <UniverseScene
+                key={sceneKey}
+                settings={settings}
+                locale={locale}
+                onSelect={setSelectedId}
+                journey={{
+                  active: journey.active,
+                  step: journey.step,
+                  paused: journey.paused,
+                  reducedMotion,
+                  onAdvance: () => dispatchJourney({ type: "advance" }),
+                  onUserDrag: () => dispatchJourney({ type: "user-drag" }),
+                }}
+              />
+            </ContextLostGuard>
           )}
 
           {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
@@ -276,14 +285,14 @@ export function Universe() {
             nhãn trung thực phải còn nhìn thấy cả khi ẩn giao diện và
             cả trên điện thoại (trước đây nó nằm trong thẻ mô hình bị
             ẩn dưới md và mờ theo chrome). */}
-          <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+          <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
-            <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:fine)]:sm:block">
+            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
               {t("subtitle")}
             </p>
-            <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:coarse)]:sm:block">
+            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
               {t("subtitleTouch")}
             </p>
             <p className="mt-1 text-xs font-medium text-amber-300">
@@ -307,22 +316,12 @@ export function Universe() {
 
           {/* Nút toàn màn hình góc trên-phải — đúng công thức Hệ Mặt
             Trời (kính white/10, 44px dưới lg). */}
-          <Button
-            type="button"
-            size="icon"
-            variant="secondary"
-            onClick={toggleFullscreen}
-            aria-label={
-              isFullscreen ? tSolar("exitFullscreen") : tSolar("fullscreen")
-            }
-            className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20 sm:top-4 sm:right-4"
-          >
-            {isFullscreen ? (
-              <Minimize className="size-4" />
-            ) : (
-              <Maximize className="size-4" />
-            )}
-          </Button>
+          <StageFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={toggleFullscreen}
+            className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
+          />
+          <GestureHint storageKey="universe" />
 
           {/* --------------------------------------------- Đây là mô hình gì
             Câu hỏi đầu tiên người xem đặt ra là "đang nhìn cái gì đây". Không
@@ -375,7 +374,7 @@ export function Universe() {
 
               {settings.scientific && (
                 <li className="flex items-center gap-2">
-                  <span className="size-2 shrink-0 rounded-full border border-slate-400/70" />
+                  <span className="size-2 shrink-0 rounded-full border border-stage-faint/70" />
                   <span className="text-white/75">{t("legendVoid")}</span>
                 </li>
               )}
@@ -505,7 +504,7 @@ export function Universe() {
                   type="button"
                   onClick={() => setSelectedId(null)}
                   aria-label={tSolar("reset")}
-                  className="relative shrink-0 rounded-full p-1 text-white/60 after:absolute after:-inset-2 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
+                  className="relative shrink-0 rounded-full p-1 text-white/60 after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
                 >
                   ✕
                 </button>
@@ -545,7 +544,7 @@ export function Universe() {
           <GlassPill
             label={t("controlsLabel")}
             className={cn(
-              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-[#0D1730]/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
+              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-stage-bar/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
               selected && "max-lg:bottom-[5.25rem]",
             )}
           >
@@ -602,7 +601,7 @@ export function Universe() {
             <div className="flex min-w-[7rem] flex-1 items-center gap-2.5 sm:flex-none">
               <Label
                 htmlFor="universe-speed"
-                className="sr-only text-xs whitespace-nowrap text-slate-300 sm:not-sr-only"
+                className="sr-only text-xs whitespace-nowrap text-stage-dim sm:not-sr-only"
               >
                 {tSolar("speed")}
               </Label>
@@ -617,7 +616,7 @@ export function Universe() {
                 }
                 className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
               />
-              <span className="w-9 shrink-0 font-mono text-xs text-slate-300">
+              <span className="w-9 shrink-0 font-mono text-xs text-stage-dim">
                 {settings.speed.toFixed(1)}×
               </span>
             </div>
@@ -653,7 +652,7 @@ export function Universe() {
                 />
                 <Label
                   htmlFor="universe-filaments"
-                  className="text-xs whitespace-nowrap text-slate-200"
+                  className="text-xs whitespace-nowrap text-stage-soft"
                 >
                   {t("showFilaments")}
                 </Label>
@@ -667,7 +666,7 @@ export function Universe() {
                 />
                 <Label
                   htmlFor="universe-scientific"
-                  className="text-xs whitespace-nowrap text-slate-200"
+                  className="text-xs whitespace-nowrap text-stage-soft"
                 >
                   {t("scientificMode")}
                 </Label>
@@ -681,7 +680,7 @@ export function Universe() {
                 />
                 <Label
                   htmlFor="universe-scales"
-                  className="text-xs whitespace-nowrap text-slate-200"
+                  className="text-xs whitespace-nowrap text-stage-soft"
                 >
                   {t("showScales")}
                 </Label>
@@ -753,7 +752,7 @@ export function Universe() {
             className="mt-3 h-1 w-full cursor-pointer appearance-none rounded-full bg-muted accent-[var(--color-accent)]"
           />
 
-          <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
+          <div className="mt-2 flex justify-between text-meta text-muted-foreground">
             {SCALE_STEPS.map((step, i) => (
               <span
                 key={step.mly}

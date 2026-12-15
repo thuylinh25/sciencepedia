@@ -116,7 +116,7 @@ export async function ScaleRail() {
               hàng ở dưới. */}
           <div
             aria-hidden
-            className="absolute top-[9px] right-[2%] left-[2%] hidden h-[2px] rounded bg-gradient-to-r from-[#a78bfa] via-[#38bdf8] to-[#f472b6] opacity-55 sm:block"
+            className="absolute top-[9px] right-[2%] left-[2%] hidden h-[2px] rounded bg-gradient-to-r from-stage-violet via-[#38bdf8] to-[#f472b6] opacity-55 sm:block"
           />
           <ol className="relative flex flex-col gap-y-6 sm:flex-row">
             {ROWS.map((row) => (

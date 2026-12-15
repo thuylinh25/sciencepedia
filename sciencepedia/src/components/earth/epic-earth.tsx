@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   AlertTriangle,
@@ -11,6 +11,9 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
+
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { Button } from "@/components/ui/button";
 
 /**
  * Trái Đất toàn cảnh từ camera EPIC trên vệ tinh DSCOVR.
@@ -249,11 +252,18 @@ function preload(url: string): Promise<void> {
 }
 
 export function EpicEarth({ locale = "vi" }: { locale?: string }) {
+  const reducedMotion = usePrefersReducedMotion();
   const [status, setStatus] = useState<Status>("loading");
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  // TOOL-14: Save-Data — chỉ nạp khung đầu, phần còn lại (~3 MB) chỉ
+  // tải khi người đọc bấm phát/tua. `loaded` là tập khung đã nạp;
+  // khung chưa nạp không vào DOM nên trình duyệt không tự tải.
+  const [saveData, setSaveData] = useState(false);
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(new Set());
+  const loadedRef = useRef<ReadonlySet<number>>(new Set());
   // Đã nạp đủ mọi khung vào bộ nhớ đệm hay chưa. Khung đầu hiện ngay
   // khi nó tải xong (xem hiệu ứng tải dữ liệu); vòng quay chỉ bắt đầu
   // khi cờ này bật, để không có khung trắng giữa vòng quay.
@@ -306,9 +316,24 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
         setFrames(built);
         setIndex(0);
         setStatus("ready");
+        loadedRef.current = new Set([0]);
+        setLoaded(loadedRef.current);
+
+        const connection = (
+          navigator as Navigator & { connection?: { saveData?: boolean } }
+        ).connection;
+        if (connection?.saveData) {
+          // Tiết kiệm dữ liệu: dừng ở khung đầu, không nạp nền cả
+          // loạt. Bấm phát/tua mới nạp tiếp (loadRest/ensureFrame).
+          setSaveData(true);
+          setPlaying(false);
+          return;
+        }
 
         await Promise.all(built.slice(1).map((frame) => preload(frame.url)));
         if (cancelled) return;
+        loadedRef.current = new Set(built.map((_, i) => i));
+        setLoaded(loadedRef.current);
         setAllLoaded(true);
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
@@ -325,6 +350,12 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
     };
   }, [attempt]);
 
+  // Giảm chuyển động: mở ở trạng thái dừng (TOOL-14) — vòng khung tự
+  // chạy là chuyển động không được yêu cầu; bấm phát vẫn chạy được.
+  useEffect(() => {
+    if (reducedMotion) setPlaying(false);
+  }, [reducedMotion]);
+
   // ---------------------------------------------------------- Chạy khung hình
   useEffect(() => {
     if (status !== "ready" || !playing || !allLoaded || frames.length < 2)
@@ -337,19 +368,51 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
     return () => window.clearInterval(timer);
   }, [status, playing, allLoaded, frames.length]);
 
+  /** Nạp một khung theo yêu cầu (tua/bước khi Save-Data). */
+  const ensureFrame = useCallback(
+    async (target: number) => {
+      if (loadedRef.current.has(target) || !frames[target]) return;
+      await preload(frames[target].url);
+      loadedRef.current = new Set(loadedRef.current).add(target);
+      setLoaded(loadedRef.current);
+      if (loadedRef.current.size >= frames.length) setAllLoaded(true);
+    },
+    [frames],
+  );
+
+  /** Nạp toàn bộ khung còn lại — chỉ khi người đọc bấm phát. */
+  const loadRest = useCallback(async () => {
+    const missing = frames
+      .map((frame, i) => ({ frame, i }))
+      .filter(({ i }) => !loadedRef.current.has(i));
+    await Promise.all(missing.map(({ frame }) => preload(frame.url)));
+    loadedRef.current = new Set(frames.map((_, i) => i));
+    setLoaded(loadedRef.current);
+    setAllLoaded(true);
+  }, [frames]);
+
   const step = useCallback(
     (delta: number) => {
-      setIndex((i) =>
-        frames.length === 0 ? i : (i + delta + frames.length) % frames.length,
-      );
+      if (frames.length === 0) return;
+      const target = (index + delta + frames.length) % frames.length;
+      void ensureFrame(target).then(() => setIndex(target));
     },
-    [frames.length],
+    [frames.length, index, ensureFrame],
   );
+
+  const togglePlay = useCallback(() => {
+    if (!playing && !allLoaded) {
+      // Phát khi chưa nạp đủ (Save-Data): nạp nốt rồi mới chạy vòng.
+      void loadRest().then(() => setPlaying(true));
+      return;
+    }
+    setPlaying((value) => !value);
+  }, [playing, allLoaded, loadRest]);
 
   const current = frames[index];
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a1730] via-[#050a18] to-[#02030a] p-6 sm:p-8">
+    <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a1730] via-[#050a18] to-stage-abyss p-6 sm:p-8">
       <header className="max-w-2xl">
         {/* Không còn h2 ở đây (quét mobile 2026-12-08, L9): nó lặp nguyên
             văn H1 của trang ("Trái Đất nhìn từ điểm L1") ngay dưới đoạn mở
@@ -377,7 +440,8 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
 
             <div className="relative size-full overflow-hidden rounded-full shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 motion-safe:animate-[epic-float_11s_ease-in-out_infinite]">
               {status === "ready" &&
-                frames.map((frame, i) => (
+                frames.map((frame, i) =>
+                  !loaded.has(i) ? null : (
                   /*
                    * Mọi khung cùng nằm trong DOM, chỉ đổi độ mờ. Đổi `src`
                    * của một thẻ ảnh duy nhất sẽ có một nhịp giải mã giữa hai
@@ -436,10 +500,11 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                      * lại ở hai đầu và lướt nhanh qua giữa, nên quãng nhoè
                      * ngắn đi mà tổng thời gian vẫn dài ra.
                      */
-                    className="scale-[1.36] object-cover transition-opacity duration-[1200ms] ease-in-out"
+                    className="scale-[1.36] object-cover transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none"
                     style={{ opacity: i === index ? 1 : 0 }}
                   />
-                ))}
+                  ),
+                )}
 
               {status !== "ready" && (
                 <div className="grid size-full place-items-center bg-[#040914]">
@@ -450,11 +515,22 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                     />
                   )}
                   {status === "empty" && (
-                    <p className="px-8 text-center text-sm text-white/70">
-                      {vi
-                        ? "Hiện chưa có dữ liệu hình ảnh Trái Đất."
-                        : "No Earth imagery is available right now."}
-                    </p>
+                    <div className="px-8 text-center">
+                      <p className="text-sm text-white/70">
+                        {vi
+                          ? "Hiện chưa có dữ liệu hình ảnh Trái Đất."
+                          : "No Earth imagery is available right now."}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="stage-ghost"
+                        onClick={() => setAttempt((n) => n + 1)}
+                        className="mt-3 gap-2 border border-white/20 bg-white/10 px-4 text-sm font-medium hover:bg-white/20"
+                      >
+                        <RotateCcw className="size-4" aria-hidden />
+                        {vi ? "Thử lại" : "Try again"}
+                      </Button>
+                    </div>
                   )}
                   {status === "error" && (
                     <AlertTriangle
@@ -481,14 +557,15 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                   ? "Không tải được dữ liệu từ NASA. Có thể do kết nối mạng, hoặc cổng api.nasa.gov đang giới hạn lượt truy cập (30 lượt mỗi giờ cho mỗi địa chỉ IP khi dùng khoá DEMO_KEY) — hãy thử lại sau ít phút."
                   : "Could not load data from NASA. This may be a network problem, or the api.nasa.gov gateway may be rate-limiting requests (30 per hour per IP address on the DEMO_KEY) — please try again in a few minutes."}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="stage-ghost"
                 onClick={() => setAttempt((n) => n + 1)}
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:ring-[3px] focus-visible:ring-sky-400/40 focus-visible:outline-none"
+                className="mt-4 gap-2 border border-white/20 bg-white/10 px-4 text-sm font-medium hover:bg-white/20"
               >
                 <RotateCcw className="size-4" aria-hidden />
                 {vi ? "Thử lại" : "Try again"}
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -546,7 +623,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                         : vi
                           ? "Phát"
                           : "Play",
-                      onClick: () => setPlaying((value) => !value),
+                      onClick: togglePlay,
                     },
                     {
                       key: "next",
@@ -575,6 +652,40 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                   </span>
                 )}
               </div>
+
+              {/* Tua khung hình (TOOL-14): tới thẳng giờ muốn xem thay
+                  vì bấm từng bước. Tua thì dừng vòng tự chạy. */}
+              {status === "ready" && frames.length > 1 && (
+                <div className="mt-3 flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={0}
+                    max={frames.length - 1}
+                    step={1}
+                    value={index}
+                    aria-label={
+                      vi ? "Tua khung hình theo thời gian chụp" : "Scrub frames by capture time"
+                    }
+                    onChange={(event) => {
+                      const target = Number(event.target.value);
+                      setPlaying(false);
+                      void ensureFrame(target).then(() => setIndex(target));
+                    }}
+                    className="min-h-11 w-full cursor-pointer accent-sky-300"
+                  />
+                  <span className="shrink-0 font-mono text-xs text-white/70 tabular-nums">
+                    {current ? `${formatTimeUtc(current.takenAt)} UTC` : ""}
+                  </span>
+                </div>
+              )}
+
+              {saveData && status === "ready" && !allLoaded && (
+                <p className="mt-2 text-xs leading-relaxed text-white/70">
+                  {vi
+                    ? "Chế độ tiết kiệm dữ liệu đang bật nên chỉ khung đầu được tải. Bấm phát để tải các khung còn lại (khoảng 3 MB)."
+                    : "Data saver is on, so only the first frame was loaded. Press play to load the remaining frames (about 3 MB)."}
+                </p>
+              )}
 
               {current?.caption && (
                 <p className="mt-5 text-xs leading-relaxed text-white/70">

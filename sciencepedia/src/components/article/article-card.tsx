@@ -112,7 +112,7 @@ export async function ArticleCard({
           `object-fit` cho toàn bộ lưới. */}
       <div
         className={cn(
-          "relative overflow-hidden bg-[#04060e]",
+          "relative overflow-hidden bg-stage-void",
           isHero ? "aspect-[16/10] md:aspect-auto md:w-1/2" : "aspect-[16/10]",
         )}
       >

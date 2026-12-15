@@ -5,8 +5,6 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Loader2,
-  Maximize,
-  Minimize,
   Pause,
   Play,
   Rocket,
@@ -39,8 +37,13 @@ import {
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
 import { ObjectListboxPanel } from "@/components/tools/object-listbox";
-import { useWebGLSupport } from "@/components/tools/shell-kit";
-import { Button } from "@/components/ui/button";
+import {
+  ContextLostGuard,
+  GestureHint,
+  StageFullscreenButton,
+  useWebGLSupport,
+} from "@/components/tools/shell-kit";
+import { useLowPower } from "@/lib/hooks/use-low-power";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -54,19 +57,24 @@ import type {
  * động với ssr: false, và `dynamic(..., { ssr: false })` chỉ hợp lệ trong
  * Client Component — đó là lý do lớp bọc này tồn tại.
  */
+function GalaxySceneFallback() {
+  const t = useTranslations("solar");
+  return (
+    <div className="grid h-full w-full place-items-center bg-stage-void">
+      <span className="flex items-center gap-3 text-sm text-white/70">
+        <Loader2 className="size-4 animate-spin" />
+        {t("loading")}
+      </span>
+    </div>
+  );
+}
+
 const GalaxyScene = dynamic(
   () =>
     import("@/components/galaxy/galaxy-scene").then((mod) => mod.GalaxyScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#04060e]">
-        <span className="flex items-center gap-3 text-sm text-white/70">
-          <Loader2 className="size-4 animate-spin" />
-          Đang tải mô hình 3D…
-        </span>
-      </div>
-    ),
+    loading: () => <GalaxySceneFallback />,
   },
 );
 
@@ -83,6 +91,8 @@ export function MilkyWay() {
    * của `WebGLGate`. Hệ Mặt Trời cũng giữ khối báo lỗi riêng theo đúng
    * cách này (cùng lấy `useWebGLSupport` từ shell kit). */
   const webgl = useWebGLSupport();
+  // TOOL-05: máy yếu thưa hạt + hạ DPR ở trang chính.
+  const lowPower = useLowPower();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /**
    * Mô hình LUÔN mở ra ở trạng thái đang chạy, kể cả khi người dùng bật
@@ -226,21 +236,24 @@ export function MilkyWay() {
         <StageFrame
           ref={frameRef}
           isFullscreen={isFullscreen}
-          className="bg-[#04060e] text-slate-100"
+          className="bg-stage-void text-stage-fg"
         >
           {webgl === null ? (
             <div className="grid h-full place-items-center text-sm text-white/70">
               <Loader2 className="size-5 animate-spin" />
             </div>
           ) : (
-            <GalaxyScene
-              key={sceneKey}
-              settings={settings}
-              onSelect={setSelectedId}
-              locale={locale}
-              onTourStep={setTourStep}
-              onTourEnd={() => update("tour", false)}
-            />
+            <ContextLostGuard>
+              <GalaxyScene
+                key={sceneKey}
+                settings={settings}
+                onSelect={setSelectedId}
+                locale={locale}
+                onTourStep={setTourStep}
+                onTourEnd={() => update("tour", false)}
+                lowPower={lowPower}
+              />
+            </ContextLostGuard>
           )}
 
           {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
@@ -250,14 +263,14 @@ export function MilkyWay() {
             vẫn ở lại, đúng như chip Hệ Mặt Trời. Khi chuyến bay đang
             chạy, thẻ lời dẫn chiếm phía trên nên chip rút đi. */}
           {!settings.tour && (
-            <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+            <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
               <p className="font-display text-base font-bold text-white sm:text-xl">
                 {t("title")}
               </p>
-              <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:fine)]:sm:block">
+              <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
                 {t("subtitle")}
               </p>
-              <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:coarse)]:sm:block">
+              <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
                 {t("subtitleTouch")}
               </p>
             </div>
@@ -266,22 +279,12 @@ export function MilkyWay() {
           {/* Nút toàn màn hình góc trên-phải — đúng công thức Hệ Mặt
             Trời (kính white/10, 44px dưới lg). Bảng số liệu và thẻ
             vật thể dời xuống dưới nút này để không bao giờ đè nhau. */}
-          <Button
-            type="button"
-            size="icon"
-            variant="secondary"
-            onClick={toggleFullscreen}
-            aria-label={
-              isFullscreen ? tSolar("exitFullscreen") : tSolar("fullscreen")
-            }
-            className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20 sm:top-4 sm:right-4"
-          >
-            {isFullscreen ? (
-              <Minimize className="size-4" />
-            ) : (
-              <Maximize className="size-4" />
-            )}
-          </Button>
+          <StageFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={toggleFullscreen}
+            className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
+          />
+          <GestureHint storageKey="galaxy" />
 
           {/* Chọn cấu trúc bằng bàn phím (audit P2-6): đối tượng Ngân Hà
               trước đây chỉ bấm được trên canvas. Bảng listbox này hiện
@@ -370,7 +373,7 @@ export function MilkyWay() {
                   type="button"
                   onClick={() => setSelectedId(null)}
                   aria-label={t("close")}
-                  className="shrink-0 rounded-full p-1 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                  className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   <X className="size-4" />
                 </button>
@@ -414,7 +417,7 @@ export function MilkyWay() {
           <GlassPill
             label={t("controlsLabel")}
             className={cn(
-              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-[#0D1730]/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
+              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-stage-bar/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
               selected && "max-lg:bottom-[5.25rem]",
             )}
           >
@@ -498,7 +501,7 @@ export function MilkyWay() {
             <div className="order-6 flex min-w-[8rem] flex-1 items-center gap-2.5 sm:order-none sm:flex-none">
               <Label
                 htmlFor="galaxy-speed"
-                className="sr-only text-xs whitespace-nowrap text-slate-300 sm:not-sr-only"
+                className="sr-only text-xs whitespace-nowrap text-stage-dim sm:not-sr-only"
               >
                 {tSolar("speed")}
               </Label>
@@ -513,7 +516,7 @@ export function MilkyWay() {
                 }
                 className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
               />
-              <span className="w-9 shrink-0 font-mono text-xs text-slate-300">
+              <span className="w-9 shrink-0 font-mono text-xs text-stage-dim">
                 {settings.speed.toFixed(1)}×
               </span>
             </div>
@@ -549,7 +552,7 @@ export function MilkyWay() {
                 />
                 <Label
                   htmlFor="galaxy-labels"
-                  className="text-xs whitespace-nowrap text-slate-200"
+                  className="text-xs whitespace-nowrap text-stage-soft"
                 >
                   {tSolar("showLabels")}
                 </Label>
@@ -561,7 +564,7 @@ export function MilkyWay() {
                   onCheckedChange={(value) => update("showSun", value)}
                   className="data-[state=unchecked]:bg-white/25"
                 />
-                <Label htmlFor="galaxy-sun" className="text-xs whitespace-nowrap text-slate-200">
+                <Label htmlFor="galaxy-sun" className="text-xs whitespace-nowrap text-stage-soft">
                   {t("showSun")}
                 </Label>
               </div>
@@ -574,7 +577,7 @@ export function MilkyWay() {
                 />
                 <Label
                   htmlFor="galaxy-scientific"
-                  className="text-xs whitespace-nowrap text-slate-200"
+                  className="text-xs whitespace-nowrap text-stage-soft"
                 >
                   {t("scientificMode")}
                 </Label>
@@ -588,7 +591,7 @@ export function MilkyWay() {
                 />
                 <Label
                   htmlFor="galaxy-objects"
-                  className="text-xs whitespace-nowrap text-slate-200"
+                  className="text-xs whitespace-nowrap text-stage-soft"
                 >
                   {t("showObjects")}
                 </Label>

@@ -63,7 +63,7 @@ export function OortCloudFigure() {
         <button
           type="button"
           aria-label={t("oortExpand")}
-          className="group relative block w-full cursor-zoom-in rounded-2xl border bg-[#04060e] p-4 text-white transition-colors hover:border-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
+          className="group relative block w-full cursor-zoom-in rounded-2xl border bg-stage-void p-4 text-white transition-colors hover:border-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           <OortCloudDiagram className="w-full" />
 
@@ -107,7 +107,7 @@ export function OortCloudFigure() {
           thuộc kích thước hay độ tương phản. Bỏ scale đi thì không còn khoảnh
           khắc nào để raster nhầm. Hiệu ứng mờ dần vẫn giữ — nó không đụng tới
           transform nên không gây raster lại. */}
-      <DialogContent className="max-h-[calc(100svh-2rem)] w-[calc(100%-1rem)] max-w-[min(56rem,calc(100vw-1rem))] overflow-y-auto bg-[#04060e] p-3 text-white data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:w-[calc(100%-2rem)] sm:max-w-[min(56rem,calc(100vw-2rem))] sm:p-6">
+      <DialogContent className="max-h-[calc(100svh-2rem)] w-[calc(100%-1rem)] max-w-[min(56rem,calc(100vw-1rem))] overflow-y-auto bg-stage-void p-3 text-white data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:w-[calc(100%-2rem)] sm:max-w-[min(56rem,calc(100vw-2rem))] sm:p-6">
         <DialogTitle className="text-base font-semibold">
           {t("oortTitle")}
         </DialogTitle>

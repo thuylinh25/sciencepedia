@@ -239,7 +239,7 @@ export async function InteractiveExplore() {
                  Ở đây an toàn vì card chỉ chứa ảnh và chữ, nhưng ai thêm một
                  lớp phủ `fixed` vào trong card thì phải đọc lại chỗ này. */
               className={cn(
-                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#05070f] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
+                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-stage-space p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
                 /* Ba nấc chiều cao theo đúng mockup hành trình 2026-12-07:
                    chủ lực 360px (lên 400px từ `lg`, nơi nó nằm cạnh thẻ
                    span 5 trong cùng hàng), thẻ thường 300px, thẻ khái niệm
@@ -286,7 +286,7 @@ export async function InteractiveExplore() {
                   được bất kể ảnh sáng tối thế nào, một lớp màu nhận dạng rất
                   nhạt để sáu card không thành sáu ô xám giống nhau.
 
-                  Lớp dọc giữ `from-[#05070f]` đặc ở đáy — đó là thứ bảo đảm
+                  Lớp dọc giữ `from-stage-space` đặc ở đáy — đó là thứ bảo đảm
                   tương phản chữ, và nó KHÔNG được nới. Phần nới là khúc giữa
                   và trên: /75 → /55 và /15 → /0, để chủ thể trong ảnh lộ ra.
 
@@ -304,7 +304,7 @@ export async function InteractiveExplore() {
                      đúng vùng sáng nhất của tinh vân. */
                   card.feature
                     ? "bg-gradient-to-t from-[#03050c]/[0.97] via-[#03050c]/80 via-35% to-transparent"
-                    : "bg-gradient-to-t from-[#05070f] via-[#05070f]/55 to-transparent",
+                    : "bg-gradient-to-t from-stage-space via-stage-space/55 to-transparent",
                   !card.feature && card.lightScrim && "from-15% via-45% to-80%",
                 )}
               />

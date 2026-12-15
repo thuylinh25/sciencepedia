@@ -230,7 +230,7 @@ export function SkyMap() {
           thẻ) ở lại luồng cuộn trong container phía dưới sân khấu. */}
       <StageFrame
         id="sky-map-frame"
-        className="scroll-mt-16 bg-[#04060e] lg:scroll-mt-20"
+        className="scroll-mt-16 bg-stage-void lg:scroll-mt-20"
       >
         <AladinViewer
           view={view}
@@ -301,7 +301,7 @@ export function SkyMap() {
                         <span className="truncate">
                           {nameOf(target, locale)}
                         </span>
-                        <span className="shrink-0 font-mono text-[10px] text-white/70">
+                        <span className="shrink-0 font-mono text-meta text-white/70">
                           {target.catalogId}
                         </span>
                       </button>
@@ -322,11 +322,11 @@ export function SkyMap() {
           data-chrome
           className="absolute top-3 left-3 z-20 flex w-[min(24rem,calc(100%-6rem))] flex-col gap-2 sm:top-4 sm:left-4"
         >
-          <div className="w-fit max-w-full rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
+          <div className="w-fit max-w-full rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
-            <p className="mt-0.5 hidden text-xs text-slate-300 sm:block">
+            <p className="mt-0.5 hidden text-xs text-stage-dim sm:block">
               {t("subtitle")}
             </p>
           </div>
@@ -345,7 +345,7 @@ export function SkyMap() {
             data-chrome
             role="dialog"
             aria-label={t("catalogTitle")}
-            className="absolute inset-x-3 bottom-20 z-20 max-h-[52%] overflow-y-auto rounded-2xl border border-white/15 bg-[#0D1730]/85 p-3 text-white shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-20 sm:max-h-none sm:w-80"
+            className="absolute inset-x-3 bottom-20 z-20 max-h-[52%] overflow-y-auto rounded-2xl border border-white/15 bg-stage-bar/85 p-3 text-white shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-20 sm:max-h-none sm:w-80"
           >
             <div className="flex items-center justify-between gap-3 px-1">
               <p className="font-display text-sm font-semibold">
@@ -369,7 +369,7 @@ export function SkyMap() {
                 className={cn(
                   "inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium transition-colors sm:min-h-9",
                   kind === null
-                    ? "border-white bg-white text-slate-900"
+                    ? "border-white bg-white text-stage-panel"
                     : "border-white/20 text-white/75 hover:bg-white/10 hover:text-white",
                 )}
               >
@@ -384,7 +384,7 @@ export function SkyMap() {
                   className={cn(
                     "inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium transition-colors sm:min-h-9",
                     kind === item
-                      ? "border-white bg-white text-slate-900"
+                      ? "border-white bg-white text-stage-panel"
                       : "border-white/20 text-white/75 hover:bg-white/10 hover:text-white",
                   )}
                 >
@@ -563,7 +563,7 @@ export function SkyMap() {
                       Mười thiên thể này khác nhau rõ tới mức một tấm ảnh nói
                       được nhiều hơn cả đoạn mô tả — mà bản trước lại chỉ có
                       chữ, nên M31, M42, M87 và M1 trông giống hệt nhau. */}
-                    <span className="relative block aspect-video overflow-hidden bg-[#04060e]">
+                    <span className="relative block aspect-video overflow-hidden bg-stage-void">
                       <AssetImage
                         src={target.image}
                         alt=""
@@ -616,7 +616,7 @@ export function SkyMap() {
                       </ul>
 
                       {target.imageCredit && (
-                        <span className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+                        <span className="mt-3 text-meta leading-relaxed text-muted-foreground">
                           {target.imageCredit}
                         </span>
                       )}
@@ -679,7 +679,7 @@ function SurveySwitcher({
           className={cn(
             "h-11 w-full rounded-xl border px-3 text-sm",
             overlay
-              ? "border-white/15 bg-slate-900/80 text-white"
+              ? "border-white/15 bg-stage-panel/80 text-white"
               : "bg-background",
           )}
         >
@@ -719,7 +719,7 @@ function SurveySwitcher({
                 "max-lg:min-h-11 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                 overlay
                   ? selected
-                    ? "bg-white text-slate-900"
+                    ? "bg-white text-stage-panel"
                     : "text-white/70 hover:bg-white/10 hover:text-white"
                   : selected
                     ? "bg-primary text-primary-foreground shadow-sm"

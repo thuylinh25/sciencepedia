@@ -66,7 +66,7 @@ export function SkyDeck({
      lg; desktop giữ 32px như cũ. Thanh trượt được luật chung
      `input[type=range]` trong globals.css nâng hộp lên 40px dưới lg. */
   const ghostButton =
-    "inline-flex h-10 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 lg:h-8";
+    "inline-flex h-11 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 lg:h-8";
 
   return (
     <div

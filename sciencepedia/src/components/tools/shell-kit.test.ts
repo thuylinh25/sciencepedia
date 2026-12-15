@@ -35,6 +35,10 @@ const ON_KIT_SURFACES: Record<string, string> = {
   "Trang mô hình 3D": "src/components/model-viewer/model-viewer-shell.tsx",
   "Dải Ngân Hà": "src/components/galaxy/milky-way.tsx",
   "Bản đồ vũ trụ": "src/components/universe/universe.tsx",
+  // TOOL-06 (2026-12-15): hai bề mặt cuối cùng vào vỏ chung — cổng
+  // WebGL2, hint cử chỉ, nút sân khấu, bảo vệ mất context đều từ kit.
+  "Hành trình thu phóng": "src/components/zoom/zoom-journey.tsx",
+  "DNA": "src/components/micro-world/dna/dna-experience.tsx",
 };
 
 /** Ngoại lệ có chủ đích: engine ngoài three.js hoặc cử chỉ riêng. */
@@ -52,6 +56,11 @@ test("shell-kit là cửa nhập duy nhất và còn đủ các mảnh vỏ", ()
     "useWebGLSupport",
     "WebGLGate",
     "SceneLoadOverlay",
+    // TOOL-08/09/17: hint cử chỉ, nút sân khấu, mất context.
+    "GestureHint",
+    "StageFullscreenButton",
+    "StageResetButton",
+    "ContextLostGuard",
   ]) {
     assert.ok(kit.includes(piece), `shell-kit thiếu mảnh ${piece}`);
   }
@@ -101,4 +110,29 @@ test("FLOATING_TRAY nổi trên thanh tab dưới ở mobile (TOOL-02)", () => {
     !/(^|\s)bottom-4(\s|$)/.test(tray),
     "không còn bottom-4 trần (bị tab bar phủ)",
   );
+});
+
+test("cổng WebGL kiểm tra đúng WebGL2 và giải phóng context (TOOL-06)", () => {
+  const kit = read("src/components/tools/shell-kit.tsx");
+  assert.ok(
+    kit.includes('getContext("webgl2")'),
+    "supportsWebGL phải kiểm tra webgl2 (three 0.180 bỏ WebGL1)",
+  );
+  assert.ok(
+    !kit.includes('getContext("webgl")'),
+    "không còn cổng WebGL1 — máy chỉ có WebGL1 phải nhận fallback",
+  );
+  assert.ok(
+    kit.includes("WEBGL_lose_context"),
+    "context kiểm tra phải được giải phóng ngay",
+  );
+});
+
+test("không trang nào tự chép supportsWebGL ngoài shell-kit (TOOL-06)", () => {
+  for (const rel of Object.values(ON_KIT_SURFACES)) {
+    assert.ok(
+      !/function supportsWebGL/.test(read(rel)),
+      `${rel} tự chép supportsWebGL — dùng bản của shell-kit`,
+    );
+  }
 });

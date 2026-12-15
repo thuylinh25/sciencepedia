@@ -17,6 +17,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
+  ContextLostGuard,
   SceneLoadOverlay,
   WebGLGate,
 } from "@/components/tools/shell-kit";
@@ -136,7 +137,7 @@ export function ModelStageFrame({
       data-model-stage
       data-chrome-hidden={chrome.hidden || undefined}
       aria-label={title}
-      className="bg-[#030817] text-white"
+      className="bg-stage-deep text-white"
     >
       {/* Vùng vẽ: chừa đáy cho peek + pill (mobile) và mép phải cho
           panel (desktop) — xem chú thích đầu tệp. */}
@@ -152,7 +153,7 @@ export function ModelStageFrame({
       {/* Chip tiêu đề góc trên-trái: đường về hub + tên mô hình + chip
           thang kích thước. H1 thật là sr-only ở trang. */}
       <div data-chrome className="absolute top-3 left-3 z-30 sm:top-4 sm:left-4">
-        <div className="rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
+        <div className="rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
           <Link
             href={backHref}
             className="max-lg:min-h-11 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
@@ -203,7 +204,7 @@ export function ModelStageFrame({
               }
             }}
             className={cn(
-              "pointer-events-auto flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-[#0D1730]/85 px-3.5 py-2 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
+              "pointer-events-auto flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-stage-bar/85 px-3.5 py-2 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
               sheetOpen ? "rounded-t-2xl border-b-0" : "rounded-2xl",
             )}
           >
@@ -360,12 +361,14 @@ export function ModelViewerShell({
       }
     >
       <WebGLGate unsupportedLabel={labels.webglUnsupported}>
-        {renderScene({
-          selected,
-          autoRotate,
-          homeSignal,
-          onSelect: setSelected,
-        })}
+        <ContextLostGuard>
+          {renderScene({
+            selected,
+            autoRotate,
+            homeSignal,
+            onSelect: setSelected,
+          })}
+        </ContextLostGuard>
         <SceneLoadOverlay label={labels.loadingModel} variant="skeleton" />
       </WebGLGate>
     </ModelStageFrame>

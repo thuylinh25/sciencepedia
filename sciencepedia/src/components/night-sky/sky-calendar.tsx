@@ -128,7 +128,7 @@ export function SkyCalendar({
             type="button"
             aria-label={t("calendarPrevMonth")}
             onClick={() => shiftMonth(-1)}
-            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-stage-soft transition-colors hover:bg-white/[0.12] hover:text-white"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -136,7 +136,7 @@ export function SkyCalendar({
             type="button"
             aria-label={t("calendarNextMonth")}
             onClick={() => shiftMonth(1)}
-            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-stage-soft transition-colors hover:bg-white/[0.12] hover:text-white"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -147,7 +147,7 @@ export function SkyCalendar({
         {weekdays.map((weekday) => (
           <div
             key={weekday}
-            className="py-1 text-center text-meta font-semibold text-slate-400"
+            className="py-1 text-center text-meta font-semibold text-stage-faint"
           >
             {weekday}
           </div>
@@ -188,7 +188,7 @@ export function SkyCalendar({
               {eventName && (
                 <span
                   className={cn(
-                    "mt-1 text-[9.5px] leading-[1.15] font-semibold break-words",
+                    "mt-1 text-meta leading-[1.15] font-semibold break-words",
                     isSelected ? "text-[#7c5410]" : "text-stage-accent",
                   )}
                 >
@@ -203,7 +203,7 @@ export function SkyCalendar({
       <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 pt-3">
         <label
           htmlFor="sky-calendar-time"
-          className="text-panel text-slate-300"
+          className="text-panel text-stage-dim"
         >
           {t("calendarTimeLabel")}
         </label>
@@ -215,14 +215,14 @@ export function SkyCalendar({
             const match = /^(\d{2}):(\d{2})/.exec(event.target.value);
             if (match) onPickTime(Number(match[1]), Number(match[2]));
           }}
-          className="max-lg:min-h-11 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-slate-100 [color-scheme:dark]"
+          className="max-lg:min-h-11 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-stage-fg [color-scheme:dark]"
         />
         <Button
           type="button"
           variant="stage"
           size="sm"
           onClick={onNow}
-          className="ml-auto rounded-lg px-3 py-1.5 text-panel font-bold text-[#1a1405] hover:bg-[#ffe27a]"
+          className="ml-auto inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-panel font-bold text-stage-accent-ink hover:bg-[#ffe27a] lg:min-h-0"
         >
           {t("now")}
         </Button>

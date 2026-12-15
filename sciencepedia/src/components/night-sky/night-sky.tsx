@@ -2483,7 +2483,7 @@ export function NightSky() {
   return (
     <div
       data-chrome-hidden={chrome.hidden || undefined}
-      className="dark relative h-full overflow-hidden bg-stage-deep text-slate-100"
+      className="dark relative h-full overflow-hidden bg-stage-deep text-stage-fg"
     >
       {/* --------------------------------- sân khấu full-size (2026-12-07) */}
       {/* Bầu trời tràn toàn bộ section (trang đặt chiều cao = màn hình
@@ -2519,7 +2519,7 @@ export function NightSky() {
         >
           <SelectTrigger
             aria-label={t("locationLabel")}
-            className="h-10 min-w-0 flex-1 rounded-full border-white/10 bg-white/5 px-3 text-xs text-slate-100"
+            className="h-11 min-w-0 flex-1 rounded-full border-white/10 bg-white/5 px-3 text-xs text-stage-fg lg:h-10"
           >
             <SelectValue />
           </SelectTrigger>
@@ -2544,7 +2544,7 @@ export function NightSky() {
           aria-haspopup="dialog"
           onClick={() => setCalendarOpen((open) => !open)}
           className={cn(
-            "h-10 shrink-0 gap-1.5 rounded-full border px-3 text-xs font-semibold tabular-nums lg:h-10",
+            "shrink-0 gap-1.5 rounded-full border px-3 text-xs font-semibold tabular-nums lg:h-10",
             calendarOpen
               ? "border-stage-accent bg-stage-accent/15 text-white hover:bg-stage-accent/15"
               : "border-stage-accent/50 bg-stage-accent/10 text-white hover:bg-stage-accent/15",
@@ -2560,7 +2560,7 @@ export function NightSky() {
           aria-label={t("toolbarExpand")}
           aria-expanded={toolbarOpen}
           onClick={() => setToolbarOpen(true)}
-          className="shrink-0 rounded-full text-slate-200 hover:bg-white/10 hover:text-white"
+          className="shrink-0 rounded-full text-stage-soft hover:bg-white/10 hover:text-white"
         >
           <SlidersHorizontal className="size-4" aria-hidden />
         </Button>
@@ -2590,7 +2590,7 @@ export function NightSky() {
           >
             <SelectTrigger
               aria-label={t("locationLabel")}
-              className="w-44 rounded-full border-white/10 bg-white/5 text-slate-100"
+              className="w-44 rounded-full border-white/10 bg-white/5 text-stage-fg"
             >
               <SelectValue />
             </SelectTrigger>
@@ -2612,7 +2612,7 @@ export function NightSky() {
             size="sm"
             onClick={useMyLocation}
             disabled={locating}
-            className="rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+            className="rounded-full text-stage-dim hover:bg-white/10 hover:text-white"
           >
             <LocateFixed className="size-4" />
             {t("useMyLocation")}
@@ -2646,7 +2646,7 @@ export function NightSky() {
                 size="icon"
                 aria-label={t("moreActions")}
                 className={cn(
-                  "rounded-full text-slate-200 hover:bg-white/10 hover:text-white",
+                  "rounded-full text-stage-soft hover:bg-white/10 hover:text-white",
                   capturePulse && "animate-pulse ring-2 ring-stage-accent",
                 )}
               >
@@ -2663,7 +2663,7 @@ export function NightSky() {
               >
                 <Camera className="size-4" />
                 {t("capture")}
-                <span className="ml-auto text-[10px] tracking-wide text-muted-foreground">
+                <span className="ml-auto text-meta tracking-wide text-muted-foreground">
                   PNG
                 </span>
               </DropdownMenuItem>
@@ -2700,7 +2700,7 @@ export function NightSky() {
             type="button"
             aria-label={t("toolbarCollapse")}
             onClick={() => setToolbarOpen(false)}
-            className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+            className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-stage-dim transition-colors hover:bg-white/10 hover:text-white lg:hidden"
           >
             <ChevronUp className="size-4" aria-hidden />
           </button>
@@ -2757,7 +2757,7 @@ export function NightSky() {
                   "border-transparent whitespace-nowrap transition-colors hover:border-transparent disabled:opacity-40",
                   preset.active
                     ? "bg-[#1E2C4F] text-white shadow"
-                    : "bg-transparent text-slate-200 hover:text-white",
+                    : "bg-transparent text-stage-soft hover:text-white",
                 )}
               >
                 {preset.label}
@@ -2844,7 +2844,7 @@ export function NightSky() {
               type="button"
               onClick={() => setActiveMoment(null)}
               aria-label={t("momentClose")}
-              className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -2873,7 +2873,7 @@ export function NightSky() {
           trạng thái cảm biến la bàn. */}
       {(geoNote || sensorNote || (sensorOn && !sensorNote)) && (
         <p
-          className="px-1 text-meta leading-snug text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
+          className="px-1 text-meta leading-snug text-stage-dim [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
           aria-live="polite"
         >
           {geoNote && <span className="mt-0.5 block">{geoNote}</span>}
@@ -2994,7 +2994,7 @@ export function NightSky() {
               />
 
               {!ready && !engineFailed && (
-                <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-300">
+                <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-sm text-stage-dim">
                   <span className="animate-pulse">{t("loading")}</span>
                 </p>
               )}
@@ -3027,7 +3027,7 @@ export function NightSky() {
                   className={cn(
                     "absolute right-3 bottom-[13.75rem] z-10 backdrop-blur lg:top-16 lg:right-[24rem] lg:bottom-auto",
                     sensorOn
-                      ? "bg-amber-400 text-slate-900 hover:bg-amber-300"
+                      ? "bg-amber-400 text-stage-panel hover:bg-amber-300"
                       : "bg-white/10 text-white hover:bg-white/20",
                   )}
                 >
@@ -3111,7 +3111,7 @@ export function NightSky() {
                 )}
               >
                 <div ref={cursorMainRef} className="text-xs font-medium tabular-nums" />
-                <div ref={cursorSubRef} className="text-[10px] text-white/70 tabular-nums" />
+                <div ref={cursorSubRef} className="text-meta text-white/70 tabular-nums" />
               </div>
               {/* Dấu sao chổi Halley: SkyCanvas chiếu bằng phép chiếu
                   của chính engine theo nhịp thăm dò, đuôi hướng ra xa
@@ -3287,7 +3287,7 @@ export function NightSky() {
                       type="button"
                       onClick={() => setTourNotice(false)}
                       aria-label={t("tourEnd")}
-                      className="rounded-full p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                      className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
                     >
                       <X className="size-4" aria-hidden />
                     </button>
@@ -3351,7 +3351,7 @@ export function NightSky() {
                               type="button"
                               onClick={endTour}
                               aria-label={t("tourEnd")}
-                              className="rounded-full p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                              className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
                             >
                               <X className="size-4" aria-hidden />
                             </button>
@@ -3589,7 +3589,7 @@ export function NightSky() {
                       aria-hidden
                     />
                     <b className="text-stage-violet-fg">{t("learnBarTitle")}</b>
-                    <span className="truncate text-slate-400">
+                    <span className="truncate text-stage-faint">
                       {learnView === "lesson" && learnLesson
                         ? `${
                             learnLesson.number !== null
@@ -3609,7 +3609,7 @@ export function NightSky() {
                       type="button"
                       onClick={exitLearn}
                       aria-label={t("learnExit")}
-                      className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+                      className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-stage-soft transition-colors hover:bg-white/10 hover:text-white"
                     >
                       <X className="size-4" aria-hidden />
                     </button>
@@ -3623,10 +3623,10 @@ export function NightSky() {
                     learnLesson &&
                     learnLesson.tasks[taskFound.length] && (
                       <div data-chrome className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-stage-violet/45 bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
-                        <span className="block text-[10.5px] font-bold tracking-[0.09em] text-slate-400 uppercase">
+                        <span className="block text-label font-bold tracking-[0.09em] text-stage-faint uppercase">
                           {t("learnBeatCheck")}
                         </span>
-                        <span className="text-panel text-slate-100">
+                        <span className="text-panel text-stage-fg">
                           {isEnglish
                             ? learnLesson.tasks[taskFound.length].promptEn
                             : learnLesson.tasks[taskFound.length].promptVi}
@@ -3635,7 +3635,7 @@ export function NightSky() {
                     )}
 
                   {learnView === "lesson" && !learnProjected && (
-                    <p className="absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-300">
+                    <p className="absolute inset-0 z-10 flex items-center justify-center text-sm text-stage-dim">
                       <span className="animate-pulse">
                         {t("learnStageLoading")}
                       </span>
@@ -3733,7 +3733,7 @@ export function NightSky() {
             type="button"
             onClick={() => setPanelOpen(false)}
             aria-label={t("panelCollapse")}
-            className="absolute top-5 -left-3 z-10 hidden size-7 place-items-center rounded-full border border-white/15 bg-stage-bar text-slate-300 shadow-lg transition-colors hover:text-white lg:grid"
+            className="absolute top-5 -left-3 z-10 hidden size-7 place-items-center rounded-full border border-white/15 bg-stage-bar text-stage-dim shadow-lg transition-colors hover:text-white lg:grid"
           >
             <PanelRightClose className="size-4" aria-hidden />
           </button>
@@ -3994,7 +3994,7 @@ export function NightSky() {
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label={t("panelExpand")}
-          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-stage-bar/90 text-slate-200 shadow-xl backdrop-blur-md transition-colors hover:text-white lg:grid"
+          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-stage-bar/90 text-stage-soft shadow-xl backdrop-blur-md transition-colors hover:text-white lg:grid"
         >
           <PanelRightOpen className="size-5" aria-hidden />
         </button>

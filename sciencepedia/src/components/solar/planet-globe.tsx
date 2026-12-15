@@ -10,7 +10,10 @@ import { PLANETS, SUN, TEXTURE_CREDIT } from "@/lib/solar-data";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { useWebGLSupport } from "@/components/tools/shell-kit";
+import {
+  ContextLostGuard,
+  useWebGLSupport,
+} from "@/components/tools/shell-kit";
 import type { GlobeBody } from "@/components/solar/globe-scene";
 
 const GlobeScene = dynamic(
@@ -18,7 +21,7 @@ const GlobeScene = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#05070f]">
+      <div className="grid h-full w-full place-items-center bg-stage-space">
         <Loader2 className="size-5 animate-spin text-white/50" />
       </div>
     ),
@@ -85,7 +88,7 @@ export function PlanetGlobe({ slug }: { slug: string }) {
 
   return (
     <figure className="mt-10">
-      <div className="relative h-[22rem] w-full overflow-hidden rounded-2xl border bg-[#05070f] sm:h-[28rem]">
+      <div className="relative h-[22rem] w-full overflow-hidden rounded-2xl border bg-stage-space sm:h-[28rem]">
         {webgl === null ? (
           <div className="grid h-full place-items-center">
             <Loader2 className="size-5 animate-spin text-white/50" />
@@ -98,7 +101,9 @@ export function PlanetGlobe({ slug }: { slug: string }) {
               </div>
             }
           >
-            <GlobeScene body={body} spinning={spinning} />
+            <ContextLostGuard>
+              <GlobeScene body={body} spinning={spinning} />
+            </ContextLostGuard>
           </Suspense>
         )}
 

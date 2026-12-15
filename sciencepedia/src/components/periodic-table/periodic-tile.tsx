@@ -73,7 +73,7 @@ export function Tile({
         } as React.CSSProperties
       }
     >
-      <span className="flex items-start justify-between text-[10px] leading-none text-white/70">
+      <span className="flex items-start justify-between text-meta leading-none text-white/70">
         <span>{element.number}</span>
         {inCompare && (
           <span className="size-1.5 rounded-full bg-white" aria-hidden />
@@ -82,16 +82,16 @@ export function Tile({
       <span className="text-center font-display text-[15px] leading-none font-bold text-white sm:text-base">
         {element.symbol}
       </span>
-      <span className="truncate text-center text-[10px] leading-tight text-white/70">
+      <span className="truncate text-center text-meta leading-tight text-white/70">
         {name}
       </span>
       {/* Tooltip preview khi rê chuột */}
       <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-32 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0b1530]/97 px-2.5 py-2 text-center shadow-xl group-hover:block">
         <span className="block text-xs font-bold text-white">{name}</span>
-        <span className="mt-0.5 block text-[10px] text-white/70">
+        <span className="mt-0.5 block text-meta text-white/70">
           {element.mass} u · {t(`states.${element.phase}`)}
         </span>
-        <span className="mt-0.5 block text-[10px]" style={{ color }}>
+        <span className="mt-0.5 block text-meta" style={{ color }}>
           {t(`categories.${element.category}`)}
         </span>
       </span>
@@ -122,7 +122,7 @@ export function Placeholder({
         gridRow: row,
       }}
     >
-      <span className="text-[10px] leading-tight font-semibold" style={{ color }}>
+      <span className="text-meta leading-tight font-semibold" style={{ color }}>
         {label}
       </span>
     </div>

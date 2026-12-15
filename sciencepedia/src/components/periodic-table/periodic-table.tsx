@@ -30,10 +30,10 @@ import { FlameLab } from "./flame-lab";
 import { PeriodicGrid } from "./periodic-grid";
 import { StoriesSection } from "./stories-section";
 
-/* h-10 dưới lg theo tầng chạm của site (quét mobile 2026-12-08, phần H3
-   còn lại): select trần không qua ui/select nên phải tự giữ sàn 40px. */
+/* h-11 dưới lg theo sàn chạm 44px của site (TOOL-10): select trần
+   không qua ui/select nên phải tự giữ sàn. */
 const selectClass =
-  "h-10 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:h-9";
+  "h-11 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:h-9";
 
 /**
  * Khối khám phá chính của trang Bảng tuần hoàn: tìm kiếm + lọc tức thì
@@ -115,7 +115,7 @@ export function PeriodicTableExplorer() {
               value={query}
               onChange={(ev) => setQuery(ev.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="h-10 pl-9"
+              className="h-11 pl-9 lg:h-10"
               type="search"
               aria-label={t("searchPlaceholder")}
             />
@@ -210,6 +210,13 @@ export function PeriodicTableExplorer() {
             {matches ? t("matchCount", { count: matches.size }) : t("allCount")}
           </span>
         </div>
+
+        {/* Đếm kết quả lọc trên điện thoại (TOOL-13): hàng chú thích
+            chứa dòng đếm ẩn dưới sm, nên lọc xong không biết còn bao
+            nhiêu ô khớp. Dòng riêng chỉ hiện <sm, cùng khoá dịch. */}
+        <p className="text-xs text-muted-foreground sm:hidden" role="status">
+          {matches ? t("matchCount", { count: matches.size }) : t("allCount")}
+        </p>
 
         <PeriodicGrid
           matches={matches}

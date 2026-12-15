@@ -350,7 +350,7 @@ export function AtomModel({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#04070f] text-slate-100">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#04070f] text-stage-fg">
       <div
         className="relative"
         style={{
@@ -540,7 +540,7 @@ export function AtomModel({
           className="relative grid size-[104px] flex-none place-items-center rounded-2xl border-2 bg-black/40"
           style={{ borderColor: categoryColor }}
         >
-          <span className="absolute top-2 left-2.5 text-sm leading-none font-bold text-slate-200">
+          <span className="absolute top-2 left-2.5 text-sm leading-none font-bold text-stage-soft">
             {element.number}
           </span>
           <span className="text-5xl leading-none font-extrabold text-white">{element.symbol}</span>
@@ -554,7 +554,7 @@ export function AtomModel({
 
         <dl className="flex min-w-52 flex-1 flex-wrap gap-x-8 gap-y-3">
           <div className="min-w-44">
-            <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+            <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
               {t("configurationLabel")}
             </dt>
             <dd className="mt-1 flex flex-wrap items-center gap-2">
@@ -565,7 +565,7 @@ export function AtomModel({
                   className="text-xl font-extrabold tracking-wide break-words"
                 />
               ) : (
-                <span className="text-xl font-extrabold text-slate-500">—</span>
+                <span className="text-xl font-extrabold text-stage-ghost">—</span>
               )}
               {predicted && (
                 <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 py-0.5 text-meta font-bold text-amber-300">
@@ -575,7 +575,7 @@ export function AtomModel({
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+            <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
               {t("shellsLabel")}
             </dt>
             <dd className="mt-1 text-xl font-extrabold text-sky-200">
@@ -585,7 +585,7 @@ export function AtomModel({
           {complete && (
             <>
               <div>
-                <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+                <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
                   {t("semanticLabel")}
                 </dt>
                 <dd className="mt-1 text-base font-bold">
@@ -593,17 +593,17 @@ export function AtomModel({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+                <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
                   {t("unpairedLabel")}
                 </dt>
-                <dd className="mt-1 text-base font-bold text-slate-100">{unpaired}</dd>
+                <dd className="mt-1 text-base font-bold text-stage-fg">{unpaired}</dd>
               </div>
             </>
           )}
         </dl>
       </div>
 
-      <p className="border-t border-white/10 px-4 py-3 text-xs leading-relaxed text-slate-400 sm:px-5">
+      <p className="border-t border-white/10 px-4 py-3 text-xs leading-relaxed text-stage-faint sm:px-5">
         {t("bohrNote")} {t("nucleusLabel", { z: element.number })}.
         {predicted ? ` ${t("predictedNote")}` : ""}
       </p>

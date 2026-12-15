@@ -7,8 +7,16 @@ import { Loader2, Pause, Play, RotateCw } from "lucide-react";
 
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import type { ChemElement } from "@/lib/periodic-table/elements";
-import { WebGLGate } from "@/components/tools/shell-kit";
+import {
+  ContextLostGuard,
+  GestureHint,
+  StageFullscreenButton,
+  StageResetButton,
+  WebGLGate,
+} from "@/components/tools/shell-kit";
+import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type { AtomMode } from "./atom-scene";
@@ -17,16 +25,21 @@ const AtomScene = dynamic(
   () => import("./atom-scene").then((mod) => mod.AtomScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-[#020617]">
-        <span className="flex items-center gap-3 text-sm text-white/70">
-          <Loader2 className="size-4 animate-spin" />
-          …
-        </span>
-      </div>
-    ),
+    loading: () => <AtomSceneFallback />,
   },
 );
+
+function AtomSceneFallback() {
+  const t = useTranslations("periodicTable.atom");
+  return (
+    <div className="grid h-full w-full place-items-center bg-stage-bg">
+      <span className="flex items-center gap-3 text-sm text-white/70">
+        <Loader2 className="size-4 animate-spin" />
+        {t("loading")}
+      </span>
+    </div>
+  );
+}
 
 /** Khung xem nguyên tử 3D: chuyển chế độ Bohr / lượng tử, tự xoay, tạm dừng. */
 export function AtomViewer({ element }: { element: ChemElement }) {
@@ -36,18 +49,41 @@ export function AtomViewer({ element }: { element: ChemElement }) {
   const [playing, setPlaying] = useState(true);
   const [spin, setSpin] = useState(true);
   const reducedMotion = usePrefersReducedMotion();
+  const [resetSignal, setResetSignal] = useState(0);
+  const { frameRef, isFullscreen, toggleFullscreen } =
+    useStageFullscreen<HTMLDivElement>();
   const neutrons = Math.max(0, Math.round(element.mass) - element.number);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/10">
+      <div
+        ref={frameRef}
+        className={cn(
+          "relative aspect-square w-full overflow-hidden rounded-2xl border border-white/10",
+          isFullscreen && "aspect-auto h-full rounded-none bg-stage-bg",
+        )}
+      >
         <WebGLGate unsupportedLabel={t("webglUnsupported")}>
-          <AtomScene
-            key={`${element.number}-${mode}`}
-            element={element}
-            mode={mode}
-            playing={playing && !reducedMotion}
-            spin={spin && !reducedMotion}
+          <ContextLostGuard>
+            <AtomScene
+              key={`${element.number}-${mode}-${resetSignal}`}
+              element={element}
+              mode={mode}
+              playing={playing && !reducedMotion}
+              spin={spin && !reducedMotion}
+            />
+          </ContextLostGuard>
+          <div className="absolute top-2 right-2 z-10 flex gap-1.5">
+            <StageResetButton onReset={() => setResetSignal((n) => n + 1)} />
+            <StageFullscreenButton
+              isFullscreen={isFullscreen}
+              onToggle={toggleFullscreen}
+            />
+          </div>
+          <GestureHint
+            storageKey="atom"
+            variant="rotate"
+            className="bottom-12"
           />
           <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-meta text-white/85 backdrop-blur">
             {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}
@@ -58,25 +94,19 @@ export function AtomViewer({ element }: { element: ChemElement }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <div
-          className="inline-flex rounded-full border p-0.5"
+          className="inline-flex gap-1.5"
           role="group"
           aria-label={locale === "en" ? "Atom model mode" : "Chế độ mô hình nguyên tử"}
         >
           {(["bohr", "quantum"] as AtomMode[]).map((m) => (
-            <button
+            <Chip
               key={m}
-              type="button"
+              selected={mode === m}
               onClick={() => setMode(m)}
-              aria-pressed={mode === m}
-              className={cn(
-                "max-lg:min-h-11 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                mode === m
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              className="px-3"
             >
               {m === "bohr" ? t("bohr") : t("quantum")}
-            </button>
+            </Chip>
           ))}
         </div>
         <Button

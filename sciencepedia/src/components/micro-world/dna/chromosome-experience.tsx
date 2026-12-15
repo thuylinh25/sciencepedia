@@ -219,7 +219,7 @@ export function ChromosomeExperience() {
       </ol>
 
       {/* Sân khấu sơ đồ của cấp đang chọn */}
-      <div className="relative mt-3 h-[280px] overflow-hidden rounded-3xl border bg-[#030817] sm:h-[320px]">
+      <div className="relative mt-3 h-[280px] overflow-hidden rounded-3xl border bg-stage-deep sm:h-[320px]">
         <div
           className="absolute inset-0"
           style={{
@@ -270,7 +270,7 @@ export function ChromosomeExperience() {
             </p>
             <Link
               href="/micro-world/nucleosome"
-              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-400 px-4 text-sm font-bold text-slate-950 transition-transform hover:scale-[1.03]"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-400 px-4 text-sm font-bold text-stage-bg transition-transform hover:scale-[1.03]"
             >
               <Box className="size-4" />
               {txt(CHROMOSOME_UI.realModelCta)}

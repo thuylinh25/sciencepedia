@@ -27,7 +27,7 @@ export async function StageLoading() {
     <div
       role="status"
       aria-label={t("toolLoading")}
-      className="grid h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[30rem] w-full place-items-center bg-[#04060e] text-slate-100 lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]"
+      className="grid h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[30rem] w-full place-items-center bg-stage-void text-stage-fg lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]"
     >
       <div className="flex flex-col items-center gap-3">
         <Loader2 aria-hidden className="size-6 animate-spin text-white/70" />

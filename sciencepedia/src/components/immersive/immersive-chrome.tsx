@@ -120,7 +120,7 @@ export function useStageFullscreen<T extends HTMLElement = HTMLDivElement>() {
  * pill luôn ngồi trên cảnh tối nên không theo theme sáng/tối.
  */
 export const glassPillClass =
-  "flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D1730]/70 px-2 py-1.5 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl";
+  "flex items-center gap-1.5 rounded-full border border-white/15 bg-stage-bar/70 px-2 py-1.5 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl";
 
 export function GlassPill({
   label,
