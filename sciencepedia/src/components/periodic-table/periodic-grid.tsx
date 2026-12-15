@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { PeriodicMap } from "./periodic-map";
 import { Placeholder, Tile } from "./periodic-tile";
+import { useRovingGrid } from "./use-roving-grid";
 
 /**
  * Ô nguyên tố cho chế độ di động (kiểm toán H6): khổ chạm lớn (≥ 64 px),
@@ -90,23 +91,8 @@ export function PeriodicGrid({
   onSelect: (e: ChemElement) => void;
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const onKeyDown = useCallback((ev: React.KeyboardEvent) => {
-    const target = ev.target as HTMLElement;
-    const num = Number(target.dataset?.number);
-    if (!num) return;
-    let next: number | null = null;
-    if (ev.key === "ArrowRight") next = Math.min(118, num + 1);
-    else if (ev.key === "ArrowLeft") next = Math.max(1, num - 1);
-    else if (ev.key === "ArrowDown") next = Math.min(118, num + 18);
-    else if (ev.key === "ArrowUp") next = Math.max(1, num - 18);
-    if (next != null) {
-      ev.preventDefault();
-      gridRef.current
-        ?.querySelector<HTMLElement>(`[data-number="${next}"]`)
-        ?.focus();
-    }
-  }, []);
+  // Một điểm dừng Tab cho cả lưới + mũi tên theo hình học (A11Y-04).
+  const roving = useRovingGrid(selectedNumber);
 
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: "repeat(18, minmax(0, 1fr))",
@@ -177,11 +163,14 @@ export function PeriodicGrid({
     <div className="hidden xl:block">
       <div
         ref={gridRef}
-        onKeyDown={onKeyDown}
+        onKeyDown={(ev) => roving.onKeyDown(ev, gridRef.current)}
+        onFocus={roving.onFocus}
         className="grid w-full gap-1"
         style={gridStyle}
         role="grid"
-        aria-label="Periodic table"
+        aria-label={t("gridLabel")}
+        aria-rowcount={10}
+        aria-colcount={18}
       >
         {ELEMENTS.map((e) => (
           <Tile
@@ -190,6 +179,7 @@ export function PeriodicGrid({
             dimmed={matches != null && !matches.has(e.number)}
             selected={selectedNumber === e.number}
             inCompare={compareNumbers.has(e.number)}
+            tabIndex={e.number === roving.activeNumber ? 0 : -1}
             onSelect={onSelect}
           />
         ))}

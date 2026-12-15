@@ -63,6 +63,26 @@
     "open": "Open the model",
     "openTool": "Open the tool"
   },
+  "organization": {
+    "toolsNote": "Tools here are grouped by four scientific fields. Articles are organised into seven categories — physics and technology & engineering have no interactive simulations yet — while the homepage arranges experiences by the three worlds of the scale journey: the microscopic world, life & Earth, and the cosmos. To read articles along an ordered path, see Series.",
+    "categoriesNote": "Articles are organised into the seven categories below. Interactive tools are grouped by four scientific fields — physics and technology & engineering have no simulations yet — while the homepage arranges experiences by the three worlds of the scale journey. To read along an ordered path, see Series.",
+    "seriesNote": "Series is the guided-reading axis: articles arranged into a reading order, whichever category they belong to. To browse articles by topic, see the seven categories; to touch interactive models, see tools grouped by four fields; the homepage arranges experiences by the three worlds of the scale journey.",
+    "browseCategories": "Browse the seven article categories",
+    "browseTools": "See tools by field",
+    "browseSeries": "Read with Series",
+    "articlesInCategory": "{name} articles",
+    "toolsInField": "Tools in this field",
+    "noToolsYet": "No interactive simulation for this field yet",
+    "categoryNames": {
+      "vu-tru": "Cosmos",
+      "suc-khoe": "Health",
+      "vat-ly": "Physics",
+      "sinh-hoc": "Biology",
+      "trai-dat-va-khi-hau": "Earth and Climate",
+      "hoa-hoc": "Chemistry",
+      "cong-nghe-va-ky-thuat": "Technology and Engineering"
+    }
+  },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
@@ -237,6 +257,7 @@
     "sortPopular": "Most read",
     "startTyping": "Type something to start searching",
     "quickSearch": "Quick search",
+    "loading": "Searching…",
     "loadMore": "Load more",
     "startTypingHint": "Type at least two characters, or browse by field below.",
     "submit": "Search",
@@ -1544,6 +1565,7 @@
     "allGroups": "All groups",
     "periodN": "Period {n}",
     "groupN": "Group {n}",
+    "gridLabel": "Periodic table, 118 elements. Use the arrow keys to move between tiles, Enter for details.",
     "lanthanideRow": "Lanthanides",
     "actinideRow": "Actinides",
     "categories": {

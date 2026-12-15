@@ -135,6 +135,20 @@ export const TOOL_FIELD_CATEGORIES: Record<ToolFieldId, readonly string[]> = {
   chemistry: ["hoa-hoc"],
 };
 
+/**
+ * Chiều ngược của `TOOL_FIELD_CATEGORIES`: danh mục gốc này thuộc
+ * lĩnh vực công cụ nào, hoặc `null` khi chưa có mô phỏng cho nó
+ * (`vat-ly`, `cong-nghe-va-ky-thuat`). Trang `/categories` dùng để
+ * sinh link "Công cụ lĩnh vực này" / ghi chú "chưa có mô phỏng"
+ * (IA-02) thay vì chép tay ánh xạ lần nữa.
+ */
+export function toolFieldForCategory(slug: string): ToolFieldId | null {
+  for (const field of TOOL_FIELDS) {
+    if (TOOL_FIELD_CATEGORIES[field.id].includes(slug)) return field.id;
+  }
+  return null;
+}
+
 /** Bảy danh mục gốc của bài viết — mẫu số để test ánh xạ ở trên. */
 export const ROOT_CATEGORY_SLUGS = [
   "vu-tru",
