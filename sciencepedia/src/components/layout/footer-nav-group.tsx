@@ -32,15 +32,17 @@ export function FooterNavGroup({
   title,
   icon,
   children,
+  className,
 }: {
   title: string;
   icon: ReactNode;
   children: ReactNode;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav aria-label={title} className="lg:col-span-2">
+    <nav aria-label={title} className={cn("lg:col-span-2", className)}>
       <h2 className="text-sm font-semibold text-foreground/80">
         <button
           type="button"

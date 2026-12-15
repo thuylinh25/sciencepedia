@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/routing";
 import {
   getArticleBySlug,
   getArticleSlugRedirect,
+  getArticlesBySlugs,
   getPrerequisites,
   getPublishedSlugs,
   getRelatedForArticle,
@@ -29,6 +30,8 @@ import {
 } from "@/components/article/table-of-contents";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { pickRelatedTools } from "@/lib/related-tools";
+import { seriesForArticle } from "@/lib/series";
+import { ArticleSeriesStrips } from "@/components/series/series-client";
 import { SOLAR_BODY_SLUGS } from "@/lib/solar-data";
 import SketchfabViewer from "@/components/sketchfab-viewer";
 
@@ -204,6 +207,37 @@ export default async function ArticlePage({
     categorySlug: article.category.slug,
     parentCategorySlug: parentCategory?.slug ?? null,
     tagSlugs: article.tags.map(({ tag }) => tag.slug),
+  });
+
+  // Dải series cuối bài: tối đa 2 series chứa bài này, kèm bài trước/sau
+  // trong lộ trình. Tiêu đề bài kề lấy từ CSDL theo ngôn ngữ trang.
+  const seriesPlacements = seriesForArticle(article.slug).slice(0, 2);
+  const neighbourSlugs = seriesPlacements.flatMap((placement) =>
+    [placement.previousSlug, placement.nextSlug].filter(
+      (slug): slug is string => slug !== null,
+    ),
+  );
+  const neighbours = neighbourSlugs.length
+    ? await getArticlesBySlugs(neighbourSlugs)
+    : [];
+  const neighbourBySlug = new Map(neighbours.map((row) => [row.slug, row]));
+  const seriesStrips = seriesPlacements.map((placement) => {
+    const neighbour = (slug: string | null) => {
+      if (!slug) return null;
+      const row = neighbourBySlug.get(slug);
+      return row
+        ? { slug: row.slug, title: pick(loc, row.title, row.titleEn) }
+        : null;
+    };
+    return {
+      seriesSlug: placement.series.slug,
+      seriesTitle: pick(loc, placement.series.title, placement.series.titleEn),
+      position: placement.position,
+      total: placement.total,
+      articleSlugs: [...placement.series.articleSlugs],
+      previous: neighbour(placement.previousSlug),
+      next: neighbour(placement.nextSlug),
+    };
   });
 
   // Thống kê nguồn cho khối tín hiệu tin cậy
@@ -651,6 +685,11 @@ export default async function ArticlePage({
           <ImageCredit
             credit={coverCredit}
             className="mt-10"
+          />
+
+          <ArticleSeriesStrips
+            currentSlug={article.slug}
+            strips={seriesStrips}
           />
 
           <Separator className="my-12" />

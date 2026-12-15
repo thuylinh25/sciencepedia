@@ -283,6 +283,20 @@ export function SiteHeader({
               </Link>
             )}
 
+            {/* Series đứng phẳng ở thanh nav trên, cạnh khối Khám phá/Bài
+                viết và trước Công cụ (Linh chốt 2026-12-15). Không thêm
+                tab thứ sáu vào thanh tab dưới mobile. */}
+            <Link
+              href="/series"
+              className={cn(
+                "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                navIdle,
+                isActive("/series") && navActive,
+              )}
+            >
+              {t("series")}
+            </Link>
+
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
@@ -505,6 +519,20 @@ export function SiteHeader({
                     >
                       <Newspaper className="size-4" />
                       {t("articles")}
+                    </Link>
+
+                    {/* Series ngay cạnh Bài viết trong menu hamburger
+                        (Linh chốt 2026-12-15); thanh tab dưới giữ 5 tab. */}
+                    <Link
+                      href="/series"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        isActive("/series") && "bg-muted text-primary-strong",
+                      )}
+                    >
+                      <BookOpen className="size-4" />
+                      {t("series")}
                     </Link>
 
                     <Link
