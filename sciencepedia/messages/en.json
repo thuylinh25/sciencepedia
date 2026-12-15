@@ -71,7 +71,7 @@
     "confirmPassword": "Confirm password",
     "name": "Full name",
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Sign in to save articles and chat with the science assistant.",
+    "loginSubtitle": "Sign in to save the articles you love.",
     "registerTitle": "Create an account",
     "registerSubtitle": "Free, takes less than a minute.",
     "noAccount": "No account yet?",
@@ -1089,7 +1089,10 @@
       "heading": "The scale journey",
       "position": "Station {current} of {total}",
       "previous": "Previous station · smaller",
-      "next": "Next station · larger"
+      "next": "Next station · larger",
+      "overview": "The whole journey · {total} stations · {from} → {to}",
+      "first": "First station · smallest",
+      "last": "Last station · largest"
     },
     "railTitle": "The scale journey",
     "railSubtitle": "Tap a station to jump straight to the experience at that scale.",
@@ -1899,14 +1902,14 @@
       "neudorferText": "The hypothalamic nuclei. Drawn on an average template brain (MNI152 2009b) and registered to the model's brain with the same transform used for the Allen atlas, refined to the hypothalamus. Positions are approximate.",
       "neudorferSourceLink": "Neudorfer data archive",
       "viewerHeading": "Viewer",
-      "viewerText": "Viewer code, the grouping into 15 systems and their colors, and the lightweight browser conversion of the geometry.",
+      "viewerText": "Viewer code, the grouping into 14 systems and their colors, and the lightweight browser conversion of the geometry.",
       "viewerLink": "Source code",
       "disclaimer": "An educational reference — not a diagnostic or surgical tool."
     },
     "page": {
       "heading": "About the Human Body Atlas",
       "cta": "Explore the 3D body atlas",
-      "intro": "This atlas takes the BodyParts3D reference anatomy apart into 2,234 individually selectable pieces grouped into 15 systems. Orbit, zoom, toggle systems, search a structure by name, isolate it, or explode the whole body into its parts.",
+      "intro": "This atlas takes the BodyParts3D reference anatomy apart into 2,234 individually selectable pieces grouped into 14 systems. Orbit, zoom, toggle systems, search a structure by name, isolate it, or explode the whole body into its parts.",
       "systemsSource": "System descriptions: written by Sciencepedia from facts in {source} (OpenStax, CC BY-NC-SA 4.0), sections",
       "systemCount": "{count, number} structures",
       "systemDetails": "Full description",

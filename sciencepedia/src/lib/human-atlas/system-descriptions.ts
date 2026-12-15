@@ -4,13 +4,13 @@ import type { SystemId } from "./anatomy";
 import generated from "./system-descriptions.generated.json";
 
 /**
- * Mô tả 15 hệ — bản đã kiểm và đã duyệt.
+ * Mô tả các hệ — bản đã kiểm và đã duyệt.
  *
  * NGUỒN THẬT là `data/anatomy/systems-l2.json` (có câu trích làm bằng chứng);
  * tệp `.generated.json` bên cạnh do `scripts/anatomy-enrich.ts --write` ghi ra,
  * chỉ gồm mục đã qua bộ kiểm VÀ science-editor. Đừng sửa tay tệp sinh ra.
  *
- * Nằm trong bundle chứ không tải từ R2 như dữ liệu cấu trúc: 15 đoạn ngắn,
+ * Nằm trong bundle chứ không tải từ R2 như dữ liệu cấu trúc: vài đoạn ngắn,
  * cần có trong HTML đầu tiên của trang giới thiệu (Server Component), và bảng
  * chi tiết dùng lại chúng làm "Tổng quan · hệ".
  *

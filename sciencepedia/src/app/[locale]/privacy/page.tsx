@@ -211,13 +211,7 @@ function sectionsVi(): PageSection[] {
               chạy, mỗi bên chỉ nhận phần dữ liệu cần cho đúng việc của mình:
               Vercel (vận hành website), Supabase (cơ sở dữ liệu), Cloudflare
               R2 (lưu ảnh), Resend (gửi email giao dịch như thư đặt lại mật
-              khẩu), Google Gemini và OpenRouter (tạo câu trả lời cho câu hỏi
-              bạn gửi trợ lý AI). Trợ lý dùng gói miễn phí của các nhà cung cấp
-              AI này; theo điều khoản của họ, câu hỏi có thể được lưu và dùng
-              để cải thiện mô hình của họ.{" "}
-              <strong>
-                Đừng nhập thông tin cá nhân hay thông tin nhạy cảm vào trợ lý.
-              </strong>
+              khẩu).
             </li>
             <li>
               <strong>Thông tin bạn chủ động công khai</strong> — tên hiển thị
@@ -473,15 +467,7 @@ function sectionsEn(): PageSection[] {
               <strong>Infrastructure providers</strong> the service runs on,
               each receiving only what its job requires: Vercel (hosting),
               Supabase (database), Cloudflare R2 (image storage), Resend
-              (transactional email such as password resets), Google Gemini and
-              OpenRouter (generating answers to questions you send the AI
-              assistant). The assistant uses these providers&rsquo; free tiers;
-              under their terms, questions may be retained and used to improve
-              their models.{" "}
-              <strong>
-                Do not enter personal or sensitive information into the
-                assistant.
-              </strong>
+              (transactional email such as password resets).
             </li>
             <li>
               <strong>What you publish yourself</strong> — your display name and

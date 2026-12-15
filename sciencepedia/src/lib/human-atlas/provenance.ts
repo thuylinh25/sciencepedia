@@ -12,7 +12,7 @@ import { ANATOMY_SOURCES } from "./structures";
  *   model       — hình 3D, tên tiếng Anh, mã FMA gắn cho mỗi mảnh: BodyParts3D
  *   terminology — tên Latin, đồng nghĩa, cấu trúc cha, TA98: FMA 5.1.0
  *   descriptions— dữ kiện cho mô tả ngắn một số cấu trúc: OpenStax (chỉ dữ kiện)
- *   viewer      — mã trình xem, cách gom 15 hệ + màu, bản chuyển đổi hình học
+ *   viewer      — mã trình xem, cách gom 14 hệ + màu, bản chuyển đổi hình học
  *                 cho trình duyệt: dự án Human Atlas
  * Phần Sciencepedia tự làm nằm ở messages (`aboutSheet.sciencepedia*`).
  */

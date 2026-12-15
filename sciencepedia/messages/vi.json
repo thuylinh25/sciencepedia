@@ -71,7 +71,7 @@
     "confirmPassword": "Nhập lại mật khẩu",
     "name": "Họ và tên",
     "loginTitle": "Chào mừng trở lại",
-    "loginSubtitle": "Đăng nhập để lưu bài viết và trò chuyện với trợ lý khoa học.",
+    "loginSubtitle": "Đăng nhập để lưu lại những bài viết bạn yêu thích.",
     "registerTitle": "Tạo tài khoản",
     "registerSubtitle": "Miễn phí, mất chưa tới một phút.",
     "noAccount": "Chưa có tài khoản?",
@@ -1089,7 +1089,10 @@
       "heading": "Hành trình kích thước",
       "position": "Trạm {current}/{total}",
       "previous": "Trạm trước · nhỏ hơn",
-      "next": "Trạm sau · lớn hơn"
+      "next": "Trạm sau · lớn hơn",
+      "overview": "Toàn bộ hành trình · {total} trạm · {from} → {to}",
+      "first": "Trạm đầu · nhỏ nhất",
+      "last": "Trạm cuối · lớn nhất"
     },
     "railTitle": "Hành trình kích thước",
     "railSubtitle": "Chạm vào một trạm để nhảy thẳng tới trải nghiệm ở tầng kích thước đó.",
@@ -1899,14 +1902,14 @@
       "neudorferText": "Các nhân vùng dưới đồi. Atlas vẽ trên não mẫu trung bình (MNI152 2009b); căn về não của mô hình bằng cùng phép biến đổi đã dùng cho atlas Allen, tinh chỉnh theo vùng dưới đồi. Vị trí là gần đúng.",
       "neudorferSourceLink": "Kho dữ liệu Neudorfer",
       "viewerHeading": "Trình xem",
-      "viewerText": "Mã trình xem, cách gom 15 hệ và màu, cùng bản chuyển hình học sang dạng nhẹ cho trình duyệt.",
+      "viewerText": "Mã trình xem, cách gom 14 hệ và màu, cùng bản chuyển hình học sang dạng nhẹ cho trình duyệt.",
       "viewerLink": "Mã nguồn",
       "disclaimer": "Tài liệu tham khảo giáo dục — không phải công cụ chẩn đoán hay phẫu thuật."
     },
     "page": {
       "heading": "Về Bản đồ cơ thể người",
       "cta": "Khám phá bản đồ cơ thể 3D",
-      "intro": "Bản đồ này tách mô hình giải phẫu tham chiếu BodyParts3D thành 2.234 mảnh chọn được riêng lẻ, gom theo 15 hệ. Bạn có thể xoay, phóng to, bật tắt từng hệ, tìm một cấu trúc theo tên, xem riêng nó, hoặc tách toàn bộ cơ thể ra thành từng mảnh.",
+      "intro": "Bản đồ này tách mô hình giải phẫu tham chiếu BodyParts3D thành 2.234 mảnh chọn được riêng lẻ, gom theo 14 hệ. Bạn có thể xoay, phóng to, bật tắt từng hệ, tìm một cấu trúc theo tên, xem riêng nó, hoặc tách toàn bộ cơ thể ra thành từng mảnh.",
       "systemsSource": "Mô tả các hệ: Sciencepedia biên soạn từ dữ kiện trong {source} (OpenStax, CC BY-NC-SA 4.0), mục",
       "systemCount": "{count, number} cấu trúc",
       "systemDetails": "Mô tả đầy đủ",

@@ -2,7 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import { scaleNeighbors, type ScaleStation } from "@/lib/scale-chain";
+import {
+  SCALE_CHAIN,
+  scaleNeighbors,
+  type ScaleStation,
+} from "@/lib/scale-chain";
 import { cn } from "@/lib/utils";
 
 /**
@@ -88,12 +92,21 @@ function StationLink({
   );
 }
 
-export async function JourneyCard({ current }: { current: string }) {
-  const neighbors = scaleNeighbors(current);
-  if (!neighbors) return null;
+/**
+ * `current` là id trạm của trang. Bỏ trống = bản TOÀN CẢNH cho trang
+ * /zoom — trang của cả hành trình, không thuộc một trạm nào: ghi "Trạm
+ * 1/8 · Nguyên tử" ở đó là nói sai vị trí, nên thẻ hiện dải toàn chuỗi
+ * và hai đầu mút (trạm đầu/trạm cuối) thay cho trước/sau.
+ */
+export async function JourneyCard({ current }: { current?: string }) {
+  const neighbors = current ? scaleNeighbors(current) : null;
+  if (current && !neighbors) return null;
 
   const t = await getTranslations("journey");
-  const { previous, next, position, total } = neighbors;
+  const first = SCALE_CHAIN[0];
+  const last = SCALE_CHAIN[SCALE_CHAIN.length - 1];
+  const previous = neighbors ? neighbors.previous : first;
+  const next = neighbors ? neighbors.next : last;
 
   return (
     <section
@@ -108,11 +121,25 @@ export async function JourneyCard({ current }: { current: string }) {
           {t("card.heading")}
         </h2>
         {/* Vị trí trong chuỗi: con số người học cần để biết mình đang ở
-            đâu trong tám tầng — "Trạm 3/8 · Tế bào · 10 µm". */}
+            đâu trong tám tầng — "Trạm 3/8 · Tế bào · 10 µm". Bản toàn
+            cảnh (/zoom) ghi dải cả chuỗi thay cho một vị trí. */}
         <p className="text-sm text-muted-foreground">
-          {t("card.position", { current: position, total })} ·{" "}
-          {t(`nodes.${neighbors.current.id}.name`)} ·{" "}
-          {t(`nodes.${neighbors.current.id}.scale`)}
+          {neighbors ? (
+            <>
+              {t("card.position", {
+                current: neighbors.position,
+                total: neighbors.total,
+              })}{" "}
+              · {t(`nodes.${neighbors.current.id}.name`)} ·{" "}
+              {t(`nodes.${neighbors.current.id}.scale`)}
+            </>
+          ) : (
+            t("card.overview", {
+              total: SCALE_CHAIN.length,
+              from: t(`nodes.${first.id}.scale`),
+              to: t(`nodes.${last.id}.scale`),
+            })
+          )}
         </p>
       </div>
 
@@ -121,19 +148,19 @@ export async function JourneyCard({ current }: { current: string }) {
           <StationLink
             station={previous}
             direction="previous"
-            label={t("card.previous")}
+            label={t(neighbors ? "card.previous" : "card.first")}
             name={t(`nodes.${previous.id}.name`)}
             scale={t(`nodes.${previous.id}.scale`)}
           />
         ) : (
-          // Giữ lưới hai cột cân ở trạm cuối: phía trống không thành thẻ.
+          // Giữ lưới hai cột cân ở trạm đầu: phía trống không thành thẻ.
           <span aria-hidden className="hidden sm:block" />
         )}
         {next && (
           <StationLink
             station={next}
             direction="next"
-            label={t("card.next")}
+            label={t(neighbors ? "card.next" : "card.last")}
             name={t(`nodes.${next.id}.name`)}
             scale={t(`nodes.${next.id}.scale`)}
           />

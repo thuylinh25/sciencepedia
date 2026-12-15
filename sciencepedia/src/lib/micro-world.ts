@@ -639,6 +639,21 @@ export function microModelById(id: string): MicroModel | undefined {
 }
 
 /**
+ * Trạm thang bậc (lib/scale-chain.ts) mà thẻ hành trình cuối trang chi
+ * tiết phải ghi cho một mô hình. Nhóm phân tử (2–25 nm: DNA, hemoglobin,
+ * ribosome…) thuộc trạm DNA (2 nm) — trước 2026-12-15 mọi trang trừ DNA
+ * đều bị ghi trạm Tế bào (10 µm), lệch ba bậc độ lớn. Các nhóm còn lại
+ * là tế bào/cấu trúc cỡ µm nên trạm Tế bào đúng; virus herpes
+ * (150–200 nm) nằm giữa hai trạm trên thang log (điểm giữa hình học của
+ * 2 nm và 10 µm là ~141 nm) nên vẫn ở phía Tế bào. Mô hình lạ (không
+ * có trong registry) trả "cell" — trang chi tiết chỉ render cho id có
+ * thật nên nhánh này chỉ là lưới an toàn.
+ */
+export function microModelStation(id: string): "dna" | "cell" {
+  return microModelById(id)?.group === "molecules" ? "dna" : "cell";
+}
+
+/**
  * Sáu nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
  * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
  * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
