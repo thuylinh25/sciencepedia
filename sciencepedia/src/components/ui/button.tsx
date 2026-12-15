@@ -22,6 +22,13 @@ const buttonVariants = cva(
         link: "text-primary-strong underline-offset-4 hover:underline",
         glass:
           "glass text-foreground shadow-sm hover:bg-white/80 dark:hover:bg-white/10",
+        /* Tông sân khấu tối cho vùng công cụ (DS-02): dùng token
+           --stage-* thay hex tự chế; giá trị bằng đúng màu các nút
+           thô ở night-sky/reaction-lab đang mang. */
+        stage:
+          "bg-stage-accent text-stage-accent-ink shadow-sm hover:bg-stage-accent/90",
+        "stage-ghost":
+          "text-stage-fg hover:bg-white/[0.07] hover:text-white",
       },
       size: {
         /* Tầng chạm (kiểm toán UX di động 2026-12-09, H-1/Medium #4):

@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Inter, Playfair_Display } from "next/font/google";
-import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { routing, type Locale } from "@/i18n/routing";
 import { getNavigationCategories } from "@/server/queries";
 import { Providers } from "@/components/providers";
+import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { SiteHeader, type NavCategory } from "@/components/layout/site-header";
 import { SearchHeaderForm } from "@/components/search/search-header-form";
 import { FooterSlot } from "@/components/layout/footer-slot";
@@ -123,7 +124,9 @@ export default async function LocaleLayout({
         <noscript>
           <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
-        <NextIntlClientProvider>
+        {/* Chỉ namespace toàn cục xuống client (PERF-01) — segment
+            cần thêm tự khai ở layout của nó. */}
+        <ClientMessagesProvider>
           <Providers>
             <HashScroll />
 
@@ -156,7 +159,7 @@ export default async function LocaleLayout({
             <SearchCommandMount />
             <Toaster />
           </Providers>
-        </NextIntlClientProvider>
+        </ClientMessagesProvider>
       </body>
     </html>
   );

@@ -137,6 +137,28 @@
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: var(--ring);
 
+  /* ---------------------------------------------------------------- */
+  /*  Token "sân khấu tối" cho vùng công cụ (DS-01, kiểm toán UX       */
+  /*  2026-12-15): trước đây mỗi công cụ tự pha hex riêng — 670 lần     */
+  /*  hex cứng/294 màu/91 file ngoài globals.css. Giá trị dưới đây     */
+  /*  BẰNG ĐÚNG màu đang dùng ở shell-kit/night-sky/reaction-lab nên    */
+  /*  di trú không đổi diện mạo; đổi tông từ nay sửa một chỗ.          */
+  /*  Hex dữ liệu khoa học (màu nguyên tố, hệ cơ quan, vật liệu 3D)     */
+  /*  vẫn ở lib/scene, không token-hoá.                                */
+  /* ---------------------------------------------------------------- */
+  --stage-bg: #020617;
+  --stage-bar: #0d1730;
+  --stage-panel: #0f172a;
+  --stage-deep: #030817;
+  --stage-border: rgb(255 255 255 / 0.1);
+  --stage-fg: #f1f5f9;
+  --stage-muted: rgb(255 255 255 / 0.7);
+  --stage-accent: #ffd84d;
+  --stage-accent-ink: #1a1602;
+  --stage-violet: #a78bfa;
+  --stage-violet-fg: #d9cfff;
+  --stage-violet-ink: #160b2e;
+
   /* Nền “không gian sâu” dùng cho hero và trang 3D */
   --space-900: oklch(0.135 0.04 262);
   --space-800: oklch(0.21 0.05 262);
@@ -200,6 +222,18 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  --color-stage-bg: var(--stage-bg);
+  --color-stage-bar: var(--stage-bar);
+  --color-stage-panel: var(--stage-panel);
+  --color-stage-deep: var(--stage-deep);
+  --color-stage-border: var(--stage-border);
+  --color-stage-fg: var(--stage-fg);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-accent: var(--stage-accent);
+  --color-stage-accent-ink: var(--stage-accent-ink);
+  --color-stage-violet: var(--stage-violet);
+  --color-stage-violet-fg: var(--stage-violet-fg);
+  --color-stage-violet-ink: var(--stage-violet-ink);
   --color-space-900: var(--space-900);
   --color-space-800: var(--space-800);
   --color-space-700: var(--space-700);
