@@ -33,6 +33,14 @@ const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
   variable: "--font-display",
   display: "swap",
+  /* PERF-07 (kiểm toán UX 2026-12-15): không preload Playfair. Font
+     display chỉ dùng cho tiêu đề, còn preload tranh băng thông với
+     CSS/JS/ảnh LCP ở mọi route — kể cả trang công cụ gần như không có
+     chữ display ở viewport đầu. `display: swap` + metric dự phòng của
+     next/font giữ nguyên: tiêu đề hiện bằng font dự phòng rồi đổi sang
+     Playfair khi tải xong, không chặn chữ. Inter vẫn preload vì là
+     font thân bài ở mọi trang. */
+  preload: false,
 });
 
 export function generateStaticParams() {

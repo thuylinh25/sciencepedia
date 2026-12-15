@@ -659,6 +659,14 @@
     pointer-events: none;
   }
 
+  /* PERF-12: `AmbientAnimationPause` (trang chủ) gắn thuộc tính này khi
+     trường sao của hero đã cuộn khỏi màn hình — animation vô hạn
+     không còn lý do chạy compositing ngoài viewport. Khi cuộn lại,
+     thuộc tính gỡ và nhịp nhấp nháy tiếp tục từ chỗ đã dừng. */
+  .starfield[data-ambient-paused="true"]::before {
+    animation-play-state: paused;
+  }
+
   /* Nền cột phải của trang đăng nhập.
 
      KHÁC `bg-cosmos`, và khác có chủ ý. `bg-cosmos` ngả gần đen vì nó sinh
@@ -787,10 +795,12 @@
    * nền thì đục hẳn. Hiệu ứng hero tràn dưới header vẫn còn nguyên ở trạng
    * thái CHƯA cuộn — đó mới là chỗ nó có ý nghĩa.
    */
+  /* PERF-12 (kiểm toán UX 2026-12-15): nền ở đây đục hoàn toàn
+     (`--background`/`--card`), nên `backdrop-filter: blur(...)` cũ
+     không nhìn thấy được mà vẫn bắt GPU làm mờ vùng sau header dính
+     ở mọi khung hình cuộn. Đã gỡ — hình thức không đổi. */
   .glass-bar {
     background: var(--background);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
     border-bottom: 1px solid var(--border);
   }
   .dark .glass-bar {
