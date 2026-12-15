@@ -317,7 +317,7 @@ export function MilkyWay() {
 
           {/* ------------------------------------------------ Bảng số liệu
             Ẩn trên màn hình hẹp: ở đó nó che mất chính mô hình. */}
-          {!selected && (
+          {!selected && !settings.tour && (
             <dl
               data-chrome
               className="pointer-events-none absolute top-[4.25rem] right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-glass-xl sm:block"
@@ -341,11 +341,16 @@ export function MilkyWay() {
             </dl>
           )}
 
-          {/* ------------------------------------------------ Lời dẫn chuyến bay */}
+          {/* ------------------------------------------------ Lời dẫn chuyến bay
+            Cùng khuôn thẻ gọn mép sân khấu như trang Vũ Trụ (Linh
+            2026-12-15: thẻ giữa-trên che mô hình): desktop mép phải
+            giữa chiều cao, tablet dưới-trái trên thanh kính, điện
+            thoại tấm gọn đáy trên thanh kính; nền đen 70% để nhãn
+            cảnh không ló sau chữ. Bảng số liệu nhường chỗ khi bay. */}
           {settings.tour && TOUR_STOPS[tourStep] && (
             <div
               data-chrome
-              className="absolute top-4 right-[4.75rem] left-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-glass-xl sm:right-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
+              className="absolute inset-x-3 bottom-[5.25rem] max-h-[45dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
             >
               <p className="text-meta text-white/70">
                 {t("tourProgress", {
@@ -353,12 +358,12 @@ export function MilkyWay() {
                   total: TOUR_STOPS.length,
                 })}
               </p>
-              <h2 className="mt-1 font-display text-lg font-bold text-white">
+              <h2 className="mt-0.5 font-display text-base font-bold text-white">
                 {locale === "en"
                   ? TOUR_STOPS[tourStep].nameEn
                   : TOUR_STOPS[tourStep].name}
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+              <p className="mt-1 text-sm leading-snug text-white/75">
                 {locale === "en"
                   ? TOUR_STOPS[tourStep].captionEn
                   : TOUR_STOPS[tourStep].caption}

@@ -392,16 +392,18 @@ export function Universe() {
           )}
 
           {/* --------------------------------------------- Lời dẫn du hành
-            Cùng khuôn thẻ của trang Ngân Hà (nổi phía trên, giữa sân
-            khấu), thêm hàng điều khiển: lùi/tạm dừng/tiếp, chấm chặng,
-            thoát. Dòng nhắc giả lập luôn hiện trong chuyến bay. Thẻ
-            nằm dưới chip tiêu đề (chip mang nhãn giả lập không mờ
-            theo ẩn giao diện nên không rút đi như trang Ngân Hà) cho
-            tới lg, nơi đủ bề ngang để thẻ ra giữa. */}
+            Thêm hàng điều khiển: lùi/tạm dừng/tiếp, chấm chặng, thoát.
+            Dòng nhắc giả lập luôn hiện trong chuyến bay. Thẻ KHÔNG còn
+            nằm giữa-trên sân khấu (Linh 2026-12-15: "text đang che mất
+            mô hình" — điểm ngắm mọi chặng ở tâm khung nên thẻ giữa che
+            đúng tiêu điểm, nhãn cảnh còn ló sau chữ): desktop thẻ gọn
+            ở mép phải giữa chiều cao, tablet góc dưới-trái trên thanh
+            kính, điện thoại tấm gọn đáy sân khấu trên thanh kính.
+            Nền đen đậm hơn (70%) để nhãn cảnh sau thẻ không ló qua. */}
           {journeyStop && (
             <div
               data-chrome
-              className="absolute inset-x-4 top-[6.5rem] rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-glass-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 lg:top-4"
+              className="absolute inset-x-3 bottom-[5.25rem] max-h-[45dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
             >
               <div className="flex items-start justify-between gap-3">
                 <p className="text-meta text-white/70">
@@ -420,16 +422,16 @@ export function Universe() {
                   <X className="size-4" aria-hidden />
                 </button>
               </div>
-              <h2 className="font-display text-lg font-bold text-white">
+              <h2 className="font-display text-base font-bold text-white">
                 {locale === "en" ? journeyStop.nameEn : journeyStop.name}
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+              <p className="mt-1 text-sm leading-snug text-white/75">
                 {locale === "en" ? journeyStop.captionEn : journeyStop.caption}
               </p>
-              <p className="mt-2 text-meta leading-relaxed text-amber-200/80">
+              <p className="mt-1.5 text-meta leading-snug text-amber-200/80">
                 {t("tourSimulated")}
               </p>
-              <div className="mt-2 flex items-center justify-between gap-2">
+              <div className="mt-1 flex items-center justify-between gap-2">
                 <div className="flex items-center">
                   <button
                     type="button"
