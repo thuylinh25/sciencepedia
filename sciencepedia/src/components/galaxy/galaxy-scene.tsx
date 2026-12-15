@@ -406,7 +406,7 @@ function Galaxy({
                 feature.id === "core" ? 0.9 : 0.35,
                 Math.sin(feature.angle) * feature.radius,
               ]}
-              distanceFactor={14}
+              scale={0.9}
               zIndexRange={[20, 0]}
             >
               <button
@@ -751,7 +751,7 @@ function SunLabel({
   const [homeX, homeY, homeZ] = sunOrbitPosition(0);
   return (
     <group ref={anchor} position={[homeX, homeY + LABEL_HEIGHT, homeZ]}>
-      <SceneLabel distanceFactor={14} zIndexRange={[20, 0]}>
+      <SceneLabel scale={0.9} zIndexRange={[20, 0]}>
         <button
           type="button"
           onClick={() => onSelect("sun")}

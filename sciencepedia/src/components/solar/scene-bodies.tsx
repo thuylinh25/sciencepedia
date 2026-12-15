@@ -475,7 +475,7 @@ export function PlanetBody({
         {settings.showLabels && (
           <SceneLabel
             position={[0, radius + 0.55, 0]}
-            distanceFactor={22}
+            scale={0.7}
             wrapperClass="pointer-events-none"
           >
             <span
@@ -566,7 +566,7 @@ export function MoonBody({
       </mesh>
 
       {settings.showLabels && (
-        <SceneLabel distanceFactor={30} zIndexRange={[8, 0]}>
+        <SceneLabel scale={0.8} zIndexRange={[8, 0]}>
           <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-meta whitespace-nowrap text-white/80">
             {locale === "en" ? moon.nameEn : moon.name}
           </span>
@@ -656,7 +656,7 @@ export function OuterWorlds({
               </mesh>
 
               {settings.showLabels && (
-                <SceneLabel distanceFactor={60} zIndexRange={[9, 0]}>
+                <SceneLabel scale={1} zIndexRange={[9, 0]}>
                   <span className="rounded-full bg-black/65 px-2 py-0.5 text-meta whitespace-nowrap text-white/85">
                     {locale === "en" ? world.nameEn : world.name}
                   </span>
@@ -676,7 +676,7 @@ export function OuterWorlds({
               <meshStandardMaterial color="#cbbda6" roughness={1} />
             </mesh>
             {settings.showLabels && (
-              <SceneLabel distanceFactor={44} zIndexRange={[8, 0]}>
+              <SceneLabel scale={0.85} zIndexRange={[8, 0]}>
                 <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-meta whitespace-nowrap text-white/75">
                   {locale === "en" ? asteroid.nameEn : asteroid.name}
                 </span>

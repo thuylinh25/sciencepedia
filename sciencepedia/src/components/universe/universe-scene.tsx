@@ -19,8 +19,8 @@ import {
   type GradientStop,
 } from "@/lib/three/sprites";
 import {
-  LANDMARK_FACTOR,
-  SHELL_FACTOR,
+  LANDMARK_SCALE,
+  SHELL_SCALE,
   landmarkLabelY,
   shellLabelPos,
   useLabelDeclutter,
@@ -367,7 +367,7 @@ function Landmarks({
             {showLabels && !hiddenLabels.has(landmark.id) && (
               <SceneLabel
                 position={[0, labelY, 0]}
-                distanceFactor={LANDMARK_FACTOR}
+                scale={LANDMARK_SCALE}
                 zIndexRange={[20, 0]}
               >
                 <button
@@ -419,7 +419,7 @@ function ScaleShells({
           {showLabels && !hiddenLabels.has(`shell-${scale.id}`) && (
             <SceneLabel
               position={shellLabelPos(scale.radius as number)}
-              distanceFactor={SHELL_FACTOR}
+              scale={SHELL_SCALE}
               zIndexRange={[20, 0]}
             >
               <span
@@ -556,7 +556,7 @@ function Voids({
           </mesh>
 
           {showLabels && (
-            <SceneLabel distanceFactor={SHELL_FACTOR} zIndexRange={[8, 0]}>
+            <SceneLabel scale={SHELL_SCALE} zIndexRange={[8, 0]}>
               <span className="rounded-full bg-stage-panel/80 px-2 py-0.5 font-mono text-meta whitespace-nowrap text-stage-dim">
                 {voidDiameterMly(cosmicVoid).toLocaleString()} Mly
               </span>
