@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { HumanAtlas, SourcesCard } from "@/components/human-atlas/human-atlas";
+import { StageFrame } from "@/components/immersive/stage-frame";
 import { JourneyCard } from "@/components/journey-card";
 import { SystemCardLink } from "@/components/human-atlas/system-card-link";
 
@@ -140,20 +141,24 @@ export default async function HumanAtlasPage({
         }}
       />
 
-      {/* Khung chiếm trọn phần màn hình dưới header dính (h-16 / lg:h-20). */}
+      {/* Khung chiếm trọn phần màn hình dưới header dính (h-16 / lg:h-20),
+          trừ thêm thanh tab di động dưới lg — công thức họ tràn viền
+          dùng chung StageFrame (P2-7). */}
       {/* `scroll-mt` = chiều cao header dính: CTA "Khám phá bản đồ" ở phần giới
           thiệu cuộn về đúng khung này, không để header che mép trên. */}
-      <section
+      <StageFrame
+        as="section"
         id="atlas-viewer"
         aria-label={t("title")}
-        className="relative h-[calc(100dvh-4rem)] min-h-[18rem] scroll-mt-16 lg:h-[calc(100dvh-5rem)] lg:scroll-mt-20"
+        minHeightClass="min-h-[18rem]"
+        className="scroll-mt-16 lg:scroll-mt-20"
       >
         {/* Suspense: viewer đọc `?system=` bằng useSearchParams — route vẫn tĩnh,
             chỉ khung viewer dựng ở client (nó vốn là canvas, không có chữ để SEO). */}
         <Suspense fallback={<div className="size-full bg-[#eef0f1] dark:bg-[#05070a]" />}>
           <HumanAtlas articles={articles} />
         </Suspense>
-      </section>
+      </StageFrame>
 
       {SHOW_ATLAS_INTRO && (
       <div className="container-page py-12">

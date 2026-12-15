@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -33,7 +27,9 @@ import {
   PillDivider,
   RestoreUiButton,
   useImmersiveChrome,
+  useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
+import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 
 /**
  * Tên cũ của lớp phủ tải trang mô hình — giữ làm bí danh của biến thể
@@ -83,8 +79,9 @@ export type ModelPeek = {
  * và cho peek + pill trên mobile (đáy lùi 10rem) để tâm mô hình không
  * bao giờ nằm dưới chrome; khớp khung camera theo tỉ lệ thật
  * (`camera-fit.ts`, PR #298) vì thế vẫn đúng ở hình học sân khấu mới.
- * Ghi chú trình bày + ghi công (`footerNote`) nằm cuối panel và dòng
- * tóm tắt peek ưu tiên hiện nó khi chưa chọn phần — không bị ẩn mất.
+ * Ghi chú trình bày + ghi công (`footerNote`) nằm cuối panel dưới
+ * dạng SourceNote NGOÀI chrome (ẩn giao diện không ẩn ghi công) và
+ * dòng tóm tắt peek ưu tiên hiện nó khi chưa chọn phần.
  */
 export function ModelStageFrame({
   title,
@@ -117,26 +114,11 @@ export function ModelStageFrame({
 }) {
   const t = useTranslations("common");
   const chrome = useImmersiveChrome();
-  const frameRef = useRef<HTMLElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const { frameRef, isFullscreen, toggleFullscreen } =
+    useStageFullscreen<HTMLElement>();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const dragRef = useRef<{ y: number; dragged: boolean } | null>(null);
-
-  useEffect(() => {
-    const onChange = () =>
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void frameRef.current?.requestFullscreen?.();
-    }
-  }, []);
 
   const togglePanel = useCallback(() => {
     if (window.matchMedia("(min-width: 1024px)").matches) {
@@ -147,15 +129,14 @@ export function ModelStageFrame({
   }, []);
 
   return (
-    <section
+    <StageFrame
+      as="section"
       ref={frameRef}
+      isFullscreen={isFullscreen}
       data-model-stage
       data-chrome-hidden={chrome.hidden || undefined}
       aria-label={title}
-      className={cn(
-        "relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#030817] text-white lg:h-[calc(100dvh-5rem)]",
-        isFullscreen && "h-dvh min-h-0 lg:h-dvh",
-      )}
+      className="bg-[#030817] text-white"
     >
       {/* Vùng vẽ: chừa đáy cho peek + pill (mobile) và mép phải cho
           panel (desktop) — xem chú thích đầu tệp. */}
@@ -195,12 +176,13 @@ export function ModelStageFrame({
 
       {/* Panel thông tin: sheet dưới (mobile) / cột phải (desktop).
           Một bản duy nhất, CSS đổi vị trí theo bề rộng. */}
+      {/* Lớp bọc panel không bắt sự kiện: khi ẩn giao diện, peek/panel
+          mờ đi nhưng SourceNote ở lại — vùng trống của lớp bọc không
+          được chặn chạm lên cảnh. Con của nó tự bật lại. */}
       {!panelHidden && (
-        <div
-          data-chrome
-          className="absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[58dvh] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]"
-        >
+        <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[58dvh] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
           <button
+            data-chrome
             type="button"
             aria-expanded={sheetOpen}
             aria-label={t(sheetOpen ? "collapseDetails" : "expandDetails")}
@@ -221,7 +203,7 @@ export function ModelStageFrame({
               }
             }}
             className={cn(
-              "flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-[#0D1730]/85 px-3.5 py-2 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
+              "pointer-events-auto flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-[#0D1730]/85 px-3.5 py-2 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
               sheetOpen ? "rounded-t-2xl border-b-0" : "rounded-2xl",
             )}
           >
@@ -243,8 +225,9 @@ export function ModelStageFrame({
           </button>
 
           <div
+            data-chrome
             className={cn(
-              "min-h-0 flex-1 flex-col [&>div:first-child>*:first-child]:rounded-t-none lg:[&>div:first-child>*:first-child]:rounded-2xl",
+              "pointer-events-auto min-h-0 flex-1 flex-col [&>div:first-child>*:first-child]:rounded-t-none lg:[&>div:first-child>*:first-child]:rounded-2xl",
               sheetOpen ? "flex" : "hidden",
               panelOpen ? "lg:flex" : "lg:hidden",
             )}
@@ -252,12 +235,22 @@ export function ModelStageFrame({
             <div className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1">
               {panel}
             </div>
-            {footerNote ? (
-              <p className="mt-2 shrink-0 rounded-2xl border border-white/10 bg-[#0f172a]/70 px-3.5 py-2.5 text-xs leading-relaxed text-white/75 backdrop-blur-md [&_a]:underline [&_a]:underline-offset-2">
-                {footerNote}
-              </p>
-            ) : null}
           </div>
+          {/* Ghi công + ghi chú trình bày: SourceNote nằm NGOÀI
+              data-chrome nên "Ẩn giao diện" không ẩn mất ghi công bắt
+              buộc (P2-3); ẩn/hiện theo sheet/panel như trước. */}
+          {footerNote ? (
+            <SourceNote
+              variant="panel"
+              className={cn(
+                "pointer-events-auto mt-2 shrink-0",
+                sheetOpen ? "block" : "hidden",
+                panelOpen ? "lg:block" : "lg:hidden",
+              )}
+            >
+              {footerNote}
+            </SourceNote>
+          ) : null}
         </div>
       )}
 
@@ -291,7 +284,7 @@ export function ModelStageFrame({
       </div>
 
       {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
-    </section>
+    </StageFrame>
   );
 }
 

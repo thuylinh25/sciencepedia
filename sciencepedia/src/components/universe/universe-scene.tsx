@@ -8,7 +8,8 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 import { buildCosmicWeb, voidDiameterMly } from "@/lib/cosmic-web";
-import { smoothDelta } from "@/lib/three/smooth-delta";
+import { createSmoothDelta } from "@/lib/three/smooth-delta";
+import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
 import {
   useCanvasTexture,
   useRadialSprite,
@@ -42,6 +43,9 @@ import {
   CenterTargetRig,
   type CenterTargetRef,
 } from "@/components/zoom/center-target-rig";
+
+/** EMA delta riêng của họ cảnh này — xem lib/three/smooth-delta. */
+const smoothDelta = createSmoothDelta();
 
 export type UniverseSettings = {
   playing: boolean;
@@ -568,7 +572,8 @@ function JourneyRig({
   const desired = useMemo(() => new THREE.Vector3(), []);
   const outward = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame(({ camera }, delta) => {
+  useFrame((state, delta) => {
+    const { camera } = state;
     const orbit = controls.current;
 
     if (!journey.active) {
@@ -584,6 +589,8 @@ function JourneyRig({
           return;
         }
         restoring.current = true;
+        // P2-7 demand: đang trả camera về chỗ cũ thì xin khung tiếp.
+        state.invalidate();
         const k = Math.min(1, delta * 1.6);
         camera.position.lerp(saved.current.position, k);
         orbit?.target.lerp(saved.current.target, k);
@@ -679,8 +686,11 @@ function ScaleRig({
     animating.current = true;
   }
 
-  useFrame(({ camera }, delta) => {
+  useFrame((state, delta) => {
+    const { camera } = state;
     if (!enabled || !animating.current) return;
+    // P2-7 demand: còn đang trượt tới khoảng cách mới thì xin khung tiếp.
+    state.invalidate();
 
     const current = camera.position.length();
     if (Math.abs(current - distance) < 0.05) {
@@ -732,6 +742,10 @@ export function UniverseScene({
          * đọc kích thước bố cục thật, không bị transform làm sai.
          */
         resize={{ offsetSize: true }}
+        /* P2-7: tạm dừng quay + không du hành thì cảnh tĩnh — demand
+           (nhịp đập dấu "bạn đang ở đây" cũng dừng theo, đúng nghĩa
+           tạm dừng). Rig tỉ lệ/du hành tự invalidate khi còn bay. */
+        frameloop={!settings.playing && !journey?.active ? "demand" : "always"}
         camera={{ position: [0, 8, 26], fov: 45, near: 0.1, far: 400 }}
         dpr={[1, 2]}
         gl={{
@@ -741,6 +755,7 @@ export function UniverseScene({
           toneMapping: THREE.ACESFilmicToneMapping,
         }}
       >
+        <InvalidateOnRender />
         <color attach="background" args={["#02030a"]} />
         {/* Sương làm điểm ở xa chìm dần vào nền: không có nó thì mọi chấm sáng
             như nhau và cấu trúc trông phẳng như một mạng lưới hai chiều. */}

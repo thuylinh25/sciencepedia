@@ -33,6 +33,7 @@ import {
   RestoreUiButton,
   useImmersiveChrome,
 } from "@/components/immersive/immersive-chrome";
+import { StageFrame } from "@/components/immersive/stage-frame";
 import { AssetImage } from "@/components/ui/asset-image";
 
 /**
@@ -227,9 +228,9 @@ export function SkyMap() {
           nhìn thấy; danh mục thiên thể là ngăn kéo lớp phủ gọi từ
           pill. Nội dung đọc (chú giải khảo sát, bảng thông tin, lưới
           thẻ) ở lại luồng cuộn trong container phía dưới sân khấu. */}
-      <div
+      <StageFrame
         id="sky-map-frame"
-        className="relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full scroll-mt-16 overflow-hidden bg-[#04060e] lg:h-[calc(100dvh-5rem)] lg:scroll-mt-20"
+        className="scroll-mt-16 bg-[#04060e] lg:scroll-mt-20"
       >
         <AladinViewer
           view={view}
@@ -460,7 +461,7 @@ export function SkyMap() {
         </GlassPill>
 
         {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
-      </div>
+      </StageFrame>
 
       <div className="container-page space-y-4 py-6">
         {/* Chú giải cho khảo sát ĐANG CHỌN, luôn hiện.

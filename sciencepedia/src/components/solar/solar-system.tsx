@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
@@ -34,6 +34,8 @@ import {
 } from "@/components/tools/shell-kit";
 import { useObjectListbox } from "@/components/tools/object-listbox";
 import { cn } from "@/lib/utils";
+import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
+import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 
 /** Màn hình chờ khi chunk cảnh 3D đang nạp: nhãn lấy từ khoá dịch
  * `loading` — bản cũ viết cứng tiếng Việt ngay trong fallback nên bản
@@ -141,31 +143,10 @@ export function SolarSystem({
    */
   const [optionsOpen, setOptionsOpen] = useState(false);
 
-  /*
-   * Toàn màn hình thật trên chính khung sân khấu — đúng cơ chế
-   * night-sky: `requestFullscreen` trên khung mô hình nên chip tiêu
-   * đề, danh sách hành tinh và thanh điều khiển nổi đi theo, còn
-   * header/thanh tab của site biến mất; Esc thoát theo mặc định của
-   * trình duyệt. Trạng thái lấy từ sự kiện `fullscreenchange` chứ
-   * không tự lật khi bấm, vì Esc/thao tác của trình duyệt cũng đổi
-   * được trạng thái mà nút bấm không biết.
-   */
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void frameRef.current?.requestFullscreen?.();
-    }
-  }, []);
-
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
+  /* Toàn màn hình thật trên chính khung sân khấu — bản dùng chung
+   * trong immersive-chrome (P2-3): chip tiêu đề, danh sách hành tinh
+   * và thanh điều khiển nổi đi theo, header/thanh tab biến mất. */
+  const { frameRef, isFullscreen, toggleFullscreen } = useStageFullscreen();
 
   /*
    * Giá trị khởi tạo của useState chỉ chạy một lần. Đi từ /solar-system?body=mars
@@ -210,20 +191,12 @@ export function SolarSystem({
 
   return (
     <>
-      <div
+      {/* Sân khấu tràn viền (mockup Linh duyệt 2026-12-14) — khung +
+          công thức chiều cao dùng chung StageFrame (P2-3). */}
+      <StageFrame
         ref={frameRef}
-        className={cn(
-          /* Sân khấu tràn viền (mockup Linh duyệt 2026-12-14): sát mép
-             trái/phải/dưới dưới header dính, không khung bo góc, không
-             hai dải trống — cùng mẫu night-sky. Chiều cao trừ header
-             (h-16, lg:h-20) và, dưới lg, trừ thanh tab cố định 56px +
-             vùng an toàn để đáy sân khấu (và thanh điều khiển nổi ở
-             đáy) không chui xuống dưới thanh tab. Vào fullscreen thật
-             thì chiều cao phải là trọn màn hình, không còn phép trừ
-             nào đúng nữa. */
-          "relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#020617] text-slate-100 lg:h-[calc(100dvh-5rem)]",
-          isFullscreen && "h-dvh min-h-0 lg:h-dvh",
-        )}
+        isFullscreen={isFullscreen}
+        className="bg-[#020617] text-slate-100"
       >
         {/* Vùng vẽ chiếm TRỌN khung.
 
@@ -498,14 +471,14 @@ export function SolarSystem({
             <RotateCcw className="size-4" />
           </Button>
         </div>
-      </div>
+      </StageFrame>
 
       {/* --------------------------------------------- Nguồn và độ tin cậy
           Ở lại luồng cuộn dưới sân khấu tràn viền. Người xem cần biết
           mình đang nhìn cấu hình thật của hôm nay hay chỉ là bố cục
           minh hoạ — hai thứ đó nói lên những điều rất khác nhau. */}
       <div className="container-page">
-        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+        <SourceNote className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           {positions ? (
             <span>
               {t("positionsReal", { date: positions.epoch })}{" "}
@@ -560,7 +533,7 @@ export function SolarSystem({
             {t("nasaEyes")}
             <ExternalLink className="size-3.5" />
           </a>
-        </p>
+        </SourceNote>
       </div>
     </>
   );

@@ -8,6 +8,7 @@ import { absoluteUrl } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { NightSky } from "@/components/night-sky/night-sky";
+import { StageFrame } from "@/components/immersive/stage-frame";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
 /**
@@ -82,15 +83,18 @@ export default async function NightSkyPage({
           trừ header h-16 / lg:h-20). Tagline giữ phần cảm xúc của tên
           cũ "Bầu trời đêm nay" mà không hứa sai phạm vi (công cụ xem
           được mọi nơi, mọi lúc) và sống tiếp ở khối giới thiệu bên
-          dưới; câu mô tả dài (subtitle) vẫn ở metadata và thẻ thư viện mô hình. */}
+          dưới; câu mô tả dài (subtitle) vẫn ở metadata và thẻ thư viện mô hình.
+          Chiều cao sân khấu dùng công thức họ tràn viền (StageFrame,
+          P2-7): trừ thêm thanh tab di động + vùng an toàn dưới lg. */}
       <h1 className="sr-only">{t("title")}</h1>
 
-      <section
+      <StageFrame
+        as="section"
         aria-label={t("title")}
-        className="relative h-[calc(100dvh-4rem)] min-h-[30rem] scroll-mt-16 lg:h-[calc(100dvh-5rem)] lg:scroll-mt-20"
+        className="scroll-mt-16 lg:scroll-mt-20"
       >
         <NightSky />
-      </section>
+      </StageFrame>
 
       <div className="container-page py-10">
         <section>

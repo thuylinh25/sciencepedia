@@ -10,6 +10,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
+import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
 import { assetUrl } from "@/lib/asset";
 import { modelAssetKey } from "@/lib/glb-assets";
 import {
@@ -146,7 +147,7 @@ function CameraRig({
     }
   }
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const ctrl = controls.current;
     if (!ctrl) return;
     if (goal.current) {
@@ -154,7 +155,12 @@ function CameraRig({
       camera.position.lerp(goal.current.pos, k);
       ctrl.target.lerp(goal.current.target, k);
       ctrl.update();
-      if (camera.position.distanceTo(goal.current.pos) < 0.03) goal.current = null;
+      if (camera.position.distanceTo(goal.current.pos) < 0.03) {
+        goal.current = null;
+      } else {
+        // P2-7 demand: còn đang bay tới đích thì xin khung tiếp theo.
+        state.invalidate();
+      }
       return;
     }
     if (spin && !interacting.current) {
@@ -339,6 +345,12 @@ export function DnaScene({
   return (
     <SceneErrorBoundary name="dna">
       <Canvas
+        /* P2-7: cảnh chính không tự xoay (tắt xoay hoặc đang focus)
+           thì demand; intro điện ảnh luôn always. Rig camera tự
+           invalidate trong lúc bay tới đích (xem CameraRig). */
+        frameloop={
+          mode === "main" && !(autoRotate && !focus) ? "demand" : "always"
+        }
         camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
         dpr={[1, 2]}
         gl={{ antialias: true }}
@@ -346,6 +358,7 @@ export function DnaScene({
           if (mode === "main") onClearFocus();
         }}
       >
+        <InvalidateOnRender />
         <color attach="background" args={["#030817"]} />
         <ambientLight intensity={0.85} />
         <directionalLight position={[4, 7, 3]} intensity={2.2} />

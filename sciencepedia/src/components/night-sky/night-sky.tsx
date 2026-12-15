@@ -173,7 +173,9 @@ import {
   HideUiButton,
   RestoreUiButton,
   useImmersiveChrome,
+  useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
+import { SourceNote } from "@/components/immersive/stage-frame";
 import { SkyCalendar } from "@/components/night-sky/sky-calendar";
 import { SkyHints } from "@/components/night-sky/sky-hints";
 import {
@@ -370,7 +372,6 @@ export function NightSky() {
      một lần lúc gắn, không đọc được state mới qua closure. */
   const engineReadyRef = useRef(false);
   engineReadyRef.current = ready;
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [engine, setEngine] = useState<RawAstronomy | null>(null);
   const [selected, setSelected] = useState<CatalogEntry | null>(null);
   /* Mưa sao băng đang chọn (PR-F): điểm phát xạ không phải một mục
@@ -518,7 +519,9 @@ export function NightSky() {
   }, [handleOrientation, requestElevation, sensorOn, stopSensor, t]);
   const [copied, setCopied] = useState(false);
   const [captureOk, setCaptureOk] = useState(true);
-  const frameRef = useRef<HTMLDivElement>(null);
+  /* Toàn màn hình thật trên khung trời — bản dùng chung trong
+   * immersive-chrome (P2-3). */
+  const { frameRef, isFullscreen, toggleFullscreen } = useStageFullscreen();
   const skyAreaRef = useRef<HTMLDivElement>(null);
 
   /* --- Phase 3: dòng thời gian, HUD, sheet, khoảnh khắc, tour, AI --- */
@@ -1410,7 +1413,7 @@ export function NightSky() {
         });
       }
     },
-    [engine, observer.lat, observer.lon, time],
+    [engine, frameRef, observer.lat, observer.lon, time],
   );
   /* Bản mới nhất của selectObject cho hiệu ứng tour dùng: tour chỉ nên
      chạy lại khi đổi ĐIỂM DỪNG, không phải mỗi khi giờ (và kéo theo cả
@@ -1694,7 +1697,7 @@ export function NightSky() {
       frameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       setSheetSnap((snap) => (snap === "peek" ? "expanded" : snap));
     },
-    [time],
+    [frameRef, time],
   );
 
   /* Bấm thẳng lên khung trời: SkyCanvas đã khớp được id thiên thể
@@ -1737,20 +1740,6 @@ export function NightSky() {
     [custom],
   );
 
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void frameRef.current?.requestFullscreen();
-    }
-  }, []);
-
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-
   /* Con lăn chuột trên khung = thu/phóng. Engine có sẵn xử lý wheel
      nhưng CHỈ cho phép chiếu gnomic; trang dùng stereo nên đường đó
      chết — tự bắt ở đây và đi qua cùng `requestZoom` với nút bấm.
@@ -1786,7 +1775,7 @@ export function NightSky() {
     frame.addEventListener("wheel", onWheel, { passive: false, capture: true });
     return () =>
       frame.removeEventListener("wheel", onWheel, { capture: true });
-  }, [requestZoom]);
+  }, [frameRef, requestZoom]);
 
   /* Pinch hai ngón tay trên VÙNG TRỜI = thu/phóng. Engine chỉ hiểu
      kéo một ngón (nó đọc touches[0] để xoay trời) — pinch không hề
@@ -1855,7 +1844,7 @@ export function NightSky() {
     if (ready) {
       setCaptureOk(Boolean(frameRef.current?.querySelector("canvas")));
     }
-  }, [ready]);
+  }, [frameRef, ready]);
 
   const share = useCallback(async () => {
     try {
@@ -1899,7 +1888,7 @@ export function NightSky() {
       canvas.height + strip * 0.78,
     );
     return out;
-  }, [locale, observer.label, t, time, tz]);
+  }, [frameRef, locale, observer.label, t, time, tz]);
 
   const captureName = useCallback(() => {
     const wall = utcToWallParts(tz, time);
@@ -3246,26 +3235,33 @@ export function NightSky() {
                   còn bản toàn màn hình, sát trên sàn điều khiển, vì lúc
                   đó sheet biến mất. */}
               {photoLoading && (
-                <div
+                <SourceNote
+                  variant="overlay"
                   className={cn(
-                    "pointer-events-none absolute left-3 z-10 animate-pulse text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]",
+                    "absolute left-3 z-10 animate-pulse",
                     isFullscreen
                       ? "bottom-[4.75rem]"
                       : "hidden lg:block lg:bottom-3",
                   )}
                 >
                   {t("photoLoading")}
-                </div>
+                </SourceNote>
               )}
               {photoActive && (
                 <>
-                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:block">
+                  <SourceNote
+                    variant="overlay"
+                    className="absolute bottom-3 left-3 z-10 hidden lg:block"
+                  >
                     {t("photoCredit")}
-                  </div>
+                  </SourceNote>
                   {isFullscreen && (
-                    <div className="pointer-events-none absolute bottom-[4.75rem] left-3 z-10 text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] lg:hidden">
+                    <SourceNote
+                      variant="overlay"
+                      className="absolute bottom-[4.75rem] left-3 z-10 lg:hidden"
+                    >
                       {t("photoCreditShort")}
-                    </div>
+                    </SourceNote>
                   )}
                 </>
               )}

@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { glassPillClass } from "@/components/immersive/immersive-chrome";
+import { StageFrame } from "@/components/immersive/stage-frame";
 import { ZoomJourney } from "@/components/zoom/zoom-journey";
 import { DualZoom } from "@/components/zoom/dual-zoom";
 
@@ -94,10 +95,7 @@ export function ZoomModes() {
 
   if (mode === null) {
     return (
-      <div
-        aria-hidden
-        className="h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full bg-[#02030a] lg:h-[calc(100dvh-5rem)]"
-      />
+      <StageFrame aria-hidden className="bg-[#02030a]" />
     );
   }
 

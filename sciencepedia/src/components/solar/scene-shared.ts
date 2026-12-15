@@ -1,3 +1,5 @@
+import { createSmoothDelta } from "@/lib/three/smooth-delta";
+
 /**
  * Hằng số + kiểu dùng chung của cảnh Hệ Mặt Trời — tách khỏi `scene.tsx`
  * (audit M4) để các module cảnh con (quỹ đạo, vành đai, thiên thể) nhập
@@ -36,35 +38,9 @@ export type SceneSettings = {
 export const BASE_TIME_RATE = 0.2;
 
 /**
- * Delta đã kẹp và làm mượt cho mọi chuyển động theo đồng hồ của cảnh.
- *
- * Delta thô của R3F là thời gian thật giữa hai khung hình, và nhịp
- * khung hình trên máy thật không đều: một khung 8 ms rồi một khung
- * 33 ms khiến góc quỹ đạo tiến bước ngắn rồi bước dài luân phiên —
- * hành tinh trông như rung lắc lên xuống dọc quỹ đạo (Linh báo
- * 2026-12-14), và một lần khựng dài (chuyển tab quay lại, GC) thì
- * hành tinh nhảy cóc một đoạn. Hai lớp chữa:
- *
- * · Kẹp ở 1/30 s: khựng dài chỉ làm mô phỏng chậm lại một nhịp thay
- *   vì nhảy cóc. Dưới 30 fps bền vững mô phỏng chạy chậm hơn thời
- *   gian thật — đánh đổi chuẩn của mọi vòng lặp game.
- * · Trung bình trượt mũ (α = 0,15): bước góc mỗi khung gần như đều
- *   nhau bất kể nhịp khung hình, trong khi tốc độ trung bình giữ
- *   nguyên vì EMA hội tụ về delta trung bình.
- *
- * Trạng thái nằm ở module và khoá theo `elapsedTime` của đồng hồ
- * cảnh: mọi `useFrame` trong cùng một khung nhận cùng một delta đã
- * mượt (gọi lại trong cùng khung trả giá trị đã tính), và các cảnh
- * khác nhau trên cùng trang chỉ làm EMA cập nhật thêm vài lần —
- * mượt ít đi một chút, không sai tốc độ.
+ * Delta đã kẹp/làm mượt của họ cảnh Hệ Mặt Trời — instance riêng từ
+ * bản cài đặt dùng chung `lib/three/smooth-delta` (P2-3), để đồng hồ
+ * cảnh Mặt Trời không ghi chung EMA với Ngân Hà/Vũ Trụ trong hành
+ * trình thu phóng.
  */
-let lastElapsed = -1;
-let smoothedDelta = 1 / 60;
-
-export function smoothDelta(delta: number, elapsedTime: number): number {
-  if (elapsedTime === lastElapsed) return smoothedDelta;
-  lastElapsed = elapsedTime;
-  const clamped = Math.min(delta, 1 / 30);
-  smoothedDelta += (clamped - smoothedDelta) * 0.15;
-  return smoothedDelta;
-}
+export const smoothDelta = createSmoothDelta();

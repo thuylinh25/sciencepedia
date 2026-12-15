@@ -7,6 +7,7 @@ import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 
 import type { ChemElement } from "@/lib/periodic-table/elements";
+import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
 
 export type AtomMode = "bohr" | "quantum";
 
@@ -207,11 +208,16 @@ export function AtomScene({
   return (
     <SceneErrorBoundary name="atom">
       <Canvas
+        /* P2-7: dừng electron + tắt tự xoay thì cảnh tĩnh — demand,
+           tương tác/đổi nguyên tố vẽ lại qua InvalidateOnRender +
+           sự kiện change của OrbitControls. */
+        frameloop={!playing && !spin ? "demand" : "always"}
         camera={{ position: camPos, fov: FOV }}
         dpr={[1, 1.75]}
         gl={{ antialias: true }}
         style={{ background: "radial-gradient(circle at 50% 45%, #0b1530 0%, #020617 70%)" }}
       >
+        <InvalidateOnRender />
         <ambientLight intensity={0.75} />
         <pointLight position={[6, 6, 6]} intensity={60} />
         <pointLight position={[-6, -3, -4]} intensity={25} color="#38bdf8" />

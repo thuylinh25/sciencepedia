@@ -38,6 +38,10 @@
         "vi": "Hồng cầu"
       },
       "parts": [],
+      "presentationNote": {
+        "en": "The model is presented as one undivided solid: the haemoglobin packed inside a real red blood cell is not drawn, and the red is the author's illustrative colour. A mature red blood cell really has no nucleus or mitochondria to show — the biconcave disc shape is the whole story here.",
+        "vi": "Mô hình được trình bày nguyên khối, không tách phần: hemoglobin chật kín bên trong hồng cầu thật không được vẽ, và màu đỏ là màu minh hoạ của tác giả. Hồng cầu trưởng thành thật sự không có nhân hay ti thể để thể hiện — hình đĩa lõm hai mặt là toàn bộ câu chuyện ở đây."
+      },
       "role": {
         "en": "Picks up oxygen in the lungs and delivers it to every tissue, carrying some waste CO₂ back to the lungs.",
         "vi": "Nhận oxy ở phổi và chở tới mọi mô trong cơ thể, đồng thời mang một phần khí CO₂ thải quay về phổi."
@@ -168,6 +172,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The page groups the model into just two selectable parts — the branched fibres and their nuclei. Intercalated discs, myofibrils and mitochondria are not separate parts, and the colours are the author's: this is a small network of joined cells, not one isolated cardiac cell.",
+        "vi": "Trang gom mô hình thành đúng hai phần chọn được — các sợi phân nhánh và nhân của chúng. Đĩa xen, tơ cơ và ti thể không phải phần tách riêng, và màu sắc là của tác giả: đây là một mạng nhỏ các tế bào nối nhau, không phải một tế bào cơ tim đơn lẻ."
+      },
       "role": {
         "en": "Contracts involuntarily to pump blood around the body — rhythmically, for a whole lifetime, without a day off.",
         "vi": "Co bóp không tự chủ để bơm máu đi khắp cơ thể — nhịp nhàng suốt đời, không một ngày nghỉ."
@@ -239,6 +247,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The page groups the model into two selectable parts — a bundle of parallel fibres and the nuclei pressed to their rims. The actin–myosin myofibrils inside each fibre are not drawn as separate parts, the colours are the author's, and the bundle is an excerpt: a real fibre can run up to 30 cm.",
+        "vi": "Trang gom mô hình thành hai phần chọn được — một bó sợi song song và các nhân ép ở rìa sợi. Tơ cơ actin–myosin bên trong mỗi sợi không được vẽ thành phần tách riêng, màu sắc là của tác giả, và bó sợi chỉ là một đoạn trích: sợi cơ thật có thể dài tới 30 cm."
+      },
       "role": {
         "en": "Contracts on command to pull on bones: walking, running, gripping, speaking, smiling.",
         "vi": "Co theo ý muốn để kéo xương: đi, chạy, cầm nắm, nói, cười."
@@ -310,6 +322,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The page groups the model into two selectable parts — the spindle-shaped cell bodies and their single central nuclei. The contractile filaments inside are not separate parts and the colours are the author's; the absence of cross-stripes, which gives smooth muscle its name, is real.",
+        "vi": "Trang gom mô hình thành hai phần chọn được — thân tế bào hình thoi và nhân duy nhất ở giữa mỗi tế bào. Sợi co bên trong không phải phần tách riêng và màu sắc là của tác giả; việc không có vân ngang, nguồn gốc của tên gọi cơ trơn, là thật."
+      },
       "role": {
         "en": "Contracts slowly, tirelessly and involuntarily: pushing food along the gut, adjusting the width of blood vessels.",
         "vi": "Co chậm, bền và không theo ý muốn: đẩy thức ăn dọc ống tiêu hoá, điều tiết đường kính mạch máu."
@@ -365,6 +381,10 @@
         "vi": "Tinh trùng"
       },
       "parts": [],
+      "presentationNote": {
+        "en": "The model is presented as one undivided solid, so the acrosome cap, the mitochondria-packed midpiece and the flagellum's inner machinery are not selectable parts. The colour is the author's and the tail is frozen mid-swim — a living sperm beats its tail continuously.",
+        "vi": "Mô hình được trình bày nguyên khối, không tách phần, nên mũ acrosome, đoạn giữa chật kín ti thể và bộ máy bên trong roi bơi không phải phần chọn được. Màu sắc là của tác giả và đuôi bị đóng băng giữa nhịp bơi — tinh trùng sống quẫy đuôi liên tục."
+      },
       "role": {
         "en": "Swims to the egg cell and delivers the father's half of the genome to fertilise it.",
         "vi": "Bơi tới tế bào trứng và đưa nửa bộ gen của người cha vào để thụ tinh."
@@ -420,6 +440,10 @@
         "vi": "Tiểu cầu"
       },
       "parts": [],
+      "presentationNote": {
+        "en": "The model is presented as one undivided solid: the granules and internal machinery of a real platelet are not drawn. The shape is frozen as drawn by the author — in the blood a platelet is a disc that changes shape dramatically when it activates at a wound.",
+        "vi": "Mô hình được trình bày nguyên khối, không tách phần: các hạt và bộ máy bên trong tiểu cầu thật không được vẽ. Hình dạng bị đóng băng như tác giả vẽ — trong máu, tiểu cầu là một đĩa đổi hình rõ rệt khi hoạt hoá tại vết thương."
+      },
       "role": {
         "en": "Sticks to torn vessel walls, piles into a plug and kicks off blood clotting.",
         "vi": "Dính vào thành mạch bị rách, kết thành nút chặn máu và khởi động quá trình đông máu."
@@ -739,6 +763,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The page groups the model into two selectable parts — the large nucleus and the cytoplasm rim, drawn translucent blue so the nucleus shows through. The antigen receptors on the surface are not drawn, and the model is a generic lymphocyte: it does not distinguish B, T and NK cells.",
+        "vi": "Trang gom mô hình thành hai phần chọn được — nhân lớn và vành bào tương, vẽ xanh trong mờ để nhân lộ ra. Thụ thể kháng nguyên trên bề mặt không được vẽ, và mô hình là lympho nói chung: nó không phân biệt lympho B, T và NK."
+      },
       "role": {
         "en": "Recognises specific antigens and runs the adaptive immune response: B cells produce antibodies, T cells kill infected cells and coordinate the attack, NK cells hunt abnormal cells.",
         "vi": "Nhận diện kháng nguyên đặc hiệu và điều phối đáp ứng miễn dịch thích ứng: lympho B sản xuất kháng thể, lympho T diệt tế bào nhiễm và chỉ huy, lympho NK săn tế bào bất thường."
@@ -817,6 +845,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The model freezes one moment of phagocytosis: the pink rod bacteria caught in the pseudopods are prey in the scene, not part of the cell. The page groups it into body-plus-pseudopods and bacteria; the nucleus and organelles are not separate parts, and the colours are the author's.",
+        "vi": "Mô hình đóng băng một khoảnh khắc thực bào: các vi khuẩn hình que màu hồng kẹt trong chân giả là con mồi trong cảnh, không phải một phần của tế bào. Trang gom mô hình thành thân-cùng-chân-giả và vi khuẩn; nhân và bào quan không phải phần tách riêng, và màu sắc là của tác giả."
+      },
       "role": {
         "en": "Phagocyte and cleaner: swallows bacteria, dead cells and debris in the tissues; also presents antigens to wake up the adaptive immune response.",
         "vi": "Thực bào và dọn dẹp: nuốt vi khuẩn, xác tế bào và mảnh vụn trong mô; đồng thời trình diện kháng nguyên để đánh thức đáp ứng miễn dịch thích ứng."
@@ -928,6 +960,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "The page groups the model into five selectable parts — disc stack, mitochondria, Golgi, nucleus and the translucent body wrapping them. The orange spiral fibre inside the body is not described by the model's author, so it is grouped with the body; the colours are the author's, not the cell's.",
+        "vi": "Trang gom mô hình thành năm phần chọn được — chồng đĩa, ti thể, bộ Golgi, nhân và thân trong mờ bao quanh chúng. Sợi xoắn màu cam bên trong thân không được tác giả mô hình mô tả nên được gom vào thân; màu sắc là của tác giả, không phải của tế bào."
+      },
       "role": {
         "en": "Catches dim light and turns it into nerve signals: rhodopsin in the disc stack absorbs a photon and starts an electrical change that travels to the brain.",
         "vi": "Bắt ánh sáng yếu và biến thành tín hiệu thần kinh: rhodopsin trong chồng đĩa hấp thụ photon, khởi phát một dòng thay đổi điện thế chạy về não."
@@ -1591,6 +1627,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "This is a surface model of one IgG1 antibody from PDB entry 1IGY, shown without any antigen bound. The page groups it into heavy and light chains and the colours distinguish the chains for learning — a real antibody has no such colours.",
+        "vi": "Đây là mô hình bề mặt của một kháng thể IgG1 từ mục PDB 1IGY, thể hiện khi chưa gắn kháng nguyên nào. Trang gom mô hình thành chuỗi nặng và chuỗi nhẹ, màu sắc phân biệt các chuỗi để học — kháng thể thật không có những màu như vậy."
+      },
       "role": {
         "en": "Binds specifically to foreign antigens (viruses, bacteria, toxins) and tags them for destruction by other immune cells.",
         "vi": "Bám đặc hiệu vào kháng nguyên lạ (virus, vi khuẩn, độc tố), đánh dấu chúng để các tế bào miễn dịch khác tiêu diệt."
@@ -1680,6 +1720,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "This is the PDB 7VHN structure frozen in its 'one RBD up' conformation, presented without the viral membrane it normally stands on. The three identical chains are coloured separately so the up/down states can be told apart — in the virus the spike flexes between conformations.",
+        "vi": "Đây là cấu trúc PDB 7VHN đóng băng ở trạng thái 'một RBD dựng lên', trình bày không kèm màng virus mà nó thường đứng trên đó. Ba chuỗi giống hệt nhau được tô màu riêng để phân biệt trạng thái dựng/nằm — trong virus, gai spike uốn chuyển giữa các trạng thái."
+      },
       "role": {
         "en": "Uses its receptor-binding domain (RBD) to grip the ACE2 protein on human cells, opening the way for the virus to get inside.",
         "vi": "Dùng vùng gắn thụ thể (RBD) để bám vào protein ACE2 trên tế bào người, mở đường cho virus chui vào trong."
@@ -1944,6 +1988,10 @@
           }
         }
       ],
+      "presentationNote": {
+        "en": "This is the nucleosome core particle from PDB entry 1EQZ: 147 base pairs of DNA around the eight-histone core, without the linker DNA (and H1) that connect nucleosomes in chromatin. The page groups it into DNA and histone core — the eight histones are one selectable part, not eight — and the colours distinguish the two groups for learning.",
+        "vi": "Đây là hạt lõi nucleosome từ mục PDB 1EQZ: 147 cặp base DNA quấn quanh lõi tám histone, không kèm DNA nối (và H1) liên kết các nucleosome trong chromatin. Trang gom mô hình thành DNA và lõi histone — tám histone là một phần chọn được, không phải tám phần — và màu sắc phân biệt hai nhóm để học."
+      },
       "role": {
         "en": "The first level of DNA compaction — and a gatekeeper controlling which DNA stretches are open for gene reading.",
         "vi": "Cuộn DNA gọn lại ở cấp độ đầu tiên và kiểm soát đoạn DNA nào được 'mở' ra để đọc gen."

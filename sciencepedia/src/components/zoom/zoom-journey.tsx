@@ -22,6 +22,7 @@ import {
 import { classifyZoomSwipe } from "@/lib/zoom-swipe";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { StageFrame } from "@/components/immersive/stage-frame";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { WarpTransition } from "@/components/zoom/warp-transition";
 import type {
@@ -774,14 +775,14 @@ export function ZoomJourney() {
      (ZoomModes) nên cảnh được trọn chiều cao. */
   return (
     <>
-      <div
+      <StageFrame
         ref={frameRef}
         tabIndex={0}
         role="region"
         aria-label={t("frameLabel")}
         aria-describedby="zoom-hint"
         onKeyDown={onKeyDown}
-        className="relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] min-h-[30rem] w-full overflow-hidden bg-[#02030a] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none lg:h-[calc(100dvh-5rem)]"
+        className="bg-[#02030a] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
       >
         {webgl === null ? (
           <div className="grid h-full place-items-center text-sm text-white/70">
@@ -1022,7 +1023,7 @@ export function ZoomJourney() {
             <ZoomIn className="size-4" />
           </Button>
         </div>
-      </div>
+      </StageFrame>
 
       {/* ------------------------------------------------ Mô tả cấp hiện tại
           Nội dung đọc ở lại luồng cuộn trong container dưới sân khấu

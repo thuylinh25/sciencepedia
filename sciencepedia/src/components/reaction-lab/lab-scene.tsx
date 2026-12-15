@@ -10,6 +10,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import { ELEMENT_BY_SYMBOL } from "@/lib/periodic-table/elements";
 import { orbitFitDistance, spheresBox } from "@/lib/camera-fit";
+import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
 import type { Vec3Like } from "@/lib/camera-fit";
 import type { ReactionId } from "@/lib/reaction-lab/reactions";
 import type { BondOrder } from "@/lib/reaction-lab/build";
@@ -1801,6 +1802,7 @@ function BuildScene({
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const invalidate = useThree((s) => s.invalidate);
 
   // Kéo nguyên tử: chiếu tia chuột/chạm lên mặt phẳng z của nguyên tử đó.
   useEffect(() => {
@@ -1824,6 +1826,9 @@ function BuildScene({
         THREE.MathUtils.clamp(point.y, -2.2, 2.2),
         drag.planeZ,
       ];
+      // P2-7 demand: pointermove nằm ngoài Canvas nên phải tự xin
+      // khung để useFrame tiêu thụ vị trí kéo mới.
+      invalidate();
     };
     const onUp = () => {
       if (dragRef.current) {
@@ -1838,13 +1843,14 @@ function BuildScene({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
-  }, [camera, gl, controls]);
+  }, [camera, gl, controls, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (dragRef.current && pendingPos.current) {
       onAtomMove(dragRef.current.id, pendingPos.current);
     }
     const k = 1 - Math.exp(-14 * delta);
+    let settling = false;
     for (const atom of atoms) {
       const group = groupRefs.current.get(atom.id);
       const target = targetsRef.current.get(atom.id);
@@ -1853,8 +1859,14 @@ function BuildScene({
         group.position.set(...target);
       } else {
         group.position.lerp(new THREE.Vector3(...target), k);
+        if (group.position.distanceTo(new THREE.Vector3(...target)) > 0.001) {
+          settling = true;
+        }
       }
     }
+    // P2-7 demand: nguyên tử còn đang trượt về đích (snap sau khi thả
+    // hoặc thêm mới) thì xin khung tiếp theo.
+    if (settling) state.invalidate();
   });
 
   const positionOf = (id: number): Vec3 =>
@@ -2203,11 +2215,17 @@ export function LabScene({
   return (
     <SceneErrorBoundary name="reaction-lab">
       <Canvas
+        /* P2-7: demand khi cảnh thật sự tĩnh — reduced motion (không
+           tự xoay, morph đứng ở trạng thái cuối) hoặc chế độ Build
+           (không tự xoay; kéo/snap tự invalidate, xem BuildScene).
+           Các cảnh còn lại có hoạt cảnh liên tục nên always. */
+        frameloop={reducedMotion || stage.kind === "build" ? "demand" : "always"}
         camera={{ position: [0, 0.7, 7.4], fov: 40 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true }}
         style={{ background: "transparent" }}
       >
+        <InvalidateOnRender />
         <ambientLight intensity={0.75} />
         <directionalLight position={[5, 6, 4]} intensity={1.6} />
         <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
@@ -2591,6 +2609,17 @@ function SceneFitRig({
       if (camera.position.distanceTo(goal.current.pos) < 0.03) {
         goal.current = null;
       }
+    }
+
+    // P2-7 demand: rig còn đang đo hộp/khớp khung hoặc bay tới đích
+    // thì xin khung tiếp theo; yên hẳn mới để Canvas ngủ.
+    if (
+      goal.current ||
+      (!settled.current &&
+        !userDrove.current &&
+        state.clock.elapsedTime - stageStart.current < 5)
+    ) {
+      state.invalidate();
     }
 
     // Sàn cự ly mỗi khung hình: hướng nhìn đổi liên tục (autoRotate)
