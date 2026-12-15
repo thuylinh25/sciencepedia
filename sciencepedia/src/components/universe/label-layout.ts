@@ -22,17 +22,18 @@ import {
 
    1. Nó chiếu TÂM VẬT THỂ, trong khi <Html> được đặt lệch lên trên vài đơn vị
       thế giới. Hai điểm đó không rơi vào cùng một chỗ trên màn hình.
-   2. Nó so hai tâm nhãn bằng một khung cứng 150×30 px, trong khi drei co giãn
+   2. Nó so hai tâm nhãn bằng một khung cứng 150×30 px, trong khi nhãn co giãn
       nhãn theo khoảng cách camera. Cùng một cặp nhãn, lúc thu nhỏ cách nhau
       30 px thật, lúc phóng to cách nhau 300 px — một ngưỡng cứng không thể
       đúng ở cả hai đầu, và nó cũng bỏ qua việc "Ngân Hà — bạn đang ở đây"
       rộng gấp đôi "Đám Virgo".
 
    Bản này chiếu ĐÚNG điểm neo của nhãn, ước lượng bề rộng theo số ký tự thật
-   của từng nhãn, rồi nhân với đúng hệ số drei dùng. */
+   của từng nhãn, rồi nhân với đúng hệ số SceneLabel dùng. */
 
 /**
- * Hệ số drei áp cho `<Html distanceFactor>`, chép từ `objectScale()` của nó:
+ * Hệ số SceneLabel áp cho nhãn co giãn theo khoảng cách (cùng công thức
+ * `distanceFactor` của drei trước đây, xem lib/three/scene-label-math):
  * `scale = distanceFactor / (2·tan(fov/2)·khoảng cách tới camera)`.
  *
  * Phải khớp chính xác. Sai số ở đây là sai số của khung va chạm, và nó biểu

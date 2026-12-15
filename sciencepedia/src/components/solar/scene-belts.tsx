@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { SceneLabel } from "@/lib/three/scene-label";
 import * as THREE from "three";
 
 import {
@@ -117,17 +117,15 @@ export function AsteroidBelt({
       </points>
 
       {settings.showLabels && (
-        <Html
+        <SceneLabel
           position={[0, 0, outer + (outer - inner) * 0.42]}
-          center
           distanceFactor={22}
-          occlude={false}
           wrapperClass="pointer-events-none"
         >
           <span className="rounded-full bg-black/65 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white">
             {locale === "en" ? ASTEROID_BELT.nameEn : ASTEROID_BELT.name}
           </span>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );
@@ -209,16 +207,15 @@ export function KuiperBelt({
       </points>
 
       {settings.showLabels && (
-        <Html
+        <SceneLabel
           position={[0, 0, outer * 1.04]}
-          center
           distanceFactor={60}
           zIndexRange={[6, 0]}
         >
           <span className="rounded-full bg-stage-panel/70 px-2 py-0.5 text-meta whitespace-nowrap text-stage-dim">
             {locale === "en" ? KUIPER_BELT.nameEn : KUIPER_BELT.name}
           </span>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );
@@ -260,9 +257,8 @@ export function OortShell({
       </mesh>
 
       {settings.showLabels && (
-        <Html
+        <SceneLabel
           position={[0, radius * 0.62, 0]}
-          center
           distanceFactor={60}
           zIndexRange={[6, 0]}
         >
@@ -271,7 +267,7 @@ export function OortShell({
             {OORT_CLOUD.innerAu.toLocaleString(locale)}–
             {OORT_CLOUD.outerAu.toLocaleString(locale)} AU
           </span>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );

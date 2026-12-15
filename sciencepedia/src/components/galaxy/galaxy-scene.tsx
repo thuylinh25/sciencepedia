@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
-import { Html, OrbitControls, Stars } from "@react-three/drei";
+import { OrbitControls, Stars } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
-import { cn } from "@/lib/utils";
 import { createSmoothDelta } from "@/lib/three/smooth-delta";
+import { SceneLabel } from "@/lib/three/scene-label";
+import {
+  fitGalaxyFraming,
+  GALAXY_DEFAULT_DIRECTION,
+  GALAXY_SIDE_DIRECTION,
+  GALAXY_TOP_DIRECTION,
+  galaxyOverlayBottomPx,
+} from "@/components/galaxy/galaxy-framing";
 import { useRadialSprite, type GradientStop } from "@/lib/three/sprites";
 import {
   useBarGeometry,
@@ -23,9 +30,12 @@ import {
   DISK_RADIUS,
   GALAXY_FEATURES,
   GALAXY_OBJECTS,
+  LABEL_HEIGHT,
+  SUN_ANGLE,
   SUN_RADIUS_UNITS,
   SUN_VERTICAL_UNITS,
   sunOrbitHeight,
+  sunOrbitPosition,
   TOUR_STOPS,
   galacticToScene,
 } from "@/lib/galaxy-data";
@@ -68,10 +78,24 @@ export type GalaxySettings = {
  * cắt làm mất hoàn toàn cảm giác không gian, còn chuyển động mượt cho người
  * xem thấy đĩa xoay từ mặt phẳng ngang sang nhìn thẳng xuống.
  */
-const VIEW_POSITIONS: Record<Exclude<CameraView, "free">, THREE.Vector3> = {
-  top: new THREE.Vector3(0, 21, 0.01),
-  side: new THREE.Vector3(0, 0.4, 23),
+const VIEW_DIRECTIONS: Record<Exclude<CameraView, "free">, THREE.Vector3> = {
+  top: GALAXY_TOP_DIRECTION,
+  side: GALAXY_SIDE_DIRECTION,
 };
+
+/**
+ * Nhịp chuyển động mặc định ở tốc độ 1× — Linh yêu cầu chậm lại
+ * 2026-12-15 ("tốc độ quay cần chậm lại") để nhãn đọc được khi đang trôi.
+ *
+ * Trước: đĩa quay 0,035 rad/s (2,0°/s, một vòng ~180 giây) và vệt sáng
+ * quỹ đạo chạy 0,048 vòng/s (một vòng ~21 giây). Nay: đĩa 0,016 rad/s
+ * (0,92°/s, một vòng ~393 giây) và Mặt Trời đi hết quỹ đạo trong
+ * ~62 giây, dao động lên xuống mỗi ~16 giây. Thanh trượt Tốc độ
+ * (0,1–5×) vẫn nhân cả hai nhịp như cũ. Chỉ cảnh Ngân Hà đổi; Hệ Mặt
+ * Trời và Vũ Trụ giữ hằng số riêng của chúng.
+ */
+const GALAXY_ROTATION_RAD_PER_SEC = 0.016;
+const SUN_LAPS_PER_SEC = 0.016;
 
 /**
  * Sprite tròn mềm dùng chung cho mọi lớp điểm.
@@ -251,13 +275,24 @@ function Galaxy({
   const dust = useDustGeometry(lowPower ? 1_600 : 3_500);
   const halo = useHaloGeometry(lowPower ? 320 : 700);
 
+  /**
+   * Pha quỹ đạo của Mặt Trời, đếm bằng vòng kể từ vị trí nhà. Một nguồn
+   * duy nhất cho chấm sáng, vệt sáng và nhãn: ba thứ đọc cùng một pha
+   * thì không bao giờ lệch nhau, và nhãn đi cùng Mặt Trời thay vì tự
+   * nhấp nhô riêng. Chỉ tiến khi đang phát — tạm dừng là cả hệ đứng yên,
+   * thanh trượt Tốc độ nhân cả đĩa quay lẫn quỹ đạo.
+   */
+  const sunPhase = useRef(0);
+
   useFrame(({ clock }, delta) => {
     if (!group.current || !settings.playing) return;
-    // Thiên hà quay rất chậm; đây chỉ là tốc độ để nhìn cho dễ. Delta
-    // đã mượt như trang Vũ trụ/Hệ Mặt Trời: delta thô làm nhãn neo
-    // theo mốc rung theo nhịp khung hình.
+    // Delta đã mượt như trang Vũ trụ/Hệ Mặt Trời: delta thô làm nhãn
+    // neo theo mốc rung theo nhịp khung hình.
+    const dt = smoothDelta(delta, clock.elapsedTime);
     group.current.rotation.y -=
-      smoothDelta(delta, clock.elapsedTime) * 0.035 * settings.speed;
+      dt * GALAXY_ROTATION_RAD_PER_SEC * settings.speed;
+    sunPhase.current =
+      (sunPhase.current + dt * SUN_LAPS_PER_SEC * settings.speed) % 1;
   });
 
   const sun = GALAXY_FEATURES.find((feature) => feature.id === "sun");
@@ -350,14 +385,11 @@ function Galaxy({
 
       {settings.showSun && sun && (
         <>
-          <SunOrbit
-            playing={settings.playing}
-            speed={settings.speed}
-            scientific={settings.scientific}
-          />
+          <SunOrbit phaseRef={sunPhase} scientific={settings.scientific} />
           <SunMarker
             sprite={sprite}
             onSelect={onSelect}
+            phaseRef={sunPhase}
             targetRef={targetRef}
             worldRef={worldRef}
           />
@@ -365,19 +397,15 @@ function Galaxy({
       )}
 
       {settings.showLabels &&
-        GALAXY_FEATURES.map((feature) => {
-          const isSun = feature.id === "sun";
-          const height =
-            feature.id === "core" ? 0.9 : isSun ? LABEL_HEIGHT : 0.35;
-          return (
-            <Html
+        GALAXY_FEATURES.filter((feature) => feature.id !== "sun").map(
+          (feature) => (
+            <SceneLabel
               key={feature.id}
               position={[
                 Math.cos(feature.angle) * feature.radius,
-                height,
+                feature.id === "core" ? 0.9 : 0.35,
                 Math.sin(feature.angle) * feature.radius,
               ]}
-              center
               distanceFactor={14}
               zIndexRange={[20, 0]}
             >
@@ -386,20 +414,23 @@ function Galaxy({
                 onClick={() => onSelect(feature.id)}
                 onPointerOver={() => (document.body.style.cursor = "pointer")}
                 onPointerOut={() => (document.body.style.cursor = "auto")}
-                className={cn(
-                  "max-lg:min-h-11 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
-                  isSun
-                    ? "border-yellow-300/70 bg-yellow-300/20 hover:border-yellow-200"
-                    : "border-white/25 bg-black/70 hover:border-white/70",
-                )}
+                className="max-lg:min-h-11 inline-flex items-center rounded-full border border-white/25 bg-black/70 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:border-white/70"
                 style={{ color: feature.color }}
               >
-                {isSun ? "☀ " : ""}
                 {locale === "en" ? feature.nameEn : feature.name}
               </button>
-            </Html>
-          );
-        })}
+            </SceneLabel>
+          ),
+        )}
+
+      {settings.showLabels && sun && (
+        <SunLabel
+          phaseRef={sunPhase}
+          color={sun.color}
+          name={locale === "en" ? sun.nameEn : sun.name}
+          onSelect={onSelect}
+        />
+      )}
     </group>
   );
 }
@@ -496,12 +527,11 @@ const ORBIT_WIDTH = 0.035;
  * đoạn nào đang ở dưới.
  */
 function SunOrbit({
-  playing,
-  speed,
+  phaseRef,
   scientific,
 }: {
-  playing: boolean;
-  speed: number;
+  /** Pha quỹ đạo dùng chung với chấm Mặt Trời và nhãn — xem Galaxy. */
+  phaseRef: React.RefObject<number>;
   /** Hiện thêm mặt phẳng thiên hà và hai mặt biên độ */
   scientific: boolean;
 }) {
@@ -568,18 +598,14 @@ function SunOrbit({
    * nhất là dời vị trí của vài chục chấm mỗi khung hình thay vì dựng lại hình
    * học.
    */
-  const progress = useRef(0);
   const beads = useMemo(
     () => Array.from({ length: TRAIL_BEADS }, (_, i) => i / TRAIL_BEADS),
     [],
   );
 
-  useFrame((_, delta) => {
-    if (playing) {
-      // 0,048 vòng mỗi giây: một vòng khoảng 21 giây ở tốc độ 1×
-      progress.current = (progress.current + delta * 0.048 * speed) % 1;
-    }
-    const t = progress.current;
+  useFrame(() => {
+    // Chấm đầu vệt sáng là chính Mặt Trời: cùng một pha, lệch góc nhà.
+    const t = (SUN_ANGLE / (Math.PI * 2) + phaseRef.current) % 1;
 
     if (head.current) curve.getPointAt(t, head.current.position);
 
@@ -697,8 +723,50 @@ function GalacticPlane() {
   );
 }
 
-/** Chiều cao của nhãn Mặt Trời so với mặt phẳng đĩa. */
-const LABEL_HEIGHT = 1.6;
+/**
+ * Nhãn Mặt Trời, neo phía trên chấm sáng và đi cùng nó dọc quỹ đạo.
+ *
+ * Neo đọc cùng một pha với chấm sáng nên nhãn dao động lên xuống CÙNG
+ * Mặt Trời — chuyển động thật của vật thể — chứ không tự nhấp nhô riêng
+ * vì co giãn phân số (xem SceneLabel).
+ */
+function SunLabel({
+  phaseRef,
+  color,
+  name,
+  onSelect,
+}: {
+  phaseRef: React.RefObject<number>;
+  color: string;
+  name: string;
+  onSelect: (id: string) => void;
+}) {
+  const anchor = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    const [x, y, z] = sunOrbitPosition(phaseRef.current);
+    anchor.current?.position.set(x, y + LABEL_HEIGHT, z);
+  });
+
+  const [homeX, homeY, homeZ] = sunOrbitPosition(0);
+  return (
+    <group ref={anchor} position={[homeX, homeY + LABEL_HEIGHT, homeZ]}>
+      <SceneLabel distanceFactor={14} zIndexRange={[20, 0]}>
+        <button
+          type="button"
+          onClick={() => onSelect("sun")}
+          onPointerOver={() => (document.body.style.cursor = "pointer")}
+          onPointerOut={() => (document.body.style.cursor = "auto")}
+          className="max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:border-yellow-200"
+          style={{ color }}
+        >
+          {"☀ "}
+          {name}
+        </button>
+      </SceneLabel>
+    </group>
+  );
+}
 
 /**
  * Đánh dấu vị trí Mặt Trời.
@@ -711,20 +779,28 @@ const LABEL_HEIGHT = 1.6;
 function SunMarker({
   sprite,
   onSelect,
+  phaseRef,
   targetRef,
   worldRef,
 }: {
   sprite: THREE.Texture;
   onSelect: (id: string) => void;
+  /** Pha quỹ đạo dùng chung — chấm sáng chạy dọc đường xoắn đã vẽ. */
+  phaseRef: React.RefObject<number>;
   /** Hành trình thu phóng: neo đặt trong nhóm này, thừa hưởng vòng quay
       của đĩa nên luôn bám đúng Mặt Trời trên màn hình. */
   targetRef?: ZoomTargetRef;
   worldRef?: ZoomTargetWorldRef;
 }) {
   const ring = useRef<THREE.Mesh>(null);
+  const marker = useRef<THREE.Group>(null);
   const sun = GALAXY_FEATURES.find((feature) => feature.id === "sun");
 
   useFrame(({ clock }) => {
+    // Hệ Mặt Trời thật sự di chuyển dọc quỹ đạo: quay quanh tâm và dao
+    // động lên xuống xuyên qua đĩa bụi, 4 lần mỗi vòng, biên độ phóng
+    // đại ×3 như chú thích chế độ khoa học đã ghi.
+    marker.current?.position.set(...sunOrbitPosition(phaseRef.current));
     if (!ring.current) return;
     // Nhịp đập 2 giây: to dần rồi mờ đi, lặp lại
     const phase = (clock.elapsedTime % 2) / 2;
@@ -736,13 +812,8 @@ function SunMarker({
 
   if (!sun) return null;
 
-  const x = Math.cos(sun.angle) * SUN_RADIUS_UNITS;
-  const z = Math.sin(sun.angle) * SUN_RADIUS_UNITS;
-  // Cùng một hàm với đường quỹ đạo, nếu không chấm sáng sẽ nằm lệch khỏi đường
-  const y = sunOrbitHeight(sun.angle);
-
   return (
-    <group position={[x, y, z]}>
+    <group ref={marker} position={sunOrbitPosition(0)}>
       {targetRef && <TargetTracker targetRef={targetRef} worldRef={worldRef} />}
       {/* Đường dẫn từ nhãn xuống đúng vị trí trong đĩa */}
       <mesh position={[0, LABEL_HEIGHT / 2, 0]}>
@@ -786,41 +857,128 @@ function SunMarker({
 }
 
 /**
- * Đưa camera về góc đặt sẵn khi người xem đổi chế độ.
+ * Khung hình vừa đĩa + đưa camera về góc đặt sẵn khi đổi chế độ.
+ *
+ * Khoảng cách và độ dịch tâm hình lấy từ fitGalaxyFraming (xem
+ * galaxy-framing): đĩa trọn trong vùng phía trên thanh điều khiển ở
+ * góc mặc định và cả hai góc đặt sẵn, mọi tỉ lệ khung. Người xem tự
+ * xoay/phóng to sau đó thì rig không can thiệp nữa.
  *
  * Chuyển động được nội suy dần thay vì nhảy cắt: nhìn thấy đĩa nghiêng dần từ
  * mặt phẳng ngang lên thẳng đứng chính là thứ cho biết đây là vật thể ba chiều
  * chứ không phải một tấm ảnh. Khi tới đủ gần đích thì ngừng ép, trả quyền điều
  * khiển lại cho người xem.
  */
-function CameraRig({
+function FramingRig({
   view,
   controls,
 }: {
   view: CameraView;
   controls: React.RefObject<OrbitControlsImpl | null>;
 }) {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
   const settled = useRef(true);
   const previous = useRef<CameraView>(view);
+  const initialized = useRef(false);
+  const fittedPosition = useRef<THREE.Vector3 | null>(null);
+  const shift = useRef(0);
+  const targetShift = useRef(0);
 
   if (previous.current !== view) {
     previous.current = view;
     settled.current = view === "free";
   }
 
-  useFrame(({ camera }, delta) => {
+  const framingFor = (direction: THREE.Vector3) =>
+    fitGalaxyFraming({
+      direction,
+      stageWidthPx: size.width,
+      stageHeightPx: size.height,
+      overlayBottomPx: galaxyOverlayBottomPx(size.width),
+    });
+
+  const applyShift = () => {
+    const persp = camera as THREE.PerspectiveCamera;
+    persp.setViewOffset(
+      size.width,
+      size.height,
+      0,
+      (shift.current * size.height) / 2,
+      size.width,
+      size.height,
+    );
+    persp.updateProjectionMatrix();
+  };
+
+  /*
+   * Khung hình ban đầu + khi sân khấu đổi cỡ (xoay máy, fullscreen):
+   * đặt camera ở khoảng cách vừa đĩa theo hướng của góc đang chọn và
+   * dịch tâm hình lên trên thanh điều khiển. Chỉ đặt lại vị trí khi
+   * camera còn ở đúng chỗ khung hình lần trước — người xem đã tự xoay
+   * hay phóng to thì đổi cỡ khung không giành lại quyền điều khiển,
+   * chỉ độ dịch tâm được cập nhật theo thanh điều khiển mới.
+   */
+  useLayoutEffect(() => {
+    const direction =
+      view === "free" ? GALAXY_DEFAULT_DIRECTION : VIEW_DIRECTIONS[view];
+    const framing = framingFor(direction);
+    targetShift.current = framing.shiftNdc;
+    if (!initialized.current) {
+      shift.current = framing.shiftNdc;
+      camera.position
+        .copy(direction)
+        .normalize()
+        .multiplyScalar(framing.distance);
+      fittedPosition.current = camera.position.clone();
+      initialized.current = true;
+    } else if (
+      settled.current &&
+      fittedPosition.current &&
+      camera.position.distanceTo(fittedPosition.current) < 0.01
+    ) {
+      camera.position
+        .copy(direction)
+        .normalize()
+        .multiplyScalar(framing.distance);
+      fittedPosition.current = camera.position.clone();
+      shift.current = framing.shiftNdc;
+    }
+    applyShift();
+    // framingFor/applyShift đọc size + camera hiện tại; chạy lại khi cỡ đổi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size.width, size.height]);
+
+  useEffect(
+    () => () => {
+      (camera as THREE.PerspectiveCamera).clearViewOffset();
+      camera.updateProjectionMatrix();
+    },
+    [camera],
+  );
+
+  useFrame((_, delta) => {
     if (settled.current || view === "free") return;
 
-    const target = VIEW_POSITIONS[view];
-    camera.position.lerp(target, Math.min(1, delta * 2.4));
-    controls.current?.target.lerp(
-      new THREE.Vector3(0, 0, 0),
-      Math.min(1, delta * 2.4),
-    );
+    const direction = VIEW_DIRECTIONS[view];
+    const framing = framingFor(direction);
+    targetShift.current = framing.shiftNdc;
+    const target = direction
+      .clone()
+      .normalize()
+      .multiplyScalar(framing.distance);
+    const step = Math.min(1, delta * 2.4);
+    camera.position.lerp(target, step);
+    shift.current += (targetShift.current - shift.current) * step;
+    applyShift();
+    controls.current?.target.lerp(new THREE.Vector3(0, 0, 0), step);
     controls.current?.update();
 
     if (camera.position.distanceTo(target) < 0.15) {
       camera.position.copy(target);
+      fittedPosition.current = camera.position.clone();
+      shift.current = targetShift.current;
+      applyShift();
       settled.current = true;
     }
   });
@@ -1014,7 +1172,7 @@ export function GalaxyScene({
             onEnd={onTourEnd}
           />
         ) : (
-          <CameraRig view={settings.view} controls={controls} />
+          <FramingRig view={settings.view} controls={controls} />
         )}
 
         {/* Rê được bằng chuột phải hoặc hai ngón: không có nó thì thiên hà luôn
@@ -1027,7 +1185,7 @@ export function GalaxyScene({
             enableDamping
             dampingFactor={0.06}
             minDistance={1.5}
-            maxDistance={60}
+            maxDistance={90}
             zoomSpeed={0.8}
             rotateSpeed={0.55}
             panSpeed={0.7}
