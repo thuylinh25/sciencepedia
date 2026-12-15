@@ -2479,7 +2479,7 @@ export function NightSky() {
   return (
     <div
       data-chrome-hidden={chrome.hidden || undefined}
-      className="dark relative h-full overflow-hidden bg-[#030817] text-slate-100"
+      className="dark relative h-full overflow-hidden bg-stage-deep text-slate-100"
     >
       {/* --------------------------------- sân khấu full-size (2026-12-07) */}
       {/* Bầu trời tràn toàn bộ section (trang đặt chiều cao = màn hình
@@ -2505,7 +2505,7 @@ export function NightSky() {
           năng của thẻ đầy đủ còn nguyên, cách đúng một chạm. */}
       <div
         className={cn(
-          "flex items-center gap-1.5 rounded-2xl border border-white/10 bg-[#0D1730]/90 p-1.5 shadow-2xl backdrop-blur-md lg:hidden",
+          "flex items-center gap-1.5 rounded-2xl border border-white/10 bg-stage-bar/90 p-1.5 shadow-2xl backdrop-blur-md lg:hidden",
           toolbarOpen && "hidden",
         )}
       >
@@ -2531,31 +2531,35 @@ export function NightSky() {
           </SelectContent>
         </Select>
 
-        <button
+        <Button
           type="button"
+          variant="stage-ghost"
+          size="sm"
           aria-label={t("timeLabel")}
           aria-expanded={calendarOpen}
           aria-haspopup="dialog"
           onClick={() => setCalendarOpen((open) => !open)}
           className={cn(
-            "max-lg:min-h-11 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap tabular-nums transition-colors",
+            "h-10 shrink-0 gap-1.5 rounded-full border px-3 text-xs font-semibold tabular-nums lg:h-10",
             calendarOpen
-              ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
-              : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
+              ? "border-stage-accent bg-stage-accent/15 text-white hover:bg-stage-accent/15"
+              : "border-stage-accent/50 bg-stage-accent/10 text-white hover:bg-stage-accent/15",
           )}
         >
           {`${String(timeWall.day).padStart(2, "0")}/${String(timeWall.month).padStart(2, "0")}/${timeWall.year} ${String(timeWall.hour).padStart(2, "0")}:${String(timeWall.minute).padStart(2, "0")}`}
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="stage-ghost"
+          size="icon"
           aria-label={t("toolbarExpand")}
           aria-expanded={toolbarOpen}
           onClick={() => setToolbarOpen(true)}
-          className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+          className="shrink-0 rounded-full text-slate-200 hover:bg-white/10 hover:text-white"
         >
           <SlidersHorizontal className="size-4" aria-hidden />
-        </button>
+        </Button>
       </div>
 
       {/* lg: khung ôm theo nội dung (w-fit) thay vì giãn cố định 740px —
@@ -2571,7 +2575,7 @@ export function NightSky() {
           gọn ở trên thay thế) cho tới khi người đọc bấm mở rộng (H2). */}
       <div
         className={cn(
-          "rounded-2xl border border-white/10 bg-[#0D1730]/90 p-2.5 shadow-2xl backdrop-blur-md",
+          "rounded-2xl border border-white/10 bg-stage-bar/90 p-2.5 shadow-2xl backdrop-blur-md",
           !toolbarOpen && "max-lg:hidden",
         )}
       >
@@ -2610,22 +2614,23 @@ export function NightSky() {
             {t("useMyLocation")}
           </Button>
 
-          <button
+          <Button
             type="button"
+            variant="stage-ghost"
             aria-label={t("timeLabel")}
             aria-expanded={calendarOpen}
             aria-haspopup="dialog"
             onClick={() => setCalendarOpen((open) => !open)}
             className={cn(
-              "max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
+              "min-h-10 gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold tabular-nums lg:h-10",
               calendarOpen
-                ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
-                : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
+                ? "border-stage-accent bg-stage-accent/15 text-white hover:bg-stage-accent/15"
+                : "border-stage-accent/50 bg-stage-accent/10 text-white hover:bg-stage-accent/15",
             )}
           >
             {`${String(timeWall.day).padStart(2, "0")}/${String(timeWall.month).padStart(2, "0")}/${timeWall.year} ${String(timeWall.hour).padStart(2, "0")}:${String(timeWall.minute).padStart(2, "0")}`}
             <ChevronDown aria-hidden className="size-4 opacity-80" />
-          </button>
+          </Button>
 
           <div className="flex-1" />
 
@@ -2638,7 +2643,7 @@ export function NightSky() {
                 aria-label={t("moreActions")}
                 className={cn(
                   "rounded-full text-slate-200 hover:bg-white/10 hover:text-white",
-                  capturePulse && "animate-pulse ring-2 ring-[#FFD84D]",
+                  capturePulse && "animate-pulse ring-2 ring-stage-accent",
                 )}
               >
                 <MoreHorizontal className="size-4" />
@@ -3160,12 +3165,12 @@ export function NightSky() {
                     }}
                   >
                     <div className="relative -translate-x-1/2 -translate-y-1/2">
-                      <span className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-[#FFD84D]/40" />
-                      <span className="absolute top-1/2 left-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFD84D]/90" />
-                      <span className="absolute top-1/2 h-0.5 w-1.5 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% - 26px)" }} />
-                      <span className="absolute top-1/2 h-0.5 w-1.5 -translate-y-1/2 rounded bg-[#FFD84D]/90" style={{ left: "calc(50% + 20px)" }} />
-                      <span className="absolute left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% - 26px)" }} />
-                      <span className="absolute left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded bg-[#FFD84D]/90" style={{ top: "calc(50% + 20px)" }} />
+                      <span className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-stage-accent/40" />
+                      <span className="absolute top-1/2 left-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-stage-accent/90" />
+                      <span className="absolute top-1/2 h-0.5 w-1.5 -translate-y-1/2 rounded bg-stage-accent/90" style={{ left: "calc(50% - 26px)" }} />
+                      <span className="absolute top-1/2 h-0.5 w-1.5 -translate-y-1/2 rounded bg-stage-accent/90" style={{ left: "calc(50% + 20px)" }} />
+                      <span className="absolute left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded bg-stage-accent/90" style={{ top: "calc(50% - 26px)" }} />
+                      <span className="absolute left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded bg-stage-accent/90" style={{ top: "calc(50% + 20px)" }} />
                     </div>
                   </div>
                 )}
@@ -3573,12 +3578,12 @@ export function NightSky() {
 
                   {/* Thanh bài học trên cùng (mockup đã duyệt): tên
                       chế độ + vị trí bài + nút thoát luôn nhìn thấy. */}
-                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[rgba(167,139,250,0.4)] bg-[#0D1730]/92 py-1.5 pr-1.5 pl-4 text-[13px] whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-stage-violet/40 bg-stage-bar/92 py-1.5 pr-1.5 pl-4 text-[13px] whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
                     <GraduationCap
-                      className="size-4 shrink-0 text-[#A78BFA]"
+                      className="size-4 shrink-0 text-stage-violet"
                       aria-hidden
                     />
-                    <b className="text-[#D9CFFF]">{t("learnBarTitle")}</b>
+                    <b className="text-stage-violet-fg">{t("learnBarTitle")}</b>
                     <span className="truncate text-slate-400">
                       {learnView === "lesson" && learnLesson
                         ? `${
@@ -3612,7 +3617,7 @@ export function NightSky() {
                     learnBeat === BEAT_CHECK &&
                     learnLesson &&
                     learnLesson.tasks[taskFound.length] && (
-                      <div data-chrome className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-[rgba(167,139,250,0.45)] bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
+                      <div data-chrome className="absolute bottom-5 left-1/2 z-10 hidden w-max max-w-[min(620px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-stage-violet/45 bg-[#040814]/85 px-4 py-2.5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md lg:block">
                         <span className="block text-[10.5px] font-bold tracking-[0.09em] text-slate-400 uppercase">
                           {t("learnBeatCheck")}
                         </span>
@@ -3723,7 +3728,7 @@ export function NightSky() {
             type="button"
             onClick={() => setPanelOpen(false)}
             aria-label={t("panelCollapse")}
-            className="absolute top-5 -left-3 z-10 hidden size-7 place-items-center rounded-full border border-white/15 bg-[#0D1730] text-slate-300 shadow-lg transition-colors hover:text-white lg:grid"
+            className="absolute top-5 -left-3 z-10 hidden size-7 place-items-center rounded-full border border-white/15 bg-stage-bar text-slate-300 shadow-lg transition-colors hover:text-white lg:grid"
           >
             <PanelRightClose className="size-4" aria-hidden />
           </button>
@@ -3949,7 +3954,7 @@ export function NightSky() {
             </div>
 
             {favoriteIds && favoriteIds.size > 0 && (
-              <div className="mt-3 rounded-2xl border border-white/10 bg-[#0D1730] p-4">
+              <div className="mt-3 rounded-2xl border border-white/10 bg-stage-bar p-4">
                 <h3 className="flex items-center gap-2 text-sm font-semibold">
                   <Star className="size-4 fill-amber-400 text-amber-400" />
                   {t("favoritesTitle")}
@@ -3984,7 +3989,7 @@ export function NightSky() {
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label={t("panelExpand")}
-          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-[#0D1730]/90 text-slate-200 shadow-xl backdrop-blur-md transition-colors hover:text-white lg:grid"
+          className="absolute top-3 right-3 z-30 hidden size-10 place-items-center rounded-full border border-white/15 bg-stage-bar/90 text-slate-200 shadow-xl backdrop-blur-md transition-colors hover:text-white lg:grid"
         >
           <PanelRightOpen className="size-5" aria-hidden />
         </button>

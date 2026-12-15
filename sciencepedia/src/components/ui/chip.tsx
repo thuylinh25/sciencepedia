@@ -22,12 +22,19 @@ import { cn } from "@/lib/utils";
  */
 function Chip({
   selected = false,
+  tone = "default",
   className,
   type = "button",
   ...props
 }: React.ComponentProps<"button"> & {
   /** Đang được chọn — kéo theo cả kiểu đã-chọn lẫn `aria-pressed`. */
   selected?: boolean;
+  /**
+   * `stage`: chip trên sân khấu tối của công cụ (DS-02) — viền/nền
+   * trắng mờ, đã chọn = vàng sân khấu. Giá trị bằng đúng màu chip
+   * tự chế ở night-sky/reaction-lab đang mang.
+   */
+  tone?: "default" | "stage";
 }) {
   return (
     <button
@@ -36,10 +43,14 @@ function Chip({
       data-selected={selected || undefined}
       aria-pressed={selected}
       className={cn(
-        "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:border-foreground/40 max-lg:min-h-11",
-        selected
-          ? "border-transparent bg-foreground text-background"
-          : "bg-background/60",
+        "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all max-lg:min-h-11",
+        tone === "stage"
+          ? selected
+            ? "border-stage-accent bg-stage-accent/15 text-white"
+            : "border-stage-accent/50 bg-stage-accent/10 text-white hover:bg-stage-accent/15"
+          : selected
+            ? "border-transparent bg-foreground text-background hover:border-foreground/40"
+            : "bg-background/60 hover:border-foreground/40",
         className,
       )}
       {...props}

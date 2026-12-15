@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { SkyEvent } from "@/lib/night-sky/events";
 import { utcToWallParts } from "@/lib/night-sky/timezone";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -118,7 +119,7 @@ export function SkyCalendar({
     <div
       role="dialog"
       aria-label={t("timeLabel")}
-      className="w-full max-w-[25rem] rounded-2xl border border-white/10 bg-[#0D1730]/95 p-4 shadow-2xl backdrop-blur-md"
+      className="w-full max-w-[25rem] rounded-2xl border border-white/10 bg-stage-bar/95 p-4 shadow-2xl backdrop-blur-md"
     >
       <div className="mb-2 flex items-center justify-between">
         <p className="text-base font-bold text-white">{monthTitle}</p>
@@ -173,9 +174,9 @@ export function SkyCalendar({
               className={cn(
                 "flex min-h-11 flex-col items-center rounded-[10px] px-0.5 pt-1.5 pb-1 text-sm transition-colors",
                 isSelected
-                  ? "bg-[#FFD84D] text-[#1a1405]"
+                  ? "bg-stage-accent text-[#1a1405]"
                   : eventName
-                    ? "bg-[#FFD84D]/10 hover:bg-[#FFD84D]/20"
+                    ? "bg-stage-accent/10 hover:bg-stage-accent/20"
                     : "hover:bg-white/10",
                 !inMonth && !isSelected && "opacity-40",
                 isToday &&
@@ -188,7 +189,7 @@ export function SkyCalendar({
                 <span
                   className={cn(
                     "mt-1 text-[9.5px] leading-[1.15] font-semibold break-words",
-                    isSelected ? "text-[#7c5410]" : "text-[#FFD84D]",
+                    isSelected ? "text-[#7c5410]" : "text-stage-accent",
                   )}
                 >
                   {isSelected ? eventName : `● ${eventName}`}
@@ -216,13 +217,15 @@ export function SkyCalendar({
           }}
           className="max-lg:min-h-11 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-slate-100 [color-scheme:dark]"
         />
-        <button
+        <Button
           type="button"
+          variant="stage"
+          size="sm"
           onClick={onNow}
-          className="max-lg:min-h-11 ml-auto rounded-lg bg-[#FFD84D] px-3 py-1.5 text-[13px] font-bold text-[#1a1405] transition-colors hover:bg-[#ffe27a]"
+          className="ml-auto rounded-lg px-3 py-1.5 text-[13px] font-bold text-[#1a1405] hover:bg-[#ffe27a]"
         >
           {t("now")}
-        </button>
+        </Button>
       </div>
     </div>
   );

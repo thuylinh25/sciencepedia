@@ -58,6 +58,7 @@ import {
   WebGLGate,
 } from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import type { StageSpec } from "./lab-scene";
 
 /**
@@ -325,14 +326,16 @@ export function ReactionLab() {
             {/* Điều khiển góc nhìn — chỉ còn Đặt lại góc; hai nút
                 Electron/Nhãn đã gỡ 2026-12-11, cảnh giữ mặc định hiện. */}
             <div className="absolute right-3 top-3 z-10 flex gap-1.5">
-              <button
+              <Button
                 type="button"
+                variant="stage-ghost"
+                size="sm"
                 onClick={() => setResetSignal((s) => s + 1)}
-                className="max-lg:min-h-11 inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/15 bg-[#0D1730]/85 px-2.5 text-label font-semibold text-slate-300 hover:text-white"
+                className="min-h-9 gap-1 rounded-lg border border-white/15 bg-stage-bar/85 px-2.5 text-label font-semibold text-slate-300 hover:bg-stage-bar/85 hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
                 {t("resetView")}
-              </button>
+              </Button>
             </div>
           </div>
         </section>
@@ -397,7 +400,7 @@ export function ReactionLab() {
                     state === "on" &&
                       "border-amber-300 bg-amber-300 text-amber-950 shadow-[0_0_0_5px_rgba(255,216,77,.18)]",
                     state === "todo" &&
-                      "border-white/25 bg-[#0D1730] text-slate-400",
+                      "border-white/25 bg-stage-bar text-slate-400",
                   )}
                 >
                   {state === "done" ? "✓" : i + 1}
@@ -446,7 +449,7 @@ function Catalogue({
       className={cn(
         "order-1 border-b lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:border-b-0 lg:border-r",
         STAGE_BAR_DARK,
-        "bg-[#0D1730]/55",
+        "bg-stage-bar/55",
       )}
     >
       <div className="px-3 py-3 lg:flex lg:max-h-full lg:flex-col">
@@ -543,20 +546,22 @@ function EducationPanel({
           { key: "advanced", label: t("depthAdvanced") },
         ] as const
       ).map((item) => (
-        <button
+        <Button
           key={item.key}
           type="button"
+          variant="stage-ghost"
+          size="sm"
           onClick={() => onDepthChange(item.key)}
           aria-pressed={depth === item.key}
           className={cn(
-            "max-lg:min-h-11 min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors",
+            "min-h-9 rounded-full px-3 text-xs font-medium",
             depth === item.key
-              ? "bg-cyan-800 font-semibold text-white shadow"
-              : "text-slate-400 hover:text-slate-200",
+              ? "bg-cyan-800 font-semibold text-white shadow hover:bg-cyan-800"
+              : "text-slate-400 hover:bg-transparent hover:text-slate-200",
           )}
         >
           {item.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -566,7 +571,7 @@ function EducationPanel({
       className={cn(
         "order-4 flex flex-col border-t p-4 lg:col-start-3 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0",
         STAGE_BAR_DARK,
-        "bg-[#0D1730]/92",
+        "bg-stage-bar/92",
       )}
     >
       {depthControl}
@@ -671,31 +676,34 @@ function LessonPanelBody({
         </>
       )}
       <div className="mt-auto flex gap-2 pt-4">
-        <button
+        <Button
           type="button"
+          variant="stage-ghost"
           disabled={step === 0}
           onClick={() => onStepChange(step - 1)}
-          className="min-h-11 flex-1 rounded-xl border border-white/15 px-3 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35"
+          className="min-h-11 flex-1 rounded-xl border border-white/15 px-3 text-[13px] font-semibold whitespace-normal text-slate-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35"
         >
           ← {t("prevStep")}
-        </button>
+        </Button>
         {isLast ? (
-          <button
+          <Button
             type="button"
+            variant="stage"
             onClick={onLessonReplay}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-[13.5px] font-bold text-amber-950"
+            className="min-h-11 flex-1 gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-[13.5px] font-bold whitespace-normal text-amber-950 hover:bg-transparent"
           >
             <Play className="size-4" />
             {t("replay")}
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             type="button"
+            variant="stage"
             onClick={() => onStepChange(step + 1)}
-            className="min-h-11 flex-[1.5] whitespace-nowrap rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-2 text-[13px] font-bold text-amber-950"
+            className="min-h-11 flex-[1.5] rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-2 text-[13px] font-bold text-amber-950 hover:bg-transparent"
           >
             {t("nextStep")} · {L(steps[step + 1].title)} →
-          </button>
+          </Button>
         )}
       </div>
     </div>

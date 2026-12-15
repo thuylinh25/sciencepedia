@@ -1,41 +1,114 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
+
+/**
+ * Hiện dần khi cuộn tới — CSS transition + IntersectionObserver,
+ * không framer-motion (PERF-02, kiểm toán UX 2026-12-15).
+ *
+ * Trước đây file này import framer-motion, kéo thư viện vào bundle
+ * của trang chủ/danh mục/lưới bài viết chỉ để chạy một hiệu ứng
+ * mờ-trượt mà CSS làm được — cùng lý do hero đã bỏ framer-motion
+ * 2026-12-09. Hành vi giữ nguyên: lệch 28px theo hướng, 0,6s,
+ * easing [0.22, 1, 0.36, 1], kích hoạt khi phần tử vào trong
+ * viewport trừ lề 80px (nhóm stagger: 60px, lệch nhau 80ms),
+ * tôn trọng `prefers-reduced-motion`.
+ *
+ * Lưới an toàn giữ nguyên như bản framer: HTML dựng sẵn mang
+ * `opacity: 0`, và có môi trường IntersectionObserver không bao giờ
+ * chạy (WebView trong ứng dụng, mount lúc tài liệu đang ẩn) — quá
+ * 600ms không thấy observer báo thì hiện ra bất kể. Không có JS
+ * thì rule `noscript` ở layout trả opacity về 1.
+ */
 
 type Direction = "up" | "down" | "left" | "right" | "none";
 
-const OFFSET: Record<Direction, { x: number; y: number }> = {
-  up: { x: 0, y: 28 },
-  down: { x: 0, y: -28 },
-  left: { x: 28, y: 0 },
-  right: { x: -28, y: 0 },
-  none: { x: 0, y: 0 },
+const OFFSET: Record<Direction, string> = {
+  up: "translateY(28px)",
+  down: "translateY(-28px)",
+  left: "translateX(28px)",
+  right: "translateX(-28px)",
+  none: "none",
 };
 
+const EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(query.matches);
+    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
 /**
- * Lưới bài viết đi kèm hiệu ứng hiện dần, nhưng nội dung không được phụ thuộc
- * vào hiệu ứng đó.
- *
- * HTML dựng sẵn ở máy chủ đã mang `opacity: 0` trên từng phần tử, và chỉ
- * IntersectionObserver phía client mới gỡ nó ra. Có những môi trường observer
- * không bao giờ chạy — WebView trong ứng dụng (trình duyệt của Facebook), hoặc
- * phần tử mount lúc tài liệu đang ẩn khi điều hướng phía client. Khi đó cả lưới
- * bài viết vô hình vĩnh viễn mà vẫn chiếm đủ chiều cao, đẩy phân trang khỏi màn
- * hình: người đọc thấy một trang trắng.
- *
- * Hẹn giờ này là lưới an toàn — quá thời gian chờ thì hiện ra bất kể observer.
+ * true khi phần tử đã vào viewport (theo `rootMargin`), hoặc khi
+ * lưới an toàn 600ms hết hạn — xem chú thích đầu file.
  */
-function useRevealFallback(delay = 600): boolean {
-  const [expired, setExpired] = useState(false);
+function useInView<T extends HTMLElement>(rootMargin: string, once: boolean) {
+  const ref = useRef<T | null>(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setExpired(true), delay);
-    return () => window.clearTimeout(timer);
-  }, [delay]);
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setShown(true);
+      return;
+    }
+    const fallback = window.setTimeout(() => setShown(true), 600);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShown(true);
+            if (once) observer.disconnect();
+          } else if (!once) {
+            setShown(false);
+          }
+        }
+      },
+      { rootMargin },
+    );
+    observer.observe(node);
+    return () => {
+      window.clearTimeout(fallback);
+      observer.disconnect();
+    };
+  }, [rootMargin, once]);
 
-  return expired;
+  return { ref, shown };
+}
+
+function revealStyle(
+  shown: boolean,
+  reduced: boolean,
+  transform: string,
+  duration: number,
+  delay: number,
+): CSSProperties {
+  if (reduced) return { opacity: 1, transform: "none" };
+  return {
+    opacity: shown ? 1 : 0,
+    transform: shown ? "none" : transform,
+    transition: `opacity ${duration}s ${EASING} ${delay}s, transform ${duration}s ${EASING} ${delay}s`,
+  };
 }
 
 /**
@@ -59,42 +132,25 @@ export function Reveal({
   once?: boolean;
   as?: "div" | "section" | "li" | "article" | "header";
 }) {
-  const reduced = useReducedMotion();
-  const offset = reduced ? OFFSET.none : OFFSET[direction];
-  const Component = motion[as];
-  const fallback = useRevealFallback();
+  const reduced = usePrefersReducedMotion();
+  const { ref, shown } = useInView<HTMLElement>("-80px", once);
+  const Component = as;
 
   return (
     <Component
+      ref={ref as never}
       className={cn(className)}
-      initial={{ opacity: 0, ...offset }}
-      animate={fallback ? { opacity: 1, x: 0, y: 0 } : undefined}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once, margin: "-80px" }}
-      transition={{
-        duration: reduced ? 0 : duration,
-        delay: reduced ? 0 : delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      style={revealStyle(shown, reduced, OFFSET[direction], duration, delay)}
     >
       {children}
     </Component>
   );
 }
 
-const containerVariants: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+const StaggerContext = createContext<{ shown: boolean; reduced: boolean }>({
+  shown: true,
+  reduced: false,
+});
 
 /** Bọc một danh sách để các phần tử con hiện lần lượt. */
 export function StaggerGroup({
@@ -104,33 +160,47 @@ export function StaggerGroup({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  const fallback = useRevealFallback();
+  const reduced = usePrefersReducedMotion();
+  const { ref, shown } = useInView<HTMLDivElement>("-60px", true);
 
   return (
-    <motion.div
-      className={cn(className)}
-      variants={containerVariants}
-      initial={reduced ? false : "hidden"}
-      animate={fallback ? "show" : undefined}
-      whileInView="show"
-      viewport={{ once: true, margin: "-60px" }}
-    >
-      {children}
-    </motion.div>
+    <StaggerContext.Provider value={{ shown, reduced }}>
+      <div ref={ref} className={cn(className)}>
+        {Children.map(children, (child, index) =>
+          isValidElement(child)
+            ? cloneElement(child as ReactElement<{ staggerIndex?: number }>, {
+                staggerIndex: index,
+              })
+            : child,
+        )}
+      </div>
+    </StaggerContext.Provider>
   );
 }
 
 export function StaggerItem({
   children,
   className,
+  staggerIndex = 0,
 }: {
   children: ReactNode;
   className?: string;
+  /** Do StaggerGroup gán theo thứ tự — trang gọi không truyền. */
+  staggerIndex?: number;
 }) {
+  const { shown, reduced } = useContext(StaggerContext);
   return (
-    <motion.div variants={itemVariants} className={cn(className)}>
+    <div
+      className={cn(className)}
+      style={revealStyle(
+        shown,
+        reduced,
+        "translateY(24px)",
+        0.55,
+        0.05 + staggerIndex * 0.08,
+      )}
+    >
       {children}
-    </motion.div>
+    </div>
   );
 }
