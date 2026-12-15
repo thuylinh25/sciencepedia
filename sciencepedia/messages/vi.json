@@ -63,6 +63,26 @@
     "open": "Mở mô hình",
     "openTool": "Mở công cụ"
   },
+  "organization": {
+    "toolsNote": "Công cụ ở đây nhóm theo 4 lĩnh vực khoa học. Bài viết lại chia theo 7 danh mục — vật lý và công nghệ & kỹ thuật hiện chưa có mô phỏng tương tác — còn trang chủ gom trải nghiệm theo 3 thế giới của hành trình kích thước: thế giới vi mô, sự sống & Trái Đất, và vũ trụ. Muốn đọc bài theo một lộ trình có thứ tự, hãy xem Series.",
+    "categoriesNote": "Bài viết chia theo 7 danh mục dưới đây. Công cụ tương tác nhóm theo 4 lĩnh vực khoa học — vật lý và công nghệ & kỹ thuật hiện chưa có mô phỏng — còn trang chủ gom trải nghiệm theo 3 thế giới của hành trình kích thước. Muốn đọc theo lộ trình có thứ tự, hãy xem Series.",
+    "seriesNote": "Series là trục đọc theo lộ trình: các bài được xếp thành một thứ tự đọc, bất kể chúng thuộc danh mục nào. Muốn duyệt bài theo chủ đề thì xem 7 danh mục; muốn chạm vào mô hình tương tác thì xem công cụ nhóm theo 4 lĩnh vực; trang chủ gom trải nghiệm theo 3 thế giới của hành trình kích thước.",
+    "browseCategories": "Duyệt 7 danh mục bài viết",
+    "browseTools": "Xem công cụ theo lĩnh vực",
+    "browseSeries": "Đọc theo Series",
+    "articlesInCategory": "Bài viết {name}",
+    "toolsInField": "Công cụ lĩnh vực này",
+    "noToolsYet": "Chưa có mô phỏng tương tác cho lĩnh vực này",
+    "categoryNames": {
+      "vu-tru": "Vũ trụ",
+      "suc-khoe": "Sức khoẻ",
+      "vat-ly": "Vật lý",
+      "sinh-hoc": "Sinh học",
+      "trai-dat-va-khi-hau": "Trái Đất và Khí hậu",
+      "hoa-hoc": "Hoá học",
+      "cong-nghe-va-ky-thuat": "Công nghệ và Kỹ thuật"
+    }
+  },
   "auth": {
     "login": "Đăng nhập",
     "logout": "Đăng xuất",
@@ -237,6 +257,7 @@
     "sortPopular": "Xem nhiều nhất",
     "startTyping": "Nhập từ khoá để bắt đầu tìm kiếm",
     "quickSearch": "Tìm nhanh",
+    "loading": "Đang tìm…",
     "loadMore": "Xem thêm",
     "startTypingHint": "Gõ ít nhất hai ký tự. Hoặc duyệt theo lĩnh vực bên dưới.",
     "submit": "Tìm",
@@ -1544,6 +1565,7 @@
     "allGroups": "Mọi nhóm",
     "periodN": "Chu kỳ {n}",
     "groupN": "Nhóm {n}",
+    "gridLabel": "Bảng tuần hoàn, 118 nguyên tố. Dùng phím mũi tên để di chuyển giữa các ô, Enter để xem chi tiết.",
     "lanthanideRow": "Dãy Lantan",
     "actinideRow": "Dãy Actini",
     "categories": {
