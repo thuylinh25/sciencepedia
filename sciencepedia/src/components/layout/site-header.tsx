@@ -20,6 +20,7 @@ import {
   SITE_TOOLS_BY_FIELD,
 } from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
+import { SERIES } from "@/lib/series";
 import { isFocusedRoute } from "@/lib/auth-routes";
 import { Button } from "@/components/ui/button";
 import {
@@ -290,19 +291,44 @@ export function SiteHeader({
               </Link>
             )}
 
-            {/* Series đứng phẳng ở thanh nav trên, cạnh khối Khám phá/Bài
-                viết và trước Công cụ (Linh chốt 2026-12-15). Không thêm
-                tab thứ sáu vào thanh tab dưới mobile. */}
-            <Link
-              href="/series"
-              className={cn(
-                "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
-                navIdle,
-                isActive("/series") && navActive,
-              )}
-            >
-              {t("series")}
-            </Link>
+            {/* Lộ trình có menu xổ như Khám phá/Công cụ (Linh
+                2026-12-15: "Lộ trình không có nút xổ ra à"): 11 series
+                từ registry `SERIES` kèm số bài tính từ dữ liệu, chân
+                menu là cửa vào /series. Không thêm tab thứ sáu vào
+                thanh tab dưới mobile. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  navIdle,
+                  isActive("/series") && navActive,
+                )}
+              >
+                {t("series")}
+                <ChevronDown className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto"
+              >
+                {SERIES.map((series) => (
+                  <DropdownMenuItem key={series.slug} asChild>
+                    <Link href={`/series/${series.slug}`}>
+                      <span className="min-w-0 flex-1 truncate">
+                        {locale === "en" ? series.titleEn : series.title}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {series.articleSlugs.length}
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/series">{t("allSeries")}</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -550,6 +576,25 @@ export function SiteHeader({
                       <BookOpen className="size-4" />
                       {t("series")}
                     </Link>
+                    {SERIES.map((series) => (
+                      <Link
+                        key={series.slug}
+                        href={`/series/${series.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                          isActive(`/series/${series.slug}`) &&
+                            "bg-muted text-primary-strong",
+                        )}
+                      >
+                        <span className="min-w-0 flex-1 truncate">
+                          {locale === "en" ? series.titleEn : series.title}
+                        </span>
+                        <span className="text-xs">
+                          {series.articleSlugs.length}
+                        </span>
+                      </Link>
+                    ))}
 
                     <Link
                       href="/glossary"
