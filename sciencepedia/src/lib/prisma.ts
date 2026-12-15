@@ -61,14 +61,43 @@ function datasourceUrl(): string | undefined {
 
 const url = datasourceUrl();
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+const log =
+  process.env.NODE_ENV === "development"
+    ? (["query", "error", "warn"] as const)
+    : (["error"] as const);
+
+/**
+ * Cloudflare Workers không chạy được query engine nhị phân mặc định của
+ * Prisma, nên ở đó phải đi qua driver adapter `pg` (TCP qua
+ * `nodejs_compat`, nối thẳng pooler Supabase). Cờ `SCIENCEPEDIA_RUNTIME`
+ * khai trong wrangler.jsonc; mọi môi trường khác (Vercel, local, Docker)
+ * giữ nguyên đường engine cũ — dual-run không đổi hành vi production.
+ *
+ * `pg` không hiểu tham số pool của Prisma (`connection_limit`,
+ * `pool_timeout`) nên gỡ chúng khỏi chuỗi kết nối và đặt `max` của Pool
+ * bằng đúng con số 5 đã lý giải ở trên. Khi có Hyperdrive, chuỗi kết nối
+ * của nó thay vào `DATABASE_URL` là đủ, không sửa mã.
+ */
+function createPrisma(): PrismaClient {
+  if (process.env.SCIENCEPEDIA_RUNTIME === "cloudflare" && url) {
+    // Nạp lười: bundle Vercel không phải mang theo `pg` vào đường nóng,
+    // và build không cần DATABASE_URL thật để import module này.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { PrismaPg } = require("@prisma/adapter-pg");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Pool } = require("pg");
+    const clean = new URL(url);
+    clean.searchParams.delete("connection_limit");
+    clean.searchParams.delete("pool_timeout");
+    const pool = new Pool({ connectionString: clean.toString(), max: 5 });
+    return new PrismaClient({ adapter: new PrismaPg(pool), log: [...log] });
+  }
+  return new PrismaClient({
     ...(url ? { datasourceUrl: url } : {}),
-    log:
-      process.env.NODE_ENV === "development"
-        ? ["query", "error", "warn"]
-        : ["error"],
+    log: [...log],
   });
+}
+
+export const prisma = globalForPrisma.prisma ?? createPrisma();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

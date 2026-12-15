@@ -1,8 +1,7 @@
 import "server-only";
 
-import sharp from "sharp";
-
 import { assetKey, assetUrl } from "@/lib/asset";
+import { loadSharp } from "@/lib/sharp";
 import { LADDER, variantKey } from "@/lib/image-variants";
 import { signR2Request, type R2Credentials } from "@/lib/r2-sign";
 
@@ -154,6 +153,7 @@ export async function uploadBuffer(
   originalName: string,
   prefix?: string,
 ): Promise<UploadResult> {
+  const sharp = await loadSharp();
   const meta = await sharp(source).metadata();
   const origWidth = meta.width ?? 0;
   if (!origWidth) throw new Error("Không đọc được kích thước ảnh");

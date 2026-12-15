@@ -47,3 +47,9 @@ scripts/tmp-*
 # Python
 __pycache__/
 *.pyc
+
+# Cloudflare / OpenNext
+.open-next
+.wrangler
+.dev.vars*
+!.dev.vars.example

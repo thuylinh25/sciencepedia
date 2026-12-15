@@ -1,9 +1,9 @@
 import "server-only";
 
 import { ThinkingLevel } from "@google/genai";
-import sharp from "sharp";
 
 import { generateGemini } from "@/lib/ai";
+import { loadSharp } from "@/lib/sharp";
 import { altFieldsToFill, parseCoverAlt, type CoverAlt } from "@/lib/cover-alt";
 
 /**
@@ -113,15 +113,26 @@ export async function describeCover(
     /* Chuyển về WebP cạnh dài 1024 trước khi gửi: Gemini không nhận mọi kiểu
        ảnh (AVIF, GIF), và ảnh gốc Commons cỡ bản đồ thì tốn token vô ích.
        `animated: false` — GIF chỉ lấy khung đầu. */
-    const image = await sharp(body, { animated: false })
-      .rotate()
-      .resize(MODEL_IMAGE_EDGE, MODEL_IMAGE_EDGE, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toBuffer();
+    let image: Buffer;
+    let mimeType = "image/webp";
+    try {
+      const sharp = await loadSharp();
+      image = await sharp(body, { animated: false })
+        .rotate()
+        .resize(MODEL_IMAGE_EDGE, MODEL_IMAGE_EDGE, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer();
+    } catch {
+      // Cloudflare Workers không có sharp: gửi nguyên byte nếu Gemini nhận
+      // định dạng đó (jpeg/png/webp); còn lại bỏ qua như mọi lỗi khác ở đây.
+      if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return null;
+      image = body;
+      mimeType = type;
+    }
 
     const { text } = await generateGemini({
       prompt: PROMPT,
-      images: [{ mimeType: "image/webp", data: image.toString("base64") }],
+      images: [{ mimeType, data: image.toString("base64") }],
       json: true,
       // Tả cái nhìn thấy, không sáng tác: cùng ảnh nên ra cùng mô tả.
       temperature: 0.2,
