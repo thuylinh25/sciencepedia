@@ -119,7 +119,7 @@ export function AsteroidBelt({
       {settings.showLabels && (
         <SceneLabel
           position={[0, 0, outer + (outer - inner) * 0.42]}
-          distanceFactor={22}
+          scale={0.7}
           wrapperClass="pointer-events-none"
         >
           <span className="rounded-full bg-black/65 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white">
@@ -209,7 +209,7 @@ export function KuiperBelt({
       {settings.showLabels && (
         <SceneLabel
           position={[0, 0, outer * 1.04]}
-          distanceFactor={60}
+          scale={1}
           zIndexRange={[6, 0]}
         >
           <span className="rounded-full bg-stage-panel/70 px-2 py-0.5 text-meta whitespace-nowrap text-stage-dim">
@@ -259,7 +259,7 @@ export function OortShell({
       {settings.showLabels && (
         <SceneLabel
           position={[0, radius * 0.62, 0]}
-          distanceFactor={60}
+          scale={1}
           zIndexRange={[6, 0]}
         >
           <span className="rounded-full bg-stage-panel/70 px-2 py-0.5 text-meta whitespace-nowrap text-stage-dim">

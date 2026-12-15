@@ -29,26 +29,8 @@ import {
       rộng gấp đôi "Đám Virgo".
 
    Bản này chiếu ĐÚNG điểm neo của nhãn, ước lượng bề rộng theo số ký tự thật
-   của từng nhãn, rồi nhân với đúng hệ số SceneLabel dùng. */
+   của từng nhãn, rồi nhân với cỡ cố định SceneLabel dùng. */
 
-/**
- * Hệ số SceneLabel áp cho nhãn co giãn theo khoảng cách (cùng công thức
- * `distanceFactor` của drei trước đây, xem lib/three/scene-label-math):
- * `scale = distanceFactor / (2·tan(fov/2)·khoảng cách tới camera)`.
- *
- * Phải khớp chính xác. Sai số ở đây là sai số của khung va chạm, và nó biểu
- * hiện thành đúng cái lỗi ta đang sửa.
- */
-function htmlScale(
-  camera: THREE.Camera,
-  anchor: THREE.Vector3,
-  distanceFactor: number,
-): number {
-  const { fov } = camera as THREE.PerspectiveCamera;
-  const vFOV = (fov * Math.PI) / 180;
-  const dist = camera.position.distanceTo(anchor);
-  return distanceFactor / (2 * Math.tan(vFOV / 2) * dist);
-}
 
 /* Bề rộng nhãn khi chưa co giãn, đo thô theo số ký tự.
    Đo DOM thật sẽ chính xác hơn nhưng không khả thi: nhãn bị ẩn thì không có
@@ -67,20 +49,21 @@ export const shellLabelPos = (radius: number): [number, number, number] => [
   radius * 0.72,
 ];
 /*
- * Nhãn to bằng distanceFactor / khoảng cách tới camera, nên càng lại gần
- * càng phình. Ở 22 thì lúc bay vào giữa mạng vũ trụ một cái nhãn chiếm gần
- * nửa bề ngang khung và che mất chính cấu trúc nó đang chỉ vào. 13 giữ nhãn
- * đọc được ở tầm nhìn mặc định mà không nuốt hình khi phóng to.
+ * Cỡ nhãn cố định trên màn hình (xem lib/three/scene-label-math: co giãn
+ * theo khoảng cách làm chữ rung). 0,6 / 0,55 khớp cỡ cũ ở tầm nhìn mặc
+ * định (camera cách tâm ~27 đơn vị, distanceFactor 13 / 11 cho tỉ lệ
+ * ~0,58 / ~0,49); bay lại gần nhãn không còn phình nuốt cấu trúc nó chỉ.
  */
-export const LANDMARK_FACTOR = 13;
-export const SHELL_FACTOR = 11;
+export const LANDMARK_SCALE = 0.6;
+export const SHELL_SCALE = 0.55;
 
 export type LabelSlot = {
   id: string;
   anchor: THREE.Vector3;
   /** Bề rộng px khi scale = 1 */
   width: number;
-  distanceFactor: number;
+  /** Cỡ cố định SceneLabel áp cho nhãn này */
+  scale: number;
 };
 
 /**
@@ -116,7 +99,7 @@ export function useLabelDeclutter(slots: LabelSlot[], enabled: boolean): Set<str
       }
       const x = (ndc.x * 0.5 + 0.5) * size.width;
       const y = (-ndc.y * 0.5 + 0.5) * size.height;
-      const scale = htmlScale(camera, slot.anchor, slot.distanceFactor);
+      const scale = slot.scale;
       const hw = (slot.width * scale + GAP_PX) / 2;
       const hh = (LABEL_PX_H * scale + GAP_PX) / 2;
 
@@ -171,7 +154,7 @@ export function useLabelSlots(
         anchor: new THREE.Vector3(x, y + landmarkLabelY(home), z),
         // Mốc home có thêm ngôi sao ở đầu nhãn
         width: textWidth(text) + (home ? 14 : 0),
-        distanceFactor: LANDMARK_FACTOR,
+        scale: LANDMARK_SCALE,
       });
     }
 
@@ -185,7 +168,7 @@ export function useLabelSlots(
           id: `shell-${scale.id}`,
           anchor: new THREE.Vector3(...shellLabelPos(scale.radius as number)),
           width: textWidth(locale === "en" ? scale.nameEn : scale.name),
-          distanceFactor: SHELL_FACTOR,
+          scale: SHELL_SCALE,
         });
       }
     }

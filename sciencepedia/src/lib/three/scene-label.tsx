@@ -5,31 +5,31 @@ import { createPortal } from "react-dom";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-import { labelScale, labelTransform } from "@/lib/three/scene-label-math";
+import { labelTranslate } from "@/lib/three/scene-label-math";
 
 /**
  * Nhãn HTML neo vào một điểm trong cảnh 3D — thay `<Html distanceFactor>`
  * của drei ở các cảnh có nhãn co giãn theo khoảng cách (Ngân Hà, Hệ Mặt
  * Trời, Vũ Trụ).
  *
- * Hành vi giữ nguyên của drei: nhãn căn giữa neo, co giãn theo
- * `distanceFactor`, ẩn khi neo ra sau camera, z-index theo khoảng cách.
- * Khác biệt duy nhất là vị trí và hệ số co giãn được lượng tử hoá (xem
- * scene-label-math) để chữ không nhảy hàng điểm ảnh lên xuống khi neo
- * trôi chậm — lỗi Linh báo ở cả ba cảnh này.
+ * Nhãn căn giữa neo, ẩn khi neo ra sau camera, z-index theo khoảng cách.
+ * Cỡ nhãn CỐ ĐỊNH trên màn hình (`scale` không đổi theo khoảng cách) và
+ * vị trí liên tục dưới điểm ảnh — co giãn theo khoảng cách, dù liên tục
+ * hay lượng tử hoá, đều làm chữ rung (lịch sử ba vòng ở scene-label-math).
  *
  * Không dùng cho nhãn cần `transform`/`occlude` của drei; các cảnh đó
  * (Reaction Lab, DNA) giữ nguyên `<Html>` cỡ cố định.
  */
 export function SceneLabel({
   position,
-  distanceFactor,
+  scale = 1,
   zIndexRange = [20, 0],
   wrapperClass,
   children,
 }: {
   position?: [number, number, number];
-  distanceFactor: number;
+  /** Cỡ nhãn cố định trên màn hình, không đổi theo khoảng cách camera. */
+  scale?: number;
   zIndexRange?: [number, number];
   wrapperClass?: string;
   children: ReactNode;
@@ -44,10 +44,12 @@ export function SceneLabel({
     outerEl.style.cssText =
       "position:absolute;top:0;left:0;display:none;transform-origin:0 0;will-change:transform;";
     const innerEl = document.createElement("div");
-    innerEl.style.cssText = "transform:translate3d(-50%,-50%,0);";
+    // Cỡ cố định đặt một lần ở phần tử trong; phần tử ngoài chỉ tịnh tiến
+    // liên tục nên chữ raster một lần rồi trôi mượt theo lớp hợp thành.
+    innerEl.style.cssText = `transform:translate(-50%,-50%) scale(${scale});`;
     outerEl.appendChild(innerEl);
     return { outer: outerEl, inner: innerEl };
-  }, []);
+  }, [scale]);
 
   useLayoutEffect(() => {
     if (wrapperClass) outer.className = wrapperClass;
@@ -95,12 +97,7 @@ export function SceneLabel({
     const screenX = (scratch.projected.x * 0.5 + 0.5) * size.width;
     const screenY = (-scratch.projected.y * 0.5 + 0.5) * size.height;
     const distance = scratch.world.distanceTo(scratch.cameraPos);
-    const fov = (camera as THREE.PerspectiveCamera).fov ?? 45;
-    const t = labelTransform(
-      screenX,
-      screenY,
-      labelScale(distanceFactor, fov, distance),
-    );
+    const t = labelTranslate(screenX, screenY);
 
     // z-index theo khoảng cách, cùng công thức drei dùng.
     const [zMax, zMin] = zIndexRange;
@@ -110,12 +107,12 @@ export function SceneLabel({
           ((zMin - zMax) / (camera.far - camera.near)) * camera.far),
     );
 
-    const key = `${t.x}|${t.y}|${t.scale}|${zIndex}`;
+    const key = `${t.x}|${t.y}|${zIndex}`;
     if (key === last.current) return;
     last.current = key;
     outer.style.display = "block";
     outer.style.zIndex = `${zIndex}`;
-    outer.style.transform = `translate3d(${t.x}px,${t.y}px,0) scale(${t.scale})`;
+    outer.style.transform = `translate3d(${t.x}px,${t.y}px,0)`;
   });
 
   return (
