@@ -123,10 +123,10 @@ export async function SiteFooter() {
     }));
 
   const community = [
-    { href: "/contact", label: t("contact") },
-    // Không có trang/form góp ý riêng: trang Liên hệ mang sẵn kênh báo lỗi
-    // nội dung, nên "Gửi góp ý" trỏ về đó thay vì dựng một đích không có thật.
-    { href: "/contact", label: t("feedback") },
+    // IA-11 (audit UX 2026-12-15): một đích /contact từng mang hai nhãn
+    // "Liên hệ" + "Gửi góp ý" — gộp thành một dòng, trang Liên hệ vốn
+    // mang sẵn kênh báo lỗi/góp ý nội dung.
+    { href: "/contact", label: t("contactFeedback") },
     { href: "/terms", label: t("terms") },
     { href: "/privacy", label: t("privacy") },
   ];

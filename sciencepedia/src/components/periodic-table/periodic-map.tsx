@@ -464,7 +464,7 @@ export function PeriodicMap({
                     key={e.number}
                     className={cn(
                       "aspect-square rounded-[1px]",
-                      matches != null && !matches.has(e.number) && "opacity-25",
+                      matches != null && !matches.has(e.number) && "opacity-45",
                     )}
                     style={{
                       background: CATEGORY_COLORS[e.category],

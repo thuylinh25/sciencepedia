@@ -26,8 +26,9 @@ import {
  * ô tìm kiếm header vẫn là form thật đi thẳng `/search`, hộp này chỉ
  * hiện khi bấm tổ hợp phím. Kết quả gồm đích tĩnh (công cụ + mô hình
  * vi mô, khớp ngay trên máy qua `search-destinations` như trang
- * /search) đứng trước bài viết từ `/api/search`; Enter khi không chọn
- * kết quả nào thì đi trang /search đầy đủ (nơi có cả thuật ngữ).
+ * /search), thuật ngữ từ `/api/search` (IA-09 — trước đây palette thiếu
+ * hẳn lớp này so với trang /search), rồi bài viết; Enter khi không chọn
+ * kết quả nào thì đi trang /search đầy đủ.
  *
  * Ngữ nghĩa theo pattern combobox của ARIA APG (A11Y-03, audit UX
  * 2026-12-15): input là `role=combobox` với `aria-expanded/controls/
@@ -55,6 +56,9 @@ export function SearchCommand({
 
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [glossary, setGlossary] = useState<
+    { slug: string; titleVi: string; titleEn: string | null }[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -100,15 +104,23 @@ export function SearchCommand({
   const items = useMemo<PaletteItem[]>(
     () => [
       ...destinations,
+      ...glossary.map((term) => ({
+        kind: "destination" as const,
+        href: `/glossary/${term.slug}`,
+        title:
+          locale === "en" ? (term.titleEn ?? term.titleVi) : term.titleVi,
+        badge: t("destinationGlossary"),
+      })),
       ...hits.map((hit) => ({ kind: "article" as const, hit })),
     ],
-    [destinations, hits],
+    [destinations, glossary, hits, locale, t],
   );
 
   useEffect(() => {
     if (!open) {
       setQuery("");
       setHits([]);
+      setGlossary([]);
       setActive(0);
     }
   }, [open]);
@@ -128,6 +140,7 @@ export function SearchCommand({
     const term = debounced.trim();
     if (term.length < 2) {
       setHits([]);
+      setGlossary([]);
       setLoading(false);
       return;
     }
@@ -139,11 +152,20 @@ export function SearchCommand({
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
-      .then((data: { hits: SearchHit[] }) => {
-        setHits(data.hits ?? []);
-      })
+      .then(
+        (data: {
+          hits: SearchHit[];
+          glossary?: { slug: string; titleVi: string; titleEn: string | null }[];
+        }) => {
+          setHits(data.hits ?? []);
+          setGlossary(data.glossary ?? []);
+        },
+      )
       .catch((error) => {
-        if ((error as Error)?.name !== "AbortError") setHits([]);
+        if ((error as Error)?.name !== "AbortError") {
+          setHits([]);
+          setGlossary([]);
+        }
       })
       .finally(() => setLoading(false));
 

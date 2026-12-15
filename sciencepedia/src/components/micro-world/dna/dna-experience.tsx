@@ -485,7 +485,7 @@ export function DnaExperience({ type }: { type: CellType }) {
           </p>
         </Link>
         <Link
-          href="/animal-cell"
+          href="/micro-world/animal-cell"
           className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
         >
           <p className="font-display text-lg font-bold group-hover:underline">
@@ -498,7 +498,7 @@ export function DnaExperience({ type }: { type: CellType }) {
           </p>
         </Link>
         <Link
-          href="/animal-cell"
+          href="/micro-world/animal-cell"
           className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
         >
           <p className="font-display text-lg font-bold group-hover:underline">

@@ -51,7 +51,7 @@ function MobileTile({
       className={cn(
         "relative flex min-h-16 flex-col justify-between overflow-hidden rounded-lg border p-1.5 text-left transition-opacity",
         "focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none",
-        dimmed && "opacity-25 saturate-50",
+        dimmed && "opacity-45 saturate-50",
         selected && "ring-2 ring-white",
       )}
       style={

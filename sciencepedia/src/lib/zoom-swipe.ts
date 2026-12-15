@@ -14,6 +14,13 @@
  *
  * Chiều: vuốt lên (trọng tâm đi lên, `deltaY` âm) là Thu vào — cùng quy ước
  * với con lăn trong `zoom-journey.tsx` (`deltaY < 0` → cấp sau, nhỏ hơn).
+ *
+ * MOB-12 (audit UX 2026-12-15) bổ sung vuốt ngang MỘT ngón
+ * (`classifyOneFingerFlick`): một ngón kéo chậm vẫn là xoay cảnh như cũ,
+ * chỉ cú hất ngang nhanh + dứt khoát (đủ xa, đủ nhanh, ngang lấn át dọc
+ * rõ rệt) mới đổi cấp — cùng nguyên tắc "tốc độ phân biệt ý định" đã dùng
+ * để tách vuốt hai ngón khỏi pan chậm. Pinch hai ngón giữ nguyên một
+ * nghĩa duy nhất là đẩy camera.
  */
 
 export type ZoomSwipeDirection = "in" | "out";
@@ -63,4 +70,40 @@ export function classifyZoomSwipe(
   if (Math.abs(sample.deltaY) < SWIPE_MIN_DISTANCE_PX) return null;
   if (Math.abs(sample.deltaX) > Math.abs(sample.deltaY)) return null;
   return sample.deltaY < 0 ? "in" : "out";
+}
+
+/** Quãng ngang tối thiểu của cú hất một ngón, px. Xa hơn ngưỡng hai ngón
+    vì một ngón còn mang cử chỉ xoay — hất ngắn phải ở lại với xoay. */
+export const FLICK_MIN_DISTANCE_PX = 72;
+
+/** Hất phải nhanh: quá thời gian này là kéo xoay có chủ đích. */
+export const FLICK_MAX_DURATION_MS = 320;
+
+/** Ngang phải lấn át dọc ít nhất chừng này lần, kẻo vuốt chéo khi xoay
+    cảnh bị đọc thành đổi cấp. */
+export const FLICK_MIN_AXIS_RATIO = 2.5;
+
+export type OneFingerFlickSample = {
+  /** Ngón đã đi theo chiều ngang, px. Dương = hất sang phải. */
+  deltaX: number;
+  /** Ngón đã đi theo chiều dọc, px. */
+  deltaY: number;
+  /** Thời gian từ lúc đặt ngón xuống, mili giây. */
+  durationMs: number;
+};
+
+/**
+ * Cú hất ngang một ngón có phải lệnh đổi cấp không. Hất sang trái
+ * (`deltaX` âm) là Thu vào — cùng chiều "tiến tới" của phím → và của
+ * carousel; hất sang phải là Lùi ra. Kéo chậm (xoay), hất ngắn, và
+ * vuốt chéo đều trả `null` để OrbitControls giữ trọn cử chỉ.
+ */
+export function classifyOneFingerFlick(
+  sample: OneFingerFlickSample,
+): ZoomSwipeDirection | null {
+  if (sample.durationMs > FLICK_MAX_DURATION_MS) return null;
+  if (Math.abs(sample.deltaX) < FLICK_MIN_DISTANCE_PX) return null;
+  if (Math.abs(sample.deltaX) < Math.abs(sample.deltaY) * FLICK_MIN_AXIS_RATIO)
+    return null;
+  return sample.deltaX < 0 ? "in" : "out";
 }

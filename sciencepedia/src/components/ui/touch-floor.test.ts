@@ -90,9 +90,12 @@ test("home/scale-track + scale-rail: ô trạm 84px, không đệm căn giữa, 
   // lẽ hạ chúng xuống dưới chuẩn đã duyệt.
   const track = read("src/components/home/scale-track.tsx");
   assert.ok(track.includes("w-[84px]"), "ô trạm phải rộng 84px");
+  // MOB-13 (audit UX 2026-12-15): snap-proximity thay mandatory — snap
+  // bắt buộc giành cử chỉ cuộn chéo trên điện thoại; proximity vẫn neo
+  // trạm khi cuộn chậm tới gần.
   assert.ok(
-    track.includes("snap-mandatory"),
-    "rãnh phải snap (snap-mandatory)",
+    track.includes("snap-proximity") && !track.includes("snap-mandatory"),
+    "rãnh phải snap-proximity, không snap-mandatory",
   );
   assert.ok(
     track.includes("min-h-[7.5rem]"),

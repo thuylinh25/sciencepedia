@@ -105,6 +105,17 @@ dùng bàn phím không xem được phần ngoài khung (WCAG 2.1.1).
 
 ---
 
+## Alt ảnh bìa: một quy ước (CONT-02, audit UX 2026-12-15)
+
+- Bìa trong **thẻ** (danh sách, trang chủ, series card): `alt=""` — ảnh
+  trang trí, tiêu đề thẻ ngay cạnh đã nói tên; link/tiêu đề mang tên
+  truy cập được.
+- Bìa ở **trang chi tiết**: alt mô tả riêng từ dữ liệu (`coverAlt` của
+  bài viết) nếu có; không có mô tả riêng thì `alt=""`. **Không bao giờ**
+  `alt={title}` — trình đọc màn hình nghe tiêu đề hai lần và vẫn không
+  biết ảnh vẽ gì.
+- Ảnh trong thân bài Markdown: alt là chú thích, hiện cả dưới ảnh.
+
 ## Chưa làm — cần quyết
 
 **`prefers-reduced-motion` cho các cảnh WebGL ở trang trong.** Hai khối ở trang

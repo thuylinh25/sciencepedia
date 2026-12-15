@@ -18,7 +18,7 @@ const read = (rel: string) =>
 const shell = read("src/components/model-viewer/model-viewer-shell.tsx");
 const dna = read("src/components/micro-world/dna/dna-experience.tsx");
 const typePage = read("src/app/[locale]/micro-world/[type]/page.tsx");
-const animalPage = read("src/app/[locale]/animal-cell/page.tsx");
+const animalPage = read("src/app/[locale]/micro-world/animal-cell/page.tsx");
 const cellViewer = read("src/components/micro-world/cell-type-viewer.tsx");
 
 test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bản", () => {

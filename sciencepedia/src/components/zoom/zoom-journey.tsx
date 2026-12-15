@@ -19,7 +19,11 @@ import {
   stepRatio,
   type ZoomLevel,
 } from "@/lib/zoom-levels";
-import { classifyZoomSwipe } from "@/lib/zoom-swipe";
+import {
+  classifyOneFingerFlick,
+  classifyZoomSwipe,
+  type ZoomSwipeDirection,
+} from "@/lib/zoom-swipe";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StageFrame } from "@/components/immersive/stage-frame";
@@ -668,8 +672,24 @@ export function ZoomJourney() {
       distance: number;
       at: number;
     } | null = null;
+    /* MOB-12: điểm bắt đầu của cú hất ngang một ngón. Một ngón kéo chậm
+       vẫn xoay cảnh; chỉ hất nhanh/dứt khoát mới đổi cấp (xem
+       classifyOneFingerFlick). Ngón thứ hai chạm xuống là huỷ mạch này
+       và chuyển sang mạch hai ngón/pinch như cũ. */
+    let flickStart: { x: number; y: number; at: number } | null = null;
     let fired = false;
     let lockedUntil = 0;
+
+    const fire = (direction: ZoomSwipeDirection, now: number) => {
+      const step = direction === "in" ? 1 : -1;
+      const target = indexRef.current + step;
+      if (target < 0 || target >= ZOOM_LEVELS.length) return;
+      fired = true;
+      /* Khoá đến hết lượt chuyển, cộng thời gian trượt camera của chiều
+         vào — như khoá của con lăn. */
+      lockedUntil = now + FADE_MS + (step > 0 ? CENTER_MS + 60 : 0);
+      goRef.current(target);
+    };
 
     const centroid = (touches: TouchList) => ({
       x: (touches[0].clientX + touches[1].clientX) / 2,
@@ -682,6 +702,15 @@ export function ZoomJourney() {
       );
 
     const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 1) {
+        flickStart = {
+          x: event.touches[0].clientX,
+          y: event.touches[0].clientY,
+          at: performance.now(),
+        };
+        return;
+      }
+      flickStart = null;
       if (event.touches.length !== 2) {
         /* Ngón thứ ba chạm xuống (hoặc nhấc bớt) thì cử chỉ không còn là
            một cú vuốt sạch — bỏ theo dõi, chờ nhấc hết ngón làm lại. */
@@ -698,9 +727,19 @@ export function ZoomJourney() {
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (!start || fired || event.touches.length !== 2) return;
+      if (fired) return;
       const now = performance.now();
       if (now < lockedUntil) return;
+      if (event.touches.length === 1 && flickStart) {
+        const direction = classifyOneFingerFlick({
+          deltaX: event.touches[0].clientX - flickStart.x,
+          deltaY: event.touches[0].clientY - flickStart.y,
+          durationMs: now - flickStart.at,
+        });
+        if (direction) fire(direction, now);
+        return;
+      }
+      if (!start || event.touches.length !== 2) return;
       const point = centroid(event.touches);
       const direction = classifyZoomSwipe({
         deltaY: point.y - start.y,
@@ -709,20 +748,13 @@ export function ZoomJourney() {
         distance: distance(event.touches),
         durationMs: now - start.at,
       });
-      if (!direction) return;
-      const step = direction === "in" ? 1 : -1;
-      const target = indexRef.current + step;
-      if (target < 0 || target >= ZOOM_LEVELS.length) return;
-      fired = true;
-      /* Khoá đến hết lượt chuyển, cộng thời gian trượt camera của chiều
-         vào — như khoá của con lăn. */
-      lockedUntil = now + FADE_MS + (step > 0 ? CENTER_MS + 60 : 0);
-      goRef.current(target);
+      if (direction) fire(direction, now);
     };
 
     const onTouchEnd = (event: TouchEvent) => {
       if (event.touches.length === 0) {
         start = null;
+        flickStart = null;
         fired = false;
       }
     };

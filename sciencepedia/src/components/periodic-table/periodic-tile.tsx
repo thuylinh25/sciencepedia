@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -45,22 +46,43 @@ export function Tile({
   const color = CATEGORY_COLORS[element.category];
   const name = elementName(element, locale);
 
+  /* MOB-11/INT-04 (audit UX 2026-12-15): tooltip xem trước trước đây chỉ
+     hiện khi rê chuột (group-hover) kèm `title` trùng lặp — chạm là mở
+     dialog luôn, focus bàn phím không thấy khối lượng/trạng thái. Nay:
+     hover + focus-visible cùng hiện tooltip, bỏ `title`, aria-label mang
+     cả khối lượng/trạng thái, và trên thiết bị không-hover chạm lần đầu
+     chỉ hiện nhãn xem trước (tự ẩn sau 2,6s), chạm lần nữa mới mở dialog
+     — lớp "liếc nhanh" của desktop có đường chạm tương đương. */
+  const [preview, setPreview] = useState(false);
+  const previewTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(previewTimer.current), []);
+
+  const handleClick = () => {
+    if (!preview && window.matchMedia("(hover: none)").matches) {
+      setPreview(true);
+      window.clearTimeout(previewTimer.current);
+      previewTimer.current = window.setTimeout(() => setPreview(false), 2600);
+      return;
+    }
+    setPreview(false);
+    onSelect(element);
+  };
+
   return (
     <button
       type="button"
       role="gridcell"
       data-number={element.number}
       tabIndex={tabIndex}
-      onClick={() => onSelect(element)}
-      aria-label={`${element.number} · ${element.symbol} · ${name} · ${t(`categories.${element.category}`)}${inCompare ? ` · ${t("detail.inCompare")}` : ""}`}
+      onClick={handleClick}
+      aria-label={`${element.number} · ${element.symbol} · ${name} · ${element.mass} u · ${t(`states.${element.phase}`)} · ${t(`categories.${element.category}`)}${inCompare ? ` · ${t("detail.inCompare")}` : ""}`}
       aria-selected={selected}
       aria-rowindex={element.ypos}
       aria-colindex={element.xpos}
-      title={`${name} (${element.symbol})`}
       className={cn(
-        "group relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-[7px] border p-1 text-left transition-all duration-300 ease-out",
+        "group relative flex aspect-square w-full flex-col justify-between rounded-[7px] border p-1 text-left transition-all duration-300 ease-out",
         "hover:z-10 hover:scale-[1.14] hover:shadow-[0_0_22px_-2px_var(--tile)] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none",
-        dimmed && "opacity-25 saturate-50",
+        dimmed && "opacity-45 saturate-50",
         selected && "ring-2 ring-white",
       )}
       style={
@@ -82,11 +104,17 @@ export function Tile({
       <span className="text-center font-display text-[15px] leading-none font-bold text-white sm:text-base">
         {element.symbol}
       </span>
-      <span className="truncate text-center text-meta leading-tight text-white/70">
+      <span className="min-w-0 truncate text-center text-meta leading-tight text-white/70">
         {name}
       </span>
-      {/* Tooltip preview khi rê chuột */}
-      <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-32 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0b1530]/97 px-2.5 py-2 text-center shadow-xl group-hover:block">
+      {/* Tooltip xem trước: rê chuột, focus bàn phím, hoặc chạm lần đầu */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden w-32 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0b1530]/97 px-2.5 py-2 text-center shadow-xl group-hover:block group-focus-visible:block",
+          preview && "block",
+        )}
+      >
         <span className="block text-xs font-bold text-white">{name}</span>
         <span className="mt-0.5 block text-meta text-white/70">
           {element.mass} u · {t(`states.${element.phase}`)}
