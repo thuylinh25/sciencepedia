@@ -14,6 +14,7 @@ import { getArticlesBySlugs } from "@/server/queries";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { SeriesCardGrid } from "@/components/series/series-client";
+import { OrganizationNote } from "@/components/organization-note";
 
 export const revalidate = 600;
 
@@ -44,6 +45,7 @@ export default async function SeriesIndexPage({
   const loc = locale as Locale;
   const t = await getTranslations("series");
   const tCommon = await getTranslations("common");
+  const tOrg = await getTranslations("organization");
   const url = absoluteUrl(`/${locale}/series`);
 
   // Số bài trên thẻ đếm từ bài PUBLISHED truy vấn được, không chép cứng:
@@ -107,6 +109,15 @@ export default async function SeriesIndexPage({
         </p>
         <span className="mt-5 block h-1 w-14 rounded-full bg-accent" />
       </div>
+
+      {/* IA-02: Series là trục lộ trình, khác danh mục/lĩnh vực/thế giới. */}
+      <OrganizationNote
+        text={tOrg("seriesNote")}
+        links={[
+          { href: "/categories", label: tOrg("browseCategories") },
+          { href: "/tools", label: tOrg("browseTools") },
+        ]}
+      />
 
       <SeriesCardGrid series={cards} />
     </div>

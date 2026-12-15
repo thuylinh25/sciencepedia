@@ -12,6 +12,7 @@ import {
   SITE_TOOLS_BY_FIELD,
   TOOL_FIELDS,
   TOOL_FIELD_CATEGORIES,
+  toolFieldForCategory,
 } from "./site-tools";
 import {
   LIVE_MICRO_MODEL_COUNT,
@@ -317,5 +318,32 @@ test("chuỗi song ngữ của hai chế độ xem đủ cả vi lẫn en, tỉ 
   for (const cardId of ["solarSystem", "milkyWay", "universe"]) {
     assert.ok(vi.explore.cards[cardId].scale, `vi thiếu scale cho ${cardId}`);
     assert.ok(en.explore.cards[cardId].scale, `en thiếu scale cho ${cardId}`);
+  }
+});
+
+
+test("IA-02: danh mục gốc → lĩnh vực công cụ, hai danh mục chưa có mô phỏng là null", () => {
+  assert.equal(toolFieldForCategory("vu-tru"), "astronomy");
+  assert.equal(toolFieldForCategory("trai-dat-va-khi-hau"), "earth");
+  assert.equal(toolFieldForCategory("sinh-hoc"), "life");
+  assert.equal(toolFieldForCategory("suc-khoe"), "life");
+  assert.equal(toolFieldForCategory("hoa-hoc"), "chemistry");
+  assert.equal(toolFieldForCategory("vat-ly"), null);
+  assert.equal(toolFieldForCategory("cong-nghe-va-ky-thuat"), null);
+  assert.equal(toolFieldForCategory("khong-ton-tai"), null);
+  // Mọi danh mục gốc đều có tên song ngữ cho link chéo ở /tools.
+  for (const locale of ["vi", "en"]) {
+    const messages = JSON.parse(
+      readFileSync(path.join(process.cwd(), `messages/${locale}.json`), "utf8"),
+    );
+    for (const slug of ROOT_CATEGORY_SLUGS) {
+      assert.ok(
+        messages.organization.categoryNames[slug],
+        `${locale} thiếu organization.categoryNames.${slug}`,
+      );
+    }
+    for (const key of ["toolsNote", "categoriesNote", "seriesNote"]) {
+      assert.ok(messages.organization[key], `${locale} thiếu organization.${key}`);
+    }
   }
 });
