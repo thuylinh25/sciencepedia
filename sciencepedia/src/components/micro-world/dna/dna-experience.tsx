@@ -134,7 +134,7 @@ export function DnaExperience({ type }: { type: CellType }) {
   const [showBases, setShowBases] = useState(true);
   const [showBackbone, setShowBackbone] = useState(true);
   const [showHbonds, setShowHbonds] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true); // mặc định tự quay (Linh 2026-12-15)
   const [homeSignal, setHomeSignal] = useState(0);
   const [preset, setPreset] = useState<{ dir: [number, number, number]; nonce: number } | null>(null);
   const [exploreSignal, setExploreSignal] = useState(0);
@@ -606,11 +606,11 @@ export function DnaExperience({ type }: { type: CellType }) {
             </PillButton>
             <PillButton
               onClick={() => setAutoRotate((v) => !v)}
-              pressed={autoRotate}
+              pressed={autoRotate && !reducedMotion}
               aria-label={t("autoRotate")}
               title={t("autoRotate")}
             >
-              {autoRotate ? (
+              {autoRotate && !reducedMotion ? (
                 <Pause className="size-4 shrink-0" aria-hidden />
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden />

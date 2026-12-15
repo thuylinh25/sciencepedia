@@ -244,7 +244,13 @@ export function HumanAtlas({
   const [anatomy, setAnatomy] = useState<AnatomyData | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [progress, setProgress] = useState(0);
-  const [state, setState] = useState(initial);
+  const [state, setState] = useState<SceneState>(() => ({
+    ...initial,
+    // Mặc định tự quay (Linh 2026-12-15), trừ giảm chuyển động.
+    rotate:
+      typeof window === "undefined" ||
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  }));
   /** State mới nhất cho handler ổn định (chạm vào cảnh) — không phải gắn lại handler mỗi lần đổi. */
   const isolateRef = useRef(state);
   useEffect(() => {

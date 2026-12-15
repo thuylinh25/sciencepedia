@@ -1304,7 +1304,9 @@
   height: min(100vw, 100vh) !important;
   left: calc(50vw - min(100vw, 100vh) / 2) !important;
   top: calc(50vh - min(100vw, 100vh) / 2) !important;
-  transform: scale(0.86);
+  /* Tràn viền (Linh 2026-12-15): đĩa gần chạm mép thay vì thu 0.86
+     giữa nền đen; lề còn lại là nền sao mờ (xem .aladin-starfield). */
+  transform: scale(0.97);
   box-shadow: 0 0 0 100vmax #04060e;
 }
 
@@ -1454,4 +1456,33 @@ html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
   border: 2px solid rgb(255 255 255 / 0.9);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
   cursor: pointer;
+}
+
+/**
+ * Nền sao nhấp nháy nhẹ cho chi tiết thiên thể (Linh 2026-12-15) —
+ * chỉ cảnh vũ trụ, không dùng cho mô hình vi mô/hoá học. Hai lớp chấm
+ * thưa, mờ, lệch chu kỳ; giảm chuyển động thì sao đứng yên.
+ */
+.aladin-starfield {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 12%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1.5px 1.5px at 34% 68%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1px 1px at 62% 84%, rgb(255 255 255 / 0.5), transparent 60%),
+    radial-gradient(1px 1px at 90% 46%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1px 1px at 5% 58%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 48% 8%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 24% 92%, rgb(255 255 255 / 0.4), transparent 60%);
+  background-color: transparent;
+  /* Chừa vùng đĩa ở giữa: sao chỉ sống ở lề quanh thiên thể. */
+  mask-image: radial-gradient(circle at center, transparent 44vmin, black 54vmin);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aladin-starfield {
+    animation: aladin-star-twinkle 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes aladin-star-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }
