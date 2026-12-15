@@ -201,7 +201,7 @@ export function ClimateExperience() {
             "radial-gradient(60rem 30rem at 85% -10%, rgba(56,189,248,.10), transparent 60%)",
         }}
       />
-      <div className="relative px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <div className="relative px-4 py-4 sm:px-6 lg:px-8 lg:py-7">
         {/* Hàng đầu: quay lại · tiêu đề · nguồn */}
         <div className="flex items-center gap-3 sm:gap-4">
           <Link
@@ -236,13 +236,20 @@ export function ClimateExperience() {
             thanh tab dưới cắt mất (ảnh chụp điện thoại thật
             2026-12-12). Từ lg giữ nguyên lưới hai cột + thanh thời gian
             dính đáy toàn bề ngang. */}
-        <div className="mt-5 flex flex-col gap-5 lg:grid lg:grid-cols-[1.25fr_0.85fr]">
+        <div className="mt-4 flex flex-col gap-4 lg:mt-5 lg:grid lg:grid-cols-[1.25fr_0.85fr] lg:gap-5">
           {/* Sân khấu: dưới lg là cột dọc — hàng năm/anomaly, hàng chip
               lớp, rồi mới tới vùng địa cầu riêng; không chữ/nút nào vẽ
               đè lên đĩa địa cầu. Từ lg các khối ấy quay về overlay góc
               sân khấu như cũ. */}
           <div className="relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]">
-            <div className="relative order-3 mt-3 h-[380px] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
+            {/* Chiều cao vùng địa cầu dưới lg theo svh (Linh duyệt
+                2026-12-15): 380px cố định đẩy thanh thời gian xuống dưới
+                nếp gấp — đáy thanh 864px ở khung 390×844, thanh trượt bị
+                thanh tab dưới che. 33svh (≈278px ở 844, ≈264px ở 800)
+                đưa trọn thanh thời gian lên khung đầu; sàn 220px giữ
+                địa cầu đọc được ở điện thoại nằm ngang, trần 380px giữ
+                nguyên cỡ cũ ở khung cao. */}
+            <div className="relative order-3 mt-2 h-[clamp(220px,33svh,380px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
               <GlobeViewer
                 tempVsPI={globeTemp}
                 showTemp={layers.temperature}
@@ -290,7 +297,7 @@ export function ClimateExperience() {
               })}
             </div>
             {layerCaption && (
-              <p className="pointer-events-none order-4 px-4 pt-1 pb-4 text-[11px] leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
+              <p className="pointer-events-none order-4 px-4 pt-1 pb-3 text-[11px] leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
                 {layerCaption}
               </p>
             )}
@@ -339,8 +346,9 @@ export function ClimateExperience() {
           {/* Thanh thời gian: dưới lg là hàng riêng trong luồng ngay
               dưới sân khấu (order-2) — không dính đáy nên không che thẻ
               chương và không bị thanh tab dưới (fixed, cao 56px + vùng
-              an toàn) cắt mất thanh trượt; cuộn trang là đưa được trọn
-              thanh lên trên thanh tab. Từ lg giữ dính đáy như cũ. */}
+              an toàn) cắt mất thanh trượt. Vùng địa cầu co theo svh
+              (xem trên) để trọn thanh nằm trong khung đầu, không cần
+              cuộn. Từ lg giữ dính đáy như cũ. */}
           <div className="order-2 lg:sticky lg:bottom-3 lg:z-30 lg:order-none lg:col-span-2">
             <TimeMachineBar
               year={year}
