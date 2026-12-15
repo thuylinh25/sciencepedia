@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MICRO_MODELS } from "./micro-world";
+import { MICRO_MODELS, microModelStation } from "./micro-world";
 import { TOOL_ARTICLE_MATCH } from "./related-tools";
 
 /**
@@ -110,5 +110,38 @@ test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ
     "/earth-climate",
   ]) {
     assert.ok(TOOL_ARTICLE_MATCH[href], `${href} chưa khai articleMatch`);
+  }
+});
+
+test("trạm hành trình: phân tử thuộc trạm DNA, tế bào thuộc trạm Tế bào", () => {
+  // Nhóm phân tử (2–25 nm) — trước đây trừ DNA đều bị ghi trạm Tế bào.
+  for (const id of [
+    "dna",
+    "hemoglobin",
+    "insulin",
+    "antibody",
+    "spike-protein",
+    "ribosome",
+    "atp-synthase",
+    "nucleosome",
+    "chlorophyll-a",
+  ]) {
+    assert.equal(microModelStation(id), "dna", id);
+  }
+  // Cỡ µm và virus herpes (150–200 nm, phía Tế bào của điểm giữa log).
+  for (const id of [
+    "animal-cell",
+    "red-blood-cell",
+    "neuron",
+    "plant-cell",
+    "chloroplast",
+    "bacterium",
+    "herpes-simplex-virus",
+  ]) {
+    assert.equal(microModelStation(id), "cell", id);
+  }
+  // Mọi mô hình trong registry đều cho trạm có thật trong chuỗi.
+  for (const model of MICRO_MODELS) {
+    assert.ok(["dna", "cell"].includes(microModelStation(model.id)), model.id);
   }
 });

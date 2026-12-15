@@ -7,7 +7,7 @@ import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { assetUrl } from "@/lib/asset";
 import { absoluteUrl } from "@/lib/utils";
 import { CELL_TYPE_IDS, cellTypeById } from "@/lib/cell/cell-types";
-import { MICRO_MODELS } from "@/lib/micro-world";
+import { MICRO_MODELS, microModelStation } from "@/lib/micro-world";
 import { JsonLd } from "@/components/json-ld";
 import { CellTypeViewer } from "@/components/micro-world/cell-type-viewer";
 import { ContinueExploringRail } from "@/components/micro-world/continue-rail";
@@ -102,10 +102,10 @@ export default async function CellTypePage({
       <FurtherReading spec={hubModel?.articleMatch} locale={locale} />
 
       {/* Cuối trang, SAU cả dải mô hình liên quan và khối Đọc thêm: thẻ
-          hành trình thang bậc. Trang DNA là trạm DNA riêng; mọi trang
-          mô hình còn lại thuộc trạm Tế bào (xem
-          `components/journey-card.tsx`). */}
-        <JourneyCard current={type === "dna" ? "dna" : "cell"} />
+          hành trình thang bậc. Trạm theo nhóm mô hình: phân tử (nm)
+          thuộc trạm DNA, còn lại trạm Tế bào — xem
+          `microModelStation` trong lib/micro-world.ts. */}
+        <JourneyCard current={microModelStation(type)} />
       </div>
     </div>
   );

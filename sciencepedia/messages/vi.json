@@ -1089,7 +1089,10 @@
       "heading": "Hành trình kích thước",
       "position": "Trạm {current}/{total}",
       "previous": "Trạm trước · nhỏ hơn",
-      "next": "Trạm sau · lớn hơn"
+      "next": "Trạm sau · lớn hơn",
+      "overview": "Toàn bộ hành trình · {total} trạm · {from} → {to}",
+      "first": "Trạm đầu · nhỏ nhất",
+      "last": "Trạm cuối · lớn nhất"
     },
     "railTitle": "Hành trình kích thước",
     "railSubtitle": "Chạm vào một trạm để nhảy thẳng tới trải nghiệm ở tầng kích thước đó.",

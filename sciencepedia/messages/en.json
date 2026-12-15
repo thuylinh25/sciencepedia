@@ -1089,7 +1089,10 @@
       "heading": "The scale journey",
       "position": "Station {current} of {total}",
       "previous": "Previous station · smaller",
-      "next": "Next station · larger"
+      "next": "Next station · larger",
+      "overview": "The whole journey · {total} stations · {from} → {to}",
+      "first": "First station · smallest",
+      "last": "Last station · largest"
     },
     "railTitle": "The scale journey",
     "railSubtitle": "Tap a station to jump straight to the experience at that scale.",
