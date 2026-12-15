@@ -21,6 +21,7 @@ import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
 import { pick } from "@/lib/i18n-content";
 import { SeriesStrip } from "@/components/home/series-strip";
+import { AmbientAnimationPause } from "@/components/home/ambient-animation-pause";
 import { Section } from "@/components/page-shell";
 
 /**
@@ -79,6 +80,7 @@ export default async function HomePage({
           chậm, CSS thuần — xem `.home-ambient` trong globals.css). Chỉ
           trang chủ trả chi phí này. */}
       <div aria-hidden className="home-ambient" />
+      <AmbientAnimationPause />
 
       <Hero locale={locale as Locale} />
 
