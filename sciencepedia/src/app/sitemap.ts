@@ -10,6 +10,7 @@ import {
 } from "@/server/queries";
 import { getGlossarySlugs } from "@/server/glossary";
 import { MODEL_SITEMAP_ENTRIES, TOOL_SITEMAP_ENTRIES } from "@/lib/sitemap-tools";
+import { SERIES } from "@/lib/series";
 
 /**
  * Sinh cả hai bản ngôn ngữ cho mỗi đường dẫn, kèm hreflang alternates.
@@ -71,6 +72,16 @@ function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Site
        này, với `lastModified` là mốc sửa của thuật ngữ mới nhất — thứ thật
        sự làm nội dung của nó đổi (kiểm toán 2026-12-08, M1). */
     ...entry("/glossary", { priority: 0.7, lastModified: glossaryLatest }),
+
+    /* Series khoa học: mục lục + từng lộ trình, suy ra từ định nghĩa
+       series trong mã — thêm series mới là sitemap tự có, không chép tay. */
+    ...entry("/series", { priority: 0.8, lastModified: latest }),
+    ...SERIES.flatMap((series) =>
+      entry(`/series/${series.slug}`, {
+        priority: 0.7,
+        lastModified: latest,
+      }),
+    ),
 
     /* Mọi công cụ trong registry `SITE_TOOLS` — suy ra từ registry qua
        `TOOL_SITEMAP_ENTRIES` (xem `src/lib/sitemap-tools.ts`), KHÔNG viết

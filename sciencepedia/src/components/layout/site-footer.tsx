@@ -6,6 +6,7 @@ import {
   Earth,
   Facebook,
   FlaskConical,
+  ListOrdered,
   Mail,
   Users,
 } from "lucide-react";
@@ -16,6 +17,8 @@ import { getNavigationCategories, getSiteStats } from "@/server/queries";
 import { CONTACT_EMAIL, FACEBOOK_PAGE_URL } from "@/lib/seo";
 import { INTERACTIVE_TOOL_COUNT, SITE_TOOLS } from "@/lib/site-tools";
 import { MICRO_MODELS } from "@/lib/micro-world";
+import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
+import { pick } from "@/lib/i18n-content";
 import { Logo } from "@/components/layout/logo";
 import { FooterNavGroup } from "@/components/layout/footer-nav-group";
 
@@ -93,6 +96,17 @@ export async function SiteFooter() {
     { href: "/glossary", label: tNav("glossary") },
   ];
 
+  // Cột Series khoa học: bốn series nổi bật kèm số bài suy từ định nghĩa
+  // (không chép cứng), rồi lối tới mục lục đầy đủ ở /series.
+  const featuredSeries = FEATURED_SERIES_SLUGS.map((slug) =>
+    SERIES.find((series) => series.slug === slug),
+  )
+    .filter((series) => series !== undefined)
+    .map((series) => ({
+      href: `/series/${series.slug}`,
+      label: `${pick(locale, series.title, series.titleEn)} · ${series.articleSlugs.length}`,
+    }));
+
   const fields = categories.map((category) => ({
     href: `/categories/${category.slug}`,
     label: locale === "en" ? category.nameEn : category.name,
@@ -143,7 +157,7 @@ export async function SiteFooter() {
       <div className="container-page py-10">
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:gap-y-12">
           {/* -------------------------------------------- Thương hiệu + CTA */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             {/* `w-fit` là bắt buộc với `scale-110`: thiếu nó, transform kéo
                 mép phải của hộp vẽ tràn ngang (đã đo 15px trên khung 390px
                 ở bản trước). Logo còn dùng ở header/drawer với cỡ gốc, nên
@@ -221,6 +235,32 @@ export async function SiteFooter() {
             </ul>
           </FooterNavGroup>
 
+          {/* -------------------------------------------- Series khoa học */}
+          <FooterNavGroup
+            title={t("series")}
+            icon={<ListOrdered aria-hidden className={headingIconClass} />}
+            className="lg:col-span-2"
+          >
+            <ul className="mt-1 lg:mt-4">
+              {featuredSeries.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/series"
+                  className={`${linkClass} font-medium text-primary-strong`}
+                >
+                  <span>{t("viewAllSeries")}</span>
+                  <ArrowRight className="size-4 shrink-0" aria-hidden />
+                </Link>
+              </li>
+            </ul>
+          </FooterNavGroup>
+
           {/* ------------------------------------------ Mô phỏng tương tác */}
           <FooterNavGroup
             title={t("simulations")}
@@ -274,6 +314,7 @@ export async function SiteFooter() {
           <FooterNavGroup
             title={t("community")}
             icon={<Users aria-hidden className={headingIconClass} />}
+            className="lg:col-span-1"
           >
             <ul className="mt-1 lg:mt-4">
               <li>
