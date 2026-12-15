@@ -72,12 +72,12 @@ function ModelCard({
         {/* Huy hiệu chỉ còn cho thẻ Sắp có — thẻ đã sống thì mô hình 3D
             tự nói lên điều đó (gỡ nhãn "Mở mô hình" theo ý Linh). */}
         {!live && (
-          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-meta font-semibold text-white backdrop-blur">
+          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-meta font-semibold text-white backdrop-blur-glass">
             <Clock3 className="size-3" />
             {soonLabel}
           </span>
         )}
-        <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-meta font-medium text-white backdrop-blur">
+        <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-meta font-medium text-white backdrop-blur-glass">
           {scale}
         </span>
         {live && <VisitedChip modelId={model.id} />}
@@ -92,7 +92,7 @@ function ModelCard({
   );
 
   const className = cn(
-    "group overflow-hidden rounded-3xl border bg-card text-left shadow-sm",
+    "group overflow-hidden rounded-3xl border bg-card text-left shadow-raised",
     live && "transition-shadow hover:shadow-lg",
     !live && "opacity-90",
   );
@@ -185,7 +185,7 @@ export function HubBrowser({
     <>
       {/* Tìm + lọc nhóm, dính dưới header khi cuộn (IA-13): hub dài
           32 thẻ, thanh lọc phải theo được người đọc xuống cuối. */}
-      <div className="sticky top-16 z-30 -mx-1 mb-8 bg-background/85 px-1 py-3 backdrop-blur-md lg:top-20">
+      <div className="sticky top-16 z-30 -mx-1 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:top-20">
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"

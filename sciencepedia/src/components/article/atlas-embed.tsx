@@ -79,7 +79,7 @@ export function AtlasEmbed({ href, label }: { href: string; label: string }) {
               </Button>
             </div>
           </div>
-          <div className="relative h-[70vh] max-h-[640px] min-h-[420px] bg-[#eef0f1] dark:bg-[#05070a]">
+          <div className="relative h-[70vh] max-h-[640px] min-h-[420px] bg-[#eef0f1] dark:bg-stage-atlas">
             {!loaded && (
               <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground" role="status">
                 <span className="flex items-center gap-2">

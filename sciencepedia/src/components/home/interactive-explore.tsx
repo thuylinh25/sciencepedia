@@ -227,7 +227,7 @@ export async function InteractiveExplore() {
                 >
             <CardLink
               card={card}
-              /* Quầng sáng xanh khi rê chuột, thay cho `shadow-2xl` đen.
+              /* Quầng sáng xanh khi rê chuột, thay cho `shadow-overlay` đen.
 
                  Bóng đen trên nền tối gần như không thấy, nên card cũ nâng lên
                  mà không có gì đi kèm. Quầng xanh accent thì tách khỏi nền và
@@ -317,7 +317,7 @@ export async function InteractiveExplore() {
               />
 
               {card.soon && (
-                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-meta font-bold tracking-wide text-primary backdrop-blur-sm">
+                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-meta font-bold tracking-wide text-primary backdrop-blur-glass-sm">
                   {t("soonBadge")}
                 </span>
               )}
@@ -328,7 +328,7 @@ export async function InteractiveExplore() {
                     thước hộp, nên không có lượt bố cục lại nào. */}
                 <span
                   aria-hidden
-                  className="inline-flex size-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-xl backdrop-blur-md transition-[transform,border-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-white/35"
+                  className="inline-flex size-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-xl backdrop-blur-glass-md transition-[transform,border-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-white/35"
                 >
                   {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
                 </span>
@@ -375,7 +375,7 @@ export async function InteractiveExplore() {
                   {(["metaA", "metaB"] as const).map((key) => (
                     <li
                       key={key}
-                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-meta text-white/75 backdrop-blur-md"
+                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-meta text-white/75 backdrop-blur-glass-md"
                     >
                       {t(`cards.${card.id}.${key}`, {
                         count: card.metaCount ?? SKY_MAP_DESTINATIONS,

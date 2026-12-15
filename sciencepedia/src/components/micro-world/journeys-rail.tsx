@@ -68,7 +68,7 @@ export function JourneysRail({
         {journeys.map(({ journey, steps }) => (
           <div
             key={journey.id}
-            className="rounded-3xl border bg-card p-5 shadow-sm"
+            className="rounded-3xl border bg-card p-5 shadow-raised"
           >
             <h3 className="font-display text-xl font-bold">
               {locale === "en" ? journey.title.en : journey.title.vi}

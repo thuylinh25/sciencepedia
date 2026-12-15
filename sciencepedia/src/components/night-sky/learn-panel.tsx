@@ -414,14 +414,14 @@ function LearnNotebookDetail(p: LearnPanelProps) {
           <ArrowLeft className="size-3.5" aria-hidden />
           {t("learnNotebook")}
         </button>
-        <h2 className="font-display mt-1 text-[22px] font-bold">
+        <h2 className="font-display mt-1 text-[1.375rem] font-bold">
           {constName(constId, isEnglish)}
         </h2>
         <p className="text-panel text-stage-faint">
           {constAltName(constId, isEnglish)}
         </p>
         {projected && (
-          <div className="mt-3 rounded-xl border border-white/10 bg-[#04081A] p-2">
+          <div className="mt-3 rounded-xl border border-white/10 bg-stage-ink-deep p-2">
             <MiniFigure projected={projected} className="w-full" />
           </div>
         )}
@@ -545,7 +545,7 @@ function LearnLessonView({
         </Button>
       </div>
 
-      <h2 className="font-display mt-0.5 text-[22px] leading-tight font-bold">
+      <h2 className="font-display mt-0.5 text-[1.375rem] leading-tight font-bold">
         {names.join(" · ")}
       </h2>
       <p className="mt-0.5 text-panel text-stage-faint">
@@ -741,7 +741,7 @@ function LearnLessonView({
         <div className="mt-1.5">
           {completed ? (
             <>
-              <p className="flex items-center gap-2 text-[14px] font-semibold text-emerald-200">
+              <p className="flex items-center gap-2 text-[0.875rem] font-semibold text-emerald-200">
                 <Check className="size-4" aria-hidden />
                 {t("learnCompletedTitle")}
               </p>

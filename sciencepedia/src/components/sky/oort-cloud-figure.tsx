@@ -69,7 +69,7 @@ export function OortCloudFigure() {
 
           <span
             aria-hidden
-            className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-meta font-medium text-white/80 backdrop-blur transition-colors group-hover:bg-white/20 group-hover:text-white"
+            className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-meta font-medium text-white/80 backdrop-blur-glass transition-colors group-hover:bg-white/20 group-hover:text-white"
           >
             <Maximize2 className="size-3.5" />
             {t("oortExpand")}

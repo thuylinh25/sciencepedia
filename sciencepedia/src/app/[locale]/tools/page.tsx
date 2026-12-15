@@ -151,7 +151,7 @@ function ToolCard({
   return (
     <Link
       href={tool.href}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-raised transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-space-900">
         <AssetImage
@@ -162,7 +162,7 @@ function ToolCard({
         />
         {scaleBadge && (
           <span
-            className="absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold text-white backdrop-blur"
+            className="absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-glass"
             style={{ backgroundColor: `${tool.accent}cc` }}
           >
             {scaleBadge}

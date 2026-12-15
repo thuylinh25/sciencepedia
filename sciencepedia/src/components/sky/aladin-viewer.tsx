@@ -16,15 +16,24 @@ import { cn } from "@/lib/utils";
  * với `ssr: false` chỉ hợp lệ trong Client Component — đó là lý do lớp bọc
  * này tồn tại, giống hệt cách trang Ngân Hà bọc cảnh 3D.
  */
+function AladinLoadingFallback() {
+  const t = useTranslations("sky");
+  return (
+    <div
+      role="status"
+      className="absolute inset-0 grid place-items-center bg-stage-void"
+    >
+      <Loader2 className="size-5 animate-spin text-white/60" aria-hidden />
+      <span className="sr-only">{t("loading")}</span>
+    </div>
+  );
+}
+
 const AladinCanvas = dynamic(
   () => import("@/components/sky/aladin-canvas").then((mod) => mod.AladinCanvas),
   {
     ssr: false,
-    loading: () => (
-      <div className="absolute inset-0 grid place-items-center bg-stage-void">
-        <Loader2 className="size-5 animate-spin text-white/60" />
-      </div>
-    ),
+    loading: () => <AladinLoadingFallback />,
   },
 );
 
@@ -259,7 +268,7 @@ export function AladinViewer({
                   </span>
                 )}
 
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors group-hover:bg-white/25">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-glass-md transition-colors group-hover:bg-white/25">
                   <Telescope className="size-3.5" aria-hidden />
                   {t("open")}
                 </span>

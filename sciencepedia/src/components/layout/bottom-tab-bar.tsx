@@ -40,7 +40,10 @@ import { cn } from "@/lib/utils";
  *   (so khớp tiền tố theo href) — đang ở trong một công cụ thì tab Công
  *   cụ vẫn sáng, vì đó là "họ" điều hướng của trang hiện tại (§13.3:
  *   "active tab = current tool family"). Danh sách lấy từ registry chứ
- *   không chép tay, nên thêm công cụ mới là tab tự nhận diện.
+ *   không chép tay, nên thêm công cụ mới là tab tự nhận diện. Mô hình
+ *   con của Thế giới vi mô (kể cả tế bào động vật, IA-10) nằm dưới
+ *   tiền tố `/micro-world` nên tự thuộc họ này — bất biến đó bị test
+ *   `design-scale.test.ts` khoá (TOOL-20).
  * - Bài viết: `/articles` và mọi trang chi tiết bài viết dưới nó.
  * - Tìm kiếm: `/search`.
  *
@@ -127,7 +130,7 @@ export function BottomTabBar() {
       <nav
         aria-label={t("bottomNav")}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl lg:hidden",
+          "fixed inset-x-0 bottom-0 z-tab-bar border-t border-border bg-background/90 backdrop-blur-glass-xl lg:hidden",
           (isToolRoute || isZoomRoute) && "short-screen:hidden",
         )}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}

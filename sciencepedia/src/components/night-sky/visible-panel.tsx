@@ -356,7 +356,7 @@ export function VisiblePanel({
               variant="stage"
               onClick={onStartTour}
               disabled={!report}
-              className="h-auto w-full gap-2 rounded-[11px] bg-gradient-to-b from-stage-accent to-[#F0BE2E] px-4 py-[11px] text-sm font-semibold whitespace-normal shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
+              className="h-auto w-full gap-2 rounded-[11px] bg-gradient-to-b from-stage-accent to-stage-accent-deep px-4 py-[11px] text-sm font-semibold whitespace-normal shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
             >
               <Play className="size-4 fill-current" />
               {tourButtonLabel}
@@ -388,7 +388,7 @@ export function VisiblePanel({
             variant="stage"
             onClick={onStartTour}
             disabled={!report}
-            className="mt-3 h-auto w-full gap-2 rounded-xl bg-gradient-to-b from-stage-accent to-[#F0BE2E] px-4 py-3 text-sm font-semibold whitespace-normal shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
+            className="mt-3 h-auto w-full gap-2 rounded-xl bg-gradient-to-b from-stage-accent to-stage-accent-deep px-4 py-3 text-sm font-semibold whitespace-normal shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
           >
             <Play className="size-4 fill-current" />
             {tourButtonLabel}
@@ -476,10 +476,10 @@ function IconDot({ kind }: { kind: TonightEntryKind | "darkness" }) {
 
 const VISIBILITY_CLASSES: Record<TonightEntry["visibility"], string> = {
   "very-easy":
-    "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-[#7EE2A0]",
-  easy: "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-[#7EE2A0]",
+    "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-stage-success-soft",
+  easy: "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-stage-success-soft",
   patience:
-    "border-stage-accent/30 bg-stage-accent/12 text-[#FFE9A8]",
+    "border-stage-accent/30 bg-stage-accent/12 text-stage-accent-soft",
   challenging:
     "border-stage-violet/35 bg-stage-violet/13 text-stage-violet-fg",
 };
@@ -567,7 +567,7 @@ function FeedRow({
           </span>
           {meta && <span>{meta}</span>}
         </div>
-        <p className="mt-[3px] text-xs leading-relaxed text-[#B9C6DE]">
+        <p className="mt-[3px] text-xs leading-relaxed text-stage-steel">
           {reason}
         </p>
       </div>
@@ -612,7 +612,7 @@ function HighlightRow({
       <IconDot kind={highlight.iconKind} />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold">{headline}</div>
-        <p className="mt-[3px] text-xs leading-relaxed text-[#B9C6DE]">
+        <p className="mt-[3px] text-xs leading-relaxed text-stage-steel">
           {reason}
         </p>
       </div>

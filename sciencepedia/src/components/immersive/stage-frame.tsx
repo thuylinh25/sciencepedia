@@ -119,7 +119,7 @@ export function SourceNote({
       data-source-note={variant}
       className={cn(
         variant === "panel" &&
-          "rounded-2xl border border-white/10 bg-stage-panel/70 px-3.5 py-2.5 text-xs leading-relaxed text-white/75 backdrop-blur-md [&_a]:underline [&_a]:underline-offset-2",
+          "rounded-2xl border border-white/10 bg-stage-panel/70 px-3.5 py-2.5 text-xs leading-relaxed text-white/75 backdrop-blur-glass-md [&_a]:underline [&_a]:underline-offset-2",
         variant === "overlay" &&
           "pointer-events-none text-meta tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]",
         variant === "inline" &&

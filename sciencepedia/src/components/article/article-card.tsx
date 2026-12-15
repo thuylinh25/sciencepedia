@@ -144,7 +144,7 @@ export async function ArticleCard({
             được cặp (màu nền, chữ trắng) đạt 4.5:1 — vàng nhạt trên trắng là
             hợp lệ với ô chọn màu và không đọc được trên thẻ. Nền tối cố định
             giữ tương phản ở mọi màu; màu lĩnh vực chuyển thành chấm nhận diện. */}
-        <Badge className="absolute top-3 left-3 gap-1.5 border-none bg-space-900/75 text-star shadow-sm backdrop-blur-sm">
+        <Badge className="absolute top-3 left-3 gap-1.5 border-none bg-space-900/75 text-star shadow-raised backdrop-blur-glass-sm">
           <span
             aria-hidden
             className="size-2 shrink-0 rounded-full"

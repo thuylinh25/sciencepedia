@@ -45,7 +45,7 @@ export async function DidYouKnowCard({
   return (
     <figure
       className={cn(
-        "flex flex-col rounded-2xl border bg-card p-6 shadow-sm",
+        "flex flex-col rounded-2xl border bg-card p-6 shadow-raised",
         className,
       )}
     >

@@ -23,6 +23,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -181,15 +182,17 @@ export function ElectronConfiguration({
       {/* ---------- Hàng chọn nguyên tố ---------- */}
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-4 sm:gap-5 sm:p-5">
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             aria-label={t("prevElement")}
             disabled={z <= 1}
             onClick={() => selectElement(z - 1)}
-            className="grid size-11 place-items-center rounded-full border bg-background/60 transition hover:bg-accent disabled:opacity-35"
+            className="size-11 bg-background/60 hover:bg-accent disabled:opacity-35 lg:size-11"
           >
             <ChevronLeft className="size-5" />
-          </button>
+          </Button>
           <div
             className="flex items-center gap-3 rounded-2xl border px-3 py-2"
             style={{
@@ -216,15 +219,17 @@ export function ElectronConfiguration({
               </div>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             aria-label={t("nextElement")}
             disabled={z >= 118}
             onClick={() => selectElement(z + 1)}
-            className="grid size-11 place-items-center rounded-full border bg-background/60 transition hover:bg-accent disabled:opacity-35"
+            className="size-11 bg-background/60 hover:bg-accent disabled:opacity-35 lg:size-11"
           >
             <ChevronRight className="size-5" />
-          </button>
+          </Button>
         </div>
 
         <div className="min-w-56 flex-1 max-sm:order-3 max-sm:basis-full">
@@ -380,7 +385,7 @@ export function ElectronConfiguration({
                       <div
                         key={i}
                         className={cn(
-                          "grid size-10 place-items-center rounded-[10px] border-[1.5px] text-[15px] font-bold tracking-wide sm:size-11 sm:text-base",
+                          "grid size-10 place-items-center rounded-[10px] border-[1.5px] text-[0.9375rem] font-bold tracking-wide sm:size-11 sm:text-base",
                           LETTER_TEXT[sub.letter],
                           isLastRow &&
                             i === lastBoxIndex &&
@@ -389,7 +394,7 @@ export function ElectronConfiguration({
                         style={{
                           borderColor:
                             isLastRow && i === lastBoxIndex
-                              ? "#F0BE2E"
+                              ? "var(--stage-accent-deep)"
                               : `${SUBSHELL_COLORS[sub.letter]}8C`,
                           backgroundColor: `${SUBSHELL_COLORS[sub.letter]}12`,
                         }}

@@ -96,6 +96,7 @@ export const SITE_TOOLS = [
 
 export type SiteTool = (typeof SITE_TOOLS)[number];
 
+
 /**
  * Công cụ nhóm theo lĩnh vực, đúng thứ tự `TOOL_FIELDS` và thứ tự
  * registry trong từng nhóm. Đây là phép nhóm DUY NHẤT: menu header,

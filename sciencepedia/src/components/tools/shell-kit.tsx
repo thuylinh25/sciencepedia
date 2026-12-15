@@ -34,11 +34,11 @@ export { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 
 /** Panel kính tối trên sân khấu tối (Earth Climate): thẻ chương + số liệu. */
 export const PANEL_DARK =
-  "rounded-3xl border border-stage-border bg-stage-panel/70 backdrop-blur-md";
+  "rounded-3xl border border-stage-border bg-stage-panel/70 backdrop-blur-glass-md";
 
 /** Khung sân khấu tối toàn công cụ (Earth Climate, Reaction Lab). */
 export const STAGE_DARK =
-  "relative rounded-[28px] border border-stage-border bg-stage-bg text-stage-fg shadow-2xl";
+  "relative rounded-[28px] border border-stage-border bg-stage-bg text-stage-fg shadow-overlay";
 
 /** Bề mặt phẳng của thanh/cột nằm SÁT trong sân khấu tối (thanh tiêu đề,
  * thanh phương trình và hai cột bên của Reaction Lab): cùng họ navy với
@@ -54,18 +54,18 @@ export const BOTTOM_BAR_STICKY = "sticky bottom-3 z-30";
 /** Mặt của chính thanh đáy: đặc và mờ đục hơn panel thường để nội dung
  * cuộn qua bên dưới không xuyên thấu gây khó đọc. */
 export const BOTTOM_BAR_PANEL =
-  "rounded-3xl border border-stage-border bg-stage-panel/85 shadow-lg backdrop-blur-xl";
+  "rounded-3xl border border-stage-border bg-stage-panel/85 shadow-lg backdrop-blur-glass-xl";
 
 /** Khay nổi dính đáy giữa màn hình trên trang cuộn (khay so sánh của
  * Bảng tuần hoàn): cùng họ kính với `PANEL` nhưng bóng sâu hơn và nền
  * đặc hơn một nấc vì nó trôi trên nội dung đang cuộn.
  *
  * Dưới `lg` khay phải nổi TRÊN thanh tab dưới (cao 3.5rem + vùng an
- * toàn) cộng 1rem khoảng thở: `bottom-4` cũ đặt khay cùng z-40 với tab
+ * toàn) cộng 1rem khoảng thở: `bottom-4` cũ đặt khay cùng z-tray (40) với tab
  * bar nhưng tab bar render sau trong layout nên phủ gần hết khay trên
  * điện thoại (TOOL-02). Desktop không có tab bar, giữ `bottom-4`. */
 export const FLOATING_TRAY =
-  "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85 lg:bottom-4";
+  "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-tray flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-glass-xl supports-[backdrop-filter]:bg-background/85 lg:bottom-4";
 
 /**
  * Cổng kiểm tra DUY NHẤT cho mọi sân khấu three.js (TOOL-06): kiểm tra
@@ -257,8 +257,15 @@ export function SceneLoadOverlay({
   if (!active) return null;
   if (variant === "pill") {
     return (
-      <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-        <span className="flex items-center gap-2 rounded-full bg-black/55 px-3.5 py-1.5 text-xs text-white/75 backdrop-blur-md">
+      <div
+        role="status"
+        aria-label={label}
+        className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+      >
+        <span
+          aria-hidden
+          className="flex items-center gap-2 rounded-full bg-black/55 px-3.5 py-1.5 text-xs text-white/75 backdrop-blur-glass-md"
+        >
           <Loader2 className="size-3.5 animate-spin" />
           {label} {Math.round(progress)}%
         </span>
@@ -266,8 +273,12 @@ export function SceneLoadOverlay({
     );
   }
   return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-stage-deep">
-      <div className="w-56 space-y-3">
+    <div
+      role="status"
+      aria-label={label}
+      className="absolute inset-0 z-10 grid place-items-center bg-stage-deep"
+    >
+      <div aria-hidden className="w-56 space-y-3">
         <div className="h-3 w-3/4 animate-pulse rounded bg-white/15" />
         <div className="h-3 w-full animate-pulse rounded bg-white/10" />
         <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
@@ -357,7 +368,7 @@ export function GestureHint({
       ref={pillRef}
       data-chrome
       className={cn(
-        "absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/55 py-1 pr-1.5 pl-3.5 text-xs whitespace-nowrap text-white/85 shadow-lg backdrop-blur-md",
+        "absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/55 py-1 pr-1.5 pl-3.5 text-xs whitespace-nowrap text-white/85 shadow-lg backdrop-blur-glass-md",
         className,
       )}
     >
@@ -405,7 +416,7 @@ export function StageIconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-40 lg:size-10",
+        "grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-glass transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-40 lg:size-10",
         className,
       )}
       {...props}
@@ -530,7 +541,7 @@ export function ContextLostGuard({
       {lost && (
         <div
           role="alert"
-          className="absolute inset-0 z-30 grid place-items-center bg-black/60 px-6 backdrop-blur-sm"
+          className="absolute inset-0 z-30 grid place-items-center bg-black/60 px-6 backdrop-blur-glass-sm"
         >
           <div className="max-w-sm text-center">
             <p className="text-sm font-semibold text-white">

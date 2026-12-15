@@ -119,7 +119,7 @@ export function SkyCalendar({
     <div
       role="dialog"
       aria-label={t("timeLabel")}
-      className="w-full max-w-[25rem] rounded-2xl border border-white/10 bg-stage-bar/95 p-4 shadow-2xl backdrop-blur-md"
+      className="w-full max-w-[25rem] rounded-2xl border border-white/10 bg-stage-bar/95 p-4 shadow-overlay backdrop-blur-glass-md"
     >
       <div className="mb-2 flex items-center justify-between">
         <p className="text-base font-bold text-white">{monthTitle}</p>

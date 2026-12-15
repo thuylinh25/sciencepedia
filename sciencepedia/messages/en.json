@@ -379,6 +379,7 @@
   },
   "admin": {
     "title": "Dashboard",
+    "color": "Colour",
     "dashboard": "Overview",
     "articles": "Articles",
     "categories": "Categories",
@@ -691,6 +692,7 @@
     "factsTitle": "The Milky Way in numbers",
     "close": "Close",
     "disclaimer": "This model illustrates shape and scale; it is not a dynamical simulation. Stars are scattered along logarithmic spirals with random noise, and the true positions of the spiral arms are still being remeasured — the map of the galaxy has been redrawn several times in the past two decades. The figures in the table come from observation.",
+    "disclaimerShort": "Illustrative model — details at the end of the page",
     "view": {
       "top": "Top",
       "side": "Side",
@@ -732,6 +734,7 @@
     "scalesIntro": "Each step below is tens to hundreds of times larger than the one before. The shell radii in the model are compressed to fit the view — drawn to true scale, the Milky Way would be smaller than a pixel.",
     "factsTitle": "The universe in numbers",
     "disclaimer": "This model reproduces the morphology of the cosmic web — filaments, nodes and voids — rather than simulating it: no gravity between dark matter halos is computed. Node positions are random and correspond to no real galaxy cluster. The figures in the table come from observation.",
+    "disclaimerShort": "Illustrative model — node positions are random, details at the end of the page",
     "modelName": "The cosmic web",
     "fieldRadius": "Simulated radius",
     "fieldKind": "Model type",
@@ -1152,6 +1155,8 @@
     "constellation": "Constellation",
     "backToList": "Back to the list",
     "autoRotate": "Auto-rotate",
+    "dragHint": "Drag to pan · scroll to zoom",
+    "dragHintTouch": "Drag to pan · pinch to zoom",
     "showInfo": "Info",
     "close": "Close",
     "filterAll": "All",

@@ -521,7 +521,7 @@ export function ObjectPanel({
               {deepTarget ? (
                 <Link
                   href={`/space-map?object=${deepTarget}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-raised transition hover:bg-primary/90"
                 >
                   {t("linkDeepSky")}
                   <ArrowUpRight className="size-4" />
@@ -529,7 +529,7 @@ export function ObjectPanel({
               ) : isBody ? (
                 <Link
                   href="/solar-system"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-raised transition hover:bg-primary/90"
                 >
                   {t("linkSolarSystem")}
                   <ArrowUpRight className="size-4" />

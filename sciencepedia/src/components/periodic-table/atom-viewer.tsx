@@ -32,7 +32,10 @@ const AtomScene = dynamic(
 function AtomSceneFallback() {
   const t = useTranslations("periodicTable.atom");
   return (
-    <div className="grid h-full w-full place-items-center bg-stage-bg">
+    <div
+      role="status"
+      className="grid h-full w-full place-items-center bg-stage-bg"
+    >
       <span className="flex items-center gap-3 text-sm text-white/70">
         <Loader2 className="size-4 animate-spin" />
         {t("loading")}
@@ -85,7 +88,7 @@ export function AtomViewer({ element }: { element: ChemElement }) {
             variant="rotate"
             className="bottom-12"
           />
-          <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-meta text-white/85 backdrop-blur">
+          <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-meta text-white/85 backdrop-blur-glass">
             {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}
             {element.shells.reduce((a, b) => a + b, 0)} {t("electrons")}
           </span>

@@ -255,7 +255,7 @@ function HotspotMarker({
         }}
         aria-label={locale === "en" ? hotspot.title.en : hotspot.title.vi}
         className={
-          "flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border backdrop-blur transition-all " +
+          "flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border backdrop-blur-glass transition-all " +
           (active
             ? "border-amber-300 bg-amber-400/90 text-stage-bg shadow-[0_0_18px_rgba(251,191,36,0.55)]"
             : "border-white/40 bg-stage-bg/70 text-white hover:border-amber-200 hover:bg-stage-panel/85")

@@ -42,6 +42,17 @@ const STAGE_TOKENS: Record<string, string> = {
   "--stage-void": "#04060e",
   "--stage-abyss": "#02030a",
   "--stage-space": "#05070f",
+  // Đợt 3 (DS-01 phần dư P3): màu giao diện lặp lại ở panel bầu
+  // trời đêm / bảng tuần hoàn / atlas.
+  "--stage-accent-deep": "#f0be2e",
+  "--stage-accent-soft": "#ffe9a8",
+  "--stage-success-soft": "#7ee2a0",
+  "--stage-steel": "#b9c6de",
+  "--stage-ink": "#040814",
+  "--stage-ink-deep": "#04081a",
+  "--stage-popover": "#0b1530",
+  "--stage-atlas": "#05070a",
+  "--stage-selected": "#1e2c4f",
 };
 
 test("token --stage-* còn đủ, đúng giá trị màu gốc, và có utility Tailwind", () => {

@@ -78,7 +78,7 @@ import type { StageSpec } from "./lab-scene";
 function LabSceneFallback() {
   const t = useTranslations("reactionLab");
   return (
-    <div className="grid h-full w-full place-items-center">
+    <div role="status" className="grid h-full w-full place-items-center">
       <span className="flex items-center gap-3 text-sm text-white/70">
         <Loader2 className="size-4 animate-spin" />
         {t("loadingScene")}
@@ -279,7 +279,7 @@ export function ReactionLab() {
         <span className="grid size-8 flex-none place-items-center rounded-lg bg-gradient-to-br from-cyan-700 to-cyan-400 text-white">
           <FlaskConical className="size-4.5" />
         </span>
-        <div className="text-[15px] font-bold leading-tight">
+        <div className="text-[0.9375rem] font-bold leading-tight">
           Chemical Reaction Lab
           <small className="block text-meta font-medium text-stage-faint">
             {t("title")}
@@ -308,7 +308,7 @@ export function ReactionLab() {
             )}
             style={{
               background:
-                "radial-gradient(90% 90% at 55% 25%, #0A1B33 0%, #04081A 62%, #02040C 100%)",
+                "radial-gradient(90% 90% at 55% 25%, #0A1B33 0%, var(--stage-ink-deep) 62%, #02040C 100%)",
             }}
           >
             <WebGLGate unsupportedLabel={t("webglUnsupported")}>
@@ -373,7 +373,7 @@ export function ReactionLab() {
         >
           <EquationLine
             reaction={reaction}
-            className="text-[17px] font-bold tracking-wide"
+            className="text-[1.0625rem] font-bold tracking-wide"
           />
           <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-0.5 text-meta font-bold text-emerald-200">
             {t(TYPE_LABEL_KEYS[reaction.typeKey])}
@@ -644,7 +644,7 @@ function LessonPanelBody({
       <p className="mt-3 text-label font-bold uppercase tracking-widest text-cyan-300">
         {t("stepOf", { current: step + 1, total: steps.length })}
       </p>
-      <h2 className="font-display mt-1.5 text-[21px] font-bold leading-snug">
+      <h2 className="font-display mt-1.5 text-[1.3125rem] font-bold leading-snug">
         {L(content.title)}
       </h2>
       {step === 0 && (

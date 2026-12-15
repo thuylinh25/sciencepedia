@@ -134,7 +134,7 @@ export function ObjectListboxPanel({
     <div
       {...listbox.containerProps}
       aria-label={label}
-      className="pointer-events-none absolute top-28 left-3 z-30 flex max-h-[60dvh] w-64 max-w-[calc(100vw-1.5rem)] flex-col gap-0.5 overflow-y-auto rounded-2xl border border-white/10 bg-stage-panel/90 p-2 opacity-0 shadow-2xl backdrop-blur-xl transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 sm:left-4"
+      className="pointer-events-none absolute top-28 left-3 z-stage-sheet flex max-h-[60dvh] w-64 max-w-[calc(100vw-1.5rem)] flex-col gap-0.5 overflow-y-auto rounded-2xl border border-white/10 bg-stage-panel/90 p-2 opacity-0 shadow-overlay backdrop-blur-glass-xl transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 sm:left-4"
     >
       {items.map((item, index) => (
         <button

@@ -430,7 +430,7 @@ export function PeriodicMap({
         {/* Minimap: toàn bảng thu nhỏ + khung vùng đang xem; chạm/kéo
             trên minimap là nhảy tới vùng đó (khung C của bản duyệt). */}
         {ready && (
-          <div className="absolute top-2 right-2 z-10 w-[136px] rounded-lg border border-white/15 bg-[#0b1530]/92 p-1.5 shadow-xl backdrop-blur-sm">
+          <div className="absolute top-2 right-2 z-10 w-[136px] rounded-lg border border-white/15 bg-stage-popover/92 p-1.5 shadow-xl backdrop-blur-glass-sm">
             <div
               role="button"
               aria-label={t("map.minimapLabel")}

@@ -237,7 +237,7 @@ export function Hero({ locale }: { locale: Locale }) {
               đều mở đầu bằng nó), không chấm pulse, giãn chữ vừa phải.
               Gỡ nó là gỡ luôn lời hứa mà thanh hành trình ngay dưới hero
               phải giữ. */}
-          <p className="animate-hero-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-meta font-bold tracking-[0.14em] text-white/80 backdrop-blur-sm">
+          <p className="animate-hero-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-meta font-bold tracking-[0.14em] text-white/80 backdrop-blur-glass-sm">
             <Sparkles aria-hidden className="size-3.5 text-primary" />
             {t("heroEyebrow")}
           </p>

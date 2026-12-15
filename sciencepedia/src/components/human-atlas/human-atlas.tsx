@@ -894,7 +894,7 @@ export function HumanAtlas({
   return (
     <TooltipProvider>
     <div
-      className="relative isolate size-full overflow-hidden bg-[#05070a] text-foreground"
+      className="relative isolate size-full overflow-hidden bg-stage-atlas text-foreground"
       onPointerDownCapture={interacted ? undefined : () => setInteracted(true)}
       onWheelCapture={interacted ? undefined : () => setInteracted(true)}
     >
@@ -948,7 +948,7 @@ export function HumanAtlas({
       >
         <Button
           variant="outline"
-          className="bg-background/85 backdrop-blur"
+          className="bg-background/85 backdrop-blur-glass"
           onClick={() => {
             setDetails(false);
             setPanel(null);
@@ -963,7 +963,7 @@ export function HumanAtlas({
         </Button>
         <Button
           variant="outline"
-          className={cn("bg-background/85 backdrop-blur", panel === "search" && "bg-muted")}
+          className={cn("bg-background/85 backdrop-blur-glass", panel === "search" && "bg-muted")}
           onClick={() => openPanel("search")}
           aria-label={t("search")}
           aria-expanded={panel === "search"}
@@ -979,7 +979,7 @@ export function HumanAtlas({
         <Button
           variant="outline"
           size="icon"
-          className="bg-background/85 backdrop-blur"
+          className="bg-background/85 backdrop-blur-glass"
           aria-label={t("about")}
           onClick={() => {
             setDetails(false);
@@ -1324,7 +1324,7 @@ export function HumanAtlas({
           aria-hidden
           className="pointer-events-none absolute inset-x-3 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-10 hidden justify-center atlas-phone:flex"
         >
-          <span className="rounded-full bg-background/85 px-3 py-1.5 text-center text-xs text-foreground/85 shadow-sm backdrop-blur">
+          <span className="rounded-full bg-background/85 px-3 py-1.5 text-center text-xs text-foreground/85 shadow-raised backdrop-blur-glass">
             {t("hintTouch")}
           </span>
         </p>

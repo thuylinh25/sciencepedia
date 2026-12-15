@@ -832,8 +832,12 @@ export function ZoomJourney() {
         className="bg-stage-abyss focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
       >
         {webgl === null ? (
-          <div className="grid h-full place-items-center text-sm text-white/70">
-            <Loader2 className="size-5 animate-spin" />
+          <div
+            role="status"
+            className="grid h-full place-items-center text-sm text-white/70"
+          >
+            <Loader2 className="size-5 animate-spin" aria-hidden />
+            <span className="sr-only">{t("loading")}</span>
           </div>
         ) : (
           <>
@@ -957,7 +961,7 @@ export function ZoomJourney() {
             thường khối đó rơi khỏi màn: người xem bấm qua bốn cấp mà không
             biết mình đang ở đâu. Trong khung chỉ giữ tên + kích thước + bội
             số (ba dòng ngắn, không bắt chuột); đoạn mô tả vẫn ở dưới. */}
-        <div className="pointer-events-none absolute top-4 left-4 max-w-[17rem] rounded-xl bg-black/35 px-3 py-2 backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-4 left-4 max-w-[17rem] rounded-xl bg-black/35 px-3 py-2 backdrop-blur-glass-sm">
           <p className="text-meta text-white/70">
             {t("levelOf", { step: index + 1, total: ZOOM_LEVELS.length })}
           </p>
@@ -1030,7 +1034,7 @@ export function ZoomJourney() {
 
           <ol
             aria-label={t("levels")}
-            className="flex items-stretch gap-1 rounded-full border border-white/15 bg-black/40 p-1 backdrop-blur-sm"
+            className="flex items-stretch gap-1 rounded-full border border-white/15 bg-black/40 p-1 backdrop-blur-glass-sm"
           >
             {ZOOM_LEVELS.map((step, i) => (
               <li key={step.id}>

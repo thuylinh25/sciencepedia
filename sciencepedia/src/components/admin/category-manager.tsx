@@ -330,7 +330,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="color">Màu</Label>
+                <Label htmlFor="color">{t("color")}</Label>
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
@@ -341,7 +341,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
                       })
                     }
                     className="max-lg:min-h-11 max-lg:min-w-11 size-10 shrink-0 cursor-pointer rounded-lg border bg-transparent"
-                    aria-label="Màu"
+                    aria-label={t("color")}
                   />
                   <Input
                     id="color"

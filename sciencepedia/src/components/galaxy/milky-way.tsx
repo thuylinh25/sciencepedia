@@ -60,7 +60,10 @@ import type {
 function GalaxySceneFallback() {
   const t = useTranslations("solar");
   return (
-    <div className="grid h-full w-full place-items-center bg-stage-void">
+    <div
+      role="status"
+      className="grid h-full w-full place-items-center bg-stage-void"
+    >
       <span className="flex items-center gap-3 text-sm text-white/70">
         <Loader2 className="size-4 animate-spin" />
         {t("loading")}
@@ -239,8 +242,12 @@ export function MilkyWay() {
           className="bg-stage-void text-stage-fg"
         >
           {webgl === null ? (
-            <div className="grid h-full place-items-center text-sm text-white/70">
-              <Loader2 className="size-5 animate-spin" />
+            <div
+              role="status"
+              className="grid h-full place-items-center text-sm text-white/70"
+            >
+              <Loader2 className="size-5 animate-spin" aria-hidden />
+              <span className="sr-only">{t("loading")}</span>
             </div>
           ) : (
             <ContextLostGuard>
@@ -263,7 +270,7 @@ export function MilkyWay() {
             vẫn ở lại, đúng như chip Hệ Mặt Trời. Khi chuyến bay đang
             chạy, thẻ lời dẫn chiếm phía trên nên chip rút đi. */}
           {!settings.tour && (
-            <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+            <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
               <p className="font-display text-base font-bold text-white sm:text-xl">
                 {t("title")}
               </p>
@@ -272,6 +279,13 @@ export function MilkyWay() {
               </p>
               <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
                 {t("subtitleTouch")}
+              </p>
+              {/* TOOL-19: disclaimer đầy đủ nằm cuối trang dưới fold —
+                  dòng ngắn này ở ngay chip tiêu đề trên sân khấu (cả
+                  mobile, cả khi ẩn giao diện vì chip không mang
+                  data-chrome), như dòng "Dữ liệu giả lập" của Vũ trụ. */}
+              <p className="mt-1 text-xs font-medium text-amber-300">
+                {t("disclaimerShort")}
               </p>
             </div>
           )}
@@ -306,7 +320,7 @@ export function MilkyWay() {
           {!selected && (
             <dl
               data-chrome
-              className="pointer-events-none absolute top-[4.25rem] right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-xl sm:block"
+              className="pointer-events-none absolute top-[4.25rem] right-4 hidden rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs backdrop-blur-glass-xl sm:block"
             >
               <div className="flex items-baseline justify-between gap-6">
                 <dt className="text-white/70">{t("dashStars")}</dt>
@@ -331,7 +345,7 @@ export function MilkyWay() {
           {settings.tour && TOUR_STOPS[tourStep] && (
             <div
               data-chrome
-              className="absolute top-4 right-[4.75rem] left-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:right-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
+              className="absolute top-4 right-[4.75rem] left-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-glass-xl sm:right-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
             >
               <p className="text-meta text-white/70">
                 {t("tourProgress", {
@@ -360,7 +374,7 @@ export function MilkyWay() {
           {selected && (
             <div
               data-chrome
-              className="absolute top-[4.25rem] right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl max-lg:hidden sm:left-auto"
+              className="absolute top-[4.25rem] right-4 left-4 max-w-sm rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-glass-xl max-lg:hidden sm:left-auto"
             >
               <div className="flex items-start justify-between gap-3">
                 <h2
@@ -417,7 +431,7 @@ export function MilkyWay() {
           <GlassPill
             label={t("controlsLabel")}
             className={cn(
-              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-stage-bar/70 px-3 py-2 text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
+              "absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-center lg:flex-nowrap gap-x-1.5 gap-y-2 rounded-[1.75rem] border border-white/15 bg-stage-bar/70 px-3 py-2 text-white shadow-floating backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-2 sm:px-4",
               selected && "max-lg:bottom-[5.25rem]",
             )}
           >

@@ -74,7 +74,7 @@ export async function CategoryFeatureCard({
         // lĩnh vực. Nâng 6px, viền sáng lên, bóng dày hơn — ba tín hiệu cùng
         // lúc vì trên nền tối thì riêng bóng gần như vô hình.
         // Tường minh như ArticleCard, không `transition-all` (gate 10a).
-        "group relative flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl focus-within:ring-[3px] focus-within:ring-ring/50",
+        "group relative flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-overlay focus-within:ring-[3px] focus-within:ring-ring/50",
         className,
       )}
     >
@@ -111,7 +111,7 @@ export async function CategoryFeatureCard({
 
       <div className="relative p-6">
         <span
-          className="grid size-11 place-items-center rounded-xl backdrop-blur transition-transform duration-300 group-hover:scale-110"
+          className="grid size-11 place-items-center rounded-xl backdrop-blur-glass transition-transform duration-300 group-hover:scale-110"
           style={{
             backgroundColor: `${category.color}33`,
             color: category.color,

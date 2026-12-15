@@ -454,7 +454,7 @@ export function StagePanel({
           >
             <p
               className={cn(
-                "text-[22px] font-extrabold tabular-nums",
+                "text-[1.375rem] font-extrabold tabular-nums",
                 card.color,
               )}
             >

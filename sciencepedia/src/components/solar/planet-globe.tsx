@@ -16,15 +16,24 @@ import {
 } from "@/components/tools/shell-kit";
 import type { GlobeBody } from "@/components/solar/globe-scene";
 
+function GlobeLoadingFallback() {
+  const t = useTranslations("solar");
+  return (
+    <div
+      role="status"
+      className="grid h-full w-full place-items-center bg-stage-space"
+    >
+      <Loader2 className="size-5 animate-spin text-white/50" aria-hidden />
+      <span className="sr-only">{t("loading")}</span>
+    </div>
+  );
+}
+
 const GlobeScene = dynamic(
   () => import("@/components/solar/globe-scene").then((mod) => mod.GlobeScene),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid h-full w-full place-items-center bg-stage-space">
-        <Loader2 className="size-5 animate-spin text-white/50" />
-      </div>
-    ),
+    loading: () => <GlobeLoadingFallback />,
   },
 );
 
@@ -90,14 +99,19 @@ export function PlanetGlobe({ slug }: { slug: string }) {
     <figure className="mt-10">
       <div className="relative h-[22rem] w-full overflow-hidden rounded-2xl border bg-stage-space sm:h-[28rem]">
         {webgl === null ? (
-          <div className="grid h-full place-items-center">
-            <Loader2 className="size-5 animate-spin text-white/50" />
+          <div role="status" className="grid h-full place-items-center">
+            <Loader2 className="size-5 animate-spin text-white/50" aria-hidden />
+            <span className="sr-only">{t("loading")}</span>
           </div>
         ) : (
           <Suspense
             fallback={
-              <div className="grid h-full place-items-center">
-                <Loader2 className="size-5 animate-spin text-white/50" />
+              <div role="status" className="grid h-full place-items-center">
+                <Loader2
+                  className="size-5 animate-spin text-white/50"
+                  aria-hidden
+                />
+                <span className="sr-only">{t("loading")}</span>
               </div>
             }
           >
@@ -108,7 +122,7 @@ export function PlanetGlobe({ slug }: { slug: string }) {
         )}
 
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-3">
-          <span className="rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white/70 backdrop-blur">
+          <span className="rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white/70 backdrop-blur-glass">
             {t("dragToRotate")}
           </span>
 

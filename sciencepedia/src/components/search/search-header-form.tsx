@@ -101,10 +101,10 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
              input kế thừa màu (preflight `color: inherit`) — chữ gõ vào thành
              trắng trên nền trắng. */
           /* Nền KÍNH từ 2026-12-07 (brief Bento): `bg-background/80` +
-             `backdrop-blur-md` — trong mờ và mờ nền phía sau, nhưng vẫn là
+             `backdrop-blur-glass-md` — trong mờ và mờ nền phía sau, nhưng vẫn là
              token `background` chứ KHÔNG phải `bg-white/x` viết cứng:
              token giữ đúng cặp nền/chữ tương phản của giao diện tối. */
-          className="h-11 max-lg:h-12 w-full rounded-full border border-input bg-background/80 text-foreground ps-11 pe-16 xl:pe-24 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] backdrop-blur-md outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
+          className="h-11 max-lg:h-12 w-full rounded-full border border-input bg-background/80 text-foreground ps-11 pe-16 xl:pe-24 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] backdrop-blur-glass-md outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
         />
         {/* MOB-06 (audit UX 2026-12-15): dưới `lg` là khổ chạm thật
             (tablet dọc, điện thoại ngang) nên nút phải đạt sàn 44px;

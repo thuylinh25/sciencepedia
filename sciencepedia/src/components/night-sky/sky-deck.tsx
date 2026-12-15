@@ -25,7 +25,7 @@ import {
  * thanh điều khiển phía trên khung.
  *
  * Kính mờ đen theo đúng ngôn ngữ lớp phủ của Hành trình thu phóng
- * (`bg-black/40 backdrop-blur`), chữ trắng — sàn ngồi trên bầu trời nên
+ * (`bg-black/40 backdrop-blur-glass`), chữ trắng — sàn ngồi trên bầu trời nên
  * không theo theme sáng/tối của trang.
  */
 export function SkyDeck({
