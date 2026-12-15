@@ -8,6 +8,16 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // GIỮ biến runtime đặt tay trên dashboard qua mỗi lần deploy.
+  // Mặc định wrangler deploy (kể cả Workers Builds) ghi đè toàn bộ
+  // "Variables" bằng vars khai trong file này — biến dashboard không
+  // khai ở đây bị XOÁ sau deploy; chỉ Secrets (type Secret) sống sót.
+  // Thiếu keep_vars là lớp nguyên nhân thứ hai của sự cố Batch 0
+  // 2026-12-15: DATABASE_URL runtime đặt tay cứ biến mất sau deploy.
+  // keep_vars KHÔNG bảo vệ khỏi xung đột tên: biến trùng tên với vars
+  // bên dưới (NEXT_PUBLIC_SITE_URL, SCIENCEPEDIA_RUNTIME, CRON_OWNER)
+  // vẫn lấy giá trị trong file. Biến nhạy cảm vẫn nên đặt type Secret.
+  "keep_vars": true,
   // Cron nhắc bầu trời: 01:00 UTC = 08:00 ICT, khớp lịch Vercel
   // (vercel.json: "0 1 * * *"). Khai báo lịch ở đây KHÔNG đồng nghĩa
   // được gửi: worker/index.mjs no-op trừ khi CRON_OWNER="cloudflare"
