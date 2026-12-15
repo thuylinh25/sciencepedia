@@ -330,12 +330,18 @@ export function SiteHeader({
                     ))}
                   </DropdownMenuGroup>
                 ))}
-                {/* Nhãn RIÊNG, không dùng lại `nav.models`: mục này dẫn tới
-                    chế độ xem Thư viện mô hình của mục lục `/tools`
-                    (`?view=models`, nơi trang `/models` cũ đã gộp vào ở
-                    P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô,
-                    khác chế độ xem theo lĩnh vực mà menu này vừa liệt kê. */}
+                {/* Dưới đường kẻ ngăn là hai chế độ xem của mục lục
+                    `/tools`: "Tất cả công cụ" là chế độ mặc định theo
+                    lĩnh vực (đích chính thức của tab Công cụ mobile —
+                    trước đây header desktop không có cửa nào tới nó,
+                    IA-01), còn "Thư viện mô hình 3D" là chế độ xem
+                    `?view=models` (nơi trang `/models` cũ đã gộp vào ở
+                    P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô.
+                    Hai nhãn riêng để không tưởng là hai tập khác nhau. */}
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/tools">{t("allTools")}</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={MODELS_VIEW_HREF}>{t("modelsLibrary")}</Link>
                 </DropdownMenuItem>
@@ -474,16 +480,19 @@ export function SiteHeader({
                     được. Trên điện thoại, đó là "Mô hình 3D" và tất cả những
                     gì đứng sau danh sách lĩnh vực. */}
                   <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4">
+                    {/* Nhãn là đích thật "Danh mục", không phải "Khám phá":
+                        ở desktop "Khám phá" là nút mở menu (không đích),
+                        dùng lại ở đây khiến một chữ mang hai nghĩa (IA-06). */}
                     <Link
                       href="/categories"
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
                         isActive("/categories") &&
                           "bg-muted text-primary-strong",
                       )}
                     >
-                      {t("explore")}
+                      {t("categories")}
                     </Link>
 
                     {categories.map((category) => (
@@ -545,6 +554,20 @@ export function SiteHeader({
                     >
                       <BookOpen className="size-4" />
                       {t("glossary")}
+                    </Link>
+
+                    {/* Cửa vào mục lục công cụ theo lĩnh vực (`/tools`,
+                        đích của tab Công cụ) — drawer trước đây chỉ có
+                        chế độ xem Thư viện mô hình (IA-01). */}
+                    <Link
+                      href="/tools"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        isActive("/tools") && "bg-muted text-primary-strong",
+                      )}
+                    >
+                      {t("allTools")}
                     </Link>
 
                     <Link

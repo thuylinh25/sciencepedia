@@ -261,7 +261,9 @@ export async function SiteFooter() {
             </ul>
           </FooterNavGroup>
 
-          {/* ------------------------------------------ Mô phỏng tương tác */}
+          {/* ------------------------------------------ Công cụ (một tên cho
+              một tập công cụ ở mọi bề mặt — IA-06; trước đây cột này tên
+              "Mô phỏng tương tác" trong khi nav/tab gọi là "Công cụ") */}
           <FooterNavGroup
             title={t("simulations")}
             icon={<FlaskConical aria-hidden className={headingIconClass} />}
