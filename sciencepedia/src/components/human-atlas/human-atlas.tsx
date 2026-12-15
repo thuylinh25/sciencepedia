@@ -916,8 +916,8 @@ export function HumanAtlas({
           {t("title")}
         </h1>
         <p className="mt-1 text-xs text-muted-foreground atlas-short:hidden">
-          {/* Chỉ mảnh BodyParts3D — dòng này ghi nguồn đó; mảnh bổ sung có ghi công riêng. */}
-          {t("meta", { count: PIECE_COUNT.toLocaleString(locale) })}
+          {/* Tổng mảnh chọn được (gồm bổ sung) — khớp loader; nguồn gốc chi tiết ở sheet. */}
+          {t("meta", { count: TOTAL_PART_COUNT.toLocaleString(locale) })}
         </p>
       </header>
 
@@ -1461,7 +1461,7 @@ export function AboutCopy() {
           [t("publicationLink", { label: model.publication.label }), model.publication.url],
         ]}
       >
-        {t("modelText", { pieces: PIECE_COUNT, concepts: CONCEPT_COUNT })}
+        {t("modelText", { total: TOTAL_PART_COUNT, pieces: PIECE_COUNT, concepts: CONCEPT_COUNT })}
       </SourceBlock>
 
       <SourceBlock

@@ -38,7 +38,9 @@ export type SystemId = (typeof SYSTEM_IDS)[number];
  * Số mảnh của RIÊNG tệp BodyParts3D đang phát (`HUMAN_ATLAS_DATA_VERSION`):
  * đúng `parts.length` của `atlas.json` gốc (kiểm 2026-12-08 trên tệp đang
  * phát: 2.234 mảnh, 3.432 khái niệm). Chỉ dùng ở những chỗ nói về riêng
- * BodyParts3D — dòng meta ở tiêu đề viewer, thẻ trang chủ, phần ghi công.
+ * BodyParts3D và phải ghi rõ là mảnh GỐC (phần giới thiệu, phần ghi công);
+ * mọi con số tiêu đề — meta viewer, thẻ trang chủ, loader — là
+ * `TOTAL_PART_COUNT` (Linh chốt 2026-12-15: sửa cho khớp tổng thật).
  * Số mảnh trình xem thật sự nạp (gồm phần bổ sung) là `TOTAL_PART_COUNT` —
  * hai con số đếm hai thứ khác nhau và KHÔNG được thay nhau (kiểm toán
  * 2026-12-08, H1: loader từng rơi về con số này trước khi dữ liệu về, nên

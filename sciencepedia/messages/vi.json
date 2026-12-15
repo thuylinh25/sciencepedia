@@ -1716,7 +1716,7 @@
   "humanAtlas": {
     "title": "Bản đồ cơ thể người 3D",
     "description": "Khám phá cơ thể người qua mô hình giải phẫu 3D tương tác. Xem các hệ cơ quan, cấu trúc giải phẫu và tìm hiểu cơ thể trực quan trên Sciencepedia.",
-    "meta": "{count} mảnh mô hình · BodyParts3D",
+    "meta": "{count} mảnh chọn được · BodyParts3D và nguồn bổ sung",
     "scrollBody": "Di chuyển dọc cơ thể",
     "canvasLabel": "Mô hình giải phẫu người tương tác. Kéo để xoay, chụm hoặc cuộn để phóng to, chạm vào một cấu trúc để xem thông tin. Ô tìm kiếm và danh sách hệ cơ thể làm được mọi việc mà không cần thao tác trên mô hình.",
     "systems": "Hệ cơ thể",
@@ -1912,7 +1912,7 @@
       "title": "Nguồn dữ liệu giải phẫu",
       "lead": "Mô hình giải phẫu tham chiếu của một người nam trưởng thành, từ cơ sở dữ liệu BodyParts3D.",
       "modelHeading": "Mô hình 3D",
-      "modelText": "{pieces, number} mảnh mô hình của một người nam trưởng thành, gom thành {concepts, number} khái niệm có tên — một khái niệm có thể gồm nhiều mảnh. Tên tiếng Anh và mã FMA của từng mảnh cũng đến từ BodyParts3D. Đây là mô hình tham chiếu, không có mọi cấu trúc hay biến thể của cơ thể người.",
+      "modelText": "{total, number} mảnh chọn được của một người nam trưởng thành, dựng trên {pieces, number} mảnh gốc BodyParts3D gom thành {concepts, number} khái niệm có tên — một khái niệm có thể gồm nhiều mảnh — cùng các cấu trúc bổ sung ghi công bên dưới. Tên tiếng Anh và mã FMA của từng mảnh gốc cũng đến từ BodyParts3D. Đây là mô hình tham chiếu, không có mọi cấu trúc hay biến thể của cơ thể người.",
       "licenseLink": "Giấy phép",
       "sourceLink": "Dữ liệu gốc ({release})",
       "publicationLink": "Bài báo gốc ({label})",
@@ -1941,7 +1941,7 @@
     "page": {
       "heading": "Về Bản đồ cơ thể người",
       "cta": "Khám phá bản đồ cơ thể 3D",
-      "intro": "Bản đồ này tách mô hình giải phẫu tham chiếu BodyParts3D thành 2.234 mảnh chọn được riêng lẻ, gom theo 14 hệ. Bạn có thể xoay, phóng to, bật tắt từng hệ, tìm một cấu trúc theo tên, xem riêng nó, hoặc tách toàn bộ cơ thể ra thành từng mảnh.",
+      "intro": "Bản đồ này gồm {total, number} mảnh chọn được riêng lẻ, gom theo 14 hệ — dựng trên mô hình giải phẫu tham chiếu BodyParts3D ({pieces, number} mảnh gốc) cùng các cấu trúc bổ sung từ nguồn mở. Bạn có thể xoay, phóng to, bật tắt từng hệ, tìm một cấu trúc theo tên, xem riêng nó, hoặc tách toàn bộ cơ thể ra thành từng mảnh.",
       "systemsSource": "Mô tả các hệ: Sciencepedia biên soạn từ dữ kiện trong {source} (OpenStax, CC BY-NC-SA 4.0), mục",
       "systemCount": "{count, number} cấu trúc",
       "systemDetails": "Mô tả đầy đủ",
