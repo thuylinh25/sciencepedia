@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  REACTIONS,
-  atomTotals,
-  matchReaction,
-  parseFormula,
-  reactantRatio,
-  reducedRatio,
-} from "./reactions";
+import { REACTIONS, REACTION_GROUPS, atomTotals, parseFormula } from "./reactions";
 
 describe("parseFormula", () => {
   it("đếm nguyên tử trong công thức đơn giản", () => {
@@ -24,6 +17,14 @@ describe("parseFormula", () => {
     assert.deepEqual(parseFormula("Ca(OH)2"), { Ca: 1, O: 2, H: 2 });
   });
 
+  it("công thức mở rộng 2026-12-15 đếm đúng", () => {
+    assert.deepEqual(parseFormula("C6H12O6"), { C: 6, H: 12, O: 6 });
+    assert.deepEqual(parseFormula("C2H5OH"), { C: 2, H: 6, O: 1 });
+    assert.deepEqual(parseFormula("CuSO4"), { Cu: 1, S: 1, O: 4 });
+    assert.deepEqual(parseFormula("AgNO3"), { Ag: 1, N: 1, O: 3 });
+    assert.deepEqual(parseFormula("NH4Cl"), { N: 1, H: 4, Cl: 1 });
+  });
+
   it("ném lỗi với công thức sai cú pháp", () => {
     assert.throws(() => parseFormula("H2O)"));
     assert.throws(() => parseFormula("2H"));
@@ -31,7 +32,12 @@ describe("parseFormula", () => {
 });
 
 describe("cân bằng phương trình — dữ kiện khoá của danh mục", () => {
-  it("cả 9 phản ứng đều cân bằng nguyên tử hai vế", () => {
+  it("danh mục có đúng 21 phản ứng, id không trùng", () => {
+    assert.equal(REACTIONS.length, 21);
+    assert.equal(new Set(REACTIONS.map((r) => r.id)).size, 21);
+  });
+
+  it("cả 21 phản ứng đều cân bằng nguyên tử hai vế", () => {
     for (const reaction of REACTIONS) {
       const left = atomTotals(reaction.reactants);
       const right = atomTotals(reaction.products);
@@ -41,6 +47,20 @@ describe("cân bằng phương trình — dữ kiện khoá của danh mục", (
         `${reaction.id}: vế trái ${JSON.stringify(left)} ≠ vế phải ${JSON.stringify(right)}`,
       );
     }
+  });
+
+  it("mọi phản ứng thuộc một trong 4 nhóm danh mục, nhóm nào cũng có mục", () => {
+    for (const reaction of REACTIONS) {
+      assert.ok(REACTION_GROUPS.includes(reaction.group), reaction.id);
+    }
+    for (const group of REACTION_GROUPS) {
+      assert.ok(
+        REACTIONS.some((r) => r.group === group),
+        `nhóm ${group} trống`,
+      );
+    }
+    const groupOrder = REACTIONS.map((r) => REACTION_GROUPS.indexOf(r.group));
+    assert.deepEqual(groupOrder, [...groupOrder].sort((a, b) => a - b));
   });
 
   it("muối là 2Na + Cl2 → 2NaCl — clo ở dạng phân tử đôi", () => {
@@ -58,30 +78,49 @@ describe("cân bằng phương trình — dữ kiện khoá của danh mục", (
     assert.deepEqual(rust.products, [{ coefficient: 4, formula: "Fe(OH)3" }]);
   });
 
-  it("chỉ gỉ sắt và kẽm + axit gắn cờ simplified (cảnh đơn giản hoá)", () => {
-    for (const reaction of REACTIONS) {
-      const expected =
-        reaction.id === "rust" || reaction.id === "zinc-acid"
-          ? true
-          : undefined;
-      assert.equal(reaction.simplified, expected, reaction.id);
-    }
-  });
-
-  it("điện phân gắn cờ presetOnly — tỉ lệ nguyên tử trùng phản ứng nước", () => {
-    const electrolysis = REACTIONS.find((r) => r.id === "electrolysis")!;
-    assert.equal(electrolysis.presetOnly, true);
-    assert.deepEqual(electrolysis.reactants, [
-      { coefficient: 2, formula: "H2O" },
+  it("đúng các phản ứng đơn giản hoá gắn cờ simplified", () => {
+    const simplified = new Set([
+      "rust",
+      "zinc-acid",
+      "photosynthesis",
+      "respiration",
+      "limestone-acid",
+      "iron-copper-sulfate",
+      "zinc-copper-sulfate",
+      "precipitation",
+      "neutralisation",
+      "limewater",
     ]);
-    for (const other of REACTIONS) {
-      if (other.id !== "electrolysis") {
-        assert.equal(other.presetOnly, undefined, other.id);
-      }
+    for (const reaction of REACTIONS) {
+      assert.equal(
+        reaction.simplified,
+        simplified.has(reaction.id) ? true : undefined,
+        reaction.id,
+      );
     }
   });
 
-  it("phương trình đợt 4 phản ứng đúng dạng cân bằng chuẩn", () => {
+  it("12 phương trình mở rộng đúng dạng cân bằng chuẩn", () => {
+    const byId = Object.fromEntries(REACTIONS.map((r) => [r.id, r] as const));
+    const eq = (id: string) =>
+      [byId[id].reactants, byId[id].products].map((side) =>
+        side.map((s) => `${s.coefficient}${s.formula}`).join("+"),
+      );
+    assert.deepEqual(eq("photosynthesis"), ["6CO2+6H2O", "1C6H12O6+6O2"]);
+    assert.deepEqual(eq("respiration"), ["1C6H12O6+6O2", "6CO2+6H2O"]);
+    assert.deepEqual(eq("limestone-acid"), ["1CaCO3+2HCl", "1CaCl2+1CO2+1H2O"]);
+    assert.deepEqual(eq("iron-copper-sulfate"), ["1Fe+1CuSO4", "1FeSO4+1Cu"]);
+    assert.deepEqual(eq("precipitation"), ["1AgNO3+1NaCl", "1AgCl+1NaNO3"]);
+    assert.deepEqual(eq("peroxide-decomposition"), ["2H2O2", "2H2O+1O2"]);
+    assert.deepEqual(eq("neutralisation"), ["1HCl+1NaOH", "1NaCl+1H2O"]);
+    assert.deepEqual(eq("quicklime"), ["1CaO+1H2O", "1Ca(OH)2"]);
+    assert.deepEqual(eq("limewater"), ["1Ca(OH)2+1CO2", "1CaCO3+1H2O"]);
+    assert.deepEqual(eq("ammonia-hydrochloric"), ["1NH3+1HCl", "1NH4Cl"]);
+    assert.deepEqual(eq("ethanol-combustion"), ["1C2H5OH+3O2", "2CO2+3H2O"]);
+    assert.deepEqual(eq("zinc-copper-sulfate"), ["1Zn+1CuSO4", "1ZnSO4+1Cu"]);
+  });
+
+  it("phương trình đợt 4 phản ứng gốc giữ nguyên dạng cân bằng chuẩn", () => {
     const byId = Object.fromEntries(REACTIONS.map((r) => [r.id, r] as const));
     assert.deepEqual(byId["methane-combustion"].reactants, [
       { coefficient: 1, formula: "CH4" },
@@ -106,155 +145,12 @@ describe("cân bằng phương trình — dữ kiện khoá của danh mục", (
       { coefficient: 1, formula: "ZnCl2" },
       { coefficient: 1, formula: "H2" },
     ]);
-  });
-
-  it("tỉ lệ rút gọn của từng phản ứng đúng như phương trình cân bằng", () => {
-    const byId = Object.fromEntries(
-      REACTIONS.map((r) => [r.id, reactantRatio(r)] as const),
-    );
-    assert.deepEqual(byId["water"], { H: 2, O: 1 });
-    assert.deepEqual(byId["salt"], { Na: 1, Cl: 1 });
-    assert.deepEqual(byId["carbon-dioxide"], { C: 1, O: 2 });
-    assert.deepEqual(byId["ammonia"], { N: 1, H: 3 });
-    assert.deepEqual(byId["rust"], { Fe: 1, O: 3, H: 3 });
-    assert.deepEqual(byId["methane-combustion"], { C: 1, H: 4, O: 4 });
-    assert.deepEqual(byId["electrolysis"], { H: 2, O: 1 });
-    assert.deepEqual(byId["magnesium"], { Mg: 1, O: 1 });
-    assert.deepEqual(byId["zinc-acid"], { Zn: 1, H: 2, Cl: 2 });
-  });
-});
-
-describe("reducedRatio", () => {
-  it("rút gọn theo ước chung lớn nhất, bỏ qua số 0", () => {
-    assert.deepEqual(reducedRatio({ H: 4, O: 2 }), { H: 2, O: 1 });
-    assert.deepEqual(reducedRatio({ H: 6, O: 0, N: 2 }), { H: 3, N: 1 });
-    assert.deepEqual(reducedRatio({}), {});
-  });
-});
-
-describe("matchReaction", () => {
-  it("workspace trống → empty", () => {
-    assert.deepEqual(matchReaction({}), { type: "empty" });
-    assert.deepEqual(matchReaction({ H: 0, O: 0 }), { type: "empty" });
-  });
-
-  it("khớp các phản ứng từ đa tập chất tham gia đúng tỉ lệ", () => {
-    // Nước: đúng tỉ lệ phân tử (2H + 1O) và đúng phương trình đầy đủ (4H + 2O).
-    assert.equal(matchReaction({ H: 2, O: 1 }).type, "match");
-    const water = matchReaction({ H: 4, O: 2 });
-    assert.equal(water.type, "match");
-    if (water.type === "match") assert.equal(water.reaction.id, "water");
-    // Muối: Na:Cl = 1:1.
-    const salt = matchReaction({ Na: 2, Cl: 2 });
-    assert.equal(salt.type, "match");
-    if (salt.type === "match") assert.equal(salt.reaction.id, "salt");
-    assert.equal(matchReaction({ Na: 1, Cl: 1 }).type, "match");
-    // CO2: C:O = 1:2.
-    const co2 = matchReaction({ C: 1, O: 2 });
-    assert.equal(co2.type, "match");
-    if (co2.type === "match") assert.equal(co2.reaction.id, "carbon-dioxide");
-    // Amoniac: N:H = 1:3.
-    const nh3 = matchReaction({ N: 2, H: 6 });
-    assert.equal(nh3.type, "match");
-    if (nh3.type === "match") assert.equal(nh3.reaction.id, "ammonia");
-    // Gỉ sắt: Fe:O:H = 1:3:3.
-    const rust = matchReaction({ Fe: 4, O: 12, H: 12 });
-    assert.equal(rust.type, "match");
-    if (rust.type === "match") assert.equal(rust.reaction.id, "rust");
-    assert.equal(matchReaction({ Fe: 1, O: 3, H: 3 }).type, "match");
-    // Đốt cháy metan: C:H:O = 1:4:4 (và bội số của nó).
-    const methane = matchReaction({ C: 1, H: 4, O: 4 });
-    assert.equal(methane.type, "match");
-    if (methane.type === "match") {
-      assert.equal(methane.reaction.id, "methane-combustion");
-    }
-    assert.equal(matchReaction({ C: 2, H: 8, O: 8 }).type, "match");
-    // Đốt magie: Mg:O = 1:1.
-    const magnesium = matchReaction({ Mg: 2, O: 2 });
-    assert.equal(magnesium.type, "match");
-    if (magnesium.type === "match") {
-      assert.equal(magnesium.reaction.id, "magnesium");
-    }
-    // Kẽm + axit: Zn:H:Cl = 1:2:2.
-    const zinc = matchReaction({ Zn: 1, H: 2, Cl: 2 });
-    assert.equal(zinc.type, "match");
-    if (zinc.type === "match") assert.equal(zinc.reaction.id, "zinc-acid");
-  });
-
-  it("tỉ lệ H:O = 2:1 thả tay luôn là phản ứng nước, không phải điện phân", () => {
-    // Điện phân là chiều ngược của tạo nước — cùng tỉ lệ nguyên tử nên
-    // khớp theo tỉ lệ không phân biệt được; nó chỉ chạy qua preset
-    // danh mục (presetOnly), không qua matchReaction.
-    const result = matchReaction({ H: 4, O: 2 });
-    assert.equal(result.type, "match");
-    if (result.type === "match") assert.equal(result.reaction.id, "water");
-  });
-
-  it("tỉ lệ sai thì KHÔNG khớp", () => {
-    assert.equal(matchReaction({ H: 1, O: 1 }).type, "none"); // nước cần 2:1
-    assert.equal(matchReaction({ H: 2, O: 2 }).type, "none");
-    assert.equal(matchReaction({ Na: 2, Cl: 1 }).type, "none"); // muối cần 1:1
-    assert.equal(matchReaction({ C: 2, O: 2 }).type, "none"); // CO2 cần 1:2
-    assert.equal(matchReaction({ N: 1, H: 2 }).type, "none"); // NH3 cần 1:3
-    assert.equal(matchReaction({ Fe: 1, O: 2, H: 2 }).type, "none"); // gỉ cần 1:3:3
-    assert.equal(matchReaction({ C: 1, H: 4, O: 2 }).type, "none"); // metan cần O×4
-    assert.equal(matchReaction({ Mg: 2, O: 1 }).type, "none"); // magie cần 1:1
-    assert.equal(matchReaction({ Zn: 1, H: 1, Cl: 1 }).type, "none"); // kẽm cần 1:2:2
-  });
-
-  it("tổ hợp ngoài danh mục → none, không bịa phản ứng", () => {
-    assert.equal(matchReaction({ K: 1, Br: 1 }).type, "none");
-    assert.equal(matchReaction({ K: 2, Br: 2 }).type, "none");
-    assert.equal(matchReaction({ H: 2, O: 1, C: 1 }).type, "none"); // thừa C
-    assert.equal(matchReaction({ Na: 1, Cl: 1, O: 1 }).type, "none"); // thừa O
-  });
-
-  it("thiếu một nguyên tố nhưng đúng tỉ lệ → partial gợi ý đúng phản ứng", () => {
-    // H×2 + Cl×2 chỉ đi đúng hướng kẽm + axit (thiếu Zn). Riêng H×2
-    // thì đi đúng hướng cả nước lẫn kẽm + axit — không đoán, xem
-    // test "đúng hướng nhiều phản ứng" phía dưới.
-    const hCl = matchReaction({ H: 2, Cl: 2 });
-    assert.equal(hCl.type, "partial");
-    if (hCl.type === "partial") {
-      assert.equal(hCl.reaction.id, "zinc-acid");
-      assert.deepEqual(hCl.missing, ["Zn"]);
-    }
-    const feO = matchReaction({ Fe: 1, O: 3 });
-    assert.equal(feO.type, "partial");
-    if (feO.type === "partial") {
-      assert.equal(feO.reaction.id, "rust");
-      assert.deepEqual(feO.missing, ["H"]);
-    }
-    const onlyNa = matchReaction({ Na: 3 });
-    assert.equal(onlyNa.type, "partial");
-    if (onlyNa.type === "partial") {
-      assert.equal(onlyNa.reaction.id, "salt");
-      assert.deepEqual(onlyNa.missing, ["Cl"]);
-    }
-    const onlyMg = matchReaction({ Mg: 2 });
-    assert.equal(onlyMg.type, "partial");
-    if (onlyMg.type === "partial") {
-      assert.equal(onlyMg.reaction.id, "magnesium");
-      assert.deepEqual(onlyMg.missing, ["O"]);
-    }
-    const onlyZn = matchReaction({ Zn: 1 });
-    assert.equal(onlyZn.type, "partial");
-    if (onlyZn.type === "partial") {
-      assert.equal(onlyZn.reaction.id, "zinc-acid");
-      assert.deepEqual(onlyZn.missing, ["H", "Cl"]);
-    }
-    const methanePartial = matchReaction({ C: 1, H: 4 });
-    assert.equal(methanePartial.type, "partial");
-    if (methanePartial.type === "partial") {
-      assert.equal(methanePartial.reaction.id, "methane-combustion");
-      assert.deepEqual(methanePartial.missing, ["O"]);
-    }
-  });
-
-  it("đúng hướng nhiều phản ứng cùng lúc thì không đoán", () => {
-    // Chỉ có O: đi đúng hướng nước, CO2 và gỉ cùng lúc → none, không gợi ý bừa.
-    assert.equal(matchReaction({ O: 2 }).type, "none");
-    // H×2: đi đúng hướng cả nước (thiếu O) lẫn kẽm + axit (thiếu Zn, Cl).
-    assert.equal(matchReaction({ H: 2 }).type, "none");
+    assert.deepEqual(byId["electrolysis"].reactants, [
+      { coefficient: 2, formula: "H2O" },
+    ]);
+    assert.deepEqual(byId["electrolysis"].products, [
+      { coefficient: 2, formula: "H2" },
+      { coefficient: 1, formula: "O2" },
+    ]);
   });
 });
