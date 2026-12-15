@@ -1,5 +1,5 @@
 {
-  // Sciencepedia trên Cloudflare Workers — nhánh cloudflare-workers.
+  // Sciencepedia trên Cloudflare Workers.
   // Deploy: npm run cf:build && npx wrangler deploy
   // Vercel vẫn là production/fallback trong lúc dual-run; chưa cắt DNS.
   "name": "sciencepedia",
@@ -8,21 +8,28 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  // Cron nhắc bầu trời: 01:00 UTC = 08:00 ICT, khớp lịch Vercel cũ
-  // (vercel.json: "0 1 * * *"). Trong dual-run chỉ bật MỘT phía để
-  // không gửi thư nhắc hai lần — xem worker/index.mjs.
+  // Cron nhắc bầu trời: 01:00 UTC = 08:00 ICT, khớp lịch Vercel
+  // (vercel.json: "0 1 * * *"). Khai báo lịch ở đây KHÔNG đồng nghĩa
+  // được gửi: worker/index.mjs no-op trừ khi CRON_OWNER="cloudflare"
+  // (cổng cứng chống gửi trùng trong dual-run — worker/cron-guard.mjs).
   "triggers": { "crons": ["0 1 * * *"] },
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.lethuylinh25.workers.dev",
     // Cờ runtime để src/lib/prisma.ts chọn driver adapter pg trên Workers
     // (engine nhị phân mặc định của Prisma không chạy được ở đây).
-    "SCIENCEPEDIA_RUNTIME": "cloudflare"
+    // Thiếu DATABASE_URL runtime thì client ném lỗi rõ tên thay vì lặng
+    // lẽ rơi về engine nhị phân (src/lib/prisma-runtime.ts).
+    "SCIENCEPEDIA_RUNTIME": "cloudflare",
+    // Phía đang gửi thư nhắc bầu trời. "vercel" = Worker no-op khi cron
+    // nổ. Chỉ đổi thành "cloudflare" cùng lượt gỡ crons khỏi
+    // vercel.json và đặt CRON_SECRET runtime (docs/cloudflare-migration.md).
+    "CRON_OWNER": "vercel"
   }
-  // Secrets đặt bằng dashboard/`npx wrangler secret put <TÊN>`:
-  // DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID/SECRET, AUTH_GOOGLE_ID/SECRET,
-  // AUTH_FACEBOOK_ID/SECRET, CRON_SECRET, RESEND_API_KEY, MAIL_FROM,
-  // MEILISEARCH_HOST, MEILISEARCH_MASTER_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY,
-  // ANTHROPIC_API_KEY, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_R2_BUCKET,
-  // CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_SECRET_ACCESS_KEY,
-  // UNSPLASH_ACCESS_KEY. Xem docs/cloudflare-migration.md.
+  // Secrets RUNTIME đặt ở Dashboard → Worker sciencepedia → Settings →
+  // Variables and secrets (hoặc `npx wrangler secret put <TÊN>`).
+  // LƯU Ý: biến ở Builds → Build variables chỉ dùng lúc build, KHÔNG
+  // tới được runtime — thiếu secret runtime là nguyên nhân trang DB
+  // trống 2026-12-15. Danh sách đầy đủ: docs/cloudflare-migration.md.
+  // CRON_SECRET cố ý CHƯA đặt phía Cloudflare trong dual-run (cổng
+  // CRON_OWNER ở trên vẫn chặn kể cả khi đã đặt).
 }

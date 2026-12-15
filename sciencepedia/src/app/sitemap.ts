@@ -9,6 +9,7 @@ import {
   getUntranslatedSlugs,
 } from "@/server/queries";
 import { getGlossarySlugs } from "@/server/glossary";
+import { fetchSitemapDataOrThrow } from "@/lib/sitemap-fetch";
 import { MODEL_SITEMAP_ENTRIES, TOOL_SITEMAP_ENTRIES } from "@/lib/sitemap-tools";
 import { SERIES } from "@/lib/series";
 
@@ -139,23 +140,19 @@ function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Site
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let articles: Awaited<ReturnType<typeof getPublishedSlugs>> = [];
-  let categories: Awaited<ReturnType<typeof getAllCategories>> = [];
-  let tags: Awaited<ReturnType<typeof getAllTags>> = [];
-  let untranslated = new Set<string>();
-
-  try {
-    [articles, categories, tags, untranslated] = await Promise.all([
-      getPublishedSlugs(),
-      getAllCategories(),
-      getAllTags(),
-      getUntranslatedSlugs(),
-    ]);
-  } catch (error) {
-    // Không có DB lúc build thì vẫn xuất sitemap với các trang tĩnh
-    console.warn("[sitemap] không đọc được dữ liệu:", (error as Error).message);
-    return staticEntries();
-  }
+  // Hỏng CSDL thì ném lỗi (xem src/lib/sitemap-fetch.ts): bản trước xuất
+  // sitemap tĩnh 136/592 URL với 200 khi Cloudflare thiếu secret — máy
+  // tìm kiếm đọc đó là "site đã xoá 456 trang". Ném lỗi để ISR giữ bản
+  // đầy đủ gần nhất, build thì hỏng ồn ào.
+  const [articles, categories, tags, untranslated] =
+    await fetchSitemapDataOrThrow("bài viết/danh mục/tag", () =>
+      Promise.all([
+        getPublishedSlugs(),
+        getAllCategories(),
+        getAllTags(),
+        getUntranslatedSlugs(),
+      ]),
+    );
 
   const modified = (a: { updatedAt: Date; publishedAt: Date | null }) =>
     a.updatedAt ?? a.publishedAt;
@@ -164,12 +161,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     undefined,
   );
 
-  // Try riêng: bảng thuật ngữ hỏng (chưa migrate) không được kéo mất cả phần
-  // bài viết ra khỏi sitemap.
-  const glossary = await getGlossarySlugs().catch((error: Error) => {
-    console.warn("[sitemap] không đọc được thuật ngữ:", error.message);
-    return [];
-  });
+  // Thuật ngữ cũng theo cùng luật: hỏng thì ném, không lặng lẽ bỏ 152 URL
+  // khỏi sitemap. Bảng thuật ngữ đã migrate và đang phục vụ production;
+  // nếu nó hỏng thật thì đó là sự cố cần thấy, không phải cần giấu.
+  const glossary = await fetchSitemapDataOrThrow("thuật ngữ", () =>
+    getGlossarySlugs(),
+  );
   const glossaryLatest = glossary.reduce<Date | undefined>(
     (max, term) => (!max || term.updatedAt > max ? term.updatedAt : max),
     undefined,
