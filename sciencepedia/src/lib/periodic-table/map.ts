@@ -195,9 +195,22 @@ export function clampTransform(t: MapTransform, viewport: MapSize): MapTransform
   };
 }
 
-/** Transform ban đầu: vừa khít chiều ngang, căn giữa phần còn thừa. */
+/**
+ * Sàn chạm của ô khi MỞ bản đồ (MOB-05): ở 640–1023px mức vừa-khít
+ * toàn bảng cho ô ~37–43px, dưới sàn 44px — chạm nhầm nguyên tố kề.
+ * Mở đầu phóng tới ô đúng 44px (bảng tràn khung, kéo/chụm như bản đồ
+ * thật); người dùng vẫn chụm thu về vừa-khít được nếu muốn thấy toàn
+ * bảng — đó là lựa chọn của họ, không phải mặc định.
+ */
+export const MAP_MIN_TOUCH_CELL_PX = 44;
+
+/** Transform ban đầu: vừa khít chiều ngang nhưng ô không dưới sàn chạm. */
 export function initialTransform(viewport: MapSize): MapTransform {
-  return clampTransform({ scale: fitScale(viewport), tx: 0, ty: 0 }, viewport);
+  const scale = Math.max(
+    fitScale(viewport),
+    MAP_MIN_TOUCH_CELL_PX / MAP_TILE_PX,
+  );
+  return clampTransform({ scale, tx: 0, ty: 0 }, viewport);
 }
 
 /**

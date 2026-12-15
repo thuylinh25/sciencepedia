@@ -186,7 +186,7 @@ export function GlossaryTerm({ term, definition, slug, children }: Props) {
           <button
             type="button"
             onClick={openDetails}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-primary-strong outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-sm font-medium text-primary-strong outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {t("viewDetails")}
             <ArrowRight className="size-3.5" aria-hidden />

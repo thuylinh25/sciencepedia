@@ -317,7 +317,7 @@ export async function InteractiveExplore() {
               />
 
               {card.soon && (
-                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-primary backdrop-blur-sm">
+                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-meta font-bold tracking-wide text-primary backdrop-blur-sm">
                   {t("soonBadge")}
                 </span>
               )}
@@ -375,7 +375,7 @@ export async function InteractiveExplore() {
                   {(["metaA", "metaB"] as const).map((key) => (
                     <li
                       key={key}
-                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-md"
+                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-meta text-white/75 backdrop-blur-md"
                     >
                       {t(`cards.${card.id}.${key}`, {
                         count: card.metaCount ?? SKY_MAP_DESTINATIONS,

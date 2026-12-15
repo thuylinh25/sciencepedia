@@ -393,7 +393,7 @@ export function DnaExperience({ type }: { type: CellType }) {
       aria-pressed={on}
       onClick={() => set(!on)}
       className={cn(
-        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium backdrop-blur transition-all",
+        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-meta font-medium backdrop-blur transition-all",
         on
           ? "border-white/50 bg-white/15 text-white"
           : "border-white/15 bg-slate-950/60 text-white/70",
@@ -580,7 +580,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               </button>
             ) : (
               <>
-                <span className="hidden shrink-0 items-center rounded-full border border-amber-300/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-amber-200 md:inline-flex">
+                <span className="hidden shrink-0 items-center rounded-full border border-amber-300/40 bg-amber-400/10 px-2.5 py-1 text-meta font-medium whitespace-nowrap text-amber-200 md:inline-flex">
                   {txt(DNA_UI.exploredCount)} {explored.size}/4{" "}
                   {txt(DNA_UI.explorePoints)}
                 </span>
@@ -720,7 +720,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                       key={label}
                       type="button"
                       onClick={() => applyPreset(dir)}
-                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-[11px]"
+                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
                     >
                       {label}
                     </button>
@@ -728,7 +728,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                   <button
                     type="button"
                     onClick={resetView}
-                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-[11px]"
+                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
                   >
                     ⟲ {t("resetView")}
                   </button>

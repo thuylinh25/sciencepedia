@@ -118,3 +118,28 @@ export function LocaleSwitcher() {
     </DropdownMenu>
   );
 }
+
+/**
+ * Toggle VI/EN gọn trong thanh header dưới `lg` (MOB-08/IA-08): trước
+ * đây ngôn ngữ chỉ nằm trong drawer nên bản EN không có tín hiệu nhìn
+ * thấy được. Một nút duy nhất hiện cả hai mã, mã đang dùng đậm; chạm
+ * là chuyển sang ngôn ngữ còn lại. Drawer vẫn giữ LocaleToggle đầy đủ.
+ */
+export function LocaleCompact() {
+  const t = useTranslations("common");
+  const { locale, pending, switchTo } = useSwitchLocale();
+  const other: Locale = locale === "vi" ? "en" : "vi";
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() => switchTo(other)}
+      aria-label={`${t("language")}: ${LABEL[other]}`}
+      className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-white/20 bg-card/50 px-2.5 text-xs outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
+    >
+      <span className={locale === "vi" ? "font-bold" : "text-muted-foreground"}>VI</span>
+      <span aria-hidden className="text-muted-foreground">|</span>
+      <span className={locale === "en" ? "font-bold" : "text-muted-foreground"}>EN</span>
+    </button>
+  );
+}

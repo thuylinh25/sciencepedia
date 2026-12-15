@@ -202,7 +202,7 @@ export function ChromosomeExperience() {
                 </span>
                 <span
                   className={cn(
-                    "text-center text-[11px] leading-tight",
+                    "text-center text-meta leading-tight",
                     isActive
                       ? "font-bold text-amber-200"
                       : "text-muted-foreground",
@@ -233,7 +233,7 @@ export function ChromosomeExperience() {
         <p className="absolute top-3 right-4 left-4 text-center text-xs leading-relaxed text-white/85 sm:text-sm">
           {txt(level.annotation)}
         </p>
-        <p className="absolute bottom-3 left-4 text-[11px] text-white/70">
+        <p className="absolute bottom-3 left-4 text-meta text-white/70">
           {isNucleosome
             ? txt(CHROMOSOME_UI.realModelTitle)
             : txt(CHROMOSOME_UI.schematicNote)}
@@ -298,7 +298,7 @@ export function ChromosomeExperience() {
               <p className="mt-1 text-xs leading-relaxed font-medium">
                 {txt(f.label)}
               </p>
-              <p className="mt-1.5 text-[11px] text-muted-foreground">
+              <p className="mt-1.5 text-meta text-muted-foreground">
                 {txt(CHROMOSOME_UI.sourceWord)}: {f.source}
               </p>
             </div>

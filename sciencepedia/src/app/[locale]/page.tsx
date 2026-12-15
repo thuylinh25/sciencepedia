@@ -18,6 +18,10 @@ import { SectionHeading } from "@/components/section-heading";
 import { ArticleCard } from "@/components/article/article-card";
 import { CategoryFeatureCard } from "@/components/category/category-feature-card";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
+import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
+import { pick } from "@/lib/i18n-content";
+import { SeriesStrip } from "@/components/home/series-strip";
+import { Section } from "@/components/page-shell";
 
 /**
  * "Bài của hôm nay" đổi theo ngày ở tầng query, nhưng trang chủ được prerender
@@ -52,6 +56,7 @@ export default async function HomePage({
   setRequestLocale(locale);
 
   const t = await getTranslations("home");
+  const tSeries = await getTranslations("series");
   const [featured, categories, dailyPick, popularRaw, categoryCovers] =
     await Promise.all([
       getFeaturedArticles(5),
@@ -93,12 +98,44 @@ export default async function HomePage({
           phục lưới đầy đủ — xem `interactive-explore.tsx`. */}
       <InteractiveExplore />
 
+      {/* IA-03: dải Series gọn ngay sau lưới khám phá — bốn series nổi
+          bật dùng chung dữ liệu footer, thẻ hiện tiến độ/đọc tiếp. */}
+      <Section>
+        <SectionHeading
+          title={t("seriesTitle")}
+          subtitle={t("seriesSubtitle")}
+          href="/series"
+          linkLabel={t("seeAllSeries")}
+        />
+        <SeriesStrip
+          series={FEATURED_SERIES_SLUGS.map((slug) =>
+            SERIES.find((item) => item.slug === slug),
+          )
+            .filter((item) => item !== undefined)
+            .map((item) => ({
+              slug: item.slug,
+              title: pick(locale as Locale, item.title, item.titleEn),
+              description: pick(
+                locale as Locale,
+                item.description,
+                item.descriptionEn,
+              ),
+              coverImage: item.coverImage,
+              articleSlugs: [...item.articleSlugs],
+              articleCountLabel: tSeries("articleCount", {
+                count: item.articleSlugs.length,
+              }),
+              startLabel: tSeries("start"),
+            }))}
+        />
+      </Section>
+
       {/* ---------------------------------------------------- Nổi bật */}
       {heroArticle && (
         /* `id="featured"`: footer trỏ "Bài viết nổi bật" về đúng mục này
            (/#featured) — trước đây không có neo, nên liên kết đó không có
            đích thật nào ngoài trang bài viết vốn xếp theo ngày. */
-        <section id="featured" className="container-page section-gap">
+        <Section id="featured">
           <SectionHeading
             title={t("featured")}
             subtitle={t("featuredSubtitle")}
@@ -128,7 +165,7 @@ export default async function HomePage({
               ))}
             </StaggerGroup>
           )}
-        </section>
+        </Section>
       )}
 
       {/* ------------------------------------------- Khám phá hôm nay */}
@@ -139,7 +176,7 @@ export default async function HomePage({
       />
 
       {/* ---------------------------------------------------- Lĩnh vực */}
-      <section className="container-page section-gap">
+      <Section>
         <SectionHeading
           title={t("browseCategories")}
           subtitle={t("browseCategoriesSubtitle")}
@@ -158,7 +195,7 @@ export default async function HomePage({
             </StaggerItem>
           ))}
         </StaggerGroup>
-      </section>
+      </Section>
 
       {/* Không còn section công cụ chốt trang (audit P2-1, 2026-12-14):
           trang chủ từng giới thiệu công cụ ở BA lớp — thanh hành trình

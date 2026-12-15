@@ -11,6 +11,7 @@ import { articleCardSelect } from "@/server/queries";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleGrid } from "@/components/article/article-grid";
 import { EmptyState } from "@/components/empty-state";
+import { PageShell } from "@/components/page-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function BookmarksPage({
   });
 
   return (
-    <div className="container-page page-pad">
+    <PageShell>
       <SectionHeading as="h1" title={t("myBookmarks")} />
       <ArticleGrid
         articles={bookmarks.map((bookmark) => bookmark.article)}
@@ -61,6 +62,6 @@ export default async function BookmarksPage({
           </EmptyState>
         }
       />
-    </div>
+    </PageShell>
   );
 }

@@ -337,7 +337,7 @@ export function Universe() {
             <h2 className="font-display text-sm font-bold text-white">
               {t("modelName")}
             </h2>
-            <dl className="mt-2 space-y-1 text-[11px]">
+            <dl className="mt-2 space-y-1 text-meta">
               <div className="flex justify-between gap-3">
                 <dt className="text-white/70">{t("fieldRadius")}</dt>
                 <dd className="font-mono text-white/85">480 Mly</dd>
@@ -350,7 +350,7 @@ export function Universe() {
               </div>
             </dl>
 
-            <ul className="mt-3 space-y-1 border-t border-white/10 pt-2 text-[11px]">
+            <ul className="mt-3 space-y-1 border-t border-white/10 pt-2 text-meta">
               {(["supercluster", "cluster", "galaxy"] as const).map((tier) => (
                 <li key={tier} className="flex items-center gap-2">
                   <span
@@ -396,7 +396,7 @@ export function Universe() {
               className="absolute inset-x-4 top-[6.5rem] rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 lg:top-4"
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="text-[11px] text-white/70">
+                <p className="text-meta text-white/70">
                   {t("tourProgress", {
                     step: journey.step + 1,
                     total: UNIVERSE_JOURNEY_STOPS.length,
@@ -418,7 +418,7 @@ export function Universe() {
               <p className="mt-1.5 text-sm leading-relaxed text-white/75">
                 {locale === "en" ? journeyStop.captionEn : journeyStop.caption}
               </p>
-              <p className="mt-2 text-[11px] leading-relaxed text-amber-200/80">
+              <p className="mt-2 text-meta leading-relaxed text-amber-200/80">
                 {t("tourSimulated")}
               </p>
               <div className="mt-2 flex items-center justify-between gap-2">
@@ -726,7 +726,7 @@ export function Universe() {
                     type="button"
                     onClick={() => setUnit(key)}
                     className={cn(
-                      "max-lg:min-h-11 rounded-full px-2 py-0.5 font-mono text-[11px] transition-colors max-lg:min-h-10 max-lg:px-2.5",
+                      "max-lg:min-h-11 rounded-full px-2 py-0.5 font-mono text-meta transition-colors max-lg:min-h-10 max-lg:px-2.5",
                       unit === key
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground",

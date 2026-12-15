@@ -952,7 +952,7 @@ export function HumanAtlas({
           {/* Nói rõ tìm GÌ — để không lẫn với ô tìm bài viết trên header. Chỉ
               hiện từ `sm`; điện thoại chỉ còn icon, tên đầy đủ ở aria-label. */}
           <span className="hidden sm:inline">{t("searchButton")}</span>
-          <kbd className="hidden rounded border px-1.5 text-[10px] text-muted-foreground lg:inline">
+          <kbd className="hidden rounded border px-1.5 text-meta text-muted-foreground lg:inline">
             /
           </kbd>
         </Button>
@@ -1105,7 +1105,11 @@ export function HumanAtlas({
           // giữa trên màn 320×568 đè lên nút "Về bản đồ này". Bảng chi tiết mở thì
           // ẩn hẳn: bảng chiếm nửa dưới, và "Đặt lại" vẫn có ở thanh dưới.
           "atlas-phone:top-[4.25rem] atlas-phone:translate-y-0",
-          detailOpen && "atlas-phone:hidden",
+          /* MOB-10: mở chi tiết KHÔNG ẩn rail camera nữa — rail neo
+             phía trên bảng chi tiết (bảng chiếm nửa dưới), cao tối đa
+             phần còn lại và cuộn được nếu màn thấp. */
+          detailOpen &&
+            "atlas-phone:z-30 atlas-phone:max-h-[calc(48dvh-5rem)] atlas-phone:overflow-y-auto",
           // Xoay ngang: chỉ còn nút tự xoay + đặt lại (xoay tay bằng chạm), vì cột
           // đủ 6 nút chạm tới nút trợ lý AI cố định ở góc dưới phải.
           "atlas-short:top-14 atlas-short:translate-y-0",
@@ -1116,7 +1120,7 @@ export function HumanAtlas({
             key={v.id}
             label={t(`views.${v.key}`)}
             active={state.view === v.id}
-            className="text-[11px] font-semibold atlas-short:hidden"
+            className="text-meta font-semibold atlas-short:hidden"
             disabled={spread > 0.8 && v.id !== "front"}
             onClick={() =>
               setState((s) => ({ ...s, view: v.id, reset: s.reset + 1, rotate: false }))
@@ -1189,7 +1193,7 @@ export function HumanAtlas({
 
       <p
         aria-hidden
-        className="pointer-events-none absolute bottom-[6.75rem] left-1/2 hidden -translate-x-1/2 items-center gap-3 text-[11px] whitespace-nowrap text-muted-foreground atlas-wide:flex"
+        className="pointer-events-none absolute bottom-[6.75rem] left-1/2 hidden -translate-x-1/2 items-center gap-3 text-meta whitespace-nowrap text-muted-foreground atlas-wide:flex"
       >
         <span className="h-px w-6 bg-border" />
         {caption}
@@ -1214,7 +1218,7 @@ export function HumanAtlas({
       >
         <Button
           variant="ghost"
-          className="h-auto flex-col gap-1 px-2 py-1.5 text-[11px] atlas-wide:hidden"
+          className="h-auto flex-col gap-1 px-2 py-1.5 text-meta atlas-wide:hidden"
           onClick={() => openPanel("layers")}
           aria-label={structures.length > 0 ? t("atlasViews.structures.openLabel") : t("openSystems")}
           aria-expanded={panel === "layers"}
@@ -1256,7 +1260,7 @@ export function HumanAtlas({
         </div>
         <Button
           variant="ghost"
-          className="h-auto flex-col gap-1 border-l px-3 py-1.5 text-[11px] atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
+          className="h-auto flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
           onClick={reset}
           aria-label={t("resetLabel")}
         >
@@ -1563,7 +1567,7 @@ function AboutSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-[min(28rem,100vw)] overflow-y-auto p-6 pt-12 sm:max-w-md">
-        <p className="text-[11px] font-semibold text-muted-foreground">
+        <p className="text-meta font-semibold text-muted-foreground">
           {t("aboutSheet.eyebrow")}
         </p>
         <SheetTitle className="font-display text-2xl font-bold tracking-tight">
@@ -1630,7 +1634,7 @@ function SourceBlock({
 }) {
   return (
     <section>
-      <h3 className="text-[11px] font-semibold text-muted-foreground">
+      <h3 className="text-meta font-semibold text-muted-foreground">
         {heading}
       </h3>
       {name && <p className="mt-1 font-medium text-foreground">{name}</p>}

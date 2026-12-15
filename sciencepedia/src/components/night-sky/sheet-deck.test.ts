@@ -37,9 +37,9 @@ test("sheet night-sky: hai nấc người dùng peek/expanded, full là trạng 
     src.includes('"max-lg:h-[7.25rem]"'),
     "peek 7.25rem: tay cầm + tiêu đề + hàng sàn thời gian",
   );
-  assert.ok(src.includes('"max-lg:h-[55dvh]"'), "expanded cao 55dvh");
+  assert.ok(src.includes('"max-lg:h-[min(55dvh,20rem)]"'), "expanded cao 55dvh");
   assert.ok(
-    src.includes('"max-lg:h-[88dvh]"'),
+    src.includes('"max-lg:h-[min(88dvh,24rem)]"'),
     "full 88dvh vẫn còn cho trạng thái nội dung",
   );
 });

@@ -152,7 +152,7 @@ function DualPanel({
         <div className="font-display text-2xl font-bold text-white sm:text-[28px]">
           {name}
         </div>
-        <div className="mt-0.5 text-[13.5px] text-slate-300/90">
+        <div className="mt-0.5 text-panel text-slate-300/90">
           {locale === "en" ? stop.captionEn : stop.caption}
         </div>
         <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[15px] font-extrabold text-white">
@@ -175,14 +175,14 @@ function DualSpine({ state }: { state: DualState }) {
     <div className="relative flex items-center gap-3.5 border-x border-white/10 bg-gradient-to-b from-[#0B142E] to-[#070E24] px-4 py-2.5 lg:flex-col lg:border-x-0 lg:border-y lg:px-1 lg:py-3.5">
       <div className="flex items-center gap-2.5 lg:flex-col lg:gap-1.5 lg:text-center">
         <HumanFigure className="h-9 w-5 lg:h-[52px] lg:w-[30px]" />
-        <div className="text-xs leading-tight font-bold text-amber-100 lg:text-[11px]">
+        <div className="text-xs leading-tight font-bold text-amber-100 lg:text-meta">
           {t("humanAnchor")}
           <small className="block font-medium text-slate-400">
             {t("humanStart")}
           </small>
         </div>
       </div>
-      <div className="ml-auto text-right text-[11px] leading-snug text-slate-400 lg:hidden">
+      <div className="ml-auto text-right text-meta leading-snug text-slate-400 lg:hidden">
         {t.rich("scaleNote", {
           top: () => <PowerOfTen exp={27} />,
           bottom: () => <PowerOfTen exp={-18} />,
@@ -194,7 +194,7 @@ function DualSpine({ state }: { state: DualState }) {
         {ticks.map((exp) => (
           <div
             key={exp}
-            className="absolute right-0 left-0 flex -translate-y-1/2 items-center text-[11px] font-semibold text-slate-500"
+            className="absolute right-0 left-0 flex -translate-y-1/2 items-center text-meta font-semibold text-slate-500"
             style={{ top: `${pct(exp)}%` }}
           >
             <i className="mx-auto h-[1.5px] w-[7px] bg-white/35" />
@@ -347,7 +347,7 @@ function StopChips({
               aria-label={t("jumpTo", { name })}
               aria-current={isNow ? "true" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-panel font-semibold transition-colors",
                 stop.limit &&
                   "border-dashed border-amber-500/60 text-amber-700 dark:text-amber-200",
                 isNow && isOut && "border-violet-500/70 bg-violet-500/20 text-foreground",
@@ -714,7 +714,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
           <button
             type="button"
             onClick={restart}
-            className="inline-flex min-h-11 items-center rounded-xl border bg-muted/50 px-3.5 text-[13px] font-semibold transition-colors hover:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-xl border bg-muted/50 px-3.5 text-panel font-semibold transition-colors hover:bg-muted"
           >
             {t("restart")}
           </button>
@@ -776,7 +776,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
             type="button"
             onClick={() => setShowAdvanced((v) => !v)}
             aria-expanded={showAdvanced}
-            className="inline-flex min-h-11 items-center text-[13px] font-semibold text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center text-panel font-semibold text-muted-foreground hover:text-foreground"
           >
             {t("advanced")} {showAdvanced ? "▴" : "▾"}
           </button>
@@ -815,7 +815,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
           <p className="pb-2 text-xs leading-relaxed text-muted-foreground">
             {mode === "sync" ? t("syncNote") : t("independentNote")}
           </p>
-          <div className="grid grid-cols-1 gap-2 pb-2 text-[13px] leading-relaxed text-muted-foreground sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 pb-2 text-panel leading-relaxed text-muted-foreground sm:grid-cols-2">
             <p>
               {t.rich("flagOut", {
                 span: spanText(OUT_SPAN),
@@ -872,7 +872,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
         </p>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-2 text-[12.5px] leading-relaxed text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-2 text-panel leading-relaxed text-muted-foreground">
         <span className="min-w-[240px] flex-1">{t("footNote")}</span>
         <button
           type="button"

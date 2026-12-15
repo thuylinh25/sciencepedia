@@ -198,7 +198,7 @@ export function VisiblePanel({
         className="flex cursor-pointer items-start justify-between gap-2.5"
         onClick={toggleTonightOpen}
       >
-        <h2 className="text-[13px] font-semibold tracking-[0.08em] uppercase">
+        <h2 className="text-panel font-semibold tracking-[0.08em] uppercase">
           <button
             type="button"
             onClick={(event) => {
@@ -229,7 +229,7 @@ export function VisiblePanel({
           </button>
         </h2>
         {feed && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap text-slate-100">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-label font-semibold whitespace-nowrap text-slate-100">
             <span
               aria-hidden
               className="size-[13px] rounded-full"
@@ -266,7 +266,7 @@ export function VisiblePanel({
       )}
 
       {subLine && (
-        <p className="mt-2 text-[12.5px] leading-relaxed text-slate-300/90">
+        <p className="mt-2 text-panel leading-relaxed text-slate-300/90">
           {subLine}
         </p>
       )}
@@ -298,10 +298,10 @@ export function VisiblePanel({
           lối vào thường trực như nút tour. */}
       {learnPath && onOpenLearn && (
         <div className="mt-3 rounded-[14px] border border-stage-violet/35 bg-stage-violet/7 p-[11px]">
-          <div className="flex items-center gap-2 text-[13px] font-bold text-stage-violet-fg">
+          <div className="flex items-center gap-2 text-panel font-bold text-stage-violet-fg">
             <GraduationCap className="size-4 shrink-0" aria-hidden />
             {t("learnPathTitle")}
-            <span className="ml-auto text-[11.5px] font-semibold text-slate-300">
+            <span className="ml-auto text-label font-semibold text-slate-300">
               {t("learnProgress", {
                 done: learnPath.done,
                 total: learnPath.total,
@@ -323,10 +323,10 @@ export function VisiblePanel({
               className="mt-2.5 flex min-h-11 w-full items-center gap-2.5 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-left transition-colors hover:bg-[rgba(4,8,20,0.65)]"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-slate-50">
+                <span className="block truncate text-panel font-semibold text-slate-50">
                   {learnPath.nextLabel}
                 </span>
-                <span className="block truncate text-[11.5px] text-slate-400">
+                <span className="block truncate text-label text-slate-400">
                   {learnPath.nextGoodTonight
                     ? t("learnTonightBadge")
                     : t("learnPathNext")}
@@ -340,7 +340,7 @@ export function VisiblePanel({
             <button
               type="button"
               onClick={() => onOpenLearn()}
-              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-[13px] font-semibold text-slate-100 transition-colors hover:bg-[rgba(4,8,20,0.65)]"
+              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-panel font-semibold text-slate-100 transition-colors hover:bg-[rgba(4,8,20,0.65)]"
             >
               {t("learnNotebook")}
             </button>
@@ -364,7 +364,7 @@ export function VisiblePanel({
             {/* Dòng phụ của nút tour chỉ hiện khi thẻ đang xổ — thu
                 gọn thì chỉ còn nút bấm. */}
             <CollapsibleRegion open={tonightOpen} settled={tonightSettled}>
-              <p className="mt-2 text-center text-[11.5px] leading-relaxed text-[#D8C98F]">
+              <p className="mt-2 text-center text-label leading-relaxed text-[#D8C98F]">
                 {tonightMode
                   ? t("feedTourPreviewMeta", {
                       count: tour.objectBodies.length,
@@ -561,7 +561,7 @@ function FeedRow({
             {visibilityLabel}
           </span>
         </div>
-        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-400">
+        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-label text-slate-400">
           <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-px text-[10.5px] font-semibold text-slate-200">
             {equipmentLabel}
           </span>

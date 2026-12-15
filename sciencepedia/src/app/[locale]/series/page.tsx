@@ -15,6 +15,9 @@ import { JsonLd } from "@/components/json-ld";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { SeriesCardGrid } from "@/components/series/series-client";
 import { OrganizationNote } from "@/components/organization-note";
+import { ContinueLearning } from "@/components/continue-learning";
+import { PageShell } from "@/components/page-shell";
+import { MICRO_MODELS } from "@/lib/micro-world";
 
 export const revalidate = 600;
 
@@ -73,7 +76,7 @@ export default async function SeriesIndexPage({
   })).filter((card) => card.articleSlugs.length > 0);
 
   return (
-    <div className="container-page page-pad">
+    <PageShell>
       <JsonLd
         data={collectionPageJsonLd({
           name: t("title"),
@@ -119,7 +122,24 @@ export default async function SeriesIndexPage({
         ]}
       />
 
+      {/* IA-04: đang học dở ở đầu trang lộ trình. */}
+      <div className="mb-8">
+        <ContinueLearning
+          hideWhenEmpty
+          microTotal={MICRO_MODELS.length}
+          series={cards.map((card) => ({
+            slug: card.slug,
+            title: card.title,
+            articleSlugs: card.articleSlugs,
+          }))}
+        />
+      </div>
+
       <SeriesCardGrid series={cards} />
-    </div>
+
+      <p className="mt-8 text-xs text-muted-foreground">
+        {t("progressStorageNote")}
+      </p>
+    </PageShell>
   );
 }

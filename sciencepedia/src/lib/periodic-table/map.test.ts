@@ -18,6 +18,8 @@ import {
   rowTop,
   visibleColumnRange,
   MAP_MAX_ZOOM,
+  MAP_MIN_TOUCH_CELL_PX,
+  MAP_TILE_PX,
 } from "./map";
 
 const VIEW = { width: 700, height: 500 };
@@ -169,19 +171,34 @@ test("panToReveal: ô ngoài khung được kéo vào, ô đã thấy thì giữ
   assert.ok(right <= VIEW.width + 1e-9, `right=${right}`);
 });
 
-test("minimapViewportRect: transform ban đầu thấy toàn bộ chiều ngang", () => {
+test("minimapViewportRect: transform ban đầu neo trái, khung hẹp hơn toàn bảng (MOB-05)", () => {
   const t = initialTransform(VIEW);
   const r = minimapViewportRect(t, VIEW);
   assert.equal(r.leftPct, 0);
-  assert.ok(Math.abs(r.widthPct - 100) < 1e-9);
+  assert.ok(r.widthPct < 100, "ô mở đầu ≥44px nên bảng tràn khung ở 700px");
   assert.ok(r.topPct >= 0 && r.topPct + r.heightPct <= 100 + 1e-9);
 });
 
-test("visibleColumnRange: ở mức vừa khít thấy đủ nhóm 1–18", () => {
+test("visibleColumnRange: mở đầu thấy từ nhóm 1, chưa hết 18 ở khung hẹp (MOB-05)", () => {
   const t = initialTransform(VIEW);
-  assert.deepEqual(visibleColumnRange(t, VIEW), { from: 1, to: 18 });
-  const zoomed = centerOnPoint({ x: 30, y: 30 }, fitScale(VIEW) * 2, VIEW);
-  const range = visibleColumnRange(zoomed, VIEW);
+  const range = visibleColumnRange(t, VIEW);
   assert.equal(range.from, 1);
   assert.ok(range.to < 18, `to=${range.to}`);
+  const zoomed = centerOnPoint({ x: 30, y: 30 }, fitScale(VIEW) * 2, VIEW);
+  const zoomedRange = visibleColumnRange(zoomed, VIEW);
+  assert.equal(zoomedRange.from, 1);
+  assert.ok(zoomedRange.to < 18, `to=${zoomedRange.to}`);
+});
+
+test("initialTransform: ô mở đầu không dưới sàn chạm 44px ở 640–1023 (MOB-05)", () => {
+  for (const width of [600, 704, 844, 960]) {
+    const t = initialTransform({ width, height: 500 });
+    assert.ok(
+      MAP_TILE_PX * t.scale >= MAP_MIN_TOUCH_CELL_PX - 1e-9,
+      `width=${width} cell=${MAP_TILE_PX * t.scale}`,
+    );
+  }
+  // Khung đủ rộng thì vẫn vừa khít toàn bảng như cũ.
+  const wide = initialTransform({ width: 1184, height: 600 });
+  assert.ok(Math.abs(wide.scale - fitScale({ width: 1184, height: 600 })) < 1e-9);
 });

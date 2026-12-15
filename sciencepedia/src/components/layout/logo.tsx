@@ -86,7 +86,7 @@ export function Logo({
             chức năng. */}
         <span
           className={cn(
-            "hidden text-[10px] font-medium sm:block",
+            "hidden text-meta font-medium sm:block",
             tone === "onDark" ? "text-white/70" : "text-muted-foreground",
           )}
         >

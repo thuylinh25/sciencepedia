@@ -330,7 +330,7 @@ export function MilkyWay() {
               data-chrome
               className="absolute top-4 right-[4.75rem] left-4 rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-xl sm:right-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"
             >
-              <p className="text-[11px] text-white/70">
+              <p className="text-meta text-white/70">
                 {t("tourProgress", {
                   step: tourStep + 1,
                   total: TOUR_STOPS.length,

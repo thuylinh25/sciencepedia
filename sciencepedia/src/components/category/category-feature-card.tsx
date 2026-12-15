@@ -68,14 +68,13 @@ export async function CategoryFeatureCard({
       : category.description;
 
   return (
-    <Link
-      href={`/categories/${category.slug}`}
+    <div
       className={cn(
         // Hover phải nói rõ "bấm được": đây là lối điều hướng chính vào từng
         // lĩnh vực. Nâng 6px, viền sáng lên, bóng dày hơn — ba tín hiệu cùng
         // lúc vì trên nền tối thì riêng bóng gần như vô hình.
         // Tường minh như ArticleCard, không `transition-all` (gate 10a).
-        "group relative flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "group relative flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl focus-within:ring-[3px] focus-within:ring-ring/50",
         className,
       )}
     >
@@ -122,7 +121,12 @@ export async function CategoryFeatureCard({
         </span>
 
         <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
-          {name}
+          <Link
+            href={`/categories/${category.slug}`}
+            className="after:absolute after:inset-0"
+          >
+            {name}
+          </Link>
         </h3>
 
         {/* Khối mô tả cao cố định hai dòng, kể cả khi mô tả chỉ có một dòng
@@ -143,6 +147,6 @@ export async function CategoryFeatureCard({
           <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>
-    </Link>
+    </div>
   );
 }

@@ -280,7 +280,7 @@ export function ReactionLab() {
           </small>
         </div>
         <span className="flex-1" />
-        <span className="inline-flex min-h-10 items-center rounded-full bg-cyan-400 px-3.5 text-[12.5px] font-semibold text-cyan-950">
+        <span className="inline-flex min-h-10 items-center rounded-full bg-cyan-400 px-3.5 text-panel font-semibold text-cyan-950">
           {t("lessonChip")}: {L(REACTION_CONTENT[lessonId].name)}
         </span>
       </div>
@@ -463,7 +463,7 @@ function Catalogue({
         >
           {REACTION_GROUPS.map((group) => (
             <div key={group} className="contents">
-              <h4 className="flex flex-none items-center px-2.5 text-meta font-bold uppercase tracking-widest text-slate-500 lg:pb-1 lg:pt-2.5">
+              <h4 className="flex flex-none items-center px-2.5 text-label font-bold uppercase tracking-widest text-slate-500 lg:pb-1 lg:pt-2.5">
                 {t(GROUP_LABEL_KEYS[group])}
               </h4>
               {REACTIONS.filter((r) => r.group === group).map((reaction) => {
@@ -479,7 +479,7 @@ function Catalogue({
                     onClick={() => onStartLesson(reaction.id)}
                     title={t("startLesson")}
                     className={cn(
-                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-300 transition-colors lg:min-h-10 lg:flex-none",
+                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-panel text-slate-300 transition-colors lg:min-h-10 lg:flex-none",
                       active
                         ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                         : "border border-transparent hover:bg-white/5 hover:text-white",
@@ -626,7 +626,7 @@ function LessonPanelBody({
       {step === 0 && (
         <p className="mt-1 text-xs text-slate-400">{L(reactionContent.tagline)}</p>
       )}
-      <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+      <p className="mt-2.5 text-panel leading-relaxed text-slate-200">
         {L(content.body)}
       </p>
       {step === 1 && (
@@ -637,7 +637,7 @@ function LessonPanelBody({
             return (
               <p
                 key={symbol}
-                className="rounded-lg border-l-[3px] border-amber-300 bg-amber-300/[.07] px-3 py-2 text-[12.5px] text-amber-100"
+                className="rounded-lg border-l-[3px] border-amber-300 bg-amber-300/[.07] px-3 py-2 text-panel text-amber-100"
               >
                 {t("valenceLine", {
                   symbol,
@@ -655,19 +655,19 @@ function LessonPanelBody({
         </div>
       )}
       {depth !== "simple" && (
-        <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-[12.5px] leading-relaxed text-cyan-50">
+        <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
           {L(content.detail)}
         </div>
       )}
       {isLast && (
         <>
-          <h3 className="mt-4 text-[13px] font-bold text-slate-100">
+          <h3 className="mt-4 text-panel font-bold text-slate-100">
             {t("whyHeading")}
           </h3>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-200">
+          <p className="mt-1.5 text-panel leading-relaxed text-slate-200">
             {L(reactionContent.why[depth])}
           </p>
-          <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-[12.5px] leading-relaxed text-cyan-50">
+          <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
             <strong className="mb-0.5 block text-cyan-100">
               {t("factHeading")}
             </strong>
@@ -681,7 +681,7 @@ function LessonPanelBody({
           variant="stage-ghost"
           disabled={step === 0}
           onClick={() => onStepChange(step - 1)}
-          className="min-h-11 flex-1 rounded-xl border border-white/15 px-3 text-[13px] font-semibold whitespace-normal text-slate-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35"
+          className="min-h-11 flex-1 rounded-xl border border-white/15 px-3 text-panel font-semibold whitespace-normal text-slate-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35"
         >
           ← {t("prevStep")}
         </Button>
@@ -690,7 +690,7 @@ function LessonPanelBody({
             type="button"
             variant="stage"
             onClick={onLessonReplay}
-            className="min-h-11 flex-1 gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-[13.5px] font-bold whitespace-normal text-amber-950 hover:bg-transparent"
+            className="min-h-11 flex-1 gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-3 text-panel font-bold whitespace-normal text-amber-950 hover:bg-transparent"
           >
             <Play className="size-4" />
             {t("replay")}
@@ -700,7 +700,7 @@ function LessonPanelBody({
             type="button"
             variant="stage"
             onClick={() => onStepChange(step + 1)}
-            className="min-h-11 flex-[1.5] rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-2 text-[13px] font-bold text-amber-950 hover:bg-transparent"
+            className="min-h-11 flex-[1.5] rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-2 text-panel font-bold text-amber-950 hover:bg-transparent"
           >
             {t("nextStep")} · {L(steps[step + 1].title)} →
           </Button>

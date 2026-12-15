@@ -94,7 +94,7 @@ export async function Pagination({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("pagination")}
       className={cn(
         "flex flex-wrap items-center justify-center gap-2 sm:gap-3",
         className,

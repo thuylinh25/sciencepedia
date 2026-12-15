@@ -81,7 +81,7 @@ export function ZoomModes() {
           aria-pressed={mode === value}
           onClick={() => switchMode(value)}
           className={cn(
-            "inline-flex h-11 items-center rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors sm:px-4",
+            "inline-flex h-11 items-center rounded-full px-3.5 text-panel font-semibold whitespace-nowrap transition-colors sm:px-4",
             mode === value
               ? "bg-white text-slate-900"
               : "text-white/75 hover:bg-white/10 hover:text-white",

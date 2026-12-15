@@ -186,7 +186,7 @@ export function PeriodicTableExplorer() {
                 aria-pressed={active}
                 onClick={() => setCategory(active ? "" : cat)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-all duration-200",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-all duration-200 lg:min-h-9",
                   "hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none",
                   active && "ring-2 ring-white/80",
                 )}
@@ -255,7 +255,7 @@ export function PeriodicTableExplorer() {
               </span>
             ))}
             {compare.length >= 3 && (
-              <span className="text-[11px] text-muted-foreground">{t("compare.max")}</span>
+              <span className="text-meta text-muted-foreground">{t("compare.max")}</span>
             )}
           </div>
           <Button

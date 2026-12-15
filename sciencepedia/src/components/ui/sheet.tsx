@@ -4,6 +4,7 @@ import * as React from "react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const Sheet = SheetPrimitive.Root;
 const SheetTrigger = SheetPrimitive.Trigger;
@@ -34,6 +35,7 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
 }) {
+  const t = useTranslations("common");
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -61,9 +63,9 @@ function SheetContent({
         {/* `focus-visible:outline-none` mà không có ring thay thế nghĩa là nút
             đóng của drawer di động hoàn toàn không có dấu hiệu focus — người
             dùng bàn phím tab tới đây thì mất dấu con trỏ. */}
-        <SheetPrimitive.Close className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 rounded-full p-1.5 opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
+        <SheetPrimitive.Close className="absolute top-[calc(0.5rem+env(safe-area-inset-top))] right-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full p-2.5 opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
           <XIcon className="size-5" />
-          <span className="sr-only">Đóng</span>
+          <span className="sr-only">{t("close")}</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>

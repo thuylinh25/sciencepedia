@@ -44,7 +44,7 @@ export function ShellDiagram({
           y={cx}
           textAnchor="middle"
           dominantBaseline="central"
-          className="fill-white text-[11px] font-bold"
+          className="fill-white text-meta font-bold"
         >
           {element.symbol}
         </text>

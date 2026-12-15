@@ -165,7 +165,7 @@ export function ModelStageFrame({
               {title}
             </span>
             {scaleLabel ? (
-              <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/85">
+              <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-meta font-medium text-white/85">
                 {scaleLabel}
               </span>
             ) : null}
@@ -180,7 +180,7 @@ export function ModelStageFrame({
           mờ đi nhưng SourceNote ở lại — vùng trống của lớp bọc không
           được chặn chạm lên cảnh. Con của nó tự bật lại. */}
       {!panelHidden && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[58dvh] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
+        <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[min(58dvh,22rem)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
           <button
             data-chrome
             type="button"

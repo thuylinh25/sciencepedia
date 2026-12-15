@@ -57,7 +57,7 @@ export function StoriesSection({
                 >
                   {el.symbol}
                 </span>
-                <span className="rounded-full border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                <span className="rounded-full border px-2.5 py-1 text-meta font-semibold text-muted-foreground">
                   {story.year}
                 </span>
               </div>
@@ -67,7 +67,7 @@ export function StoriesSection({
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {locale === "en" ? story.bodyEn : story.bodyVi}
               </p>
-              <p className="mt-auto flex items-start gap-2 border-t pt-3 text-[13px] leading-relaxed">
+              <p className="mt-auto flex items-start gap-2 border-t pt-3 text-panel leading-relaxed">
                 <Lightbulb className="mt-0.5 size-4 flex-none text-amber-400" aria-hidden />
                 <span>
                   <span className="font-medium text-amber-500 dark:text-amber-300">

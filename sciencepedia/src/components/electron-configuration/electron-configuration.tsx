@@ -201,7 +201,7 @@ export function ElectronConfiguration({
               className="relative grid size-11 flex-none place-items-center rounded-[10px] text-xl font-extrabold text-[#1A0E02]"
               style={{ backgroundColor: categoryColor }}
             >
-              <span className="absolute top-0.5 left-1.5 text-[11px] leading-none font-bold">
+              <span className="absolute top-0.5 left-1.5 text-meta leading-none font-bold">
                 {element.number}
               </span>
               {element.symbol}
@@ -273,7 +273,7 @@ export function ElectronConfiguration({
                   symbol: element.symbol,
                 })}
               </h2>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
+              <p className="mt-0.5 text-panel text-muted-foreground">
                 {t(view === "atom" ? "atomSub" : "diagramSub")}
               </p>
             </div>
@@ -398,14 +398,14 @@ export function ElectronConfiguration({
                       </div>
                     ))}
                   </div>
-                  <div className="text-[13px] whitespace-nowrap text-muted-foreground max-sm:hidden">
+                  <div className="text-panel whitespace-nowrap text-muted-foreground max-sm:hidden">
                     {here === sub.capacity
                       ? t("electronsFull", { count: here })
                       : t("electronsCount", { count: here })}
                     {here < electrons ? ` / ${electrons}` : ""}
                   </div>
                   {inversionTarget && (
-                    <span className="rounded-full border border-cyan-500/40 bg-cyan-500/5 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-cyan-700 dark:text-cyan-200 max-sm:ml-12">
+                    <span className="rounded-full border border-cyan-500/40 bg-cyan-500/5 px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap text-cyan-700 dark:text-cyan-200 max-sm:ml-12">
                       {t("fillsBefore", {
                         first: sub.id,
                         second: inversionTarget.subshell.id,
@@ -413,7 +413,7 @@ export function ElectronConfiguration({
                     </span>
                   )}
                   {isLastRow && complete && (
-                    <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#1A1602] max-sm:ml-12">
+                    <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap text-[#1A1602] max-sm:ml-12">
                       {t("lastElectronHere", { n: z })}
                     </span>
                   )}
@@ -429,7 +429,7 @@ export function ElectronConfiguration({
                 className="text-xl font-extrabold tracking-wide break-words sm:text-2xl"
               />
               {info.predicted && (
-                <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2.5 py-0.5 text-meta font-bold text-amber-700 dark:text-amber-300">
                   {t("predictedBadge")}
                 </span>
               )}
@@ -519,7 +519,7 @@ export function ElectronConfiguration({
             >
               {t("stepForward")} ›
             </button>
-            <div className="ml-auto text-[13px] text-muted-foreground max-sm:ml-0 max-sm:basis-full">
+            <div className="ml-auto text-panel text-muted-foreground max-sm:ml-0 max-sm:basis-full">
               {t("progress", { placed, total: z })}
             </div>
           </div>
@@ -555,7 +555,7 @@ export function ElectronConfiguration({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold">{t(titleKey)}</h3>
-                  <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 text-panel leading-relaxed text-muted-foreground">
                     {t(textKey)}
                   </p>
                 </div>
@@ -565,10 +565,10 @@ export function ElectronConfiguration({
 
           {info.isException && (
             <section className="rounded-2xl border border-amber-400/45 bg-amber-400/5 p-4">
-              <h3 className="text-[13px] font-bold tracking-wide text-amber-700 uppercase dark:text-amber-200">
+              <h3 className="text-panel font-bold tracking-wide text-amber-700 uppercase dark:text-amber-200">
                 ⚠ {t("exceptionTitle")}
               </h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/85">
+              <p className="mt-1.5 text-panel leading-relaxed text-foreground/85">
                 {t.rich("exceptionBody", {
                   name: elementName(element, locale),
                   symbol: element.symbol,
@@ -592,7 +592,7 @@ export function ElectronConfiguration({
         </div>
       </div>
 
-      <footer className="mt-5 flex flex-wrap items-start gap-x-5 gap-y-2 rounded-2xl border bg-card p-4 text-[13px] leading-relaxed text-muted-foreground sm:p-5">
+      <footer className="mt-5 flex flex-wrap items-start gap-x-5 gap-y-2 rounded-2xl border bg-card p-4 text-panel leading-relaxed text-muted-foreground sm:p-5">
         <Link
           href="/periodic-table"
           className="flex-none pt-px font-semibold whitespace-nowrap text-cyan-700 hover:underline dark:text-cyan-200"
@@ -624,7 +624,7 @@ export function ElectronConfiguration({
                   setPickerOpen(false);
                 }}
                 className={cn(
-                  "grid aspect-square place-items-center rounded-[4px] border text-[11px] font-bold transition hover:brightness-150",
+                  "grid aspect-square place-items-center rounded-[4px] border text-meta font-bold transition hover:brightness-150",
                   e.number === z &&
                     "ring-2 ring-amber-300 ring-offset-1 ring-offset-background",
                 )}

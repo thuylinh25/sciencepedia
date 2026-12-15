@@ -43,7 +43,7 @@ function Chip({
       data-selected={selected || undefined}
       aria-pressed={selected}
       className={cn(
-        "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all max-lg:min-h-11",
+        "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all max-lg:min-h-11 disabled:pointer-events-none disabled:opacity-50",
         tone === "stage"
           ? selected
             ? "border-stage-accent bg-stage-accent/15 text-white"

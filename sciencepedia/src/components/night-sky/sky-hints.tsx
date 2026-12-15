@@ -67,10 +67,10 @@ export function SkyHints({
           type="button"
           onClick={onNext}
           aria-label={t("hintNext")}
-          className="min-w-0 text-left text-xs leading-snug font-medium sm:text-[12.5px]"
+          className="min-w-0 text-left text-xs leading-snug font-medium sm:text-panel"
         >
           {text}
-          <span className="ml-2 text-[11px] font-semibold whitespace-nowrap text-amber-100/50 tabular-nums">
+          <span className="ml-2 text-meta font-semibold whitespace-nowrap text-amber-100/50 tabular-nums">
             {t("hintStep", {
               current: stepIndex + 1,
               total: SKY_HINT_ORDER.length,

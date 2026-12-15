@@ -63,10 +63,20 @@ Cùng lý do, breadcrumb dùng chấm màu thay vì lấy màu CSDL làm màu ch
 Nếu muốn lấy lại mã màu theo lĩnh vực: phải kiểm contrast **ngay tại ô chọn màu
 trong admin**, không phải ở chỗ hiển thị.
 
-**Vùng chạm 40px trên header.** Chuẩn nội bộ là 44px (AAA) và pagination đã theo
-chuẩn đó. Riêng nút icon trên header giữ 40px vì ngân sách bề ngang header đã căn
-rất sát ở 390px — xem comment trong `site-header.tsx`. 40px vẫn vượt xa ngưỡng AA
-(2.5.8 yêu cầu 24px). Đây là ngoại lệ có chủ ý, không phải sót.
+**Phạm vi sàn chạm 44px (A11Y-09/INT-01, kiểm toán UX 2026-12-15).** Sàn
+44px áp cho mọi mục tiêu chạm dưới `lg`, và cho điều hướng chính ở mọi bề
+ngang (nav header, mục lục bài, link footer, link thẻ series — đã nâng
+lên 44px cả desktop). Ngoại lệ mật độ desktop còn lại, có chủ ý: nút
+`sm`/`icon-sm` 32px, chip ~30px, select `sm` 32px từ `lg` — đều vượt
+sàn AA 24px (2.5.8), chỉ dùng với chuột/bàn phím trong panel dày đặc.
+Nút đóng dialog/sheet và tab trigger là 44px ở mọi bề ngang.
+
+**Quy ước link thẻ (CONT-01) + Card (DS-03).** Một link chính ở tiêu đề
++ stretched-link phủ thẻ, hành động phụ là link riêng trên lớp phủ;
+`ui/Card` có ba variant `media`/`panel`/`stage` theo mẫu thật. Nhịp
+trang qua `PageShell`/`Section` (DS-04) dùng token `--space-page` /
+`--space-section`. Thang chữ thêm bậc `text-panel` 13px (DS-05); cỡ
+lưng chừng 11–13,5px viết tay bị test sàn chữ chặn.
 
 ---
 

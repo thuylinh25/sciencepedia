@@ -215,13 +215,13 @@ function MicroModelRow({
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-sm font-semibold">{name}</span>
           <span
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
+            className="rounded-full px-2 py-0.5 text-meta font-medium text-white"
             style={{ backgroundColor: `${model.color}cc` }}
           >
             {scale}
           </span>
           {!live && (
-            <span className="text-[11px] font-medium text-muted-foreground">
+            <span className="text-meta font-medium text-muted-foreground">
               {soonLabel}
             </span>
           )}

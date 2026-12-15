@@ -236,14 +236,14 @@ export function ScaleTrack() {
                       "mt-1.5 leading-tight transition-all duration-300",
                       isActive
                         ? "text-sm font-extrabold text-white"
-                        : "text-[12.5px] font-semibold text-white/80",
+                        : "text-panel font-semibold text-white/80",
                     )}
                   >
                     {t(`nodes.${node.id}.name`)}
                   </span>
                   <span
                     className={cn(
-                      "mt-0.5 text-[11px] transition-colors duration-300",
+                      "mt-0.5 text-meta transition-colors duration-300",
                       isActive
                         ? "font-semibold text-white"
                         : "text-white/70",
@@ -281,7 +281,7 @@ export function ScaleTrack() {
           trong DOM, không aria-live — tránh trình đọc màn hình đọc
           liên tục khi vuốt. */}
       <div className="mt-3">
-        <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
+        <div className="flex items-baseline justify-between gap-3 text-panel">
           <p className="text-muted-foreground">
             <span className="font-bold text-white">
               {t("card.position", {
