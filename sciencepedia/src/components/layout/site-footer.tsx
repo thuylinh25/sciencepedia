@@ -148,7 +148,7 @@ export async function SiteFooter() {
      `contrast-floor.test.ts`). Dấu hiệu hover là đổi màu sang vàng
      `primary-strong`, không gạch chân. */
   const linkClass =
-    "flex min-h-11 items-center gap-2.5 text-sm text-foreground/75 transition-colors hover:text-primary-strong lg:min-h-9";
+    "flex min-h-11 items-center gap-2.5 text-sm text-foreground/75 transition-colors hover:text-primary-strong";
 
   const headingIconClass = "size-4 shrink-0 text-primary-strong/70";
 
@@ -209,7 +209,7 @@ export async function SiteFooter() {
                 đầy đủ để đọc/chép được, không viên thuốc, không nền. */}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/75 transition-colors hover:text-primary-strong lg:min-h-8"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/75 transition-colors hover:text-primary-strong"
             >
               <Mail
                 className="size-4 shrink-0 text-primary-strong/70"

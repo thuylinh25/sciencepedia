@@ -113,7 +113,7 @@ export function DnaPanel({
                     <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-400" />
                     <div>
                       <p className="leading-relaxed">{txt(fact.text)}</p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
                         {t("sourceLabel")}: {fact.source}
                       </p>
                     </div>
@@ -180,7 +180,7 @@ export function DnaPanel({
                       <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
                         {txt(info.note)}
                       </span>
-                      <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-background/60 px-2 py-0.5 text-[11px] font-medium">
+                      <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-background/60 px-2 py-0.5 text-meta font-medium">
                         {letter} ↔ {pairPartnerLetter(letter)} ·{" "}
                         {letter === "A" || letter === "T" ? 2 : 3} {txt(DNA_UI.hbondRule)}
                       </span>
@@ -265,7 +265,7 @@ export function DnaPanel({
                       </span>
                     </div>
                   ))}
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-meta text-muted-foreground">
                     {DNA_SEQUENCE} · {"5'→3'"}
                   </p>
                 </div>

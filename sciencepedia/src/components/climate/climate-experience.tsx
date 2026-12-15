@@ -223,7 +223,7 @@ export function ClimateExperience() {
             type="button"
             onClick={() => setSourcesOpen(true)}
             aria-label={t("sourcesButton")}
-            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[13px] whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white lg:min-h-0"
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-panel whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white lg:min-h-0"
           >
             <Database className="size-3.5" />
             <span className="hidden sm:inline">{t("sourcesButton")}</span>
@@ -284,7 +284,7 @@ export function ClimateExperience() {
                     onClick={() => toggleLayer(id)}
                     aria-pressed={on}
                     className={cn(
-                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
+                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-meta font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
                       on
                         ? "border-sky-400/60 bg-sky-400/20 text-white"
                         : "border-white/15 bg-black/45 text-white/70 hover:text-white",
@@ -297,7 +297,7 @@ export function ClimateExperience() {
               })}
             </div>
             {layerCaption && (
-              <p className="pointer-events-none order-4 px-4 pt-1 pb-3 text-[11px] leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
+              <p className="pointer-events-none order-4 px-4 pt-1 pb-3 text-meta leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
                 {layerCaption}
               </p>
             )}
@@ -305,7 +305,7 @@ export function ClimateExperience() {
 
           <div className="order-3 flex flex-col gap-4 lg:order-none">
             <div className={cn(PANEL_DARK, "p-5")}>
-              <p className="text-[11.5px] font-extrabold tracking-[0.16em] text-sky-400">
+              <p className="text-label font-extrabold tracking-[0.16em] text-sky-400">
                 {tc(`ch${activeChapter}.kicker`)}
               </p>
               <p className="mt-2 font-display text-[26px] leading-snug font-bold text-white">
@@ -331,7 +331,7 @@ export function ClimateExperience() {
                   onClick={() => activateChapter(n)}
                   aria-current={activeChapter === n}
                   className={cn(
-                    "min-h-11 flex-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0",
+                    "min-h-11 flex-1 rounded-xl border px-1 py-2 text-center text-meta leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0",
                     activeChapter === n
                       ? "border-sky-400/55 bg-sky-400/[0.14] text-white"
                       : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",

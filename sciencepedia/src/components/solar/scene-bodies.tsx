@@ -444,7 +444,7 @@ export function PlanetBody({
             occlude={false}
             wrapperClass="pointer-events-none"
           >
-            <span className="rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white">
+            <span className="rounded-full bg-black/65 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white">
               {locale === "en" ? planet.nameEn : planet.name}
             </span>
           </Html>

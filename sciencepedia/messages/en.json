@@ -165,7 +165,10 @@
     "solarSubtitle": "A Solar System model with true orbital ratios — rotate and zoom right in your browser.",
     "solarCta": "Open the 3D model",
     "heroSearchCta": "Explore",
-    "seeAllArticles": "See all articles"
+    "seeAllArticles": "See all articles",
+    "seriesTitle": "Read in order",
+    "seriesSubtitle": "Four featured series, each read in order from foundations to depth.",
+    "seeAllSeries": "See all series"
   },
   "glossary": {
     "title": "Glossary",
@@ -228,7 +231,8 @@
     "emptyHint": "Try another field, or browse the full article list.",
     "browseAll": "Browse all articles",
     "tocOpen": "Table of contents",
-    "reviewedBy": "Reviewed by {name} · {date}"
+    "reviewedBy": "Reviewed by {name} · {date}",
+    "viOnlyBadge": "Vietnamese only"
   },
   "search": {
     "title": "Search",
@@ -274,7 +278,8 @@
     "readingMedium": "Medium (6–10 min)",
     "readingLong": "Long (>10 min)",
     "articleType": "Article type",
-    "readingLength": "Reading time"
+    "readingLength": "Reading time",
+    "categoryLabel": "Category"
   },
   "category": {
     "title": "Fields of science",
@@ -587,7 +592,17 @@
     "home": "Home",
     "breadcrumb": "Breadcrumb",
     "firstPage": "First page",
-    "lastPage": "Last page"
+    "lastPage": "Last page",
+    "close": "Close",
+    "pagination": "Pagination",
+    "continueLearning": "Continue learning",
+    "continueLearningNote": "Progress is stored only in this browser — switching devices or clearing site data loses it. Opening an article in a series counts as having read it.",
+    "seriesProgress": "Read {read}/{total} articles",
+    "continueAtArticle": "Continue with article {position}",
+    "exploredModels": "Explored {count}/{total} micro-world models",
+    "exploreMicroWorld": "Explore the Micro World",
+    "noProgressYet": "You have not started a series in this browser yet.",
+    "browseSeries": "Browse reading series"
   },
   "series": {
     "eyebrow": "Read in order",
@@ -616,7 +631,9 @@
     "nextInSeries": "Next in series",
     "seriesComplete": "You have finished this series",
     "coverCredit": "Series cover",
-    "metaDescription": "{count} science series to read in order: the Solar System, the night sky, quantum physics, cosmology, the brain, the human body and more."
+    "metaDescription": "{count} science series to read in order: the Solar System, the night sky, quantum physics, cosmology, the brain, the human body and more.",
+    "readDone": "(read)",
+    "progressStorageNote": "Progress is stored only in this browser. Opening an article counts as having read it."
   },
   "footer": {
     "about": "About Sciencepedia",

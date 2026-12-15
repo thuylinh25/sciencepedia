@@ -63,7 +63,6 @@ import { Button } from "@/components/ui/button";
  * P1-8): viên thuốc tối nổi trên hero vũ trụ như mọi bề mặt khác.
  */
 export async function SearchHeaderForm({ locale }: { locale: Locale }) {
-  const t = await getTranslations("nav");
   const ts = await getTranslations("search");
 
   return (
@@ -97,7 +96,7 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
           name="q"
           autoComplete="off"
           enterKeyHint="search"
-          placeholder={t("searchPlaceholder")}
+          placeholder={ts("placeholder")}
           /* `text-foreground` tường minh: header trên hero đặt `text-white` và
              input kế thừa màu (preflight `color: inherit`) — chữ gõ vào thành
              trắng trên nền trắng. */
@@ -105,7 +104,7 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
              `backdrop-blur-md` — trong mờ và mờ nền phía sau, nhưng vẫn là
              token `background` chứ KHÔNG phải `bg-white/x` viết cứng:
              token giữ đúng cặp nền/chữ tương phản của giao diện tối. */
-          className="h-11 w-full rounded-full border bg-background/80 text-foreground ps-11 pe-32 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] backdrop-blur-md outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
+          className="h-11 w-full rounded-full border border-input bg-background/80 text-foreground ps-11 pe-16 xl:pe-24 text-sm shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] backdrop-blur-md outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--color-ring)]"
         />
         {/* `variant="secondary"` chứ không phải nút vàng mặc định.
 
@@ -117,9 +116,13 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
           type="submit"
           size="sm"
           variant="secondary"
-          className="absolute end-1.5 top-1/2 h-8 -translate-y-1/2 rounded-full px-4 text-sm font-semibold"
+          className="absolute end-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-3 text-sm font-semibold max-lg:h-9 xl:px-4"
         >
-          {ts("submit")}
+          {/* DESK-02: ở lg ô tìm kiếm bị bóp còn ~260px — nút chữ "Tìm"
+              ăn 128px đệm phải nên placeholder bị cắt. Dưới xl nút thu
+              thành icon, từ xl trở lại chữ. */}
+          <Search aria-hidden className="size-4 xl:hidden" />
+          <span className="sr-only xl:not-sr-only">{ts("submit")}</span>
         </Button>
       </div>
     </form>

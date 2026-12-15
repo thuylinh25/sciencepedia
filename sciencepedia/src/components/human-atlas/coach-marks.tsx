@@ -105,7 +105,7 @@ export function AtlasCoachMarks() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{t(Current.titleKey)}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-panel leading-relaxed text-muted-foreground">
             {t(Current.bodyKey)}
           </p>
         </div>

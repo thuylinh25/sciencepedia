@@ -7,7 +7,6 @@ import {
   Crown,
   FileText,
   Mail,
-  MessageCircle,
 } from "lucide-react";
 
 import { auth } from "@/auth";
@@ -17,6 +16,12 @@ import { SectionHeading } from "@/components/section-heading";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LibraryStats } from "@/components/profile/library-stats";
+import { ContinueLearning } from "@/components/continue-learning";
+import { PageShell } from "@/components/page-shell";
+import { SERIES } from "@/lib/series";
+import { MICRO_MODELS } from "@/lib/micro-world";
+import { pick } from "@/lib/i18n-content";
+import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +51,7 @@ export default async function ProfilePage({
       bio: true,
       role: true,
       createdAt: true,
-      _count: { select: { articles: true, bookmarks: true, comments: true } },
+      _count: { select: { articles: true, bookmarks: true } },
     },
   });
 
@@ -59,7 +64,7 @@ export default async function ProfilePage({
   }[user.role];
 
   return (
-    <div className="container-page py-16">
+    <PageShell>
       <SectionHeading as="h1" title={t("profile")} />
 
       {/* Thẻ hồ sơ chia làm hai nửa, ngăn bằng một đường kẻ.
@@ -208,7 +213,7 @@ export default async function ProfilePage({
             d05f068 vừa bỏ đi. Khi thẻ đã hẹp, chỗ thừa chỉ còn vài chục
             pixel — đủ để khối số liệu tựa vào lề phải và cân với avatar ở lề
             trái, không đủ để thành một vết nứt giữa thẻ. */}
-        <dl className="grid shrink-0 grid-cols-3 divide-x border-t pt-6 text-center lg:ml-auto lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
+        <dl className="grid shrink-0 grid-cols-2 divide-x border-t pt-6 text-center lg:ml-auto lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
           {[
             {
               label: tAdmin("articles"),
@@ -221,12 +226,6 @@ export default async function ProfilePage({
               value: user._count.bookmarks,
               icon: Bookmark,
               tint: "text-primary-strong",
-            },
-            {
-              label: t("myComments"),
-              value: user._count.comments,
-              icon: MessageCircle,
-              tint: "text-accent",
             },
           ].map((item) => (
             <div
@@ -247,7 +246,20 @@ export default async function ProfilePage({
 
       {/* Số liệu kho — tự ẩn với người không phải quản trị. Đặt ở đây thay vì
           trong footer: xem chú thích đầu `library-stats.tsx`. */}
+      {/* IA-04/IA-07: khối Đang học dở kèm lối vào Đã lưu. */}
+      <div className="mt-8 lg:max-w-5xl">
+        <ContinueLearning
+          showSaved
+          microTotal={MICRO_MODELS.length}
+          series={SERIES.map((item) => ({
+            slug: item.slug,
+            title: pick(locale as Locale, item.title, item.titleEn),
+            articleSlugs: [...item.articleSlugs],
+          }))}
+        />
+      </div>
+
       <LibraryStats />
-    </div>
+    </PageShell>
   );
 }

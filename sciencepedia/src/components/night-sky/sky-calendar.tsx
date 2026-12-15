@@ -147,7 +147,7 @@ export function SkyCalendar({
         {weekdays.map((weekday) => (
           <div
             key={weekday}
-            className="py-1 text-center text-[11px] font-semibold text-slate-400"
+            className="py-1 text-center text-meta font-semibold text-slate-400"
           >
             {weekday}
           </div>
@@ -203,7 +203,7 @@ export function SkyCalendar({
       <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 pt-3">
         <label
           htmlFor="sky-calendar-time"
-          className="text-[13px] text-slate-300"
+          className="text-panel text-slate-300"
         >
           {t("calendarTimeLabel")}
         </label>
@@ -222,7 +222,7 @@ export function SkyCalendar({
           variant="stage"
           size="sm"
           onClick={onNow}
-          className="ml-auto rounded-lg px-3 py-1.5 text-[13px] font-bold text-[#1a1405] hover:bg-[#ffe27a]"
+          className="ml-auto rounded-lg px-3 py-1.5 text-panel font-bold text-[#1a1405] hover:bg-[#ffe27a]"
         >
           {t("now")}
         </Button>

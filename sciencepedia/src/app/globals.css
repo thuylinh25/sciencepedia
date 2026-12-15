@@ -40,6 +40,10 @@
    thể không chồng lên nhau thì không có câu hỏi đó. 520px: dưới mức ấy không
    còn chỗ cho cột hệ + thanh dưới + bảng chi tiết cùng hiện. */
 @custom-variant atlas-phone (@media (max-width: 767px) and (min-height: 521px));
+/* MOB-09: biến thể chiều cao thấp DÙNG CHUNG (điện thoại nằm ngang
+   ~390px): header/tab bar/sheet thu lại để sân khấu còn chỗ. Cùng mốc
+   520px với atlas-short nhưng không gắn tên atlas — mọi tool dùng. */
+@custom-variant short-screen (@media (max-height: 520px));
 @custom-variant atlas-short (@media (max-height: 520px));
 @custom-variant atlas-wide (@media (min-width: 768px) and (min-height: 521px));
 
@@ -118,7 +122,11 @@
   --warning-foreground: oklch(0.18 0.04 80);
 
   --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
+  /* A11Y-08: viền ô nhập là dấu hiệu phân định duy nhất trên nền gần
+     đen — white/16 chỉ ~1,6:1, dưới sàn 3:1 của WCAG 1.4.11.
+     white/32 ≈ 3,1:1 trên --background. Viền trang trí (--border)
+     giữ nguyên. */
+  --input: oklch(1 0 0 / 32%);
   --ring: oklch(0.68 0.14 256);
 
   /* Màu biểu đồ / danh mục */
@@ -276,6 +284,11 @@
   --text-label--line-height: 1rem;
   --text-value: 0.875rem;
   --text-value--line-height: 1.25rem;
+  /* DS-05: bậc panel 13px — text-xs (12) hơi nhỏ, text-sm (14) hơi to
+     cho panel công cụ dày đặc nên trước đây người viết tự pha
+     text-[12.5px]/[13px]/[13.5px] (73 chỗ). Nay một bậc chính thức. */
+  --text-panel: 0.8125rem;
+  --text-panel--line-height: 1.125rem;
 
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",

@@ -160,7 +160,7 @@ export function StructureDetail({
           style={{ background: system ? SYSTEM_COLORS[system] : undefined }}
         />
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold text-muted-foreground">
+          <p className="text-meta font-semibold text-muted-foreground">
             {system ? t(`systemNames.${system}`) : t("detail.anatomy")}
           </p>
           <h2
@@ -184,7 +184,7 @@ export function StructureDetail({
             </p>
           )}
           {unreviewed && (
-            <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+            <p className="mt-1.5 text-meta leading-snug text-muted-foreground">
               {t("detail.nameMachine")}
             </p>
           )}
@@ -209,13 +209,13 @@ export function StructureDetail({
           <StructureText content={resolved.content} locale={locale} />
         ) : resolved && aboutName ? (
           <div className="rounded-xl border border-dashed p-3">
-            <h3 className="text-[11px] font-semibold text-muted-foreground">
+            <h3 className="text-meta font-semibold text-muted-foreground">
               {t("detail.aboutParent", { name: aboutName })}
             </h3>
             <div className="mt-1.5">
               <StructureText content={resolved.content} locale={locale} />
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+            <p className="mt-2 text-meta leading-snug text-muted-foreground">
               {t("detail.parentNote", {
                 // Giữa câu: "…nói về cơ ngực lớn", không "…nói về Cơ ngực lớn".
                 name: aboutName.charAt(0).toLocaleLowerCase(locale) + aboutName.slice(1),
@@ -230,7 +230,7 @@ export function StructureDetail({
           <WikipediaText desc={wiki} locale={locale} />
         ) : group ? (
           <div className="rounded-xl border border-dashed p-3">
-            <h3 className="text-[11px] font-semibold text-muted-foreground">
+            <h3 className="text-meta font-semibold text-muted-foreground">
               {t("detail.groupOverview", { group: locale === "vi" ? group.name.vi : group.name.en })}
             </h3>
             <div className="mt-1.5">
@@ -243,12 +243,12 @@ export function StructureDetail({
                 locale={locale}
               />
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t("detail.groupNote")}</p>
+            <p className="mt-2 text-meta leading-snug text-muted-foreground">{t("detail.groupNote")}</p>
           </div>
         ) : (
           system && SYSTEM_DESCRIPTIONS[system] && (
             <div className="rounded-xl border border-dashed p-3">
-              <h3 className="text-[11px] font-semibold text-muted-foreground">
+              <h3 className="text-meta font-semibold text-muted-foreground">
                 {t("detail.systemOverview", { system: t(`systemNames.${system}`) })}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -256,7 +256,7 @@ export function StructureDetail({
                   ? SYSTEM_DESCRIPTIONS[system].summary.vi
                   : SYSTEM_DESCRIPTIONS[system].summary.en}
               </p>
-              <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+              <p className="mt-2 text-meta leading-snug text-muted-foreground">
                 {t("detail.systemNote")}
               </p>
             </div>
@@ -426,8 +426,8 @@ function WikipediaText({
       <p className="text-muted-foreground" lang={desc.lang}>
         {desc.text}
       </p>
-      {enOnly && <p className="text-[11px] leading-snug text-muted-foreground">{t("descEnOnly")}</p>}
-      <p className="text-[11px] leading-snug text-muted-foreground">
+      {enOnly && <p className="text-meta leading-snug text-muted-foreground">{t("descEnOnly")}</p>}
+      <p className="text-meta leading-snug text-muted-foreground">
         {t("descSource")}{" "}
         <a
           href={desc.url}
@@ -481,7 +481,7 @@ function StructureText({ content, locale }: { content: StructureContent; locale:
           )}
         </dl>
       )}
-      <p className="text-[11px] leading-snug text-muted-foreground">
+      <p className="text-meta leading-snug text-muted-foreground">
         {openstaxSources.length > 0 && (
           <>
             {t("compiledFrom", { source: openstax.title })}{" "}

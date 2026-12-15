@@ -118,7 +118,7 @@ export function InfoSheet({
       className={cn(
         "absolute inset-x-0 bottom-0 z-30 flex flex-col overflow-hidden rounded-t-3xl border-t border-white/10 bg-black/70 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
         expanded
-          ? "h-[55dvh] max-h-[calc(100%-1rem)]"
+          ? "h-[min(55dvh,20rem)] max-h-[calc(100%-1rem)]"
           : "h-[4.5rem]",
         !reducedMotion && "transition-[height] duration-300 ease-out",
         className,

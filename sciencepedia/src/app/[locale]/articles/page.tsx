@@ -9,6 +9,7 @@ import { ArticleGrid } from "@/components/article/article-grid";
 import { ArticleFilters } from "@/components/article/article-filters";
 import { parseArticleType, parseReadingBucket } from "@/lib/article-type";
 import { Pagination } from "@/components/pagination";
+import { PageShell } from "@/components/page-shell";
 
 const PER_PAGE = 12;
 
@@ -66,7 +67,7 @@ export default async function ArticlesPage({
   });
 
   return (
-    <div className="container-page page-pad">
+    <PageShell>
       <SectionHeading as="h1" title={t("articles")} subtitle={tHome("latestSubtitle")} />
       <ArticleFilters type={type} reading={reading} sort={sort} />
       <ArticleGrid articles={items} locale={locale as Locale} headingLevel={2} priorityCount={1} />
@@ -79,6 +80,6 @@ export default async function ArticlesPage({
         extraQuery={{ sort, type, reading }}
         className="mt-14"
       />
-    </div>
+    </PageShell>
   );
 }

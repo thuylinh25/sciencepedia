@@ -86,7 +86,7 @@ export function StructuresPanel({
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">{t("title")}</h2>
           <p className="truncate text-xs text-muted-foreground">{viewName}</p>
-          {note && <p className="mt-1 text-[11px] leading-snug text-warning">{note}</p>}
+          {note && <p className="mt-1 text-meta leading-snug text-warning">{note}</p>}
         </div>
         <Button variant="ghost" size="icon-sm" className="atlas-wide:hidden" onClick={onClose} aria-label={t("close")}>
           <X />

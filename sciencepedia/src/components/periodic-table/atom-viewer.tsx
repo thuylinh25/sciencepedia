@@ -49,7 +49,7 @@ export function AtomViewer({ element }: { element: ChemElement }) {
             playing={playing && !reducedMotion}
             spin={spin && !reducedMotion}
           />
-          <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/85 backdrop-blur">
+          <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-meta text-white/85 backdrop-blur">
             {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}
             {element.shells.reduce((a, b) => a + b, 0)} {t("electrons")}
           </span>

@@ -10,7 +10,7 @@
     "explore": "Khám phá",
     "glossary": "Từ điển thuật ngữ",
     "articles": "Bài viết",
-    "series": "Series",
+    "series": "Lộ trình",
     "categories": "Danh mục",
     "cosmos": "Vũ trụ",
     "health": "Sức khoẻ",
@@ -165,7 +165,10 @@
     "solarSubtitle": "Mô hình Hệ Mặt Trời theo tỉ lệ quỹ đạo thực, xoay và phóng to được ngay trên trình duyệt.",
     "solarCta": "Mở mô hình 3D",
     "heroSearchCta": "Khám phá",
-    "seeAllArticles": "Xem tất cả bài viết"
+    "seeAllArticles": "Xem tất cả bài viết",
+    "seriesTitle": "Đọc theo lộ trình",
+    "seriesSubtitle": "Bốn lộ trình nổi bật, mỗi lộ trình đọc theo thứ tự từ nền tảng tới chuyên sâu.",
+    "seeAllSeries": "Xem tất cả lộ trình"
   },
   "glossary": {
     "title": "Thuật ngữ",
@@ -228,7 +231,8 @@
     "emptyHint": "Hãy thử duyệt một lĩnh vực khác hoặc xem toàn bộ bài viết.",
     "browseAll": "Xem tất cả bài viết",
     "tocOpen": "Mục lục bài viết",
-    "reviewedBy": "Thẩm định: {name} · {date}"
+    "reviewedBy": "Thẩm định: {name} · {date}",
+    "viOnlyBadge": "Chỉ có bản tiếng Việt"
   },
   "search": {
     "title": "Tìm kiếm",
@@ -274,7 +278,8 @@
     "readingMedium": "Vừa (6–10 phút)",
     "readingLong": "Dài (>10 phút)",
     "articleType": "Loại bài",
-    "readingLength": "Thời gian đọc"
+    "readingLength": "Thời gian đọc",
+    "categoryLabel": "Danh mục"
   },
   "category": {
     "title": "Lĩnh vực khoa học",
@@ -587,7 +592,17 @@
     "home": "Trang chủ",
     "breadcrumb": "Đường dẫn",
     "firstPage": "Trang đầu",
-    "lastPage": "Trang cuối"
+    "lastPage": "Trang cuối",
+    "close": "Đóng",
+    "pagination": "Phân trang",
+    "continueLearning": "Đang học dở",
+    "continueLearningNote": "Tiến độ chỉ lưu trên trình duyệt này — đổi máy hoặc xoá dữ liệu duyệt web là mất. Mở một bài thuộc lộ trình được tính là đã đọc bài đó.",
+    "seriesProgress": "Đã đọc {read}/{total} bài",
+    "continueAtArticle": "Đọc tiếp bài {position}",
+    "exploredModels": "Đã khám phá {count}/{total} mô hình vi mô",
+    "exploreMicroWorld": "Khám phá Thế giới vi mô",
+    "noProgressYet": "Bạn chưa bắt đầu lộ trình nào trên trình duyệt này.",
+    "browseSeries": "Xem các lộ trình đọc"
   },
   "series": {
     "eyebrow": "Đọc theo lộ trình",
@@ -616,7 +631,9 @@
     "nextInSeries": "Bài tiếp theo trong series",
     "seriesComplete": "Bạn đã đọc hết series này",
     "coverCredit": "Ảnh bìa series",
-    "metaDescription": "{count} series khoa học đọc theo lộ trình có thứ tự: Hệ Mặt Trời, bầu trời đêm, lượng tử, vũ trụ học, não bộ, cơ thể người và hơn nữa."
+    "metaDescription": "{count} series khoa học đọc theo lộ trình có thứ tự: Hệ Mặt Trời, bầu trời đêm, lượng tử, vũ trụ học, não bộ, cơ thể người và hơn nữa.",
+    "readDone": "(đã đọc)",
+    "progressStorageNote": "Tiến độ chỉ lưu trên trình duyệt này. Mở một bài được tính là đã đọc bài đó."
   },
   "footer": {
     "about": "Về Sciencepedia",

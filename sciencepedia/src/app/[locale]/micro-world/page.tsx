@@ -87,12 +87,12 @@ function ModelCard({
         {/* Huy hiệu chỉ còn cho thẻ Sắp có — thẻ đã sống thì mô hình 3D
             tự nói lên điều đó (gỡ nhãn "Mở mô hình" theo ý Linh). */}
         {!live && (
-          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-meta font-semibold text-white backdrop-blur">
             <Clock3 className="size-3" />
             {soonLabel}
           </span>
         )}
-        <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+        <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-meta font-medium text-white backdrop-blur">
           {scale}
         </span>
         {live && <VisitedChip modelId={model.id} />}

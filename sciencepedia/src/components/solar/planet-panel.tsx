@@ -78,7 +78,7 @@ export function PlanetPanel({
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-[11px] text-white/70">{row.label}</dt>
+            <dt className="text-meta text-white/70">{row.label}</dt>
             <dd className="mt-0.5 font-medium">{row.value}</dd>
           </div>
         ))}

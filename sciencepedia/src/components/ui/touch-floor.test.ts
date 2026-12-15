@@ -254,3 +254,19 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
     `thẻ dưới sàn chạm 44px (thêm max-lg:min-h-11):\n${violations.join("\n")}`,
   );
 });
+
+test("ui/dialog + ui/sheet + ui/tabs: sàn 44px + nhãn đóng song ngữ (MOB-03/04, INT-01/03)", () => {
+  for (const file of ["src/components/ui/dialog.tsx", "src/components/ui/sheet.tsx"]) {
+    const src = read(file);
+    assert.ok(src.includes("min-h-11 min-w-11"), `${file}: nút đóng phải 44×44`);
+    assert.ok(src.includes('t("close")'), `${file}: nhãn đóng phải qua messages`);
+    assert.ok(!src.includes('sr-only">Đóng<'), `${file}: không hardcode "Đóng"`);
+  }
+  const tabs = read("src/components/ui/tabs.tsx");
+  assert.ok(tabs.includes("h-11"), "tabs list h-11 dưới lg");
+  assert.ok(tabs.includes("min-h-11"), "tabs trigger min-h-11 dưới lg");
+  const button = read("src/components/ui/button.tsx");
+  assert.ok(button.includes("aria-busy"), "Button loading phải có aria-busy (INT-01)");
+  const chip = read("src/components/ui/chip.tsx");
+  assert.ok(chip.includes("disabled:opacity-50"), "Chip phải có kiểu disabled (INT-01)");
+});

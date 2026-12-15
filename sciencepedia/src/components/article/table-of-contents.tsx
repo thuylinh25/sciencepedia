@@ -27,8 +27,8 @@ function HeadingList({
             onClick={onNavigate}
             aria-current={activeId === heading.id ? "location" : undefined}
             className={cn(
-              "-ml-px block border-l-2 py-2 leading-snug transition-colors max-lg:py-3",
-              heading.level === 3 ? "pl-7 text-[13px]" : "pl-4",
+              "-ml-px flex min-h-11 items-center border-l-2 py-2 leading-snug transition-colors",
+              heading.level === 3 ? "pl-7 text-panel" : "pl-4",
               activeId === heading.id
                 ? "border-accent font-medium text-foreground"
                 : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",

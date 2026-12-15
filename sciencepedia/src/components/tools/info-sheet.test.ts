@@ -21,7 +21,7 @@ const sheet = read("src/components/tools/info-sheet.tsx");
 test("InfoSheet: đúng hai nấc peek 72px / expanded 55dvh, chỉ dưới lg", () => {
   assert.ok(sheet.includes('"peek" | "expanded"'), "type nấc chỉ gồm peek/expanded");
   assert.ok(sheet.includes("h-[4.5rem]"), "peek cao 4.5rem = 72px");
-  assert.ok(sheet.includes("h-[55dvh]"), "expanded cao 55dvh");
+  assert.ok(sheet.includes("h-[min(55dvh,20rem)]"), "expanded cao 55dvh");
   assert.ok(sheet.includes("lg:hidden"), "sheet chỉ hiện dưới lg");
   assert.ok(
     !sheet.includes('"half"') && !sheet.includes('"full"'),

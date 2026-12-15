@@ -252,7 +252,7 @@ export function SkyMap() {
           */
             <div className="space-y-4">
               <div className="pr-6">
-                <p className="text-[11px] text-white/70">{t("centeredOn")}</p>
+                <p className="text-meta text-white/70">{t("centeredOn")}</p>
                 <p className="font-display text-base font-semibold">{label}</p>
                 <p className="mt-0.5 font-mono text-xs text-white/70">
                   {formatCoordinates(view.ra, view.dec)}
@@ -281,7 +281,7 @@ export function SkyMap() {
               </div>
 
               <div>
-                <p className="text-[11px] text-white/70">{t("catalogTitle")}</p>
+                <p className="text-meta text-white/70">{t("catalogTitle")}</p>
                 <ul className="-mx-2 mt-1.5">
                   {SKY_TARGETS.map((target) => (
                     <li key={target.id}>
@@ -571,7 +571,7 @@ export function SkyMap() {
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
 
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white/90 backdrop-blur-sm">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-meta text-white/90 backdrop-blur-sm">
                         <span aria-hidden>{visibility.emoji}</span>
                         {locale === "en"
                           ? visibility.labelEn

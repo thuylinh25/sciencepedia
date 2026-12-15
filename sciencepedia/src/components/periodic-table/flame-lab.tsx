@@ -161,7 +161,7 @@ export function FlameLab() {
                     <span className="block truncate text-sm font-medium">
                       {elementName(el, locale)}
                     </span>
-                    <span className="block text-[11px] text-muted-foreground">
+                    <span className="block text-meta text-muted-foreground">
                       {locale === "en" ? f.colorNameEn : f.colorNameVi}
                     </span>
                   </span>

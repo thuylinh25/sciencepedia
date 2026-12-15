@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { OrganizationNote } from "@/components/organization-note";
 import { toolFieldForCategory } from "@/lib/site-tools";
+import { PageShell } from "@/components/page-shell";
 
 export const revalidate = 600;
 
@@ -47,7 +48,7 @@ export default async function CategoriesPage({
   const loc = locale as Locale;
 
   return (
-    <div className="container-page page-pad">
+    <PageShell>
       <SectionHeading as="h1" title={t("title")} subtitle={t("subtitle")} />
 
       {/* IA-02: bốn trục tổ chức liên hệ ra sao + link chéo. */}
@@ -118,6 +119,6 @@ export default async function CategoriesPage({
           </StaggerItem>
         ))}
       </StaggerGroup>
-    </div>
+    </PageShell>
   );
 }

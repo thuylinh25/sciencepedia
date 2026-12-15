@@ -211,7 +211,7 @@ export function Hero({ locale }: { locale: Locale }) {
           tạo ra dải trống rộng nhất trang đúng ở chỗ cần liền mạch nhất.
 
           Cột phải 28rem → 36rem, tức thiên hà rộng thêm chừng 29%. */}
-      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-24 text-star sm:pb-30 lg:min-h-[min(54svh,540px)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-[3.25rem]">
+      <div className="container-page relative z-10 grid items-center gap-8 pt-10 pb-24 text-star sm:pb-30 lg:min-h-[min(54svh,540px)] lg:grid-cols-[minmax(0,1fr)_26rem] xl:grid-cols-[minmax(0,1fr)_30rem] lg:gap-12 lg:pt-12 lg:pb-[3.25rem]">
         {/* `relative z-10` là bắt buộc, không phải trang trí.
 
             Ở `lg` thiên hà là một lớp `absolute` phủ kín hero, và trong CSS
@@ -237,7 +237,7 @@ export function Hero({ locale }: { locale: Locale }) {
               đều mở đầu bằng nó), không chấm pulse, giãn chữ vừa phải.
               Gỡ nó là gỡ luôn lời hứa mà thanh hành trình ngay dưới hero
               phải giữ. */}
-          <p className="animate-hero-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white/80 backdrop-blur-sm">
+          <p className="animate-hero-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-meta font-bold tracking-[0.14em] text-white/80 backdrop-blur-sm">
             <Sparkles aria-hidden className="size-3.5 text-primary" />
             {t("heroEyebrow")}
           </p>
@@ -259,7 +259,7 @@ export function Hero({ locale }: { locale: Locale }) {
             "ế" là chữ hai tầng dấu đứng ngay dưới một chữ có chân xuống
             ("p" của "phá"). Nới lên 1.18 cho hai tầng dấu có khoảng thở rõ. */}
           <h1
-            className="animate-hero-rise max-w-[44rem] font-display text-4xl leading-[1.18] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl"
+            className="animate-hero-rise max-w-[44rem] font-display text-4xl leading-[1.18] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-5xl xl:text-6xl"
             style={{ animationDelay: "80ms" }}
           >
             {/* Tiêu đề MỘT màu trắng, cả câu như nhau (Hallmark gate 38iii,

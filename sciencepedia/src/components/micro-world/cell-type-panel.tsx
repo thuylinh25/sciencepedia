@@ -136,7 +136,7 @@ export function CellTypePanel({
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-400" />
                 <div>
                   <p className="leading-relaxed">{text(fact.text, locale)}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
                     {t("sourceLabel")}: {fact.source}
                   </p>
                 </div>

@@ -545,7 +545,7 @@ export function AtomModel({
           </span>
           <span className="text-5xl leading-none font-extrabold text-white">{element.symbol}</span>
           <span
-            className="absolute bottom-2 text-[13px] leading-none font-semibold"
+            className="absolute bottom-2 text-panel leading-none font-semibold"
             style={{ color: categoryColor }}
           >
             {elementName(element, locale)}
@@ -568,7 +568,7 @@ export function AtomModel({
                 <span className="text-xl font-extrabold text-slate-500">—</span>
               )}
               {predicted && (
-                <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 py-0.5 text-meta font-bold text-amber-300">
                   {t("predictedBadge")}
                 </span>
               )}

@@ -4,9 +4,10 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { ArticleCard as ArticleCardData } from "@/server/queries";
-import { pick, pickName } from "@/lib/i18n-content";
+import { isFallback, pick, pickName } from "@/lib/i18n-content";
 import { cn, formatNumber } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { CoverImage } from "@/components/article/cover-image";
 
 type Props = {
@@ -40,12 +41,12 @@ export async function ArticleCard({
   const summary = pick(locale, article.summary, article.summaryEn);
   const category = pickName(locale, article.category);
 
+  const viOnly = isFallback(locale, article.titleEn);
   if (variant === "compact") {
     return (
-      <Link
-        href={`/articles/${article.slug}`}
+      <div
         className={cn(
-          "group flex items-start gap-4 rounded-xl p-2 transition-colors hover:bg-muted/60",
+          "group relative flex items-start gap-4 rounded-xl p-2 transition-colors hover:bg-muted/60",
           className,
         )}
       >
@@ -64,31 +65,33 @@ export async function ArticleCard({
             {category}
           </p>
           <Heading className="mt-0.5 line-clamp-2 text-sm leading-snug font-semibold group-hover:text-primary-strong">
-            {title}
+            <Link
+              href={`/articles/${article.slug}`}
+              className="after:absolute after:inset-0"
+            >
+              {title}
+            </Link>
           </Heading>
+          {viOnly && (
+            <Badge variant="outline" className="mt-1">
+              {t("viOnlyBadge")}
+            </Badge>
+          )}
           <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="size-3" />
             {t("readingTime", { minutes: article.readingTime })}
           </p>
         </div>
-      </Link>
+      </div>
     );
   }
 
   const isHero = variant === "hero";
 
   return (
-    <Link
-      href={`/articles/${article.slug}`}
-      className={cn(
-        // Viền sáng lên khi rê chuột. Chỉ nâng lên và đổ bóng thì trên nền tối
-        // gần như không thấy gì — bóng đen trên nền đen là bóng vô hình.
-        // Liệt kê thuộc tính chuyển động tường minh, không `transition-all`
-        // (Hallmark gate 10a): hover chỉ đổi transform, màu viền và bóng.
-        "group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl",
-        isHero && "md:flex-row",
-        className,
-      )}
+    <Card
+      variant="media"
+      className={cn(isHero && "md:flex-row", className)}
     >
       {/* Ảnh cover LẤP ĐẦY khung (`object-cover`), nền gần đen phía sau.
 
@@ -169,8 +172,20 @@ export async function ArticleCard({
               : "line-clamp-2 text-lg text-pretty",
           )}
         >
-          {title}
+          {/* CONT-01: link chính ở tiêu đề, stretched-link phủ thẻ —
+              một điểm dừng Tab, tên link = tiêu đề. */}
+          <Link
+            href={`/articles/${article.slug}`}
+            className="after:absolute after:inset-0"
+          >
+            {title}
+          </Link>
         </Heading>
+        {viOnly && (
+          <Badge variant="outline" className="mt-2 w-fit">
+            {t("viOnlyBadge")}
+          </Badge>
+        )}
 
         <p
           className={cn(
@@ -196,6 +211,6 @@ export async function ArticleCard({
           )}
         </div>
       </div>
-    </Link>
+    </Card>
   );
 }

@@ -9,7 +9,6 @@ import {
   BookOpen,
   ChevronDown,
   Menu,
-  Search,
   Newspaper,
 } from "lucide-react";
 
@@ -41,7 +40,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { CategoryIcon } from "@/components/category-icon";
-import { LocaleSwitcher, LocaleToggle } from "@/components/layout/locale-switcher";
+import {
+  LocaleCompact,
+  LocaleSwitcher,
+  LocaleToggle,
+} from "@/components/layout/locale-switcher";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Logo } from "@/components/layout/logo";
 
@@ -170,14 +173,13 @@ export function SiteHeader({
             : "glass-bar shadow-sm",
         )}
       >
-        <div className="container-page flex h-16 min-w-0 items-center gap-3 sm:gap-4 lg:h-20">
-          {/* Ngân sách bề ngang trên điện thoại chỉ đủ cho một trong hai: chữ
-              "Sciencepedia" (103px) hoặc nút "Đăng nhập" dạng chữ (90px). Giữ
-              nút, vì đó là hành động; logo vẫn còn icon để nhận diện. Từ 400px
-              trở lên đủ chỗ cho cả hai. */}
+        <div className="container-page flex h-16 min-w-0 items-center gap-2 sm:gap-4 max-lg:short-screen:h-12 lg:h-20">
+          {/* MOB-08/IA-08: wordmark hiện ở MỌI bề ngang. Ngân sách lấy
+              lại từ đăng nhập dạng icon dưới sm + bỏ nút tìm kiếm icon
+              dưới sm (tab dưới đã có tab Tìm kiếm) — xem UserMenu. */}
           <Link
             href="/"
-            className="-m-1 shrink-0 p-1 [&_[data-wordmark]]:hidden min-[400px]:[&_[data-wordmark]]:flex"
+            className="-m-1 shrink-0 p-1"
             aria-label="Sciencepedia"
           >
             <Logo tone={onDark ? "onDark" : "auto"} />
@@ -232,7 +234,7 @@ export function SiteHeader({
                     đang mở. Viên thuốc vàng nay ở `UserMenu`. */}
                 <DropdownMenuTrigger
                   className={cn(
-                    "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                    "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                     navIdle,
                     (isActive("/categories") ||
                         isActive("/articles") ||
@@ -279,7 +281,7 @@ export function SiteHeader({
               <Link
                 href="/categories"
                 className={cn(
-                  "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   isActive("/categories") && navActive,
                 )}
@@ -294,7 +296,7 @@ export function SiteHeader({
             <Link
               href="/series"
               className={cn(
-                "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                 navIdle,
                 isActive("/series") && navActive,
               )}
@@ -305,7 +307,7 @@ export function SiteHeader({
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   SITE_TOOLS.some((item) => isActive(item.href)) && navActive,
                 )}
@@ -402,13 +404,10 @@ export function SiteHeader({
                 nay nó ĐIỀU HƯỚNG tới /search thay vì mở hộp thoại. Trang đó có
                 sẵn ô nhập lớn và bộ lọc, tức là nơi đáng tới hơn một hộp thoại
                 nổi trên màn hình 360px. */}
-            {!focused && (
-              <Button variant="ghost" size="icon" className="sm:hidden" asChild>
-                <Link href="/search" aria-label={t("search")}>
-                  <Search className="size-5" />
-                </Link>
-              </Button>
-            )}
+            {/* Dưới sm không còn nút tìm kiếm icon ở header: thanh tab
+                dưới đã có tab Tìm kiếm thường trực, và ngân sách bề
+                ngang dành cho wordmark + toggle VI/EN (MOB-08). Từ sm
+                ô tìm kiếm thật hiện như cũ. */}
 
             {/* Ngôn ngữ + theme chỉ là cài đặt: trên mobile chúng chiếm ~112px
                 khiến hàng header không co nổi dưới 482px và đẩy nút đăng nhập
@@ -422,6 +421,11 @@ export function SiteHeader({
                 chỗ trên mọi trang, cạnh đúng hai thứ người ta thật sự bấm.
                 Ngôn ngữ thì khác: nó đổi được NỘI DUNG người đọc nhận, và
                 trình duyệt không đoán hộ được. */}
+            {!focused && (
+              <div className="lg:hidden">
+                <LocaleCompact />
+              </div>
+            )}
             <div
               className={cn(
                 "items-center gap-1.5",
@@ -453,13 +457,11 @@ export function SiteHeader({
                     <Menu className="size-5" />
                   </Button>
                 </SheetTrigger>
-                {/* `[&>button]:p-2.5`: nút đóng có sẵn của SheetContent
-                    (con <button> trực tiếp duy nhất) từ 32px lên 40px —
-                    sàn mục tiêu chạm (quét mobile 2026-12-09, H-1).
-                    Vá tại điểm dùng này, không đổi ui/sheet dùng chung. */}
+                {/* Nút đóng SheetContent nay tự đạt sàn 44px trong
+                    ui/sheet (MOB-03) — không còn vá tại điểm dùng. */}
                 <SheetContent
                   side="right"
-                  className="w-[85vw] max-w-[320px] [&>button]:p-2.5"
+                  className="w-[85vw] max-w-[320px]"
                 >
                   <SheetHeader>
                     <SheetTitle>

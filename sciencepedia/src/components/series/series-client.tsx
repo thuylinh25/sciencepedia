@@ -21,6 +21,7 @@ import {
   readCountIn,
 } from "@/lib/series-progress";
 import { AssetImage } from "@/components/ui/asset-image";
+import { Card } from "@/components/ui/card";
 import { ImageCredit } from "@/components/article/image-credit";
 
 function useReadSlugs(): ReadonlySet<string> {
@@ -50,15 +51,12 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
         const readCount = readCountIn(read, item.articleSlugs);
         const next = firstUnread(read, item.articleSlugs);
         return (
-          <article
+          <Card
             key={item.slug}
-            className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card/60 transition-colors hover:border-accent/60"
+            variant="media"
+            className="h-full bg-card/60 hover:translate-y-0 hover:shadow-none"
           >
-            <Link
-              href={`/series/${item.slug}`}
-              className="relative block h-36 shrink-0 overflow-hidden"
-              aria-label={item.title}
-            >
+            <div className="relative block h-36 shrink-0 overflow-hidden">
               {/* Chỉ thẻ đầu priority: nó là ứng viên LCP của trang danh
                   sách; 10 bìa còn lại lazy (PERF-04 — trước đây cả 11
                   đều lazy, không preload nào). */}
@@ -72,10 +70,15 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
               <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
                 {t("articleCount", { count: total })}
               </span>
-            </Link>
+            </div>
             <div className="flex flex-1 flex-col p-5">
               <h2 className="font-display text-xl font-bold tracking-tight">
-                <Link href={`/series/${item.slug}`} className="hover:underline">
+                {/* CONT-01: một link chính ở tiêu đề + stretched-link;
+                    link Đọc tiếp là hành động phụ nằm trên lớp phủ. */}
+                <Link
+                  href={`/series/${item.slug}`}
+                  className="after:absolute after:inset-0 hover:underline"
+                >
                   {item.title}
                 </Link>
               </h2>
@@ -90,10 +93,7 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
                     aria-valuenow={readCount}
                     aria-valuemin={0}
                     aria-valuemax={total}
-                    aria-label={t("progressCount", {
-                      read: readCount,
-                      total,
-                    })}
+                    aria-label={t("progress")}
                   >
                     <div
                       className="h-full rounded-full bg-accent"
@@ -115,7 +115,7 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
                       ? `/articles/${next.slug}`
                       : `/series/${item.slug}`
                   }
-                  className="inline-flex min-h-11 items-center gap-1 font-bold text-accent hover:underline lg:min-h-9"
+                  className="relative z-10 inline-flex min-h-11 items-center gap-1 font-bold text-accent hover:underline"
                 >
                   {readCount === 0
                     ? t("start")
@@ -126,7 +126,7 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
                 </Link>
               </div>
             </div>
-          </article>
+          </Card>
         );
       })}
     </div>
@@ -251,7 +251,7 @@ export function SeriesDetail({
           aria-valuenow={readCount}
           aria-valuemin={0}
           aria-valuemax={total}
-          aria-label={t("progressCount", { read: readCount, total })}
+          aria-label={t("progress")}
         >
           <div
             className="h-full rounded-full bg-accent transition-[width]"
@@ -297,6 +297,7 @@ export function SeriesDetail({
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-balance">
                       {article.title}
+                      {done && <span className="sr-only"> {t("readDone")}</span>}
                     </span>
                     <span className="mt-0.5 line-clamp-2 block text-sm leading-relaxed text-muted-foreground">
                       {article.summary}
@@ -387,10 +388,7 @@ export function ArticleSeriesStrips({
               aria-valuenow={readCount}
               aria-valuemin={0}
               aria-valuemax={strip.total}
-              aria-label={t("progressCount", {
-                read: readCount,
-                total: strip.total,
-              })}
+aria-label={t("progress")}
             >
               <div
                 className="h-full rounded-full bg-accent transition-[width]"

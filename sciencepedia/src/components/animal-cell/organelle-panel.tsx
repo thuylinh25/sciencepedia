@@ -119,7 +119,7 @@ export function OrganellePanel({
             </Link>
           ))}
 
-          <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-meta leading-relaxed text-muted-foreground">
             {t("sourceLabel")}: {current.source}
           </p>
         </div>

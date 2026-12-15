@@ -460,7 +460,7 @@ export function StagePanel({
             >
               {card.value}
             </p>
-            <p className="mt-0.5 text-[11.5px] leading-snug text-white/70">
+            <p className="mt-0.5 text-label leading-snug text-white/70">
               {card.label}
             </p>
           </div>
@@ -474,14 +474,14 @@ export function StagePanel({
           GISTEMP và tự khai mốc ngay ở tiêu đề trục; ngăn Nguồn dữ liệu
           có mục "Vì sao có hai mốc?" giải thích chênh lệch. */}
       {note && (
-        <p className="px-1 text-[11px] leading-snug text-white/70">{note}</p>
+        <p className="px-1 text-meta leading-snug text-white/70">{note}</p>
       )}
 
       <div className={panelDark("p-4")}>
-        <p className="text-[13px] font-semibold text-white">{chartTitle}</p>
+        <p className="text-panel font-semibold text-white">{chartTitle}</p>
         {chart}
         {chartTable}
-        <p className="text-[11px] text-white/70">{chartSource}</p>
+        <p className="text-meta text-white/70">{chartSource}</p>
       </div>
     </>
   );

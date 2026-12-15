@@ -250,7 +250,7 @@ export function ViewsGallery({ locale, activeViewId, thumbnails, onChoose, onClo
                       <section aria-labelledby="atlas-views-group" className="mt-6">
                         <h4
                           id="atlas-views-group"
-                          className="text-[11px] font-semibold text-(--gallery-muted)"
+                          className="text-meta font-semibold text-(--gallery-muted)"
                         >
                           {t("section.group")}
                         </h4>
@@ -309,7 +309,7 @@ function Stage({ src, usable, className }: { src: string | undefined; usable: bo
         <span
           aria-hidden
           className={cn(
-            "absolute inset-0 grid place-items-center text-[11px] text-(--gallery-muted)",
+            "absolute inset-0 grid place-items-center text-meta text-(--gallery-muted)",
             usable && "animate-pulse",
           )}
         >
@@ -371,7 +371,7 @@ function ViewGrid({
                 {usable && view.partial && (
                   <span
                     title={pick(view.partial)}
-                    className="absolute top-2 left-2 rounded-full bg-(--gallery-badge) px-1.5 py-0.5 text-[10px] leading-none font-medium text-(--gallery-badge-fg)"
+                    className="absolute top-2 left-2 rounded-full bg-(--gallery-badge) px-1.5 py-0.5 text-meta leading-none font-medium text-(--gallery-badge-fg)"
                   >
                     {t("partial")}
                   </span>
@@ -379,10 +379,10 @@ function ViewGrid({
               </span>
               {/* Nhãn dưới vùng vẽ, cao tối thiểu hai dòng: thẻ cùng hàng cao bằng nhau. */}
               <span className="flex min-h-[3.25rem] flex-1 flex-col justify-center border-t border-(--gallery-border) px-2 py-2 text-center">
-                <span className="line-clamp-2 text-[13px] leading-snug font-medium text-(--gallery-fg)">{label}</span>
+                <span className="line-clamp-2 text-panel leading-snug font-medium text-(--gallery-fg)">{label}</span>
                 {/* Điện thoại không có hover để đọc `title`: nói luôn thiếu gì. */}
                 {!usable && (
-                  <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-(--gallery-muted)">
+                  <span className="mt-0.5 line-clamp-2 text-meta leading-snug text-(--gallery-muted)">
                     {view.missing ? pick(view.missing) : t("missing")}
                   </span>
                 )}
@@ -434,7 +434,7 @@ function OverviewCard({
     >
       <Stage src={src} usable={usable} className="w-28 shrink-0 rounded-lg sm:w-44" />
       <span className="flex min-w-0 flex-col justify-center gap-1.5">
-        <span className="text-[11px] font-semibold text-(--gallery-muted)">
+        <span className="text-meta font-semibold text-(--gallery-muted)">
           {t("section.overview")}
         </span>
         <span className="font-display text-lg leading-tight text-(--gallery-fg) sm:text-2xl">{pick(view.name)}</span>

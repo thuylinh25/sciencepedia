@@ -200,7 +200,7 @@ function LearnList(p: LearnPanelProps) {
   return (
       <div>
         <div className="flex items-start justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em] uppercase">
+          <h2 className="flex items-center gap-2 text-panel font-semibold tracking-[0.08em] uppercase">
             <GraduationCap className="size-4 text-stage-violet" />
             {t("learnTitle")}
           </h2>
@@ -227,7 +227,7 @@ function LearnList(p: LearnPanelProps) {
             {t("learnProgress", { done, total })}
           </span>
         </div>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+        <p className="mt-1.5 text-meta leading-relaxed text-slate-400">
           {t("learnProgressNote")}
         </p>
 
@@ -245,7 +245,7 @@ function LearnList(p: LearnPanelProps) {
 
         {clusters.map((group) => (
           <div key={group.label} className="mt-4">
-            <h3 className="text-[11px] font-bold tracking-[0.09em] text-slate-400 uppercase">
+            <h3 className="text-label font-bold tracking-[0.09em] text-slate-400 uppercase">
               {group.label}
             </h3>
             <ul className="mt-1.5 flex flex-col gap-1.5">
@@ -276,7 +276,7 @@ function LearnList(p: LearnPanelProps) {
                     >
                       <span
                         className={cn(
-                          "grid size-7 shrink-0 place-items-center rounded-full border text-[11px] font-bold",
+                          "grid size-7 shrink-0 place-items-center rounded-full border text-meta font-bold",
                           completed
                             ? "border-emerald-300/40 bg-emerald-300/15 text-emerald-200"
                             : "border-stage-violet/40 bg-stage-violet/12 text-stage-violet-fg",
@@ -298,7 +298,7 @@ function LearnList(p: LearnPanelProps) {
                             .map((id) => constName(id, isEnglish))
                             .join(" · ")}
                         </span>
-                        <span className="block truncate text-[11px] text-slate-400">
+                        <span className="block truncate text-meta text-slate-400">
                           {isCurrent
                             ? t("learnResumeRow")
                             : anchorMissing
@@ -374,10 +374,10 @@ function LearnNotebook(p: LearnPanelProps) {
                     <Lock className="size-5 text-slate-500" aria-hidden />
                   )}
                 </div>
-                <div className="mt-1.5 truncate text-[13px] font-semibold">
+                <div className="mt-1.5 truncate text-panel font-semibold">
                   {constName(constId, isEnglish)}
                 </div>
-                <div className="truncate text-[11px] text-slate-400">
+                <div className="truncate text-meta text-slate-400">
                   {learned
                     ? constAltName(constId, isEnglish)
                     : t("learnLocked")}
@@ -417,7 +417,7 @@ function LearnNotebookDetail(p: LearnPanelProps) {
         <h2 className="font-display mt-1 text-[22px] font-bold">
           {constName(constId, isEnglish)}
         </h2>
-        <p className="text-[13px] text-slate-400">
+        <p className="text-panel text-slate-400">
           {constAltName(constId, isEnglish)}
         </p>
         {projected && (
@@ -426,7 +426,7 @@ function LearnNotebookDetail(p: LearnPanelProps) {
           </div>
         )}
         {story && (
-          <p className="mt-3 text-[13.5px] leading-relaxed text-slate-200">
+          <p className="mt-3 text-panel leading-relaxed text-slate-200">
             {isEnglish ? story.en : story.vi}
           </p>
         )}
@@ -450,7 +450,7 @@ export function AnchorRows({
   const isEnglish = locale === "en";
   return (
     <div className="mt-3">
-      <h4 className="text-[11px] font-bold tracking-[0.09em] text-slate-400 uppercase">
+      <h4 className="text-label font-bold tracking-[0.09em] text-slate-400 uppercase">
         {t("learnAnchorsTitle")}
       </h4>
       <ul>
@@ -470,16 +470,16 @@ export function AnchorRows({
                 }}
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold">
+                <span className="block truncate text-panel font-semibold">
                   {isEnglish ? anchor.nameEn : anchor.nameVi}
                 </span>
                 {(anchor.noteVi || anchor.noteEn) && (
-                  <span className="block text-[11px] leading-snug text-slate-400">
+                  <span className="block text-meta leading-snug text-slate-400">
                     {isEnglish ? anchor.noteEn : anchor.noteVi}
                   </span>
                 )}
               </span>
-              <span className="shrink-0 text-right text-[11.5px] text-slate-400">
+              <span className="shrink-0 text-right text-label text-slate-400">
                 {t("learnMag")} <b className="text-slate-100">{anchor.magnitude.toFixed(1)}</b>
                 {anchor.distanceLy !== undefined && (
                   <>
@@ -548,7 +548,7 @@ function LearnLessonView({
       <h2 className="font-display mt-0.5 text-[22px] leading-tight font-bold">
         {names.join(" · ")}
       </h2>
-      <p className="mt-0.5 text-[13px] text-slate-400">
+      <p className="mt-0.5 text-panel text-slate-400">
         {altNames.join(" · ")}
         {" · "}
         {lesson.number !== null
@@ -558,20 +558,20 @@ function LearnLessonView({
         {isEnglish ? lesson.clusterEn : lesson.clusterVi}
       </p>
 
-      <p className="mt-2 text-[11px] font-bold tracking-[0.09em] text-stage-violet uppercase">
+      <p className="mt-2 text-label font-bold tracking-[0.09em] text-stage-violet uppercase">
         {t(LEARN_BEAT_KEYS[beat])}
       </p>
 
       {/* ——— Nội dung từng nhịp ——— */}
       {beat === 0 && (
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-200">
+        <p className="mt-1.5 text-panel leading-relaxed text-slate-200">
           {isEnglish ? lesson.whyEn : lesson.whyVi}
         </p>
       )}
 
       {beat === BEAT_DRAW && (
         <div className="mt-1.5">
-          <p className="text-[13.5px] leading-relaxed text-slate-200">
+          <p className="text-panel leading-relaxed text-slate-200">
             {t("learnDrawText")}
           </p>
           <Button
@@ -579,7 +579,7 @@ function LearnLessonView({
             variant="stage-ghost"
             size="sm"
             onClick={p.onReplayDraw}
-            className="mt-2.5 min-h-10 rounded-full border border-stage-violet/45 px-3.5 text-[13px] font-semibold text-stage-violet-fg hover:bg-stage-violet/12"
+            className="mt-2.5 min-h-10 rounded-full border border-stage-violet/45 px-3.5 text-panel font-semibold text-stage-violet-fg hover:bg-stage-violet/12"
           >
             <RotateCcw className="size-3.5" aria-hidden />
             {t("learnRedraw")}
@@ -595,11 +595,11 @@ function LearnLessonView({
             return (
               <div key={constId}>
                 {lesson.constellationIds.length > 1 && (
-                  <h3 className="mb-1 text-[13px] font-bold">
+                  <h3 className="mb-1 text-panel font-bold">
                     {names[lesson.constellationIds.indexOf(constId)]}
                   </h3>
                 )}
-                <p className="text-[13.5px] leading-relaxed text-slate-200">
+                <p className="text-panel leading-relaxed text-slate-200">
                   {isEnglish ? story.en : story.vi}
                 </p>
               </div>
@@ -617,7 +617,7 @@ function LearnLessonView({
             return (
               <div key={constId}>
                 {lesson.constellationIds.length > 1 && (
-                  <h3 className="text-[13px] font-bold">
+                  <h3 className="text-panel font-bold">
                     {names[lesson.constellationIds.indexOf(constId)]}
                   </h3>
                 )}
@@ -625,7 +625,7 @@ function LearnLessonView({
               </div>
             );
           })}
-          <p className="text-[11px] leading-relaxed text-slate-400">
+          <p className="text-meta leading-relaxed text-slate-400">
             {t("learnAnchorsHint")}
           </p>
         </div>
@@ -633,7 +633,7 @@ function LearnLessonView({
 
       {beat === 4 && (
         <div className="mt-1.5">
-          <div className="rounded-r-xl border-l-[3px] border-stage-violet bg-stage-violet/8 px-3 py-2.5 text-[12.5px] leading-relaxed text-[#DDD3FB]">
+          <div className="rounded-r-xl border-l-[3px] border-stage-violet bg-stage-violet/8 px-3 py-2.5 text-panel leading-relaxed text-[#DDD3FB]">
             {p.lessonTonight ? (
               <>
                 <b className="text-white">
@@ -664,7 +664,7 @@ function LearnLessonView({
               <span className="animate-pulse">{t("learnTonightLoading")}</span>
             )}
           </div>
-          <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-200">
+          <p className="mt-2.5 text-panel leading-relaxed text-slate-200">
             {isEnglish ? lesson.hopEn : lesson.hopVi}
           </p>
         </div>
@@ -674,11 +674,11 @@ function LearnLessonView({
         <div className="mt-1.5">
           {currentTask ? (
             <>
-              <p className="text-[13.5px] leading-relaxed text-slate-100">
+              <p className="text-panel leading-relaxed text-slate-100">
                 {isEnglish ? currentTask.promptEn : currentTask.promptVi}
               </p>
               {lesson.tasks.length > 1 && (
-                <p className="mt-1 text-[11.5px] font-medium text-slate-400">
+                <p className="mt-1 text-label font-medium text-slate-400">
                   {t("learnTaskProgress", {
                     done: p.taskFound.length,
                     total: lesson.tasks.length,
@@ -686,7 +686,7 @@ function LearnLessonView({
                 </p>
               )}
               {p.taskWrongCount > 0 && (
-                <p className="mt-2 text-[12.5px] text-amber-200/90" aria-live="polite">
+                <p className="mt-2 text-panel text-amber-200/90" aria-live="polite">
                   {t("learnTaskWrong")}
                 </p>
               )}
@@ -696,14 +696,14 @@ function LearnLessonView({
                   variant="stage-ghost"
                   size="sm"
                   onClick={p.onShowHint}
-                  className="mt-2.5 min-h-10 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-slate-200 hover:bg-white/[0.07)]"
+                  className="mt-2.5 min-h-10 rounded-full border border-white/15 px-3.5 text-panel font-semibold text-slate-200 hover:bg-white/[0.07)]"
                 >
                   <Lightbulb className="size-3.5" aria-hidden />
                   {t("learnTaskHintBtn")}
                 </Button>
               ) : (
                 <>
-                  <p className="mt-2.5 rounded-xl bg-white/[0.05] px-3 py-2 text-[12.5px] leading-relaxed text-slate-200">
+                  <p className="mt-2.5 rounded-xl bg-white/[0.05] px-3 py-2 text-panel leading-relaxed text-slate-200">
                     {isEnglish ? currentTask.hintEn : currentTask.hintVi}
                   </p>
                   <Button
@@ -711,7 +711,7 @@ function LearnLessonView({
                     variant="stage-ghost"
                     size="sm"
                     onClick={p.onRevealAnswer}
-                    className="mt-2 min-h-10 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-slate-200 hover:bg-white/[0.07)]"
+                    className="mt-2 min-h-10 rounded-full border border-white/15 px-3.5 text-panel font-semibold text-slate-200 hover:bg-white/[0.07)]"
                   >
                     <Eye className="size-3.5" aria-hidden />
                     {t("learnTaskReveal")}
@@ -720,17 +720,17 @@ function LearnLessonView({
               )}
             </>
           ) : (
-            <p className="text-[13.5px] leading-relaxed text-emerald-200">
+            <p className="text-panel leading-relaxed text-emerald-200">
               {t("learnTaskAllDone")}
             </p>
           )}
           {lastFoundTask && (
-            <p className="mt-2.5 rounded-xl border border-stage-accent/30 bg-stage-accent/7 px-3 py-2 text-[12.5px] leading-relaxed text-[#F3E5B8]">
+            <p className="mt-2.5 rounded-xl border border-stage-accent/30 bg-stage-accent/7 px-3 py-2 text-panel leading-relaxed text-[#F3E5B8]">
               {isEnglish ? lastFoundTask.factEn : lastFoundTask.factVi}
             </p>
           )}
           {p.taskRevealed && currentTask && (
-            <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-300">
+            <p className="mt-2.5 text-panel leading-relaxed text-slate-300">
               {t("learnTaskRevealedNote")}
             </p>
           )}
@@ -745,7 +745,7 @@ function LearnLessonView({
                 <Check className="size-4" aria-hidden />
                 {t("learnCompletedTitle")}
               </p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-panel leading-relaxed text-slate-300">
                 {t("learnCompletedBody")}
               </p>
               <div className="mt-3 flex flex-col gap-2">
@@ -783,7 +783,7 @@ function LearnLessonView({
             </>
           ) : (
             <>
-              <p className="text-[13.5px] leading-relaxed text-slate-200">
+              <p className="text-panel leading-relaxed text-slate-200">
                 {t("learnCloseText")}
               </p>
               <button
@@ -806,7 +806,7 @@ function LearnLessonView({
             type="button"
             disabled={beat === 0}
             onClick={() => p.onBeatChange(beat - 1)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-white/12 px-3.5 text-[13.5px] font-semibold text-slate-100 transition-colors hover:bg-white/[0.06)] disabled:pointer-events-none disabled:opacity-35"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-white/12 px-3.5 text-panel font-semibold text-slate-100 transition-colors hover:bg-white/[0.06)] disabled:pointer-events-none disabled:opacity-35"
           >
             <ArrowLeft className="size-4" aria-hidden />
             {t("learnPrev")}
@@ -815,7 +815,7 @@ function LearnLessonView({
             type="button"
             disabled={beat === BEAT_CHECK && !taskComplete}
             onClick={() => p.onBeatChange(beat + 1)}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-stage-violet px-4 text-[13.5px] font-bold text-stage-violet-ink transition hover:brightness-105 disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-stage-violet px-4 text-panel font-bold text-stage-violet-ink transition hover:brightness-105 disabled:pointer-events-none disabled:opacity-40"
           >
             {t("learnNext")}
             <ArrowRight className="size-4" aria-hidden />

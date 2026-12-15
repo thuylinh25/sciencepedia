@@ -2861,7 +2861,7 @@ export function NightSky() {
           <p className="mt-1 text-xs text-muted-foreground">
             {t("birthdayCaptureHint")}
           </p>
-          <p className="mt-3 border-t pt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 border-t pt-2 text-meta leading-relaxed text-muted-foreground">
             {t("momentApproxNote")}
           </p>
         </div>
@@ -2873,7 +2873,7 @@ export function NightSky() {
           trạng thái cảm biến la bàn. */}
       {(geoNote || sensorNote || (sensorOn && !sensorNote)) && (
         <p
-          className="px-1 text-[11px] leading-snug text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
+          className="px-1 text-meta leading-snug text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.95)]"
           aria-live="polite"
         >
           {geoNote && <span className="mt-0.5 block">{geoNote}</span>}
@@ -3058,7 +3058,7 @@ export function NightSky() {
                   >
                     <Plus className="size-4" />
                   </button>
-                  <span className="text-[11px] leading-none font-semibold tabular-nums">
+                  <span className="text-meta leading-none font-semibold tabular-nums">
                     {Math.round(viewFov)}°
                   </span>
                   <button
@@ -3140,7 +3140,7 @@ export function NightSky() {
                         }}
                       />
                       <div className="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-50 shadow-[0_0_10px_3px_rgba(165,243,252,0.75)]" />
-                      <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white">
+                      <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white">
                         {isEnglish ? "Comet Halley" : "Sao chổi Halley"}
                       </span>
                     </div>
@@ -3331,7 +3331,7 @@ export function NightSky() {
                     return (
                       <>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-[11px] font-medium tracking-wide text-white/70 uppercase">
+                          <span className="text-label font-medium tracking-wide text-white/70 uppercase">
                             {isDone
                               ? t("tourStart")
                               : tourStop.kind === "intro"
@@ -3343,7 +3343,7 @@ export function NightSky() {
                           </span>
                           <span className="flex items-center gap-2">
                             {!isDone && (
-                              <span className="text-[11px] font-medium text-white/70 tabular-nums">
+                              <span className="text-meta font-medium text-white/70 tabular-nums">
                                 {remainLabel}
                               </span>
                             )}
@@ -3583,7 +3583,7 @@ export function NightSky() {
 
                   {/* Thanh bài học trên cùng (mockup đã duyệt): tên
                       chế độ + vị trí bài + nút thoát luôn nhìn thấy. */}
-                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-stage-violet/40 bg-stage-bar/92 py-1.5 pr-1.5 pl-4 text-[13px] whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                  <div data-chrome className="absolute top-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-stage-violet/40 bg-stage-bar/92 py-1.5 pr-1.5 pl-4 text-panel whitespace-nowrap shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-md">
                     <GraduationCap
                       className="size-4 shrink-0 text-stage-violet"
                       aria-hidden
@@ -3626,7 +3626,7 @@ export function NightSky() {
                         <span className="block text-[10.5px] font-bold tracking-[0.09em] text-slate-400 uppercase">
                           {t("learnBeatCheck")}
                         </span>
-                        <span className="text-[13.5px] text-slate-100">
+                        <span className="text-panel text-slate-100">
                           {isEnglish
                             ? learnLesson.tasks[taskFound.length].promptEn
                             : learnLesson.tasks[taskFound.length].promptVi}
@@ -3723,8 +3723,8 @@ export function NightSky() {
                nên peek khi học giữ chiều cao cũ 4,25rem. */
             sheetSnap === "peek" &&
               (learnOpen ? "max-lg:h-[4.25rem]" : "max-lg:h-[7.25rem]"),
-            sheetSnap === "expanded" && "max-lg:h-[55dvh]",
-            sheetSnap === "full" && "max-lg:h-[88dvh]",
+            sheetSnap === "expanded" && "max-lg:h-[min(55dvh,20rem)]",
+            sheetSnap === "full" && "max-lg:h-[min(88dvh,24rem)]",
           )}
         >
           {/* Tab thu gọn panel — chỉ lg (mobile có tay cầm sheet).

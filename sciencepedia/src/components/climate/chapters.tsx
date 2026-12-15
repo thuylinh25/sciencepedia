@@ -69,7 +69,7 @@ function ChapterHead({ n }: { n: number }) {
   const t = useTranslations("earthClimate.chapters");
   return (
     <div className="mb-5 max-w-3xl">
-      <p className="text-[11.5px] font-extrabold tracking-[0.16em] text-sky-400">
+      <p className="text-label font-extrabold tracking-[0.16em] text-sky-400">
         {t(`ch${n}.kicker`)}
       </p>
       <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-white">
@@ -82,7 +82,7 @@ function ChapterHead({ n }: { n: number }) {
 
 function SourceLine({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2.5 text-[11.5px] leading-relaxed text-white/70">{children}</p>
+    <p className="mt-2.5 text-label leading-relaxed text-white/70">{children}</p>
   );
 }
 
@@ -363,7 +363,7 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
                 >
                   {t(`scenarios.${key}.name`)}
                   {selected && (
-                    <span className="ml-2 rounded-full bg-white/12 px-2 py-0.5 text-[10.5px] font-bold text-white">
+                    <span className="ml-2 rounded-full bg-white/12 px-2 py-0.5 text-meta font-bold text-white">
                       {t("selected")}
                     </span>
                   )}
