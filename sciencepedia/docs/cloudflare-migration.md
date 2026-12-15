@@ -54,6 +54,10 @@ Token API hiện có không đủ quyền Workers/Builds nên các bước này 
    (đặt bằng URL preview trong lúc thử).
    Lưu ý build dựng trang tĩnh có truy vấn DB nên `DATABASE_URL` phải có
    ở **build** như trên Vercel hiện nay.
+   Biến tuỳ chọn (code có mặc định, chép nếu Vercel đang đặt):
+   `ANTHROPIC_MODEL`, `GEMINI_MODEL`, `OPENROUTER_MODELS`,
+   `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_NASA_API_KEY`,
+   `NEXT_PUBLIC_ALADIN_SCRIPT_URL`, `NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL`.
 4. OAuth callback: thêm redirect URI của URL preview vào GitHub/Google/
    Facebook app (giữ nguyên URI Vercel), nếu không đăng nhập preview hỏng.
 5. Kiểm tra preview: trang chủ VI/EN, một bài viết (đọc DB), bầu trời
