@@ -86,3 +86,35 @@ test("host thường không sslmode giữ mặc định pg, không tự bật TL
   const config = pgPoolConfig("postgresql://u:p@localhost:5432/sciencepedia");
   assert.equal(config.ssl, undefined);
 });
+
+import { describeDatabaseTarget } from "./prisma-runtime";
+
+test("describeDatabaseTarget: pooler đúng dạng, không lộ giá trị", () => {
+  const d = describeDatabaseTarget(
+    "postgresql://postgres.abcdefghij:s3cret@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true",
+  );
+  assert.deepEqual(d, {
+    configured: true,
+    hostClass: "supabase-pooler",
+    port: 6543,
+    userFormat: "postgres.<ref>",
+    sslmode: null,
+    password: "present",
+  });
+  assert.ok(!JSON.stringify(d).includes("s3cret"));
+  assert.ok(!JSON.stringify(d).includes("abcdefghij"));
+});
+
+test("describeDatabaseTarget: host direct + username trần + placeholder bị lộ diện", () => {
+  const d = describeDatabaseTarget(
+    "postgresql://postgres:[YOUR-PASSWORD]@db.abcdefghij.supabase.co:6543/postgres",
+  );
+  assert.equal(d.hostClass, "supabase-direct");
+  assert.equal(d.userFormat, "postgres");
+  assert.equal(d.password, "placeholder");
+});
+
+test("describeDatabaseTarget: thiếu URL / URL hỏng", () => {
+  assert.equal(describeDatabaseTarget(undefined).configured, false);
+  assert.equal(describeDatabaseTarget("not a url").hostClass, "unparseable");
+});

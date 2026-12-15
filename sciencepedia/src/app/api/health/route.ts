@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { isConfigured } from "@/lib/storage";
 import { isPostgresSearchReady } from "@/lib/search-postgres";
+import { describeDatabaseTarget } from "@/lib/prisma-runtime";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,12 +48,22 @@ async function checkDatabase() {
   const started = Date.now();
   try {
     await prisma.$queryRaw`select 1`;
-    return { ok: true, latencyMs: Date.now() - started };
+    return {
+      ok: true,
+      latencyMs: Date.now() - started,
+      target: describeDatabaseTarget(process.env.DATABASE_URL),
+    };
   } catch (error) {
     return {
       ok: false,
       latencyMs: Date.now() - started,
       error: (error as Error).message.split("\n")[0],
+      errorName: (error as Error).name,
+      errorCode:
+        typeof (error as { code?: unknown }).code === "string"
+          ? ((error as { code: string }).code as string)
+          : null,
+      target: describeDatabaseTarget(process.env.DATABASE_URL),
     };
   }
 }
