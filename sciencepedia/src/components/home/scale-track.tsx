@@ -233,17 +233,21 @@ export function ScaleTrack() {
                   </span>
                   <span
                     className={cn(
-                      "mt-1.5 leading-tight transition-all duration-300",
+                      // Nhãn mobile nhỏ + giữ sẵn hai dòng: tên dài
+                      // ("Hệ Mặt Trời", "Cơ thể người") xuống dòng có
+                      // kiểm soát, thang đo mọi trạm thẳng hàng, không
+                      // chen nhau ở 320–430px (Linh 2026-12-15).
+                      "mt-1.5 flex min-h-[2.3em] items-start justify-center text-[11px] leading-[1.15] transition-all duration-300",
                       isActive
-                        ? "text-sm font-extrabold text-white"
-                        : "text-panel font-semibold text-white/80",
+                        ? "text-xs font-extrabold text-white"
+                        : "font-semibold text-white/80",
                     )}
                   >
                     {t(`nodes.${node.id}.name`)}
                   </span>
                   <span
                     className={cn(
-                      "mt-0.5 text-meta transition-colors duration-300",
+                      "mt-0.5 text-[10px] whitespace-nowrap transition-colors duration-300",
                       isActive
                         ? "font-semibold text-white"
                         : "text-white/70",
