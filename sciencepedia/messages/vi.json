@@ -669,12 +669,9 @@
     "statsTitle": "Khám phá khoa học mở",
     "statArticles": "Bài viết khoa học",
     "statTools": "Công cụ tương tác",
-    "statModels": "Mô hình tế bào 3D",
     "statFields": "Lĩnh vực nghiên cứu",
     "statTopics": "Chủ đề khám phá",
-    "copyright": "© {year} Sciencepedia.",
-    "sourcesLabel": "Nguồn tham khảo",
-    "sources": "NASA, ESA, WHO, NIH, Nature"
+    "copyright": "© {year} Sciencepedia."
   },
   "galaxy": {
     "objectListLabel": "Chọn cấu trúc Ngân Hà bằng bàn phím: dùng phím mũi tên, Enter để mở",

@@ -13,10 +13,9 @@ import {
 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getNavigationCategories, getSiteStats } from "@/server/queries";
+import { getNavigationCategories } from "@/server/queries";
 import { CONTACT_EMAIL, FACEBOOK_PAGE_URL } from "@/lib/seo";
-import { INTERACTIVE_TOOL_COUNT, SITE_TOOLS } from "@/lib/site-tools";
-import { MICRO_MODELS } from "@/lib/micro-world";
+import { SITE_TOOLS } from "@/lib/site-tools";
 import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
 import { pick } from "@/lib/i18n-content";
 import { Logo } from "@/components/layout/logo";
@@ -52,7 +51,6 @@ export async function SiteFooter() {
   const tNav = await getTranslations("nav");
   const locale = (await getLocale()) as Locale;
   const year = new Date().getFullYear();
-  const numberFormat = new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN");
 
   // Cùng query với thanh điều hướng — footer nằm trong layout chung, xem
   // `getNavigationCategories` về vì sao nó không được phụ thuộc bài viết.
@@ -63,16 +61,6 @@ export async function SiteFooter() {
     console.warn("[footer] không nạp được danh mục:", (error as Error).message);
   }
 
-  // Số bài lấy từ `getSiteStats` — CÙNG nguồn với dải số liệu của site,
-  // đếm đúng bài PUBLISHED, không làm tròn lên. Truy vấn có cache riêng
-  // (900 s) nên footer không kéo theo nhịp tái dựng của trang. Nạp hỏng thì
-  // bỏ con số đó khỏi dải, không để footer làm sập trang.
-  let articleCount: number | null = null;
-  try {
-    articleCount = (await getSiteStats()).articles;
-  } catch (error) {
-    console.warn("[footer] không nạp được số liệu:", (error as Error).message);
-  }
 
   /**
    * Năm khu vực (yêu cầu chủ sản phẩm 2026-12-09): khối thương hiệu +
@@ -131,16 +119,6 @@ export async function SiteFooter() {
     { href: "/privacy", label: t("privacy") },
   ];
 
-  const stats = [
-    ...(articleCount !== null
-      ? [{ value: articleCount, label: t("statArticles") }]
-      : []),
-    { value: INTERACTIVE_TOOL_COUNT, label: t("statTools") },
-    {
-      value: MICRO_MODELS.filter((model) => model.href).length,
-      label: t("statModels"),
-    },
-  ];
 
   /* Hàng liên kết: vùng chạm 44px dưới `lg` (sàn chạm), 36px ở desktop.
      Màu chữ `foreground/75` — sáng hơn `muted-foreground` của bản trước
@@ -344,57 +322,6 @@ export async function SiteFooter() {
               ))}
             </ul>
           </FooterNavGroup>
-        </div>
-
-        {/* Dải số liệu + nguồn: MỘT hàng ngang dưới lưới, không nằm trong
-            cột thương hiệu. Đặt trong cột thì cột đó cao gần gấp đôi bốn
-            cột liên kết — đúng thứ bố cục mới phải tránh. Số liệu ở đây là
-            thông tin tin cậy của cả site, không phải của riêng khối
-            thương hiệu, nên nó đứng ngang hàng dưới mọi cột.
-
-            Về dòng nguồn: chân trang KHÔNG tuyên bố giấy phép (điều kiện
-            dùng lại nằm ở trang Điều khoản và dòng ghi công cạnh từng ảnh
-            — cả "CC BY-SA cho toàn site" lẫn "All rights reserved" đều
-            từng đứng ở đây và đều sai ngược chiều nhau). Dòng này chỉ KÊ
-            nguồn thật mà site dùng; dấu chấm tròn dựng ở đây thay vì nhét
-            "•" vào tệp ngôn ngữ, và danh sách là `<ul>` thật để trình đọc
-            màn hình không đọc ra "bullet" sáu lần. */}
-        <div className="mt-9 flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
-          <dl className="flex flex-wrap gap-x-10 gap-y-4">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <dd className="text-xl font-bold leading-none text-foreground">
-                  {numberFormat.format(stat.value)}
-                </dd>
-                <dt className="mt-1.5 text-xs text-muted-foreground">
-                  {stat.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
-
-          <div className="max-w-xl text-xs leading-relaxed text-muted-foreground">
-            <p>{t("sourcesLabel")}:</p>
-            <ul>
-              {t("sources")
-                .split(",")
-                .map((name) => name.trim())
-                .filter(Boolean)
-                .map((name, index) => (
-                  <li key={name} className="inline">
-                    {index > 0 && (
-                      <span
-                        aria-hidden
-                        className="px-1.5 text-muted-foreground/50"
-                      >
-                        •
-                      </span>
-                    )}
-                    {name}
-                  </li>
-                ))}
-            </ul>
-          </div>
         </div>
 
         <div className="mt-8 border-t pt-5 text-xs leading-relaxed text-muted-foreground">
