@@ -98,6 +98,30 @@ export function sunOrbitHeight(angle: number): number {
   return Math.sin(angle * VERTICAL_CYCLES_PER_LAP) * SUN_VERTICAL_UNITS;
 }
 
+/** Chiều cao của nhãn Mặt Trời so với vị trí Mặt Trời, đơn vị cảnh. */
+export const LABEL_HEIGHT = 1.6;
+
+/**
+ * Vị trí Mặt Trời trên quỹ đạo xoắn tại một pha cho trước.
+ *
+ * `phaseLaps` đếm số vòng đã đi kể từ vị trí nhà (SUN_ANGLE, cựa Orion):
+ * 0 là đúng chỗ chấm sáng vẫn đứng trước đây. Góc quay tăng dần và độ
+ * cao lấy từ chính `sunOrbitHeight` của đường vẽ, nên chấm sáng, vệt
+ * sáng và nhãn luôn nằm trên đường quỹ đạo — dao động lên xuống xuyên
+ * qua đĩa bụi đúng như đường đã vẽ, 4 lần mỗi vòng, biên độ đã phóng
+ * đại ×3 như chú thích chế độ khoa học nói.
+ */
+export function sunOrbitPosition(
+  phaseLaps: number,
+): [number, number, number] {
+  const angle = SUN_ANGLE + phaseLaps * Math.PI * 2;
+  return [
+    Math.cos(angle) * SUN_RADIUS_UNITS,
+    sunOrbitHeight(angle),
+    Math.sin(angle) * SUN_RADIUS_UNITS,
+  ];
+}
+
 
 /** Đĩa mỏng đến mức nào: 1.000 năm ánh sáng bề dày trên 105.000 đường kính. */
 export const DISK_THICKNESS = 1_000 / LY_PER_UNIT;

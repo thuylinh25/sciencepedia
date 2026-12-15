@@ -5,7 +5,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
+import { SceneLabel } from "@/lib/three/scene-label";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
@@ -298,9 +299,8 @@ function Landmarks({
             </sprite>
 
             {showLabels && !hiddenLabels.has(landmark.id) && (
-              <Html
+              <SceneLabel
                 position={[0, labelY, 0]}
-                center
                 distanceFactor={LANDMARK_FACTOR}
                 zIndexRange={[20, 0]}
               >
@@ -317,7 +317,7 @@ function Landmarks({
                   {home ? "⭐ " : ""}
                   {locale === "en" ? landmark.nameEn : landmark.name}
                 </button>
-              </Html>
+              </SceneLabel>
             )}
           </group>
         );
@@ -351,9 +351,8 @@ function ScaleShells({
             />
           </mesh>
           {showLabels && !hiddenLabels.has(`shell-${scale.id}`) && (
-            <Html
+            <SceneLabel
               position={shellLabelPos(scale.radius as number)}
-              center
               distanceFactor={SHELL_FACTOR}
               zIndexRange={[20, 0]}
             >
@@ -363,7 +362,7 @@ function ScaleShells({
               >
                 {locale === "en" ? scale.nameEn : scale.name}
               </span>
-            </Html>
+            </SceneLabel>
           )}
         </group>
       ))}
@@ -525,11 +524,11 @@ function Voids({
           </mesh>
 
           {showLabels && (
-            <Html center distanceFactor={SHELL_FACTOR} zIndexRange={[8, 0]}>
+            <SceneLabel distanceFactor={SHELL_FACTOR} zIndexRange={[8, 0]}>
               <span className="rounded-full bg-stage-panel/80 px-2 py-0.5 font-mono text-meta whitespace-nowrap text-stage-dim">
                 {voidDiameterMly(cosmicVoid).toLocaleString()} Mly
               </span>
-            </Html>
+            </SceneLabel>
           )}
         </group>
       ))}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { SceneLabel } from "@/lib/three/scene-label";
 import * as THREE from "three";
 
 import { useProgressiveTexture } from "@/components/solar/use-progressive-texture";
@@ -473,11 +473,9 @@ export function PlanetBody({
             hình gãy — một phần của lỗi rung lắc 2026-12-14. Nền đen
             mờ đục hơn một nấc bù lại độ đọc. */}
         {settings.showLabels && (
-          <Html
+          <SceneLabel
             position={[0, radius + 0.55, 0]}
-            center
             distanceFactor={22}
-            occlude={false}
             wrapperClass="pointer-events-none"
           >
             <span
@@ -486,7 +484,7 @@ export function PlanetBody({
             >
               {locale === "en" ? planet.nameEn : planet.name}
             </span>
-          </Html>
+          </SceneLabel>
         )}
       </group>
     </group>
@@ -568,11 +566,11 @@ export function MoonBody({
       </mesh>
 
       {settings.showLabels && (
-        <Html center distanceFactor={30} zIndexRange={[8, 0]}>
+        <SceneLabel distanceFactor={30} zIndexRange={[8, 0]}>
           <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-meta whitespace-nowrap text-white/80">
             {locale === "en" ? moon.nameEn : moon.name}
           </span>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );
@@ -658,11 +656,11 @@ export function OuterWorlds({
               </mesh>
 
               {settings.showLabels && (
-                <Html center distanceFactor={60} zIndexRange={[9, 0]}>
+                <SceneLabel distanceFactor={60} zIndexRange={[9, 0]}>
                   <span className="rounded-full bg-black/65 px-2 py-0.5 text-meta whitespace-nowrap text-white/85">
                     {locale === "en" ? world.nameEn : world.name}
                   </span>
-                </Html>
+                </SceneLabel>
               )}
             </group>
           </group>
@@ -678,11 +676,11 @@ export function OuterWorlds({
               <meshStandardMaterial color="#cbbda6" roughness={1} />
             </mesh>
             {settings.showLabels && (
-              <Html center distanceFactor={44} zIndexRange={[8, 0]}>
+              <SceneLabel distanceFactor={44} zIndexRange={[8, 0]}>
                 <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-meta whitespace-nowrap text-white/75">
                   {locale === "en" ? asteroid.nameEn : asteroid.name}
                 </span>
-              </Html>
+              </SceneLabel>
             )}
           </group>
         );

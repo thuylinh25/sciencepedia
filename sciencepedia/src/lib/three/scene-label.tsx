@@ -1,0 +1,126 @@
+"use client";
+
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+import { labelScale, labelTransform } from "@/lib/three/scene-label-math";
+
+/**
+ * Nhãn HTML neo vào một điểm trong cảnh 3D — thay `<Html distanceFactor>`
+ * của drei ở các cảnh có nhãn co giãn theo khoảng cách (Ngân Hà, Hệ Mặt
+ * Trời, Vũ Trụ).
+ *
+ * Hành vi giữ nguyên của drei: nhãn căn giữa neo, co giãn theo
+ * `distanceFactor`, ẩn khi neo ra sau camera, z-index theo khoảng cách.
+ * Khác biệt duy nhất là vị trí và hệ số co giãn được lượng tử hoá (xem
+ * scene-label-math) để chữ không nhảy hàng điểm ảnh lên xuống khi neo
+ * trôi chậm — lỗi Linh báo ở cả ba cảnh này.
+ *
+ * Không dùng cho nhãn cần `transform`/`occlude` của drei; các cảnh đó
+ * (Reaction Lab, DNA) giữ nguyên `<Html>` cỡ cố định.
+ */
+export function SceneLabel({
+  position,
+  distanceFactor,
+  zIndexRange = [20, 0],
+  wrapperClass,
+  children,
+}: {
+  position?: [number, number, number];
+  distanceFactor: number;
+  zIndexRange?: [number, number];
+  wrapperClass?: string;
+  children: ReactNode;
+}) {
+  const gl = useThree((state) => state.gl);
+  const events = useThree((state) => state.events);
+  const anchor = useRef<THREE.Group>(null);
+  const last = useRef("");
+
+  const { outer, inner } = useMemo(() => {
+    const outerEl = document.createElement("div");
+    outerEl.style.cssText =
+      "position:absolute;top:0;left:0;display:none;transform-origin:0 0;will-change:transform;";
+    const innerEl = document.createElement("div");
+    innerEl.style.cssText = "transform:translate3d(-50%,-50%,0);";
+    outerEl.appendChild(innerEl);
+    return { outer: outerEl, inner: innerEl };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (wrapperClass) outer.className = wrapperClass;
+    const target =
+      (events.connected as HTMLElement | undefined) ??
+      gl.domElement.parentNode;
+    if (!target) return;
+    target.appendChild(outer);
+    return () => {
+      target.removeChild(outer);
+    };
+  }, [events.connected, gl, outer, wrapperClass]);
+
+  const scratch = useMemo(
+    () => ({
+      world: new THREE.Vector3(),
+      projected: new THREE.Vector3(),
+      cameraPos: new THREE.Vector3(),
+      camDir: new THREE.Vector3(),
+      toAnchor: new THREE.Vector3(),
+    }),
+    [],
+  );
+
+  useFrame(({ camera, size }) => {
+    const group = anchor.current;
+    if (!group) return;
+    group.updateWorldMatrix(true, false);
+    scratch.world.setFromMatrixPosition(group.matrixWorld);
+    scratch.cameraPos.setFromMatrixPosition(camera.matrixWorld);
+    scratch.toAnchor.copy(scratch.world).sub(scratch.cameraPos);
+    camera.getWorldDirection(scratch.camDir);
+    const behind =
+      scratch.toAnchor.angleTo(scratch.camDir) > Math.PI / 2;
+
+    if (behind) {
+      if (last.current !== "hidden") {
+        last.current = "hidden";
+        outer.style.display = "none";
+      }
+      return;
+    }
+
+    scratch.projected.copy(scratch.world).project(camera);
+    const screenX = (scratch.projected.x * 0.5 + 0.5) * size.width;
+    const screenY = (-scratch.projected.y * 0.5 + 0.5) * size.height;
+    const distance = scratch.world.distanceTo(scratch.cameraPos);
+    const fov = (camera as THREE.PerspectiveCamera).fov ?? 45;
+    const t = labelTransform(
+      screenX,
+      screenY,
+      labelScale(distanceFactor, fov, distance),
+    );
+
+    // z-index theo khoảng cách, cùng công thức drei dùng.
+    const [zMax, zMin] = zIndexRange;
+    const zIndex = Math.round(
+      ((zMin - zMax) / (camera.far - camera.near)) * distance +
+        (zMin -
+          ((zMin - zMax) / (camera.far - camera.near)) * camera.far),
+    );
+
+    const key = `${t.x}|${t.y}|${t.scale}|${zIndex}`;
+    if (key === last.current) return;
+    last.current = key;
+    outer.style.display = "block";
+    outer.style.zIndex = `${zIndex}`;
+    outer.style.transform = `translate3d(${t.x}px,${t.y}px,0) scale(${t.scale})`;
+  });
+
+  return (
+    <group ref={anchor} position={position}>
+      {createPortal(children, inner)}
+    </group>
+  );
+}

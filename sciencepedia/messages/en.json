@@ -710,7 +710,7 @@
     "trillion": "trillion",
     "scientificMode": "Scientific mode",
     "orbitTitle": "The Solar System's orbit",
-    "orbitBody": "The Solar System does not travel on a fixed plane. As it circles the centre of the Milky Way, the gravity of the galactic disc pulls it back and forth through that disc, so its real path is a three-dimensional wave.",
+    "orbitBody": "The Solar System does not travel on a fixed plane. As it circles the centre of the Milky Way, the gravity of the galactic disc pulls it back and forth through that disc, so its real path is a three-dimensional wave. In this model, the Sun marker travels along the drawn orbit, rising and falling through the dust disc; the vertical axis is exaggerated, as noted in science mode.",
     "orbitRadius": "Orbital radius",
     "orbitPeriod": "One lap of the galaxy",
     "orbitAmplitude": "Oscillation amplitude",
