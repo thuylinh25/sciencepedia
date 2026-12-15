@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -11,7 +12,13 @@ import { useTranslations } from "next-intl";
 import { Loader2, Maximize, Minimize, RotateCcw, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import {
+  resolveSceneFrameloop,
+  type SceneFrameloop,
+} from "@/lib/hooks/scene-frameloop";
 import { Button } from "@/components/ui/button";
+
+export type { SceneFrameloop } from "@/lib/hooks/scene-frameloop";
 
 export { PANEL } from "@/components/human-atlas/panel";
 export { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
@@ -119,6 +126,75 @@ export function WebGLGate({
     );
   }
   return <>{children}</>;
+}
+
+/**
+ * Dừng vòng lặp render khi cảnh 3D ngoài màn hình (PERF-10, kiểm
+ * toán UX 2026-12-15): IntersectionObserver trên chính thẻ canvas
+ * (ref của R3F Canvas trỏ tới HTMLCanvasElement) + `visibilitychange`
+ * cho tab ẩn. Ngoài viewport/tab ẩn → `frameloop="never"`; hiện lại
+ * → trả đúng nhịp nền cảnh tự khai (`always`/`demand`/`never`, luật
+ * thuần ở `lib/hooks/scene-frameloop.ts`). Cảnh `demand` khi hiện
+ * lại được R3F vẽ một khung ngay lúc đổi frameloop, và tương tác
+ * tiếp theo invalidate qua OrbitControls/InvalidateOnRender như cũ —
+ * hook không đổi cách cảnh tự yêu cầu khung.
+ *
+ * Mặc định coi như ĐANG hiện: trình duyệt thiếu IntersectionObserver
+ * hoặc canvas chưa gắn ref thì cảnh chạy như trước, không bao giờ
+ * kẹt ở trạng thái dừng vì hook. `rootMargin` 120px cho cảnh thức
+ * dậy ngay trước khi cuộn tới, tránh khung hình đông cứng đầu tiên.
+ *
+ * Cách dùng trong tệp cảnh:
+ * `const sceneLoop = useSceneFrameloop(base)` rồi gắn
+ * `ref={sceneLoop.ref}` + `frameloop={sceneLoop.frameloop}` vào Canvas.
+ * Hook cố ý không import three/fiber (PERF-05): nó chỉ trả ref +
+ * chuỗi frameloop, tệp cảnh (đã ở chunk three) tự gắn vào Canvas.
+ */
+export function useSceneFrameloop(base: SceneFrameloop = "always"): {
+  ref: (element: HTMLCanvasElement | null) => void;
+  frameloop: SceneFrameloop;
+} {
+  const [inViewport, setInViewport] = useState(true);
+  const [documentHidden, setDocumentHidden] = useState(false);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
+  const ref = useCallback((element: HTMLCanvasElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setInViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (entry) setInViewport(entry.isIntersecting);
+      },
+      { rootMargin: "120px" },
+    );
+    observer.observe(element);
+    observerRef.current = observer;
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setDocumentHidden(document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  useEffect(
+    () => () => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+    },
+    [],
+  );
+
+  return {
+    ref,
+    frameloop: resolveSceneFrameloop(base, { inViewport, documentHidden }),
+  };
 }
 
 /**

@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -206,6 +207,8 @@ export function AtomScene({
     (fitRadius / Math.tan(THREE.MathUtils.degToRad(FOV / 2))) * 1.12;
   // Giữ góc nhìn chếch xuống ~15° như trước, nhưng đặt ở khoảng cách vừa tính.
   const camPos: [number, number, number] = [0, fitDist * 0.27, fitDist * 0.963];
+  // PERF-10: nhịp nền như cũ (demand khi tĩnh), ngoài viewport/tab ẩn thì never.
+  const sceneLoop = useSceneFrameloop(!playing && !spin ? "demand" : "always");
 
   return (
     <SceneErrorBoundary name="atom">
@@ -213,7 +216,8 @@ export function AtomScene({
         /* P2-7: dừng electron + tắt tự xoay thì cảnh tĩnh — demand,
            tương tác/đổi nguyên tố vẽ lại qua InvalidateOnRender +
            sự kiện change của OrbitControls. */
-        frameloop={!playing && !spin ? "demand" : "always"}
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: camPos, fov: FOV }}
         dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}

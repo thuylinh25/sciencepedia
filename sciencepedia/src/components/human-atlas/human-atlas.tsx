@@ -97,6 +97,7 @@ import { withSupplements } from "@/lib/human-atlas/supplements";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { SceneError } from "@/components/human-atlas/anatomy-scene";
 import { useContentActivity } from "@/hooks/use-content-activity";
+import { useSlowConnection } from "@/lib/hooks/use-slow-connection";
 
 /**
  * three.js (~600 KB) và cảnh chỉ tải khi trang này chạy ở trình duyệt:
@@ -229,6 +230,16 @@ export function HumanAtlas({
   const dark = true;
 
   const [attempt, setAttempt] = useState(0);
+  /*
+   * PERF-08 (kiểm toán UX 2026-12-15): Save-Data/mạng ≤3G thì hoãn
+   * lần tải đầu ~5,2 MB tới khi người đọc bấm tải — số đo lại
+   * 2026-12-15 (HEAD R2) khớp ghi chú dataUsage từng byte: danh mục
+   * gzip 213.476 B + 3 khối xương khung mặc định 4.945.560 B; đủ 34
+   * khối mọi hệ 52.225.729 B. Kết nối thường giữ nguyên tải ngay.
+   */
+  const slowConnection = useSlowConnection();
+  const [loadApproved, setLoadApproved] = useState(false);
+  const loadDeferred = slowConnection && !loadApproved;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [anatomy, setAnatomy] = useState<AnatomyData | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -287,6 +298,9 @@ export function HumanAtlas({
 
   // --------------------------------------------------------- tải danh mục
   useEffect(() => {
+    // PERF-08: đang hoãn vì kết nối chậm thì chưa chạm mạng; bấm
+    // "Tải mô hình 3D" đổi loadDeferred và effect chạy lại từ đầu.
+    if (loadDeferred) return;
     let live = true;
     setFailure(null);
     setProgress(0);
@@ -302,7 +316,7 @@ export function HumanAtlas({
     return () => {
       live = false;
     };
-  }, [attempt]);
+  }, [attempt, loadDeferred]);
 
   const loaded = atlas !== null;
   useEffect(() => {
@@ -1329,7 +1343,26 @@ export function HumanAtlas({
           <span>{t("loadingMore", { percent: progress })}</span>
         </p>
       )}
-      {!failure && !usable && (
+      {!failure && !usable && loadDeferred && (
+        <div
+          className={cn(
+            PANEL,
+            "absolute top-[42%] left-1/2 z-30 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 p-5 text-center",
+          )}
+        >
+          <Activity aria-hidden className="mx-auto size-5 text-accent" />
+          <p className="mt-3 text-sm font-semibold">{t("slowConnectionTitle")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("slowConnectionBody")}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("dataUsage")}</p>
+          <Button className="mt-4" onClick={() => setLoadApproved(true)}>
+            {t("slowConnectionLoad")}
+          </Button>
+        </div>
+      )}
+
+      {!failure && !usable && !loadDeferred && (
         <div
           role="status"
           className={cn(

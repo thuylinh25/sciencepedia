@@ -61,6 +61,8 @@ test("shell-kit là cửa nhập duy nhất và còn đủ các mảnh vỏ", ()
     "StageFullscreenButton",
     "StageResetButton",
     "ContextLostGuard",
+    // PERF-10: dừng vòng lặp render ngoài viewport/tab ẩn.
+    "useSceneFrameloop",
   ]) {
     assert.ok(kit.includes(piece), `shell-kit thiếu mảnh ${piece}`);
   }

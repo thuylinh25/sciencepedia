@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -340,6 +341,10 @@ export function DnaScene({
     }
   }, [mode, dnaUrl]);
 
+  // PERF-10: nhịp nền như cũ (demand khi tĩnh), ngoài viewport/tab ẩn thì never.
+  const sceneLoop = useSceneFrameloop(
+    mode === "main" && !(autoRotate && !focus) ? "demand" : "always",
+  );
   const step = INTRO_STEPS[introStep] ?? INTRO_STEPS[0];
   const introFocus =
     mode === "intro" && step.focusNode ? (bounds[step.focusNode] ?? null) : null;
@@ -351,9 +356,8 @@ export function DnaScene({
         /* P2-7: cảnh chính không tự xoay (tắt xoay hoặc đang focus)
            thì demand; intro điện ảnh luôn always. Rig camera tự
            invalidate trong lúc bay tới đích (xem CameraRig). */
-        frameloop={
-          mode === "main" && !(autoRotate && !focus) ? "demand" : "always"
-        }
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
         dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}

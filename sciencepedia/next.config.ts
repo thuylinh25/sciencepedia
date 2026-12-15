@@ -184,6 +184,33 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        /*
+         * PERF-09 (kiểm toán UX 2026-12-15): asset tĩnh của bầu trời
+         * đêm trong `public/night-sky/` (engine VirtualSky 158.822 B,
+         * stuquery 11.090 B, panorama 2.372.806 B + bản nhẹ 468.534 B,
+         * JSON sao/ranh giới) trước đây phục vụ với
+         * `Cache-Control: public, max-age=0, must-revalidate` — mỗi
+         * lần quay lại đều revalidate toàn bộ, khác hẳn asset
+         * `/_next/static` và R2 immutable.
+         *
+         * Không đặt `immutable`/một năm: tên tệp không mang dấu vân
+         * nội dung và engine vendored vẫn nhận PATCH tại chỗ (xem
+         * NOTICE.md trong thư mục) — đệm vĩnh viễn sẽ giữ bản cũ
+         * không gọi về được. Một ngày tươi + một tuần
+         * stale-while-revalidate: lượt quay lại trong ngày không chạm
+         * mạng; sau một ngày trình duyệt dùng bản đệm ngay và
+         * revalidate ở nền, PATCH mới nhất chậm nhất tới ở lượt sau.
+         */
+        source: "/night-sky/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
