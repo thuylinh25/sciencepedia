@@ -798,7 +798,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {txt(f.sub)}
               </p>
-              <p className="mt-2 text-[10px] text-muted-foreground/80">
+              <p className="mt-2 text-[10px] text-muted-foreground">
                 {en ? "Source" : "Nguồn"}: {f.source}
               </p>
             </div>

@@ -144,7 +144,7 @@ export default async function ChromosomePage({
         <p className="mt-2 max-w-2xl text-muted-foreground">
           {txt(CHROMOSOME_PAGE.intro)}
         </p>
-        <p className="mt-1.5 text-xs text-muted-foreground/80">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           {en ? "Source" : "Nguồn"}: {CHROMOSOME_PAGE.introSource}
         </p>
       </header>

@@ -89,7 +89,7 @@ export async function StaticPage({
                 <li key={section.id} className="flex gap-2 text-sm leading-6">
                   <span
                     aria-hidden
-                    className="w-4 shrink-0 pt-2 text-right font-mono text-xs text-muted-foreground/70"
+                    className="w-4 shrink-0 pt-2 text-right font-mono text-xs text-muted-foreground"
                   >
                     {index + 1}
                   </span>

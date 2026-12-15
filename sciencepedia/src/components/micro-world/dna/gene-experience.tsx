@@ -252,7 +252,7 @@ export function GeneExperience() {
                 {f.value}
               </p>
               <p className="mt-1.5 text-sm font-medium">{txt(f.label)}</p>
-              <p className="mt-2 text-meta text-muted-foreground/80">
+              <p className="mt-2 text-meta text-muted-foreground">
                 {txt(GENE_UI.source)}: {f.source}
               </p>
             </div>

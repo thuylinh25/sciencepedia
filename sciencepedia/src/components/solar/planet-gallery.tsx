@@ -438,7 +438,7 @@ export async function PlanetGallery() {
                     quy ước — nhưng nó cũng giới hạn ba dòng, và dòng ghi nguồn
                     rút về danh sách tổ chức. Link vẫn dẫn tới nguồn đầy đủ. */}
                 <div>
-                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground/75">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {caption}
                   </p>
                   {/* Dòng nguồn dữ liệu KHÔNG được mờ hơn chú thích phía trên.

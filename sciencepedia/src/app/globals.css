@@ -99,9 +99,13 @@
   --accent: oklch(0.71 0.14 255);
   --accent-foreground: oklch(0.17 0.04 262);
 
-  /* NASA red — hạ độ sáng: bản cũ với chữ trắng chỉ đạt 3.89:1, trượt AA */
+  /* NASA red — vai trò MỰC trên nền tối (5.63:1). KHÔNG dùng làm nền
+     nút: chữ trắng trên nó chỉ 3.23:1, trượt AA (A11Y-01). */
   --destructive: oklch(0.66 0.21 30);
   --destructive-foreground: oklch(0.98 0.005 250);
+  /* Vai trò NỀN cho nút/badge destructive: đậm hơn một bậc để chữ
+     trắng đạt 5.49:1. Hai vai trò hai token, như primary/primary-strong. */
+  --destructive-surface: oklch(0.53 0.19 30);
   /* Trên nền tối, chữ cảnh báo phải sáng lên chứ không tối đi. */
   --destructive-strong: oklch(0.78 0.12 30);
 
@@ -173,6 +177,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
   --color-destructive-strong: var(--destructive-strong);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);

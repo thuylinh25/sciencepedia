@@ -13,7 +13,7 @@ const buttonVariants = cva(
         accent:
           "bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 hover:shadow-md",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive-surface text-destructive-foreground shadow-sm hover:bg-destructive-surface/90",
         outline:
           "border bg-background shadow-xs hover:border-accent/60 hover:bg-accent/10",
         secondary:

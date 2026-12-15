@@ -215,7 +215,7 @@ export function StructureDetail({
             <div className="mt-1.5">
               <StructureText content={resolved.content} locale={locale} />
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-muted-foreground/80">
+            <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
               {t("detail.parentNote", {
                 // Giữa câu: "…nói về cơ ngực lớn", không "…nói về Cơ ngực lớn".
                 name: aboutName.charAt(0).toLocaleLowerCase(locale) + aboutName.slice(1),
@@ -243,7 +243,7 @@ export function StructureDetail({
                 locale={locale}
               />
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-muted-foreground/80">{t("detail.groupNote")}</p>
+            <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t("detail.groupNote")}</p>
           </div>
         ) : (
           system && SYSTEM_DESCRIPTIONS[system] && (
@@ -256,7 +256,7 @@ export function StructureDetail({
                   ? SYSTEM_DESCRIPTIONS[system].summary.vi
                   : SYSTEM_DESCRIPTIONS[system].summary.en}
               </p>
-              <p className="mt-2 text-[11px] leading-snug text-muted-foreground/80">
+              <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
                 {t("detail.systemNote")}
               </p>
             </div>
@@ -426,7 +426,7 @@ function WikipediaText({
       <p className="text-muted-foreground" lang={desc.lang}>
         {desc.text}
       </p>
-      {enOnly && <p className="text-[11px] leading-snug text-muted-foreground/80">{t("descEnOnly")}</p>}
+      {enOnly && <p className="text-[11px] leading-snug text-muted-foreground">{t("descEnOnly")}</p>}
       <p className="text-[11px] leading-snug text-muted-foreground">
         {t("descSource")}{" "}
         <a
