@@ -64,7 +64,7 @@ export function JourneysRail({
       <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
         {heading}
       </h2>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         {journeys.map(({ journey, steps }) => (
           <div
             key={journey.id}

@@ -86,7 +86,7 @@ export default async function AdminDashboard({
       </header>
 
       {/* Thẻ số liệu */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
           <div key={card.label} className="rounded-2xl border bg-card p-5">
             <div className="flex items-center justify-between">

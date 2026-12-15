@@ -541,7 +541,7 @@ export function SkyMap() {
             ))}
           </div>
 
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SKY_TARGETS.filter(
               (target) => kind === null || target.kind === kind,
             ).map((target) => {
@@ -616,7 +616,7 @@ export function SkyMap() {
                       </ul>
 
                       {target.imageCredit && (
-                        <span className="mt-3 text-[10px] leading-relaxed text-muted-foreground/70">
+                        <span className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
                           {target.imageCredit}
                         </span>
                       )}

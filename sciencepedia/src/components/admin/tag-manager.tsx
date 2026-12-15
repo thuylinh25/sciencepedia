@@ -169,7 +169,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
             className="space-y-4"
             noValidate
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="tag-name">Tên (VI)</Label>
                 <Input id="tag-name" {...register("name")} />

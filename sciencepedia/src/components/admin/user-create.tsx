@@ -95,7 +95,7 @@ export function UserCreate() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2"
     >
       <div className="space-y-1.5">
         <Label htmlFor="user-name">{t("userName")}</Label>

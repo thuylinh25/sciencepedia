@@ -198,7 +198,7 @@ export default async function SearchPage({
             <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
               {t("destinationsTitle")}
             </h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {destinations.map((destination) => {
                 const Icon = destination.icon ?? BookOpen;
                 return (

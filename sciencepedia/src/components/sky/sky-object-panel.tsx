@@ -119,7 +119,7 @@ export function SkyObjectPanel({
 
         {target ? (
           <>
-            <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
               <Row term={t("objectType")} value={t(`kind.${target.kind}`)} />
               <Row
                 term={t("constellation")}
@@ -240,7 +240,7 @@ export function SkyObjectPanel({
       {related.length > 0 && (
         <section>
           <h3 className="font-display font-semibold">{t("relatedTitle")}</h3>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {related.map((item) => (
               <li key={item.id}>
                 <button

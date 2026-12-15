@@ -842,7 +842,7 @@ export function Universe() {
           <h2 className="font-display text-2xl font-bold tracking-tight">
             {t("factsTitle")}
           </h2>
-          <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
             {UNIVERSE_FACTS.map((fact) => (
               <div
                 key={fact.labelEn}

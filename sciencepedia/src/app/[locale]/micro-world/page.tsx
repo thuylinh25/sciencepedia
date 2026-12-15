@@ -224,7 +224,7 @@ export default async function MicroWorldPage({
       </header>
 
       {lead && (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <ModelCard model={lead} locale={locale} soonLabel={soonLabel} />
         </div>
       )}
@@ -239,7 +239,7 @@ export default async function MicroWorldPage({
       {MICRO_GROUPS.map((group) => (
         <section key={group.id} className="mt-14">
           <GroupHeader group={group} locale={locale} />
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {microModelsInGroup(group).map((model) => (
               <ModelCard
                 key={model.id}

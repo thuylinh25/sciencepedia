@@ -43,9 +43,14 @@ export const BOTTOM_BAR_PANEL =
 
 /** Khay nổi dính đáy giữa màn hình trên trang cuộn (khay so sánh của
  * Bảng tuần hoàn): cùng họ kính với `PANEL` nhưng bóng sâu hơn và nền
- * đặc hơn một nấc vì nó trôi trên nội dung đang cuộn. */
+ * đặc hơn một nấc vì nó trôi trên nội dung đang cuộn.
+ *
+ * Dưới `lg` khay phải nổi TRÊN thanh tab dưới (cao 3.5rem + vùng an
+ * toàn) cộng 1rem khoảng thở: `bottom-4` cũ đặt khay cùng z-40 với tab
+ * bar nhưng tab bar render sau trong layout nên phủ gần hết khay trên
+ * điện thoại (TOOL-02). Desktop không có tab bar, giữ `bottom-4`. */
 export const FLOATING_TRAY =
-  "fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85";
+  "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-xl supports-[backdrop-filter]:bg-background/85 lg:bottom-4";
 
 export function supportsWebGL(): boolean {
   try {

@@ -44,8 +44,8 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
   const read = useReadSlugs();
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {series.map((item) => {
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {series.map((item, index) => {
         const total = item.articleSlugs.length;
         const readCount = readCountIn(read, item.articleSlugs);
         const next = firstUnread(read, item.articleSlugs);
@@ -59,11 +59,15 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
               className="relative block h-36 shrink-0 overflow-hidden"
               aria-label={item.title}
             >
+              {/* Chỉ thẻ đầu priority: nó là ứng viên LCP của trang danh
+                  sách; 10 bìa còn lại lazy (PERF-04 — trước đây cả 11
+                  đều lazy, không preload nào). */}
               <AssetImage
                 src={item.coverImage}
                 alt=""
                 sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                 className="object-cover"
+                priority={index === 0}
               />
               <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
                 {t("articleCount", { count: total })}
@@ -396,7 +400,7 @@ export function ArticleSeriesStrips({
               />
             </div>
             {(strip.previous || strip.next) && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {strip.previous ? (
                   <Link
                     href={`/articles/${strip.previous.slug}`}

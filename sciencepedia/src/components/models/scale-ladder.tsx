@@ -80,7 +80,7 @@ export async function ScaleLadder({ current }: { current: string }) {
                 ) : (
                   <span
                     aria-hidden
-                    className="font-mono text-[10px] text-muted-foreground/60"
+                    className="font-mono text-[10px] text-muted-foreground"
                   >
                     {index + 1}/{SCALE_RUNGS.length}
                   </span>
@@ -108,7 +108,7 @@ export async function ScaleLadder({ current }: { current: string }) {
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               ) : (
-                <span className="mt-3 inline-block text-xs text-muted-foreground/60">
+                <span className="mt-3 inline-block text-xs text-muted-foreground">
                   {t("noPage")}
                 </span>
               )}

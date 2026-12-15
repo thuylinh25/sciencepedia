@@ -298,7 +298,7 @@ export function ChromosomeExperience() {
               <p className="mt-1 text-xs leading-relaxed font-medium">
                 {txt(f.label)}
               </p>
-              <p className="mt-1.5 text-[11px] text-muted-foreground/80">
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
                 {txt(CHROMOSOME_UI.sourceWord)}: {f.source}
               </p>
             </div>

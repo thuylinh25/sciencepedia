@@ -40,7 +40,11 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-2xl transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=closed]:animate-out data-[state=open]:animate-in",
+          // Đệm vùng an toàn hai đầu (MOB-02): với viewport-fit=cover,
+          // sheet sát mép màn hình ở PWA standalone sẽ nằm dưới
+          // notch/home-indicator nếu không đệm. Inset = 0 ở desktop
+          // và trình duyệt thường nên không đổi hình ở đó.
+          "fixed z-50 flex flex-col gap-4 bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=closed]:animate-out data-[state=open]:animate-in",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
           side === "left" &&
@@ -57,7 +61,7 @@ function SheetContent({
         {/* `focus-visible:outline-none` mà không có ring thay thế nghĩa là nút
             đóng của drawer di động hoàn toàn không có dấu hiệu focus — người
             dùng bàn phím tab tới đây thì mất dấu con trỏ. */}
-        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-full p-1.5 opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
+        <SheetPrimitive.Close className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 rounded-full p-1.5 opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
           <XIcon className="size-5" />
           <span className="sr-only">Đóng</span>
         </SheetPrimitive.Close>

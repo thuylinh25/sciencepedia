@@ -154,3 +154,170 @@ test("không còn chữ đọc nào dưới white/70 — chỉ glyph đã khai �
     "text-white dưới /70 lệch khỏi bảng giữ-lại: có chữ đọc mờ mới (cấm) hoặc một chỗ giữ-lại đã đổi (sửa bảng trong test này kèm lý do)",
   );
 });
+
+/**
+ * A11Y-01/02 (kiểm toán 2026-12-15) — hai họ màu test cũ chưa canh:
+ *
+ *   1. Nút/badge destructive: chữ trắng trên `--destructive` chỉ
+ *      3.23:1. Token đó là vai trò MỰC trên nền tối; nền nút phải dùng
+ *      `--destructive-surface` đậm hơn (5.49:1). Test tính tỉ lệ thật
+ *      từ token trong globals.css — đổi token là test tính lại.
+ *   2. Chữ `text-muted-foreground/N`: alpha CSS trộn trong không gian
+ *      sRGB. /80 đạt 4.65:1 trên `--background` nhưng chỉ 4.29:1 trên
+ *      `--card` — vẫn trượt AA cho chữ nhỏ; /85 là mức đầu tiên đạt
+ *      ≥4.5:1 trên cả hai nền. Sàn: chữ đọc không dưới /85; dưới sàn
+ *      chỉ còn glyph trang trí khai trong bảng giữ-lại.
+ */
+
+type Oklch = [number, number, number];
+
+function tokenOklch(css: string, name: string): Oklch {
+  const match = css.match(
+    new RegExp(`--${name}:\\s*oklch\\(([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)\\)`),
+  );
+  assert.ok(match, `không tìm thấy token --${name} dạng oklch trong globals.css`);
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+/** oklch → linear sRGB (kẹp gamut như trình duyệt hiển thị). */
+function oklchToLinear([L, C, hDeg]: Oklch): [number, number, number] {
+  const h = (hDeg * Math.PI) / 180;
+  const a = C * Math.cos(h);
+  const b = C * Math.sin(h);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ ** 3;
+  const m = m_ ** 3;
+  const s = s_ ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+  ].map((v) => Math.min(1, Math.max(0, v))) as [number, number, number];
+}
+
+function ratioLinear(
+  fg: [number, number, number],
+  bg: [number, number, number],
+): number {
+  // Đầu vào đã là linear sRGB: độ chói là tổ hợp tuyến tính trực tiếp,
+  // không giải mã gamma lần nữa như `luminance()` ở trên (nó nhận 0–255).
+  const lum = ([r, g, b]: [number, number, number]) =>
+    0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Trộn alpha như CSS: trong không gian sRGB, không phải linear. */
+function blendAlphaSrgb(
+  fg: [number, number, number],
+  bg: [number, number, number],
+  alpha: number,
+): [number, number, number] {
+  const toSrgb = (lin: number[]) =>
+    lin.map((v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  const toLinear = (srgb: number[]) =>
+    srgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const f = toSrgb(fg);
+  const b = toSrgb(bg);
+  return toLinear(f.map((v, i) => alpha * v + (1 - alpha) * b[i])) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+const GLOBALS_CSS = readFileSync(
+  path.join(SRC_DIR, "app", "globals.css"),
+  "utf8",
+);
+
+test("nút destructive: chữ trên --destructive-surface đạt AA, trên --destructive thì không", () => {
+  const fg = oklchToLinear(tokenOklch(GLOBALS_CSS, "destructive-foreground"));
+  const surface = oklchToLinear(tokenOklch(GLOBALS_CSS, "destructive-surface"));
+  const ink = oklchToLinear(tokenOklch(GLOBALS_CSS, "destructive"));
+  assert.ok(
+    ratioLinear(fg, surface) >= 4.5,
+    `chữ trắng trên destructive-surface chỉ ${ratioLinear(fg, surface).toFixed(2)}:1`,
+  );
+  // Răng của phép tính: token mực cũ làm nền nút vẫn trượt — đó là lý
+  // do hai vai trò phải tách token.
+  assert.ok(ratioLinear(fg, ink) < 4.5);
+  for (const rel of ["components/ui/button.tsx", "components/ui/badge.tsx"]) {
+    const src = readFileSync(path.join(SRC_DIR, rel), "utf8");
+    assert.ok(
+      src.includes("bg-destructive-surface"),
+      `${rel} phải dùng bg-destructive-surface cho variant destructive`,
+    );
+    assert.ok(
+      !/\bbg-destructive(?![-\w])/.test(src),
+      `${rel} còn bg-destructive trần (3.23:1)`,
+    );
+  }
+});
+
+test("muted-foreground: /85 đạt AA trên background và card, /80 trượt trên card", () => {
+  const muted = oklchToLinear(tokenOklch(GLOBALS_CSS, "muted-foreground"));
+  const background = oklchToLinear(tokenOklch(GLOBALS_CSS, "background"));
+  const card = oklchToLinear(tokenOklch(GLOBALS_CSS, "card"));
+  for (const [name, bg] of [
+    ["background", background],
+    ["card", card],
+  ] as const) {
+    assert.ok(
+      ratioLinear(blendAlphaSrgb(muted, bg, 0.85), bg) >= 4.5,
+      `muted/85 trên ${name} dưới 4.5:1`,
+    );
+    assert.ok(
+      ratioLinear(muted, bg) >= 4.5,
+      `muted nguyên trên ${name} dưới 4.5:1`,
+    );
+  }
+  assert.ok(
+    ratioLinear(blendAlphaSrgb(muted, card, 0.8), card) < 4.5,
+    "muted/80 trên card phải trượt — nếu không, sàn /85 mất răng",
+  );
+});
+
+const DIM_MUTED_RE = /text-muted-foreground\/(\d+)\b/g;
+
+/** Glyph trang trí dưới sàn /85 — không phải chữ đọc. */
+const MUTED_GLYPH_ALLOWLIST: Record<string, Record<string, number>> = {
+  // Chevron phân cách breadcrumb (aria-hidden)
+  "components/breadcrumb.tsx": { "60": 1 },
+  // Icon trang trí của trạng thái rỗng (aria-hidden)
+  "components/empty-state.tsx": { "60": 1 },
+  // Dấu chấm phân cách nguồn trong footer (aria-hidden)
+  "components/layout/site-footer.tsx": { "50": 1 },
+};
+
+test("không còn chữ đọc nào dưới muted/85 — chỉ glyph đã khai được ở dưới sàn", () => {
+  const seen = new Map<string, Map<string, number>>();
+  for (const root of ["components", "app"]) {
+    for (const file of listTsx(path.join(SRC_DIR, root))) {
+      const counts = new Map<string, number>();
+      for (const match of readFileSync(file, "utf8").matchAll(DIM_MUTED_RE)) {
+        if (Number.parseInt(match[1]) < 85) {
+          counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+        }
+      }
+      if (counts.size > 0) {
+        seen.set(
+          path.relative(SRC_DIR, file).split(path.sep).join("/"),
+          counts,
+        );
+      }
+    }
+  }
+  assert.deepEqual(
+    seen,
+    new Map(
+      Object.entries(MUTED_GLYPH_ALLOWLIST).map(([file, tokens]) => [
+        file,
+        new Map(Object.entries(tokens)),
+      ]),
+    ),
+    "text-muted-foreground dưới /85 lệch khỏi bảng giữ-lại: có chữ đọc mờ mới (cấm) hoặc một chỗ giữ-lại đã đổi (sửa bảng trong test này kèm lý do)",
+  );
+});

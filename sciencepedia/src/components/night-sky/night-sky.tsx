@@ -3811,7 +3811,7 @@ export function NightSky() {
                       : t("visibleNow")}
               </span>
               {(photoActive || photoLoading) && (
-                <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground/80">
+                <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground">
                   {photoActive ? t("photoCreditShort") : t("photoLoading")}
                 </span>
               )}
