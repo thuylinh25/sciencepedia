@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -211,6 +212,8 @@ export function GlobeScene(props: {
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const lowPower = useLowPower();
+  // PERF-10: ngoài viewport/tab ẩn thì dừng vòng lặp render.
+  const sceneLoop = useSceneFrameloop();
   const fitDistanceRef = useRef(2.9);
   const cameraRef = useRef<THREE.Camera | null>(null);
 
@@ -244,6 +247,8 @@ export function GlobeScene(props: {
   return (
     <SceneErrorBoundary name="earth-climate">
       <Canvas
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: [0, 0.6, 2.9], fov: 42 }}
         onCreated={({ camera }) => {
           cameraRef.current = camera;

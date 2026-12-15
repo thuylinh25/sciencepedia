@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -97,6 +98,8 @@ export function SolarScene({
   centerRef?: CenterTargetRef;
 }) {
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
+  // PERF-10: ngoài viewport/tab ẩn thì dừng vòng lặp render.
+  const sceneLoop = useSceneFrameloop();
   // Sổ đăng ký thân hành tinh cho rig camera bay tới khi chọn.
   const bodyRegistryRef = useRef<BodyRegistry>(new Map());
   const registerBody: RegisterBody = (id, object, frameRadius) => {
@@ -108,6 +111,8 @@ export function SolarScene({
   return (
     <SceneErrorBoundary name="solar-system">
       <Canvas
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         /**
          * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
          *

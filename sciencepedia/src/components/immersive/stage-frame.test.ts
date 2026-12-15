@@ -92,22 +92,25 @@ test("SourceNote không mang data-chrome và được dùng ở nơi ghi công",
 });
 
 test("bốn cảnh tĩnh: frameloop demand có điều kiện + invalidate khi tương tác", () => {
+  // PERF-10: biểu thức demand/always nay là nhịp NỀN truyền vào
+  // useSceneFrameloop (ngoài viewport/tab ẩn hook hạ xuống never);
+  // Canvas nhận frameloop={sceneLoop.frameloop}.
   const cases: Record<string, string[]> = {
     "src/components/periodic-table/atom-scene.tsx": [
-      'frameloop={!playing && !spin ? "demand" : "always"}',
+      'useSceneFrameloop(!playing && !spin ? "demand" : "always")',
     ],
     "src/components/micro-world/dna/dna-scene.tsx": [
       '"demand" : "always"',
       "state.invalidate()",
     ],
     "src/components/universe/universe-scene.tsx": [
-      'frameloop={!settings.playing && !journey?.active ? "demand" : "always"}',
+      '!settings.playing && !journey?.active ? "demand" : "always"',
       "state.invalidate()",
     ],
     // Build the Molecule đã gỡ 2026-12-15 — cảnh lab chỉ còn demand
     // khi reduced motion, invalidate qua rig khớp khung.
     "src/components/reaction-lab/lab-scene.tsx": [
-      'frameloop={reducedMotion ? "demand" : "always"}',
+      'useSceneFrameloop(reducedMotion ? "demand" : "always")',
       "state.invalidate()",
     ],
   };

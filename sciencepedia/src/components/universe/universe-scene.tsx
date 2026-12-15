@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -731,6 +732,10 @@ export function UniverseScene({
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
   const lowPower = useLowPower();
   const controls = useRef<OrbitControlsImpl>(null);
+  // PERF-10: nhịp nền như cũ (demand khi tạm dừng), ngoài viewport/tab ẩn thì never.
+  const sceneLoop = useSceneFrameloop(
+    !settings.playing && !journey?.active ? "demand" : "always",
+  );
   return (
     <SceneErrorBoundary name="universe">
       <Canvas
@@ -747,7 +752,8 @@ export function UniverseScene({
         /* P2-7: tạm dừng quay + không du hành thì cảnh tĩnh — demand
            (nhịp đập dấu "bạn đang ở đây" cũng dừng theo, đúng nghĩa
            tạm dừng). Rig tỉ lệ/du hành tự invalidate khi còn bay. */
-        frameloop={!settings.playing && !journey?.active ? "demand" : "always"}
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: [0, 8, 26], fov: 45, near: 0.1, far: 400 }}
         dpr={stageDpr(lowPower)}
         gl={{
