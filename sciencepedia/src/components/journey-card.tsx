@@ -59,13 +59,13 @@ function StationLink({
       className={cn(
         // min-h-11: sàn chạm 44px cho điều hướng chính (audit H-1) —
         // thẻ thực tế cao hơn nhiều, sàn này chỉ là lưới an toàn.
-        "group flex min-h-11 items-center gap-3.5 rounded-2xl border bg-card/40 p-4 transition-colors hover:bg-card sm:p-5",
+        "group flex min-h-11 w-full items-center gap-3 rounded-2xl border bg-card/40 px-4 py-3 transition-colors hover:bg-card",
         isNext && "flex-row-reverse text-right",
       )}
     >
       <span
         aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-full text-[22px] leading-none"
+        className="grid size-10 shrink-0 place-items-center rounded-full text-lg leading-none"
         style={{ background: `${station.accent}26` }}
       >
         {station.icon}
@@ -74,7 +74,7 @@ function StationLink({
         <span className="block text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {label}
         </span>
-        <span className="mt-0.5 block truncate font-display text-lg font-semibold">
+        <span className="block truncate font-display text-base font-semibold leading-snug">
           {name}
         </span>
         <span className="block text-xs text-muted-foreground">{scale}</span>
@@ -143,27 +143,40 @@ export async function JourneyCard({ current }: { current?: string }) {
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {previous ? (
-          <StationLink
-            station={previous}
-            direction="previous"
-            label={t(neighbors ? "card.previous" : "card.first")}
-            name={t(`nodes.${previous.id}.name`)}
-            scale={t(`nodes.${previous.id}.scale`)}
-          />
-        ) : (
-          // Giữ lưới hai cột cân ở trạm đầu: phía trống không thành thẻ.
-          <span aria-hidden className="hidden sm:block" />
+      {/* Hai thẻ: lưới hai cột. Một thẻ (trạm đầu/cuối): thẻ gọn
+          max-w-md neo về phía hướng đi — bản cũ để thẻ chiếm nửa lưới
+          với nửa còn lại trống, khung trông to và rỗng (Linh
+          2026-12-15: "thu nhỏ khung"). */}
+      <div
+        className={cn(
+          "mt-4 gap-3",
+          previous && next
+            ? "grid grid-cols-1 sm:grid-cols-2"
+            : "flex",
+          !previous && next && "justify-end",
+        )}
+      >
+        {previous && (
+          <div className={cn(!(previous && next) && "w-full sm:max-w-md")}>
+            <StationLink
+              station={previous}
+              direction="previous"
+              label={t(neighbors ? "card.previous" : "card.first")}
+              name={t(`nodes.${previous.id}.name`)}
+              scale={t(`nodes.${previous.id}.scale`)}
+            />
+          </div>
         )}
         {next && (
-          <StationLink
-            station={next}
-            direction="next"
-            label={t(neighbors ? "card.next" : "card.last")}
-            name={t(`nodes.${next.id}.name`)}
-            scale={t(`nodes.${next.id}.scale`)}
-          />
+          <div className={cn(!(previous && next) && "w-full sm:max-w-md")}>
+            <StationLink
+              station={next}
+              direction="next"
+              label={t(neighbors ? "card.next" : "card.last")}
+              name={t(`nodes.${next.id}.name`)}
+              scale={t(`nodes.${next.id}.scale`)}
+            />
+          </div>
         )}
       </div>
     </section>
