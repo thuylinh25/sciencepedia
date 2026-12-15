@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
-import { PIECE_COUNT, SYSTEM_IDS } from "@/lib/human-atlas/anatomy";
+import { TOTAL_PART_COUNT } from "@/lib/human-atlas/anatomy";
+import { SYSTEM_ORDER } from "@/lib/human-atlas/systems";
 import {
   CARDS,
   SKY_MAP_DESTINATIONS,
@@ -378,8 +379,8 @@ export async function InteractiveExplore() {
                     >
                       {t(`cards.${card.id}.${key}`, {
                         count: card.metaCount ?? SKY_MAP_DESTINATIONS,
-                        pieces: PIECE_COUNT,
-                        systems: SYSTEM_IDS.length,
+                        pieces: TOTAL_PART_COUNT,
+                        systems: SYSTEM_ORDER.length,
                       })}
                     </li>
                   ))}

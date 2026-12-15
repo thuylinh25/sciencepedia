@@ -7,7 +7,8 @@ import {
   SUBSHELL_BY_ID,
   elementConfigInfo,
   fillingSequence,
-  flyDurationMs,
+  MANUAL_FLIGHT_MS,
+  fillingTiming,
   hundBoxes,
   naiveAufbau,
   parseConfig,
@@ -266,12 +267,34 @@ test("shellSlotForIndex: đích đến chuyến bay khớp trình tự lấp", (
   }
 });
 
-test("flyDurationMs: bước tay 550ms, phát lại kẹp [260, 550]", () => {
-  assert.equal(flyDurationMs(null), 550);
-  assert.equal(flyDurationMs(160), 320);
-  assert.equal(flyDurationMs(138), 276);
-  assert.equal(flyDurationMs(28), 260);
-  assert.equal(flyDurationMs(400), 550);
+test("fillingTiming: tuần tự tuyệt đối — bay xong + lắng xong mới tới electron kế", () => {
+  // Mọi Z: một bước chứa trọn chuyến bay và khoảng lắng, nên hai
+  // chuyến bay không bao giờ chồng nhau (trước đây bay = 2× nhịp bước).
+  for (let z = 1; z <= 118; z++) {
+    const t = fillingTiming(z);
+    assert.equal(t.stepMs, t.flightMs + t.settleMs, `Z=${z}`);
+    assert.ok(t.flightMs < t.stepMs, `Z=${z}`);
+    assert.ok(t.settleMs >= 80, `Z=${z}`);
+    assert.equal(t.totalMs, t.stepMs * z, `Z=${z}`);
+  }
+  // Fe (26): 327ms bay + 147ms lắng = 474ms/electron, ~12,3 giây.
+  assert.deepEqual(fillingTiming(26), {
+    flightMs: 327,
+    settleMs: 147,
+    stepMs: 474,
+    totalMs: 12324,
+  });
+  // Og (118): co lại 200 + 90 = 290ms/electron, ~34,2 giây — không phút.
+  assert.deepEqual(fillingTiming(118), {
+    flightMs: 200,
+    settleMs: 90,
+    stepMs: 290,
+    totalMs: 34220,
+  });
+  assert.ok(fillingTiming(118).totalMs < 36000);
+  // Nhẹ nhất chậm nhất mỗi electron; bước tay còn chậm hơn.
+  assert.equal(fillingTiming(1).flightMs, 400);
+  assert.ok(MANUAL_FLIGHT_MS > fillingTiming(1).flightMs);
 });
 
 test("shellSlotAngle: các chấm trong lớp giãn đều một vòng", () => {

@@ -11,9 +11,11 @@ import {
 } from "@/lib/periodic-table/elements";
 import {
   SUBSHELL_COLORS,
+  MANUAL_FLIGHT_MS,
+  MANUAL_SETTLE_MS,
   elementConfigInfo,
   fillingSequence,
-  flyDurationMs,
+  fillingTiming,
   hundBoxes,
   type ElectronFlight,
   type SubshellLetter,
@@ -72,7 +74,7 @@ export function ElectronConfiguration({
   }
   const [playing, setPlaying] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Chuyến bay electron vào/ra mô hình Bohr: chỉ phát lại và bước
   // từng electron mới gửi chuyến bay; kéo thanh trượt/nhảy nguyên tố
   // thì xoá — electron hiện ngay tại chỗ, không mưa bay.
@@ -116,7 +118,7 @@ export function ElectronConfiguration({
     }));
 
   function stopTimer() {
-    if (timer.current) clearInterval(timer.current);
+    if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     setPlaying(false);
   }
@@ -140,25 +142,37 @@ export function ElectronConfiguration({
     setPlaying(true);
   }
 
-  // Nhịp bước phát lại: cả hành trình khoảng 3,6 giây dù Z nhỏ hay lớn.
-  const stepIntervalMs = Math.min(160, Math.max(28, 3600 / z));
+  // Nhịp lấp: electron trước bay xong + lắng xong mới tới electron
+  // sau (Linh, 2026-12-15). Timeout NỐI CHUỖI — bước kế chỉ được hẹn
+  // sau khi bước trước đã gửi, cách nhau đúng stepMs = flightMs +
+  // settleMs — chứ không phải interval cố định để chuyến bay chồng
+  // nhau như trước. Fe ~474ms/electron (~12,3s), Og ~290ms (~34,2s).
+  const timing = fillingTiming(z);
 
   useEffect(() => {
     if (!playing) return;
-    timer.current = setInterval(() => {
+    let cancelled = false;
+    const step = () => {
+      if (cancelled) return;
       const p = placedRef.current;
       if (p >= z) {
-        stopTimer();
+        setPlaying(false);
         return;
       }
       sendFlight("in", p);
       setPlaced(p + 1);
-    }, stepIntervalMs);
-    return () => {
-      if (timer.current) clearInterval(timer.current);
+      // Hẹn bước kế sau trọn một nhịp bay+lắng; electron cuối cũng
+      // chờ hết nhịp rồi mới tắt trạng thái phát.
+      timer.current = setTimeout(step, timing.stepMs);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, z, stepIntervalMs]);
+    // Nhịp đầu ngắn để người đọc kịp thấy mô hình trống trước khi
+    // electron đầu tiên bay vào.
+    timer.current = setTimeout(step, 150);
+    return () => {
+      cancelled = true;
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [playing, z, timing.stepMs]);
 
   const categoryColor = CATEGORY_COLORS[element.category];
 
@@ -300,7 +314,8 @@ export function ElectronConfiguration({
                 placed={placed}
                 active={view === "atom"}
                 flight={flight}
-                flightDurationMs={flyDurationMs(playing ? stepIntervalMs : null)}
+                flightDurationMs={playing ? timing.flightMs : MANUAL_FLIGHT_MS}
+                flightSettleMs={playing ? timing.settleMs : MANUAL_SETTLE_MS}
                 configTokens={placedTokens}
                 semantic={info.semantic}
                 unpaired={info.unpaired}
