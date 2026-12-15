@@ -23,6 +23,12 @@
   // được gửi: worker/index.mjs no-op trừ khi CRON_OWNER="cloudflare"
   // (cổng cứng chống gửi trùng trong dual-run — worker/cron-guard.mjs).
   "triggers": { "crons": ["0 1 * * *"] },
+  // Hyperdrive (config sciencepedia-db, caching tắt, origin session
+  // pooler Supabase cổng 5432): đường DB chính thức trên Workers.
+  // Nối thẳng pg/pg-cloudflare tới Supavisor bị đóng kết nối ở tầng
+  // TLS (Batch 0, 2026-12-15); Hyperdrive giữ pool + TLS phía
+  // Cloudflare. src/lib/prisma.ts ưu tiên binding này khi có mặt.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "79e7a96e35fe41cd9615d8e764e23a65" }],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.lethuylinh25.workers.dev",
     // Cờ runtime để src/lib/prisma.ts chọn driver adapter pg trên Workers
