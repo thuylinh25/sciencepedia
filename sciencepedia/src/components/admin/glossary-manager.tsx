@@ -323,7 +323,7 @@ export function GlossaryManager({ terms }: { terms: GlossaryRow[] }) {
             className="space-y-4"
             noValidate
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="g-term">{tg("term")} (VI)</Label>
                 <Input id="g-term" {...register("term")} />
@@ -337,7 +337,7 @@ export function GlossaryManager({ terms }: { terms: GlossaryRow[] }) {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="g-slug">Slug</Label>
                 <Input

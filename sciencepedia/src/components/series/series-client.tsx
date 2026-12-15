@@ -44,7 +44,7 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
   const read = useReadSlugs();
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {series.map((item) => {
         const total = item.articleSlugs.length;
         const readCount = readCountIn(read, item.articleSlugs);
@@ -396,7 +396,7 @@ export function ArticleSeriesStrips({
               />
             </div>
             {(strip.previous || strip.next) && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {strip.previous ? (
                   <Link
                     href={`/articles/${strip.previous.slug}`}

@@ -35,7 +35,7 @@ export function StoriesSection({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {DISCOVERY_STORIES.map((story) => {
           const el = ELEMENT_BY_SYMBOL.get(story.symbol)!;
           const color = CATEGORY_COLORS[el.category];

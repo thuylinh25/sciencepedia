@@ -716,7 +716,7 @@ export default async function ArticlePage({
       {explorePicks.length > 0 && (
         <section className="container-page section-gap">
           <SectionHeading title={tExplore("title")} />
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {explorePicks.map((pick) => (
               <li key={pick.href}>
                 <Link

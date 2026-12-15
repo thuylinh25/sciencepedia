@@ -54,7 +54,7 @@ export async function ArticleGrid({
   return (
     <StaggerGroup
       className={cn(
-        "grid gap-6",
+        "grid grid-cols-1 gap-6",
         columns === 2 && "sm:grid-cols-2",
         columns === 3 && "sm:grid-cols-2 lg:grid-cols-3",
         columns === 4 && "sm:grid-cols-2 lg:grid-cols-4",

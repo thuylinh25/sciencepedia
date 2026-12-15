@@ -275,7 +275,7 @@ function InfoPanel({
           <X className="size-5" />
         </button>
       </div>
-      <dl className="mt-3 grid gap-3 text-sm leading-relaxed sm:grid-cols-2">
+      <dl className="mt-3 grid grid-cols-1 gap-3 text-sm leading-relaxed sm:grid-cols-2">
         <div>
           <dt className="text-xs font-extrabold tracking-[0.12em] text-muted-foreground uppercase">
             {t("scaleLabel")}
@@ -815,7 +815,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
           <p className="pb-2 text-xs leading-relaxed text-muted-foreground">
             {mode === "sync" ? t("syncNote") : t("independentNote")}
           </p>
-          <div className="grid gap-2 pb-2 text-[13px] leading-relaxed text-muted-foreground sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 pb-2 text-[13px] leading-relaxed text-muted-foreground sm:grid-cols-2">
             <p>
               {t.rich("flagOut", {
                 span: spanText(OUT_SPAN),

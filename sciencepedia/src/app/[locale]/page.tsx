@@ -116,7 +116,7 @@ export default async function HomePage({
           </Reveal>
 
           {restFeatured.length > 0 && (
-            <StaggerGroup className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <StaggerGroup className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {restFeatured.map((article) => (
                 <StaggerItem key={article.id} className="h-full">
                   <ArticleCard
@@ -146,7 +146,7 @@ export default async function HomePage({
         />
         {/* Không thẻ nào ở đây được `priority` (Major #5d): mục này ở gần
             cuối trang, preload ảnh bìa của nó chỉ tranh tải với hero. */}
-        <StaggerGroup className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGroup className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
             <StaggerItem key={category.id} className="h-full">
               <CategoryFeatureCard

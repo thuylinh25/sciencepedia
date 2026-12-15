@@ -256,7 +256,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
             className="space-y-4"
             noValidate
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">Tên (VI)</Label>
                 <Input id="name" {...register("name")} />
@@ -285,7 +285,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="description">Mô tả (VI)</Label>
                 <Textarea id="description" rows={3} {...register("description")} />
@@ -300,7 +300,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="icon">Icon</Label>
                 <Controller

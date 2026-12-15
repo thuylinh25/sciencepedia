@@ -291,7 +291,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
         <p className="mt-1 mb-6 text-sm text-muted-foreground">
           {t("scaleGroupNote")}
         </p>
-        <ol className="grid gap-6 lg:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {SCALE_MODEL_CARDS.map((tool, index) => (
             <li key={tool.href}>
               <ToolCard
@@ -311,7 +311,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
         <p className="mt-1 mb-6 text-sm text-muted-foreground">
           {t("otherGroupNote")}
         </p>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {OTHER_TOOL_CARDS.map((tool) => (
             <li key={tool.href}>
               <ToolCard
@@ -356,7 +356,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
                     {groupNote}
                   </p>
                 )}
-                <ul className="mt-3 grid gap-2 lg:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
                   {section.models.map((model) => (
                     <li key={model.id}>
                       <MicroModelRow
@@ -392,7 +392,10 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
             >
               {tNav(group.labelKey)}
             </h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            {/* `grid-cols-1` (= minmax(0,1fr)) là bắt buộc: thiếu nó, cột
+                implicit `auto` phình theo max-content của dòng `truncate`
+                (nowrap) — thẻ rộng 811px, tràn ngang dưới 640px (MOB-01). */}
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {group.tools.map((tool) => (
                 <li key={tool.href}>
                   <Link

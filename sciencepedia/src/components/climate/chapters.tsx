@@ -114,7 +114,7 @@ function Chapter1() {
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-white/70">
           {t("legendIntro")}
         </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {KOPPEN_GROUPS.map((g) => (
             <li
               key={g.id}
@@ -340,7 +340,7 @@ function Chapter4({ ctx }: { ctx: ClimateCtx }) {
     <Section n={4}>
       <ChapterHead n={4} />
       <div className={PANEL}>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {(["ssp126", "ssp585"] as ScenarioKey[]).map((key) => {
             const selected = scenario === key;
             const atYear = year > FORK_YEAR ? scenarioTempAt(key, year) : null;
@@ -400,7 +400,7 @@ function Chapter5() {
   return (
     <Section n={5}>
       <ChapterHead n={5} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {(
           [
             { key: "budget", value: t("facts.budget.value") },

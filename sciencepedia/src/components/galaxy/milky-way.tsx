@@ -642,7 +642,7 @@ export function MilkyWay() {
               {t("orbitBody")}
             </p>
 
-            <dl className="mt-3 grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
               <div className="flex items-baseline justify-between gap-3 border-b py-1.5">
                 <dt className="text-muted-foreground">{t("orbitRadius")}</dt>
                 <dd className="font-mono font-medium">
@@ -686,7 +686,7 @@ export function MilkyWay() {
           <h2 className="font-display text-2xl font-bold tracking-tight">
             {t("factsTitle")}
           </h2>
-          <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
             {GALAXY_FACTS.map((fact) => (
               <div
                 key={fact.labelEn}

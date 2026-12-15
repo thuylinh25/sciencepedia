@@ -41,7 +41,7 @@ export async function CategoryStarters({
         {t("startHereSubtitle")}
       </p>
 
-      <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+      <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {articles.map((article, index) => {
           const title =
             locale === "en" ? (article.titleEn ?? article.title) : article.title;

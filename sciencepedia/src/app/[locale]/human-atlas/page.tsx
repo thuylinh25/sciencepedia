@@ -183,7 +183,7 @@ export default async function HumanAtlasPage({
               (z-10) nên vẫn mở được. Không lồng <details> trong <a>.
               Số, màu, thứ tự, icon đều từ `systems.ts` — chung với viewer.
             */}
-            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {/* Bề mặt cơ thể không có thẻ (chủ sản phẩm bỏ, 2026-10-15) — da vẫn là
                   lớp ngoài của mô hình, bật/tắt ở bảng hệ trong viewer. */}
               {SYSTEM_ORDER.filter((id) => id !== "integumentary").map((id) => {
