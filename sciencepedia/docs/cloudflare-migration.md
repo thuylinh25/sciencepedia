@@ -156,7 +156,9 @@ Worker có binding `HYPERDRIVE`, Prisma nối qua chuỗi của Hyperdrive
 chưa có binding thì giữ đường `DATABASE_URL`. `/api/health` báo
 `via: "hyperdrive" | "database-url"`.
 
-Bước của chủ tài khoản (dashboard, một lần):
+Đã thực hiện 2026-12-15: chủ tài khoản tạo config `sciencepedia-db`
+(caching tắt, origin session pooler cổng 5432), binding `HYPERDRIVE`
+khai trong `wrangler.jsonc`. Các bước gốc dưới đây giữ làm hồ sơ:
 
 1. Cloudflare → Workers & Pages → **Hyperdrive** → Create configuration.
    Origin: host **session pooler** `aws-<n>-<region>.pooler.supabase.com`
