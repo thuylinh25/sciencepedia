@@ -157,7 +157,7 @@ export function ScaleTrack() {
           // trái ngay khi tải. `containerType` để các ô trạm tính
           // scroll-margin theo bề ngang thật của rãnh (đơn vị cqw).
           style={{ containerType: "inline-size" }}
-          className="relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex snap-x snap-proximity overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {SCALE_CHAIN.map((node, i) => {
             const isActive = i === active;

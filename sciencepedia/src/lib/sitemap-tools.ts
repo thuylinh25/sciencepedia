@@ -39,7 +39,7 @@ export const TOOL_SITEMAP_ENTRIES: readonly {
  *
  * Chỉ mô hình `live` và có `href` thật mới vào sitemap — mô hình "soon"
  * chưa có trang, mời Google vào URL không tồn tại còn tệ hơn thiếu.
- * `/animal-cell` là thẻ mở đầu của hub, giữ priority 0.7 như bản chép
+ * `animal-cell` là thẻ mở đầu của hub, giữ priority 0.7 như bản chép
  * tay cũ; các mô hình còn lại 0.6. `/micro-world/chromosome` KHÔNG nằm
  * trong `MICRO_MODELS` (route vệ tinh riêng) nên vẫn liệt kê tay trong
  * `sitemap.ts`.

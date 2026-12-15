@@ -89,7 +89,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "animal-cell",
     articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
-    href: "/animal-cell",
+    href: "/micro-world/animal-cell",
     status: "live",
     name: "Tế bào động vật",
     nameEn: "Animal Cell",

@@ -91,6 +91,9 @@ export function GlossaryTerm({ term, definition, slug, children }: Props) {
   };
 
   const handleClick = (event: MouseEvent) => {
+    // CONT-04: Ctrl/Cmd/Shift+click (và click chuột giữa qua auxclick của
+    // trình duyệt) là ý định mở trang thuật ngữ ở tab mới — không chặn.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     // Có JS thì bấm là mở tooltip; không có JS thì `href` đưa sang trang thuật ngữ
     event.preventDefault();
     clearTimers();

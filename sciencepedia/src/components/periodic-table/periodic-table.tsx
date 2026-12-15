@@ -292,7 +292,7 @@ export function PeriodicTableExplorer() {
           if (!open) setSelected(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[680px]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[680px]">
           <DialogHeader className="sr-only">
             <DialogTitle>{selected ? elementName(selected, locale) : ""}</DialogTitle>
             <DialogDescription>{selected?.symbol}</DialogDescription>

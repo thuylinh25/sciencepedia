@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  classifyOneFingerFlick,
   classifyZoomSwipe,
   type ZoomSwipeSample,
 } from "./zoom-swipe";
@@ -81,5 +82,39 @@ test("vuốt chéo có thành phần ngang lấn át thì bỏ qua", () => {
   assert.equal(
     classifyZoomSwipe(sample({ deltaY: -90, deltaX: 40 })),
     "in",
+  );
+});
+
+test("hất ngang một ngón: trái là Thu vào, phải là Lùi ra (MOB-12)", () => {
+  assert.equal(
+    classifyOneFingerFlick({ deltaX: -90, deltaY: 8, durationMs: 180 }),
+    "in",
+  );
+  assert.equal(
+    classifyOneFingerFlick({ deltaX: 90, deltaY: -8, durationMs: 180 }),
+    "out",
+  );
+});
+
+test("kéo ngang chậm là xoay cảnh, không đổi cấp", () => {
+  assert.equal(
+    classifyOneFingerFlick({ deltaX: -140, deltaY: 4, durationMs: 700 }),
+    null,
+  );
+  // Đúng giới hạn thời gian + đúng ngưỡng xa thì vẫn tính.
+  assert.equal(
+    classifyOneFingerFlick({ deltaX: -72, deltaY: 0, durationMs: 320 }),
+    "in",
+  );
+});
+
+test("hất ngắn hoặc chéo không đổi cấp", () => {
+  assert.equal(
+    classifyOneFingerFlick({ deltaX: -60, deltaY: 2, durationMs: 150 }),
+    null,
+  );
+  assert.equal(
+    classifyOneFingerFlick({ deltaX: -90, deltaY: 60, durationMs: 180 }),
+    null,
   );
 });

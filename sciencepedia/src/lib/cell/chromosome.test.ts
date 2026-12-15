@@ -63,5 +63,5 @@ test("cấp nucleosome giữ số liệu đã kiểm chứng: 147 cặp base, 1,
 
 test("thẻ hành trình cuối trang: trước là DNA, sau là Nhân tế bào", () => {
   assert.equal(CHROMOSOME_NEIGHBORS.previous.href, "/micro-world/dna");
-  assert.equal(CHROMOSOME_NEIGHBORS.next.href, "/animal-cell");
+  assert.equal(CHROMOSOME_NEIGHBORS.next.href, "/micro-world/animal-cell");
 });

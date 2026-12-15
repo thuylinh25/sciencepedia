@@ -181,9 +181,11 @@ export function SeriesDetail({
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-9">
         <div className="w-full shrink-0 md:w-[380px]">
           <div className="relative h-52 overflow-hidden rounded-2xl md:h-56">
+            {/* CONT-02: bìa chi tiết không có alt mô tả riêng thì alt=""
+                (trang trí) — alt={title} cũ khiến SR đọc tiêu đề hai lần. */}
             <AssetImage
               src={coverImage}
-              alt={title}
+              alt=""
               sizes="(min-width: 768px) 380px, 100vw"
               className="object-cover"
               priority
