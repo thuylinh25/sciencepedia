@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { databaseConnectionVia, prisma } from "@/lib/prisma";
 import { isConfigured } from "@/lib/storage";
 import { isPostgresSearchReady } from "@/lib/search-postgres";
 import { describeDatabaseTarget } from "@/lib/prisma-runtime";
@@ -51,6 +51,7 @@ async function checkDatabase() {
     return {
       ok: true,
       latencyMs: Date.now() - started,
+      via: databaseConnectionVia,
       target: describeDatabaseTarget(process.env.DATABASE_URL),
     };
   } catch (error) {
@@ -63,6 +64,7 @@ async function checkDatabase() {
         typeof (error as { code?: unknown }).code === "string"
           ? ((error as { code: string }).code as string)
           : null,
+      via: databaseConnectionVia,
       target: describeDatabaseTarget(process.env.DATABASE_URL),
     };
   }

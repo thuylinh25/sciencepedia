@@ -140,3 +140,36 @@ smoke-check nội dung đạt.
 ~100.000 request/ngày, CPU/request thấp, giới hạn kích thước Worker,
 ~3.000 phút build/tháng. Đo kích thước bundle sau mỗi lần build lớn;
 vượt thì cân nhắc Workers Paid ($5/tháng) bằng số đo, không đoán.
+
+## Hyperdrive — đường DB chính thức trên Cloudflare (2026-12-15)
+
+Sau khi đặt đủ secret runtime, `/api/health` vẫn báo DB
+`Connection terminated unexpectedly` (~600ms đều đặn) trong khi
+`target` cho thấy chuỗi đúng dạng hoàn toàn (host
+`*.pooler.supabase.com`, cổng 6543, username `postgres.<ref>`,
+mật khẩu có mặt). Đây là lỗi tầng TLS: `pg` + `pg-cloudflare` dùng
+`startTls()` của workerd nối Supavisor, phía pooler đóng kết nối sau
+handshake mà không trả ErrorResponse (sai mật khẩu sẽ cho lỗi auth rõ
+ràng, không phải thông điệp này). Mã đã hỗ trợ **Hyperdrive**: nếu
+Worker có binding `HYPERDRIVE`, Prisma nối qua chuỗi của Hyperdrive
+(pool + TLS phía Cloudflare giữ, chặng Worker→Hyperdrive không TLS);
+chưa có binding thì giữ đường `DATABASE_URL`. `/api/health` báo
+`via: "hyperdrive" | "database-url"`.
+
+Bước của chủ tài khoản (dashboard, một lần):
+
+1. Cloudflare → Workers & Pages → **Hyperdrive** → Create configuration.
+   Origin: host **session pooler** `aws-<n>-<region>.pooler.supabase.com`
+   cổng **5432** (IPv4; direct `db.<ref>.supabase.co:5432` là IPv6-only),
+   database `postgres`, username `postgres.<ref>`, mật khẩu DB.
+   (Lấy đúng các giá trị này từ chuỗi Transaction pooler trong Supabase
+   → Connect → ORM, chỉ đổi cổng 6543 → 5432.)
+2. Gửi lại **Hyperdrive config ID** (không phải secret) để khai binding
+   vào `wrangler.jsonc`:
+   `"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id>" }]`
+   — binding đặt tay trên dashboard có thể bị deploy ghi đè, khai trong
+   file mới bền.
+3. Deploy xong kiểm `/api/health`: `database.ok: true`,
+   `via: "hyperdrive"`, rồi `npm run smoke:content` hai host.
+
+`DATABASE_URL` runtime vẫn giữ (build + đường dự phòng), không xoá.
