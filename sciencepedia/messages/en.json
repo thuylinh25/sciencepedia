@@ -675,12 +675,9 @@
     "statsTitle": "Open science, explored",
     "statArticles": "Science articles",
     "statTools": "Interactive tools",
-    "statModels": "3D cell models",
     "statFields": "Fields of research",
     "statTopics": "Topics to explore",
-    "copyright": "© {year} Sciencepedia.",
-    "sourcesLabel": "Reference sources",
-    "sources": "NASA, ESA, WHO, NIH, Nature"
+    "copyright": "© {year} Sciencepedia."
   },
   "galaxy": {
     "objectListLabel": "Choose a Milky Way structure with the keyboard: arrow keys to move, Enter to open",

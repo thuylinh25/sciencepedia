@@ -288,8 +288,6 @@ const MUTED_GLYPH_ALLOWLIST: Record<string, Record<string, number>> = {
   "components/breadcrumb.tsx": { "60": 1 },
   // Icon trang trí của trạng thái rỗng (aria-hidden)
   "components/empty-state.tsx": { "60": 1 },
-  // Dấu chấm phân cách nguồn trong footer (aria-hidden)
-  "components/layout/site-footer.tsx": { "50": 1 },
 };
 
 test("không còn chữ đọc nào dưới muted/85 — chỉ glyph đã khai được ở dưới sàn", () => {
