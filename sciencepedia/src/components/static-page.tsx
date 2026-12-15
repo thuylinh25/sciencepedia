@@ -84,12 +84,12 @@ export async function StaticPage({
           </summary>
 
           <nav aria-label={tArticle("tableOfContents")}>
-            <ol className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            <ol className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
               {sections.map((section, index) => (
                 <li key={section.id} className="flex gap-2 text-sm leading-6">
                   <span
                     aria-hidden
-                    className="w-4 shrink-0 pt-2 text-right font-mono text-xs text-muted-foreground/70"
+                    className="w-4 shrink-0 pt-2 text-right font-mono text-xs text-muted-foreground"
                   >
                     {index + 1}
                   </span>

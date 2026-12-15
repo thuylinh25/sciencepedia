@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Inter, Playfair_Display } from "next/font/google";
-import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { routing, type Locale } from "@/i18n/routing";
 import { getNavigationCategories } from "@/server/queries";
 import { Providers } from "@/components/providers";
+import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { SiteHeader, type NavCategory } from "@/components/layout/site-header";
 import { SearchHeaderForm } from "@/components/search/search-header-form";
 import { FooterSlot } from "@/components/layout/footer-slot";
@@ -32,6 +33,14 @@ const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
   variable: "--font-display",
   display: "swap",
+  /* PERF-07 (kiểm toán UX 2026-12-15): không preload Playfair. Font
+     display chỉ dùng cho tiêu đề, còn preload tranh băng thông với
+     CSS/JS/ảnh LCP ở mọi route — kể cả trang công cụ gần như không có
+     chữ display ở viewport đầu. `display: swap` + metric dự phòng của
+     next/font giữ nguyên: tiêu đề hiện bằng font dự phòng rồi đổi sang
+     Playfair khi tải xong, không chặn chữ. Inter vẫn preload vì là
+     font thân bài ở mọi trang. */
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -41,6 +50,14 @@ export function generateStaticParams() {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  /* Bắt buộc để `env(safe-area-inset-*)` có giá trị thật trên iOS:
+     thiếu `cover`, inset luôn 0 và mọi đệm vùng an toàn trong mã
+     (tab bar, sân khấu immersive, khay nổi) thành vô tác dụng —
+     tab bar dính vạch home-indicator (MOB-02). Bật kèm đệm
+     inset-top ở header/sheet và trừ inset-top trong công thức
+     chiều cao sân khấu, để nội dung không trượt dưới notch khi
+     chạy PWA standalone. */
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#070e1c" },
@@ -115,7 +132,9 @@ export default async function LocaleLayout({
         <noscript>
           <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
-        <NextIntlClientProvider>
+        {/* Chỉ namespace toàn cục xuống client (PERF-01) — segment
+            cần thêm tự khai ở layout của nó. */}
+        <ClientMessagesProvider>
           <Providers>
             <HashScroll />
 
@@ -148,7 +167,7 @@ export default async function LocaleLayout({
             <SearchCommandMount />
             <Toaster />
           </Providers>
-        </NextIntlClientProvider>
+        </ClientMessagesProvider>
       </body>
     </html>
   );

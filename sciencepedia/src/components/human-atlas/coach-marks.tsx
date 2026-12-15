@@ -105,7 +105,7 @@ export function AtlasCoachMarks() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{t(Current.titleKey)}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-panel leading-relaxed text-muted-foreground">
             {t(Current.bodyKey)}
           </p>
         </div>
@@ -113,7 +113,7 @@ export function AtlasCoachMarks() {
           type="button"
           onClick={dismiss}
           aria-label={t("coach.skip")}
-          className="shrink-0 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="relative after:absolute after:-inset-2.5 after:content-[''] shrink-0 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <X aria-hidden className="size-4" />
         </button>

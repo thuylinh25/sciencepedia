@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { SkyEvent } from "@/lib/night-sky/events";
 import { utcToWallParts } from "@/lib/night-sky/timezone";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -118,7 +119,7 @@ export function SkyCalendar({
     <div
       role="dialog"
       aria-label={t("timeLabel")}
-      className="w-full max-w-[25rem] rounded-2xl border border-white/10 bg-[#0D1730]/95 p-4 shadow-2xl backdrop-blur-md"
+      className="w-full max-w-[25rem] rounded-2xl border border-white/10 bg-stage-bar/95 p-4 shadow-2xl backdrop-blur-md"
     >
       <div className="mb-2 flex items-center justify-between">
         <p className="text-base font-bold text-white">{monthTitle}</p>
@@ -127,7 +128,7 @@ export function SkyCalendar({
             type="button"
             aria-label={t("calendarPrevMonth")}
             onClick={() => shiftMonth(-1)}
-            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-stage-soft transition-colors hover:bg-white/[0.12] hover:text-white"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -135,7 +136,7 @@ export function SkyCalendar({
             type="button"
             aria-label={t("calendarNextMonth")}
             onClick={() => shiftMonth(1)}
-            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-stage-soft transition-colors hover:bg-white/[0.12] hover:text-white"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -146,7 +147,7 @@ export function SkyCalendar({
         {weekdays.map((weekday) => (
           <div
             key={weekday}
-            className="py-1 text-center text-[11px] font-semibold text-slate-400"
+            className="py-1 text-center text-meta font-semibold text-stage-faint"
           >
             {weekday}
           </div>
@@ -173,9 +174,9 @@ export function SkyCalendar({
               className={cn(
                 "flex min-h-11 flex-col items-center rounded-[10px] px-0.5 pt-1.5 pb-1 text-sm transition-colors",
                 isSelected
-                  ? "bg-[#FFD84D] text-[#1a1405]"
+                  ? "bg-stage-accent text-[#1a1405]"
                   : eventName
-                    ? "bg-[#FFD84D]/10 hover:bg-[#FFD84D]/20"
+                    ? "bg-stage-accent/10 hover:bg-stage-accent/20"
                     : "hover:bg-white/10",
                 !inMonth && !isSelected && "opacity-40",
                 isToday &&
@@ -187,8 +188,8 @@ export function SkyCalendar({
               {eventName && (
                 <span
                   className={cn(
-                    "mt-1 text-[9.5px] leading-[1.15] font-semibold break-words",
-                    isSelected ? "text-[#7c5410]" : "text-[#FFD84D]",
+                    "mt-1 text-meta leading-[1.15] font-semibold break-words",
+                    isSelected ? "text-[#7c5410]" : "text-stage-accent",
                   )}
                 >
                   {isSelected ? eventName : `● ${eventName}`}
@@ -202,7 +203,7 @@ export function SkyCalendar({
       <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 pt-3">
         <label
           htmlFor="sky-calendar-time"
-          className="text-[13px] text-slate-300"
+          className="text-panel text-stage-dim"
         >
           {t("calendarTimeLabel")}
         </label>
@@ -214,15 +215,17 @@ export function SkyCalendar({
             const match = /^(\d{2}):(\d{2})/.exec(event.target.value);
             if (match) onPickTime(Number(match[1]), Number(match[2]));
           }}
-          className="max-lg:min-h-11 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-slate-100 [color-scheme:dark]"
+          className="max-lg:min-h-11 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-stage-fg [color-scheme:dark]"
         />
-        <button
+        <Button
           type="button"
+          variant="stage"
+          size="sm"
           onClick={onNow}
-          className="max-lg:min-h-11 ml-auto rounded-lg bg-[#FFD84D] px-3 py-1.5 text-[13px] font-bold text-[#1a1405] transition-colors hover:bg-[#ffe27a]"
+          className="ml-auto inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-panel font-bold text-stage-accent-ink hover:bg-[#ffe27a] lg:min-h-0"
         >
           {t("now")}
-        </button>
+        </Button>
       </div>
     </div>
   );

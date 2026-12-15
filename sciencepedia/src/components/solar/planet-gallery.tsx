@@ -308,7 +308,7 @@ export async function PlanetGallery() {
                   posterFit={POSTER_FIT[body.id] ?? "contain"}
                 />
               ) : (
-                <div className="relative aspect-square bg-[#04060e]">
+                <div className="relative aspect-square bg-stage-void">
                   {/* `object-contain` chứ KHÔNG `object-cover`.
 
                       `cover` phóng ảnh cho phủ kín khung rồi cắt phần thừa, nên
@@ -359,7 +359,7 @@ export async function PlanetGallery() {
                     {BODY_BADGES[body.id].map((badge) => (
                       <li
                         key={badge.labelEn}
-                        className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border/80 bg-muted px-2.5 text-[11px] font-medium text-foreground/85"
+                        className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border/80 bg-muted px-2.5 text-meta font-medium text-foreground/85"
                       >
                         <span aria-hidden>{badge.emoji}</span>
                         {isEnglish ? badge.labelEn : badge.label}
@@ -411,12 +411,12 @@ export async function PlanetGallery() {
                         <dd className="font-mono text-sm font-semibold tabular-nums">
                           {stat.value}
                           {stat.unit && (
-                            <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                            <span className="ml-1 text-meta font-normal text-muted-foreground">
                               {stat.unit}
                             </span>
                           )}
                         </dd>
-                        <dt className="mt-1 text-[11px] leading-tight text-muted-foreground">
+                        <dt className="mt-1 text-meta leading-tight text-muted-foreground">
                           {stat.label}
                         </dt>
                       </div>
@@ -438,7 +438,7 @@ export async function PlanetGallery() {
                     quy ước — nhưng nó cũng giới hạn ba dòng, và dòng ghi nguồn
                     rút về danh sách tổ chức. Link vẫn dẫn tới nguồn đầy đủ. */}
                 <div>
-                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground/75">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {caption}
                   </p>
                   {/* Dòng nguồn dữ liệu KHÔNG được mờ hơn chú thích phía trên.

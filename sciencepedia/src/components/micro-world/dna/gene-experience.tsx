@@ -65,7 +65,7 @@ export function GeneExperience() {
   // ---- Thẻ giải thích đoạn đang chọn — panel bên (desktop) / dưới
   // khung (mobile), cùng khuôn thẻ chi tiết của chế độ Chuỗi ADN ----
   const explainer = (
-    <div className="flex h-full flex-col rounded-3xl border bg-slate-950/90 p-5 text-white">
+    <div className="flex h-full flex-col rounded-3xl border bg-stage-bg/90 p-5 text-white">
       <p className="text-label font-semibold tracking-wider text-white/70 uppercase">
         {txt(GENE_UI.roleTitle)}
       </p>
@@ -109,8 +109,8 @@ export function GeneExperience() {
 
       <div className="mt-4 lg:flex lg:items-stretch lg:gap-4">
         {/* Sân khấu sơ đồ */}
-        <div className="relative flex-1 overflow-hidden rounded-3xl border bg-[#030817] px-2 py-4 sm:px-4">
-          <span className="absolute top-3 left-3 z-10 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-label font-semibold tracking-wider text-white/75 uppercase backdrop-blur">
+        <div className="relative flex-1 overflow-hidden rounded-3xl border bg-stage-deep px-2 py-4 sm:px-4">
+          <span className="absolute top-3 left-3 z-10 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-label font-semibold tracking-wider text-white/75 uppercase backdrop-blur">
             {txt(GENE_UI.schematicLabel)}
           </span>
           <svg
@@ -252,7 +252,7 @@ export function GeneExperience() {
                 {f.value}
               </p>
               <p className="mt-1.5 text-sm font-medium">{txt(f.label)}</p>
-              <p className="mt-2 text-meta text-muted-foreground/80">
+              <p className="mt-2 text-meta text-muted-foreground">
                 {txt(GENE_UI.source)}: {f.source}
               </p>
             </div>

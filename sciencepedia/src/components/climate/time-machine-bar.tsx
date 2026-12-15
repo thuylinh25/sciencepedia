@@ -152,7 +152,7 @@ export function TimeMachineBar({
           {/* Điểm rẽ */}
           <div
             aria-hidden
-            className="absolute top-1/2 size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-300 bg-[#0f172a]"
+            className="absolute top-1/2 size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-300 bg-stage-panel"
             style={{ left: `${forkPct}%` }}
           />
           {/* Núm kéo */}
@@ -188,7 +188,7 @@ export function TimeMachineBar({
         {/* Hàng nhãn năm: cùng hộp với rãnh ở trên nên % hai bên khớp
             nhau tuyệt đối — bản trước để nhãn ở hàng riêng với lề trái
             viết tay, nhãn 2025 lệch hẳn khỏi điểm rẽ trên rãnh. */}
-        <div className="relative mt-0.5 h-4 text-[11px] text-white/70">
+        <div className="relative mt-0.5 h-4 text-meta text-white/70">
           {LABEL_YEARS.map((y) => (
             <span
               key={y}
@@ -235,12 +235,12 @@ export function TimeMachineBar({
           ))}
         </div>
 
-        <p className="hidden max-w-[170px] shrink-0 text-[11.5px] leading-snug text-amber-300/90 lg:block">
+        <p className="hidden max-w-[170px] shrink-0 text-label leading-snug text-amber-300/90 lg:block">
           {t("forkNote")}
         </p>
       </div>
 
-      <p className="mt-1 text-[11.5px] text-amber-300/90 lg:hidden">{t("forkNote")}</p>
+      <p className="mt-1 text-label text-amber-300/90 lg:hidden">{t("forkNote")}</p>
     </div>
   );
 }

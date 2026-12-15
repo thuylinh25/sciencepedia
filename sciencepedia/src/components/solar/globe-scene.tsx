@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -313,12 +315,17 @@ export function GlobeScene({
 }) {
   const showStars = starfield ?? !transparent;
   const reducedMotion = usePrefersReducedMotion();
+  const lowPower = useLowPower();
+  // PERF-10: ngoài viewport/tab ẩn thì dừng vòng lặp render.
+  const sceneLoop = useSceneFrameloop();
 
   return (
     <SceneErrorBoundary name="planet-globe">
       <Canvas
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: [0, 0.5, distance], fov: 42 }}
-        dpr={[1, 2]}
+        dpr={stageDpr(lowPower)}
         /**
          * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
          *

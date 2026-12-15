@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls, useTexture } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -164,8 +166,11 @@ const MAX_DISTANCE = 4.8;
  */
 function CameraFit({
   controls,
+  fitDistanceRef,
 }: {
   controls: React.RefObject<OrbitControlsImpl | null>;
+  /** Khoảng cách đóng khung hiện tại — nút đặt lại góc nhìn dùng lại. */
+  fitDistanceRef: React.MutableRefObject<number>;
 }) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -183,12 +188,13 @@ function CameraFit({
       1.55,
       MAX_DISTANCE,
     );
+    fitDistanceRef.current = distance;
     const target = controls.current?.target ?? new THREE.Vector3();
     const direction = cam.position.clone().sub(target).normalize();
     cam.position.copy(target).addScaledVector(direction, distance);
     cam.updateProjectionMatrix();
     controls.current?.update();
-  }, [camera, size, controls]);
+  }, [camera, size, controls, fitDistanceRef]);
 
   return null;
 }
@@ -201,8 +207,29 @@ export function GlobeScene(props: {
   capNorthTheta: number;
   capSouthTheta: number;
   autoRotate: boolean;
+  /** Tăng để đưa camera về hướng nhà (TOOL-09: lối về khi lạc góc). */
+  resetSignal?: number;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
+  const lowPower = useLowPower();
+  // PERF-10: ngoài viewport/tab ẩn thì dừng vòng lặp render.
+  const sceneLoop = useSceneFrameloop();
+  const fitDistanceRef = useRef(2.9);
+  const cameraRef = useRef<THREE.Camera | null>(null);
+
+  // Đặt lại góc nhìn: giữ khoảng cách đóng khung hiện tại (CameraFit
+  // đã tính theo bề ngang sân khấu), chỉ trả hướng nhìn về nhà —
+  // controls.reset() trần sẽ về khoảng cách khởi tạo và có thể tràn
+  // đĩa ở sân khấu hẹp.
+  useEffect(() => {
+    if (!props.resetSignal) return;
+    const cam = cameraRef.current;
+    if (!cam) return;
+    const target = controls.current?.target ?? new THREE.Vector3();
+    const home = new THREE.Vector3(0, 0.6, 2.9).normalize();
+    cam.position.copy(target).addScaledVector(home, fitDistanceRef.current);
+    controls.current?.update();
+  }, [props.resetSignal]);
   const spin = useRef(true);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -220,8 +247,13 @@ export function GlobeScene(props: {
   return (
     <SceneErrorBoundary name="earth-climate">
       <Canvas
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: [0, 0.6, 2.9], fov: 42 }}
-        dpr={[1, 2]}
+        onCreated={({ camera }) => {
+          cameraRef.current = camera;
+        }}
+        dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}
       >
         <ambientLight intensity={1.15} />
@@ -229,7 +261,7 @@ export function GlobeScene(props: {
         <Suspense fallback={null}>
           <Earth {...props} spin={spin} />
         </Suspense>
-        <CameraFit controls={controls} />
+        <CameraFit controls={controls} fitDistanceRef={fitDistanceRef} />
         <OrbitControls
           ref={controls}
           enablePan={false}

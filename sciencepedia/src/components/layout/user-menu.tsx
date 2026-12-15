@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   User as UserIcon,
+  LogIn,
 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
@@ -58,9 +59,14 @@ export function UserMenu() {
          trong `site-header` về nút có nền riêng bị ép chữ trắng. */
       <Link
         href="/login"
-        className="max-lg:min-h-11 ml-1 inline-flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        aria-label={t("login")}
+        className="ml-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-primary px-2.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:px-4 lg:min-h-10"
       >
-        {t("login")}
+        {/* MOB-08/IA-08: dưới sm đăng nhập thu thành icon vàng (vẫn viên
+            vàng nhận diện được) để trả wordmark + toggle VI/EN vào
+            thanh; từ sm trở lại chữ như cũ. */}
+        <LogIn aria-hidden className="size-5 sm:hidden" />
+        <span className="hidden sm:inline">{t("login")}</span>
       </Link>
     );
   }

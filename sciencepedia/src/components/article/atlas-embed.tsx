@@ -59,7 +59,7 @@ export function AtlasEmbed({ href, label }: { href: string; label: string }) {
   return (
     <div className="not-prose my-6">
       {!open ? (
-        <Button type="button" variant="outline" onClick={show} className="h-auto min-h-10 whitespace-normal">
+        <Button type="button" variant="outline" onClick={show} className="h-auto min-h-11 whitespace-normal lg:min-h-10">
           <Box aria-hidden />
           {label.replace(/\s*→\s*$/, "")}
         </Button>

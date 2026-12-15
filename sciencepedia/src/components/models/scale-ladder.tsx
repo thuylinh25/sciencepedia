@@ -74,13 +74,13 @@ export async function ScaleLadder({ current }: { current: string }) {
                   {rung.emoji}
                 </span>
                 {here ? (
-                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary">
+                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-meta font-semibold tracking-wide text-primary">
                     {t("youAreHere")}
                   </span>
                 ) : (
                   <span
                     aria-hidden
-                    className="font-mono text-[10px] text-muted-foreground/60"
+                    className="font-mono text-meta text-muted-foreground"
                   >
                     {index + 1}/{SCALE_RUNGS.length}
                   </span>
@@ -108,7 +108,7 @@ export async function ScaleLadder({ current }: { current: string }) {
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               ) : (
-                <span className="mt-3 inline-block text-xs text-muted-foreground/60">
+                <span className="mt-3 inline-block text-xs text-muted-foreground">
                   {t("noPage")}
                 </span>
               )}

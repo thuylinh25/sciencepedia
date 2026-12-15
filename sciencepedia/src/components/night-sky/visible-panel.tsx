@@ -29,6 +29,7 @@ import {
   fmtEventTime,
 } from "@/components/night-sky/sky-format";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 /** Khoá localStorage ghi nhớ lựa chọn xổ/thu của thẻ "Tối nay sẽ
  *  thấy" — chỉ nằm ở máy người xem. Vắng khoá (lần đầu ghé) = thu
@@ -189,7 +190,7 @@ export function VisiblePanel({
       : t("tourStart");
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#0D1730] p-4">
+    <section className="rounded-2xl border border-white/10 bg-stage-bar p-4">
       {/* Hàng tiêu đề = nút xổ/thu của thẻ: bấm vào nút chevron hoặc
           bất cứ đâu trên hàng đều đảo trạng thái (nút chặn nổi bọt để
           một cú bấm không đảo hai lần). */}
@@ -197,7 +198,7 @@ export function VisiblePanel({
         className="flex cursor-pointer items-start justify-between gap-2.5"
         onClick={toggleTonightOpen}
       >
-        <h2 className="text-[13px] font-semibold tracking-[0.08em] uppercase">
+        <h2 className="text-panel font-semibold tracking-[0.08em] uppercase">
           <button
             type="button"
             onClick={(event) => {
@@ -221,14 +222,14 @@ export function VisiblePanel({
             <ChevronDown
               aria-hidden
               className={cn(
-                "size-4 shrink-0 text-slate-300 transition-transform duration-300",
+                "size-4 shrink-0 text-stage-dim transition-transform duration-300",
                 tonightOpen && "rotate-180",
               )}
             />
           </button>
         </h2>
         {feed && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap text-slate-100">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-label font-semibold whitespace-nowrap text-stage-fg">
             <span
               aria-hidden
               className="size-[13px] rounded-full"
@@ -265,7 +266,7 @@ export function VisiblePanel({
       )}
 
       {subLine && (
-        <p className="mt-2 text-[12.5px] leading-relaxed text-slate-300/90">
+        <p className="mt-2 text-panel leading-relaxed text-stage-dim/90">
           {subLine}
         </p>
       )}
@@ -296,11 +297,11 @@ export function VisiblePanel({
           nhãn trang trí. Nằm NGOÀI vùng xổ/thu của thẻ: lộ trình là
           lối vào thường trực như nút tour. */}
       {learnPath && onOpenLearn && (
-        <div className="mt-3 rounded-[14px] border border-[rgba(167,139,250,0.35)] bg-[rgba(167,139,250,0.07)] p-[11px]">
-          <div className="flex items-center gap-2 text-[13px] font-bold text-[#D9CFFF]">
+        <div className="mt-3 rounded-[14px] border border-stage-violet/35 bg-stage-violet/7 p-[11px]">
+          <div className="flex items-center gap-2 text-panel font-bold text-stage-violet-fg">
             <GraduationCap className="size-4 shrink-0" aria-hidden />
             {t("learnPathTitle")}
-            <span className="ml-auto text-[11.5px] font-semibold text-slate-300">
+            <span className="ml-auto text-label font-semibold text-stage-dim">
               {t("learnProgress", {
                 done: learnPath.done,
                 total: learnPath.total,
@@ -309,7 +310,7 @@ export function VisiblePanel({
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-[#A78BFA]"
+              className="h-full rounded-full bg-stage-violet"
               style={{
                 width: `${(learnPath.done / Math.max(1, learnPath.total)) * 100}%`,
               }}
@@ -319,19 +320,19 @@ export function VisiblePanel({
             <button
               type="button"
               onClick={() => onOpenLearn(learnPath.nextLessonId ?? undefined)}
-              className="mt-2.5 flex min-h-11 w-full items-center gap-2.5 rounded-[11px] border border-[rgba(167,139,250,0.25)] bg-[rgba(4,8,20,0.45)] px-3 text-left transition-colors hover:bg-[rgba(4,8,20,0.65)]"
+              className="mt-2.5 flex min-h-11 w-full items-center gap-2.5 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-left transition-colors hover:bg-[rgba(4,8,20,0.65)]"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-slate-50">
+                <span className="block truncate text-panel font-semibold text-slate-50">
                   {learnPath.nextLabel}
                 </span>
-                <span className="block truncate text-[11.5px] text-slate-400">
+                <span className="block truncate text-label text-stage-faint">
                   {learnPath.nextGoodTonight
                     ? t("learnTonightBadge")
                     : t("learnPathNext")}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-[#A78BFA] px-3 py-1.5 text-xs font-bold text-[#160B2E]">
+              <span className="shrink-0 rounded-full bg-stage-violet px-3 py-1.5 text-xs font-bold text-stage-violet-ink">
                 {t("learn")}
               </span>
             </button>
@@ -339,7 +340,7 @@ export function VisiblePanel({
             <button
               type="button"
               onClick={() => onOpenLearn()}
-              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-[rgba(167,139,250,0.25)] bg-[rgba(4,8,20,0.45)] px-3 text-[13px] font-semibold text-slate-100 transition-colors hover:bg-[rgba(4,8,20,0.65)]"
+              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[11px] border border-stage-violet/25 bg-[rgba(4,8,20,0.45)] px-3 text-panel font-semibold text-stage-fg transition-colors hover:bg-[rgba(4,8,20,0.65)]"
             >
               {t("learnNotebook")}
             </button>
@@ -349,20 +350,21 @@ export function VisiblePanel({
 
       {onStartTour &&
         (tour?.enough ? (
-          <div className="mt-3 rounded-[14px] border border-[rgba(255,216,77,0.28)] bg-[rgba(255,216,77,0.06)] p-[11px]">
-            <button
+          <div className="mt-3 rounded-[14px] border border-stage-accent/28 bg-stage-accent/6 p-[11px]">
+            <Button
               type="button"
+              variant="stage"
               onClick={onStartTour}
               disabled={!report}
-              className="flex w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-b from-[#FFD84D] to-[#F0BE2E] px-4 py-[11px] text-sm font-semibold text-[#1A1602] shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
+              className="h-auto w-full gap-2 rounded-[11px] bg-gradient-to-b from-stage-accent to-[#F0BE2E] px-4 py-[11px] text-sm font-semibold whitespace-normal shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
             >
               <Play className="size-4 fill-current" />
               {tourButtonLabel}
-            </button>
+            </Button>
             {/* Dòng phụ của nút tour chỉ hiện khi thẻ đang xổ — thu
                 gọn thì chỉ còn nút bấm. */}
             <CollapsibleRegion open={tonightOpen} settled={tonightSettled}>
-              <p className="mt-2 text-center text-[11.5px] leading-relaxed text-[#D8C98F]">
+              <p className="mt-2 text-center text-label leading-relaxed text-[#D8C98F]">
                 {tonightMode
                   ? t("feedTourPreviewMeta", {
                       count: tour.objectBodies.length,
@@ -381,15 +383,16 @@ export function VisiblePanel({
             </CollapsibleRegion>
           </div>
         ) : (
-          <button
+          <Button
             type="button"
+            variant="stage"
             onClick={onStartTour}
             disabled={!report}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FFD84D] to-[#F0BE2E] px-4 py-3 text-sm font-semibold text-[#1A1602] shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
+            className="mt-3 h-auto w-full gap-2 rounded-xl bg-gradient-to-b from-stage-accent to-[#F0BE2E] px-4 py-3 text-sm font-semibold whitespace-normal shadow-[0_10px_28px_rgba(255,216,77,0.28)] transition hover:brightness-105 disabled:opacity-50"
           >
             <Play className="size-4 fill-current" />
             {tourButtonLabel}
-          </button>
+          </Button>
         ))}
 
       {!tonightMode && feed && feed.entries.length > 0 && (
@@ -447,7 +450,7 @@ function CollapsibleRegion({
 }
 
 function KindIcon({ kind }: { kind: TonightEntryKind | "darkness" }) {
-  const className = "size-3.5 text-slate-200";
+  const className = "size-3.5 text-stage-soft";
   switch (kind) {
     case "moon":
     case "darkness":
@@ -476,9 +479,9 @@ const VISIBILITY_CLASSES: Record<TonightEntry["visibility"], string> = {
     "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-[#7EE2A0]",
   easy: "border-[rgba(74,222,128,0.3)] bg-[rgba(74,222,128,0.14)] text-[#7EE2A0]",
   patience:
-    "border-[rgba(255,216,77,0.3)] bg-[rgba(255,216,77,0.12)] text-[#FFE9A8]",
+    "border-stage-accent/30 bg-stage-accent/12 text-[#FFE9A8]",
   challenging:
-    "border-[rgba(167,139,250,0.35)] bg-[rgba(167,139,250,0.13)] text-[#D9CFFF]",
+    "border-stage-violet/35 bg-stage-violet/13 text-stage-violet-fg",
 };
 
 function FeedRow({
@@ -553,13 +556,13 @@ function FeedRow({
         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {name}
           <span
-            className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold tracking-[0.02em] ${VISIBILITY_CLASSES[entry.visibility]}`}
+            className={`rounded-full border px-2 py-0.5 text-meta font-bold tracking-[0.02em] ${VISIBILITY_CLASSES[entry.visibility]}`}
           >
             {visibilityLabel}
           </span>
         </div>
-        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-400">
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-px text-[10.5px] font-semibold text-slate-200">
+        <div className="mt-[3px] flex flex-wrap items-center gap-1.5 text-label text-stage-faint">
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-px text-meta font-semibold text-stage-soft">
             {equipmentLabel}
           </span>
           {meta && <span>{meta}</span>}

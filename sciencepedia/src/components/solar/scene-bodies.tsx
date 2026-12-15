@@ -246,6 +246,7 @@ export function PlanetBody({
 }) {
   const orbitRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Mesh>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
 
   // Bản đồ bề mặt về tới đâu thay tới đó; trước khi có thì dùng màu phẳng.
   const map = useProgressiveTexture(planet.texture);
@@ -346,6 +347,41 @@ export function PlanetBody({
     }
   });
 
+  /*
+   * Occlusion nhãn (TOOL-11): nhãn Html không có chiều sâu nên hành
+   * tinh phía sau Mặt Trời vẫn hiện tên xuyên qua đĩa nắng — đọc sai
+   * vị trí. Mỗi khung, kiểm tra đoạn camera→hành tinh có đi qua đĩa
+   * Mặt Trời (tâm gốc toạ độ) không; có thì mờ nhãn xuống 12% thay vì
+   * ẩn hẳn, để người xem vẫn lần được hành tinh sắp ló ra. Chạy cả
+   * khi tạm dừng vì camera vẫn xoay được. Toán thuần, không raycast
+   * vào cảnh — một phép chiếu vector cho mỗi hành tinh.
+   */
+  useFrame((state, delta) => {
+    const label = labelRef.current;
+    const body = bodyRef.current;
+    if (!label || !body) return;
+    const cam = state.camera.position;
+    const planetPos = body.position;
+    const dx = planetPos.x - cam.x;
+    const dy = planetPos.y - cam.y;
+    const dz = planetPos.z - cam.z;
+    const lenSq = dx * dx + dy * dy + dz * dz;
+    const t = lenSq > 0 ? -(cam.x * dx + cam.y * dy + cam.z * dz) / lenSq : 0;
+    let occluded = false;
+    if (t > 0 && t < 1) {
+      const cx = cam.x + dx * t;
+      const cy = cam.y + dy * t;
+      const cz = cam.z + dz * t;
+      const sunRadius = settings.realScale ? 2.2 : SUN.displayRadius;
+      occluded =
+        cx * cx + cy * cy + cz * cz < (sunRadius * 1.15) ** 2;
+    }
+    const target = occluded ? 0.12 : 1;
+    const current = Number(label.style.opacity || 1);
+    const next = THREE.MathUtils.damp(current, target, 10, delta);
+    label.style.opacity = String(next);
+  });
+
   const moons = MOONS.filter((moon) => moon.planetId === planet.id);
 
   // Đăng ký cho rig camera: khung hình phải chứa cả vành đai nếu có.
@@ -444,7 +480,10 @@ export function PlanetBody({
             occlude={false}
             wrapperClass="pointer-events-none"
           >
-            <span className="rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white">
+            <span
+              ref={labelRef}
+              className="rounded-full bg-black/65 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white"
+            >
               {locale === "en" ? planet.nameEn : planet.name}
             </span>
           </Html>
@@ -529,8 +568,8 @@ export function MoonBody({
       </mesh>
 
       {settings.showLabels && (
-        <Html center distanceFactor={26} zIndexRange={[8, 0]}>
-          <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white/80">
+        <Html center distanceFactor={30} zIndexRange={[8, 0]}>
+          <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-meta whitespace-nowrap text-white/80">
             {locale === "en" ? moon.nameEn : moon.name}
           </span>
         </Html>
@@ -620,7 +659,7 @@ export function OuterWorlds({
 
               {settings.showLabels && (
                 <Html center distanceFactor={60} zIndexRange={[9, 0]}>
-                  <span className="rounded-full bg-black/65 px-2 py-0.5 text-[10px] whitespace-nowrap text-white/85">
+                  <span className="rounded-full bg-black/65 px-2 py-0.5 text-meta whitespace-nowrap text-white/85">
                     {locale === "en" ? world.nameEn : world.name}
                   </span>
                 </Html>
@@ -639,8 +678,8 @@ export function OuterWorlds({
               <meshStandardMaterial color="#cbbda6" roughness={1} />
             </mesh>
             {settings.showLabels && (
-              <Html center distanceFactor={40} zIndexRange={[8, 0]}>
-                <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white/75">
+              <Html center distanceFactor={44} zIndexRange={[8, 0]}>
+                <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-meta whitespace-nowrap text-white/75">
                   {locale === "en" ? asteroid.nameEn : asteroid.name}
                 </span>
               </Html>

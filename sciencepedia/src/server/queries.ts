@@ -440,6 +440,20 @@ export async function incrementToolViews(toolId: string): Promise<number | null>
 }
 
 /**
+ * Bài đã xuất bản theo danh sách slug cho trước — nguồn của trang Series
+ * (`src/lib/series.ts` giữ thứ tự đọc; hàm này chỉ lấy dữ liệu thẻ bài).
+ * Slug không còn bài PUBLISHED tương ứng đơn giản là vắng mặt trong kết
+ * quả: trang series lọc theo thứ tự định nghĩa nên bài bị gỡ tự rơi khỏi
+ * lộ trình thay vì thành link chết.
+ */
+export const getArticlesBySlugs = cache(async (slugs: readonly string[]) =>
+  prisma.article.findMany({
+    where: { ...PUBLISHED, slug: { in: [...slugs] } },
+    select: articleCardSelect,
+  }),
+);
+
+/**
  * Danh sách slug đã xuất bản — dùng cho `generateStaticParams` và sitemap.
  *
  * KHÔNG bọc `unstable_cache` ở đây. Next lưu kết quả của nó xuống `.next/cache`

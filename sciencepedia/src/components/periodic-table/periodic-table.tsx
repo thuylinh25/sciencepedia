@@ -30,10 +30,10 @@ import { FlameLab } from "./flame-lab";
 import { PeriodicGrid } from "./periodic-grid";
 import { StoriesSection } from "./stories-section";
 
-/* h-10 dưới lg theo tầng chạm của site (quét mobile 2026-12-08, phần H3
-   còn lại): select trần không qua ui/select nên phải tự giữ sàn 40px. */
+/* h-11 dưới lg theo sàn chạm 44px của site (TOOL-10): select trần
+   không qua ui/select nên phải tự giữ sàn. */
 const selectClass =
-  "h-10 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:h-9";
+  "h-11 rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:h-9";
 
 /**
  * Khối khám phá chính của trang Bảng tuần hoàn: tìm kiếm + lọc tức thì
@@ -115,7 +115,7 @@ export function PeriodicTableExplorer() {
               value={query}
               onChange={(ev) => setQuery(ev.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="h-10 pl-9"
+              className="h-11 pl-9 lg:h-10"
               type="search"
               aria-label={t("searchPlaceholder")}
             />
@@ -186,7 +186,7 @@ export function PeriodicTableExplorer() {
                 aria-pressed={active}
                 onClick={() => setCategory(active ? "" : cat)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-all duration-200",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-all duration-200 lg:min-h-9",
                   "hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none",
                   active && "ring-2 ring-white/80",
                 )}
@@ -210,6 +210,13 @@ export function PeriodicTableExplorer() {
             {matches ? t("matchCount", { count: matches.size }) : t("allCount")}
           </span>
         </div>
+
+        {/* Đếm kết quả lọc trên điện thoại (TOOL-13): hàng chú thích
+            chứa dòng đếm ẩn dưới sm, nên lọc xong không biết còn bao
+            nhiêu ô khớp. Dòng riêng chỉ hiện <sm, cùng khoá dịch. */}
+        <p className="text-xs text-muted-foreground sm:hidden" role="status">
+          {matches ? t("matchCount", { count: matches.size }) : t("allCount")}
+        </p>
 
         <PeriodicGrid
           matches={matches}
@@ -255,7 +262,7 @@ export function PeriodicTableExplorer() {
               </span>
             ))}
             {compare.length >= 3 && (
-              <span className="text-[11px] text-muted-foreground">{t("compare.max")}</span>
+              <span className="text-meta text-muted-foreground">{t("compare.max")}</span>
             )}
           </div>
           <Button
@@ -285,7 +292,7 @@ export function PeriodicTableExplorer() {
           if (!open) setSelected(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[680px]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[680px]">
           <DialogHeader className="sr-only">
             <DialogTitle>{selected ? elementName(selected, locale) : ""}</DialogTitle>
             <DialogDescription>{selected?.symbol}</DialogDescription>

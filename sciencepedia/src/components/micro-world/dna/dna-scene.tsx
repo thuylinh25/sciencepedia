@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -54,7 +56,7 @@ function CameraRig({
    * phải lùi xa hơn hệ số chung, nếu không camera dí sát mất ngữ cảnh. */
   focusDistScale?: number;
   homeSignal: number;
-  preset: { dir: THREE.Vector3; nonce: number } | null;
+  preset: { dir: [number, number, number]; nonce: number } | null;
   exploreSignal: number;
   spin: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
@@ -112,9 +114,10 @@ function CameraRig({
   if (preset && preset.nonce !== lastPreset.current) {
     lastPreset.current = preset.nonce;
     if (home) {
-      const dist = Math.max(homeDist.current, fitFor(home, preset.dir));
+      const dir = new THREE.Vector3(...preset.dir);
+      const dist = Math.max(homeDist.current, fitFor(home, dir));
       goal.current = {
-        pos: home.center.clone().add(preset.dir.clone().multiplyScalar(dist)),
+        pos: home.center.clone().add(dir.multiplyScalar(dist)),
         target: home.center.clone(),
       };
     }
@@ -252,17 +255,17 @@ function HotspotMarker({
         }}
         aria-label={locale === "en" ? hotspot.title.en : hotspot.title.vi}
         className={
-          "flex items-center gap-1.5 rounded-full border backdrop-blur transition-all " +
+          "flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border backdrop-blur transition-all " +
           (active
-            ? "border-amber-300 bg-amber-400/90 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.55)]"
-            : "border-white/40 bg-slate-950/70 text-white hover:border-amber-200 hover:bg-slate-900/85")
+            ? "border-amber-300 bg-amber-400/90 text-stage-bg shadow-[0_0_18px_rgba(251,191,36,0.55)]"
+            : "border-white/40 bg-stage-bg/70 text-white hover:border-amber-200 hover:bg-stage-panel/85")
         }
-        style={{ padding: labelsOn ? "4px 10px 4px 4px" : "4px" }}
+        style={{ padding: labelsOn ? "6px 12px 6px 6px" : "6px" }}
       >
         <span
           className={
             "grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold " +
-            (active ? "bg-slate-950 text-amber-300" : "bg-amber-400 text-slate-950")
+            (active ? "bg-stage-bg text-amber-300" : "bg-amber-400 text-stage-bg")
           }
         >
           {index + 1}
@@ -309,7 +312,7 @@ export function DnaScene({
   showHbonds: boolean;
   autoRotate: boolean;
   homeSignal: number;
-  preset: { dir: THREE.Vector3; nonce: number } | null;
+  preset: { dir: [number, number, number]; nonce: number } | null;
   exploreSignal: number;
   started: boolean;
   labelsOn: boolean;
@@ -324,6 +327,7 @@ export function DnaScene({
   onIntroReady?: () => void;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
+  const lowPower = useLowPower();
   const [bounds, setBounds] = useState<PartBoundsMap>({});
 
   // Nạp trước cả 3 mô hình intro ngay khi intro bắt đầu — các nhịp sau
@@ -337,6 +341,10 @@ export function DnaScene({
     }
   }, [mode, dnaUrl]);
 
+  // PERF-10: nhịp nền như cũ (demand khi tĩnh), ngoài viewport/tab ẩn thì never.
+  const sceneLoop = useSceneFrameloop(
+    mode === "main" && !(autoRotate && !focus) ? "demand" : "always",
+  );
   const step = INTRO_STEPS[introStep] ?? INTRO_STEPS[0];
   const introFocus =
     mode === "intro" && step.focusNode ? (bounds[step.focusNode] ?? null) : null;
@@ -348,11 +356,10 @@ export function DnaScene({
         /* P2-7: cảnh chính không tự xoay (tắt xoay hoặc đang focus)
            thì demand; intro điện ảnh luôn always. Rig camera tự
            invalidate trong lúc bay tới đích (xem CameraRig). */
-        frameloop={
-          mode === "main" && !(autoRotate && !focus) ? "demand" : "always"
-        }
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
-        dpr={[1, 2]}
+        dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}
         onPointerMissed={() => {
           if (mode === "main") onClearFocus();

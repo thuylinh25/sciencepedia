@@ -182,7 +182,7 @@ export function CompareDialog({
                   {t("detail.electronConfigShort")}
                 </th>
                 {elements.map((e) => (
-                  <td key={e.number} className="p-2 text-[13px]">
+                  <td key={e.number} className="p-2 text-panel">
                     <ConfigText config={e.configSemantic} />
                   </td>
                 ))}

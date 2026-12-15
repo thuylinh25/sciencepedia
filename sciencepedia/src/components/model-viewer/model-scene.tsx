@@ -3,6 +3,8 @@
 import { Suspense, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -250,18 +252,23 @@ export function ModelScene({
   framing: ModelFraming;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
+  const lowPower = useLowPower();
+  // PERF-10: ngoài viewport/tab ẩn thì dừng vòng lặp render.
+  const sceneLoop = useSceneFrameloop();
   const [bounds, setBounds] = useState<PartBoundsMap>({});
 
   return (
     <SceneErrorBoundary name="model-viewer">
       <Canvas
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         camera={{
           position: framing.camera.position,
           fov: framing.camera.fov,
           near: framing.camera.near,
           far: framing.camera.far,
         }}
-        dpr={[1, 2]}
+        dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}
         onPointerMissed={() => onSelect(null)}
       >

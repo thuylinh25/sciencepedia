@@ -48,7 +48,7 @@ export function FlameLab() {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         {/* Sân khấu ngọn lửa */}
-        <div className="relative flex min-h-[320px] flex-col items-center justify-end overflow-hidden rounded-3xl border bg-[#020617] px-6 pt-10 pb-8">
+        <div className="relative flex min-h-[320px] flex-col items-center justify-end overflow-hidden rounded-3xl border bg-stage-bg px-6 pt-10 pb-8">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -114,7 +114,7 @@ export function FlameLab() {
           </div>
           {/* Bấc đèn cồn */}
           <div className="h-3.5 w-40 rounded-full bg-gradient-to-b from-slate-500 to-slate-800" aria-hidden />
-          <div className="h-7 w-24 rounded-b-2xl bg-gradient-to-b from-slate-700 to-slate-900" aria-hidden />
+          <div className="h-7 w-24 rounded-b-2xl bg-gradient-to-b from-slate-700 to-stage-panel" aria-hidden />
 
           <p className="relative mt-6 min-h-6 text-center text-sm font-medium" role="status">
             {burning && element
@@ -161,7 +161,7 @@ export function FlameLab() {
                     <span className="block truncate text-sm font-medium">
                       {elementName(el, locale)}
                     </span>
-                    <span className="block text-[11px] text-muted-foreground">
+                    <span className="block text-meta text-muted-foreground">
                       {locale === "en" ? f.colorNameEn : f.colorNameVi}
                     </span>
                   </span>

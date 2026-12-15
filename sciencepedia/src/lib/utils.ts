@@ -107,10 +107,28 @@ export function formatDate(date: Date | string, locale = "vi"): string {
   }).format(new Date(date));
 }
 
+/**
+ * Bộ khử trùng id heading (CONT-03, audit UX 2026-12-15): hai mục cùng
+ * tên ("Ví dụ" hai lần) trước đây sinh hai id giống hệt — HTML không hợp
+ * lệ và link mục lục/scroll-spy luôn về mục đầu. Lần xuất hiện thứ hai
+ * trở đi mang hậu tố `-2`, `-3`… theo thứ tự tài liệu. Cả `extractHeadings`
+ * (mục lục) lẫn `ArticleContent` (render) phải dùng CHUNG quy ước này và
+ * đếm cùng một dãy heading thì id hai phía mới khớp.
+ */
+export function createHeadingIdDeduper() {
+  const seen = new Map<string, number>();
+  return (baseId: string) => {
+    const count = (seen.get(baseId) ?? 0) + 1;
+    seen.set(baseId, count);
+    return count === 1 ? baseId : `${baseId}-${count}`;
+  };
+}
+
 /** Trích các heading h2/h3 từ Markdown để dựng mục lục. */
 export function extractHeadings(markdown: string) {
   const lines = markdown.split("\n");
   const headings: { id: string; text: string; level: 2 | 3 }[] = [];
+  const dedupeId = createHeadingIdDeduper();
   let inCodeBlock = false;
 
   for (const line of lines) {
@@ -120,7 +138,10 @@ export function extractHeadings(markdown: string) {
     }
     if (inCodeBlock) continue;
 
-    const match = /^(#{2,3})\s+(.*)$/.exec(line);
+    /* Đếm cả h1 trong dãy khử trùng (dù không vào mục lục): ArticleContent
+       hạ h1 xuống h2 và gắn id cho nó, nên bỏ qua ở đây thì một h1 trùng
+       tên h2 phía sau sẽ lệch hậu tố giữa mục lục và trang. */
+    const match = /^(#{1,3})\s+(.*)$/.exec(line);
     if (!match) continue;
     const text = stripGlossaryMarkup(match[2])
       // Tiêu đề có link: giữ nhãn, bỏ URL. Nếu không bỏ, id tính ở đây sẽ khác
@@ -128,8 +149,10 @@ export function extractHeadings(markdown: string) {
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/[*_`]/g, "")
       .trim();
+    const id = dedupeId(slugify(text));
+    if (match[1].length === 1) continue;
     headings.push({
-      id: slugify(text),
+      id,
       text,
       level: match[1].length as 2 | 3,
     });

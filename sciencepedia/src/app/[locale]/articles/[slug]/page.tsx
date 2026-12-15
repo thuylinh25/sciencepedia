@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/routing";
 import {
   getArticleBySlug,
   getArticleSlugRedirect,
+  getArticlesBySlugs,
   getPrerequisites,
   getPublishedSlugs,
   getRelatedForArticle,
@@ -29,6 +30,8 @@ import {
 } from "@/components/article/table-of-contents";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { pickRelatedTools } from "@/lib/related-tools";
+import { seriesForArticle } from "@/lib/series";
+import { ArticleSeriesStrips } from "@/components/series/series-client";
 import { SOLAR_BODY_SLUGS } from "@/lib/solar-data";
 import SketchfabViewer from "@/components/sketchfab-viewer";
 
@@ -204,6 +207,37 @@ export default async function ArticlePage({
     categorySlug: article.category.slug,
     parentCategorySlug: parentCategory?.slug ?? null,
     tagSlugs: article.tags.map(({ tag }) => tag.slug),
+  });
+
+  // Dải series cuối bài: tối đa 2 series chứa bài này, kèm bài trước/sau
+  // trong lộ trình. Tiêu đề bài kề lấy từ CSDL theo ngôn ngữ trang.
+  const seriesPlacements = seriesForArticle(article.slug).slice(0, 2);
+  const neighbourSlugs = seriesPlacements.flatMap((placement) =>
+    [placement.previousSlug, placement.nextSlug].filter(
+      (slug): slug is string => slug !== null,
+    ),
+  );
+  const neighbours = neighbourSlugs.length
+    ? await getArticlesBySlugs(neighbourSlugs)
+    : [];
+  const neighbourBySlug = new Map(neighbours.map((row) => [row.slug, row]));
+  const seriesStrips = seriesPlacements.map((placement) => {
+    const neighbour = (slug: string | null) => {
+      if (!slug) return null;
+      const row = neighbourBySlug.get(slug);
+      return row
+        ? { slug: row.slug, title: pick(loc, row.title, row.titleEn) }
+        : null;
+    };
+    return {
+      seriesSlug: placement.series.slug,
+      seriesTitle: pick(loc, placement.series.title, placement.series.titleEn),
+      position: placement.position,
+      total: placement.total,
+      articleSlugs: [...placement.series.articleSlugs],
+      previous: neighbour(placement.previousSlug),
+      next: neighbour(placement.nextSlug),
+    };
   });
 
   // Thống kê nguồn cho khối tín hiệu tin cậy
@@ -493,7 +527,7 @@ export default async function ArticlePage({
           2026-12-08, C1): trước đây chỉ đặt từ lg, nên dưới lg track tự
           phình theo max-content của khối <pre> tới trần 672px và thân bài
           bị cắt mất phía phải, không cuộn tới được. */}
-      <div className="container-page mt-10 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+      <div className="container-page mt-10 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
         {/* Bản `/en` chưa dịch hiện nội dung tiếng Việt: `<html lang="en">`
             nói sai ngôn ngữ, nên đánh dấu lại ở vùng nội dung. */}
         <article
@@ -653,6 +687,11 @@ export default async function ArticlePage({
             className="mt-10"
           />
 
+          <ArticleSeriesStrips
+            currentSlug={article.slug}
+            strips={seriesStrips}
+          />
+
           <Separator className="my-12" />
 
           <ShareBar title={title} url={url} />
@@ -664,7 +703,9 @@ export default async function ArticlePage({
 
         {/* Mục lục dính */}
         <aside className="hidden lg:block">
-          <div className="sticky top-28">
+          {/* DESK-04: mục lục dài cuộn trong vùng riêng thay vì đuôi
+              rơi khỏi màn hình khi dính. */}
+          <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto pr-1">
             <TableOfContents headings={headings} />
           </div>
         </aside>
@@ -677,7 +718,7 @@ export default async function ArticlePage({
       {explorePicks.length > 0 && (
         <section className="container-page section-gap">
           <SectionHeading title={tExplore("title")} />
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {explorePicks.map((pick) => (
               <li key={pick.href}>
                 <Link
@@ -691,7 +732,7 @@ export default async function ArticlePage({
                         aria-hidden
                       />
                       <span>
-                        <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                        <span className="text-meta font-medium tracking-wide text-muted-foreground uppercase">
                           {t("exploreTool")}
                         </span>
                         <span className="mt-1 block font-medium group-hover:underline">
@@ -707,7 +748,7 @@ export default async function ArticlePage({
                         aria-hidden
                       />
                       <span>
-                        <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                        <span className="text-meta font-medium tracking-wide text-muted-foreground uppercase">
                           {t("exploreModel")}
                         </span>
                         <span className="mt-1 block font-medium group-hover:underline">

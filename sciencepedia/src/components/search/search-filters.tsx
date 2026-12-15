@@ -55,12 +55,14 @@ export function SearchFilters({
   }
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+    <div className={cn("flex flex-wrap items-end gap-3", className)}>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">{t("categoryLabel")}</span>
       <Select
         value={currentCategory}
         onValueChange={(value) => update("category", value)}
       >
-        <SelectTrigger size="sm" className="w-56" aria-label={t("filters")}>
+        <SelectTrigger size="sm" className="w-56" aria-label={t("categoryLabel")}>
           <SelectValue placeholder={t("allCategories")} />
         </SelectTrigger>
         <SelectContent>
@@ -72,7 +74,10 @@ export function SearchFilters({
           ))}
         </SelectContent>
       </Select>
+      </div>
 
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">{t("sortBy")}</span>
       <Select
         value={currentSort}
         onValueChange={(value) => update("sort", value)}
@@ -86,7 +91,10 @@ export function SearchFilters({
           <SelectItem value="popular">{t("sortPopular")}</SelectItem>
         </SelectContent>
       </Select>
+      </div>
 
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">{t("articleType")}</span>
       <Select
         value={currentType}
         onValueChange={(value) => update("type", value)}
@@ -113,7 +121,10 @@ export function SearchFilters({
           ))}
         </SelectContent>
       </Select>
+      </div>
 
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">{t("readingLength")}</span>
       <Select
         value={currentReading}
         onValueChange={(value) => update("reading", value)}
@@ -140,6 +151,7 @@ export function SearchFilters({
           ))}
         </SelectContent>
       </Select>
+      </div>
 
       {hasFilters && (
         <Button variant="ghost" size="sm" onClick={clear}>

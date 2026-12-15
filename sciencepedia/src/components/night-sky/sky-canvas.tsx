@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { RotateCcw } from "lucide-react";
 
 import { zoomFov } from "@/components/night-sky/sky-format";
 import {
@@ -211,15 +213,26 @@ function loadScript(src: string): Promise<void> {
   });
 }
 
-/* Nạp một lần cho cả trang: chuyển trang đi rồi quay lại không nạp lại. */
+/* Nạp một lần cho cả trang: chuyển trang đi rồi quay lại không nạp lại.
+   Nhưng lần nạp HỎNG thì không được cache: giữ promise đã reject là nút
+   "Thử lại" (TOOL-03) bấm bao nhiêu lần cũng nhận lại đúng lỗi cũ. */
 let engineLoad: Promise<void> | null = null;
 function ensureEngineScripts(): Promise<void> {
   if (window.S?.virtualsky) return Promise.resolve();
   engineLoad ??= (async () => {
     for (const src of ENGINE_SCRIPTS) await loadScript(src);
-  })();
+  })().catch((error: unknown) => {
+    engineLoad = null;
+    throw error;
+  });
   return engineLoad;
 }
+
+/** Quá hạn này mà engine chưa dựng xong thì báo lỗi trong khung thay vì
+    để chữ "đang dựng bầu trời" quay vô hạn (TOOL-03). Script engine tự
+    host cùng origin nên 20 giây là rất rộng; engine về muộn sau hạn
+    vẫn được nhận (xem nhánh `.then` trong SkyCanvas). */
+const ENGINE_LOAD_TIMEOUT_MS = 20_000;
 
 async function createSkyEngine(
   element: HTMLElement,
@@ -551,6 +564,7 @@ export function SkyCanvas({
   time,
   lang,
   onReady,
+  onErrorChange,
   onAzimuth,
   onFov,
   onCursor,
@@ -575,6 +589,11 @@ export function SkyCanvas({
   time: Date;
   lang: string;
   onReady?: () => void;
+  /** Engine nạp/dựng hỏng (hoặc quá hạn chờ) thì báo `true` để trang tắt
+      lớp chữ "đang tải" và nhường khung cho trạng thái lỗi + nút thử lại
+      ngay trong SkyCanvas; thử lại hoặc engine về muộn thì báo `false`
+      (TOOL-03 — trước đây lỗi bị nuốt, chữ loading quay vô hạn). */
+  onErrorChange?: (failed: boolean) => void;
   /** Báo phương vị tâm khung cho HUD la bàn: gọi khi lệch ≥ 0,5° so với
       lần báo trước, thăm dò 4 lần/giây — đủ mượt cho một con số đọc tham
       khảo mà không bắt React dựng lại theo từng khung hình kéo. */
@@ -634,6 +653,13 @@ export function SkyCanvas({
   const engineRef = useRef<SkyEngine | null>(null);
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
+  const errorChangeRef = useRef(onErrorChange);
+  errorChangeRef.current = onErrorChange;
+  const t = useTranslations("nightSky");
+  /* Trạng thái lỗi của engine + số lần thử: tăng `attempt` là effect
+     dựng engine chạy lại từ đầu (gắn lại engine vào khung). */
+  const [engineFailed, setEngineFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const azimuthRef = useRef(onAzimuth);
   azimuthRef.current = onAzimuth;
   const fovRef = useRef(onFov);
@@ -692,8 +718,16 @@ export function SkyCanvas({
     const element = mountRef.current;
     if (!element) return;
     let cancelled = false;
+    let settled = false;
     let engine: SkyEngine | null = null;
     let azimuthPoll: number | null = null;
+    const failTimer = window.setTimeout(() => {
+      if (cancelled || settled) return;
+      // Quá hạn chờ: báo lỗi trung thực + nút thử lại thay vì loading
+      // vô hạn. Engine về muộn sau đó vẫn được nhận ở nhánh `.then`.
+      setEngineFailed(true);
+      errorChangeRef.current?.(true);
+    }, ENGINE_LOAD_TIMEOUT_MS);
 
     void createSkyEngine(element, {
       ...latestRef.current,
@@ -708,10 +742,15 @@ export function SkyCanvas({
       photoMode: !!(photoModeRef.current && photoReadyRef.current),
     })
       .then((created) => {
+        settled = true;
+        window.clearTimeout(failTimer);
         if (cancelled) {
           created.destroy();
           return;
         }
+        // Engine về muộn sau khi đã báo quá hạn: nhận thật, gỡ lỗi.
+        setEngineFailed(false);
+        errorChangeRef.current?.(false);
         engine = created;
         engineRef.current = created;
         const latest = latestRef.current;
@@ -788,9 +827,16 @@ export function SkyCanvas({
           }
         }, 250);
       })
-      .catch(() => {
-        // Nạp engine hỏng (mất mạng giữa chừng): khung nền vẫn ở đó, trang
-        // không sập. Người đọc tải lại trang là thử lại từ đầu.
+      .catch((error: unknown) => {
+        settled = true;
+        window.clearTimeout(failTimer);
+        if (cancelled) return;
+        // Nạp engine hỏng (mất mạng giữa chừng): báo lỗi ngay trong
+        // khung + nút thử lại (TOOL-03), không nuốt lỗi để chữ loading
+        // quay vô hạn như trước.
+        console.error("[night-sky] không dựng được khung trời:", error);
+        setEngineFailed(true);
+        errorChangeRef.current?.(true);
       });
 
     const onFullscreenChange = () => {
@@ -805,12 +851,13 @@ export function SkyCanvas({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(failTimer);
       if (azimuthPoll !== null) window.clearInterval(azimuthPoll);
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       engine?.destroy();
       engineRef.current = null;
     };
-  }, [lang]);
+  }, [lang, attempt]);
 
   useEffect(() => {
     engineRef.current?.setObserver(latitude, longitude);
@@ -930,6 +977,28 @@ export function SkyCanvas({
       <div className="absolute inset-0 z-[1]">
         <div ref={mountRef} id={ENGINE_ID} className="h-full w-full" />
       </div>
+      {engineFailed && (
+        <div
+          role="alert"
+          className="absolute inset-0 z-[3] grid place-items-center px-6 text-center"
+        >
+          <div className="flex max-w-sm flex-col items-center gap-4">
+            <p className="text-sm text-stage-dim">{t("engineError")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setEngineFailed(false);
+                errorChangeRef.current?.(false);
+                setAttempt((n) => n + 1);
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              {t("engineRetry")}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

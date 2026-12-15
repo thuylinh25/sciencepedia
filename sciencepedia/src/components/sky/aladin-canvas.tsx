@@ -25,6 +25,7 @@ import {
 
 import { useAladin, type SkyView } from "@/hooks/use-aladin";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -134,7 +135,11 @@ export function AladinCanvas({
     setInfoOpen(window.matchMedia("(min-width: 640px)").matches);
   }, []);
 
-  const [spinning, setSpinning] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  // Mặc định tự quay ở bề mặt thiên thể (Linh 2026-12-15); giảm
+  // chuyển động thì đứng yên, nút vẫn bật tay được.
+  const [spinning, setSpinning] = useState(true);
+  const effectiveSpinning = spinning && !reducedMotion;
   const [hintVisible, setHintVisible] = useState(false);
 
   /**
@@ -218,7 +223,7 @@ export function AladinCanvas({
   }, [containerRef, status]);
 
   useEffect(() => {
-    if (!spinning || status !== "ready") return;
+    if (!effectiveSpinning || status !== "ready") return;
 
     /** Kinh độ effect này đang điều khiển. `null` = chưa đọc lần nào. */
     let longitude: number | null = null;
@@ -247,7 +252,7 @@ export function AladinCanvas({
     }, 60);
 
     return () => window.clearInterval(timer);
-  }, [spinning, status, centre, fov, panTo]);
+  }, [effectiveSpinning, status, centre, fov, panTo]);
 
   /**
    * Gợi ý "kéo để xoay", tự tắt.
@@ -385,6 +390,15 @@ export function AladinCanvas({
 
           Hai lớp phủ `fixed` khác (bảng thông tin, nút mở lại) đã có sẵn điều
           kiện `status === "ready"`; chỗ này bị bỏ sót. */}
+      {/* Nền sao nhấp nháy nhẹ quanh đĩa thiên thể (chỉ bề mặt thiên
+          thể — canSpin; bản đồ bầu trời đã có sao thật). */}
+      {canSpin && status === "ready" && isFullscreen && (
+        <div
+          aria-hidden
+          className="aladin-starfield pointer-events-none fixed inset-0 z-[61]"
+        />
+      )}
+
       {onClose && status === "ready" && isFullscreen && (
         <nav
           aria-label={
@@ -426,13 +440,13 @@ export function AladinCanvas({
            bảng gần như tan vào nền, chữ vẫn đọc được nhưng mắt không thấy đâu
            là mép bảng. slate-900 là xanh đen chứ không phải đen tuyệt đối,
            nên nó tách khỏi nền bằng sắc màu chứ không chỉ bằng độ sáng. */
-        <div className="fixed top-16 left-4 z-[70] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/[0.08] bg-slate-900/85 p-4 text-white shadow-2xl backdrop-blur-xl">
+        <div className="fixed top-16 left-4 z-[70] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/[0.08] bg-stage-panel/85 p-4 text-white shadow-2xl backdrop-blur-xl">
           <button
             type="button"
             onClick={() => setInfoOpen(false)}
             aria-label={t("close")}
             title={t("close")}
-            className="absolute top-3 right-3 rounded-full p-1 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+            className="absolute top-3 right-3 rounded-full p-1 text-white/50 after:absolute after:-inset-2.5 after:content-[''] transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -473,10 +487,10 @@ export function AladinCanvas({
       {canSpin && status === "ready" && (
         <button
           type="button"
-          onClick={() => setSpinning((value) => !value)}
+          onClick={() => setSpinning(!effectiveSpinning)}
           aria-label={t("autoRotate")}
           title={t("autoRotate")}
-          aria-pressed={spinning}
+          aria-pressed={effectiveSpinning}
           className={cn(
             "max-lg:min-h-11 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85",
             isFullscreen
@@ -484,7 +498,7 @@ export function AladinCanvas({
               : "absolute top-2 right-12 z-10",
           )}
         >
-          {spinning ? (
+          {effectiveSpinning ? (
             <Pause className="size-3.5" aria-hidden />
           ) : (
             <Play className="size-3.5" aria-hidden />
@@ -494,7 +508,7 @@ export function AladinCanvas({
       )}
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-[#04060e]">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-stage-void">
           <span className="flex items-center gap-3 text-sm text-white/70">
             <Loader2 className="size-4 animate-spin" />
             {t("loading")}
@@ -503,7 +517,7 @@ export function AladinCanvas({
       )}
 
       {status === "error" && (
-        <div className="absolute inset-0 grid place-items-center bg-[#04060e] px-6">
+        <div className="absolute inset-0 grid place-items-center bg-stage-void px-6">
           <div className="max-w-sm text-center">
             <AlertTriangle
               className="mx-auto size-6 text-amber-400"

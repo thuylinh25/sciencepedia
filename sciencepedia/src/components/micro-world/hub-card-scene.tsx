@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
+import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -101,13 +103,17 @@ export function HubCardScene({
   initialRotationY?: number;
   onReady: () => void;
 }) {
+  const lowPower = useLowPower();
+  // PERF-10: active của thẻ là nhịp nền; ngoài viewport/tab ẩn vẫn dừng hẳn.
+  const sceneLoop = useSceneFrameloop(active ? "always" : "never");
   return (
     <SceneErrorBoundary name="hub-card" silent>
       <Canvas
         camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
-        dpr={[1, 1.75]}
+        dpr={stageDpr(lowPower)}
         gl={{ antialias: true, alpha: true }}
-        frameloop={active ? "always" : "never"}
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
       >
         <ambientLight intensity={0.85} />
         <directionalLight position={[4, 7, 3]} intensity={2.2} />

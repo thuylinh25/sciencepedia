@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
+import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { Html, OrbitControls, Stars } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -841,11 +842,15 @@ export function GalaxyScene({
   centerRef?: CenterTargetRef;
 }) {
   const controls = useRef<OrbitControlsImpl>(null);
+  // PERF-10: ngoài viewport/tab ẩn thì dừng vòng lặp render.
+  const sceneLoop = useSceneFrameloop();
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
 
   return (
     <SceneErrorBoundary name="milky-way">
       <Canvas
+        ref={sceneLoop.ref}
+        frameloop={sceneLoop.frameloop}
         /**
          * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
          *

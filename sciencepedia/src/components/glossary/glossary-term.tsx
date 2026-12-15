@@ -91,6 +91,9 @@ export function GlossaryTerm({ term, definition, slug, children }: Props) {
   };
 
   const handleClick = (event: MouseEvent) => {
+    // CONT-04: Ctrl/Cmd/Shift+click (và click chuột giữa qua auxclick của
+    // trình duyệt) là ý định mở trang thuật ngữ ở tab mới — không chặn.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     // Có JS thì bấm là mở tooltip; không có JS thì `href` đưa sang trang thuật ngữ
     event.preventDefault();
     clearTimers();
@@ -186,7 +189,7 @@ export function GlossaryTerm({ term, definition, slug, children }: Props) {
           <button
             type="button"
             onClick={openDetails}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-primary-strong outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-sm font-medium text-primary-strong outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {t("viewDetails")}
             <ArrowRight className="size-3.5" aria-hidden />

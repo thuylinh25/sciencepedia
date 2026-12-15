@@ -87,7 +87,7 @@ export default async function TagPage({
         title={t("taggedWith", { tag: name })}
         subtitle={tCategory("articleCount", { count: tag._count.articles })}
       />
-      <ArticleGrid articles={items} locale={loc} headingLevel={2} />
+      <ArticleGrid articles={items} locale={loc} headingLevel={2} priorityCount={1} />
       <Pagination
         page={page}
         totalPages={totalPages}

@@ -7,8 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ExternalLink,
   Loader2,
-  Maximize,
-  Minimize,
   Pause,
   Play,
   RotateCcw,
@@ -29,9 +27,13 @@ import { Label } from "@/components/ui/label";
 import { PlanetPanel } from "@/components/solar/planet-panel";
 import type { SceneSettings } from "@/components/solar/scene";
 import {
+  ContextLostGuard,
+  GestureHint,
   SceneLoadOverlay,
+  StageFullscreenButton,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
+import { useLowPower } from "@/lib/hooks/use-low-power";
 import { useObjectListbox } from "@/components/tools/object-listbox";
 import { cn } from "@/lib/utils";
 import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
@@ -43,7 +45,7 @@ import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 function SolarSceneFallback() {
   const t = useTranslations("solar");
   return (
-    <div className="grid h-full w-full place-items-center bg-[#05070f]">
+    <div className="grid h-full w-full place-items-center bg-stage-space">
       <span className="flex items-center gap-3 text-sm text-white/70">
         <Loader2 className="size-4 animate-spin" />
         {t("loading")}
@@ -79,6 +81,9 @@ export function SolarSystem({
    * không còn sân khấu lẫn thanh điều khiển), khác trường hợp sân khấu
    * vẫn đứng và chỉ cảnh bị thay của `WebGLGate`. */
   const webgl = useWebGLSupport();
+  // TOOL-05: máy yếu hạ DPR/thưa sao ở chính trang flagship, không
+  // chỉ ở khối xem trước trang chủ như trước.
+  const lowPower = useLowPower();
 
   /**
    * Thiên thể được chọn sẵn qua `?body=<id>`.
@@ -196,7 +201,7 @@ export function SolarSystem({
       <StageFrame
         ref={frameRef}
         isFullscreen={isFullscreen}
-        className="bg-[#020617] text-slate-100"
+        className="bg-stage-bg text-stage-fg"
       >
         {/* Vùng vẽ chiếm TRỌN khung.
 
@@ -215,18 +220,22 @@ export function SolarSystem({
               <Loader2 className="size-5 animate-spin" />
             </div>
           ) : (
-            <SolarScene
-              key={sceneKey}
-              settings={settings}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              locale={locale}
-              longitudes={positions?.longitudes}
-            />
+            <ContextLostGuard>
+              <SolarScene
+                key={sceneKey}
+                settings={settings}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                locale={locale}
+                longitudes={positions?.longitudes}
+                lowPower={lowPower}
+              />
+            </ContextLostGuard>
           )}
         </div>
 
         <SceneLoadOverlay label={t("loading")} variant="pill" />
+        <GestureHint storageKey="solar" />
 
         {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
             sân khấu (H1 thật là sr-only ở page). Dòng hướng dẫn theo
@@ -236,17 +245,17 @@ export function SolarSystem({
             đúng góc này nên chip rút đi thay vì bị bảng đè. */}
         <div
           className={cn(
-            "absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5",
+            "absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5",
             selected && "lg:hidden",
           )}
         >
           <p className="font-display text-base font-bold text-white sm:text-xl">
             {t("stageTitle")}
           </p>
-          <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:fine)]:sm:block">
+          <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
             {t("subtitle")}
           </p>
-          <p className="mt-0.5 hidden text-xs text-slate-300 [@media(pointer:coarse)]:sm:block">
+          <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
             {t("subtitleTouch")}
           </p>
         </div>
@@ -254,20 +263,11 @@ export function SolarSystem({
         {/* Nút toàn màn hình góc trên-phải — đúng công thức night-sky
             (kính white/10, icon Maximize/Minimize). Kích thước theo
             cỡ `icon` dùng chung: 44px dưới lg (sàn chạm), 40px từ lg. */}
-        <Button
-          type="button"
-          size="icon"
-          variant="secondary"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
-          className="absolute top-3 right-3 z-10 bg-white/10 text-white backdrop-blur hover:bg-white/20"
-        >
-          {isFullscreen ? (
-            <Minimize className="size-4" />
-          ) : (
-            <Maximize className="size-4" />
-          )}
-        </Button>
+        <StageFullscreenButton
+          isFullscreen={isFullscreen}
+          onToggle={toggleFullscreen}
+          className="absolute top-3 right-3 z-10"
+        />
 
         {/* ------------------------------------------------ Bảng thông tin */}
         <PlanetPanel
@@ -316,7 +316,7 @@ export function SolarSystem({
 
             Nhãn "Tốc độ" sr-only dưới sm chứ KHÔNG xoá: thanh trượt
             vẫn cần nhãn cho trình đọc màn hình. */}
-        <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-[#0f172a]/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5">
+        <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5">
           <Button
             size="icon-sm"
             variant="outline"
@@ -334,7 +334,7 @@ export function SolarSystem({
           <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:flex-none">
             <Label
               htmlFor="speed"
-              className="sr-only text-xs whitespace-nowrap text-slate-300 sm:not-sr-only"
+              className="sr-only text-xs whitespace-nowrap text-stage-dim sm:not-sr-only"
             >
               {t("speed")}
             </Label>
@@ -347,7 +347,7 @@ export function SolarSystem({
               onChange={(event) => update("speed", Number(event.target.value))}
               className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
             />
-            <span className="w-9 shrink-0 font-mono text-xs text-slate-300">
+            <span className="w-9 shrink-0 font-mono text-xs text-stage-dim">
               {settings.speed.toFixed(1)}×
             </span>
           </div>
@@ -397,7 +397,7 @@ export function SolarSystem({
                 onCheckedChange={(value) => update("showOrbits", value)}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="orbits" className="text-xs text-slate-200">
+              <Label htmlFor="orbits" className="text-xs text-stage-soft">
                 {t("showOrbits")}
               </Label>
             </div>
@@ -409,7 +409,7 @@ export function SolarSystem({
                 onCheckedChange={(value) => update("showLabels", value)}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="labels" className="text-xs text-slate-200">
+              <Label htmlFor="labels" className="text-xs text-stage-soft">
                 {t("showLabels")}
               </Label>
             </div>
@@ -421,7 +421,7 @@ export function SolarSystem({
                 onCheckedChange={(value) => update("realScale", value)}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="scale" className="text-xs text-slate-200">
+              <Label htmlFor="scale" className="text-xs text-stage-soft">
                 {t("realScale")}
               </Label>
             </div>
@@ -435,7 +435,7 @@ export function SolarSystem({
               />
               <Label
                 htmlFor="solar-moons"
-                className="text-xs text-slate-200"
+                className="text-xs text-stage-soft"
               >
                 {t("showMoons")}
               </Label>
@@ -450,7 +450,7 @@ export function SolarSystem({
               />
               <Label
                 htmlFor="solar-dwarfs"
-                className="text-xs text-slate-200"
+                className="text-xs text-stage-soft"
               >
                 {t("showDwarfs")}
               </Label>

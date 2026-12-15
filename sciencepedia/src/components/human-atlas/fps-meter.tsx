@@ -100,7 +100,7 @@ export function FpsMeter() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute right-3 bottom-3 z-50 rounded-md bg-black/70 px-2.5 py-1.5 font-mono text-[11px] leading-tight text-white tabular-nums backdrop-blur-sm"
+      className="pointer-events-none absolute right-3 bottom-3 z-50 rounded-md bg-black/70 px-2.5 py-1.5 font-mono text-meta leading-tight text-white tabular-nums backdrop-blur-sm"
     >
       {reading ? (
         <div>

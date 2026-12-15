@@ -34,7 +34,7 @@ export function ContinueExploringRail({
       <h2 className="font-display text-2xl font-bold tracking-tight">
         {heading}
       </h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {models.map((model) => {
           const name = locale === "en" ? model.nameEn : model.name;
           return (
@@ -43,7 +43,7 @@ export function ContinueExploringRail({
               href={model.href!}
               className="group overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-lg"
             >
-              <div className="relative aspect-[16/7] overflow-hidden bg-[#030817]">
+              <div className="relative aspect-[16/7] overflow-hidden bg-stage-deep">
                 {model.image && (
                   <Image
                     src={model.image}

@@ -29,6 +29,9 @@ import { cn } from "@/lib/utils";
  * Đây là lớp lá — chỉ đúng thẻ ảnh này là client, phần còn lại của thẻ bài
  * vẫn render ở máy chủ.
  */
+/* Quy ước alt ảnh bìa (CONT-02): bìa trong thẻ là trang trí (alt=""),
+   bìa trang chi tiết dùng alt mô tả riêng hoặc "" — không alt={title}.
+   Xem docs/design-system.md, mục "Alt ảnh bìa". */
 export function CoverImage({
   src,
   sizes,

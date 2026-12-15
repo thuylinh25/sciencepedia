@@ -115,12 +115,21 @@ export function BottomTabBar() {
           vùng an toàn dưới đáy máy, để cuối footer không bị thanh che. */}
       <div
         aria-hidden
-        className="lg:hidden"
+        className={cn(
+          "lg:hidden",
+          /* MOB-09: nằm ngang trong công cụ immersive thì tab bar rút
+             đi — chrome 120/390px (31%) nuốt sân khấu; header vẫn còn
+             để điều hướng. */
+          (isToolRoute || isZoomRoute) && "short-screen:hidden",
+        )}
         style={{ height: "calc(3.5rem + env(safe-area-inset-bottom))" }}
       />
       <nav
         aria-label={t("bottomNav")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl lg:hidden"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl lg:hidden",
+          (isToolRoute || isZoomRoute) && "short-screen:hidden",
+        )}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex">
@@ -130,7 +139,7 @@ export function BottomTabBar() {
               href={tab.href}
               aria-current={tab.active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 text-meta leading-tight transition-colors",
+                "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-meta leading-none whitespace-nowrap transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",

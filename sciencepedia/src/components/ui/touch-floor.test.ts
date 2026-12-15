@@ -90,9 +90,12 @@ test("home/scale-track + scale-rail: ô trạm 84px, không đệm căn giữa, 
   // lẽ hạ chúng xuống dưới chuẩn đã duyệt.
   const track = read("src/components/home/scale-track.tsx");
   assert.ok(track.includes("w-[84px]"), "ô trạm phải rộng 84px");
+  // MOB-13 (audit UX 2026-12-15): snap-proximity thay mandatory — snap
+  // bắt buộc giành cử chỉ cuộn chéo trên điện thoại; proximity vẫn neo
+  // trạm khi cuộn chậm tới gần.
   assert.ok(
-    track.includes("snap-mandatory"),
-    "rãnh phải snap (snap-mandatory)",
+    track.includes("snap-proximity") && !track.includes("snap-mandatory"),
+    "rãnh phải snap-proximity, không snap-mandatory",
   );
   assert.ok(
     track.includes("min-h-[7.5rem]"),
@@ -200,7 +203,9 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
   walk(path.join(process.cwd(), "src"));
 
   const smallHeight = /(?<![\w:-])(?:h|size|min-h)-(?:[0-9]|10)\b/;
-  const smallPad = /(?<![\w:-])py-(?:0|0\.5|1|1\.5)\b/;
+  // TOOL-10: đệm đều p-1/p-1.5 quanh icon cũng là nút nhỏ (24–28px)
+  // dù không khai chiều cao — quét cả họ này, không chỉ py-*.
+  const smallPad = /(?<![\w:-])(?:py|p)-(?:0|0\.5|1|1\.5)\b/;
   const violations: string[] = [];
 
   for (const file of files) {
@@ -231,7 +236,11 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
       if (
         classes.includes("min-h-11") ||
         classes.includes("h-11") ||
-        classes.includes("size-11")
+        classes.includes("size-11") ||
+        // Cao tối thiểu trên sàn (vd ô di động min-h-16) và ô vuông
+        // theo tỉ lệ (ô nguyên tố) vốn đã ≥44px.
+        /(?<![\w:-])min-h-(?:1[2-9]|[2-9][0-9])\b/.test(classes) ||
+        classes.includes("aspect-square")
       ) {
         continue;
       }
@@ -253,4 +262,20 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
     [],
     `thẻ dưới sàn chạm 44px (thêm max-lg:min-h-11):\n${violations.join("\n")}`,
   );
+});
+
+test("ui/dialog + ui/sheet + ui/tabs: sàn 44px + nhãn đóng song ngữ (MOB-03/04, INT-01/03)", () => {
+  for (const file of ["src/components/ui/dialog.tsx", "src/components/ui/sheet.tsx"]) {
+    const src = read(file);
+    assert.ok(src.includes("min-h-11 min-w-11"), `${file}: nút đóng phải 44×44`);
+    assert.ok(src.includes('t("close")'), `${file}: nhãn đóng phải qua messages`);
+    assert.ok(!src.includes('sr-only">Đóng<'), `${file}: không hardcode "Đóng"`);
+  }
+  const tabs = read("src/components/ui/tabs.tsx");
+  assert.ok(tabs.includes("h-11"), "tabs list h-11 dưới lg");
+  assert.ok(tabs.includes("min-h-11"), "tabs trigger min-h-11 dưới lg");
+  const button = read("src/components/ui/button.tsx");
+  assert.ok(button.includes("aria-busy"), "Button loading phải có aria-busy (INT-01)");
+  const chip = read("src/components/ui/chip.tsx");
+  assert.ok(chip.includes("disabled:opacity-50"), "Chip phải có kiểu disabled (INT-01)");
 });

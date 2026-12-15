@@ -18,7 +18,7 @@ const read = (rel: string) =>
 const shell = read("src/components/model-viewer/model-viewer-shell.tsx");
 const dna = read("src/components/micro-world/dna/dna-experience.tsx");
 const typePage = read("src/app/[locale]/micro-world/[type]/page.tsx");
-const animalPage = read("src/app/[locale]/animal-cell/page.tsx");
+const animalPage = read("src/app/[locale]/micro-world/animal-cell/page.tsx");
 const cellViewer = read("src/components/micro-world/cell-type-viewer.tsx");
 
 test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bản", () => {
@@ -31,10 +31,10 @@ test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bả
   assert.ok(shell.includes("data-model-stage"));
   const frame = read("src/components/immersive/stage-frame.tsx");
   assert.ok(
-    frame.includes("h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))]"),
+    frame.includes("h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"),
     "StageFrame giữ công thức trừ thanh tab dưới",
   );
-  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem)]"));
+  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]"));
 });
 
 test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome", () => {

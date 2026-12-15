@@ -48,9 +48,9 @@ test("không mô hình nào bị nối trùng trong cùng một hệ, href khớ
     );
     for (const modelId of modelIds ?? []) {
       const model = microModelById(modelId);
-      // animal-cell là trang riêng /animal-cell; mọi mô hình còn lại
-      // sống ở /micro-world/<id> — href lệch id là dấu hiệu chép sai.
-      const expected = modelId === "animal-cell" ? "/animal-cell" : `/micro-world/${modelId}`;
+      // Mọi mô hình sống ở /micro-world/<id> (animal-cell đã chuyển vào
+      // cây route ở IA-10) — href lệch id là dấu hiệu chép sai.
+      const expected = `/micro-world/${modelId}`;
       assert.equal(model?.href, expected, `href của "${modelId}" không khớp id`);
     }
   }

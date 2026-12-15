@@ -19,6 +19,7 @@ import { SearchFilters } from "@/components/search/search-filters";
 import { SearchDeadEnd } from "@/components/search/search-dead-end";
 import { Pagination } from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
+import { PageShell } from "@/components/page-shell";
 
 const PER_PAGE = 12;
 
@@ -169,7 +170,7 @@ export default async function SearchPage({
   }
 
   return (
-    <div className="container-page page-pad">
+    <PageShell>
       <h1 className="font-display text-4xl font-bold tracking-tight">
         {t("title")}
       </h1>
@@ -194,11 +195,11 @@ export default async function SearchPage({
 
       <div className="mt-8">
         {destinations.length > 0 && (
-          <section aria-label={t("destinationsTitle")} className="mb-10">
+          <section aria-label={t("destinationsTitle")} className="mb-10 max-w-3xl">
             <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
               {t("destinationsTitle")}
             </h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {destinations.map((destination) => {
                 const Icon = destination.icon ?? BookOpen;
                 return (
@@ -282,7 +283,7 @@ export default async function SearchPage({
               {t("resultCount", { count: formatNumber(total, locale) })}
             </p>
 
-            <ul className="search-highlight divide-y rounded-2xl border">
+            <ul className="search-highlight max-w-3xl divide-y rounded-2xl border">
               {hits.map((hit) => {
                 // titleHtml/summaryHtml đã thoát HTML và chỉ còn thẻ <mark>.
                 // Bản tiếng Anh chưa được highlight nên hiển thị văn bản thuần.
@@ -361,6 +362,6 @@ export default async function SearchPage({
           </>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

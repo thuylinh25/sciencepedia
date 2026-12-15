@@ -11,7 +11,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import * as THREE from "three";
 
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -40,7 +39,11 @@ import {
   ModelStageFrame,
 } from "@/components/model-viewer/model-viewer-shell";
 import { PillButton } from "@/components/immersive/immersive-chrome";
-import { useWebGLSupport } from "@/components/tools/shell-kit";
+import {
+  ContextLostGuard,
+  GestureHint,
+  useWebGLSupport,
+} from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
 import { DnaPanel } from "./dna-panel";
 import { DnaModelDetails } from "./dna-model-details";
@@ -131,9 +134,9 @@ export function DnaExperience({ type }: { type: CellType }) {
   const [showBases, setShowBases] = useState(true);
   const [showBackbone, setShowBackbone] = useState(true);
   const [showHbonds, setShowHbonds] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true); // mặc định tự quay (Linh 2026-12-15)
   const [homeSignal, setHomeSignal] = useState(0);
-  const [preset, setPreset] = useState<{ dir: THREE.Vector3; nonce: number } | null>(null);
+  const [preset, setPreset] = useState<{ dir: [number, number, number]; nonce: number } | null>(null);
   const [exploreSignal, setExploreSignal] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -285,8 +288,12 @@ export function DnaExperience({ type }: { type: CellType }) {
   const presetNonce = useRef(0);
   const applyPreset = (dir: [number, number, number]) => {
     presetNonce.current += 1;
+    // Hướng truyền dạng tuple thuần, KHÔNG dùng THREE.Vector3 ở vỏ
+    // (PERF-05): import tĩnh three ở đây kéo cả three.js vào tải đầu
+    // dù cảnh đã dynamic. Cảnh tự đổi tuple thành Vector3.
+    const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
     setPreset({
-      dir: new THREE.Vector3(...dir).normalize(),
+      dir: [dir[0] / length, dir[1] / length, dir[2] / length],
       nonce: presetNonce.current,
     });
   };
@@ -309,7 +316,7 @@ export function DnaExperience({ type }: { type: CellType }) {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span
-                className="grid size-11 place-items-center rounded-xl text-xl font-bold text-slate-950"
+                className="grid size-11 place-items-center rounded-xl text-xl font-bold text-stage-bg"
                 style={{ backgroundColor: BASE_COLORS[letter] }}
               >
                 {letter}
@@ -325,7 +332,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               type="button"
               onClick={clearSelection}
               aria-label={t("closeDetail")}
-              className="rounded-full p-1 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+              className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X className="size-4" />
             </button>
@@ -347,7 +354,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         <div>
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-base font-bold">
-              <span className="mr-2 inline-grid size-6 place-items-center rounded-full bg-amber-400 text-xs font-bold text-slate-950 align-middle">
+              <span className="mr-2 inline-grid size-6 place-items-center rounded-full bg-amber-400 text-xs font-bold text-stage-bg align-middle">
                 {idx + 1}
               </span>
               {txt(h.title)}
@@ -356,7 +363,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               type="button"
               onClick={clearSelection}
               aria-label={t("closeDetail")}
-              className="rounded-full p-1 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+              className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X className="size-4" />
             </button>
@@ -390,10 +397,10 @@ export function DnaExperience({ type }: { type: CellType }) {
       aria-pressed={on}
       onClick={() => set(!on)}
       className={cn(
-        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium backdrop-blur transition-all",
+        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-meta font-medium backdrop-blur transition-all",
         on
           ? "border-white/50 bg-white/15 text-white"
-          : "border-white/15 bg-slate-950/60 text-white/70",
+          : "border-white/15 bg-stage-bg/60 text-white/70",
       )}
     >
       {color && (
@@ -478,7 +485,7 @@ export function DnaExperience({ type }: { type: CellType }) {
           </p>
         </Link>
         <Link
-          href="/animal-cell"
+          href="/micro-world/animal-cell"
           className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
         >
           <p className="font-display text-lg font-bold group-hover:underline">
@@ -491,7 +498,7 @@ export function DnaExperience({ type }: { type: CellType }) {
           </p>
         </Link>
         <Link
-          href="/animal-cell"
+          href="/micro-world/animal-cell"
           className="group w-44 shrink-0 rounded-3xl border p-4 transition-colors hover:bg-white/[0.05] lg:w-auto"
         >
           <p className="font-display text-lg font-bold group-hover:underline">
@@ -556,7 +563,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               <DnaModeSwitch active={mode} onSelect={selectMode} />
             </div>
             {!started && !inIntro && (
-              <p className="mt-2 max-w-md rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 text-xs leading-relaxed text-white/80 backdrop-blur-md">
+              <p className="mt-2 max-w-md rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 text-xs leading-relaxed text-white/80 backdrop-blur-md">
                 {txt(DNA_UI.startHint)}
               </p>
             )}
@@ -568,7 +575,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               <button
                 type="button"
                 onClick={startExploring}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3.5 text-xs font-bold whitespace-nowrap text-slate-950 transition-transform hover:scale-[1.03]"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3.5 text-xs font-bold whitespace-nowrap text-stage-bg transition-transform hover:scale-[1.03]"
               >
                 <Sparkles className="size-4" aria-hidden />
                 <span className="hidden sm:inline">
@@ -577,7 +584,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               </button>
             ) : (
               <>
-                <span className="hidden shrink-0 items-center rounded-full border border-amber-300/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-amber-200 md:inline-flex">
+                <span className="hidden shrink-0 items-center rounded-full border border-amber-300/40 bg-amber-400/10 px-2.5 py-1 text-meta font-medium whitespace-nowrap text-amber-200 md:inline-flex">
                   {txt(DNA_UI.exploredCount)} {explored.size}/4{" "}
                   {txt(DNA_UI.explorePoints)}
                 </span>
@@ -599,11 +606,11 @@ export function DnaExperience({ type }: { type: CellType }) {
             </PillButton>
             <PillButton
               onClick={() => setAutoRotate((v) => !v)}
-              pressed={autoRotate}
+              pressed={autoRotate && !reducedMotion}
               aria-label={t("autoRotate")}
               title={t("autoRotate")}
             >
-              {autoRotate ? (
+              {autoRotate && !reducedMotion ? (
                 <Pause className="size-4 shrink-0" aria-hidden />
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden />
@@ -623,7 +630,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         panel={
           <div className="flex min-h-0 flex-1 flex-col gap-2">
             {detailCard && !inIntro && (
-              <div className="shrink-0 rounded-2xl border border-white/15 bg-slate-950/90 p-4 text-white lg:hidden">
+              <div className="shrink-0 rounded-2xl border border-white/15 bg-stage-bg/90 p-4 text-white lg:hidden">
                 {detailCard}
               </div>
             )}
@@ -640,6 +647,7 @@ export function DnaExperience({ type }: { type: CellType }) {
             </div>
           ) : webgl ? (
             <>
+              <ContextLostGuard>
               <DnaScene
                 mode={inIntro ? "intro" : "main"}
                 introStep={introStep}
@@ -662,12 +670,16 @@ export function DnaExperience({ type }: { type: CellType }) {
                 onHotspot={(h) => openHotspot(h)}
                 onIntroReady={() => setIntroReady(true)}
               />
+              </ContextLostGuard>
               <ModelLoaderOverlay label={t("loadingModel")} />
+              {!inIntro && (
+                <GestureHint storageKey="dna" className="bottom-3" />
+              )}
 
               {/* Chú thích màu thường trực */}
               {!inIntro && (
-                <div data-chrome className="absolute top-[10.75rem] left-3 z-40 rounded-2xl border border-white/12 bg-slate-950/70 px-3 py-2.5 backdrop-blur lg:top-[9.5rem]">
-                  <p className="hidden text-[10px] font-semibold tracking-wider text-white/70 uppercase sm:block">
+                <div data-chrome className="absolute top-[10.75rem] left-3 z-40 rounded-2xl border border-white/12 bg-stage-bg/70 px-3 py-2.5 backdrop-blur lg:top-[9.5rem]">
+                  <p className="hidden text-label font-semibold tracking-wider text-white/70 uppercase sm:block">
                     {txt(DNA_UI.legend)}
                   </p>
                   <div className="mt-1.5 flex items-center gap-2.5">
@@ -676,7 +688,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                         key={letter}
                         type="button"
                         onClick={() => handleFocus({ kind: "type", letter })}
-                        className="flex items-center gap-1 text-xs font-bold text-white/90 transition-transform hover:scale-110"
+                        className="flex min-h-11 min-w-11 items-center justify-center gap-1 text-xs font-bold text-white/90 transition-transform hover:scale-110"
                         aria-label={`Base ${letter}`}
                       >
                         <span
@@ -687,7 +699,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                       </button>
                     ))}
                   </div>
-                  <div className="mt-1.5 hidden items-center gap-2.5 text-[10px] text-white/70 sm:flex">
+                  <div className="mt-1.5 hidden items-center gap-2.5 text-meta text-white/70 sm:flex">
                     <span className="flex items-center gap-1">
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: BACKBONE_COLOR }} />
                       {txt(DNA_UI.toggleBackbone)}
@@ -703,7 +715,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               {/* Góc nhìn đặt sẵn */}
               {!inIntro && (
                 <div data-chrome className="absolute top-3 right-3 z-40 flex flex-col items-end gap-1.5 lg:top-[15rem] lg:right-auto lg:left-3 lg:items-start">
-                  <span className="hidden px-1 text-right text-[10px] font-semibold tracking-wider text-white/70 uppercase sm:block">
+                  <span className="hidden px-1 text-right text-label font-semibold tracking-wider text-white/70 uppercase sm:block">
                     {txt(DNA_UI.presets)}
                   </span>
                   {(
@@ -717,7 +729,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                       key={label}
                       type="button"
                       onClick={() => applyPreset(dir)}
-                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-[11px]"
+                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
                     >
                       {label}
                     </button>
@@ -725,7 +737,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                   <button
                     type="button"
                     onClick={resetView}
-                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-[11px]"
+                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
                   >
                     ⟲ {t("resetView")}
                   </button>
@@ -744,7 +756,7 @@ export function DnaExperience({ type }: { type: CellType }) {
 
               {/* Thẻ chi tiết nổi trong khung (desktop) */}
               {!inIntro && detailCard && (
-                <div data-chrome className="absolute bottom-16 left-3 z-40 hidden w-[340px] max-w-[calc(100%-24px)] rounded-3xl border border-white/15 bg-slate-950/80 p-4 shadow-2xl backdrop-blur lg:block">
+                <div data-chrome className="absolute bottom-16 left-3 z-40 hidden w-[340px] max-w-[calc(100%-24px)] rounded-3xl border border-white/15 bg-stage-bg/80 p-4 shadow-2xl backdrop-blur lg:block">
                   {detailCard}
                 </div>
               )}
@@ -765,14 +777,14 @@ export function DnaExperience({ type }: { type: CellType }) {
                   </div>
                   <p
                     key={introStep}
-                    className="max-w-md rounded-2xl border border-white/12 bg-slate-950/75 px-4 py-3 text-center text-sm leading-relaxed text-white/90 backdrop-blur"
+                    className="max-w-md rounded-2xl border border-white/12 bg-stage-bg/75 px-4 py-3 text-center text-sm leading-relaxed text-white/90 backdrop-blur"
                   >
                     {txt(INTRO_STEPS[introStep].caption)}
                   </p>
                   <button
                     type="button"
                     onClick={endIntro}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-950/70 px-4 py-2 text-xs font-medium text-white backdrop-blur transition-colors hover:border-amber-200/70"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-stage-bg/70 px-4 py-2 text-xs font-medium text-white backdrop-blur transition-colors hover:border-amber-200/70"
                   >
                     {txt(DNA_UI.skipIntro)}
                     <ArrowRight className="size-3.5" />
@@ -798,7 +810,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {txt(f.sub)}
               </p>
-              <p className="mt-2 text-[10px] text-muted-foreground/80">
+              <p className="mt-2 text-meta text-muted-foreground">
                 {en ? "Source" : "Nguồn"}: {f.source}
               </p>
             </div>

@@ -113,7 +113,7 @@ export function DnaPanel({
                     <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-400" />
                     <div>
                       <p className="leading-relaxed">{txt(fact.text)}</p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
                         {t("sourceLabel")}: {fact.source}
                       </p>
                     </div>
@@ -168,7 +168,7 @@ export function DnaPanel({
                     )}
                   >
                     <span
-                      className="grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold text-slate-950"
+                      className="grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold text-stage-bg"
                       style={{ backgroundColor: BASE_COLORS[letter] }}
                     >
                       {letter}
@@ -180,7 +180,7 @@ export function DnaPanel({
                       <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
                         {txt(info.note)}
                       </span>
-                      <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-background/60 px-2 py-0.5 text-[11px] font-medium">
+                      <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-background/60 px-2 py-0.5 text-meta font-medium">
                         {letter} ↔ {pairPartnerLetter(letter)} ·{" "}
                         {letter === "A" || letter === "T" ? 2 : 3} {txt(DNA_UI.hbondRule)}
                       </span>
@@ -224,7 +224,7 @@ export function DnaPanel({
                 <div className="min-w-[430px]">
                   {[1, 2].map((strand) => (
                     <div key={strand} className="mb-1.5 flex items-center gap-1">
-                      <span className="w-6 shrink-0 text-[10px] font-semibold text-muted-foreground">
+                      <span className="w-6 shrink-0 text-meta font-semibold text-muted-foreground">
                         {strand === 1 ? "5'" : "3'"}
                       </span>
                       {Array.from({ length: 12 }, (_, k) => {
@@ -251,8 +251,8 @@ export function DnaPanel({
                             className={cn(
                               "max-lg:min-h-11 max-lg:min-w-11 grid size-8 shrink-0 place-items-center rounded-lg border text-sm font-bold transition-all",
                               active
-                                ? "scale-110 border-white text-slate-950"
-                                : "border-white/10 text-slate-950/90 hover:scale-105",
+                                ? "scale-110 border-white text-stage-bg"
+                                : "border-white/10 text-stage-bg/90 hover:scale-105",
                             )}
                             style={{ backgroundColor: BASE_COLORS[letter] }}
                           >
@@ -260,12 +260,12 @@ export function DnaPanel({
                           </button>
                         );
                       })}
-                      <span className="w-6 shrink-0 text-right text-[10px] font-semibold text-muted-foreground">
+                      <span className="w-6 shrink-0 text-right text-meta font-semibold text-muted-foreground">
                         {strand === 1 ? "3'" : "5'"}
                       </span>
                     </div>
                   ))}
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-meta text-muted-foreground">
                     {DNA_SEQUENCE} · {"5'→3'"}
                   </p>
                 </div>

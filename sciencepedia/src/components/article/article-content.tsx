@@ -2,7 +2,8 @@ import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { slugify } from "@/lib/utils";
+import { createHeadingIdDeduper, slugify } from "@/lib/utils";
+import { ExternalLink } from "lucide-react";
 import { remarkGlossary, type GlossaryMap } from "@/lib/glossary";
 import { rehypeArticleHtml } from "@/lib/markdown-html";
 import { defaultLocale, locales, type Locale } from "@/i18n/routing";
@@ -66,8 +67,10 @@ function nodeToText(node: ReactNode): string {
   return "";
 }
 
-/** Id của heading phải khớp với `extractHeadings`, vốn đã bỏ các ký tự định dạng. */
-const headingId = (children: ReactNode) =>
+/** Id gốc của heading phải khớp với `extractHeadings`, vốn đã bỏ các ký
+    tự định dạng; hậu tố khử trùng (CONT-03) do bộ đếm theo lượt render
+    trong `buildComponents` gắn thêm, cùng quy ước với mục lục. */
+const headingBaseId = (children: ReactNode) =>
   slugify(nodeToText(children).replace(/[*_`]/g, "").trim());
 
 /**
@@ -80,6 +83,11 @@ const headingId = (children: ReactNode) =>
  * `@/lib/markdown-html` và docs/architecture.md, mục "HTML thô trong bài".
  */
 function buildComponents(locale: string, glossary: GlossaryMap): Components {
+  /* Một bộ đếm cho cả bài, đếm theo thứ tự tài liệu (h1 hạ cấp cũng đếm,
+     khớp dãy extractHeadings đã đếm) — hai mục trùng tên nhận id khác
+     nhau và mục lục trỏ đúng mục. */
+  const dedupeId = createHeadingIdDeduper();
+  const headingId = (children: ReactNode) => dedupeId(headingBaseId(children));
   const components: Components & {
     "glossary-term": (props: { children?: ReactNode; "data-key"?: string }) => ReactNode;
   } = {
@@ -124,20 +132,46 @@ function buildComponents(locale: string, glossary: GlossaryMap): Components {
             : {})}
         >
           {children}
+          {/* CONT-04 (audit UX 2026-12-15): link ngoài mở tab mới phải
+              báo trước — icon nhỏ cho mắt, chữ sr-only cho trình đọc
+              màn hình, thay vì đổi ngữ cảnh bất ngờ. */}
+          {external && (
+            <>
+              <ExternalLink
+                aria-hidden
+                className="ms-0.5 inline size-3.5 align-[-0.125em]"
+              />
+              <span className="sr-only">
+                {locale === "en" ? " (opens in a new tab)" : " (mở tab mới)"}
+              </span>
+            </>
+          )}
         </a>
       );
     },
     img: ({ src, alt }) =>
       typeof src === "string" ? (
         <figure className="my-8">
-          {/* eslint-disable-next-line @next/next/no-img-element -- kích thước ảnh trong Markdown không biết trước */}
-          <img
-            src={src}
-            alt={alt ?? ""}
-            loading="lazy"
-            decoding="async"
-            className="w-full rounded-2xl shadow-lg"
-          />
+          {/*
+            PERF-06 (kiểm toán UX 2026-12-15): kích thước ảnh Markdown
+            không biết trước nên không khai được width/height thật —
+            khung chờ giữ sẵn chiều cao tối thiểu trên nền muted để
+            chữ dưới ảnh không nhảy toàn bộ quãng ảnh khi tải xong.
+            Ảnh hiện đúng tỉ lệ tự nhiên như cũ (không cắt, không kéo
+            giãn); ảnh thấp hơn khung chờ thì còn một dải nền trống
+            dưới ảnh thay vì chữ bị đẩy. `img-cls.test.ts` khoá mẫu
+            này: img thô mới phải có width/height hoặc khung cha khoá.
+          */}
+          <div className="min-h-48 overflow-hidden rounded-2xl bg-muted shadow-lg sm:min-h-64">
+            {/* eslint-disable-next-line @next/next/no-img-element -- kích thước ảnh trong Markdown không biết trước, xem khung chờ ở trên */}
+            <img
+              src={src}
+              alt={alt ?? ""}
+              loading="lazy"
+              decoding="async"
+              className="w-full"
+            />
+          </div>
           {alt && (
             <figcaption className="mt-3 text-center text-sm text-muted-foreground">
               {alt}

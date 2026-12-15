@@ -139,7 +139,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
             <button
               type="button"
               onClick={() => openEdit(tag)}
-              className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={t("edit")}
             >
               <Pencil className="size-3.5" />
@@ -148,7 +148,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
               type="button"
               onClick={() => remove(tag)}
               disabled={pending}
-              className="rounded-full p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               aria-label={t("delete")}
             >
               <Trash2 className="size-3.5" />
@@ -169,7 +169,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
             className="space-y-4"
             noValidate
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="tag-name">Tên (VI)</Label>
                 <Input id="tag-name" {...register("name")} />

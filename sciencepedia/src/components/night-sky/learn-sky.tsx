@@ -143,6 +143,8 @@ export function LearnSky({
         aria-hidden
         src="/night-sky/milkyway-eso.jpg"
         alt=""
+        width={3840}
+        height={1920}
         className="absolute inset-0 h-full w-full object-cover opacity-[0.16] saturate-[0.7]"
         style={{ filter: "brightness(0.6)" }}
       />

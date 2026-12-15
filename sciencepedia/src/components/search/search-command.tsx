@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Clock, FileText, Loader2, Search } from "lucide-react";
 
@@ -26,8 +26,16 @@ import {
  * ô tìm kiếm header vẫn là form thật đi thẳng `/search`, hộp này chỉ
  * hiện khi bấm tổ hợp phím. Kết quả gồm đích tĩnh (công cụ + mô hình
  * vi mô, khớp ngay trên máy qua `search-destinations` như trang
- * /search) đứng trước bài viết từ `/api/search`; Enter khi không chọn
- * kết quả nào thì đi trang /search đầy đủ (nơi có cả thuật ngữ).
+ * /search), thuật ngữ từ `/api/search` (IA-09 — trước đây palette thiếu
+ * hẳn lớp này so với trang /search), rồi bài viết; Enter khi không chọn
+ * kết quả nào thì đi trang /search đầy đủ.
+ *
+ * Ngữ nghĩa theo pattern combobox của ARIA APG (A11Y-03, audit UX
+ * 2026-12-15): input là `role=combobox` với `aria-expanded/controls/
+ * activedescendant`, kết quả là `listbox`/`option` không có điểm dừng
+ * Tab riêng — focus ở yên trong input, mũi tên đổi mục active và trình
+ * đọc màn hình nghe mục đó qua activedescendant. Trạng thái đang tải /
+ * số kết quả / không có kết quả đi qua vùng `role=status`.
  */
 
 type PaletteItem =
@@ -48,9 +56,15 @@ export function SearchCommand({
 
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [glossary, setGlossary] = useState<
+    { slug: string; titleVi: string; titleEn: string | null }[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const listboxId = useId();
+  const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   const debounced = useDebounce(query, 220);
 
@@ -90,27 +104,43 @@ export function SearchCommand({
   const items = useMemo<PaletteItem[]>(
     () => [
       ...destinations,
+      ...glossary.map((term) => ({
+        kind: "destination" as const,
+        href: `/glossary/${term.slug}`,
+        title:
+          locale === "en" ? (term.titleEn ?? term.titleVi) : term.titleVi,
+        badge: t("destinationGlossary"),
+      })),
       ...hits.map((hit) => ({ kind: "article" as const, hit })),
     ],
-    [destinations, hits],
+    [destinations, glossary, hits, locale, t],
   );
 
   useEffect(() => {
     if (!open) {
       setQuery("");
       setHits([]);
+      setGlossary([]);
       setActive(0);
     }
   }, [open]);
 
   useEffect(() => {
     setActive(0);
-  }, [items.length]);
+  }, [items.length, query]);
+
+  // Mục active luôn nằm trong vùng nhìn khi đi bằng phím mũi tên.
+  useEffect(() => {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-active="true"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active, items.length]);
 
   useEffect(() => {
     const term = debounced.trim();
     if (term.length < 2) {
       setHits([]);
+      setGlossary([]);
       setLoading(false);
       return;
     }
@@ -122,11 +152,20 @@ export function SearchCommand({
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
-      .then((data: { hits: SearchHit[] }) => {
-        setHits(data.hits ?? []);
-      })
+      .then(
+        (data: {
+          hits: SearchHit[];
+          glossary?: { slug: string; titleVi: string; titleEn: string | null }[];
+        }) => {
+          setHits(data.hits ?? []);
+          setGlossary(data.glossary ?? []);
+        },
+      )
       .catch((error) => {
-        if ((error as Error)?.name !== "AbortError") setHits([]);
+        if ((error as Error)?.name !== "AbortError") {
+          setHits([]);
+          setGlossary([]);
+        }
       })
       .finally(() => setLoading(false));
 
@@ -147,9 +186,13 @@ export function SearchCommand({
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      onOpenChange(false);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (items[active]) go(items[active]);
+      const current = items[Math.min(active, items.length - 1)];
+      if (current) go(current);
       else if (query.trim()) {
         onOpenChange(false);
         router.push(`/search?q=${encodeURIComponent(query.trim())}`);
@@ -159,6 +202,17 @@ export function SearchCommand({
 
   const showEmpty =
     query.trim().length >= 2 && items.length === 0 && !loading;
+  const expanded = items.length > 0;
+  // Danh sách co lại (kết quả mới ít hơn) trước khi effect kịp đặt lại
+  // active: kẹp chỉ số để activedescendant không trỏ vào hư không.
+  const activeIndex = expanded ? Math.min(active, items.length - 1) : -1;
+  const statusText = loading
+    ? t("loading")
+    : showEmpty
+      ? t("noResults")
+      : expanded
+        ? t("resultCount", { count: items.length })
+        : "";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -169,7 +223,10 @@ export function SearchCommand({
         <DialogTitle className="sr-only">{t("quickSearch")}</DialogTitle>
 
         <div className="flex items-center gap-3 border-b px-5">
-          <Search className="size-5 shrink-0 text-muted-foreground" />
+          <Search
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
           <input
             ref={inputRef}
             value={query}
@@ -177,11 +234,23 @@ export function SearchCommand({
             onKeyDown={onKeyDown}
             placeholder={t("placeholder")}
             autoFocus
+            role="combobox"
+            aria-label={t("quickSearch")}
+            aria-expanded={expanded}
+            aria-controls={expanded ? listboxId : undefined}
+            aria-activedescendant={expanded ? optionId(activeIndex) : undefined}
+            aria-autocomplete="list"
             className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
           {loading && (
-            <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+            <Loader2
+              className="size-4 shrink-0 animate-spin text-muted-foreground"
+              aria-hidden
+            />
           )}
+          <span role="status" className="sr-only">
+            {statusText}
+          </span>
         </div>
 
         <div className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
@@ -197,79 +266,89 @@ export function SearchCommand({
               </p>
             </div>
           ) : (
-            <ul className="search-highlight space-y-1">
+            <ul
+              ref={listRef}
+              id={listboxId}
+              role="listbox"
+              aria-label={t("quickSearch")}
+              className="search-highlight space-y-1"
+            >
               {items.map((item, index) =>
                 item.kind === "destination" ? (
-                  <li key={`dest-${item.href}`}>
-                    <button
-                      type="button"
-                      onMouseEnter={() => setActive(index)}
-                      onClick={() => go(item)}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors",
-                        index === active ? "bg-muted" : "hover:bg-muted/60",
-                      )}
-                    >
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                        {item.title}
-                      </span>
-                      <Badge variant="soft" className="shrink-0">
-                        {item.badge}
-                      </Badge>
-                    </button>
+                  <li
+                    key={`dest-${item.href}`}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    data-active={index === activeIndex}
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => go(item)}
+                    className={cn(
+                      "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors",
+                      index === activeIndex ? "bg-muted" : "hover:bg-muted/60",
+                    )}
+                  >
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {item.title}
+                    </span>
+                    <Badge variant="soft" className="shrink-0">
+                      {item.badge}
+                    </Badge>
                   </li>
                 ) : (
-                  <li key={item.hit.id}>
-                    <button
-                      type="button"
-                      onMouseEnter={() => setActive(index)}
-                      onClick={() => go(item)}
-                      className={cn(
-                        "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors",
-                        index === active ? "bg-muted" : "hover:bg-muted/60",
-                      )}
-                    >
-                      <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium">
-                            {locale === "en"
-                              ? (item.hit.titleEn ?? item.hit.title)
-                              : item.hit.title}
-                          </span>
-                          <Badge variant="soft" className="shrink-0">
-                            {locale === "en"
-                              ? item.hit.categoryNameEn
-                              : item.hit.categoryName}
-                          </Badge>
-                          {item.hit.otherLanguageOnly && (
-                            <Badge
-                              variant="outline"
-                              className="shrink-0"
-                              title={t(
-                                item.hit.matchedLocales.includes("en")
-                                  ? "onlyInEn"
-                                  : "onlyInVi",
-                              )}
-                            >
-                              {item.hit.matchedLocales.includes("en")
-                                ? "EN"
-                                : "VI"}
-                            </Badge>
-                          )}
-                        </span>
-                        <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                  <li
+                    key={item.hit.id}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    data-active={index === activeIndex}
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => go(item)}
+                    className={cn(
+                      "flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors",
+                      index === activeIndex ? "bg-muted" : "hover:bg-muted/60",
+                    )}
+                  >
+                    <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium">
                           {locale === "en"
-                            ? (item.hit.summaryEn ?? item.hit.summary)
-                            : item.hit.summary}
+                            ? (item.hit.titleEn ?? item.hit.title)
+                            : item.hit.title}
                         </span>
+                        <Badge variant="soft" className="shrink-0">
+                          {locale === "en"
+                            ? item.hit.categoryNameEn
+                            : item.hit.categoryName}
+                        </Badge>
+                        {item.hit.otherLanguageOnly && (
+                          <Badge
+                            variant="outline"
+                            className="shrink-0"
+                            title={t(
+                              item.hit.matchedLocales.includes("en")
+                                ? "onlyInEn"
+                                : "onlyInVi",
+                            )}
+                          >
+                            {item.hit.matchedLocales.includes("en")
+                              ? "EN"
+                              : "VI"}
+                          </Badge>
+                        )}
                       </span>
-                      <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                        <Clock className="size-3" />
-                        {item.hit.readingTime}
+                      <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                        {locale === "en"
+                          ? (item.hit.summaryEn ?? item.hit.summary)
+                          : item.hit.summary}
                       </span>
-                    </button>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="size-3" />
+                      {item.hit.readingTime}
+                    </span>
                   </li>
                 ),
               )}
@@ -284,7 +363,7 @@ export function SearchCommand({
               onOpenChange(false);
               router.push(`/search?q=${encodeURIComponent(query.trim())}`);
             }}
-            className="flex items-center justify-between border-t px-5 py-3 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            className="flex min-h-11 items-center justify-between border-t px-5 py-3 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             <span>{t("resultsFor", { query: query.trim() })}</span>
             <ArrowRight className="size-4" />

@@ -33,7 +33,7 @@ export async function FurtherReading({
       <h2 className="font-display text-2xl font-bold tracking-tight">
         {t("furtherReading")}
       </h2>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {related.map((article) => (
           <li key={article.slug}>
             <Link

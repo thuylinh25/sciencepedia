@@ -68,7 +68,7 @@ export async function Breadcrumb({
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className="rounded-sm transition-colors hover:text-foreground"
+                  className="-my-3 inline-flex min-h-11 items-center rounded-sm py-3 transition-colors hover:text-foreground"
                 >
                   {item.label}
                 </Link>

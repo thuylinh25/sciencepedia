@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -10,8 +10,10 @@ import {
   type ChemElement,
 } from "@/lib/periodic-table/elements";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 import { PeriodicMap } from "./periodic-map";
 import { Placeholder, Tile } from "./periodic-tile";
+import { useRovingGrid } from "./use-roving-grid";
 
 /**
  * Ô nguyên tố cho chế độ di động (kiểm toán H6): khổ chạm lớn (≥ 64 px),
@@ -22,12 +24,15 @@ function MobileTile({
   dimmed,
   selected,
   inCompare,
+  tabIndex,
   onSelect,
 }: {
   element: ChemElement;
   dimmed: boolean;
   selected: boolean;
   inCompare: boolean;
+  /** Roving tabindex (A11Y-04 phần dư): cả danh sách <sm một điểm dừng Tab. */
+  tabIndex: number;
   onSelect: (e: ChemElement) => void;
 }) {
   const locale = useLocale();
@@ -39,13 +44,14 @@ function MobileTile({
     <button
       type="button"
       data-number={element.number}
+      tabIndex={tabIndex}
       onClick={() => onSelect(element)}
       aria-label={`${element.number} · ${element.symbol} · ${name} · ${t(`categories.${element.category}`)}`}
       aria-pressed={selected}
       className={cn(
         "relative flex min-h-16 flex-col justify-between overflow-hidden rounded-lg border p-1.5 text-left transition-opacity",
         "focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none",
-        dimmed && "opacity-25 saturate-50",
+        dimmed && "opacity-45 saturate-50",
         selected && "ring-2 ring-white",
       )}
       style={
@@ -55,14 +61,14 @@ function MobileTile({
         } as React.CSSProperties
       }
     >
-      <span className="flex items-start justify-between text-[11px] leading-none text-white/70">
+      <span className="flex items-start justify-between text-meta leading-none text-white/70">
         <span>{element.number}</span>
         {inCompare && <span className="size-1.5 rounded-full bg-white" aria-hidden />}
       </span>
       <span className="font-display text-lg leading-none font-bold text-white">
         {element.symbol}
       </span>
-      <span className="truncate text-[11px] leading-tight text-white/70">{name}</span>
+      <span className="truncate text-meta leading-tight text-white/70">{name}</span>
     </button>
   );
 }
@@ -90,23 +96,17 @@ export function PeriodicGrid({
   onSelect: (e: ChemElement) => void;
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const onKeyDown = useCallback((ev: React.KeyboardEvent) => {
-    const target = ev.target as HTMLElement;
-    const num = Number(target.dataset?.number);
-    if (!num) return;
-    let next: number | null = null;
-    if (ev.key === "ArrowRight") next = Math.min(118, num + 1);
-    else if (ev.key === "ArrowLeft") next = Math.max(1, num - 1);
-    else if (ev.key === "ArrowDown") next = Math.min(118, num + 18);
-    else if (ev.key === "ArrowUp") next = Math.max(1, num - 18);
-    if (next != null) {
-      ev.preventDefault();
-      gridRef.current
-        ?.querySelector<HTMLElement>(`[data-number="${next}"]`)
-        ?.focus();
-    }
-  }, []);
+  // Một điểm dừng Tab cho cả lưới + mũi tên theo hình học (A11Y-04).
+  const roving = useRovingGrid(selectedNumber);
+  // Danh sách <sm cũng một điểm dừng Tab (A11Y-04 phần dư): trước đây
+  // 118 nút đều là điểm dừng. Mũi tên đi theo thứ tự DOM (theo nhóm
+  // danh mục), không theo hình học bảng.
+  const listRef = useRef<HTMLDivElement>(null);
+  const [listActive, setListActive] = useState(selectedNumber ?? 1);
+  // TOOL-13: điện thoại (<sm) chọn được bản đồ chụm/kéo để giữ cấu
+  // trúc bảng 18 cột (chu kỳ/nhóm) thay vì chỉ danh sách theo danh
+  // mục. Mặc định vẫn danh sách — ô chạm lớn, đọc tên dễ.
+  const [mobileView, setMobileView] = useState<"list" | "map">("list");
 
   const gridStyle: React.CSSProperties = {
     gridTemplateColumns: "repeat(18, minmax(0, 1fr))",
@@ -122,14 +122,65 @@ export function PeriodicGrid({
 
   return (
     <>
+      {/* Chọn cách xem trên điện thoại (TOOL-13) */}
+      <div
+        className="flex pb-3 sm:hidden"
+        role="group"
+        aria-label={t("viewLabel")}
+      >
+        <div className="inline-flex gap-1.5">
+          {(
+            [
+              { key: "list", label: t("viewList") },
+              { key: "map", label: t("viewMap") },
+            ] as const
+          ).map((item) => (
+            <Chip
+              key={item.key}
+              selected={mobileView === item.key}
+              onClick={() => setMobileView(item.key)}
+              className="px-3.5"
+            >
+              {item.label}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
       {/* Di động (< sm): chip nhảy nhóm + các mục theo danh mục */}
-      <div className="sm:hidden">
+      <div
+        ref={listRef}
+        className={mobileView === "map" ? "hidden" : "sm:hidden"}
+        onFocus={(ev) => {
+          const num = Number((ev.target as HTMLElement).dataset?.number);
+          if (num) setListActive(num);
+        }}
+        onKeyDown={(ev) => {
+          if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"].includes(ev.key)) return;
+          const tiles = Array.from(
+            listRef.current?.querySelectorAll<HTMLElement>("[data-number]") ?? [],
+          );
+          const idx = tiles.indexOf(document.activeElement as HTMLElement);
+          if (idx === -1) return;
+          ev.preventDefault();
+          const next =
+            ev.key === "Home"
+              ? 0
+              : ev.key === "End"
+                ? tiles.length - 1
+                : Math.min(
+                    tiles.length - 1,
+                    Math.max(0, idx + (ev.key === "ArrowDown" || ev.key === "ArrowRight" ? 1 : -1)),
+                  );
+          tiles[next]?.focus();
+        }}
+      >
         <div className="flex flex-wrap gap-1.5 pb-3">
           {categories.map(({ category, elements }) => (
             <a
               key={category}
               href={`#pt-cat-${category}`}
-              className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/85"
+              className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-meta font-medium text-white/85"
             >
               <span
                 aria-hidden
@@ -156,6 +207,7 @@ export function PeriodicGrid({
                 <MobileTile
                   key={e.number}
                   element={e}
+                  tabIndex={e.number === listActive ? 0 : -1}
                   dimmed={matches != null && !matches.has(e.number)}
                   selected={selectedNumber === e.number}
                   inCompare={compareNumbers.has(e.number)}
@@ -172,16 +224,22 @@ export function PeriodicGrid({
       selectedNumber={selectedNumber}
       compareNumbers={compareNumbers}
       onSelect={onSelect}
+      className={
+        mobileView === "map" ? "block xl:hidden" : "hidden sm:block xl:hidden"
+      }
     />
 
     <div className="hidden xl:block">
       <div
         ref={gridRef}
-        onKeyDown={onKeyDown}
+        onKeyDown={(ev) => roving.onKeyDown(ev, gridRef.current)}
+        onFocus={roving.onFocus}
         className="grid w-full gap-1"
         style={gridStyle}
         role="grid"
-        aria-label="Periodic table"
+        aria-label={t("gridLabel")}
+        aria-rowcount={10}
+        aria-colcount={18}
       >
         {ELEMENTS.map((e) => (
           <Tile
@@ -190,6 +248,7 @@ export function PeriodicGrid({
             dimmed={matches != null && !matches.has(e.number)}
             selected={selectedNumber === e.number}
             inCompare={compareNumbers.has(e.number)}
+            tabIndex={e.number === roving.activeNumber ? 0 : -1}
             onSelect={onSelect}
           />
         ))}

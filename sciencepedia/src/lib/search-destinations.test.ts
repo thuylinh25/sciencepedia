@@ -67,7 +67,7 @@ test("tìm 'tế bào' / 'te bao' thấy mô hình tế bào, khớp tên đứn
   for (const query of ["tế bào", "te bao"]) {
     const matched = matchDestinations(query, microModelDestinations(), 6);
     assert.ok(matched.length > 0, `không thấy mô hình nào cho "${query}"`);
-    assert.equal(matched[0].href, "/animal-cell");
+    assert.equal(matched[0].href, "/micro-world/animal-cell");
     // Tế bào thực vật khớp nhan đề nhưng đứng sau các tế bào máu/thần
     // kinh theo thứ tự registry — kiểm ở danh sách đầy đủ, không ép vào
     // trần 6 của trang kết quả.

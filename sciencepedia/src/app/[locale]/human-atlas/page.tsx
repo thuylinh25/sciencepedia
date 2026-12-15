@@ -8,7 +8,7 @@ import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { ASSET_BASE_URL } from "@/lib/asset";
 import { pick } from "@/lib/i18n-content";
-import { SYSTEM_COLORS } from "@/lib/human-atlas/anatomy";
+import { PIECE_COUNT, SYSTEM_COLORS, TOTAL_PART_COUNT } from "@/lib/human-atlas/anatomy";
 import { FALLBACK_ICON, SYSTEM_COUNTS, SYSTEM_ICON, SYSTEM_ORDER } from "@/lib/human-atlas/systems";
 import { ATLAS_PROVENANCE } from "@/lib/human-atlas/provenance";
 import { SYSTEM_DESCRIPTIONS, sectionNumber } from "@/lib/human-atlas/system-descriptions";
@@ -165,7 +165,7 @@ export default async function HumanAtlasPage({
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
           <div>
             <h2 className="font-display text-2xl font-bold tracking-tight">{t("page.heading")}</h2>
-            <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{t("page.intro")}</p>
+            <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{t("page.intro", { total: TOTAL_PART_COUNT, pieces: PIECE_COUNT })}</p>
             {/* Viewer ở ngay trên cùng route, nên CTA là neo trong trang chứ không
                 phải một route mới. Ai đọc tới đây là đã cuộn qua khung 3D. */}
             <Button asChild size="lg" className="mt-5 h-12 px-6 text-base max-sm:w-full">
@@ -183,7 +183,7 @@ export default async function HumanAtlasPage({
               (z-10) nên vẫn mở được. Không lồng <details> trong <a>.
               Số, màu, thứ tự, icon đều từ `systems.ts` — chung với viewer.
             */}
-            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {/* Bề mặt cơ thể không có thẻ (chủ sản phẩm bỏ, 2026-10-15) — da vẫn là
                   lớp ngoài của mô hình, bật/tắt ở bảng hệ trong viewer. */}
               {SYSTEM_ORDER.filter((id) => id !== "integumentary").map((id) => {

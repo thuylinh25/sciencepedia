@@ -2,6 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { LoaderCircle } from "lucide-react";
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium outline-none transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4",
@@ -13,7 +14,7 @@ const buttonVariants = cva(
         accent:
           "bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 hover:shadow-md",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive-surface text-destructive-foreground shadow-sm hover:bg-destructive-surface/90",
         outline:
           "border bg-background shadow-xs hover:border-accent/60 hover:bg-accent/10",
         secondary:
@@ -22,6 +23,13 @@ const buttonVariants = cva(
         link: "text-primary-strong underline-offset-4 hover:underline",
         glass:
           "glass text-foreground shadow-sm hover:bg-white/80 dark:hover:bg-white/10",
+        /* Tông sân khấu tối cho vùng công cụ (DS-02): dùng token
+           --stage-* thay hex tự chế; giá trị bằng đúng màu các nút
+           thô ở night-sky/reaction-lab đang mang. */
+        stage:
+          "bg-stage-accent text-stage-accent-ink shadow-sm hover:bg-stage-accent/90",
+        "stage-ghost":
+          "text-stage-fg hover:bg-white/[0.07] hover:text-white",
       },
       size: {
         /* Tầng chạm (kiểm toán UX di động 2026-12-09, H-1/Medium #4):
@@ -46,17 +54,36 @@ function Button({
   variant,
   size,
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    /** INT-01: trạng thái đang xử lý dùng chung — spinner + aria-busy + khoá bấm. */
+    loading?: boolean;
+  }) {
   const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="button"
       data-variant={variant ?? "default"}
+      data-loading={loading || undefined}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading || undefined}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {loading && !asChild ? (
+        <>
+          <LoaderCircle aria-hidden className="animate-spin" />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   );
 }
 

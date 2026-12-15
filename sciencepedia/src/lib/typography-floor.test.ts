@@ -67,43 +67,23 @@ function upperTrackedLines(source: string): number {
   return count;
 }
 
-/** Nợ cỡ dưới 11px theo tệp → theo cỡ → số chỗ. Chỉ được co lại. */
-const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {
-  "climate/chapters.tsx": { "10.5": 1 },
-  "human-atlas/human-atlas.tsx": { "10": 1 },
-  "human-atlas/views-gallery.tsx": { "10": 2 },
-  // SourceNote overlay (P2-3) gom ba dòng ghi công 10px của night-sky
-  // về một chỗ: night-sky 5→2, tổng nợ giảm 2.
-  "immersive/stage-frame.tsx": { "10": 1 },
-  "layout/logo.tsx": { "10": 1 },
-  "micro-world/dna/dna-experience.tsx": { "10": 6 },
-  "micro-world/dna/dna-panel.tsx": { "10": 2 },
-  "models/scale-ladder.tsx": { "10": 2 },
-  "night-sky/learn-panel.tsx": { "10": 1 },
-  "night-sky/night-sky.tsx": { "10": 2, "10.5": 1 }, // badge "MỚI" 9.5px đã theo chip Học chòm sao bị bỏ 2026-12-11
-  "night-sky/sky-calendar.tsx": { "9.5": 1 },
-  "night-sky/visible-panel.tsx": { "10.5": 2 },
-  "periodic-table/periodic-tile.tsx": { "10": 5 },
-  "sky/sky-map.tsx": { "10": 2 },
-  "solar/scene-belts.tsx": { "10": 2 },
-  "solar/scene-bodies.tsx": { "9": 2, "10": 1 },
-  "universe/universe-scene.tsx": { "10": 2 },
-  "universe/universe.tsx": { "10": 1 },
-};
+/** Nợ cỡ dưới 11px theo tệp → theo cỡ → số chỗ. Chỉ được co lại.
+ * TOOL-11 (2026-12-15) nâng nốt 30 chỗ cuối trong cảnh công cụ
+ * (nhãn vệ tinh/tiểu hành tinh, mốc vũ trụ, DNA, ô nguyên tố,
+ * bầu trời đêm) lên text-meta/text-label — bảng nợ nay TRỐNG và
+ * phải ở yên trống: mọi cỡ dưới 11px mới đều làm test đỏ. */
+const LEGACY_SUB_FLOOR: Record<string, Record<string, number>> = {};
 
-/** Nợ dòng uppercase + tracking dưới 12px theo tệp. Chỉ được co lại. */
-const LEGACY_UPPER_TRACKED: Record<string, number> = {
-  "micro-world/dna/dna-experience.tsx": 2,
-  "night-sky/learn-panel.tsx": 3,
-  "night-sky/night-sky.tsx": 2,
-  "periodic-table/element-detail.tsx": 1,
-};
+/** Nợ dòng uppercase + tracking dưới 12px theo tệp. Chỉ được co lại.
+ * TOOL-11 nâng nốt DNA + bầu trời đêm lên text-label — bảng trống. */
+const LEGACY_UPPER_TRACKED: Record<string, number> = {};
 
 test("globals.css khai ba token thang chữ meta/label/value đúng cỡ sàn", () => {
   const css = readFileSync(path.join(SRC_DIR, "app/globals.css"), "utf8");
   assert.ok(css.includes("--text-meta: 0.6875rem"), "thiếu token text-meta 11px");
   assert.ok(css.includes("--text-label: 0.75rem"), "thiếu token text-label 12px");
   assert.ok(css.includes("--text-value: 0.875rem"), "thiếu token text-value 14px");
+  assert.ok(css.includes("--text-panel: 0.8125rem"), "thiếu token text-panel 13px (DS-05)");
 });
 
 test("không component nào dùng cỡ chữ tùy ý dưới 11px ngoài nợ cũ đã khai", () => {
@@ -147,5 +127,21 @@ test("Reaction Lab — ca áp dụng ngược — sạch hoàn toàn cả hai s�
     upperTrackedLines(source),
     0,
     "Reaction Lab còn uppercase + tracking dưới 12px",
+  );
+});
+
+test("không component nào pha cỡ lưng chừng 11–13,5px thay token (DS-05/MOB-15)", () => {
+  const offenders: string[] = [];
+  for (const file of listTsx(COMPONENTS_DIR)) {
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(SIZE_RE)) {
+      const px = Number.parseFloat(match[1]);
+      if (px >= 11 && px <= 13.5) offenders.push(`${rel(file)}: ${match[0]}`);
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    "cỡ 11/11,5/12,5/13/13,5px phải về token text-meta/label/panel",
   );
 });

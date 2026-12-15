@@ -202,7 +202,7 @@ export function ChromosomeExperience() {
                 </span>
                 <span
                   className={cn(
-                    "text-center text-[11px] leading-tight",
+                    "text-center text-meta leading-tight",
                     isActive
                       ? "font-bold text-amber-200"
                       : "text-muted-foreground",
@@ -219,7 +219,7 @@ export function ChromosomeExperience() {
       </ol>
 
       {/* Sân khấu sơ đồ của cấp đang chọn */}
-      <div className="relative mt-3 h-[280px] overflow-hidden rounded-3xl border bg-[#030817] sm:h-[320px]">
+      <div className="relative mt-3 h-[280px] overflow-hidden rounded-3xl border bg-stage-deep sm:h-[320px]">
         <div
           className="absolute inset-0"
           style={{
@@ -233,7 +233,7 @@ export function ChromosomeExperience() {
         <p className="absolute top-3 right-4 left-4 text-center text-xs leading-relaxed text-white/85 sm:text-sm">
           {txt(level.annotation)}
         </p>
-        <p className="absolute bottom-3 left-4 text-[11px] text-white/70">
+        <p className="absolute bottom-3 left-4 text-meta text-white/70">
           {isNucleosome
             ? txt(CHROMOSOME_UI.realModelTitle)
             : txt(CHROMOSOME_UI.schematicNote)}
@@ -270,7 +270,7 @@ export function ChromosomeExperience() {
             </p>
             <Link
               href="/micro-world/nucleosome"
-              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-400 px-4 text-sm font-bold text-slate-950 transition-transform hover:scale-[1.03]"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-400 px-4 text-sm font-bold text-stage-bg transition-transform hover:scale-[1.03]"
             >
               <Box className="size-4" />
               {txt(CHROMOSOME_UI.realModelCta)}
@@ -298,7 +298,7 @@ export function ChromosomeExperience() {
               <p className="mt-1 text-xs leading-relaxed font-medium">
                 {txt(f.label)}
               </p>
-              <p className="mt-1.5 text-[11px] text-muted-foreground/80">
+              <p className="mt-1.5 text-meta text-muted-foreground">
                 {txt(CHROMOSOME_UI.sourceWord)}: {f.source}
               </p>
             </div>

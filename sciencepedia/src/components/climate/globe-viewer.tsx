@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 
 import {
+  ContextLostGuard,
   SceneLoadOverlay,
   WebGLGate,
 } from "@/components/tools/shell-kit";
@@ -32,6 +33,7 @@ export function GlobeViewer({
   capNorthTheta: number;
   capSouthTheta: number;
   autoRotate: boolean;
+  resetSignal?: number;
   loadingLabel: string;
   webglUnsupportedLabel: string;
 }) {
@@ -41,7 +43,9 @@ export function GlobeViewer({
       fallbackClassName="grid h-full place-items-center px-6 text-center text-sm text-white/70"
     >
       <div className="relative h-full w-full">
-        <GlobeScene {...sceneProps} />
+        <ContextLostGuard>
+          <GlobeScene {...sceneProps} />
+        </ContextLostGuard>
         <SceneLoadOverlay label={loadingLabel} variant="pill" />
       </div>
     </WebGLGate>

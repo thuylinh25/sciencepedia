@@ -36,9 +36,11 @@ import { cn } from "@/lib/utils";
  * StageFrame không đổi hình, chỉ đổi nơi công thức sống.
  */
 
-/** Công thức chiều cao duy nhất của họ sân khấu tràn viền. */
+/** Công thức chiều cao duy nhất của họ sân khấu tràn viền. Trừ cả
+ * inset-top vì header đệm vùng an toàn trên (MOB-02) nên cao hơn
+ * 4rem/5rem đúng khoảng đó ở PWA standalone. */
 export const STAGE_HEIGHT_CLASS =
-  "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-5rem)]";
+  "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]";
 
 export type StageFrameProps = HTMLAttributes<HTMLElement> & {
   /** Thẻ gốc: `div` mặc định; trang có landmark riêng dùng `section`. */
@@ -117,9 +119,9 @@ export function SourceNote({
       data-source-note={variant}
       className={cn(
         variant === "panel" &&
-          "rounded-2xl border border-white/10 bg-[#0f172a]/70 px-3.5 py-2.5 text-xs leading-relaxed text-white/75 backdrop-blur-md [&_a]:underline [&_a]:underline-offset-2",
+          "rounded-2xl border border-white/10 bg-stage-panel/70 px-3.5 py-2.5 text-xs leading-relaxed text-white/75 backdrop-blur-md [&_a]:underline [&_a]:underline-offset-2",
         variant === "overlay" &&
-          "pointer-events-none text-[10px] tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]",
+          "pointer-events-none text-meta tracking-wide text-white/70 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]",
         variant === "inline" &&
           "text-xs leading-relaxed text-muted-foreground",
         className,

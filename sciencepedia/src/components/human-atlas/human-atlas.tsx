@@ -97,6 +97,7 @@ import { withSupplements } from "@/lib/human-atlas/supplements";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { SceneError } from "@/components/human-atlas/anatomy-scene";
 import { useContentActivity } from "@/hooks/use-content-activity";
+import { useSlowConnection } from "@/lib/hooks/use-slow-connection";
 
 /**
  * three.js (~600 KB) và cảnh chỉ tải khi trang này chạy ở trình duyệt:
@@ -229,11 +230,27 @@ export function HumanAtlas({
   const dark = true;
 
   const [attempt, setAttempt] = useState(0);
+  /*
+   * PERF-08 (kiểm toán UX 2026-12-15): Save-Data/mạng ≤3G thì hoãn
+   * lần tải đầu ~5,2 MB tới khi người đọc bấm tải — số đo lại
+   * 2026-12-15 (HEAD R2) khớp ghi chú dataUsage từng byte: danh mục
+   * gzip 213.476 B + 3 khối xương khung mặc định 4.945.560 B; đủ 34
+   * khối mọi hệ 52.225.729 B. Kết nối thường giữ nguyên tải ngay.
+   */
+  const slowConnection = useSlowConnection();
+  const [loadApproved, setLoadApproved] = useState(false);
+  const loadDeferred = slowConnection && !loadApproved;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [anatomy, setAnatomy] = useState<AnatomyData | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [progress, setProgress] = useState(0);
-  const [state, setState] = useState(initial);
+  const [state, setState] = useState<SceneState>(() => ({
+    ...initial,
+    // Mặc định tự quay (Linh 2026-12-15), trừ giảm chuyển động.
+    rotate:
+      typeof window === "undefined" ||
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  }));
   /** State mới nhất cho handler ổn định (chạm vào cảnh) — không phải gắn lại handler mỗi lần đổi. */
   const isolateRef = useRef(state);
   useEffect(() => {
@@ -287,6 +304,9 @@ export function HumanAtlas({
 
   // --------------------------------------------------------- tải danh mục
   useEffect(() => {
+    // PERF-08: đang hoãn vì kết nối chậm thì chưa chạm mạng; bấm
+    // "Tải mô hình 3D" đổi loadDeferred và effect chạy lại từ đầu.
+    if (loadDeferred) return;
     let live = true;
     setFailure(null);
     setProgress(0);
@@ -302,7 +322,7 @@ export function HumanAtlas({
     return () => {
       live = false;
     };
-  }, [attempt]);
+  }, [attempt, loadDeferred]);
 
   const loaded = atlas !== null;
   useEffect(() => {
@@ -916,8 +936,8 @@ export function HumanAtlas({
           {t("title")}
         </h1>
         <p className="mt-1 text-xs text-muted-foreground atlas-short:hidden">
-          {/* Chỉ mảnh BodyParts3D — dòng này ghi nguồn đó; mảnh bổ sung có ghi công riêng. */}
-          {t("meta", { count: PIECE_COUNT.toLocaleString(locale) })}
+          {/* Tổng mảnh chọn được (gồm bổ sung) — khớp loader; nguồn gốc chi tiết ở sheet. */}
+          {t("meta", { count: TOTAL_PART_COUNT.toLocaleString(locale) })}
         </p>
       </header>
 
@@ -952,7 +972,7 @@ export function HumanAtlas({
           {/* Nói rõ tìm GÌ — để không lẫn với ô tìm bài viết trên header. Chỉ
               hiện từ `sm`; điện thoại chỉ còn icon, tên đầy đủ ở aria-label. */}
           <span className="hidden sm:inline">{t("searchButton")}</span>
-          <kbd className="hidden rounded border px-1.5 text-[10px] text-muted-foreground lg:inline">
+          <kbd className="hidden rounded border px-1.5 text-meta text-muted-foreground lg:inline">
             /
           </kbd>
         </Button>
@@ -1105,7 +1125,11 @@ export function HumanAtlas({
           // giữa trên màn 320×568 đè lên nút "Về bản đồ này". Bảng chi tiết mở thì
           // ẩn hẳn: bảng chiếm nửa dưới, và "Đặt lại" vẫn có ở thanh dưới.
           "atlas-phone:top-[4.25rem] atlas-phone:translate-y-0",
-          detailOpen && "atlas-phone:hidden",
+          /* MOB-10: mở chi tiết KHÔNG ẩn rail camera nữa — rail neo
+             phía trên bảng chi tiết (bảng chiếm nửa dưới), cao tối đa
+             phần còn lại và cuộn được nếu màn thấp. */
+          detailOpen &&
+            "atlas-phone:z-30 atlas-phone:max-h-[calc(48dvh-5rem)] atlas-phone:overflow-y-auto",
           // Xoay ngang: chỉ còn nút tự xoay + đặt lại (xoay tay bằng chạm), vì cột
           // đủ 6 nút chạm tới nút trợ lý AI cố định ở góc dưới phải.
           "atlas-short:top-14 atlas-short:translate-y-0",
@@ -1116,7 +1140,7 @@ export function HumanAtlas({
             key={v.id}
             label={t(`views.${v.key}`)}
             active={state.view === v.id}
-            className="text-[11px] font-semibold atlas-short:hidden"
+            className="text-meta font-semibold atlas-short:hidden"
             disabled={spread > 0.8 && v.id !== "front"}
             onClick={() =>
               setState((s) => ({ ...s, view: v.id, reset: s.reset + 1, rotate: false }))
@@ -1189,7 +1213,7 @@ export function HumanAtlas({
 
       <p
         aria-hidden
-        className="pointer-events-none absolute bottom-[6.75rem] left-1/2 hidden -translate-x-1/2 items-center gap-3 text-[11px] whitespace-nowrap text-muted-foreground atlas-wide:flex"
+        className="pointer-events-none absolute bottom-[6.75rem] left-1/2 hidden -translate-x-1/2 items-center gap-3 text-meta whitespace-nowrap text-muted-foreground atlas-wide:flex"
       >
         <span className="h-px w-6 bg-border" />
         {caption}
@@ -1214,7 +1238,7 @@ export function HumanAtlas({
       >
         <Button
           variant="ghost"
-          className="h-auto flex-col gap-1 px-2 py-1.5 text-[11px] atlas-wide:hidden"
+          className="h-auto flex-col gap-1 px-2 py-1.5 text-meta atlas-wide:hidden"
           onClick={() => openPanel("layers")}
           aria-label={structures.length > 0 ? t("atlasViews.structures.openLabel") : t("openSystems")}
           aria-expanded={panel === "layers"}
@@ -1256,7 +1280,7 @@ export function HumanAtlas({
         </div>
         <Button
           variant="ghost"
-          className="h-auto flex-col gap-1 border-l px-3 py-1.5 text-[11px] atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
+          className="h-auto flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
           onClick={reset}
           aria-label={t("resetLabel")}
         >
@@ -1325,7 +1349,26 @@ export function HumanAtlas({
           <span>{t("loadingMore", { percent: progress })}</span>
         </p>
       )}
-      {!failure && !usable && (
+      {!failure && !usable && loadDeferred && (
+        <div
+          className={cn(
+            PANEL,
+            "absolute top-[42%] left-1/2 z-30 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 p-5 text-center",
+          )}
+        >
+          <Activity aria-hidden className="mx-auto size-5 text-accent" />
+          <p className="mt-3 text-sm font-semibold">{t("slowConnectionTitle")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("slowConnectionBody")}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("dataUsage")}</p>
+          <Button className="mt-4" onClick={() => setLoadApproved(true)}>
+            {t("slowConnectionLoad")}
+          </Button>
+        </div>
+      )}
+
+      {!failure && !usable && !loadDeferred && (
         <div
           role="status"
           className={cn(
@@ -1461,7 +1504,7 @@ export function AboutCopy() {
           [t("publicationLink", { label: model.publication.label }), model.publication.url],
         ]}
       >
-        {t("modelText", { pieces: PIECE_COUNT, concepts: CONCEPT_COUNT })}
+        {t("modelText", { total: TOTAL_PART_COUNT, pieces: PIECE_COUNT, concepts: CONCEPT_COUNT })}
       </SourceBlock>
 
       <SourceBlock
@@ -1563,7 +1606,7 @@ function AboutSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-[min(28rem,100vw)] overflow-y-auto p-6 pt-12 sm:max-w-md">
-        <p className="text-[11px] font-semibold text-muted-foreground">
+        <p className="text-meta font-semibold text-muted-foreground">
           {t("aboutSheet.eyebrow")}
         </p>
         <SheetTitle className="font-display text-2xl font-bold tracking-tight">
@@ -1630,7 +1673,7 @@ function SourceBlock({
 }) {
   return (
     <section>
-      <h3 className="text-[11px] font-semibold text-muted-foreground">
+      <h3 className="text-meta font-semibold text-muted-foreground">
         {heading}
       </h3>
       {name && <p className="mt-1 font-medium text-foreground">{name}</p>}

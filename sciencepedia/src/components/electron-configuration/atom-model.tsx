@@ -32,7 +32,11 @@ import { ConfigTokens, SemanticText } from "./config-text";
  * globals.css).
  *
  * Khi lấp (phát lại / bước tới), electron mới BAY TỪ NGOÀI VÀO lần
- * lượt từng electron một (Linh, 2026-12-14): một chấm overlay xoắn
+ * lượt từng electron một (Linh, 2026-12-14), và TUẦN TỰ TUYỆT ĐỐI
+ * (Linh, 2026-12-15): chuyến bay tới sớm phải xếp hàng — electron
+ * trước bay xong, lắng xong (xung hạ cánh tắt) mới tới electron
+ * sau, không hai chuyến chồng nhau kể cả khi bấm bước tay liên tục.
+ * Một chấm overlay xoắn
  * từ ngoài vòng lớp ngoài cùng vào đúng vị trí của nó rồi nhập vào
  * vòng quay; bước lui thì electron bay ngược ra ngoài. Đích đến được
  * tính lại mỗi khung hình (pha quay đọc từ Web Animations API, số
@@ -63,6 +67,8 @@ interface Airborne {
   endRadius: number;
   startedAt: number;
   durationMs: number;
+  /** Khoảng lắng sau hạ cánh — xung tắt trong khoảng này, chuyến kế chờ hết. */
+  settleMs: number;
   history: { x: number; y: number; at: number }[];
 }
 
@@ -71,6 +77,7 @@ interface ArrivalPulse {
   x: number;
   y: number;
   startedAt: number;
+  durationMs: number;
 }
 
 /** Bán kính vòng lớp thứ i (0-based) trong tổng số `shellCount` lớp. */
@@ -87,6 +94,7 @@ export function AtomModel({
   active,
   flight,
   flightDurationMs,
+  flightSettleMs,
   configTokens,
   semantic,
   unpaired,
@@ -103,6 +111,8 @@ export function AtomModel({
    */
   flight: ElectronFlight | null;
   flightDurationMs: number;
+  /** Lắng sau hạ cánh trước khi chuyến kế được bắt đầu (xếp hàng). */
+  flightSettleMs: number;
   configTokens: { id: string; count: number }[];
   semantic: string;
   unpaired: number;
@@ -141,6 +151,8 @@ export function AtomModel({
   const ghostNodeRefs = useRef(new Map<string, SVGCircleElement>());
   const pulseNodeRefs = useRef(new Map<number, SVGCircleElement>());
   const airborneRef = useRef<Airborne[]>([]);
+  /** Mốc sớm nhất chuyến bay kế được bắt đầu — hàng đợi tuần tự. */
+  const nextFlightStartRef = useRef(0);
   const pulsesRef = useRef<ArrivalPulse[]>([]);
   const rafRef = useRef<number | null>(null);
   const shellCountsRef = useRef(shellCounts);
@@ -168,6 +180,13 @@ export function AtomModel({
       for (const f of airborneRef.current) {
         const node = flightNodeRefs.current.get(f.seq);
         if (!node) continue;
+        if (now < f.startedAt) {
+          // Đang xếp hàng chờ electron trước bay+lắng xong: ẩn hoàn
+          // toàn, chưa xuất phát.
+          node.style.opacity = "0";
+          alive = true;
+          continue;
+        }
         const t = Math.min(1, (now - f.startedAt) / f.durationMs);
         const sign = f.shell % 2 === 1 ? -1 : 1;
         let x: number, y: number, opacity: number, scale: number;
@@ -215,7 +234,7 @@ export function AtomModel({
         if (t < 1) {
           alive = true;
         } else if (f.direction === "in") {
-          const pulse: ArrivalPulse = { seq: f.seq, x, y, startedAt: now };
+          const pulse: ArrivalPulse = { seq: f.seq, x, y, startedAt: now, durationMs: f.settleMs };
           pulsesRef.current = [...pulsesRef.current, pulse];
           setPulses(pulsesRef.current);
         }
@@ -230,7 +249,7 @@ export function AtomModel({
 
       for (const p of pulsesRef.current) {
         const node = pulseNodeRefs.current.get(p.seq);
-        const t = Math.min(1, (now - p.startedAt) / 380);
+        const t = Math.min(1, (now - p.startedAt) / p.durationMs);
         if (node) {
           node.setAttribute("r", String(7 + 17 * t));
           node.style.opacity = String(0.75 * (1 - t));
@@ -238,7 +257,7 @@ export function AtomModel({
         if (t < 1) alive = true;
       }
       const stillPulsing = pulsesRef.current.filter(
-        (p) => now - p.startedAt < 380,
+        (p) => now - p.startedAt < p.durationMs,
       );
       if (stillPulsing.length !== pulsesRef.current.length) {
         pulsesRef.current = stillPulsing;
@@ -265,6 +284,10 @@ export function AtomModel({
     const slotAngleNow =
       shellSlotAngle(shell, slot, countInShell) + shellPhase(shell);
     const dotR = countInShell > 24 ? 3.4 : countInShell > 12 ? 4.2 : 5.2;
+    // Xếp hàng tuần tự: chuyến này chỉ bắt đầu khi chuyến trước đã
+    // bay xong VÀ lắng xong, dù cha gửi tới sớm (bấm bước tay nhanh).
+    const startedAt = Math.max(performance.now(), nextFlightStartRef.current);
+    nextFlightStartRef.current = startedAt + flightDurationMs + flightSettleMs;
     const entry: Airborne = {
       seq: flight.seq,
       direction: flight.direction,
@@ -278,8 +301,9 @@ export function AtomModel({
           : slotAngleNow,
       startRadius: flight.direction === "in" ? ENTRY_RADIUS : radius,
       endRadius: flight.direction === "in" ? radius : ENTRY_RADIUS,
-      startedAt: performance.now(),
+      startedAt,
       durationMs: flightDurationMs,
+      settleMs: flightSettleMs,
       history: [],
     };
     airborneRef.current = [...airborneRef.current, entry];
@@ -287,12 +311,13 @@ export function AtomModel({
     runFlightLoop();
     // element/shellCount cố ý đọc tại thời điểm chuyến bay bắt đầu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flight, reducedMotion, active, flightDurationMs, runFlightLoop, shellPhase]);
+  }, [flight, reducedMotion, active, flightDurationMs, flightSettleMs, runFlightLoop, shellPhase]);
 
   // Đổi nguyên tố (kéo thanh trượt/nhảy): huỷ mọi chuyến đang bay.
   useEffect(() => {
     airborneRef.current = [];
     pulsesRef.current = [];
+    nextFlightStartRef.current = 0;
     setAirborne([]);
     setPulses([]);
   }, [element.number]);
@@ -325,7 +350,7 @@ export function AtomModel({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#04070f] text-slate-100">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#04070f] text-stage-fg">
       <div
         className="relative"
         style={{
@@ -515,12 +540,12 @@ export function AtomModel({
           className="relative grid size-[104px] flex-none place-items-center rounded-2xl border-2 bg-black/40"
           style={{ borderColor: categoryColor }}
         >
-          <span className="absolute top-2 left-2.5 text-sm leading-none font-bold text-slate-200">
+          <span className="absolute top-2 left-2.5 text-sm leading-none font-bold text-stage-soft">
             {element.number}
           </span>
           <span className="text-5xl leading-none font-extrabold text-white">{element.symbol}</span>
           <span
-            className="absolute bottom-2 text-[13px] leading-none font-semibold"
+            className="absolute bottom-2 text-panel leading-none font-semibold"
             style={{ color: categoryColor }}
           >
             {elementName(element, locale)}
@@ -529,7 +554,7 @@ export function AtomModel({
 
         <dl className="flex min-w-52 flex-1 flex-wrap gap-x-8 gap-y-3">
           <div className="min-w-44">
-            <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+            <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
               {t("configurationLabel")}
             </dt>
             <dd className="mt-1 flex flex-wrap items-center gap-2">
@@ -540,17 +565,17 @@ export function AtomModel({
                   className="text-xl font-extrabold tracking-wide break-words"
                 />
               ) : (
-                <span className="text-xl font-extrabold text-slate-500">—</span>
+                <span className="text-xl font-extrabold text-stage-ghost">—</span>
               )}
               {predicted && (
-                <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 py-0.5 text-meta font-bold text-amber-300">
                   {t("predictedBadge")}
                 </span>
               )}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+            <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
               {t("shellsLabel")}
             </dt>
             <dd className="mt-1 text-xl font-extrabold text-sky-200">
@@ -560,7 +585,7 @@ export function AtomModel({
           {complete && (
             <>
               <div>
-                <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+                <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
                   {t("semanticLabel")}
                 </dt>
                 <dd className="mt-1 text-base font-bold">
@@ -568,17 +593,17 @@ export function AtomModel({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold tracking-[0.14em] text-slate-400 uppercase">
+                <dt className="text-xs font-bold tracking-[0.14em] text-stage-faint uppercase">
                   {t("unpairedLabel")}
                 </dt>
-                <dd className="mt-1 text-base font-bold text-slate-100">{unpaired}</dd>
+                <dd className="mt-1 text-base font-bold text-stage-fg">{unpaired}</dd>
               </div>
             </>
           )}
         </dl>
       </div>
 
-      <p className="border-t border-white/10 px-4 py-3 text-xs leading-relaxed text-slate-400 sm:px-5">
+      <p className="border-t border-white/10 px-4 py-3 text-xs leading-relaxed text-stage-faint sm:px-5">
         {t("bohrNote")} {t("nucleusLabel", { z: element.number })}.
         {predicted ? ` ${t("predictedNote")}` : ""}
       </p>

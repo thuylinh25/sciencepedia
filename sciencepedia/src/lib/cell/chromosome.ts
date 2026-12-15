@@ -255,7 +255,7 @@ export const CHROMOSOME_NEIGHBORS = {
     scale: L("≈ 2 nm", "≈ 2 nm"),
   },
   next: {
-    href: "/animal-cell",
+    href: "/micro-world/animal-cell",
     name: L("Nhân tế bào", "Cell nucleus"),
     scale: L("≈ 6 µm", "≈ 6 µm"),
   },

@@ -40,6 +40,10 @@
    thể không chồng lên nhau thì không có câu hỏi đó. 520px: dưới mức ấy không
    còn chỗ cho cột hệ + thanh dưới + bảng chi tiết cùng hiện. */
 @custom-variant atlas-phone (@media (max-width: 767px) and (min-height: 521px));
+/* MOB-09: biến thể chiều cao thấp DÙNG CHUNG (điện thoại nằm ngang
+   ~390px): header/tab bar/sheet thu lại để sân khấu còn chỗ. Cùng mốc
+   520px với atlas-short nhưng không gắn tên atlas — mọi tool dùng. */
+@custom-variant short-screen (@media (max-height: 520px));
 @custom-variant atlas-short (@media (max-height: 520px));
 @custom-variant atlas-wide (@media (min-width: 768px) and (min-height: 521px));
 
@@ -99,9 +103,13 @@
   --accent: oklch(0.71 0.14 255);
   --accent-foreground: oklch(0.17 0.04 262);
 
-  /* NASA red — hạ độ sáng: bản cũ với chữ trắng chỉ đạt 3.89:1, trượt AA */
+  /* NASA red — vai trò MỰC trên nền tối (5.63:1). KHÔNG dùng làm nền
+     nút: chữ trắng trên nó chỉ 3.23:1, trượt AA (A11Y-01). */
   --destructive: oklch(0.66 0.21 30);
   --destructive-foreground: oklch(0.98 0.005 250);
+  /* Vai trò NỀN cho nút/badge destructive: đậm hơn một bậc để chữ
+     trắng đạt 5.49:1. Hai vai trò hai token, như primary/primary-strong. */
+  --destructive-surface: oklch(0.53 0.19 30);
   /* Trên nền tối, chữ cảnh báo phải sáng lên chứ không tối đi. */
   --destructive-strong: oklch(0.78 0.12 30);
 
@@ -114,7 +122,11 @@
   --warning-foreground: oklch(0.18 0.04 80);
 
   --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
+  /* A11Y-08: viền ô nhập là dấu hiệu phân định duy nhất trên nền gần
+     đen — white/16 chỉ ~1,6:1, dưới sàn 3:1 của WCAG 1.4.11.
+     white/32 ≈ 3,1:1 trên --background. Viền trang trí (--border)
+     giữ nguyên. */
+  --input: oklch(1 0 0 / 32%);
   --ring: oklch(0.68 0.14 256);
 
   /* Màu biểu đồ / danh mục */
@@ -132,6 +144,42 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: var(--ring);
+
+  /* ---------------------------------------------------------------- */
+  /*  Token "sân khấu tối" cho vùng công cụ (DS-01, kiểm toán UX       */
+  /*  2026-12-15): trước đây mỗi công cụ tự pha hex riêng — 670 lần     */
+  /*  hex cứng/294 màu/91 file ngoài globals.css. Giá trị dưới đây     */
+  /*  BẰNG ĐÚNG màu đang dùng ở shell-kit/night-sky/reaction-lab nên    */
+  /*  di trú không đổi diện mạo; đổi tông từ nay sửa một chỗ.          */
+  /*  Hex dữ liệu khoa học (màu nguyên tố, hệ cơ quan, vật liệu 3D)     */
+  /*  vẫn ở lib/scene, không token-hoá.                                */
+  /* ---------------------------------------------------------------- */
+  --stage-bg: #020617;
+  --stage-bar: #0d1730;
+  --stage-panel: #0f172a;
+  --stage-deep: #030817;
+  --stage-border: rgb(255 255 255 / 0.1);
+  --stage-fg: #f1f5f9;
+  --stage-muted: rgb(255 255 255 / 0.7);
+  --stage-accent: #ffd84d;
+  --stage-accent-ink: #1a1602;
+  --stage-violet: #a78bfa;
+  --stage-violet-fg: #d9cfff;
+  --stage-violet-ink: #160b2e;
+  /* Thang chữ phụ trên sân khấu tối (DS-01 đợt 2): bằng đúng
+     slate-200/300/400/500 mà các công cụ đang dùng cho chữ phụ —
+     trước đây cùng vai trò "chữ phụ" viết bằng bốn class palette
+     khác nhau, nay một thang token duy nhất. */
+  --stage-soft: #e2e8f0;
+  --stage-dim: #cbd5e1;
+  --stage-faint: #94a3b8;
+  --stage-ghost: #64748b;
+  /* Nền không gian sâu của từng họ sân khấu tràn viền: Ngân Hà
+     #04060e, Vũ trụ/Zoom #02030a — giữ nguyên sắc riêng của từng
+     trang nhưng qua token thay vì hex rải rác. */
+  --stage-void: #04060e;
+  --stage-abyss: #02030a;
+  --stage-space: #05070f;
 
   /* Nền “không gian sâu” dùng cho hero và trang 3D */
   --space-900: oklch(0.135 0.04 262);
@@ -173,6 +221,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
   --color-destructive-strong: var(--destructive-strong);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -195,6 +244,25 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  --color-stage-bg: var(--stage-bg);
+  --color-stage-bar: var(--stage-bar);
+  --color-stage-panel: var(--stage-panel);
+  --color-stage-deep: var(--stage-deep);
+  --color-stage-border: var(--stage-border);
+  --color-stage-fg: var(--stage-fg);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-accent: var(--stage-accent);
+  --color-stage-accent-ink: var(--stage-accent-ink);
+  --color-stage-violet: var(--stage-violet);
+  --color-stage-violet-fg: var(--stage-violet-fg);
+  --color-stage-violet-ink: var(--stage-violet-ink);
+  --color-stage-soft: var(--stage-soft);
+  --color-stage-dim: var(--stage-dim);
+  --color-stage-faint: var(--stage-faint);
+  --color-stage-ghost: var(--stage-ghost);
+  --color-stage-void: var(--stage-void);
+  --color-stage-abyss: var(--stage-abyss);
+  --color-stage-space: var(--stage-space);
   --color-space-900: var(--space-900);
   --color-space-800: var(--space-800);
   --color-space-700: var(--space-700);
@@ -237,6 +305,11 @@
   --text-label--line-height: 1rem;
   --text-value: 0.875rem;
   --text-value--line-height: 1.25rem;
+  /* DS-05: bậc panel 13px — text-xs (12) hơi nhỏ, text-sm (14) hơi to
+     cho panel công cụ dày đặc nên trước đây người viết tự pha
+     text-[12.5px]/[13px]/[13.5px] (73 chỗ). Nay một bậc chính thức. */
+  --text-panel: 0.8125rem;
+  --text-panel--line-height: 1.125rem;
 
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
@@ -586,6 +659,14 @@
     pointer-events: none;
   }
 
+  /* PERF-12: `AmbientAnimationPause` (trang chủ) gắn thuộc tính này khi
+     trường sao của hero đã cuộn khỏi màn hình — animation vô hạn
+     không còn lý do chạy compositing ngoài viewport. Khi cuộn lại,
+     thuộc tính gỡ và nhịp nhấp nháy tiếp tục từ chỗ đã dừng. */
+  .starfield[data-ambient-paused="true"]::before {
+    animation-play-state: paused;
+  }
+
   /* Nền cột phải của trang đăng nhập.
 
      KHÁC `bg-cosmos`, và khác có chủ ý. `bg-cosmos` ngả gần đen vì nó sinh
@@ -714,10 +795,12 @@
    * nền thì đục hẳn. Hiệu ứng hero tràn dưới header vẫn còn nguyên ở trạng
    * thái CHƯA cuộn — đó mới là chỗ nó có ý nghĩa.
    */
+  /* PERF-12 (kiểm toán UX 2026-12-15): nền ở đây đục hoàn toàn
+     (`--background`/`--card`), nên `backdrop-filter: blur(...)` cũ
+     không nhìn thấy được mà vẫn bắt GPU làm mờ vùng sau header dính
+     ở mọi khung hình cuộn. Đã gỡ — hình thức không đổi. */
   .glass-bar {
     background: var(--background);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
     border-bottom: 1px solid var(--border);
   }
   .dark .glass-bar {
@@ -1221,7 +1304,9 @@
   height: min(100vw, 100vh) !important;
   left: calc(50vw - min(100vw, 100vh) / 2) !important;
   top: calc(50vh - min(100vw, 100vh) / 2) !important;
-  transform: scale(0.86);
+  /* Tràn viền (Linh 2026-12-15): đĩa gần chạm mép thay vì thu 0.86
+     giữa nền đen; lề còn lại là nền sao mờ (xem .aladin-starfield). */
+  transform: scale(0.97);
   box-shadow: 0 0 0 100vmax #04060e;
 }
 
@@ -1371,4 +1456,33 @@ html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
   border: 2px solid rgb(255 255 255 / 0.9);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
   cursor: pointer;
+}
+
+/**
+ * Nền sao nhấp nháy nhẹ cho chi tiết thiên thể (Linh 2026-12-15) —
+ * chỉ cảnh vũ trụ, không dùng cho mô hình vi mô/hoá học. Hai lớp chấm
+ * thưa, mờ, lệch chu kỳ; giảm chuyển động thì sao đứng yên.
+ */
+.aladin-starfield {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 12%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1.5px 1.5px at 34% 68%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1px 1px at 62% 84%, rgb(255 255 255 / 0.5), transparent 60%),
+    radial-gradient(1px 1px at 90% 46%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1px 1px at 5% 58%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 48% 8%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 24% 92%, rgb(255 255 255 / 0.4), transparent 60%);
+  background-color: transparent;
+  /* Chừa vùng đĩa ở giữa: sao chỉ sống ở lề quanh thiên thể. */
+  mask-image: radial-gradient(circle at center, transparent 44vmin, black 54vmin);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aladin-starfield {
+    animation: aladin-star-twinkle 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes aladin-star-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }

@@ -119,7 +119,7 @@ export function SkyObjectPanel({
 
         {target ? (
           <>
-            <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
               <Row term={t("objectType")} value={t(`kind.${target.kind}`)} />
               <Row
                 term={t("constellation")}
@@ -240,7 +240,7 @@ export function SkyObjectPanel({
       {related.length > 0 && (
         <section>
           <h3 className="font-display font-semibold">{t("relatedTitle")}</h3>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {related.map((item) => (
               <li key={item.id}>
                 <button
@@ -248,7 +248,7 @@ export function SkyObjectPanel({
                   onClick={() => onSelect(item)}
                   className="group flex w-full items-center gap-3 overflow-hidden rounded-xl border p-2 text-left transition-colors hover:border-accent lg:flex-col lg:items-stretch lg:p-0"
                 >
-                  <span className="relative block size-12 shrink-0 overflow-hidden rounded-lg bg-[#04060e] lg:aspect-video lg:size-auto lg:w-full lg:rounded-none">
+                  <span className="relative block size-12 shrink-0 overflow-hidden rounded-lg bg-stage-void lg:aspect-video lg:size-auto lg:w-full lg:rounded-none">
                     <AssetImage
                       src={item.image}
                       alt=""
@@ -275,7 +275,7 @@ export function SkyObjectPanel({
 }
 
 const ctaClass =
-  "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent lg:min-h-10";
 
 function Row({
   term,

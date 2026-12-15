@@ -16,7 +16,9 @@ import {
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
+  ContextLostGuard,
   SceneLoadOverlay,
   WebGLGate,
 } from "@/components/tools/shell-kit";
@@ -136,7 +138,7 @@ export function ModelStageFrame({
       data-model-stage
       data-chrome-hidden={chrome.hidden || undefined}
       aria-label={title}
-      className="bg-[#030817] text-white"
+      className="bg-stage-deep text-white"
     >
       {/* Vùng vẽ: chừa đáy cho peek + pill (mobile) và mép phải cho
           panel (desktop) — xem chú thích đầu tệp. */}
@@ -152,7 +154,7 @@ export function ModelStageFrame({
       {/* Chip tiêu đề góc trên-trái: đường về hub + tên mô hình + chip
           thang kích thước. H1 thật là sr-only ở trang. */}
       <div data-chrome className="absolute top-3 left-3 z-30 sm:top-4 sm:left-4">
-        <div className="rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
+        <div className="rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
           <Link
             href={backHref}
             className="max-lg:min-h-11 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
@@ -165,7 +167,7 @@ export function ModelStageFrame({
               {title}
             </span>
             {scaleLabel ? (
-              <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/85">
+              <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-meta font-medium text-white/85">
                 {scaleLabel}
               </span>
             ) : null}
@@ -180,7 +182,7 @@ export function ModelStageFrame({
           mờ đi nhưng SourceNote ở lại — vùng trống của lớp bọc không
           được chặn chạm lên cảnh. Con của nó tự bật lại. */}
       {!panelHidden && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[58dvh] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
+        <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[min(58dvh,22rem)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
           <button
             data-chrome
             type="button"
@@ -203,7 +205,7 @@ export function ModelStageFrame({
               }
             }}
             className={cn(
-              "pointer-events-auto flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-[#0D1730]/85 px-3.5 py-2 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
+              "pointer-events-auto flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-stage-bar/85 px-3.5 py-2 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden",
               sheetOpen ? "rounded-t-2xl border-b-0" : "rounded-2xl",
             )}
           >
@@ -314,7 +316,12 @@ export function ModelViewerShell({
   footerNote?: ReactNode;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [autoRotate, setAutoRotate] = useState(false);
+  // Mặc định TỰ QUAY (Linh 2026-12-15: "mặc định các mô hình tự
+  // quay"); giảm chuyển động thì hiệu lực tắt và nút hiện đúng trạng
+  // thái thật, người dùng vẫn bật/tắt tay được.
+  const reducedMotion = usePrefersReducedMotion();
+  const [autoRotate, setAutoRotate] = useState(true);
+  const effectiveAutoRotate = autoRotate && !reducedMotion;
   const [homeSignal, setHomeSignal] = useState(0);
 
   const resetView = () => {
@@ -336,12 +343,12 @@ export function ModelViewerShell({
       controls={
         <>
           <PillButton
-            onClick={() => setAutoRotate((v) => !v)}
-            pressed={autoRotate}
+            onClick={() => setAutoRotate(!effectiveAutoRotate)}
+            pressed={effectiveAutoRotate}
             aria-label={labels.autoRotate}
             title={labels.autoRotate}
           >
-            {autoRotate ? (
+            {effectiveAutoRotate ? (
               <Pause className="size-4 shrink-0" aria-hidden />
             ) : (
               <Play className="size-4 shrink-0" aria-hidden />
@@ -360,12 +367,14 @@ export function ModelViewerShell({
       }
     >
       <WebGLGate unsupportedLabel={labels.webglUnsupported}>
-        {renderScene({
-          selected,
-          autoRotate,
-          homeSignal,
-          onSelect: setSelected,
-        })}
+        <ContextLostGuard>
+          {renderScene({
+            selected,
+            autoRotate: effectiveAutoRotate,
+            homeSignal,
+            onSelect: setSelected,
+          })}
+        </ContextLostGuard>
         <SceneLoadOverlay label={labels.loadingModel} variant="skeleton" />
       </WebGLGate>
     </ModelStageFrame>

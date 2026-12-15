@@ -5,7 +5,11 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
-import { INTERACTIVE_TOOL_COUNT, MODELS_VIEW_HREF } from "@/lib/site-tools";
+import {
+  INTERACTIVE_TOOL_COUNT,
+  MODELS_VIEW_HREF,
+  TOOL_FIELD_CATEGORIES,
+} from "@/lib/site-tools";
 import {
   LIVE_MICRO_MODEL_COUNT,
   MICRO_MODEL_LIBRARY,
@@ -18,6 +22,7 @@ import {
 } from "@/lib/tools-index";
 import type { MicroModel } from "@/lib/micro-world";
 import { SectionHeading } from "@/components/section-heading";
+import { OrganizationNote } from "@/components/organization-note";
 import { AssetImage } from "@/components/ui/asset-image";
 import { cn } from "@/lib/utils";
 
@@ -210,13 +215,13 @@ function MicroModelRow({
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-sm font-semibold">{name}</span>
           <span
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
+            className="rounded-full px-2 py-0.5 text-meta font-medium text-white"
             style={{ backgroundColor: `${model.color}cc` }}
           >
             {scale}
           </span>
           {!live && (
-            <span className="text-[11px] font-medium text-muted-foreground">
+            <span className="text-meta font-medium text-muted-foreground">
               {soonLabel}
             </span>
           )}
@@ -262,6 +267,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
   const tNav = await getTranslations("nav");
   const tExplore = await getTranslations("explore");
   const tMicro = await getTranslations("microWorld");
+  const tOrg = await getTranslations("organization");
 
   const toggle = (
     <ViewToggle
@@ -291,7 +297,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
         <p className="mt-1 mb-6 text-sm text-muted-foreground">
           {t("scaleGroupNote")}
         </p>
-        <ol className="grid gap-6 lg:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {SCALE_MODEL_CARDS.map((tool, index) => (
             <li key={tool.href}>
               <ToolCard
@@ -311,7 +317,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
         <p className="mt-1 mb-6 text-sm text-muted-foreground">
           {t("otherGroupNote")}
         </p>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {OTHER_TOOL_CARDS.map((tool) => (
             <li key={tool.href}>
               <ToolCard
@@ -356,7 +362,7 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
                     {groupNote}
                   </p>
                 )}
-                <ul className="mt-3 grid gap-2 lg:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
                   {section.models.map((model) => (
                     <li key={model.id}>
                       <MicroModelRow
@@ -383,16 +389,43 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
         subtitle={t("subtitle", { count: INTERACTIVE_TOOL_COUNT })}
       />
       {toggle}
+      {/* IA-02: bốn trục tổ chức liên hệ ra sao + link chéo. */}
+      <OrganizationNote
+        text={tOrg("toolsNote")}
+        links={[
+          { href: "/categories", label: tOrg("browseCategories") },
+          { href: "/series", label: tOrg("browseSeries") },
+        ]}
+      />
       <div className="space-y-10">
         {TOOL_GROUPS.map((group) => (
           <section key={group.field} aria-labelledby={`tools-field-${group.field}`}>
-            <h2
-              id={`tools-field-${group.field}`}
-              className="mb-3 text-label font-bold tracking-[0.1em] text-primary-strong uppercase"
-            >
-              {tNav(group.labelKey)}
-            </h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <h2
+                id={`tools-field-${group.field}`}
+                className="scroll-mt-24 text-label font-bold tracking-[0.1em] text-primary-strong uppercase"
+              >
+                {tNav(group.labelKey)}
+              </h2>
+              {/* IA-02: link chéo lĩnh vực công cụ → danh mục bài viết,
+                  suy từ TOOL_FIELD_CATEGORIES (life phủ hai danh mục). */}
+              {TOOL_FIELD_CATEGORIES[group.field].map((slug) => (
+                <Link
+                  key={slug}
+                  href={`/categories/${slug}`}
+                  className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary-strong"
+                >
+                  {tOrg("articlesInCategory", {
+                    name: tOrg(`categoryNames.${slug}`),
+                  })}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              ))}
+            </div>
+            {/* `grid-cols-1` (= minmax(0,1fr)) là bắt buộc: thiếu nó, cột
+                implicit `auto` phình theo max-content của dòng `truncate`
+                (nowrap) — thẻ rộng 811px, tràn ngang dưới 640px (MOB-01). */}
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {group.tools.map((tool) => (
                 <li key={tool.href}>
                   <Link

@@ -78,7 +78,7 @@ export function PlanetPanel({
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-[11px] text-white/70">{row.label}</dt>
+            <dt className="text-meta text-white/70">{row.label}</dt>
             <dd className="mt-0.5 font-medium">{row.value}</dd>
           </div>
         ))}
@@ -135,7 +135,7 @@ export function PlanetPanel({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
+                  className="relative rounded-full p-1.5 text-white/60 transition-colors after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:bg-white/10 hover:text-white"
                   aria-label="Đóng"
                 >
                   <X className="size-4" />

@@ -89,7 +89,7 @@ export function CellTypePanel({
                     type="button"
                     onClick={() => onSelect(null)}
                     aria-label={t("closeDetail")}
-                    className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="relative after:absolute after:-inset-2.5 after:content-[''] rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <X className="size-4" />
                   </button>
@@ -136,7 +136,7 @@ export function CellTypePanel({
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-400" />
                 <div>
                   <p className="leading-relaxed">{text(fact.text, locale)}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
                     {t("sourceLabel")}: {fact.source}
                   </p>
                 </div>

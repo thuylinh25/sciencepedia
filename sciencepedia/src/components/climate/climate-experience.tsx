@@ -17,7 +17,14 @@ import {
   type ScenarioKey,
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
-import { PANEL_DARK, STAGE_DARK } from "@/components/tools/shell-kit";
+import {
+  GestureHint,
+  PANEL_DARK,
+  STAGE_DARK,
+  StageFullscreenButton,
+  StageResetButton,
+} from "@/components/tools/shell-kit";
+import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { GlobeViewer } from "./globe-viewer";
 import { StagePanel } from "./stage-panel";
 import { TimeMachineBar, type Speed } from "./time-machine-bar";
@@ -70,6 +77,9 @@ export function ClimateExperience() {
   const [activeChapter, setActiveChapter] = useState(1);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [birthYear, setBirthYear] = useState<number | null>(null);
+  const [resetSignal, setResetSignal] = useState(0);
+  const { frameRef, isFullscreen, toggleFullscreen } =
+    useStageFullscreen<HTMLDivElement>();
 
   useEffect(() => {
     setBirthYear(loadBirthYear());
@@ -201,7 +211,7 @@ export function ClimateExperience() {
             "radial-gradient(60rem 30rem at 85% -10%, rgba(56,189,248,.10), transparent 60%)",
         }}
       />
-      <div className="relative px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <div className="relative px-4 py-4 sm:px-6 lg:px-8 lg:py-7">
         {/* Hàng đầu: quay lại · tiêu đề · nguồn */}
         <div className="flex items-center gap-3 sm:gap-4">
           <Link
@@ -223,7 +233,7 @@ export function ClimateExperience() {
             type="button"
             onClick={() => setSourcesOpen(true)}
             aria-label={t("sourcesButton")}
-            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[13px] whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white lg:min-h-0"
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-panel whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white lg:min-h-0"
           >
             <Database className="size-3.5" />
             <span className="hidden sm:inline">{t("sourcesButton")}</span>
@@ -236,13 +246,31 @@ export function ClimateExperience() {
             thanh tab dưới cắt mất (ảnh chụp điện thoại thật
             2026-12-12). Từ lg giữ nguyên lưới hai cột + thanh thời gian
             dính đáy toàn bề ngang. */}
-        <div className="mt-5 flex flex-col gap-5 lg:grid lg:grid-cols-[1.25fr_0.85fr]">
+        <div className="mt-4 flex flex-col gap-4 lg:mt-5 lg:grid lg:grid-cols-[1.25fr_0.85fr] lg:gap-5">
           {/* Sân khấu: dưới lg là cột dọc — hàng năm/anomaly, hàng chip
               lớp, rồi mới tới vùng địa cầu riêng; không chữ/nút nào vẽ
               đè lên đĩa địa cầu. Từ lg các khối ấy quay về overlay góc
               sân khấu như cũ. */}
-          <div className="relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]">
-            <div className="relative order-3 mt-3 h-[380px] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
+          <div
+            ref={frameRef}
+            className={cn(
+              "relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]",
+              isFullscreen && "h-full rounded-none bg-stage-bg",
+            )}
+          >
+            {/* Chiều cao vùng địa cầu dưới lg theo svh (Linh duyệt
+                2026-12-15): 380px cố định đẩy thanh thời gian xuống dưới
+                nếp gấp — đáy thanh 864px ở khung 390×844, thanh trượt bị
+                thanh tab dưới che. 33svh (≈278px ở 844, ≈264px ở 800)
+                đưa trọn thanh thời gian lên khung đầu; sàn 220px giữ
+                địa cầu đọc được ở điện thoại nằm ngang, trần 380px giữ
+                nguyên cỡ cũ ở khung cao. */}
+            <div
+              className={cn(
+                "relative order-3 mt-2 h-[clamp(220px,33svh,380px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto",
+                isFullscreen && "mt-0 h-auto min-h-0 flex-1",
+              )}
+            >
               <GlobeViewer
                 tempVsPI={globeTemp}
                 showTemp={layers.temperature}
@@ -251,8 +279,26 @@ export function ClimateExperience() {
                 capNorthTheta={capNorth}
                 capSouthTheta={capSouth}
                 autoRotate={!reducedMotion}
+                resetSignal={resetSignal}
                 loadingLabel={t("stage.loadingGlobe")}
                 webglUnsupportedLabel={t("stage.webglUnsupported")}
+              />
+              {/* Lối về khi lạc góc + toàn màn hình (TOOL-09) và gợi ý
+                  cử chỉ (TOOL-08) — góc dưới-trái vùng địa cầu, không
+                  đè đĩa ở tâm; chú thích lớp giữ góc dưới-phải. */}
+              <div className="absolute bottom-3 left-3 z-10 flex gap-1.5">
+                <StageResetButton
+                  onReset={() => setResetSignal((n) => n + 1)}
+                />
+                <StageFullscreenButton
+                  isFullscreen={isFullscreen}
+                  onToggle={toggleFullscreen}
+                />
+              </div>
+              <GestureHint
+                storageKey="climate"
+                variant="rotate"
+                className="bottom-16 lg:bottom-4"
               />
             </div>
             <div className="pointer-events-none order-1 flex items-start justify-between gap-4 px-4 pt-4 lg:absolute lg:top-4 lg:right-5 lg:block lg:px-0 lg:pt-0 lg:text-right">
@@ -277,7 +323,7 @@ export function ClimateExperience() {
                     onClick={() => toggleLayer(id)}
                     aria-pressed={on}
                     className={cn(
-                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
+                      "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-1.5 text-meta font-semibold backdrop-blur-md transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0 lg:gap-1.5 lg:px-3 lg:text-xs",
                       on
                         ? "border-sky-400/60 bg-sky-400/20 text-white"
                         : "border-white/15 bg-black/45 text-white/70 hover:text-white",
@@ -290,7 +336,7 @@ export function ClimateExperience() {
               })}
             </div>
             {layerCaption && (
-              <p className="pointer-events-none order-4 px-4 pt-1 pb-4 text-[11px] leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
+              <p className="pointer-events-none order-4 px-4 pt-1 pb-3 text-meta leading-snug text-white/70 lg:absolute lg:right-5 lg:bottom-4 lg:max-w-[38%] lg:px-0 lg:pt-0 lg:pb-0 lg:text-right">
                 {layerCaption}
               </p>
             )}
@@ -298,7 +344,7 @@ export function ClimateExperience() {
 
           <div className="order-3 flex flex-col gap-4 lg:order-none">
             <div className={cn(PANEL_DARK, "p-5")}>
-              <p className="text-[11.5px] font-extrabold tracking-[0.16em] text-sky-400">
+              <p className="text-label font-extrabold tracking-[0.16em] text-sky-400">
                 {tc(`ch${activeChapter}.kicker`)}
               </p>
               <p className="mt-2 font-display text-[26px] leading-snug font-bold text-white">
@@ -324,7 +370,7 @@ export function ClimateExperience() {
                   onClick={() => activateChapter(n)}
                   aria-current={activeChapter === n}
                   className={cn(
-                    "min-h-11 flex-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0",
+                    "min-h-11 flex-1 rounded-xl border px-1 py-2 text-center text-meta leading-tight font-bold transition focus-visible:ring-2 focus-visible:ring-sky-300/60 focus-visible:outline-none lg:min-h-0",
                     activeChapter === n
                       ? "border-sky-400/55 bg-sky-400/[0.14] text-white"
                       : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
@@ -339,8 +385,9 @@ export function ClimateExperience() {
           {/* Thanh thời gian: dưới lg là hàng riêng trong luồng ngay
               dưới sân khấu (order-2) — không dính đáy nên không che thẻ
               chương và không bị thanh tab dưới (fixed, cao 56px + vùng
-              an toàn) cắt mất thanh trượt; cuộn trang là đưa được trọn
-              thanh lên trên thanh tab. Từ lg giữ dính đáy như cũ. */}
+              an toàn) cắt mất thanh trượt. Vùng địa cầu co theo svh
+              (xem trên) để trọn thanh nằm trong khung đầu, không cần
+              cuộn. Từ lg giữ dính đáy như cũ. */}
           <div className="order-2 lg:sticky lg:bottom-3 lg:z-30 lg:order-none lg:col-span-2">
             <TimeMachineBar
               year={year}

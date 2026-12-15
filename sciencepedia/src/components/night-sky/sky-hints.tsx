@@ -60,17 +60,17 @@ export function SkyHints({
     >
       <div
         key={hint}
-        className="pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full border border-[#FFD84D]/40 bg-[#040814]/80 py-2 pr-2 pl-4 text-amber-100 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
+        className="pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full border border-stage-accent/40 bg-[#040814]/80 py-2 pr-2 pl-4 text-amber-100 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
       >
-        <Icon className="size-4 shrink-0 text-[#FFD84D]" aria-hidden />
+        <Icon className="size-4 shrink-0 text-stage-accent" aria-hidden />
         <button
           type="button"
           onClick={onNext}
           aria-label={t("hintNext")}
-          className="min-w-0 text-left text-xs leading-snug font-medium sm:text-[12.5px]"
+          className="min-w-0 text-left text-xs leading-snug font-medium sm:text-panel"
         >
           {text}
-          <span className="ml-2 text-[11px] font-semibold whitespace-nowrap text-amber-100/50 tabular-nums">
+          <span className="ml-2 text-meta font-semibold whitespace-nowrap text-amber-100/50 tabular-nums">
             {t("hintStep", {
               current: stepIndex + 1,
               total: SKY_HINT_ORDER.length,

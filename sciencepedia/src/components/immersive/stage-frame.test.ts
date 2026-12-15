@@ -30,10 +30,10 @@ test("StageFrame giữ công thức chiều cao duy nhất, trừ thanh tab di �
   const frame = read("src/components/immersive/stage-frame.tsx");
   assert.ok(
     frame.includes(
-      "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))]",
+      "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
     ),
   );
-  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem)]"));
+  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]"));
   assert.ok(frame.includes("h-dvh min-h-0 lg:h-dvh"), "fullscreen trọn màn hình");
 });
 
@@ -92,22 +92,26 @@ test("SourceNote không mang data-chrome và được dùng ở nơi ghi công",
 });
 
 test("bốn cảnh tĩnh: frameloop demand có điều kiện + invalidate khi tương tác", () => {
+  // PERF-10: biểu thức demand/always nay là nhịp NỀN truyền vào
+  // useSceneFrameloop (ngoài viewport/tab ẩn hook hạ xuống never);
+  // Canvas nhận frameloop={sceneLoop.frameloop}.
   const cases: Record<string, string[]> = {
     "src/components/periodic-table/atom-scene.tsx": [
-      'frameloop={!playing && !spin ? "demand" : "always"}',
+      'useSceneFrameloop(!playing && !spin ? "demand" : "always")',
     ],
     "src/components/micro-world/dna/dna-scene.tsx": [
       '"demand" : "always"',
       "state.invalidate()",
     ],
     "src/components/universe/universe-scene.tsx": [
-      'frameloop={!settings.playing && !journey?.active ? "demand" : "always"}',
+      '!settings.playing && !journey?.active ? "demand" : "always"',
       "state.invalidate()",
     ],
+    // Build the Molecule đã gỡ 2026-12-15 — cảnh lab chỉ còn demand
+    // khi reduced motion, invalidate qua rig khớp khung.
     "src/components/reaction-lab/lab-scene.tsx": [
-      'frameloop={reducedMotion || stage.kind === "build" ? "demand" : "always"}',
+      'useSceneFrameloop(reducedMotion ? "demand" : "always")',
       "state.invalidate()",
-      "invalidate();",
     ],
   };
   for (const [rel, pieces] of Object.entries(cases)) {

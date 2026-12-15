@@ -97,7 +97,7 @@ export async function ScaleRail() {
             vốn lẫn vào mô tả và không mang affordance nào. Nó ở lại cố
             định (đồng thời là phụ đề của thẻ ở bề ngang này), không
             phải tooltip tắt một lần. */}
-        <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#ffd968] sm:hidden">
+        <p className="mt-2 flex items-center gap-1.5 text-panel font-semibold text-[#ffd968] sm:hidden">
           <span aria-hidden>👆</span>
           {t("railHint")}
         </p>
@@ -116,7 +116,7 @@ export async function ScaleRail() {
               hàng ở dưới. */}
           <div
             aria-hidden
-            className="absolute top-[9px] right-[2%] left-[2%] hidden h-[2px] rounded bg-gradient-to-r from-[#a78bfa] via-[#38bdf8] to-[#f472b6] opacity-55 sm:block"
+            className="absolute top-[9px] right-[2%] left-[2%] hidden h-[2px] rounded bg-gradient-to-r from-stage-violet via-[#38bdf8] to-[#f472b6] opacity-55 sm:block"
           />
           <ol className="relative flex flex-col gap-y-6 sm:flex-row">
             {ROWS.map((row) => (
@@ -165,10 +165,10 @@ export async function ScaleRail() {
                       >
                         {node.icon}
                       </span>
-                      <span className="mt-2 text-[13px] font-semibold text-white/85 transition-colors duration-300 group-hover:text-white">
+                      <span className="mt-2 text-panel font-semibold text-white/85 transition-colors duration-300 group-hover:text-white">
                         {t(`nodes.${node.id}.name`)}
                       </span>
-                      <span className="mt-0.5 text-[11.5px] text-white/70">
+                      <span className="mt-0.5 text-label text-white/70">
                         {t(`nodes.${node.id}.scale`)}
                       </span>
                     </Link>

@@ -35,6 +35,10 @@ const ON_KIT_SURFACES: Record<string, string> = {
   "Trang mô hình 3D": "src/components/model-viewer/model-viewer-shell.tsx",
   "Dải Ngân Hà": "src/components/galaxy/milky-way.tsx",
   "Bản đồ vũ trụ": "src/components/universe/universe.tsx",
+  // TOOL-06 (2026-12-15): hai bề mặt cuối cùng vào vỏ chung — cổng
+  // WebGL2, hint cử chỉ, nút sân khấu, bảo vệ mất context đều từ kit.
+  "Hành trình thu phóng": "src/components/zoom/zoom-journey.tsx",
+  "DNA": "src/components/micro-world/dna/dna-experience.tsx",
 };
 
 /** Ngoại lệ có chủ đích: engine ngoài three.js hoặc cử chỉ riêng. */
@@ -52,6 +56,13 @@ test("shell-kit là cửa nhập duy nhất và còn đủ các mảnh vỏ", ()
     "useWebGLSupport",
     "WebGLGate",
     "SceneLoadOverlay",
+    // TOOL-08/09/17: hint cử chỉ, nút sân khấu, mất context.
+    "GestureHint",
+    "StageFullscreenButton",
+    "StageResetButton",
+    "ContextLostGuard",
+    // PERF-10: dừng vòng lặp render ngoài viewport/tab ẩn.
+    "useSceneFrameloop",
   ]) {
     assert.ok(kit.includes(piece), `shell-kit thiếu mảnh ${piece}`);
   }
@@ -85,4 +96,45 @@ test("đặc tả cử chỉ ghi đúng danh sách ngoại lệ trên", () => {
     assert.ok(spec.includes(short), `đặc tả cử chỉ thiếu ngoại lệ ${short}`);
   }
   assert.ok(spec.includes("shell-kit"), "đặc tả phải nhắc vỏ shell-kit");
+});
+
+test("FLOATING_TRAY nổi trên thanh tab dưới ở mobile (TOOL-02)", () => {
+  const kit = read("src/components/tools/shell-kit.tsx");
+  const tray = kit.match(/FLOATING_TRAY =\s*"([^"]+)"/)?.[1] ?? "";
+  // Tab bar cao 3.5rem + safe-area; khay phải cách đáy ít nhất chừng đó
+  // cộng khoảng thở, và chỉ từ lg (không còn tab bar) mới về bottom-4.
+  assert.ok(
+    tray.includes("bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"),
+    "FLOATING_TRAY phải nâng trên tab bar dưới lg",
+  );
+  assert.ok(tray.includes("lg:bottom-4"), "desktop giữ bottom-4");
+  assert.ok(
+    !/(^|\s)bottom-4(\s|$)/.test(tray),
+    "không còn bottom-4 trần (bị tab bar phủ)",
+  );
+});
+
+test("cổng WebGL kiểm tra đúng WebGL2 và giải phóng context (TOOL-06)", () => {
+  const kit = read("src/components/tools/shell-kit.tsx");
+  assert.ok(
+    kit.includes('getContext("webgl2")'),
+    "supportsWebGL phải kiểm tra webgl2 (three 0.180 bỏ WebGL1)",
+  );
+  assert.ok(
+    !kit.includes('getContext("webgl")'),
+    "không còn cổng WebGL1 — máy chỉ có WebGL1 phải nhận fallback",
+  );
+  assert.ok(
+    kit.includes("WEBGL_lose_context"),
+    "context kiểm tra phải được giải phóng ngay",
+  );
+});
+
+test("không trang nào tự chép supportsWebGL ngoài shell-kit (TOOL-06)", () => {
+  for (const rel of Object.values(ON_KIT_SURFACES)) {
+    assert.ok(
+      !/function supportsWebGL/.test(read(rel)),
+      `${rel} tự chép supportsWebGL — dùng bản của shell-kit`,
+    );
+  }
 });

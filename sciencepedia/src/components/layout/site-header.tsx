@@ -9,7 +9,6 @@ import {
   BookOpen,
   ChevronDown,
   Menu,
-  Search,
   Newspaper,
 } from "lucide-react";
 
@@ -21,6 +20,7 @@ import {
   SITE_TOOLS_BY_FIELD,
 } from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
+import { SERIES } from "@/lib/series";
 import { isFocusedRoute } from "@/lib/auth-routes";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +41,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { CategoryIcon } from "@/components/category-icon";
-import { LocaleSwitcher, LocaleToggle } from "@/components/layout/locale-switcher";
+import {
+  LocaleCompact,
+  LocaleSwitcher,
+  LocaleToggle,
+} from "@/components/layout/locale-switcher";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Logo } from "@/components/layout/logo";
 
@@ -147,6 +151,11 @@ export function SiteHeader({
            trong header dính không được mang offset anchor, nếu không focus vào
            ô tìm kiếm là trang bị kéo lên. Xem chú thích ở `html` bên đó. */
         data-site-header
+        /* Đệm vùng an toàn trên: với viewport-fit=cover (MOB-02), ở PWA
+           standalone header dính sẽ trượt dưới notch/Dynamic Island nếu
+           không đệm; nền header vẫn tràn lên lấp vùng đó. Trình duyệt
+           thường và desktop inset = 0, không đổi hình. */
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
         className={cn(
           "sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow,color] duration-300",
           /* Nền `space-900` ở giao diện SÁNG, trong suốt ở giao diện tối.
@@ -165,14 +174,13 @@ export function SiteHeader({
             : "glass-bar shadow-sm",
         )}
       >
-        <div className="container-page flex h-16 min-w-0 items-center gap-3 sm:gap-4 lg:h-20">
-          {/* Ngân sách bề ngang trên điện thoại chỉ đủ cho một trong hai: chữ
-              "Sciencepedia" (103px) hoặc nút "Đăng nhập" dạng chữ (90px). Giữ
-              nút, vì đó là hành động; logo vẫn còn icon để nhận diện. Từ 400px
-              trở lên đủ chỗ cho cả hai. */}
+        <div className="container-page flex h-16 min-w-0 items-center gap-2 sm:gap-4 max-lg:short-screen:h-12 lg:h-20">
+          {/* MOB-08/IA-08: wordmark hiện ở MỌI bề ngang. Ngân sách lấy
+              lại từ đăng nhập dạng icon dưới sm + bỏ nút tìm kiếm icon
+              dưới sm (tab dưới đã có tab Tìm kiếm) — xem UserMenu. */}
           <Link
             href="/"
-            className="-m-1 shrink-0 p-1 [&_[data-wordmark]]:hidden min-[400px]:[&_[data-wordmark]]:flex"
+            className="-m-1 inline-flex min-h-11 shrink-0 items-center p-1"
             aria-label="Sciencepedia"
           >
             <Logo tone={onDark ? "onDark" : "auto"} />
@@ -227,7 +235,7 @@ export function SiteHeader({
                     đang mở. Viên thuốc vàng nay ở `UserMenu`. */}
                 <DropdownMenuTrigger
                   className={cn(
-                    "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                    "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                     navIdle,
                     (isActive("/categories") ||
                         isActive("/articles") ||
@@ -274,7 +282,7 @@ export function SiteHeader({
               <Link
                 href="/categories"
                 className={cn(
-                  "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   isActive("/categories") && navActive,
                 )}
@@ -283,10 +291,49 @@ export function SiteHeader({
               </Link>
             )}
 
+            {/* Lộ trình có menu xổ như Khám phá/Công cụ (Linh
+                2026-12-15: "Lộ trình không có nút xổ ra à"): 11 series
+                từ registry `SERIES` kèm số bài tính từ dữ liệu, chân
+                menu là cửa vào /series. Không thêm tab thứ sáu vào
+                thanh tab dưới mobile. */}
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "link-underline flex items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  navIdle,
+                  isActive("/series") && navActive,
+                )}
+              >
+                {t("series")}
+                <ChevronDown className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto"
+              >
+                {SERIES.map((series) => (
+                  <DropdownMenuItem key={series.slug} asChild>
+                    <Link href={`/series/${series.slug}`}>
+                      <span className="min-w-0 flex-1 truncate">
+                        {locale === "en" ? series.titleEn : series.title}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {series.articleSlugs.length}
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/series">{t("allSeries")}</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   SITE_TOOLS.some((item) => isActive(item.href)) && navActive,
                 )}
@@ -316,12 +363,18 @@ export function SiteHeader({
                     ))}
                   </DropdownMenuGroup>
                 ))}
-                {/* Nhãn RIÊNG, không dùng lại `nav.models`: mục này dẫn tới
-                    chế độ xem Thư viện mô hình của mục lục `/tools`
-                    (`?view=models`, nơi trang `/models` cũ đã gộp vào ở
-                    P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô,
-                    khác chế độ xem theo lĩnh vực mà menu này vừa liệt kê. */}
+                {/* Dưới đường kẻ ngăn là hai chế độ xem của mục lục
+                    `/tools`: "Tất cả công cụ" là chế độ mặc định theo
+                    lĩnh vực (đích chính thức của tab Công cụ mobile —
+                    trước đây header desktop không có cửa nào tới nó,
+                    IA-01), còn "Thư viện mô hình 3D" là chế độ xem
+                    `?view=models` (nơi trang `/models` cũ đã gộp vào ở
+                    P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô.
+                    Hai nhãn riêng để không tưởng là hai tập khác nhau. */}
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/tools">{t("allTools")}</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={MODELS_VIEW_HREF}>{t("modelsLibrary")}</Link>
                 </DropdownMenuItem>
@@ -377,13 +430,10 @@ export function SiteHeader({
                 nay nó ĐIỀU HƯỚNG tới /search thay vì mở hộp thoại. Trang đó có
                 sẵn ô nhập lớn và bộ lọc, tức là nơi đáng tới hơn một hộp thoại
                 nổi trên màn hình 360px. */}
-            {!focused && (
-              <Button variant="ghost" size="icon" className="sm:hidden" asChild>
-                <Link href="/search" aria-label={t("search")}>
-                  <Search className="size-5" />
-                </Link>
-              </Button>
-            )}
+            {/* Dưới sm không còn nút tìm kiếm icon ở header: thanh tab
+                dưới đã có tab Tìm kiếm thường trực, và ngân sách bề
+                ngang dành cho wordmark + toggle VI/EN (MOB-08). Từ sm
+                ô tìm kiếm thật hiện như cũ. */}
 
             {/* Ngôn ngữ + theme chỉ là cài đặt: trên mobile chúng chiếm ~112px
                 khiến hàng header không co nổi dưới 482px và đẩy nút đăng nhập
@@ -397,6 +447,11 @@ export function SiteHeader({
                 chỗ trên mọi trang, cạnh đúng hai thứ người ta thật sự bấm.
                 Ngôn ngữ thì khác: nó đổi được NỘI DUNG người đọc nhận, và
                 trình duyệt không đoán hộ được. */}
+            {!focused && (
+              <div className="lg:hidden">
+                <LocaleCompact />
+              </div>
+            )}
             <div
               className={cn(
                 "items-center gap-1.5",
@@ -428,13 +483,11 @@ export function SiteHeader({
                     <Menu className="size-5" />
                   </Button>
                 </SheetTrigger>
-                {/* `[&>button]:p-2.5`: nút đóng có sẵn của SheetContent
-                    (con <button> trực tiếp duy nhất) từ 32px lên 40px —
-                    sàn mục tiêu chạm (quét mobile 2026-12-09, H-1).
-                    Vá tại điểm dùng này, không đổi ui/sheet dùng chung. */}
+                {/* Nút đóng SheetContent nay tự đạt sàn 44px trong
+                    ui/sheet (MOB-03) — không còn vá tại điểm dùng. */}
                 <SheetContent
                   side="right"
-                  className="w-[85vw] max-w-[320px] [&>button]:p-2.5"
+                  className="w-[85vw] max-w-[320px]"
                 >
                   <SheetHeader>
                     <SheetTitle>
@@ -460,16 +513,19 @@ export function SiteHeader({
                     được. Trên điện thoại, đó là "Mô hình 3D" và tất cả những
                     gì đứng sau danh sách lĩnh vực. */}
                   <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4">
+                    {/* Nhãn là đích thật "Danh mục", không phải "Khám phá":
+                        ở desktop "Khám phá" là nút mở menu (không đích),
+                        dùng lại ở đây khiến một chữ mang hai nghĩa (IA-06). */}
                     <Link
                       href="/categories"
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
                         isActive("/categories") &&
                           "bg-muted text-primary-strong",
                       )}
                     >
-                      {t("explore")}
+                      {t("categories")}
                     </Link>
 
                     {categories.map((category) => (
@@ -507,6 +563,39 @@ export function SiteHeader({
                       {t("articles")}
                     </Link>
 
+                    {/* Series ngay cạnh Bài viết trong menu hamburger
+                        (Linh chốt 2026-12-15); thanh tab dưới giữ 5 tab. */}
+                    <Link
+                      href="/series"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        isActive("/series") && "bg-muted text-primary-strong",
+                      )}
+                    >
+                      <BookOpen className="size-4" />
+                      {t("series")}
+                    </Link>
+                    {SERIES.map((series) => (
+                      <Link
+                        key={series.slug}
+                        href={`/series/${series.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                          isActive(`/series/${series.slug}`) &&
+                            "bg-muted text-primary-strong",
+                        )}
+                      >
+                        <span className="min-w-0 flex-1 truncate">
+                          {locale === "en" ? series.titleEn : series.title}
+                        </span>
+                        <span className="text-xs">
+                          {series.articleSlugs.length}
+                        </span>
+                      </Link>
+                    ))}
+
                     <Link
                       href="/glossary"
                       onClick={() => setMobileOpen(false)}
@@ -517,6 +606,20 @@ export function SiteHeader({
                     >
                       <BookOpen className="size-4" />
                       {t("glossary")}
+                    </Link>
+
+                    {/* Cửa vào mục lục công cụ theo lĩnh vực (`/tools`,
+                        đích của tab Công cụ) — drawer trước đây chỉ có
+                        chế độ xem Thư viện mô hình (IA-01). */}
+                    <Link
+                      href="/tools"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        isActive("/tools") && "bg-muted text-primary-strong",
+                      )}
+                    >
+                      {t("allTools")}
                     </Link>
 
                     <Link

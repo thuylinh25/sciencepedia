@@ -47,7 +47,7 @@ export function ConfigText({ config }: { config: string }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 rounded-xl border bg-card/60 px-3 py-2.5">
-      <dt className="text-[11px] font-medium tracking-wide break-words text-muted-foreground uppercase">
+      <dt className="text-label font-medium tracking-wide break-words text-muted-foreground uppercase">
         {label}
       </dt>
       <dd className="mt-0.5 text-sm font-semibold break-words">{children}</dd>
