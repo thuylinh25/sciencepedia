@@ -36,9 +36,11 @@ import { cn } from "@/lib/utils";
  * StageFrame không đổi hình, chỉ đổi nơi công thức sống.
  */
 
-/** Công thức chiều cao duy nhất của họ sân khấu tràn viền. */
+/** Công thức chiều cao duy nhất của họ sân khấu tràn viền. Trừ cả
+ * inset-top vì header đệm vùng an toàn trên (MOB-02) nên cao hơn
+ * 4rem/5rem đúng khoảng đó ở PWA standalone. */
 export const STAGE_HEIGHT_CLASS =
-  "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-5rem)]";
+  "h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]";
 
 export type StageFrameProps = HTMLAttributes<HTMLElement> & {
   /** Thẻ gốc: `div` mặc định; trang có landmark riêng dùng `section`. */

@@ -147,6 +147,11 @@ export function SiteHeader({
            trong header dính không được mang offset anchor, nếu không focus vào
            ô tìm kiếm là trang bị kéo lên. Xem chú thích ở `html` bên đó. */
         data-site-header
+        /* Đệm vùng an toàn trên: với viewport-fit=cover (MOB-02), ở PWA
+           standalone header dính sẽ trượt dưới notch/Dynamic Island nếu
+           không đệm; nền header vẫn tràn lên lấp vùng đó. Trình duyệt
+           thường và desktop inset = 0, không đổi hình. */
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
         className={cn(
           "sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow,color] duration-300",
           /* Nền `space-900` ở giao diện SÁNG, trong suốt ở giao diện tối.

@@ -39,7 +39,7 @@ export async function AuthShell({
    * một pixel, thứ trông y như lỗi bố cục.
    */
   return (
-    <div className="grid min-h-[calc(100dvh-4rem-1px)] lg:min-h-[calc(100dvh-5rem-1px)] lg:grid-cols-2">
+    <div className="grid min-h-[calc(100dvh-4rem-1px-env(safe-area-inset-top))] lg:min-h-[calc(100dvh-5rem-1px-env(safe-area-inset-top))] lg:grid-cols-2">
       {/* Cột trái là flex dọc chứ không căn giữa cả khối: footer phải neo ở
           đáy cột, không bị kéo vào giữa và dính đáy form.
 

@@ -41,6 +41,14 @@ export function generateStaticParams() {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  /* Bắt buộc để `env(safe-area-inset-*)` có giá trị thật trên iOS:
+     thiếu `cover`, inset luôn 0 và mọi đệm vùng an toàn trong mã
+     (tab bar, sân khấu immersive, khay nổi) thành vô tác dụng —
+     tab bar dính vạch home-indicator (MOB-02). Bật kèm đệm
+     inset-top ở header/sheet và trừ inset-top trong công thức
+     chiều cao sân khấu, để nội dung không trượt dưới notch khi
+     chạy PWA standalone. */
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#070e1c" },

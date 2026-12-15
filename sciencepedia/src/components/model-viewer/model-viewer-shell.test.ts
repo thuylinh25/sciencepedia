@@ -31,10 +31,10 @@ test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bả
   assert.ok(shell.includes("data-model-stage"));
   const frame = read("src/components/immersive/stage-frame.tsx");
   assert.ok(
-    frame.includes("h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))]"),
+    frame.includes("h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"),
     "StageFrame giữ công thức trừ thanh tab dưới",
   );
-  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem)]"));
+  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]"));
 });
 
 test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome", () => {
