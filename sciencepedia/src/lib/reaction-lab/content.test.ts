@@ -7,7 +7,7 @@ import { REACTIONS, atomTotals } from "./reactions";
 import type { ReactionId } from "./reactions";
 
 /**
- * Khoá dữ liệu bài học dẫn dắt: cả 9 phản ứng của danh mục đều phải có
+ * Khoá dữ liệu bài học dẫn dắt: cả 21 phản ứng của danh mục đều phải có
  * một bài học 5 bước song ngữ hoàn chỉnh, hai nguyên tử “nhân vật” của
  * bước 1–2 phải là nguyên tố thật của vế chất tham gia, và bài nước —
  * bài gốc — không được lệch khỏi định nghĩa đã lên sóng ở Phase 1.
@@ -127,10 +127,25 @@ describe("trung thực hoá học trong nội dung bài học", () => {
     assert.match(all, /Zn \+ 2H⁺ → Zn²⁺ \+ H₂/);
   });
 
-  it("REACTION_CONTENT đủ cho cả 9 phản ứng (chip bài học lấy tên từ đây)", () => {
+  it("REACTION_CONTENT đủ cho cả 21 phản ứng (chip bài học lấy tên từ đây)", () => {
     for (const reaction of REACTIONS) {
       const content = REACTION_CONTENT[reaction.id];
       assert.ok(content.name.vi.length > 0 && content.name.en.length > 0, reaction.id);
+      assert.ok(content.tagline.vi.length > 0 && content.tagline.en.length > 0, reaction.id);
+      assert.ok(content.fact.vi.length > 0 && content.fact.en.length > 0, reaction.id);
+      for (const depth of ["simple", "intermediate", "advanced"] as const) {
+        assert.ok(content.why[depth].vi.length > 0, `${reaction.id} why.${depth}.vi`);
+        assert.ok(content.why[depth].en.length > 0, `${reaction.id} why.${depth}.en`);
+      }
+    }
+  });
+
+  it("mọi phản ứng simplified đều nói rõ đơn giản hoá ở bước phương trình", () => {
+    for (const reaction of REACTIONS) {
+      if (!reaction.simplified) continue;
+      const step5 = LESSONS[reaction.id].steps[4];
+      assert.match(step5.body.vi, /đơn giản hoá/i, reaction.id);
+      assert.match(step5.body.en, /simplified/i, reaction.id);
     }
   });
 });

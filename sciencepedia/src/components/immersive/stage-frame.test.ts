@@ -104,10 +104,11 @@ test("bốn cảnh tĩnh: frameloop demand có điều kiện + invalidate khi t
       'frameloop={!settings.playing && !journey?.active ? "demand" : "always"}',
       "state.invalidate()",
     ],
+    // Build the Molecule đã gỡ 2026-12-15 — cảnh lab chỉ còn demand
+    // khi reduced motion, invalidate qua rig khớp khung.
     "src/components/reaction-lab/lab-scene.tsx": [
-      'frameloop={reducedMotion || stage.kind === "build" ? "demand" : "always"}',
+      'frameloop={reducedMotion ? "demand" : "always"}',
       "state.invalidate()",
-      "invalidate();",
     ],
   };
   for (const [rel, pieces] of Object.entries(cases)) {
