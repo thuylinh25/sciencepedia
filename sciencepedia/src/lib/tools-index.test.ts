@@ -1,14 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+
+import { MICRO_MODELS } from "./micro-world";
 import {
+  MODELS_VIEW_HREF,
   ROOT_CATEGORY_SLUGS,
   SITE_TOOLS,
   SITE_TOOLS_BY_FIELD,
   TOOL_FIELDS,
   TOOL_FIELD_CATEGORIES,
 } from "./site-tools";
-import { TOOL_GROUPS } from "./tools-index";
+import {
+  LIVE_MICRO_MODEL_COUNT,
+  MICRO_MODEL_LIBRARY,
+  OTHER_TOOL_CARDS,
+  SCALE_MODEL_CARDS,
+  TOOL_CARDS,
+  TOOL_GROUPS,
+  parseToolsView,
+  toolImage,
+} from "./tools-index";
 
 /**
  * Kiểm toán UX di động 2026-12-09 (C-2, Medium #1): trang `/tools` là
@@ -140,5 +154,168 @@ test("ánh xạ lĩnh vực công cụ ↔ danh mục gốc đầy đủ và kh�
       assert.ok(!mapped.includes(slug), `${slug} bị ánh xạ hai lần`);
       mapped.push(slug);
     }
+  }
+});
+
+/**
+ * Kiểm toán kiến trúc 2026-12-14, P1-2 — một mục lục công cụ: trang
+ * `/models` gộp vào `/tools` hai chế độ xem, 301 giữ SEO, danh sách
+ * chép tay thứ ba trong `lib/models.ts` bị xoá. Các test dưới khoá
+ * cả ba vế: dữ liệu hai chế độ xem suy đủ từ registry, luật 301 còn
+ * trong `next.config.ts` và route `/models` không sống lại, và không
+ * còn liên kết nội bộ nào trỏ thẳng `/models`.
+ */
+test("chế độ xem /tools: chỉ ?view=models mở thư viện mô hình, còn lại về theo lĩnh vực", () => {
+  assert.equal(parseToolsView("models"), "models");
+  assert.equal(parseToolsView("tools"), "tools");
+  assert.equal(parseToolsView(undefined), "tools");
+  assert.equal(parseToolsView(""), "tools");
+  assert.equal(parseToolsView(["models", "tools"]), "tools");
+  assert.equal(MODELS_VIEW_HREF, "/tools?view=models");
+});
+
+test("thư viện mô hình: thẻ công cụ phủ đúng SITE_TOOLS một lần, chia ba mô hình quy mô + phần còn lại", () => {
+  const hrefs = TOOL_CARDS.map((tool) => tool.href);
+  assert.equal(new Set(hrefs).size, hrefs.length, "thẻ công cụ trùng href");
+  assert.deepEqual(
+    new Set(hrefs),
+    new Set(SITE_TOOLS.map((tool) => tool.href)),
+    "công cụ trong SITE_TOOLS thiếu thẻ CARDS nên vắng mặt ở thư viện mô hình",
+  );
+  assert.deepEqual(
+    SCALE_MODEL_CARDS.map((tool) => tool.href),
+    ["/solar-system", "/milky-way", "/universe"],
+    "ba mô hình bậc thang kích thước, nhỏ → lớn",
+  );
+  assert.deepEqual(
+    new Set([
+      ...SCALE_MODEL_CARDS.map((tool) => tool.href),
+      ...OTHER_TOOL_CARDS.map((tool) => tool.href),
+    ]),
+    new Set(hrefs),
+  );
+  for (const tool of TOOL_CARDS) {
+    assert.match(tool.image, /^https:\/\/.+\.(jpe?g|png|webp)$/, tool.href);
+    assert.ok(tool.accent, `${tool.href} thiếu màu nhận dạng`);
+    assert.ok(tool.cardId, `${tool.href} thiếu cardId mang mô tả`);
+  }
+});
+
+test("ảnh chia sẻ og:image suy từ thẻ thư viện: mọi công cụ có ảnh thật, đường dẫn lạ thì không", () => {
+  for (const tool of SITE_TOOLS) {
+    assert.match(toolImage(tool.href) ?? "", /^https:\/\/.+\.(jpe?g|png|webp)$/, tool.href);
+  }
+  assert.equal(toolImage("/articles"), undefined);
+  assert.equal(toolImage("/models"), undefined);
+});
+
+test("mục lục mô hình vi mô phủ đúng MICRO_MODELS một lần, thẻ mở đầu đứng riêng", () => {
+  const ids = MICRO_MODEL_LIBRARY.flatMap((section) =>
+    section.models.map((model) => model.id),
+  );
+  assert.equal(new Set(ids).size, ids.length, "mô hình vi mô xuất hiện hai lần");
+  assert.deepEqual(
+    new Set(ids),
+    new Set(MICRO_MODELS.map((model) => model.id)),
+  );
+  assert.equal(MICRO_MODEL_LIBRARY[0].group, null);
+  assert.deepEqual(
+    MICRO_MODEL_LIBRARY[0].models.map((model) => model.id),
+    ["animal-cell"],
+  );
+  assert.equal(
+    LIVE_MICRO_MODEL_COUNT,
+    MICRO_MODELS.filter((model) => model.status === "live" && model.href)
+      .length,
+  );
+});
+
+const readRepo = (rel: string) =>
+  readFileSync(path.join(process.cwd(), rel), "utf8");
+
+test("301 /models → /tools?view=models còn trong next.config, route /models đã xoá", () => {
+  const config = readRepo("next.config.ts");
+  assert.ok(
+    config.includes('source: "/:locale(vi|en)/models"'),
+    "thiếu luật 301 cho /vi/models và /en/models",
+  );
+  assert.ok(
+    config.includes('destination: "/:locale/tools?view=models"'),
+    "đích 301 phải giữ locale và mở chế độ xem mô hình",
+  );
+  assert.ok(
+    config.includes('source: "/models"'),
+    "thiếu luật 301 cho /models không tiền tố locale",
+  );
+  assert.ok(
+    config.includes('destination: "/vi/tools?view=models"'),
+    "đích không tiền tố phải về bản tiếng Việt của thư viện mô hình",
+  );
+  assert.ok(
+    config.includes("statusCode: 301"),
+    "phải là 301 thật, không phải permanent:true (Next dịch thành 308)",
+  );
+  assert.equal(
+    existsSync(path.join(process.cwd(), "src/app/[locale]/models")),
+    false,
+    "route src/app/[locale]/models phải bị xoá — mục lục duy nhất là /tools",
+  );
+});
+
+test("không danh sách chép tay thứ ba, không liên kết nội bộ trỏ thẳng /models", () => {
+  const modelsLib = readRepo("src/lib/models.ts");
+  assert.ok(
+    !/export const (MODEL_STEPS|EXPLORE_TOOLS)\b/.test(modelsLib),
+    "MODEL_STEPS/EXPLORE_TOOLS sống lại trong lib/models.ts",
+  );
+
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      return /\.(ts|tsx)$/.test(entry.name) ? [full] : [];
+    });
+  for (const file of [
+    ...walk(path.join(process.cwd(), "src")),
+    ...walk(path.join(process.cwd(), "scripts")),
+  ]) {
+    if (file.endsWith(".test.ts")) continue;
+    const source = readFileSync(file, "utf8");
+    assert.ok(
+      !/from "@\/lib\/models"/.test(source) ||
+        /SCALE_RUNGS/.test(source),
+      `${file} import từ lib/models ngoài SCALE_RUNGS`,
+    );
+    assert.ok(
+      !/(href=|href: |entry\()"\/(vi\/|en\/)?models"/.test(source),
+      `${file} còn liên kết nội bộ trỏ thẳng /models — dùng MODELS_VIEW_HREF`,
+    );
+  }
+});
+
+test("trang /tools render cả hai chế độ xem, công tắc chạm ≥44px", () => {
+  const page = readRepo("src/app/[locale]/tools/page.tsx");
+  assert.ok(page.includes("TOOL_GROUPS"), "chế độ theo lĩnh vực phải render TOOL_GROUPS");
+  assert.ok(page.includes("SCALE_MODEL_CARDS"), "chế độ mô hình phải render ba mô hình quy mô");
+  assert.ok(page.includes("OTHER_TOOL_CARDS"), "chế độ mô hình phải render các công cụ còn lại");
+  assert.ok(page.includes("MICRO_MODEL_LIBRARY"), "chế độ mô hình phải render mục lục vi mô");
+  assert.ok(page.includes("parseToolsView"), "chế độ xem phải suy từ ?view=");
+  assert.ok(
+    page.includes("min-h-11"),
+    "công tắc/hàng mô hình phải giữ sàn chạm 44px (min-h-11)",
+  );
+});
+
+test("chuỗi song ngữ của hai chế độ xem đủ cả vi lẫn en, tỉ lệ ba mô hình quy mô có cả hai bản", () => {
+  const vi = JSON.parse(readRepo("messages/vi.json"));
+  const en = JSON.parse(readRepo("messages/en.json"));
+  assert.deepEqual(
+    Object.keys(vi.tools).sort(),
+    Object.keys(en.tools).sort(),
+    "namespace tools lệch khoá vi/en",
+  );
+  for (const cardId of ["solarSystem", "milkyWay", "universe"]) {
+    assert.ok(vi.explore.cards[cardId].scale, `vi thiếu scale cho ${cardId}`);
+    assert.ok(en.explore.cards[cardId].scale, `en thiếu scale cho ${cardId}`);
   }
 });

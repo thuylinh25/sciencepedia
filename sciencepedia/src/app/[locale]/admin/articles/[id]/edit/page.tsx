@@ -82,6 +82,7 @@ export default async function EditArticlePage({
           })),
           tagIds: article.tags.map((tag) => tag.tagId),
           status: article.status,
+          articleType: article.articleType,
           featured: article.featured,
           seoTitle: article.seoTitle ?? "",
           seoDescription: article.seoDescription ?? "",

@@ -7,6 +7,7 @@ import {
 } from "@/lib/search-postgres";
 import { escapeHtml } from "@/lib/highlight";
 import { applyLocalePreference } from "@/lib/search-query";
+import type { ArticleTypeSlug, ReadingBucket } from "@/lib/article-type";
 
 /**
  * Một cửa duy nhất cho mọi tìm kiếm trong ứng dụng.
@@ -32,6 +33,7 @@ export type UnifiedHit = {
   categoryNameEn: string;
   coverImage: string | null;
   readingTime: number;
+  articleType: ArticleTypeSlug;
   views: number;
   publishedAt: number | null;
   /** Tiêu đề đã bọc <mark>, đã thoát HTML — an toàn để render */
@@ -88,6 +90,7 @@ function fromPostgres(row: SearchHitRow): UnifiedHit {
     categoryNameEn: row.categoryNameEn,
     coverImage: row.coverImage,
     readingTime: row.readingTime,
+    articleType: row.articleType,
     views: row.views,
     publishedAt: row.publishedAt ? row.publishedAt.getTime() : null,
     // Postgres chỉ highlight phần summary; tiêu đề để nguyên
@@ -113,6 +116,8 @@ type MeiliHit = {
   categoryNameEn: string;
   coverImage: string | null;
   readingTime: number;
+  /** Index cũ (trước P2-2) chưa có trường này — mặc định concept. */
+  articleType?: ArticleTypeSlug;
   views: number;
   publishedAt: number | null;
   _formatted?: {
@@ -136,6 +141,7 @@ function fromMeili(hit: MeiliHit): UnifiedHit {
     categoryNameEn: hit.categoryNameEn,
     coverImage: hit.coverImage,
     readingTime: hit.readingTime,
+    articleType: hit.articleType ?? "concept",
     views: hit.views,
     publishedAt: hit.publishedAt,
     titleHtml: safeHighlight(hit._formatted?.title ?? null, hit.title),
@@ -162,6 +168,10 @@ function fromMeili(hit: MeiliHit): UnifiedHit {
 export type SearchInput = {
   query: string;
   categorySlug?: string;
+  /** Lọc loại bài (P2-2), cả hai backend. */
+  articleType?: ArticleTypeSlug;
+  /** Lọc khoảng thời gian đọc (P2-2), cả hai backend. */
+  reading?: ReadingBucket;
   limit?: number;
   offset?: number;
   sort?: "relevance" | "newest" | "popular";
@@ -177,6 +187,8 @@ export type SearchInput = {
 export async function search({
   query,
   categorySlug,
+  articleType,
+  reading,
   limit = 20,
   offset = 0,
   sort = "relevance",
@@ -191,6 +203,8 @@ export async function search({
       const result = await searchMeili({
         q: query,
         category: categorySlug,
+        articleType,
+        reading,
         limit,
         offset,
         sort,
@@ -218,6 +232,8 @@ export async function search({
     const result = await searchPostgres({
       query,
       categorySlug,
+      articleType,
+      reading,
       limit,
       offset,
       sort,

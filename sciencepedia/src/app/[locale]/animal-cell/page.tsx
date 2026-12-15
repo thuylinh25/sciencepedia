@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import {
   ORGANELLES,
   ORGANELLE_ARTICLE_SLUGS,
@@ -17,6 +17,8 @@ import { JourneyCard } from "@/components/journey-card";
 import { ContinueExploringRail } from "@/components/micro-world/continue-rail";
 import { MarkVisited } from "@/components/micro-world/visited";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { FurtherReading } from "@/components/article/further-reading";
+import { microModelById } from "@/lib/micro-world";
 
 /** Danh sách bài liên quan lấy từ DB — dựng lại theo nhịp của Human Atlas. */
 export const revalidate = 3600;
@@ -105,6 +107,11 @@ export default async function AnimalCellPage({
           này thuộc trạm Tế bào, và trạm SAU của nó là Cơ thể người:
           đúng cây cầu Tế bào → Atlas mà kiểm toán 2026-12-09 (§3) chỉ
           ra là còn thiếu ở các trang tế bào. */}
+        <FurtherReading
+          spec={microModelById("animal-cell")?.articleMatch}
+          locale={locale}
+        />
+
         <JourneyCard current="cell" />
       </div>
     </div>

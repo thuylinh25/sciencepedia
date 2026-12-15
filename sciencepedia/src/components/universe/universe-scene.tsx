@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -306,8 +307,8 @@ function Landmarks({
                   onClick={() => onSelect(landmark.id)}
                   className={
                     home
-                      ? "rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
-                      : "rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
+                      ? "max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
+                      : "max-lg:min-h-11 inline-flex items-center rounded-full border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
                   }
                   style={{ color }}
                 >
@@ -729,74 +730,76 @@ export function UniverseScene({
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   return (
-    <Canvas
-      /**
-       * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
-       *
-       * Hành trình thu phóng đặt `transform: scale` lên đúng div bọc canvas để
-       * hoà mờ giữa hai cấp. getBoundingClientRect() tính cả transform, nên lúc
-       * mount canvas đo được kích thước đã bị thu nhỏ rồi giữ nguyên cỡ đó —
-       * kết quả là cảnh 3D nằm gọn ở góc trên trái, chừa hai dải đen. offsetSize
-       * đọc kích thước bố cục thật, không bị transform làm sai.
-       */
-      resize={{ offsetSize: true }}
-      /* P2-7: tạm dừng quay + không du hành thì cảnh tĩnh — demand
-         (nhịp đập dấu "bạn đang ở đây" cũng dừng theo, đúng nghĩa
-         tạm dừng). Rig tỉ lệ/du hành tự invalidate khi còn bay. */
-      frameloop={!settings.playing && !journey?.active ? "demand" : "always"}
-      camera={{ position: [0, 8, 26], fov: 45, near: 0.1, far: 400 }}
-      dpr={[1, 2]}
-      gl={{
-        antialias: true,
-        alpha: false,
-        powerPreference: "high-performance",
-        toneMapping: THREE.ACESFilmicToneMapping,
-      }}
-    >
-      <InvalidateOnRender />
-      <color attach="background" args={["#02030a"]} />
-      {/* Sương làm điểm ở xa chìm dần vào nền: không có nó thì mọi chấm sáng
-          như nhau và cấu trúc trông phẳng như một mạng lưới hai chiều. */}
-      <fog attach="fog" args={["#02030a", 14, 52]} />
-
-      <Web
-        settings={settings}
-        locale={locale}
-        onSelect={onSelect ?? (() => {})}
-        targetRef={targetRef}
-        worldRef={targetWorldRef}
-      />
-
-      {centerRef && (
-        <CenterTargetRig centerRef={centerRef} worldRef={targetWorldRef} />
-      )}
-
-      {journey && <JourneyRig journey={journey} controls={controls} />}
-
-      <ScaleRig distance={settings.distance} enabled={!journey?.active} />
-
-      {/* Khai báo thẳng thao tác chạm thay vì dựa vào mặc định: một ngón xoay,
-          hai ngón vừa chụm để phóng to thu nhỏ vừa rê. Pan phải bật, nếu không
-          thì cử chỉ hai ngón mặc định (DOLLY_PAN) bị vô hiệu một nửa. */}
-      <OrbitControls
-        ref={controls}
-        makeDefault
-        /* Người dùng tự kéo/phóng giữa chuyến du hành thì tạm dừng
-           chuyến bay thay vì giành camera với rig. */
-        onStart={() => {
-          if (journey?.active && !journey.paused) journey.onUserDrag();
+    <SceneErrorBoundary name="universe">
+      <Canvas
+        /**
+         * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
+         *
+         * Hành trình thu phóng đặt `transform: scale` lên đúng div bọc canvas để
+         * hoà mờ giữa hai cấp. getBoundingClientRect() tính cả transform, nên lúc
+         * mount canvas đo được kích thước đã bị thu nhỏ rồi giữ nguyên cỡ đó —
+         * kết quả là cảnh 3D nằm gọn ở góc trên trái, chừa hai dải đen. offsetSize
+         * đọc kích thước bố cục thật, không bị transform làm sai.
+         */
+        resize={{ offsetSize: true }}
+        /* P2-7: tạm dừng quay + không du hành thì cảnh tĩnh — demand
+           (nhịp đập dấu "bạn đang ở đây" cũng dừng theo, đúng nghĩa
+           tạm dừng). Rig tỉ lệ/du hành tự invalidate khi còn bay. */
+        frameloop={!settings.playing && !journey?.active ? "demand" : "always"}
+        camera={{ position: [0, 8, 26], fov: 45, near: 0.1, far: 400 }}
+        dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
         }}
-        enablePan
-        enableZoom
-        enableDamping
-        dampingFactor={0.06}
-        minDistance={2}
-        maxDistance={70}
-        zoomSpeed={0.8}
-        rotateSpeed={0.5}
-        panSpeed={0.7}
-        touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
-      />
-    </Canvas>
+      >
+        <InvalidateOnRender />
+        <color attach="background" args={["#02030a"]} />
+        {/* Sương làm điểm ở xa chìm dần vào nền: không có nó thì mọi chấm sáng
+            như nhau và cấu trúc trông phẳng như một mạng lưới hai chiều. */}
+        <fog attach="fog" args={["#02030a", 14, 52]} />
+
+        <Web
+          settings={settings}
+          locale={locale}
+          onSelect={onSelect ?? (() => {})}
+          targetRef={targetRef}
+          worldRef={targetWorldRef}
+        />
+
+        {centerRef && (
+          <CenterTargetRig centerRef={centerRef} worldRef={targetWorldRef} />
+        )}
+
+        {journey && <JourneyRig journey={journey} controls={controls} />}
+
+        <ScaleRig distance={settings.distance} enabled={!journey?.active} />
+
+        {/* Khai báo thẳng thao tác chạm thay vì dựa vào mặc định: một ngón xoay,
+            hai ngón vừa chụm để phóng to thu nhỏ vừa rê. Pan phải bật, nếu không
+            thì cử chỉ hai ngón mặc định (DOLLY_PAN) bị vô hiệu một nửa. */}
+        <OrbitControls
+          ref={controls}
+          makeDefault
+          /* Người dùng tự kéo/phóng giữa chuyến du hành thì tạm dừng
+             chuyến bay thay vì giành camera với rig. */
+          onStart={() => {
+            if (journey?.active && !journey.paused) journey.onUserDrag();
+          }}
+          enablePan
+          enableZoom
+          enableDamping
+          dampingFactor={0.06}
+          minDistance={2}
+          maxDistance={70}
+          zoomSpeed={0.8}
+          rotateSpeed={0.5}
+          panSpeed={0.7}
+          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

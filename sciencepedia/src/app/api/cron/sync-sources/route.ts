@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { checkCronSecret } from "@/lib/cron-secret";
 import { syncKnowledgeFeeds } from "@/lib/feed-sync";
 import { isRewriteConfigured } from "@/lib/rewrite";
 import { syncNewArticles } from "@/lib/vaca-sync";
@@ -48,16 +49,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const secret = process.env.CRON_SECRET;
+  const check = checkCronSecret(
+    request.headers.get("authorization"),
+    process.env.CRON_SECRET,
+  );
 
-  if (!secret) {
+  if (check === "missing-secret") {
     return Response.json(
       { error: "Chưa đặt CRON_SECRET nên không chạy đồng bộ" },
       { status: 503 },
     );
   }
 
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (check !== "ok") {
     return Response.json({ error: "Không được phép" }, { status: 401 });
   }
 

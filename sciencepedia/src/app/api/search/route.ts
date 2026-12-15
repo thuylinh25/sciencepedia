@@ -1,11 +1,12 @@
 import type { NextRequest } from "next/server";
 
 import { search } from "@/lib/search";
+import { parseArticleType, parseReadingBucket } from "@/lib/article-type";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-/** Tìm kiếm toàn văn — dùng bởi hộp tìm nhanh (⌘K) và trang /search. */
+/** Tìm kiếm toàn văn — dùng bởi ô tìm ở header và trang /search. */
 export async function GET(request: NextRequest) {
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -30,6 +31,8 @@ export async function GET(request: NextRequest) {
   const result = await search({
     query,
     categorySlug: params.get("category") ?? undefined,
+    articleType: parseArticleType(params.get("type")),
+    reading: parseReadingBucket(params.get("reading")),
     limit,
     offset: (page - 1) * limit,
     sort,

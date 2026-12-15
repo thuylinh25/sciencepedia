@@ -2,6 +2,7 @@
 
 import { Suspense, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -252,49 +253,51 @@ export function ModelScene({
   const [bounds, setBounds] = useState<PartBoundsMap>({});
 
   return (
-    <Canvas
-      camera={{
-        position: framing.camera.position,
-        fov: framing.camera.fov,
-        near: framing.camera.near,
-        far: framing.camera.far,
-      }}
-      dpr={[1, 2]}
-      gl={{ antialias: true }}
-      onPointerMissed={() => onSelect(null)}
-    >
-      <color attach="background" args={["#030817"]} />
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[4, 7, 3]} intensity={2.2} />
-      <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
-      <Suspense fallback={null}>
-        <PartModel
-          url={url}
-          partIds={partIds}
-          accentById={accentById}
-          selected={selected}
-          onSelect={onSelect}
-          onBounds={setBounds}
-          modelRotationY={modelRotationY}
+    <SceneErrorBoundary name="model-viewer">
+      <Canvas
+        camera={{
+          position: framing.camera.position,
+          fov: framing.camera.fov,
+          near: framing.camera.near,
+          far: framing.camera.far,
+        }}
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+        onPointerMissed={() => onSelect(null)}
+      >
+        <color attach="background" args={["#030817"]} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[4, 7, 3]} intensity={2.2} />
+        <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+        <Suspense fallback={null}>
+          <PartModel
+            url={url}
+            partIds={partIds}
+            accentById={accentById}
+            selected={selected}
+            onSelect={onSelect}
+            onBounds={setBounds}
+            modelRotationY={modelRotationY}
+          />
+        </Suspense>
+        <OrbitControls
+          ref={controls}
+          makeDefault
+          enableDamping
+          dampingFactor={0.08}
+          minDistance={framing.controls.minDistance}
+          maxDistance={framing.controls.maxDistance}
+          target={framing.controls.target}
         />
-      </Suspense>
-      <OrbitControls
-        ref={controls}
-        makeDefault
-        enableDamping
-        dampingFactor={0.08}
-        minDistance={framing.controls.minDistance}
-        maxDistance={framing.controls.maxDistance}
-        target={framing.controls.target}
-      />
-      <CameraRig
-        home={bounds.__all ?? null}
-        focus={selected ? (bounds[selected] ?? null) : null}
-        homeSignal={homeSignal}
-        spin={autoRotate && !selected}
-        controls={controls}
-        framing={framing}
-      />
-    </Canvas>
+        <CameraRig
+          home={bounds.__all ?? null}
+          focus={selected ? (bounds[selected] ?? null) : null}
+          homeSignal={homeSignal}
+          spin={autoRotate && !selected}
+          controls={controls}
+          framing={framing}
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

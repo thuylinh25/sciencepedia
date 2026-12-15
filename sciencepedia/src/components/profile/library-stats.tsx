@@ -9,7 +9,10 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { atLeast } from "@/lib/roles";
 import { formatMeasure } from "@/lib/utils";
-import { INTERACTIVE_TOOL_COUNT } from "@/lib/site-tools";
+import {
+  INTERACTIVE_TOOL_COUNT,
+  MODELS_VIEW_HREF,
+} from "@/lib/site-tools";
 import { CountUp } from "@/components/layout/count-up";
 
 type Stats = {
@@ -82,11 +85,10 @@ export function LibraryStats() {
   /* Mỗi thẻ dẫn tới trang LIỆT KÊ đúng thứ nó đang đếm. Một con số không bấm
      được thì chỉ là một con số; bấm được thì nó thành lối vào.
 
-     "Công cụ tương tác" dẫn về /models, và trang đó liệt kê đủ cả năm — ba mô
-     hình 3D cộng bản đồ bầu trời và hành trình thu phóng. Con số ở đây suy ra
-     từ `SITE_TOOLS`, còn trang kia dựng từ `MODEL_STEPS` + `EXPLORE_TOOLS`;
-     thêm công cụ mới thì phải chạm cả hai chỗ, nếu không con số và trang sẽ
-     lệch nhau. */
+     "Công cụ tương tác" dẫn về chế độ xem Thư viện mô hình của mục lục
+     duy nhất `/tools?view=models` (trang `/models` cũ đã gộp vào đó ở
+     P1-2), nơi liệt kê đủ mọi công cụ. Con số và trang đích cùng suy ra
+     từ registry `SITE_TOOLS` nên không lệch nhau khi thêm công cụ mới. */
   const figures = [
     {
       n: stats.articles,
@@ -100,7 +102,7 @@ export function LibraryStats() {
       label: t("statTools"),
       icon: Compass,
       tint: "#10b981",
-      href: "/models",
+      href: MODELS_VIEW_HREF,
     },
     {
       n: stats.categories,

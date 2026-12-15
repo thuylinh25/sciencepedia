@@ -6,6 +6,8 @@ import { buildMetadata } from "@/lib/seo";
 import { listArticles } from "@/server/queries";
 import { SectionHeading } from "@/components/section-heading";
 import { ArticleGrid } from "@/components/article/article-grid";
+import { ArticleFilters } from "@/components/article/article-filters";
+import { parseArticleType, parseReadingBucket } from "@/lib/article-type";
 import { Pagination } from "@/components/pagination";
 
 const PER_PAGE = 12;
@@ -36,12 +38,20 @@ export default async function ArticlesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ page?: string; sort?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    sort?: string;
+    type?: string;
+    reading?: string;
+  }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const { page: rawPage, sort } = await searchParams;
+  const { page: rawPage, sort, type: rawType, reading: rawReading } =
+    await searchParams;
+  const type = parseArticleType(rawType);
+  const reading = parseReadingBucket(rawReading);
 
   const t = await getTranslations("nav");
   const tHome = await getTranslations("home");
@@ -51,11 +61,14 @@ export default async function ArticlesPage({
     page: Math.max(1, Number(rawPage) || 1),
     perPage: PER_PAGE,
     sort: sort === "popular" ? "popular" : "newest",
+    articleType: type,
+    reading,
   });
 
   return (
     <div className="container-page page-pad">
       <SectionHeading as="h1" title={t("articles")} subtitle={tHome("latestSubtitle")} />
+      <ArticleFilters type={type} reading={reading} sort={sort} />
       <ArticleGrid articles={items} locale={locale as Locale} headingLevel={2} />
       <Pagination
         page={page}
@@ -63,7 +76,7 @@ export default async function ArticlesPage({
         perPage={PER_PAGE}
         itemsOnPage={items.length}
         basePath="/articles"
-        extraQuery={{ sort }}
+        extraQuery={{ sort, type, reading }}
         className="mt-14"
       />
     </div>

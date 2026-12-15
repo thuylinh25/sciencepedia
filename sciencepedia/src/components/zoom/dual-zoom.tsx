@@ -736,7 +736,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
                 onClick={() => switchMode(m)}
                 aria-pressed={mode === m}
                 className={cn(
-                  "min-h-9 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-colors",
+                  "max-lg:min-h-11 min-h-9 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-colors",
                   mode === m
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -762,7 +762,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
                 onClick={() => setSpeed(s)}
                 aria-pressed={speed === s}
                 className={cn(
-                  "min-h-9 min-w-11 rounded-full px-2 text-xs font-bold tabular-nums transition-colors",
+                  "max-lg:min-h-11 min-h-9 min-w-11 rounded-full px-2 text-xs font-bold tabular-nums transition-colors",
                   speed === s
                     ? "bg-amber-400 text-black"
                     : "text-muted-foreground hover:text-foreground",

@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 
 import { slugify } from "../src/lib/utils";
+import { GLOSSARY_LABELS } from "../src/lib/glossary-labels";
 
 /**
  * Đồng bộ `prisma/seed-data/glossary.json` sang bảng `GlossaryTerm`.
@@ -20,8 +21,12 @@ import { slugify } from "../src/lib/utils";
  * muốn file thắng thì phải nói thẳng bằng `--force`.
  *
  * Chỉ mục có `verdict: "PASS"` mới được ghi. File JSON là bản science-editor
- * đã duyệt, kèm nguồn cho từng mục — nguồn ở lại trong file (và git) chứ không
- * vào bảng, vì giao diện chưa hiện nguồn của định nghĩa.
+ * đã duyệt, kèm nguồn cho từng mục. Từ P3 (kiểm toán kiến trúc
+ * 2026-12-14) nguồn cũng được đồng bộ xuống bảng `GlossarySource` để
+ * truy vấn/hiện được như nguồn bài; file vẫn là nguồn biên tập duy
+ * nhất — lượt ghi thay toàn bộ nguồn của mục trong cùng transaction
+ * với lượt ghi mục đó, mục bị GIỮ NGUYÊN vì lệch nội dung thì nguồn
+ * cũng không đụng tới.
  *
  * Upsert chứ không xoá-rồi-tạo: bỏ một mục khỏi file KHÔNG xoá nó khỏi CSDL.
  * Gỡ định nghĩa đang hiện trên trang là quyết định biên tập, phải làm tay.
@@ -74,8 +79,16 @@ const entrySchema = z
     fullDef: z.string().nullable().optional(),
     fullDefEn: z.string().nullable().optional(),
     aliases: z.array(z.string()).default([]),
-    category: z.string().nullable().optional(),
-    sources: z.array(z.object({ title: z.string(), url: z.string().optional() }).passthrough()),
+    // Whitelist nhãn ngành (P2-2) — nhãn ngoài danh sách chặn seed ngay
+    // ở khâu đọc file, không để lọt vào CSDL rồi mới phát hiện ở UI.
+    category: z.enum(GLOSSARY_LABELS).nullable().optional(),
+    sources: z.array(
+      z.object({
+        title: z.string().min(1),
+        url: z.string().optional(),
+        publisher: z.string().optional(),
+      }),
+    ),
     verdict: z.enum(["PASS", "REVISE", "REJECT"]),
     /** Vai đã duyệt. Vắng = chưa ai ký, và đó là một trạng thái hợp lệ. */
     reviewedBy: z.string().min(1).optional(),
@@ -292,10 +305,26 @@ async function main() {
     );
 
     if (write) {
-      await prisma.glossaryTerm.upsert({
-        where: { slug: entry.slug },
-        create: { slug: entry.slug, ...data, ...review, ...entityLink },
-        update: { ...data, ...review, ...entityLink },
+      // Mục + nguồn trong MỘT transaction: ghi mục xong mà nguồn hỏng
+      // giữa chừng sẽ để lại định nghĩa mang nguồn của bản cũ — đúng
+      // dạng lệch lặng lẽ mà cơ chế GIỮ NGUYÊN ở trên đang chống.
+      await prisma.$transaction(async (tx) => {
+        const term = await tx.glossaryTerm.upsert({
+          where: { slug: entry.slug },
+          create: { slug: entry.slug, ...data, ...review, ...entityLink },
+          update: { ...data, ...review, ...entityLink },
+          select: { id: true },
+        });
+        await tx.glossarySource.deleteMany({ where: { termId: term.id } });
+        await tx.glossarySource.createMany({
+          data: entry.sources.map((source, index) => ({
+            termId: term.id,
+            title: source.title,
+            url: source.url ?? null,
+            publisher: source.publisher ?? null,
+            sortOrder: index,
+          })),
+        });
       });
     }
   }

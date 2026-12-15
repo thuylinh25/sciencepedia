@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -2212,176 +2213,178 @@ export function LabScene({
         ];
 
   return (
-    <Canvas
-      /* P2-7: demand khi cảnh thật sự tĩnh — reduced motion (không
-         tự xoay, morph đứng ở trạng thái cuối) hoặc chế độ Build
-         (không tự xoay; kéo/snap tự invalidate, xem BuildScene).
-         Các cảnh còn lại có hoạt cảnh liên tục nên always. */
-      frameloop={reducedMotion || stage.kind === "build" ? "demand" : "always"}
-      camera={{ position: [0, 0.7, 7.4], fov: 40 }}
-      dpr={[1, 2]}
-      gl={{ antialias: true, alpha: true }}
-      style={{ background: "transparent" }}
-    >
-      <InvalidateOnRender />
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[5, 6, 4]} intensity={1.6} />
-      <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
-      <ProgressDriver
-        progressRef={progressRef}
-        active={morphKey !== null}
-        loop={
-          stage.kind === "lesson-reaction" && stage.loop && !reducedMotion
-        }
-      />
-      <group ref={sceneGroupRef}>
-        {stage.kind === "lesson-atoms" && firstAtom && secondAtom && (
-          <group>
-            <AtomFigure
-              element={firstAtom}
-              position={atomPositions[0]}
-              highlightValence={stage.highlightValence}
-              showElectrons={showElectrons}
-              showLabel={showLabels}
-              reducedMotion={reducedMotion}
-            />
-            <AtomFigure
-              element={secondAtom}
-              position={atomPositions[1]}
-              highlightValence={stage.highlightValence}
-              showElectrons={showElectrons}
-              showLabel={showLabels}
-              reducedMotion={reducedMotion}
-            />
-          </group>
-        )}
-        {stage.kind === "lesson-bonding" && (
-          <LessonBondingScene
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-            reducedMotion={reducedMotion}
-          />
-        )}
-        {stage.kind === "lesson-molecule" && (
-          <LessonMoleculeScene
-            showLabels={showLabels}
-            hbondLabel={hbondLabel}
-            angleLabel={angleLabel}
-          />
-        )}
-        {morph && (
-          <MorphScene
-            {...morph}
-            progressRef={
-              stage.kind === "lesson-product" ? fullProgressRef : progressRef
-            }
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-          />
-        )}
-        {stage.kind === "idle" && <IdleAtoms counts={stage.counts} showLabels={showLabels} />}
-        {(sceneReactionId === "salt" || sceneReactionId === "magnesium") && (
-          <IonicLatticeScene
-            config={sceneReactionId === "salt" ? SALT_CONFIG : MGO_CONFIG}
-            progressRef={
-              stage.kind === "lesson-product" ? fullProgressRef : progressRef
-            }
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-            latticeCaption={
-              sceneReactionId === "salt" ? latticeCaption : mgoLatticeCaption
-            }
-          />
-        )}
-        {/* Chú thích trung thực dưới cảnh điện phân / kẽm + axit: Html
-            không có hình học nên điểm neo đã cộng vào extraFitPoints. */}
-        {(sceneReactionId === "electrolysis" ||
-          sceneReactionId === "zinc-acid") && (
-          <Html
-            position={[0, -1.9, 0]}
-            center
-            zIndexRange={[10, 0]}
-            style={{ pointerEvents: "none" }}
-          >
-            <span
-              style={{
-                color:
-                  sceneReactionId === "electrolysis" ? "#A5F3FC" : "#FDE68A",
-                fontSize: 12,
-                whiteSpace: "nowrap",
-                background: "rgba(4,8,20,.75)",
-                padding: "4px 10px",
-                borderRadius: 999,
-              }}
-            >
-              {sceneReactionId === "electrolysis"
-                ? electrolysisCaption
-                : zincCaption}
-            </span>
-          </Html>
-        )}
-        {sceneReactionId === "rust" && (
-          <RustScene
-            progressRef={
-              stage.kind === "lesson-product" ? fullProgressRef : progressRef
-            }
-            showLabels={showLabels}
-            rustCaption={rustCaption}
-          />
-        )}
-        {stage.kind === "lesson-product" &&
-          stage.reactionId === "carbon-dioxide" && (
-            <CO2ProductScene showLabels={showLabels} angleLabel={co2AngleLabel} />
+    <SceneErrorBoundary name="reaction-lab">
+      <Canvas
+        /* P2-7: demand khi cảnh thật sự tĩnh — reduced motion (không
+           tự xoay, morph đứng ở trạng thái cuối) hoặc chế độ Build
+           (không tự xoay; kéo/snap tự invalidate, xem BuildScene).
+           Các cảnh còn lại có hoạt cảnh liên tục nên always. */
+        frameloop={reducedMotion || stage.kind === "build" ? "demand" : "always"}
+        camera={{ position: [0, 0.7, 7.4], fov: 40 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true, alpha: true }}
+        style={{ background: "transparent" }}
+      >
+        <InvalidateOnRender />
+        <ambientLight intensity={0.75} />
+        <directionalLight position={[5, 6, 4]} intensity={1.6} />
+        <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
+        <ProgressDriver
+          progressRef={progressRef}
+          active={morphKey !== null}
+          loop={
+            stage.kind === "lesson-reaction" && stage.loop && !reducedMotion
+          }
+        />
+        <group ref={sceneGroupRef}>
+          {stage.kind === "lesson-atoms" && firstAtom && secondAtom && (
+            <group>
+              <AtomFigure
+                element={firstAtom}
+                position={atomPositions[0]}
+                highlightValence={stage.highlightValence}
+                showElectrons={showElectrons}
+                showLabel={showLabels}
+                reducedMotion={reducedMotion}
+              />
+              <AtomFigure
+                element={secondAtom}
+                position={atomPositions[1]}
+                highlightValence={stage.highlightValence}
+                showElectrons={showElectrons}
+                showLabel={showLabels}
+                reducedMotion={reducedMotion}
+              />
+            </group>
           )}
-        {stage.kind === "lesson-product" && stage.reactionId === "ammonia" && (
-          <NH3ProductScene
-            showElectrons={showElectrons}
-            showLabels={showLabels}
-            angleLabel={nh3AngleLabel}
-            lonePairLabel={lonePairLabel}
-          />
-        )}
-        {stage.kind === "lesson-product" &&
-          stage.reactionId === "methane-combustion" && (
-            <MethaneStructureScene
+          {stage.kind === "lesson-bonding" && (
+            <LessonBondingScene
+              showElectrons={showElectrons}
               showLabels={showLabels}
-              angleLabel={ch4AngleLabel}
+              reducedMotion={reducedMotion}
             />
           )}
-        {stage.kind === "build" && (
-          <BuildScene
-            atoms={stage.atoms}
-            bonds={stage.bonds}
-            selectedId={stage.selectedId}
-            refusedId={stage.refusedId}
-            completed={stage.completed}
-            badges={stage.badges}
-            showLabels={showLabels}
-            onAtomTap={onBuildAtomTap ?? (() => {})}
-            onAtomMove={onBuildAtomMove ?? (() => {})}
-          />
-        )}
-      </group>
-      <SceneFitRig
-        sceneRef={sceneGroupRef}
-        controlsRef={controlsRef}
-        fitKey={fitKey}
-        isMorph={isMorphStage}
-        progressRef={progressRef}
-        resetSignal={resetSignal}
-        extraPoints={extraFitPoints}
-        pathBox={pathBox}
-      />
-      <OrbitControls
-        ref={controlsRef}
-        enablePan={false}
-        minDistance={4}
-        maxDistance={11}
-        autoRotate={!reducedMotion && stage.kind !== "build"}
-        autoRotateSpeed={0.55}
-        makeDefault
-      />
-    </Canvas>
+          {stage.kind === "lesson-molecule" && (
+            <LessonMoleculeScene
+              showLabels={showLabels}
+              hbondLabel={hbondLabel}
+              angleLabel={angleLabel}
+            />
+          )}
+          {morph && (
+            <MorphScene
+              {...morph}
+              progressRef={
+                stage.kind === "lesson-product" ? fullProgressRef : progressRef
+              }
+              showElectrons={showElectrons}
+              showLabels={showLabels}
+            />
+          )}
+          {stage.kind === "idle" && <IdleAtoms counts={stage.counts} showLabels={showLabels} />}
+          {(sceneReactionId === "salt" || sceneReactionId === "magnesium") && (
+            <IonicLatticeScene
+              config={sceneReactionId === "salt" ? SALT_CONFIG : MGO_CONFIG}
+              progressRef={
+                stage.kind === "lesson-product" ? fullProgressRef : progressRef
+              }
+              showElectrons={showElectrons}
+              showLabels={showLabels}
+              latticeCaption={
+                sceneReactionId === "salt" ? latticeCaption : mgoLatticeCaption
+              }
+            />
+          )}
+          {/* Chú thích trung thực dưới cảnh điện phân / kẽm + axit: Html
+              không có hình học nên điểm neo đã cộng vào extraFitPoints. */}
+          {(sceneReactionId === "electrolysis" ||
+            sceneReactionId === "zinc-acid") && (
+            <Html
+              position={[0, -1.9, 0]}
+              center
+              zIndexRange={[10, 0]}
+              style={{ pointerEvents: "none" }}
+            >
+              <span
+                style={{
+                  color:
+                    sceneReactionId === "electrolysis" ? "#A5F3FC" : "#FDE68A",
+                  fontSize: 12,
+                  whiteSpace: "nowrap",
+                  background: "rgba(4,8,20,.75)",
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                }}
+              >
+                {sceneReactionId === "electrolysis"
+                  ? electrolysisCaption
+                  : zincCaption}
+              </span>
+            </Html>
+          )}
+          {sceneReactionId === "rust" && (
+            <RustScene
+              progressRef={
+                stage.kind === "lesson-product" ? fullProgressRef : progressRef
+              }
+              showLabels={showLabels}
+              rustCaption={rustCaption}
+            />
+          )}
+          {stage.kind === "lesson-product" &&
+            stage.reactionId === "carbon-dioxide" && (
+              <CO2ProductScene showLabels={showLabels} angleLabel={co2AngleLabel} />
+            )}
+          {stage.kind === "lesson-product" && stage.reactionId === "ammonia" && (
+            <NH3ProductScene
+              showElectrons={showElectrons}
+              showLabels={showLabels}
+              angleLabel={nh3AngleLabel}
+              lonePairLabel={lonePairLabel}
+            />
+          )}
+          {stage.kind === "lesson-product" &&
+            stage.reactionId === "methane-combustion" && (
+              <MethaneStructureScene
+                showLabels={showLabels}
+                angleLabel={ch4AngleLabel}
+              />
+            )}
+          {stage.kind === "build" && (
+            <BuildScene
+              atoms={stage.atoms}
+              bonds={stage.bonds}
+              selectedId={stage.selectedId}
+              refusedId={stage.refusedId}
+              completed={stage.completed}
+              badges={stage.badges}
+              showLabels={showLabels}
+              onAtomTap={onBuildAtomTap ?? (() => {})}
+              onAtomMove={onBuildAtomMove ?? (() => {})}
+            />
+          )}
+        </group>
+        <SceneFitRig
+          sceneRef={sceneGroupRef}
+          controlsRef={controlsRef}
+          fitKey={fitKey}
+          isMorph={isMorphStage}
+          progressRef={progressRef}
+          resetSignal={resetSignal}
+          extraPoints={extraFitPoints}
+          pathBox={pathBox}
+        />
+        <OrbitControls
+          ref={controlsRef}
+          enablePan={false}
+          minDistance={4}
+          maxDistance={11}
+          autoRotate={!reducedMotion && stage.kind !== "build"}
+          autoRotateSpeed={0.55}
+          makeDefault
+        />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }
 

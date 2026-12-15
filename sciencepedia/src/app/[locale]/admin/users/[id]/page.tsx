@@ -178,7 +178,7 @@ export default async function AdminUserActivityPage({
             href={key === "all" ? basePath : `${basePath}?type=${key}`}
             aria-current={filter === key ? "page" : undefined}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm transition-colors",
+              "max-lg:min-h-11 rounded-full border px-3 py-1.5 text-sm transition-colors",
               filter === key
                 ? "border-primary bg-primary text-primary-foreground"
                 : "hover:bg-muted",

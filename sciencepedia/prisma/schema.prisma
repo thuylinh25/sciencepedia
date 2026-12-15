@@ -9,19 +9,19 @@ datasource db {
 }
 
 model User {
-  id               String            @id @default(cuid())
+  id               String             @id @default(cuid())
   name             String?
-  email            String            @unique
+  email            String             @unique
   emailVerified    DateTime?
   image            String?
   passwordHash     String?
   bio              String?
-  role             Role              @default(USER)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  role             Role               @default(USER)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
   accounts         Account[]
-  articles         Article[]         @relation("ArticleAuthor")
-  reviewedArticles Article[]         @relation("ArticleReviewer")
+  articles         Article[]          @relation("ArticleAuthor")
+  reviewedArticles Article[]          @relation("ArticleReviewer")
   bookmarks        Bookmark[]
   chats            ChatSession[]
   comments         Comment[]
@@ -218,6 +218,12 @@ model Article {
   /// Ảnh dùng riêng cho og:image nếu khác cover
   ogImage            String?
   status             ArticleStatus            @default(DRAFT)
+  /// Loại bài (P2-2): khái niệm/hồ sơ/hiện tượng/phương pháp/tin sự kiện.
+  /// Mặc định CONCEPT cho bài chưa được biên tập phân loại — migration
+  /// 20261214190000_article_type thêm cột kèm DEFAULT nên bài cũ không
+  /// cần backfill mới đọc được; phân loại lại là việc biên tập qua form
+  /// admin, không suy đoán hàng loạt trong migration.
+  articleType        ArticleType              @default(CONCEPT)
   featured           Boolean                  @default(false)
   readingTime        Int                      @default(1)
   views              Int                      @default(0)
@@ -279,6 +285,7 @@ model Article {
 
   @@index([searchVector], type: Gin)
   @@index([status, publishedAt])
+  @@index([status, articleType])
   @@index([categoryId])
   @@index([authorId])
   @@index([featured])
@@ -332,12 +339,31 @@ model Source {
   @@index([articleId])
 }
 
-/// Lịch sử phiên bản của bài viết
+/// Lịch sử phiên bản của bài viết.
+///
+/// Từ P3 (kiểm toán kiến trúc 2026-12-14) một hàng Revision chụp ĐỦ
+/// song ngữ + nguồn: `titleEn`/`summary`/`summaryEn`/`contentEn` và
+/// `sources` (mảng JSON nguyên trạng các hàng `Source` tại thời điểm
+/// chụp — ảnh chụp bất biến, không truy vấn quan hệ, nên JSON đúng hơn
+/// một bảng nối). Trước đó chỉ chụp `title`+`content` VI, và bản EN đã
+/// từng phải cứu bằng file salvage ngoài CSDL — đó là bằng chứng hệ quả
+/// thật của việc chụp một phần.
+///
+/// Cột mới đều NULLABLE và không backfill: hàng cũ không có các trường
+/// ấy nghĩa là "lượt chụp đó không ghi", không phải "bản EN trống".
+/// Điền số 0/chuỗi rỗng vào lịch sử là viết lại lịch sử.
 model Revision {
   id        String   @id @default(cuid())
   articleId String
   title     String
+  titleEn   String?
+  summary   String?
+  summaryEn String?
   content   String
+  contentEn String?
+  /// Ảnh chụp nguồn: [{ title, url, publisher, year, tier, doi,
+  /// accessedAt, retractedAt }] tại thời điểm chụp.
+  sources   Json?
   note      String?
   editorId  String?
   createdAt DateTime @default(now())
@@ -469,10 +495,10 @@ model Entity {
 /// Giải thích do AI sinh ra KHÔNG được ghi vào đây — xem
 /// `src/app/api/glossary/[slug]/explain/route.ts`.
 model GlossaryTerm {
-  id           String    @id @default(cuid())
+  id           String           @id @default(cuid())
   /// Khoá tra cứu: `slugify` của chữ trong `[[...]]`. "Động lượng góc" →
   /// "dong-luong-goc".
-  slug         String    @unique
+  slug         String           @unique
   term         String
   termEn       String?
   /// 2–3 câu. Hiện trong tooltip, nên dài hơn thì tooltip che mất bài.
@@ -485,7 +511,7 @@ model GlossaryTerm {
   fullDefEn    String?
   /// Cách gọi khác, lưu ở DẠNG SLUG ("spin", "momen-dong-luong") để khớp thẳng
   /// với khoá sinh từ `[[...]]` mà không phải chuẩn hoá lúc truy vấn.
-  aliases      String[]  @default([])
+  aliases      String[]         @default([])
   /// Nhãn NGÀNH, chữ tự do — KHÔNG phải tham chiếu tới bảng `Category`.
   ///
   /// Hai thứ này phân loại theo hai trục khác nhau và cố ý không trùng nhau:
@@ -530,14 +556,43 @@ model GlossaryTerm {
   /// với ghi công ảnh sai. Ô trống nói đúng sự thật: chưa ai ký mục này.
   reviewedById String?
   reviewedAt   DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  entity       Entity?   @relation(fields: [entityId], references: [id], onDelete: SetNull)
-  reviewedBy   User?     @relation(fields: [reviewedById], references: [id])
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  entity       Entity?          @relation(fields: [entityId], references: [id], onDelete: SetNull)
+  reviewedBy   User?            @relation(fields: [reviewedById], references: [id])
+  sources      GlossarySource[]
 
   @@index([aliases], type: Gin)
   @@index([entityId])
   @@index([reviewedById])
+}
+
+/// Nguồn của một mục từ điển thuật ngữ (kiểm toán kiến trúc
+/// 2026-12-14, P3). Trước đây nguồn chỉ nằm trong
+/// `prisma/seed-data/glossary.json` — không truy vấn được như nguồn
+/// bài, và giao diện không hiện được nguồn của định nghĩa dù gate
+/// accuracy đòi mỗi mục tối thiểu 2 nguồn.
+///
+/// File JSON vẫn là nguồn biên tập: `scripts/seed-glossary.ts` đồng bộ
+/// xuống bảng này (thay toàn bộ nguồn của mục trong cùng transaction
+/// với lượt ghi mục đó). Bảng này là bản truy vấn được của file, không
+/// phải một nơi sửa tay thứ hai — `/admin/glossary` chưa có ô nguồn.
+///
+/// Trường khớp đúng dữ liệu thật trong file (title/publisher/url) cộng
+/// `sortOrder` giữ thứ tự biên tập đã xếp. Không thêm tier/doi/year
+/// cho "đủ bộ" như `Source`: cột không ai điền là schema chết (P2-5
+/// vừa dọn một đợt); khi nào nguồn glossary có DOI thật thì thêm lúc đó.
+model GlossarySource {
+  id        String       @id @default(cuid())
+  termId    String
+  title     String
+  url       String?
+  publisher String?
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  term      GlossaryTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@index([termId, sortOrder])
 }
 
 model Relationship {
@@ -623,6 +678,16 @@ enum ArticleStatus {
   REVIEW
   PUBLISHED
   ARCHIVED
+}
+
+/// Loại bài (kiểm toán kiến trúc 2026-12-14, P2-2). Slug URL chữ thường
+/// tương ứng nằm ở src/lib/article-type.ts — hai nơi phải khớp nhau.
+enum ArticleType {
+  CONCEPT
+  PROFILE
+  PHENOMENON
+  METHOD
+  NEWS
 }
 
 enum EntityType {

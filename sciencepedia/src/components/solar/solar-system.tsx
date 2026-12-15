@@ -32,6 +32,7 @@ import {
   SceneLoadOverlay,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
+import { useObjectListbox } from "@/components/tools/object-listbox";
 import { cn } from "@/lib/utils";
 import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
@@ -166,6 +167,13 @@ export function SolarSystem({
     [selectedId],
   );
 
+  // Chọn thiên thể bằng bàn phím (audit P2-6): danh sách nhanh bên phải
+  // là listbox — một điểm dừng Tab, mũi tên di chuyển, Enter mở.
+  const planetListbox = useObjectListbox({
+    count: PLANETS.length,
+    selectedIndex: PLANETS.findIndex((planet) => planet.id === selectedId),
+  });
+
   const update = <K extends keyof SceneSettings>(
     key: K,
     value: SceneSettings[K],
@@ -270,13 +278,18 @@ export function SolarSystem({
 
         {/* Danh sách chọn nhanh hành tinh — dời xuống dưới nút toàn
             màn hình (top 60px) để hai thứ không bao giờ đè nhau. */}
-        <div className="absolute top-[3.75rem] right-4 hidden max-w-[9rem] flex-col gap-1 lg:flex">
-          {PLANETS.map((planet) => (
+        <div
+          {...planetListbox.containerProps}
+          aria-label={t("objectListLabel")}
+          className="absolute top-[3.75rem] right-4 hidden max-w-[9rem] flex-col gap-1 lg:flex"
+        >
+          {PLANETS.map((planet, index) => (
             <button
               key={planet.id}
               type="button"
+              {...planetListbox.getItemProps(index, selectedId === planet.id)}
               onClick={() => setSelectedId(planet.id)}
-              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-medium transition-colors ${
+              className={`max-lg:min-h-11 flex items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                 selectedId === planet.id
                   ? "bg-white/20 text-white"
                   : "text-white/70 hover:bg-white/10 hover:text-white"

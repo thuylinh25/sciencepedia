@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { checkCronSecret } from "@/lib/cron-secret";
 import { prisma } from "@/lib/prisma";
 import { isMailConfigured, sendMail } from "@/lib/mail";
 import {
@@ -32,14 +33,17 @@ export const maxDuration = 60;
  * NOT_READY thay vì để cron đỏ mỗi ngày vì một việc đã biết trước.
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) {
+  const check = checkCronSecret(
+    request.headers.get("authorization"),
+    process.env.CRON_SECRET,
+  );
+  if (check === "missing-secret") {
     return Response.json(
       { error: "Chưa đặt CRON_SECRET nên không gửi nhắc" },
       { status: 503 },
     );
   }
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (check !== "ok") {
     return Response.json({ error: "Không được phép" }, { status: 401 });
   }
 

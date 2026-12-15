@@ -23,6 +23,7 @@ import { classifyZoomSwipe } from "@/lib/zoom-swipe";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StageFrame } from "@/components/immersive/stage-frame";
+import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { WarpTransition } from "@/components/zoom/warp-transition";
 import type {
   ZoomTargetPoint,
@@ -73,18 +74,6 @@ function PowerOfTen({ exp }: { exp: number }) {
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
 }
 
 /** Tâm khung — đích dự phòng khi không nhắm được đích thật (đích ra khỏi
@@ -357,7 +346,9 @@ export function ZoomJourney() {
   const tSolar = useTranslations("solar");
   const locale = useLocale();
 
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  /* Cổng WebGL lấy từ shell kit (trước đây hành trình tự chép hàm kiểm
+   * tra riêng — audit P1-6 gom về một chỗ như các sân khấu khác). */
+  const webgl = useWebGLSupport();
   const [index, setIndex] = useState(0);
   const [outgoing, setOutgoing] = useState<{
     id: string;
@@ -439,7 +430,6 @@ export function ZoomJourney() {
   const shipTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    setWebgl(supportsWebGL());
     setReducedMotion(prefersReducedMotion());
   }, []);
   useEffect(

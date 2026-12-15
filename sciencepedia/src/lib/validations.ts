@@ -3,6 +3,7 @@ import { z } from "zod";
 import { findDraftArtifacts } from "./draft-artifacts";
 import { parseSketchfabId } from "./sketchfab";
 import { isAllowedImageUrl } from "./utils";
+import { GLOSSARY_LABELS } from "./glossary-labels";
 
 /** Chặn lúc lưu, cả bản nháp: không có trạng thái nào mà dấu này hợp lệ. */
 function noDraftArtifacts(text: string, ctx: z.RefinementCtx) {
@@ -139,6 +140,11 @@ export const articleSchema = z.object({
   // đầu ra của Zod lệch nhau, và zodResolver sẽ báo lỗi kiểu với useForm.
   // Giá trị mặc định được đặt ở defaultValues của form.
   tagIds: z.array(z.string()),
+  /* Loại bài (P2-2), dạng enum CSDL. Optional để khách API cũ không vỡ;
+     form luôn gửi, server coi thiếu là CONCEPT. */
+  articleType: z
+    .enum(["CONCEPT", "PROFILE", "PHENOMENON", "METHOD", "NEWS"])
+    .optional(),
   status: z.enum(["DRAFT", "REVIEW", "PUBLISHED", "ARCHIVED"]),
   featured: z.boolean(),
   seoTitle: z.string().max(70).optional().or(z.literal("")),
@@ -192,7 +198,9 @@ export const glossaryTermSchema = z.object({
   fullDef: z.string().max(4000).optional().or(z.literal("")),
   fullDefEn: z.string().max(4000).optional().or(z.literal("")),
   aliases: z.string().max(300).optional().or(z.literal("")),
-  category: z.string().max(60).optional().or(z.literal("")),
+  /* Nhãn ngành phải nằm trong whitelist (P2-2) — chữ tự do sinh biến
+     thể cùng một ngành. Thêm nhãn mới: sửa src/lib/glossary-labels.ts. */
+  category: z.enum(GLOSSARY_LABELS).optional().or(z.literal("")),
   image: imageUrl,
   imageCredit: z.string().max(300).optional().or(z.literal("")),
 });

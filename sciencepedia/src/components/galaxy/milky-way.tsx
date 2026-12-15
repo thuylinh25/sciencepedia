@@ -38,6 +38,7 @@ import {
 } from "@/components/immersive/immersive-chrome";
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
+import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import { useWebGLSupport } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -79,7 +80,8 @@ export function MilkyWay() {
    * riêng). Khối báo lỗi bên dưới vẫn là của riêng trang vì nó THAY cả
    * bố cục (trang rút còn một thẻ báo lỗi, không còn sân khấu lẫn thanh
    * điều khiển), khác trường hợp sân khấu vẫn đứng và chỉ cảnh bị thay
-   * của `WebGLGate` — cùng cách Hệ Mặt Trời đã di trú. */
+   * của `WebGLGate`. Hệ Mặt Trời cũng giữ khối báo lỗi riêng theo đúng
+   * cách này (cùng lấy `useWebGLSupport` từ shell kit). */
   const webgl = useWebGLSupport();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /**
@@ -280,6 +282,21 @@ export function MilkyWay() {
               <Maximize className="size-4" />
             )}
           </Button>
+
+          {/* Chọn cấu trúc bằng bàn phím (audit P2-6): đối tượng Ngân Hà
+              trước đây chỉ bấm được trên canvas. Bảng listbox này hiện
+              khi Tab tới — mũi tên di chuyển, Enter mở thẻ thông tin
+              như bấm trên cảnh. */}
+          <ObjectListboxPanel
+            label={t("objectListLabel")}
+            items={[...GALAXY_FEATURES, ...GALAXY_OBJECTS].map((item) => ({
+              id: item.id,
+              label: locale === "en" ? item.nameEn : item.name,
+              color: item.color,
+            }))}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
 
           {/* ------------------------------------------------ Bảng số liệu
             Ẩn trên màn hình hẹp: ở đó nó che mất chính mô hình. */}

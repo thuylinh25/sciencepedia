@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { slugify } from "@/lib/utils";
 import { glossaryTermSchema, type GlossaryTermInput } from "@/lib/validations";
+import { GLOSSARY_LABELS, isGlossaryLabel } from "@/lib/glossary-labels";
 import {
   createGlossaryTerm,
   deleteGlossaryTerm,
@@ -116,7 +117,9 @@ export function GlossaryManager({ terms }: { terms: GlossaryRow[] }) {
       fullDef: row.fullDef ?? "",
       fullDefEn: row.fullDefEn ?? "",
       aliases: row.aliases.join(", "),
-      category: row.category ?? "",
+      // Nhãn cũ ngoài whitelist (nếu CSDL còn) về trống để biên tập
+      // chọn lại, thay vì form kẹt không lưu được.
+      category: isGlossaryLabel(row.category) ? row.category : "",
       image: row.image ?? "",
       imageCredit: row.imageCredit ?? "",
     });
@@ -350,7 +353,25 @@ export function GlossaryManager({ terms }: { terms: GlossaryRow[] }) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="g-category">{tg("category")}</Label>
-                <Input id="g-category" placeholder="Vật lý" {...register("category")} />
+                {/* Whitelist nhãn ngành (P2-2): chọn từ danh sách thay vì
+                    gõ tự do sinh biến thể. Thêm nhãn: glossary-labels.ts. */}
+                <select
+                  id="g-category"
+                  className="flex h-9 max-lg:min-h-11 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  {...register("category")}
+                >
+                  <option value="">—</option>
+                  {GLOSSARY_LABELS.map((label) => (
+                    <option key={label} value={label}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                {errors.category && (
+                  <p className="text-xs text-destructive">
+                    {errors.category.message}
+                  </p>
+                )}
               </div>
             </div>
 

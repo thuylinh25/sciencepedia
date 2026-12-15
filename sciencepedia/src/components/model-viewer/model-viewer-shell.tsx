@@ -155,7 +155,7 @@ export function ModelStageFrame({
         <div className="rounded-2xl border border-white/10 bg-[#0f172a]/55 px-3.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
           <Link
             href={backHref}
-            className="inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
+            className="max-lg:min-h-11 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
           >
             <ArrowLeft className="size-3.5" aria-hidden />
             {backLabel}

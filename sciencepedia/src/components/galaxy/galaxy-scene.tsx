@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { Html, OrbitControls, Stars } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -282,7 +283,7 @@ function Galaxy({
                 onPointerOver={() => (document.body.style.cursor = "pointer")}
                 onPointerOut={() => (document.body.style.cursor = "auto")}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
+                  "max-lg:min-h-11 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
                   isSun
                     ? "border-yellow-300/70 bg-yellow-300/20 hover:border-yellow-200"
                     : "border-white/25 bg-black/70 hover:border-white/70",
@@ -843,82 +844,84 @@ export function GalaxyScene({
   const targetWorldRef = useRef<THREE.Vector3 | null>(null);
 
   return (
-    <Canvas
-      /**
-       * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
-       *
-       * Hành trình thu phóng đặt `transform: scale` lên đúng div bọc canvas để
-       * hoà mờ giữa hai cấp. getBoundingClientRect() tính cả transform, nên lúc
-       * mount canvas đo được kích thước đã bị thu nhỏ rồi giữ nguyên cỡ đó —
-       * kết quả là cảnh 3D nằm gọn ở góc trên trái, chừa hai dải đen. offsetSize
-       * đọc kích thước bố cục thật, không bị transform làm sai.
-       */
-      resize={{ offsetSize: true }}
-      camera={{ position: [0, 13, 16], fov: 45 }}
-      dpr={lowPower ? [1, 1.25] : [1, 2]}
-      gl={{
-        antialias: true,
-        alpha: transparent,
-        powerPreference: "high-performance",
-        toneMapping: THREE.ACESFilmicToneMapping,
-      }}
-      onPointerMissed={() => onSelect(null)}
-    >
-      {!transparent && <color attach="background" args={["#03050c"]} />}
+    <SceneErrorBoundary name="milky-way">
+      <Canvas
+        /**
+         * Đo khung bằng offsetWidth/offsetHeight thay vì getBoundingClientRect().
+         *
+         * Hành trình thu phóng đặt `transform: scale` lên đúng div bọc canvas để
+         * hoà mờ giữa hai cấp. getBoundingClientRect() tính cả transform, nên lúc
+         * mount canvas đo được kích thước đã bị thu nhỏ rồi giữ nguyên cỡ đó —
+         * kết quả là cảnh 3D nằm gọn ở góc trên trái, chừa hai dải đen. offsetSize
+         * đọc kích thước bố cục thật, không bị transform làm sai.
+         */
+        resize={{ offsetSize: true }}
+        camera={{ position: [0, 13, 16], fov: 45 }}
+        dpr={lowPower ? [1, 1.25] : [1, 2]}
+        gl={{
+          antialias: true,
+          alpha: transparent,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+        }}
+        onPointerMissed={() => onSelect(null)}
+      >
+        {!transparent && <color attach="background" args={["#03050c"]} />}
 
-      {/* Nền sao xa, cho cảm giác chiều sâu — giống trang Hệ Mặt Trời */}
-      <Stars
-        radius={90}
-        depth={60}
-        count={lowPower ? 1200 : 2600}
-        factor={3}
-        saturation={0}
-        fade
-        speed={0.2}
-      />
-
-      <Galaxy
-        settings={settings}
-        onSelect={onSelect}
-        locale={locale}
-        lowPower={lowPower}
-        targetRef={targetRef}
-        worldRef={targetWorldRef}
-      />
-
-      {centerRef && (
-        <CenterTargetRig centerRef={centerRef} worldRef={targetWorldRef} />
-      )}
-
-      {/* Tour giành quyền điều khiển camera; CameraRig nhường lại khi tour bật */}
-      {settings.tour ? (
-        <TourRig
-          active
-          controls={controls}
-          onStep={onTourStep}
-          onEnd={onTourEnd}
+        {/* Nền sao xa, cho cảm giác chiều sâu — giống trang Hệ Mặt Trời */}
+        <Stars
+          radius={90}
+          depth={60}
+          count={lowPower ? 1200 : 2600}
+          factor={3}
+          saturation={0}
+          fade
+          speed={0.2}
         />
-      ) : (
-        <CameraRig view={settings.view} controls={controls} />
-      )}
 
-      {/* Rê được bằng chuột phải hoặc hai ngón: không có nó thì thiên hà luôn
-          nằm giữa khung và người xem không bao giờ bay vào trong đĩa được. */}
-      {interactive && (
-        <OrbitControls
-          ref={controls}
-          makeDefault
-          enablePan
-          enableDamping
-          dampingFactor={0.06}
-          minDistance={1.5}
-          maxDistance={60}
-          zoomSpeed={0.8}
-          rotateSpeed={0.55}
-          panSpeed={0.7}
-          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+        <Galaxy
+          settings={settings}
+          onSelect={onSelect}
+          locale={locale}
+          lowPower={lowPower}
+          targetRef={targetRef}
+          worldRef={targetWorldRef}
         />
-      )}
-    </Canvas>
+
+        {centerRef && (
+          <CenterTargetRig centerRef={centerRef} worldRef={targetWorldRef} />
+        )}
+
+        {/* Tour giành quyền điều khiển camera; CameraRig nhường lại khi tour bật */}
+        {settings.tour ? (
+          <TourRig
+            active
+            controls={controls}
+            onStep={onTourStep}
+            onEnd={onTourEnd}
+          />
+        ) : (
+          <CameraRig view={settings.view} controls={controls} />
+        )}
+
+        {/* Rê được bằng chuột phải hoặc hai ngón: không có nó thì thiên hà luôn
+            nằm giữa khung và người xem không bao giờ bay vào trong đĩa được. */}
+        {interactive && (
+          <OrbitControls
+            ref={controls}
+            makeDefault
+            enablePan
+            enableDamping
+            dampingFactor={0.06}
+            minDistance={1.5}
+            maxDistance={60}
+            zoomSpeed={0.8}
+            rotateSpeed={0.55}
+            panSpeed={0.7}
+            touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+          />
+        )}
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

@@ -69,7 +69,7 @@ export function AtomViewer({ element }: { element: ChemElement }) {
               onClick={() => setMode(m)}
               aria-pressed={mode === m}
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                "max-lg:min-h-11 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                 mode === m
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",

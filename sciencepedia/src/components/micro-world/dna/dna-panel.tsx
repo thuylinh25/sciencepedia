@@ -68,7 +68,7 @@ export function DnaPanel({
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
+              "max-lg:min-h-11 shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
               tab === id
                 ? "bg-foreground text-background"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -249,7 +249,7 @@ export function DnaPanel({
                             aria-label={`${txt(DNA_UI.pair)} ${pairIndex}: ${letter}`}
                             onClick={() => onFocus({ kind: "pair", index: pairIndex })}
                             className={cn(
-                              "grid size-8 shrink-0 place-items-center rounded-lg border text-sm font-bold transition-all",
+                              "max-lg:min-h-11 max-lg:min-w-11 grid size-8 shrink-0 place-items-center rounded-lg border text-sm font-bold transition-all",
                               active
                                 ? "scale-110 border-white text-slate-950"
                                 : "border-white/10 text-slate-950/90 hover:scale-105",

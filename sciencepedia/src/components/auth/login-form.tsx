@@ -359,7 +359,7 @@ export function LoginForm({
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="inline-flex min-h-10 items-center text-xs font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-primary-strong hover:underline"
+              className="max-lg:min-h-11 inline-flex min-h-10 items-center text-xs font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-primary-strong hover:underline"
             >
               {t("forgotLink")}
             </Link>

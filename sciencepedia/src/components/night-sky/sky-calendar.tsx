@@ -127,7 +127,7 @@ export function SkyCalendar({
             type="button"
             aria-label={t("calendarPrevMonth")}
             onClick={() => shiftMonth(-1)}
-            className="grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -135,7 +135,7 @@ export function SkyCalendar({
             type="button"
             aria-label={t("calendarNextMonth")}
             onClick={() => shiftMonth(1)}
-            className="grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 grid size-7 place-items-center rounded-lg bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -214,12 +214,12 @@ export function SkyCalendar({
             const match = /^(\d{2}):(\d{2})/.exec(event.target.value);
             if (match) onPickTime(Number(match[1]), Number(match[2]));
           }}
-          className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-slate-100 [color-scheme:dark]"
+          className="max-lg:min-h-11 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-semibold text-slate-100 [color-scheme:dark]"
         />
         <button
           type="button"
           onClick={onNow}
-          className="ml-auto rounded-lg bg-[#FFD84D] px-3 py-1.5 text-[13px] font-bold text-[#1a1405] transition-colors hover:bg-[#ffe27a]"
+          className="max-lg:min-h-11 ml-auto rounded-lg bg-[#FFD84D] px-3 py-1.5 text-[13px] font-bold text-[#1a1405] transition-colors hover:bg-[#ffe27a]"
         >
           {t("now")}
         </button>

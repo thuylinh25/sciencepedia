@@ -129,7 +129,7 @@ export function PeriodicGrid({
             <a
               key={category}
               href={`#pt-cat-${category}`}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/85"
+              className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/85"
             >
               <span
                 aria-hidden

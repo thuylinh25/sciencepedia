@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { ASSET_BASE_URL } from "@/lib/asset";
 import { pick } from "@/lib/i18n-content";
@@ -262,7 +262,7 @@ export default async function HumanAtlasPage({
                             <li key={model.id}>
                               <Link
                                 href={model.href ?? "/micro-world"}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04]"
+                                className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04]"
                               >
                                 <span
                                   aria-hidden

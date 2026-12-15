@@ -1,4 +1,15 @@
 import { prisma } from "@/lib/prisma";
+import { rateLimit } from "./rate-limit-memory";
+import type {
+  RateLimitOptions,
+  RateLimitResult,
+} from "./rate-limit-memory";
+
+export type {
+  RateLimitOptions,
+  RateLimitResult,
+} from "./rate-limit-memory";
+export { rateLimit } from "./rate-limit-memory";
 
 /**
  * Rate limit với hai backend:
@@ -18,62 +29,13 @@ import { prisma } from "@/lib/prisma";
  *   endpoint           | lưu lượng | thiệt hại nếu bị lạm dụng | backend
  *   -------------------|-----------|---------------------------|---------
  *   /api/ai/chat       | thấp      | đốt hết quota Gemini      | Postgres
- *   /api/upload        | thấp      | đầy dung lượng Storage    | Postgres
+ *   /api/upload        | thấp      | đầy dung lượng R2    | Postgres
  *   /api/auth/register | thấp      | spam tài khoản            | Postgres
  *   /api/search        | CAO       | gần như không             | RAM
  *
- * `/api/search` cho 120 request/phút và bị gọi mỗi lần gõ trong ⌘K — thêm một
+ * `/api/search` cho 120 request/phút và bị gọi mỗi lần gõ tìm kiếm — thêm một
  * lệnh ghi DB vào đó chỉ làm chậm mà không bảo vệ được gì đáng kể.
  */
-
-export type RateLimitResult = {
-  ok: boolean;
-  remaining: number;
-  retryAfterMs: number;
-};
-
-export type RateLimitOptions = {
-  limit?: number;
-  windowMs?: number;
-};
-
-// ------------------------------------------------------------------ Trong RAM
-
-type Bucket = { count: number; resetAt: number };
-
-const buckets = new Map<string, Bucket>();
-const MAX_KEYS = 10_000;
-
-/**
- * Đếm trong bộ nhớ tiến trình. Chỉ chính xác khi chạy một instance duy nhất.
- * Dùng cho endpoint lưu lượng cao mà rủi ro lạm dụng thấp.
- */
-export function rateLimit(
-  key: string,
-  { limit = 20, windowMs = 60_000 }: RateLimitOptions = {},
-): RateLimitResult {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-
-  if (!bucket || bucket.resetAt <= now) {
-    // Dọn rác thô: khi map phình quá lớn thì xoá các khoá đã hết hạn
-    if (buckets.size > MAX_KEYS) {
-      for (const [existingKey, existing] of buckets) {
-        if (existing.resetAt <= now) buckets.delete(existingKey);
-      }
-    }
-
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { ok: true, remaining: limit - 1, retryAfterMs: 0 };
-  }
-
-  if (bucket.count >= limit) {
-    return { ok: false, remaining: 0, retryAfterMs: bucket.resetAt - now };
-  }
-
-  bucket.count += 1;
-  return { ok: true, remaining: limit - bucket.count, retryAfterMs: 0 };
-}
 
 // ------------------------------------------------------------------ Postgres
 

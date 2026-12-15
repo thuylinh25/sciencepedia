@@ -106,11 +106,9 @@ export const cosmosTags: SeedTag[] = [
   { slug: "ho-den", name: "Hố đen", nameEn: "Black holes", color: "#6366f1" },
   { slug: "thien-van", name: "Thiên văn học", nameEn: "Astronomy", color: "#8b5cf6" },
   { slug: "nasa", name: "NASA", nameEn: "NASA", color: "#0b3d91" },
-  { slug: "vat-ly", name: "Vật lý", nameEn: "Physics", color: "#0ea5e9" },
   { slug: "ngoi-sao", name: "Ngôi sao", nameEn: "Stars", color: "#eab308" },
   { slug: "chom-sao", name: "Chòm sao", nameEn: "Constellations", color: "#14b8a6" },
   { slug: "quan-sat", name: "Quan sát", nameEn: "Observing", color: "#22c55e" },
-  { slug: "vu-tru-hoc", name: "Vũ trụ học", nameEn: "Cosmology", color: "#6366f1" },
 ];
 
 // ------------------------------------------------------------------ Bài viết
@@ -124,7 +122,8 @@ const sun: SeedArticle = {
   summaryEn:
     "The Sun holds 99.86% of the Solar System's mass and fuses 600 million tonnes of hydrogen every second. All light, weather and life on Earth trace back to it.",
   categorySlug: "he-mat-troi",
-  tagSlugs: ["mat-troi", "thien-van", "vat-ly"],
+  articleType: "PROFILE",
+  tagSlugs: ["mat-troi", "thien-van"],
   featured: true,
   seoKeywords: "mặt trời, hợp hạch, nhật hoa, gió mặt trời, vết đen mặt trời",
   content: `Mặt Trời là một ngôi sao lùn vàng loại G, tuổi khoảng 4,6 tỉ năm và đang ở khoảng giữa vòng đời của nó. Với đường kính 1,39 triệu km, nó đủ chỗ để chứa 1,3 triệu Trái Đất.
@@ -468,6 +467,7 @@ function planetArticle(slug: string): SeedArticle {
     categorySlug: "he-mat-troi",
     tagSlugs: ["hanh-tinh", "thien-van", "nasa"],
     featured: slug === "sao-hoa" || slug === "trai-dat",
+    articleType: "PROFILE",
     sources: [
       {
         title: "Planetary Fact Sheet",
@@ -488,7 +488,8 @@ const blackHole: SeedArticle = {
   summaryEn:
     "Not cosmic vacuum cleaners but regions where spacetime curves so sharply no path leads out. From theory to the first image in 2019.",
   categorySlug: "sao-va-thien-ha",
-  tagSlugs: ["ho-den", "thien-van", "vat-ly"],
+  articleType: "PROFILE",
+  tagSlugs: ["ho-den", "thien-van"],
   featured: true,
   seoKeywords: "hố đen, chân trời sự kiện, thuyết tương đối, Event Horizon Telescope",
   content: `Hố đen thường bị mô tả như một cái máy hút vũ trụ. Cách hiểu đó sai. Nếu thay Mặt Trời bằng một hố đen cùng khối lượng, quỹ đạo Trái Đất sẽ không đổi — chỉ là trời tối đi.
@@ -551,6 +552,7 @@ const jwst: SeedArticle = {
   summaryEn:
     "A 6.5-metre infrared mirror parked 1.5 million km from Earth to observe the earliest galaxies.",
   categorySlug: "kham-pha-khong-gian",
+  articleType: "PROFILE",
   tagSlugs: ["nasa", "thien-van"],
   content: `Kính viễn vọng không gian James Webb (JWST) phóng ngày 25/12/2021 và bắt đầu gửi ảnh khoa học từ tháng 7/2022. Nó không thay thế Hubble mà bổ sung: Hubble mạnh ở ánh sáng khả kiến và tử ngoại, còn Webb được thiết kế cho hồng ngoại.
 

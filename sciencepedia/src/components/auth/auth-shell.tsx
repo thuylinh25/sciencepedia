@@ -141,13 +141,13 @@ export async function AuthShell({
             <p className="flex items-center gap-x-4">
               <Link
                 href="/privacy"
-                className="inline-flex min-h-10 items-center transition-colors hover:text-foreground"
+                className="max-lg:min-h-11 inline-flex min-h-10 items-center transition-colors hover:text-foreground"
               >
                 {tFooter("privacy")}
               </Link>
               <Link
                 href="/terms"
-                className="inline-flex min-h-10 items-center transition-colors hover:text-foreground"
+                className="max-lg:min-h-11 inline-flex min-h-10 items-center transition-colors hover:text-foreground"
               >
                 {tFooter("terms")}
               </Link>

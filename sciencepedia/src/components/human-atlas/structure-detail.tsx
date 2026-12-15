@@ -334,7 +334,7 @@ export function StructureDetail({
                   <button
                     type="button"
                     onClick={() => onChoosePart(p.id)}
-                    className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    className="max-lg:min-h-11 flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     <span className="min-w-0 flex-1 truncate">
                       {displayName(locale, p.conceptId, p.name)}

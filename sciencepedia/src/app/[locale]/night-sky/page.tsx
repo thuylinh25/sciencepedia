@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/json-ld";
@@ -83,7 +83,7 @@ export default async function NightSkyPage({
           trừ header h-16 / lg:h-20). Tagline giữ phần cảm xúc của tên
           cũ "Bầu trời đêm nay" mà không hứa sai phạm vi (công cụ xem
           được mọi nơi, mọi lúc) và sống tiếp ở khối giới thiệu bên
-          dưới; câu mô tả dài (subtitle) vẫn ở metadata và thẻ /models.
+          dưới; câu mô tả dài (subtitle) vẫn ở metadata và thẻ thư viện mô hình.
           Chiều cao sân khấu dùng công thức họ tràn viền (StageFrame,
           P2-7): trừ thêm thanh tab di động + vùng an toàn dưới lg. */}
       <h1 className="sr-only">{t("title")}</h1>

@@ -10,6 +10,7 @@ import { matchDestinations, microModelDestinations } from "@/lib/search-destinat
 import { getAllCategories } from "@/server/queries";
 import { getGlossaryTermTitles } from "@/server/glossary";
 import { formatNumber } from "@/lib/utils";
+import { parseArticleType, parseReadingBucket } from "@/lib/article-type";
 import { escapeHtml } from "@/lib/highlight";
 import { ArrowRight, BookOpen, Microscope } from "lucide-react";
 
@@ -49,6 +50,8 @@ export default async function SearchPage({
     category?: string;
     sort?: string;
     page?: string;
+    type?: string;
+    reading?: string;
   }>;
 }) {
   const { locale } = await params;
@@ -71,6 +74,8 @@ export default async function SearchPage({
     search({
       query,
       categorySlug: sp.category,
+      articleType: parseArticleType(sp.type),
+      reading: parseReadingBucket(sp.reading),
       limit: PER_PAGE,
       offset: (target - 1) * PER_PAGE,
       sort,
@@ -344,7 +349,13 @@ export default async function SearchPage({
               perPage={PER_PAGE}
               itemsOnPage={hits.length}
               basePath="/search"
-              extraQuery={{ q: query, category: sp.category, sort }}
+              extraQuery={{
+                q: query,
+                category: sp.category,
+                sort,
+                type: sp.type,
+                reading: sp.reading,
+              }}
               className="mt-12"
             />
           </>

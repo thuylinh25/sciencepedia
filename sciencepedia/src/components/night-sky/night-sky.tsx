@@ -2538,7 +2538,7 @@ export function NightSky() {
           aria-haspopup="dialog"
           onClick={() => setCalendarOpen((open) => !open)}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap tabular-nums transition-colors",
+            "max-lg:min-h-11 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap tabular-nums transition-colors",
             calendarOpen
               ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
               : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
@@ -2552,7 +2552,7 @@ export function NightSky() {
           aria-label={t("toolbarExpand")}
           aria-expanded={toolbarOpen}
           onClick={() => setToolbarOpen(true)}
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+          className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
         >
           <SlidersHorizontal className="size-4" aria-hidden />
         </button>
@@ -2617,7 +2617,7 @@ export function NightSky() {
             aria-haspopup="dialog"
             onClick={() => setCalendarOpen((open) => !open)}
             className={cn(
-              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
+              "max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
               calendarOpen
                 ? "border-[#FFD84D] bg-[#FFD84D]/15 text-white"
                 : "border-[#FFD84D]/50 bg-[#FFD84D]/10 text-white hover:bg-[#FFD84D]/15",
@@ -2691,7 +2691,7 @@ export function NightSky() {
             type="button"
             aria-label={t("toolbarCollapse")}
             onClick={() => setToolbarOpen(false)}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+            className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
           >
             <ChevronUp className="size-4" aria-hidden />
           </button>
@@ -3044,7 +3044,7 @@ export function NightSky() {
                     disabled={Math.round(viewFov) <= 1}
                     aria-label={t("zoomIn")}
                     title={t("zoomIn")}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
+                    className="max-lg:min-h-11 max-lg:min-w-11 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
                   >
                     <Plus className="size-4" />
                   </button>
@@ -3057,7 +3057,7 @@ export function NightSky() {
                     disabled={Math.round(viewFov) >= 60}
                     aria-label={t("zoomOut")}
                     title={t("zoomOut")}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
+                    className="max-lg:min-h-11 max-lg:min-w-11 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/70 disabled:pointer-events-none disabled:opacity-35"
                   >
                     <Minus className="size-4" />
                   </button>
@@ -3183,7 +3183,7 @@ export function NightSky() {
                     setPlaying(false);
                     setTime(belowTarget.riseJump);
                   }}
-                  className="absolute bottom-[10.5rem] left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs whitespace-nowrap text-white backdrop-blur-sm transition-colors enabled:hover:bg-black/80 lg:bottom-20"
+                  className="max-lg:min-h-11 absolute bottom-[10.5rem] left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs whitespace-nowrap text-white backdrop-blur-sm transition-colors enabled:hover:bg-black/80 lg:bottom-20"
                 >
                   <ArrowDown className="size-3.5 shrink-0" aria-hidden />
                   <span className="truncate">
@@ -3599,7 +3599,7 @@ export function NightSky() {
                       type="button"
                       onClick={exitLearn}
                       aria-label={t("learnExit")}
-                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+                      className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
                     >
                       <X className="size-4" aria-hidden />
                     </button>
@@ -3963,7 +3963,7 @@ export function NightSky() {
                         key={id}
                         type="button"
                         onClick={() => selectObject(entry)}
-                        className="rounded-full border px-2.5 py-1 text-xs transition-colors hover:bg-accent"
+                        className="max-lg:min-h-11 rounded-full border px-2.5 py-1 text-xs transition-colors hover:bg-accent"
                       >
                         {isEnglish ? entry.nameEn : entry.nameVi}
                       </button>

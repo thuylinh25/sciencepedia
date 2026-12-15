@@ -12,6 +12,10 @@ import {
   type ArticleSourceInput,
 } from "@/lib/validations";
 import { internalLinkSlugs, publishGateBlocks } from "@/lib/publish-gate";
+import {
+  buildRevisionSnapshot,
+  snapshotChanged,
+} from "@/lib/revision-snapshot";
 import { readingTime, slugify } from "@/lib/utils";
 import { parseSketchfabId } from "@/lib/sketchfab";
 import { removeArticle, syncArticle } from "@/lib/meili";
@@ -78,6 +82,7 @@ function normalise(input: ArticleInput) {
     reviewedById: input.reviewedById?.trim() || null,
     factCheck: input.factCheck ?? "PENDING",
     status: input.status,
+    articleType: input.articleType ?? "CONCEPT",
     featured: input.featured,
     readingTime: readingTime(input.content),
     seoTitle: input.seoTitle?.trim() || null,
@@ -233,9 +238,17 @@ export async function createArticle(
           create: parsed.data.tagIds.map((tagId) => ({ tagId })),
         },
         revisions: {
+          // Chụp đủ song ngữ + nguồn ngay từ bản đầu (P3) — xem
+          // src/lib/revision-snapshot.ts.
           create: {
-            title: data.title,
-            content: data.content,
+            ...buildRevisionSnapshot(
+              data,
+              sources.map((source) => ({
+                ...source,
+                accessedAt: null,
+                retractedAt: null,
+              })),
+            ),
             note: "Tạo mới",
             editorId: user.id,
           },
@@ -278,7 +291,12 @@ export async function updateArticle(
         slug: true,
         status: true,
         publishedAt: true,
+        title: true,
+        titleEn: true,
+        summary: true,
+        summaryEn: true,
         content: true,
+        contentEn: true,
         coverImage: true,
         coverImageAlt: true,
         coverImageAltEn: true,
@@ -286,7 +304,19 @@ export async function updateArticle(
         reviewedById: true,
         reviewedAt: true,
         factCheck: true,
-        sources: { select: { id: true, title: true, tier: true, retractedAt: true } },
+        sources: {
+          select: {
+            id: true,
+            title: true,
+            url: true,
+            publisher: true,
+            year: true,
+            tier: true,
+            doi: true,
+            accessedAt: true,
+            retractedAt: true,
+          },
+        },
       },
     });
     if (!existing) return { ok: false, error: "NOT_FOUND" };
@@ -315,6 +345,10 @@ export async function updateArticle(
       retractedAt:
         source.id && existingSourceById.has(source.id)
           ? existingSourceById.get(source.id)!.retractedAt
+          : null,
+      accessedAt:
+        source.id && existingSourceById.has(source.id)
+          ? existingSourceById.get(source.id)!.accessedAt
           : null,
     }));
 
@@ -363,6 +397,25 @@ export async function updateArticle(
         ? existing.reviewedAt
         : new Date();
 
+    /* Ảnh chụp phiên bản đầy đủ (P3): trường song ngữ sắp ghi + tập
+       nguồn sắp ghi (gửi lên thì lấy bản gửi kèm retractedAt/accessedAt
+       giữ nguyên của hàng cũ, không gửi thì giữ nguyên tập hiện có).
+       Chỉ chụp khi thật sự có gì đổi — xem snapshotChanged. */
+    const nextSnapshot = buildRevisionSnapshot(
+      data,
+      submittedSources
+        ? submittedSources.map((s) => ({
+            ...s.data,
+            accessedAt: s.accessedAt,
+            retractedAt: s.retractedAt,
+          }))
+        : existing.sources,
+    );
+    const revisionNeeded = snapshotChanged(
+      buildRevisionSnapshot(existing, existing.sources),
+      nextSnapshot,
+    );
+
     const article = await prisma.article.update({
       where: { id },
       data: {
@@ -392,15 +445,11 @@ export async function updateArticle(
           deleteMany: {},
           create: parsed.data.tagIds.map((tagId) => ({ tagId })),
         },
-        // Chỉ lưu bản sửa khi nội dung thực sự thay đổi
-        ...(existing.content !== data.content
+        // Chỉ lưu bản sửa khi trường song ngữ hoặc nguồn thực sự thay đổi
+        ...(revisionNeeded
           ? {
               revisions: {
-                create: {
-                  title: data.title,
-                  content: data.content,
-                  editorId: user.id,
-                },
+                create: { ...nextSnapshot, editorId: user.id },
               },
             }
           : {}),

@@ -206,6 +206,7 @@ async function main() {
       coverImage: article.coverImage ?? COVERS[article.slug] ?? null,
       status: "PUBLISHED" as const,
       featured: article.featured ?? false,
+      articleType: article.articleType ?? "CONCEPT",
       readingTime: readingTime(article.content),
       seoKeywords: article.seoKeywords ?? null,
       categoryId,

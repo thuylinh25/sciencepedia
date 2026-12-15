@@ -57,9 +57,15 @@ export const TOOL_FIELDS = [
 
 export const SITE_TOOLS = [
   // Vũ trụ & thiên văn
-  { href: "/solar-system", navKey: "solarSystem", icon: Orbit, field: "astronomy" },
-  { href: "/milky-way", navKey: "milkyWay", icon: Disc3, field: "astronomy" },
-  { href: "/universe", navKey: "universe", icon: Aperture, field: "astronomy" },
+  /* Ba mô hình quy mô vũ trụ (`scaleModel`): chúng đứng trên bậc thang
+     kích thước Hệ Mặt Trời → Ngân Hà → Vũ trụ, nên chế độ xem Thư viện
+     mô hình của `/tools?view=models` xếp chúng thành nhóm riêng có huy
+     hiệu tỉ lệ (`explore.cards.<cardId>.scale`). Cờ nằm ngay trong
+     registry này — trước kiểm toán P1-2 (2026-12-14) nó là danh sách
+     chép tay thứ ba `MODEL_STEPS` trong `lib/models.ts`, đã xoá. */
+  { href: "/solar-system", navKey: "solarSystem", icon: Orbit, field: "astronomy", scaleModel: true },
+  { href: "/milky-way", navKey: "milkyWay", icon: Disc3, field: "astronomy", scaleModel: true },
+  { href: "/universe", navKey: "universe", icon: Aperture, field: "astronomy", scaleModel: true },
   { href: "/space-map", navKey: "spaceMap", icon: Telescope, field: "astronomy" },
   { href: "/night-sky", navKey: "nightSky", icon: MoonStar, field: "astronomy" },
   /* Hành trình thu phóng đi xuyên thang kích thước (nguyên tử → vũ trụ)
@@ -85,6 +91,7 @@ export const SITE_TOOLS = [
   navKey: string;
   icon: unknown;
   field: ToolFieldId;
+  scaleModel?: boolean;
 }[];
 
 export type SiteTool = (typeof SITE_TOOLS)[number];
@@ -138,3 +145,33 @@ export const ROOT_CATEGORY_SLUGS = [
   "hoa-hoc",
   "cong-nghe-va-ky-thuat",
 ] as const;
+
+/**
+ * Đích của chế độ xem Thư viện mô hình trong mục lục công cụ duy nhất
+ * `/tools` (kiểm toán kiến trúc 2026-12-14, P1-2). Trang `/models` cũ
+ * đã gộp vào đây và 301 về đúng địa chỉ này (xem `next.config.ts`);
+ * mọi liên kết nội bộ tới thư viện mô hình dùng hằng số này thay vì
+ * viết tay chuỗi, để lần đổi địa chỉ sau chỉ chạm một chỗ. Hằng số
+ * nằm ở module registry nhẹ này — header (client) import được mà
+ * không kéo theo dữ liệu thẻ/mô hình của `tools-index.ts`.
+ */
+export const MODELS_VIEW_HREF = "/tools?view=models";
+
+/**
+ * Id của mọi công cụ được ĐẾM LƯỢT XEM công khai — suy ra từ registry:
+ * id là slug của href (`/solar-system` → `solar-system`), đúng các id
+ * `ToolViewTracker` đã ghi từ trước nên bảng `ToolViewStat` không đổi.
+ * Nguồn sự thật duy nhất cho cả route ghi (`/api/tools/[id]/view`) lẫn
+ * bảng tổng quan admin. Danh sách đóng là bắt buộc: endpoint ghi lượt
+ * xem công khai mà nhận id tuỳ ý thì ai cũng tạo được hàng rác bằng
+ * một id bịa. Trước P1-2 danh sách này suy từ `MODEL_STEPS` +
+ * `EXPLORE_TOOLS` trong `lib/models.ts` — danh sách chép tay thứ ba
+ * đã xoá; thêm công cụ vào `SITE_TOOLS` là nó tự được đếm.
+ */
+export const TOOL_VIEW_IDS: readonly string[] = SITE_TOOLS.map((tool) =>
+  tool.href.slice(1),
+);
+
+export function isToolViewId(id: string): boolean {
+  return TOOL_VIEW_IDS.includes(id);
+}

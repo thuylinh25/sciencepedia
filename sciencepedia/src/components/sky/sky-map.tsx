@@ -292,7 +292,7 @@ export function SkyMap() {
                           activeId === target.id ? "true" : undefined
                         }
                         className={cn(
-                          "flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-white/10",
+                          "max-lg:min-h-11 flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-white/10",
                           activeId === target.id
                             ? "bg-white/10 font-medium text-white"
                             : "text-white/70",
@@ -514,7 +514,7 @@ export function SkyMap() {
               onClick={() => setKind(null)}
               aria-pressed={kind === null}
               className={cn(
-                "inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
+                "max-lg:min-h-11 inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
                 kind === null
                   ? "border-accent bg-accent/10 text-foreground"
                   : "text-muted-foreground hover:border-accent/60 hover:text-foreground",
@@ -530,7 +530,7 @@ export function SkyMap() {
                 onClick={() => setKind(item === kind ? null : item)}
                 aria-pressed={kind === item}
                 className={cn(
-                  "inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
+                  "max-lg:min-h-11 inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors lg:min-h-0",
                   kind === item
                     ? "border-accent bg-accent/10 text-foreground"
                     : "text-muted-foreground hover:border-accent/60 hover:text-foreground",
@@ -716,7 +716,7 @@ function SurveySwitcher({
               aria-pressed={selected}
               title={describe(item)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                "max-lg:min-h-11 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                 overlay
                   ? selected
                     ? "bg-white text-slate-900"

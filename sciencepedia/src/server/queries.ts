@@ -5,13 +5,21 @@ import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
-import { TOOL_VIEW_IDS } from "@/lib/models";
+import { TOOL_VIEW_IDS } from "@/lib/site-tools";
 import { prisma } from "@/lib/prisma";
+import { pickCategoryStarters } from "@/lib/category-starters";
 import {
   pickRelated,
   type ArticleMatchSpec,
   type RelatedCandidate,
 } from "@/lib/related-articles";
+import {
+  articleTypeToDb,
+  readingBucketRange,
+  type ArticleTypeSlug,
+  type ReadingBucket,
+} from "@/lib/article-type";
+import { withoutCategoryDuplicateTags } from "@/lib/taxonomy-cleanup";
 
 /** Trường tối thiểu để dựng thẻ bài viết — tránh kéo cả `content`. */
 export const articleCardSelect = {
@@ -23,6 +31,7 @@ export const articleCardSelect = {
   summaryEn: true,
   coverImage: true,
   readingTime: true,
+  articleType: true,
   views: true,
   featured: true,
   publishedAt: true,
@@ -110,11 +119,49 @@ export const getRecentlyUpdatedArticles = unstable_cache(
   { revalidate: 120, tags: ["articles"] },
 );
 
+/**
+ * Bài "Bắt đầu từ đây" của một lĩnh vực (audit P2-1): featured trong
+ * lĩnh vực (kể cả danh mục con, cùng điều kiện lọc với `listArticles`)
+ * trước, lấp bằng bài được đọc nhiều nhất. Logic chọn ở
+ * `lib/category-starters.ts` — ở đây chỉ là hai truy vấn.
+ *
+ * `popular` lấy dư (8) vì một phần có thể trùng featured và bị loại
+ * khi gộp; tie-break `publishedAt` cùng lý do với `getPopularArticles`.
+ */
+export async function getCategoryStarters(categorySlug: string, take = 4) {
+  const inCategory = {
+    category: {
+      OR: [{ slug: categorySlug }, { parent: { slug: categorySlug } }],
+    },
+  };
+
+  const [featured, popular] = await Promise.all([
+    prisma.article.findMany({
+      where: { ...PUBLISHED, featured: true, ...inCategory },
+      select: articleCardSelect,
+      orderBy: { publishedAt: "desc" },
+      take,
+    }),
+    prisma.article.findMany({
+      where: { ...PUBLISHED, ...inCategory },
+      select: articleCardSelect,
+      orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
+      take: take * 2,
+    }),
+  ]);
+
+  return pickCategoryStarters(featured, popular, take);
+}
+
 export type ListArticlesParams = {
   page?: number;
   perPage?: number;
   categorySlug?: string;
   tagSlug?: string;
+  /** Lọc loại bài (P2-2) — slug URL, xem `src/lib/article-type.ts`. */
+  articleType?: ArticleTypeSlug;
+  /** Lọc khoảng thời gian đọc (P2-2). */
+  reading?: ReadingBucket;
   sort?: "newest" | "popular" | "alphabetical";
 };
 
@@ -123,8 +170,11 @@ export async function listArticles({
   perPage = 12,
   categorySlug,
   tagSlug,
+  articleType,
+  reading,
   sort = "newest",
 }: ListArticlesParams = {}) {
+  const readingRange = reading ? readingBucketRange(reading) : null;
   const where: Prisma.ArticleWhereInput = {
     ...PUBLISHED,
     ...(categorySlug
@@ -138,6 +188,15 @@ export async function listArticles({
         }
       : {}),
     ...(tagSlug ? { tags: { some: { tag: { slug: tagSlug } } } } : {}),
+    ...(articleType ? { articleType: articleTypeToDb(articleType) } : {}),
+    ...(readingRange
+      ? {
+          readingTime: {
+            gte: readingRange.min,
+            ...(readingRange.max !== null ? { lte: readingRange.max } : {}),
+          },
+        }
+      : {}),
   };
 
   const orderBy: Prisma.ArticleOrderByWithRelationInput =
@@ -612,11 +671,21 @@ export const getCategoryBySlug = cache(async (slug: string) => {
 // ---------------------------------------------------------------- Thẻ
 
 export const getAllTags = unstable_cache(
-  async () =>
-    prisma.tag.findMany({
-      orderBy: { name: "asc" },
-      include: { _count: { select: { articles: true } } },
-    }),
+  async () => {
+    const [tags, categories] = await Promise.all([
+      prisma.tag.findMany({
+        orderBy: { name: "asc" },
+        include: { _count: { select: { articles: true } } },
+      }),
+      prisma.category.findMany({ select: { slug: true } }),
+    ]);
+    // Thẻ trùng slug danh mục (P2-2) không hiện ở bất kỳ danh sách thẻ
+    // nào, kể cả trước khi script dọn DB được chạy.
+    return withoutCategoryDuplicateTags(
+      tags,
+      categories.map((category) => category.slug),
+    );
+  },
   ["all-tags"],
   { revalidate: 600, tags: ["tags"] },
 );
@@ -660,10 +729,17 @@ export type TagChip = Prisma.TagGetPayload<{ select: typeof tagChipSelect }>;
  */
 export const getTagsWithArticles = unstable_cache(
   async (take = 12): Promise<TagChip[]> => {
-    const tags = await prisma.tag.findMany({
-      where: { articles: { some: { article: PUBLISHED } } },
-      select: tagChipSelect,
-    });
+    const [allTags, categories] = await Promise.all([
+      prisma.tag.findMany({
+        where: { articles: { some: { article: PUBLISHED } } },
+        select: tagChipSelect,
+      }),
+      prisma.category.findMany({ select: { slug: true } }),
+    ]);
+    const tags = withoutCategoryDuplicateTags(
+      allTags,
+      categories.map((category) => category.slug),
+    );
 
     return tags
       .sort(

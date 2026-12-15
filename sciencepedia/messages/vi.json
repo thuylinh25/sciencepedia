@@ -46,7 +46,21 @@
   },
   "tools": {
     "title": "Công cụ",
-    "subtitle": "{count} công cụ tương tác của Sciencepedia, nhóm theo lĩnh vực khoa học — vũ trụ & thiên văn, Trái Đất, cơ thể & sự sống, và hoá học."
+    "subtitle": "{count} công cụ tương tác của Sciencepedia, nhóm theo lĩnh vực khoa học — vũ trụ & thiên văn, Trái Đất, cơ thể & sự sống, và hoá học.",
+    "viewLabel": "Chế độ xem mục lục",
+    "viewTools": "Theo lĩnh vực",
+    "viewModels": "Thư viện mô hình",
+    "modelsTitle": "Thư viện mô hình 3D",
+    "modelsSubtitle": "{tools} công cụ tương tác và {models} mô hình Thế giới vi mô — từ phân tử vài nanomét tới vũ trụ quan sát được, mọi mô hình của Sciencepedia trong một mục lục.",
+    "scaleGroup": "Mô hình quy mô vũ trụ",
+    "scaleGroupNote": "Ba bậc thang kích thước, mỗi bậc lớn hơn bậc trước hàng trăm nghìn lần.",
+    "otherGroup": "Bản đồ, hành trình và phòng thí nghiệm",
+    "otherGroupNote": "Các công cụ còn lại: bầu trời thật, Trái Đất sống, cơ thể người, bảng tuần hoàn và những phòng thí nghiệm hoá học.",
+    "microGroup": "Mô hình Thế giới vi mô",
+    "microGroupNote": "Tế bào, vi sinh vật và phân tử — mỗi mô hình một trang riêng để xoay, phóng và bấm vào từng phần.",
+    "microLead": "Mô hình mở đầu",
+    "open": "Mở mô hình",
+    "openTool": "Mở công cụ"
   },
   "auth": {
     "login": "Đăng nhập",
@@ -113,14 +127,6 @@
     "featured": "Bài viết nổi bật",
     "featuredSubtitle": "Những chủ đề được biên tập kỹ lưỡng nhất tuần này",
     "latestSubtitle": "Kiến thức vừa được bổ sung vào kho",
-    "toolsTitle": "Khám phá bằng tương tác",
-    "toolsSubtitle": "Điều khiển mô hình 3D, khám phá dữ liệu trực quan và trải nghiệm khoa học theo cách tương tác.",
-    "toolChips": {
-      "model3d": "Mô hình 3D",
-      "map3d": "Bản đồ 3D",
-      "simulation": "Mô phỏng",
-      "interactiveTable": "Bảng tương tác"
-    },
     "browseCategories": "Duyệt theo lĩnh vực",
     "browseCategoriesSubtitle": "Chọn một lĩnh vực để đi sâu",
     "discoverTitle": "Khám phá hôm nay",
@@ -235,7 +241,19 @@
     "startTypingHint": "Gõ ít nhất hai ký tự. Hoặc duyệt theo lĩnh vực bên dưới.",
     "submit": "Tìm",
     "onlyInVi": "Bài này chỉ có bản tiếng Việt",
-    "onlyInEn": "Bài này chỉ có bản tiếng Anh"
+    "onlyInEn": "Bài này chỉ có bản tiếng Anh",
+    "allTypes": "Tất cả loại bài",
+    "typeConcept": "Khái niệm",
+    "typeProfile": "Hồ sơ",
+    "typePhenomenon": "Hiện tượng",
+    "typeMethod": "Phương pháp",
+    "typeNews": "Tin sự kiện",
+    "allReading": "Mọi độ dài",
+    "readingShort": "Ngắn (≤5 phút)",
+    "readingMedium": "Vừa (6–10 phút)",
+    "readingLong": "Dài (>10 phút)",
+    "articleType": "Loại bài",
+    "readingLength": "Thời gian đọc"
   },
   "category": {
     "title": "Lĩnh vực khoa học",
@@ -243,6 +261,8 @@
     "articleCount": "{count} bài viết",
     "metaDescription": "Bài viết về {name} trên Sciencepedia: kiến thức khoa học trình bày dễ hiểu, mỗi bài đều dẫn nguồn đầy đủ.",
     "subcategories": "Chủ đề con",
+    "startHere": "Bắt đầu từ đây",
+    "startHereSubtitle": "Vài bài mở đầu của lĩnh vực này — bài được biên tập chọn trước, rồi tới bài được đọc nhiều. Đọc theo thứ tự cũng được, nhảy thẳng tới bài mình tò mò cũng được.",
     "empty": "Lĩnh vực này chưa có bài viết.",
     "notice": {
       "health": {
@@ -263,6 +283,7 @@
     "allTags": "Tất cả chủ đề"
   },
   "solar": {
+    "objectListLabel": "Chọn thiên thể bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Hệ Mặt Trời",
     "stageTitle": "Hệ Mặt Trời 3D",
     "fullscreen": "Toàn màn hình",
@@ -515,8 +536,14 @@
     "loading": "Đang tải…",
     "error": "Đã có lỗi xảy ra",
     "retry": "Thử lại",
+    "sceneError": "Cảnh 3D gặp sự cố nên chưa hiển thị được. Phần còn lại của trang vẫn dùng bình thường.",
+    "reloadScene": "Tải lại cảnh",
     "errorDetails": "Chi tiết kỹ thuật",
     "errorReloading": "Đang tải lại phiên bản mới…",
+    "toolLoading": "Đang tải mô hình tương tác…",
+    "toolErrorHint": "Công cụ này chưa tải được. Thử lại, hoặc quay về mục lục để mở công cụ khác.",
+    "backToTools": "Về mục lục công cụ",
+    "adminErrorHint": "Trang quản trị chưa tải được. Thử lại, hoặc quay về trang quản trị chính.",
     "back": "Quay lại",
     "next": "Tiếp",
     "previous": "Trước",
@@ -573,6 +600,7 @@
     "sources": "NASA, ESA, WHO, NIH, Nature"
   },
   "galaxy": {
+    "objectListLabel": "Chọn cấu trúc Ngân Hà bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Ngân Hà",
     "subtitle": "Kéo trái để xoay · Cuộn để phóng to · Giữ chuột phải (hoặc hai ngón) để rê",
     "subtitleTouch": "Kéo để xoay · Chụm hai ngón để phóng to · Hai ngón để rê",
@@ -610,6 +638,7 @@
     "millionYears": "triệu năm"
   },
   "universe": {
+    "objectListLabel": "Chọn mốc vũ trụ bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Vũ trụ",
     "subtitle": "Kéo để xoay · Cuộn để phóng to · Mạng vũ trụ ở quy mô hàng trăm triệu năm ánh sáng",
     "subtitleTouch": "Kéo để xoay · Chụm hai ngón để phóng to · Mạng vũ trụ ở quy mô hàng trăm triệu năm ánh sáng",
@@ -643,23 +672,12 @@
     "webIntro": "Vũ trụ ở quy mô lớn không phân bố ngẫu nhiên. Hàng trăm tỉ thiên hà tập trung dọc theo các sợi vật chất khổng lồ tạo thành mạng vũ trụ (cosmic web), xen giữa là những khoảng trống rộng lớn gần như không chứa thiên hà."
   },
   "models": {
-    "title": "Công cụ tương tác",
-    "subtitle": "Bảy công cụ để tự xoay, tự phóng và tự khám phá vũ trụ lẫn cơ thể người",
-    "modelsGroup": "Mô hình 3D",
-    "modelsGroupNote": "Ba bậc thang kích thước, mỗi bậc lớn hơn bậc trước hàng trăm nghìn lần",
-    "toolsGroup": "Bản đồ, hành trình và cơ thể người",
-    "toolsGroupNote": "Bốn công cụ không nằm trên bậc thang: đi khắp bầu trời thật, đi suốt mọi bậc tỉ lệ trong một mạch, mở từng hệ trong cơ thể người, và xem Trái Đất từ 1,5 triệu km",
-    "open": "Mở mô hình",
-    "openTool": "Mở công cụ",
     "ladderLead": "Bắt đầu từ những vật thể quen thuộc rồi phóng to dần, để thấy Hệ Mặt Trời nằm ở đâu trong Ngân Hà.",
     "youAreHere": "Bạn đang ở đây",
     "explore": "Khám phá",
     "noPage": "Chưa có mô hình riêng",
-    "nextTitle": "Khám phá tiếp",
     "ladderTitle": "Bậc thang kích thước",
-    "zoomIn": "Thu vào một bậc",
-    "zoomOut": "Lùi ra một bậc",
-    "allModels": "Xem cả ba mô hình"
+    "allModels": "Thư viện mô hình 3D"
   },
   "zoom": {
     "title": "Hành trình thu phóng",
@@ -1119,6 +1137,7 @@
       "solarSystem": {
         "title": "Hệ Mặt Trời 3D",
         "body": "Quan sát các hành tinh chuyển động theo quỹ đạo thực trong không gian ba chiều.",
+        "scale": "~9 tỉ km",
         "cta": "Khám phá",
         "metaA": "8 hành tinh",
         "metaB": "Vị trí theo NASA Horizons"
@@ -1126,6 +1145,7 @@
       "milkyWay": {
         "title": "Dải Ngân Hà 3D",
         "body": "Khám phá cấu trúc của Dải Ngân Hà và vị trí của Hệ Mặt Trời trong đó.",
+        "scale": "~100.000 năm ánh sáng",
         "cta": "Khám phá",
         "metaA": "4 nhánh xoắn",
         "metaB": "Vị trí Hệ Mặt Trời"
@@ -1133,6 +1153,7 @@
       "universe": {
         "title": "Bản đồ Vũ trụ 3D",
         "body": "Du hành qua mạng vũ trụ — các sợi vật chất, cụm thiên hà và những khoảng rỗng khổng lồ.",
+        "scale": "bán kính 46,5 tỉ năm ánh sáng",
         "cta": "Khám phá",
         "metaA": "Sợi vật chất và khoảng rỗng",
         "metaB": "Cấu trúc quy mô lớn"
@@ -1911,6 +1932,7 @@
     }
   },
   "reactionLab": {
+    "objectListLabel": "Chọn phản ứng bằng bàn phím: dùng phím mũi tên, Enter để mở",
     "title": "Phòng thí nghiệm phản ứng hoá học",
     "subtitle": "Kéo nguyên tố vào workspace 3D, xem electron dịch chuyển và liên kết hình thành — với 9 phản ứng đã kiểm chứng, mỗi phản ứng có một bài học dẫn dắt từng bước.",
     "metaDescription": "Chemical Reaction Lab: kéo thả nguyên tố vào workspace 3D, khám phá electron hoá trị, liên kết cộng hoá trị và ion qua 9 phản ứng đã kiểm chứng — nước, muối ăn, CO₂, amoniac, gỉ sắt, đốt cháy metan, điện phân nước, đốt magie và kẽm + axit.",

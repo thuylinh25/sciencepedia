@@ -138,7 +138,7 @@ export function AtlasCoachMarks() {
             <button
               type="button"
               onClick={dismiss}
-              className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="max-lg:min-h-11 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {t("coach.skip")}
             </button>
@@ -146,7 +146,7 @@ export function AtlasCoachMarks() {
           <button
             type="button"
             onClick={() => (last ? dismiss() : setStep(step + 1))}
-            className="rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground outline-none hover:bg-accent/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="max-lg:min-h-11 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground outline-none hover:bg-accent/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {last ? t("coach.done") : t("coach.next")}
           </button>

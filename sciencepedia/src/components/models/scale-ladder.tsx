@@ -4,6 +4,7 @@ import { ArrowRight, LayoutGrid } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { SCALE_RUNGS, type ScaleRung } from "@/lib/models";
+import { MODELS_VIEW_HREF } from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
 
 /**
@@ -153,8 +154,8 @@ export async function ScaleLadder({ current }: { current: string }) {
       </ol>
 
       <Link
-        href="/models"
-        className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        href={MODELS_VIEW_HREF}
+        className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <LayoutGrid className="size-4" />
         {t("allModels")}

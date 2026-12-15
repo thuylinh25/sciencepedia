@@ -207,7 +207,7 @@ function LearnList(p: LearnPanelProps) {
             type="button"
             onClick={p.onExitLearn}
             aria-label={t("learnExit")}
-            className="inline-flex size-10 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+            className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -333,7 +333,7 @@ function LearnNotebook(p: LearnPanelProps) {
         <button
           type="button"
           onClick={p.onOpenList}
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
+          className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
         >
           <ArrowLeft className="size-3.5" aria-hidden />
           {t("learnAllLessons")}
@@ -406,7 +406,7 @@ function LearnNotebookDetail(p: LearnPanelProps) {
         <button
           type="button"
           onClick={p.onOpenNotebook}
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
+          className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
         >
           <ArrowLeft className="size-3.5" aria-hidden />
           {t("learnNotebook")}
@@ -525,7 +525,7 @@ function LearnLessonView({
         <button
           type="button"
           onClick={p.onOpenList}
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
+          className="max-lg:min-h-11 inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
         >
           <ArrowLeft className="size-3.5" aria-hidden />
           {t("learnAllLessons")}
@@ -534,7 +534,7 @@ function LearnLessonView({
           type="button"
           onClick={p.onExitLearn}
           aria-label={t("learnExit")}
-          className="inline-flex size-10 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+          className="max-lg:min-h-11 max-lg:min-w-11 inline-flex size-10 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
         >
           <X className="size-4" aria-hidden />
         </button>
@@ -572,7 +572,7 @@ function LearnLessonView({
           <button
             type="button"
             onClick={p.onReplayDraw}
-            className="mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[rgba(167,139,250,0.45)] px-3.5 text-[13px] font-semibold text-[#D9CFFF] transition-colors hover:bg-[rgba(167,139,250,0.12)]"
+            className="max-lg:min-h-11 mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[rgba(167,139,250,0.45)] px-3.5 text-[13px] font-semibold text-[#D9CFFF] transition-colors hover:bg-[rgba(167,139,250,0.12)]"
           >
             <RotateCcw className="size-3.5" aria-hidden />
             {t("learnRedraw")}
@@ -687,7 +687,7 @@ function LearnLessonView({
                 <button
                   type="button"
                   onClick={p.onShowHint}
-                  className="mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-white/[0.07)]"
+                  className="max-lg:min-h-11 mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-white/[0.07)]"
                 >
                   <Lightbulb className="size-3.5" aria-hidden />
                   {t("learnTaskHintBtn")}
@@ -700,7 +700,7 @@ function LearnLessonView({
                   <button
                     type="button"
                     onClick={p.onRevealAnswer}
-                    className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-white/[0.07)]"
+                    className="max-lg:min-h-11 mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-white/[0.07)]"
                   >
                     <Eye className="size-3.5" aria-hidden />
                     {t("learnTaskReveal")}

@@ -62,7 +62,6 @@ export const healthCategories: SeedCategory[] = [
 ];
 
 export const healthTags: SeedTag[] = [
-  { slug: "co-the-nguoi", name: "Cơ thể người", nameEn: "Human body", color: "#e11d48" },
   { slug: "nao-bo", name: "Não bộ", nameEn: "The brain", color: "#8b5cf6" },
   { slug: "vi-sinh-vat", name: "Vi sinh vật", nameEn: "Microbes", color: "#16a34a" },
   { slug: "y-hoc", name: "Y học", nameEn: "Medicine", color: "#0891b2" },
@@ -85,7 +84,7 @@ export const healthArticles: SeedArticle[] = [
     summaryEn:
       "Your brain does not rest while you sleep. It replays, filters and moves the day's learning into long-term storage while clearing metabolic waste.",
     categorySlug: "giac-ngu",
-    tagSlugs: ["nao-bo", "co-the-nguoi", "y-hoc"],
+    tagSlugs: ["nao-bo", "y-hoc"],
     featured: true,
     seoKeywords: "giấc ngủ sâu, trí nhớ, sóng chậm, REM, hệ glymphatic, nhịp sinh học",
     content: `Một đêm ngủ bình thường gồm khoảng 4–6 chu kỳ, mỗi chu kỳ dài 90–110 phút và đi qua nhiều giai đoạn khác nhau.
@@ -155,7 +154,7 @@ Khuyến nghị của các hiệp hội giấc ngủ dành cho người trưởn
     summaryEn:
       "Two lines of defence: one reacts instantly to anything foreign, the other is slower but learns and remembers. Vaccines work through the second.",
     categorySlug: "mien-dich",
-    tagSlugs: ["co-the-nguoi", "vi-sinh-vat", "y-hoc"],
+    tagSlugs: ["vi-sinh-vat", "y-hoc"],
     featured: true,
     seoKeywords: "hệ miễn dịch, kháng thể, tế bào T, vaccine, miễn dịch bẩm sinh",
     content: `Cơ thể phải phân biệt được "của mình" với "không phải của mình" — và làm việc đó với những tác nhân chưa từng gặp. Giải pháp tiến hoá là hai hệ thống bổ sung cho nhau.
@@ -214,7 +213,7 @@ Virus cúm biến đổi liên tục các protein bề mặt (kháng nguyên tr�
     summaryEn:
       "Gut bacteria digest fibre, make vitamins and talk to the immune system and brain. But the gap between correlation and causation here is still wide.",
     categorySlug: "dinh-duong",
-    tagSlugs: ["vi-sinh-vat", "co-the-nguoi", "y-hoc"],
+    tagSlugs: ["vi-sinh-vat", "y-hoc"],
     seoKeywords: "hệ vi sinh đường ruột, microbiome, chất xơ, axit béo chuỗi ngắn, probiotic",
     content: `Ruột người chứa khoảng 10¹⁴ vi sinh vật, phần lớn là vi khuẩn, tập trung ở đại tràng. Tổng khối lượng chỉ khoảng 200 gram, nhưng số gene chúng mang gấp hàng trăm lần bộ gene người.
 
@@ -269,7 +268,7 @@ Về **men vi sinh (probiotic) dạng viên**: bằng chứng có tính chất t
     summaryEn:
       "It is not just about calories. Regular training thickens ventricular walls, raises stroke volume, improves endothelial function and lowers resting blood pressure.",
     categorySlug: "suc-khoe",
-    tagSlugs: ["van-dong", "co-the-nguoi", "y-hoc"],
+    tagSlugs: ["van-dong", "y-hoc"],
     seoKeywords: "vận động, tim mạch, VO2max, huyết áp, nội mô, tập luyện",
     content: `Tim là một cơ, và giống mọi cơ khác, nó thích nghi với tải trọng lặp lại.
 

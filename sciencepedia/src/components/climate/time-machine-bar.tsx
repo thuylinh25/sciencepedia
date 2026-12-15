@@ -224,7 +224,7 @@ export function TimeMachineBar({
               onClick={() => onSpeedChange(s)}
               aria-pressed={speed === s}
               className={cn(
-                "rounded-full px-2.5 py-1 text-xs font-semibold transition",
+                "max-lg:min-h-11 rounded-full px-2.5 py-1 text-xs font-semibold transition",
                 speed === s
                   ? "bg-sky-400/25 text-sky-200"
                   : "text-white/70 hover:text-white",

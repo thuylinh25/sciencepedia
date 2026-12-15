@@ -62,6 +62,7 @@ export default async function NewArticlePage({
           sources: [],
           tagIds: [],
           status: "DRAFT",
+          articleType: "CONCEPT",
           featured: false,
           seoTitle: "",
           seoDescription: "",

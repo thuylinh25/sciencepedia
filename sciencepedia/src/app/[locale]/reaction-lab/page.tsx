@@ -3,11 +3,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
-import { toolImage } from "@/lib/models";
+import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { FurtherReading } from "@/components/article/further-reading";
+import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 import { ReactionLab } from "@/components/reaction-lab/reaction-lab";
+
+/** Khối Đọc thêm lấy bài từ DB (P2-4) — dựng lại theo nhịp giờ như animal-cell,
+ *  để bài mới khớp chủ đề tự hiện mà không cần deploy lại. */
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -60,6 +66,10 @@ export default async function ReactionLabPage({
       </header>
 
       <ReactionLab />
+
+      {/* Đọc thêm (P2-4): cùng điều kiện khớp với chiều bài → công cụ;
+          không bài khớp thì khối tự ẩn. */}
+      <FurtherReading spec={TOOL_ARTICLE_MATCH["/reaction-lab"]} locale={locale} />
     </div>
   );
 }
