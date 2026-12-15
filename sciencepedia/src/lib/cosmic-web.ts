@@ -186,8 +186,10 @@ export function buildCosmicWeb(seed = 20260911): CosmicWeb {
   // ------------------------------------------ 3. Sương thân sợi và thiên hà
   const fogPos: number[] = [];
   const fogColor: number[] = [];
+  const fogSize: number[] = [];
   const galaxyPos: number[] = [];
   const galaxyColor: number[] = [];
+  const galaxySize: number[] = [];
 
   const scratch = new THREE.Color();
   const superclusterColor = new THREE.Color(NODE_TIERS.supercluster.color);
@@ -231,6 +233,10 @@ export function buildCosmicWeb(seed = 20260911): CosmicWeb {
       scratch.copy(FILAMENT_COLD).lerp(FILAMENT_WARM, Math.pow(edge, 1.6));
       const dim = 0.35 + random() * 0.65;
       fogColor.push(scratch.r * dim, scratch.g * dim, scratch.b * dim);
+      // Cỡ từng hạt suy từ độ đậm sẵn có (không rút thêm số ngẫu nhiên nên
+      // hình thái giữ nguyên từng hạt): hạt sáng to hơn hạt mờ một chút,
+      // thay cỡ đồng nhất 0,42 cũ vốn làm sợi thành vệt sương đều tăm tắp.
+      fogSize.push(0.16 + dim * 0.16);
     }
 
     // Thiên hà nằm trong sợi, bám sát trục hơn hạt sương
@@ -250,12 +256,14 @@ export function buildCosmicWeb(seed = 20260911): CosmicWeb {
         galaxyColorBase.g * dim,
         galaxyColorBase.b * dim,
       );
+      galaxySize.push(0.04 + dim * 0.055);
     }
   }
 
   // ------------------------------------------------- 4. Thiên hà tụ quanh nút
   const nodePos: number[] = [];
   const nodeColor: number[] = [];
+  const nodeSize: number[] = [];
   let superclusters = 0;
   let clusters = 0;
 
@@ -281,11 +289,14 @@ export function buildCosmicWeb(seed = 20260911): CosmicWeb {
 
       const dim = 0.45 + random() * 0.55;
       galaxyColor.push(tint.r * dim, tint.g * dim, tint.b * dim);
+      galaxySize.push(0.045 + dim * 0.06);
     }
 
     if (node.tier === "group") continue;
     nodePos.push(node.position.x, node.position.y, node.position.z);
     nodeColor.push(tint.r, tint.g, tint.b);
+    // Nút nặng to hơn nút nhẹ — phân hạng đọc được bằng cỡ, không chỉ màu.
+    nodeSize.push(0.3 + node.weight * 0.22);
   }
 
   // ------------------------------ 5. Thiên hà lẻ trong void — rỗng, không trống
@@ -303,25 +314,27 @@ export function buildCosmicWeb(seed = 20260911): CosmicWeb {
       galaxyColorBase.g * dim,
       galaxyColorBase.b * dim,
     );
+    galaxySize.push(0.035 + dim * 0.04);
   }
 
   // -------------------------------------------------------- 6. Tìm các void
   const voids = findVoids(nodes, random);
 
-  const make = (position: number[], color: number[]) => {
+  const make = (position: number[], color: number[], size: number[]) => {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
       "position",
       new THREE.Float32BufferAttribute(position, 3),
     );
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+    geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(size, 1));
     return geometry;
   };
 
   return {
-    filamentFog: make(fogPos, fogColor),
-    galaxies: make(galaxyPos, galaxyColor),
-    nodes: make(nodePos, nodeColor),
+    filamentFog: make(fogPos, fogColor, fogSize),
+    galaxies: make(galaxyPos, galaxyColor, galaxySize),
+    nodes: make(nodePos, nodeColor, nodeSize),
     voids,
     counts: {
       galaxies: galaxyPos.length / 3,

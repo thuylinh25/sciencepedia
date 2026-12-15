@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
-import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
+import { useLowPower } from "@/lib/hooks/use-low-power";
 import { OrbitControls } from "@react-three/drei";
 import { SceneLabel } from "@/lib/three/scene-label";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -117,20 +117,86 @@ function drawReticle(ctx: CanvasRenderingContext2D, size: number) {
   }
 }
 
+
 /**
- * Sprite cho hạt sương của sợi vật chất.
- *
- * Khác hẳn sprite sao: không có lõi đặc, chỉ là một vệt mờ tắt dần đều từ tâm
- * ra mép. Một hạt đứng riêng gần như vô hình; thân sợi hiện ra từ chỗ hàng
- * trăm hạt chồng lên nhau. Đó là điều làm nó ra thể tích chứ không ra chấm.
+ * Shader điểm dùng cho ba lớp hạt của mạng vũ trụ — cùng cách làm với
+ * galaxy-scene (PR #440). `pointsMaterial` cũ cho mọi hạt một cỡ đồng nhất
+ * và sprite mềm rộng: sợi thành vệt sương mờ, nút sáng cộng dồn thành đốm
+ * trắng không lõi. Shader này cho từng hạt cỡ riêng (`aSize` từ
+ * cosmic-web), co giãn đúng phối cảnh nhưng kẹp trần/sàn theo pixel thật
+ * (nhân dpr, cập nhật khi resize) nên hạt sắc ở mọi mức phóng và trên màn
+ * hình mật độ cao; lõi + quầng mũ trong fragment giữ nút sáng có tâm rõ
+ * mà không cần bloom hậu kỳ.
  */
-const FOG_SPRITE_SIZE = 64;
-const FOG_STOPS: readonly GradientStop[] = [
-  [0, "rgba(255,255,255,0.55)"],
-  [0.45, "rgba(255,255,255,0.18)"],
-  [0.75, "rgba(255,255,255,0.05)"],
-  [1, "rgba(255,255,255,0)"],
-];
+const POINT_VERTEX = /* glsl */ `
+  attribute float aSize;
+  varying vec3 vColor;
+  uniform float uScale;
+  uniform float uPixelRatio;
+  uniform float uMaxPoint;
+  void main() {
+    vColor = color;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float px = aSize * uScale / max(0.1, -mv.z);
+    gl_PointSize = clamp(px, 1.0, uMaxPoint) * uPixelRatio;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const POINT_FRAGMENT = /* glsl */ `
+  varying vec3 vColor;
+  uniform float uOpacity;
+  uniform float uSoftness;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float core = exp(-d * d * mix(8.0, 2.6, uSoftness));
+    float glow = exp(-d * d * mix(2.8, 1.2, uSoftness)) * mix(0.25, 0.6, uSoftness);
+    float alpha = (core + glow) * uOpacity;
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(vColor * alpha, alpha);
+  }
+`;
+
+function PointLayer({
+  geometry,
+  opacity,
+  softness,
+  maxPoint,
+}: {
+  geometry: THREE.BufferGeometry;
+  opacity: number;
+  softness: number;
+  maxPoint: number;
+}) {
+  const size = useThree((state) => state.size);
+  const viewport = useThree((state) => state.viewport);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: POINT_VERTEX,
+        fragmentShader: POINT_FRAGMENT,
+        uniforms: {
+          uScale: { value: 600 },
+          uPixelRatio: { value: 1 },
+          uMaxPoint: { value: maxPoint },
+          uOpacity: { value: opacity },
+          uSoftness: { value: softness },
+        },
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    [maxPoint, opacity, softness],
+  );
+  useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => {
+    material.uniforms.uScale.value =
+      size.height / (2 * Math.tan(THREE.MathUtils.degToRad(45 / 2)));
+    material.uniforms.uPixelRatio.value = viewport.dpr;
+  }, [material, size.height, viewport.dpr]);
+  return <points geometry={geometry} material={material} frustumCulled={false} />;
+}
 
 /**
  * Mạng vũ trụ. Toàn bộ phần dựng hình nằm ở `@/lib/cosmic-web`.
@@ -385,7 +451,6 @@ function Web({
 }) {
   const group = useRef<THREE.Group>(null);
   const sprite = useRadialSprite(STAR_SPRITE_SIZE, STAR_STOPS);
-  const fogSprite = useRadialSprite(FOG_SPRITE_SIZE, FOG_STOPS);
   const web = useCosmicWeb();
 
   // Một lượt giãn nhãn cho CẢ mốc lẫn vỏ tỉ lệ. Phải nằm ở đây chứ không nằm
@@ -417,45 +482,12 @@ function Web({
           gần như vô hình; hình chỉ hiện ra ở chỗ chúng chồng nhau, đúng cách
           các mô phỏng N-body được dựng ảnh. */}
       {settings.showFilaments && (
-        <points geometry={web.filamentFog}>
-          <pointsMaterial
-            map={fogSprite}
-            size={0.42}
-            sizeAttenuation
-            vertexColors
-            transparent
-            opacity={0.26}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </points>
+        <PointLayer geometry={web.filamentFog} opacity={0.15} softness={0.85} maxPoint={24} />
       )}
 
-      <points geometry={web.galaxies}>
-        <pointsMaterial
-          map={sprite}
-          size={0.075}
-          sizeAttenuation
-          vertexColors
-          transparent
-          opacity={0.75}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
+      <PointLayer geometry={web.galaxies} opacity={0.9} softness={0.12} maxPoint={13} />
 
-      <points geometry={web.nodes}>
-        <pointsMaterial
-          map={sprite}
-          size={0.5}
-          sizeAttenuation
-          vertexColors
-          transparent
-          opacity={0.6}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
+      <PointLayer geometry={web.nodes} opacity={0.85} softness={0.35} maxPoint={30} />
 
       {settings.scientific && (
         <Voids voids={web.voids} showLabels={settings.showLabels} />
@@ -754,12 +786,16 @@ export function UniverseScene({
         ref={sceneLoop.ref}
         frameloop={sceneLoop.frameloop}
         camera={{ position: [0, 8, 26], fov: 45, near: 0.1, far: 400 }}
-        dpr={stageDpr(lowPower)}
+        dpr={lowPower ? [1, 1.25] : [1, 2]}
         gl={{
           antialias: true,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
+        }}
+        onCreated={({ gl }) => {
+          // Cùng phơi sáng Hệ Mặt Trời/Ngân Hà để ba cảnh một hệ hình ảnh.
+          gl.toneMappingExposure = 1.12;
         }}
       >
         <InvalidateOnRender />
