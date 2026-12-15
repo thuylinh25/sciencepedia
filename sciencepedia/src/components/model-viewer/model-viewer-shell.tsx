@@ -16,6 +16,7 @@ import {
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
   ContextLostGuard,
   SceneLoadOverlay,
@@ -315,7 +316,12 @@ export function ModelViewerShell({
   footerNote?: ReactNode;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [autoRotate, setAutoRotate] = useState(false);
+  // Mặc định TỰ QUAY (Linh 2026-12-15: "mặc định các mô hình tự
+  // quay"); giảm chuyển động thì hiệu lực tắt và nút hiện đúng trạng
+  // thái thật, người dùng vẫn bật/tắt tay được.
+  const reducedMotion = usePrefersReducedMotion();
+  const [autoRotate, setAutoRotate] = useState(true);
+  const effectiveAutoRotate = autoRotate && !reducedMotion;
   const [homeSignal, setHomeSignal] = useState(0);
 
   const resetView = () => {
@@ -337,12 +343,12 @@ export function ModelViewerShell({
       controls={
         <>
           <PillButton
-            onClick={() => setAutoRotate((v) => !v)}
-            pressed={autoRotate}
+            onClick={() => setAutoRotate(!effectiveAutoRotate)}
+            pressed={effectiveAutoRotate}
             aria-label={labels.autoRotate}
             title={labels.autoRotate}
           >
-            {autoRotate ? (
+            {effectiveAutoRotate ? (
               <Pause className="size-4 shrink-0" aria-hidden />
             ) : (
               <Play className="size-4 shrink-0" aria-hidden />
@@ -364,7 +370,7 @@ export function ModelViewerShell({
         <ContextLostGuard>
           {renderScene({
             selected,
-            autoRotate,
+            autoRotate: effectiveAutoRotate,
             homeSignal,
             onSelect: setSelected,
           })}
