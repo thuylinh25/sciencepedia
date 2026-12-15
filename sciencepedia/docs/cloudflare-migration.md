@@ -23,6 +23,15 @@ lỗi. Đã sửa trong mã:
 - Sitemap hỏng CSDL thì ném lỗi (ISR giữ bản đầy đủ gần nhất; build
   hỏng ồn ào) thay vì xuất bản tĩnh rút gọn 136 URL với 200.
 - Cron có cổng cứng `CRON_OWNER` (xem mục Cron).
+- **Lớp nguyên nhân thứ hai (phát hiện sau Batch 0):** `wrangler.jsonc`
+  thiếu `"keep_vars": true` nên mỗi lần Workers Builds deploy lại ghi
+  đè toàn bộ *Variables* runtime bằng `vars` trong file — biến đặt tay
+  trên dashboard (kể cả `DATABASE_URL` nếu đặt type Variable) bị xoá
+  sau deploy; chỉ mục type **Secret** mới sống sót. Đó là lý do biến
+  runtime "đã đặt rồi" vẫn biến mất. Đã thêm `"keep_vars": true`:
+  biến dashboard được giữ qua deploy; biến trùng tên với `vars` trong
+  file (`NEXT_PUBLIC_SITE_URL`, `SCIENCEPEDIA_RUNTIME`, `CRON_OWNER`)
+  vẫn lấy giá trị trong file. Biến nhạy cảm vẫn đặt type Secret.
 - Host `*.workers.dev` mang `X-Robots-Tag: noindex` tới lúc cắt domain
   (xem mục Tên miền).
 - Sau mỗi deploy chạy smoke-check **nội dung**, không chỉ 200:
@@ -85,6 +94,14 @@ Token API hiện có không đủ quyền Workers/Builds nên các bước này 
    `UNSPLASH_ACCESS_KEY`, `NEXT_PUBLIC_ASSET_BASE_URL`.
    (`NEXT_PUBLIC_SITE_URL` + `SCIENCEPEDIA_RUNTIME` + `CRON_OWNER` đã
    khai trong `wrangler.jsonc` vars, không cần đặt tay.)
+   **Type:** biến nhạy cảm (chuỗi kết nối DB, mọi `*_SECRET`/`*_KEY`,
+   `AUTH_SECRET`) đặt type **Secret**; biến công khai
+   (`NEXT_PUBLIC_*`, `MAIL_FROM`, host/bucket) type Variable cũng được.
+   `keep_vars: true` trong `wrangler.jsonc` giữ cả hai loại qua deploy —
+   trước khi có nó, Variable đặt tay bị xoá sau mỗi lần Builds deploy
+   (chỉ Secret sống sót). Đặt xong một lượt rồi mới deploy/smoke-check;
+   nếu nghi biến đã bị xoá bởi deploy cũ, đặt lại toàn bộ danh sách
+   trên rồi kiểm `/api/health`.
    **Cố ý CHƯA đặt `CRON_SECRET` phía Cloudflare** trong dual-run —
    Vercel đang gửi thư nhắc; cổng `CRON_OWNER` vẫn chặn gửi trùng kể
    cả khi đã đặt, nhưng không đặt thì càng rõ trạng thái.
