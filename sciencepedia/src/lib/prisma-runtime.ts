@@ -99,3 +99,74 @@ export function pgPoolConfig(rawUrl: string): PgPoolConfig {
     ...(sslRequired ? { ssl: { rejectUnauthorized: false } } : {}),
   };
 }
+
+/**
+ * Mô tả an toàn của DATABASE_URL cho /api/health — chỉ HÌNH DẠNG, không
+ * giá trị: loại host, cổng, dạng username, sslmode, mật khẩu có mặt hay
+ * còn placeholder. Sự cố 2026-12-15 (Worker nối pooler Supabase bị
+ * "Connection terminated unexpectedly" ~600ms đều đặn) không phân biệt
+ * được từ ngoài: chuỗi sai dạng (host direct đổi cổng tay, username
+ * thiếu ".<ref>", mật khẩu placeholder) và lỗi TLS startTls của
+ * workerd với Supavisor cho cùng một thông điệp. Các trường này tách
+ * hai khả năng mà không lộ secret nào.
+ */
+export interface DatabaseTargetDescription {
+  configured: boolean;
+  hostClass: "supabase-pooler" | "supabase-direct" | "other" | "unparseable";
+  port: number | null;
+  userFormat: "postgres.<ref>" | "postgres" | "other" | "missing";
+  sslmode: string | null;
+  password: "present" | "missing" | "placeholder";
+}
+
+export function describeDatabaseTarget(
+  rawUrl: string | undefined,
+): DatabaseTargetDescription {
+  if (!rawUrl) {
+    return {
+      configured: false,
+      hostClass: "unparseable",
+      port: null,
+      userFormat: "missing",
+      sslmode: null,
+      password: "missing",
+    };
+  }
+  try {
+    const url = new URL(rawUrl);
+    const host = url.hostname.toLowerCase();
+    const user = decodeURIComponent(url.username);
+    const password = decodeURIComponent(url.password);
+    return {
+      configured: true,
+      hostClass: host.endsWith(".pooler.supabase.com")
+        ? "supabase-pooler"
+        : host.startsWith("db.") && host.endsWith(".supabase.co")
+          ? "supabase-direct"
+          : "other",
+      port: url.port ? Number(url.port) : null,
+      userFormat: /^postgres\.[a-z0-9]+$/i.test(user)
+        ? "postgres.<ref>"
+        : user === "postgres"
+          ? "postgres"
+          : user
+            ? "other"
+            : "missing",
+      sslmode: url.searchParams.get("sslmode")?.toLowerCase() ?? null,
+      password: !password
+        ? "missing"
+        : /YOUR[-_ ]?PASSWORD|\[.*\]/.test(password)
+          ? "placeholder"
+          : "present",
+    };
+  } catch {
+    return {
+      configured: true,
+      hostClass: "unparseable",
+      port: null,
+      userFormat: "missing",
+      sslmode: null,
+      password: "missing",
+    };
+  }
+}
