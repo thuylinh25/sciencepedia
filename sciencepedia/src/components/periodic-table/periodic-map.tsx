@@ -28,6 +28,7 @@ import {
 } from "@/lib/periodic-table/map";
 import { cn } from "@/lib/utils";
 import { Placeholder, Tile } from "./periodic-tile";
+import { useRovingGrid } from "./use-roving-grid";
 
 /**
  * Chế độ bản đồ của bảng tuần hoàn cho `sm` → dưới `xl` (điện thoại lớn
@@ -308,25 +309,12 @@ export function PeriodicMap({
     }
   };
 
-  const onKeyDown = useCallback((ev: React.KeyboardEvent) => {
-    const target = ev.target as HTMLElement;
-    const num = Number(target.dataset?.number);
-    if (!num) return;
-    let next: number | null = null;
-    if (ev.key === "ArrowRight") next = Math.min(118, num + 1);
-    else if (ev.key === "ArrowLeft") next = Math.max(1, num - 1);
-    else if (ev.key === "ArrowDown") next = Math.min(118, num + 18);
-    else if (ev.key === "ArrowUp") next = Math.max(1, num - 18);
-    if (next != null) {
-      ev.preventDefault();
-      gridRef.current
-        ?.querySelector<HTMLElement>(`[data-number="${next}"]`)
-        ?.focus();
-    }
-  }, []);
+  // Một điểm dừng Tab cho cả lưới + mũi tên theo hình học (A11Y-04).
+  const roving = useRovingGrid(selectedNumber);
 
   /* Ô được focus mà nằm ngoài vùng nhìn: kéo bản đồ theo. */
   const onFocus = (ev: React.FocusEvent) => {
+    roving.onFocus(ev);
     const num = Number(
       (ev.target as HTMLElement).dataset?.number,
     );
@@ -389,7 +377,10 @@ export function PeriodicMap({
 
       <div
         ref={viewportRef}
-        role="application"
+        // Không dùng vai trò "application": nó chuyển trình đọc màn hình
+        // sang chế độ nuốt phím và làm hỏng điều hướng grid bên trong
+        // (A11Y-04). Khung bản đồ chỉ là nhóm chứa lưới + minimap.
+        role="group"
         aria-label={t("map.viewportLabel")}
         className="relative h-[430px] touch-none overflow-hidden rounded-xl border border-white/10 bg-[#0a1120]/60 select-none sm:h-[470px] lg:h-[540px]"
         onPointerDown={onPointerDown}
@@ -399,7 +390,7 @@ export function PeriodicMap({
       >
         <div
           ref={gridRef}
-          onKeyDown={onKeyDown}
+          onKeyDown={(ev) => roving.onKeyDown(ev, gridRef.current)}
           onFocus={onFocus}
           className="absolute top-0 left-0 grid gap-1"
           style={{
@@ -412,7 +403,9 @@ export function PeriodicMap({
               : "none",
           }}
           role="grid"
-          aria-label="Periodic table"
+          aria-label={t("gridLabel")}
+          aria-rowcount={10}
+          aria-colcount={18}
         >
           {ELEMENTS.map((e) => (
             <Tile
@@ -421,6 +414,7 @@ export function PeriodicMap({
               dimmed={matches != null && !matches.has(e.number)}
               selected={selectedNumber === e.number}
               inCompare={compareNumbers.has(e.number)}
+              tabIndex={e.number === roving.activeNumber ? 0 : -1}
               onSelect={handleSelect}
             />
           ))}

@@ -13,18 +13,31 @@ import { cn } from "@/lib/utils";
  * Một ô nguyên tố của lưới lớn — dùng chung cho lưới fluid (xl trở lên)
  * và chế độ bản đồ (sm → dưới xl). Ô không khớp bộ lọc bị làm mờ thay vì
  * biến mất; vòng sáng = đang chọn, chấm trắng = đang trong khay so sánh.
+ *
+ * Ngữ nghĩa (A11Y-04): ô là `gridcell` của lưới cha, mang
+ * `aria-rowindex`/`aria-colindex` theo toạ độ thật thay cho phần tử
+ * `row` — lưới CSS phẳng không có hàng DOM, và bọc hàng bằng
+ * `display:contents` thì một số trình đọc màn hình nuốt mất ngữ nghĩa
+ * của chính phần tử bọc. `aria-selected` thay `aria-pressed` (thuộc
+ * tính của button, không hợp lệ trên gridcell); trạng thái khay so
+ * sánh vốn chỉ là chấm trắng nay nằm trong `aria-label`. Roving
+ * tabindex do lưới cha cấp qua `tabIndex` (một điểm dừng Tab cho cả
+ * lưới, xem `use-roving-grid.ts`); Enter/Space vẫn kích hoạt như nút.
  */
 export function Tile({
   element,
   dimmed,
   selected,
   inCompare,
+  tabIndex,
   onSelect,
 }: {
   element: ChemElement;
   dimmed: boolean;
   selected: boolean;
   inCompare: boolean;
+  /** Roving tabindex từ lưới cha: 0 cho ô giữ điểm dừng Tab, -1 còn lại. */
+  tabIndex: number;
   onSelect: (e: ChemElement) => void;
 }) {
   const locale = useLocale();
@@ -35,10 +48,14 @@ export function Tile({
   return (
     <button
       type="button"
+      role="gridcell"
       data-number={element.number}
+      tabIndex={tabIndex}
       onClick={() => onSelect(element)}
-      aria-label={`${element.number} · ${element.symbol} · ${name} · ${t(`categories.${element.category}`)}`}
-      aria-pressed={selected}
+      aria-label={`${element.number} · ${element.symbol} · ${name} · ${t(`categories.${element.category}`)}${inCompare ? ` · ${t("detail.inCompare")}` : ""}`}
+      aria-selected={selected}
+      aria-rowindex={element.ypos}
+      aria-colindex={element.xpos}
       title={`${name} (${element.symbol})`}
       className={cn(
         "group relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-[7px] border p-1 text-left transition-all duration-300 ease-out",
