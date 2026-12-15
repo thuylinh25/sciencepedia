@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { Html, OrbitControls, Stars } from "@react-three/drei";
@@ -12,9 +12,12 @@ import { cn } from "@/lib/utils";
 import { createSmoothDelta } from "@/lib/three/smooth-delta";
 import { useRadialSprite, type GradientStop } from "@/lib/three/sprites";
 import {
+  useBarGeometry,
   useBulgeGeometry,
   useDiskGeometry,
+  useDustGeometry,
   useHaloGeometry,
+  useNebulaGeometry,
 } from "@/components/galaxy/galaxy-geometry";
 import {
   DISK_RADIUS,
@@ -96,30 +99,113 @@ const HAZE_STOPS: readonly GradientStop[] = [
   [1, "rgba(0,0,0,0)"],
 ];
 
+/**
+ * Shader điểm sao dùng chung cho mọi lớp hạt của thiên hà.
+ *
+ * Vì sao không dùng `pointsMaterial`: cỡ điểm của nó đồng nhất cho cả lớp và
+ * sprite texture bị phóng to thành vệt mờ khi bay gần, thu nhỏ thành hạt
+ * răng cưa khi ở xa. Shader này cho mỗi sao một cỡ riêng (`aSize`), co giãn
+ * đúng phối cảnh nhưng kẹp trần/sàn theo pixel thật (nhân dpr) nên sao sáng
+ * có quầng mềm mà không bao giờ thành đốm khổng lồ, sao mờ không biến mất.
+ * Lõi + quầng tính bằng hàm mũ trong fragment — không cần texture, không
+ * cần bloom hậu kỳ (đắt trên di động); độ sáng cộng dồn tự tạo quầng ở
+ * vùng dày đặc.
+ */
+const STAR_VERTEX = /* glsl */ `
+  attribute float aSize;
+  varying vec3 vColor;
+  uniform float uScale;
+  uniform float uPixelRatio;
+  uniform float uMaxPoint;
+  void main() {
+    vColor = color;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float px = aSize * uScale / max(0.1, -mv.z);
+    gl_PointSize = clamp(px, 1.0, uMaxPoint) * uPixelRatio;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const STAR_FRAGMENT = /* glsl */ `
+  varying vec3 vColor;
+  uniform float uOpacity;
+  uniform float uSoftness;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float core = exp(-d * d * mix(7.0, 2.4, uSoftness));
+    float glow = exp(-d * d * mix(2.6, 1.1, uSoftness)) * mix(0.32, 0.75, uSoftness);
+    float alpha = (core + glow) * uOpacity;
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(vColor * alpha, alpha);
+  }
+`;
+
+function useStarMaterial({
+  opacity,
+  softness = 0,
+  maxPoint = 42,
+  blending = THREE.AdditiveBlending,
+}: {
+  opacity: number;
+  softness?: number;
+  maxPoint?: number;
+  blending?: THREE.Blending;
+}) {
+  const size = useThree((state) => state.size);
+  const viewport = useThree((state) => state.viewport);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: STAR_VERTEX,
+        fragmentShader: STAR_FRAGMENT,
+        uniforms: {
+          uScale: { value: 600 },
+          uPixelRatio: { value: 1 },
+          uMaxPoint: { value: maxPoint },
+          uOpacity: { value: opacity },
+          uSoftness: { value: softness },
+        },
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending,
+      }),
+    [blending, maxPoint, opacity, softness],
+  );
+  useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => {
+    // uScale: pixel trên một đơn vị cảnh ở khoảng cách 1 — theo chiều cao
+    // khung và fov, cập nhật khi đổi kích thước/dpr.
+    material.uniforms.uScale.value =
+      size.height / (2 * Math.tan(THREE.MathUtils.degToRad(45 / 2)));
+    material.uniforms.uPixelRatio.value = viewport.dpr;
+  }, [material, size.height, viewport.dpr]);
+  return material;
+}
+
 function StarLayer({
   geometry,
-  sprite,
-  size,
   opacity,
+  softness = 0,
+  maxPoint = 42,
+  blending,
+  renderOrder = 0,
 }: {
   geometry: THREE.BufferGeometry;
-  sprite: THREE.Texture;
-  size: number;
   opacity: number;
+  softness?: number;
+  maxPoint?: number;
+  blending?: THREE.Blending;
+  renderOrder?: number;
 }) {
+  const material = useStarMaterial({ opacity, softness, maxPoint, blending });
   return (
-    <points geometry={geometry}>
-      <pointsMaterial
-        map={sprite}
-        size={size}
-        sizeAttenuation
-        vertexColors
-        transparent
-        opacity={opacity}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
+    <points
+      geometry={geometry}
+      material={material}
+      renderOrder={renderOrder}
+      frustumCulled={false}
+    />
   );
 }
 
@@ -151,15 +237,19 @@ function Galaxy({
    * lớp thì mất dải sáng của lớp đó và thiên hà đổi dáng, tức người xem trên
    * điện thoại nhìn thấy một vật khác.
    *
-   * Hạt sprite cộng dồn tính tiền theo số điểm ảnh bị tô, không theo số đỉnh,
-   * nên 47.200 hạt phủ chồng lên nhau là chỗ đắt nhất của cảnh này trên GPU di
+   * Hạt cộng dồn tính tiền theo số điểm ảnh bị tô, không theo số đỉnh,
+   * nên ~104.000 hạt phủ chồng lên nhau là chỗ đắt nhất của cảnh này trên GPU di
    * động — đắt hơn nhiều so với `dpr`.
    */
-  const faint = useDiskGeometry(lowPower ? 12_000 : 34_000, 1);
-  const medium = useDiskGeometry(lowPower ? 4_000 : 11_000, 0.85);
-  const bright = useDiskGeometry(lowPower ? 1_000 : 2_200, 0.7);
-  const bulge = useBulgeGeometry(lowPower ? 3_200 : 9_000);
-  const halo = useHaloGeometry(lowPower ? 260 : 600);
+  const faint = useDiskGeometry(lowPower ? 20_000 : 52_000, 1.15, 1001, 0.046);
+  const medium = useDiskGeometry(lowPower ? 7_000 : 16_000, 0.9, 1002, 0.072);
+  const bright = useDiskGeometry(lowPower ? 1_400 : 3_200, 0.72, 1003, 0.11);
+  const bar = useBarGeometry(lowPower ? 5_000 : 12_000);
+  const bulgeOuter = useBulgeGeometry(lowPower ? 4_000 : 9_000, false);
+  const bulgeInner = useBulgeGeometry(lowPower ? 2_400 : 5_500, true);
+  const nebulae = useNebulaGeometry(lowPower ? 220 : 450);
+  const dust = useDustGeometry(lowPower ? 1_600 : 3_500);
+  const halo = useHaloGeometry(lowPower ? 320 : 700);
 
   useFrame(({ clock }, delta) => {
     if (!group.current || !settings.playing) return;
@@ -185,61 +275,74 @@ function Galaxy({
         />
       </mesh>
 
-      <StarLayer geometry={faint} sprite={sprite} size={0.055} opacity={0.55} />
-      <StarLayer geometry={medium} sprite={sprite} size={0.11} opacity={0.7} />
-      <StarLayer geometry={bright} sprite={sprite} size={0.24} opacity={0.9} />
+      <StarLayer geometry={faint} opacity={0.62} />
+      <StarLayer geometry={medium} opacity={0.68} />
+      <StarLayer geometry={bright} opacity={0.95} maxPoint={64} />
+      <StarLayer geometry={bar} opacity={0.62} />
+      <StarLayer geometry={bulgeOuter} opacity={0.72} />
+      <StarLayer geometry={bulgeInner} opacity={0.9} />
+      <StarLayer geometry={halo} opacity={0.45} />
 
-      <points geometry={bulge}>
-        <pointsMaterial
-          map={sprite}
-          size={0.085}
-          sizeAttenuation
-          vertexColors
-          transparent
-          opacity={0.75}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
+      {/* Tinh vân phát xạ mềm trong nhánh — dưới lớp bụi */}
+      <StarLayer
+        geometry={nebulae}
+        opacity={0.1}
+        softness={1}
+        maxPoint={190}
+        renderOrder={2}
+      />
+      {/* Vệt bụi tối che sáng phía sau: blending thường, vẽ sau sao/tinh vân */}
+      <StarLayer
+        geometry={dust}
+        opacity={0.07}
+        softness={1}
+        maxPoint={150}
+        blending={THREE.NormalBlending}
+        renderOrder={3}
+      />
 
-      <points geometry={halo}>
-        <pointsMaterial
-          map={sprite}
-          size={0.13}
-          sizeAttenuation
-          color="#c3cdff"
-          transparent
-          opacity={0.4}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
-
-      {/* Lõi rực sáng quanh Sagittarius A* — ba lớp quầng lồng nhau */}
+      {/*
+       * Sagittarius A*: hố đen KHÔNG phải một ngôi sao phát sáng khổng lồ.
+       * Ở thang này (1 đơn vị = 5.000 năm ánh sáng) chân trời sự kiện nhỏ
+       * hơn một pixel hàng triệu lần; thứ nhìn thấy được là đám sao dày đặc
+       * của phần phình quanh nó. Nên ở đây chỉ có một chấm tối rất nhỏ với
+       * quầng bồi tụ ấm, tiết chế — độ sáng của lõi đến từ hai lớp sao phần
+       * phình, không phải từ một quả cầu sáng nhân tạo.
+       */}
       <mesh
         onClick={() => onSelect("core")}
         onPointerOver={() => (document.body.style.cursor = "pointer")}
         onPointerOut={() => (document.body.style.cursor = "auto")}
       >
-        <sphereGeometry args={[0.3, 32, 32]} />
-        <meshBasicMaterial color="#fff6df" toneMapped={false} />
+        <sphereGeometry args={[0.55, 12, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      {[
-        { scale: 2.4, color: "#ffd8a0", opacity: 0.3 },
-        { scale: 5, color: "#ffb45e", opacity: 0.12 },
-        { scale: 9, color: "#ff8f3c", opacity: 0.05 },
-      ].map((layer) => (
-        <mesh key={layer.scale} scale={layer.scale}>
-          <sphereGeometry args={[0.3, 24, 24]} />
-          <meshBasicMaterial
-            color={layer.color}
-            transparent
-            opacity={layer.opacity}
-            side={THREE.BackSide}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
+      <sprite scale={[0.85, 0.85, 0.85]}>
+        <spriteMaterial
+          map={sprite}
+          color="#ffb45e"
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
+      <mesh>
+        <sphereGeometry args={[0.045, 20, 20]} />
+        <meshBasicMaterial color="#050505" />
+      </mesh>
+      {/* Vòng bồi tụ mỏng nghiêng — gợi ý, không phải ảnh chụp vòng thật */}
+      <mesh rotation={[Math.PI / 2.6, 0, 0.4]}>
+        <ringGeometry args={[0.07, 0.13, 48]} />
+        <meshBasicMaterial
+          color="#ffd9a0"
+          transparent
+          opacity={0.75}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
 
       {settings.showObjects && (
         <GalaxyObjects sprite={sprite} onSelect={onSelect} />
@@ -861,13 +964,18 @@ export function GalaxyScene({
          * đọc kích thước bố cục thật, không bị transform làm sai.
          */
         resize={{ offsetSize: true }}
-        camera={{ position: [0, 13, 16], fov: 45 }}
+        camera={{ position: [0, 13, 16], fov: 45, near: 0.05, far: 420 }}
         dpr={lowPower ? [1, 1.25] : [1, 2]}
         gl={{
           antialias: true,
           alpha: transparent,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
+        }}
+        onCreated={({ gl }) => {
+          // Cùng phơi sáng với cảnh Hệ Mặt Trời (PR #395) để hai cảnh
+          // đọc như một hệ hình ảnh.
+          gl.toneMappingExposure = 1.12;
         }}
         onPointerMissed={() => onSelect(null)}
       >
