@@ -1,0 +1,28 @@
+{
+  // Sciencepedia trên Cloudflare Workers — nhánh cloudflare-workers.
+  // Deploy: npm run cf:build && npx wrangler deploy
+  // Vercel vẫn là production/fallback trong lúc dual-run; chưa cắt DNS.
+  "name": "sciencepedia",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Cron nhắc bầu trời: 01:00 UTC = 08:00 ICT, khớp lịch Vercel cũ
+  // (vercel.json: "0 1 * * *"). Trong dual-run chỉ bật MỘT phía để
+  // không gửi thư nhắc hai lần — xem worker/index.mjs.
+  "triggers": { "crons": ["0 1 * * *"] },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.lethuylinh25.workers.dev",
+    // Cờ runtime để src/lib/prisma.ts chọn driver adapter pg trên Workers
+    // (engine nhị phân mặc định của Prisma không chạy được ở đây).
+    "SCIENCEPEDIA_RUNTIME": "cloudflare"
+  }
+  // Secrets đặt bằng dashboard/`npx wrangler secret put <TÊN>`:
+  // DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID/SECRET, AUTH_GOOGLE_ID/SECRET,
+  // AUTH_FACEBOOK_ID/SECRET, CRON_SECRET, RESEND_API_KEY, MAIL_FROM,
+  // MEILISEARCH_HOST, MEILISEARCH_MASTER_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY,
+  // ANTHROPIC_API_KEY, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_R2_BUCKET,
+  // CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_SECRET_ACCESS_KEY,
+  // UNSPLASH_ACCESS_KEY. Xem docs/cloudflare-migration.md.
+}

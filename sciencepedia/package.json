@@ -61,7 +61,10 @@
     "glossary:usedin": "tsx --env-file-if-exists=.env scripts/sync-glossary-usedin.ts",
     "models:budget": "tsx scripts/check-model-budgets.ts",
     "report:coverage": "tsx --env-file-if-exists=.env scripts/coverage-report.ts",
-    "report:prereq-gaps": "tsx scripts/prereq-gap-report.ts"
+    "report:prereq-gaps": "tsx scripts/prereq-gap-report.ts",
+    "cf:build": "prisma generate && opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "cf:deploy": "npm run cf:build && wrangler deploy"
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"
@@ -72,6 +75,7 @@
     "@auth/prisma-adapter": "^2.10.0",
     "@google/genai": "^2.20.0",
     "@hookform/resolvers": "^5.2.2",
+    "@prisma/adapter-pg": "^6.16.2",
     "@prisma/client": "^6.16.2",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -95,6 +99,7 @@
     "next": "^15.5.25",
     "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.3.12",
+    "pg": "^8.23.1",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "react-hook-form": "^7.63.0",
@@ -111,10 +116,12 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4.1.13",
     "@tailwindcss/typography": "^0.5.19",
     "@types/bcryptjs": "^3.0.0",
     "@types/node": "^24.5.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@types/three": "^0.180.0",
@@ -125,7 +132,8 @@
     "tailwindcss": "^4.1.13",
     "tsx": "^4.20.5",
     "tw-animate-css": "^1.4.0",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "wrangler": "^4.173.1"
   },
   "engines": {
     "node": ">=20.11"
