@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
 import { pgPoolConfig, resolvePrismaRuntimeMode } from "./prisma-runtime";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -93,14 +94,38 @@ const log =
  * nhị phân như trước (nguyên nhân khung "Đang tải…" 200 + sitemap co
  * 136/592 ở delta audit A1). Xem `prisma-runtime.ts`.
  */
+/** Đường kết nối DB thực tế của client này, cho /api/health báo cáo. */
+export let databaseConnectionVia: "hyperdrive" | "database-url" | "binary-engine" =
+  "binary-engine";
+
+function hyperdriveConnectionString(): string | undefined {
+  try {
+    const env = getCloudflareContext().env as {
+      HYPERDRIVE?: { connectionString?: string };
+    };
+    return env.HYPERDRIVE?.connectionString || undefined;
+  } catch {
+    // Ngoài request context Cloudflare (build, Vercel, local): không có
+    // binding, đi đường DATABASE_URL.
+    return undefined;
+  }
+}
+
 function createPrisma(): PrismaClient {
   const mode = resolvePrismaRuntimeMode({
     SCIENCEPEDIA_RUNTIME: process.env.SCIENCEPEDIA_RUNTIME,
     DATABASE_URL: url,
   });
   if (mode === "adapter-pg") {
-    // url chắc chắn có: resolvePrismaRuntimeMode đã ném lỗi nếu thiếu.
-    const pool = new Pool(pgPoolConfig(url as string));
+    // Ưu tiên Hyperdrive nếu Worker có binding HYPERDRIVE: kết nối thẳng
+    // pg + TLS startTls từ workerd tới Supavisor pooler bị đóng không
+    // ErrorResponse ("Connection terminated unexpectedly" ~600ms, chuỗi
+    // kết nối đúng dạng — health target 2026-12-15), còn Hyperdrive giữ
+    // pool + TLS phía Cloudflare, Worker chỉ nối chặng nội bộ không TLS.
+    // Chưa có binding thì giữ đường DATABASE_URL như cũ.
+    const hyperdriveUrl = hyperdriveConnectionString();
+    databaseConnectionVia = hyperdriveUrl ? "hyperdrive" : "database-url";
+    const pool = new Pool(pgPoolConfig(hyperdriveUrl ?? (url as string)));
     return new PrismaClient({ adapter: new PrismaPg(pool), log: [...log] });
   }
   return new PrismaClient({
