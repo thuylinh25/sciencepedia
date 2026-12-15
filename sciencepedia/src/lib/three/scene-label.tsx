@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -20,6 +20,13 @@ import { labelScale, labelTransform } from "@/lib/three/scene-label-math";
  *
  * Không dùng cho nhãn cần `transform`/`occlude` của drei; các cảnh đó
  * (Reaction Lab, DNA) giữ nguyên `<Html>` cỡ cố định.
+ *
+ * Nội dung nhãn render bằng một React root DOM riêng (đúng cách drei
+ * `<Html>` làm), KHÔNG dùng `createPortal` trong cây R3F: reconciler của
+ * R3F sẽ hiểu thẻ DOM (`<span>`, `<div>`) là đối tượng THREE và ném
+ * "Span is not part of the THREE namespace", làm sập cả cảnh vào
+ * SceneErrorBoundary — lỗi thật trên Cloudflare 2026-12-15 ở Vũ Trụ
+ * (và cùng họ ở Ngân Hà/Hệ Mặt Trời).
  */
 export function SceneLabel({
   position,
@@ -60,6 +67,23 @@ export function SceneLabel({
       target.removeChild(outer);
     };
   }, [events.connected, gl, outer, wrapperClass]);
+
+  // Root DOM riêng cho nội dung nhãn — xem ghi chú đầu tệp. Tạo một lần,
+  // render lại khi children đổi, gỡ khi nhãn unmount (hoãn một microtask
+  // để không unmount giữa lúc React đang render cây cha).
+  const labelRoot = useRef<Root | null>(null);
+  useLayoutEffect(() => {
+    if (!labelRoot.current) labelRoot.current = createRoot(inner);
+    labelRoot.current.render(children);
+  }, [children, inner]);
+  useLayoutEffect(
+    () => () => {
+      const root = labelRoot.current;
+      labelRoot.current = null;
+      if (root) queueMicrotask(() => root.unmount());
+    },
+    [],
+  );
 
   const scratch = useMemo(
     () => ({
@@ -118,9 +142,5 @@ export function SceneLabel({
     outer.style.transform = `translate3d(${t.x}px,${t.y}px,0) scale(${t.scale})`;
   });
 
-  return (
-    <group ref={anchor} position={position}>
-      {createPortal(children, inner)}
-    </group>
-  );
+  return <group ref={anchor} position={position} />;
 }
