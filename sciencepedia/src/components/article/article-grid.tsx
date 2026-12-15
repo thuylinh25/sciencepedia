@@ -18,6 +18,7 @@ export async function ArticleGrid({
   empty,
   headingLevel,
   showViews,
+  priorityCount = 0,
 }: {
   articles: ArticleCardData[];
   locale: Locale;
@@ -29,6 +30,15 @@ export async function ArticleGrid({
   headingLevel?: 2 | 3;
   /** Xem `ArticleCard`. */
   showViews?: boolean;
+  /**
+   * Số thẻ đầu được `priority` (eager + fetchPriority high + preload).
+   * Mặc định 0: lưới này thường nằm cuối trang (bài liên quan) nên ảnh
+   * của nó không phải LCP — trước đây cứng `index < 3` khiến trang bài
+   * có 4 ảnh eager/high tranh băng thông với ảnh bìa (PERF-03). Trang
+   * danh sách mà lưới là nội dung chính truyền 1 (chỉ thẻ đầu thật sự
+   * trong khung đầu); không bao giờ quá 1 ảnh high mỗi trang.
+   */
+  priorityCount?: number;
 }) {
   const t = await getTranslations("article");
 
@@ -66,7 +76,7 @@ export async function ArticleGrid({
           <ArticleCard
             article={article}
             locale={locale}
-            priority={index < 3}
+            priority={index < priorityCount}
             headingLevel={headingLevel}
             showViews={showViews}
             className="h-full"

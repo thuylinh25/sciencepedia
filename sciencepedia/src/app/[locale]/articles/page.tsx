@@ -69,7 +69,7 @@ export default async function ArticlesPage({
     <div className="container-page page-pad">
       <SectionHeading as="h1" title={t("articles")} subtitle={tHome("latestSubtitle")} />
       <ArticleFilters type={type} reading={reading} sort={sort} />
-      <ArticleGrid articles={items} locale={locale as Locale} headingLevel={2} />
+      <ArticleGrid articles={items} locale={locale as Locale} headingLevel={2} priorityCount={1} />
       <Pagination
         page={page}
         totalPages={totalPages}

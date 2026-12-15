@@ -242,7 +242,7 @@ export default async function CategoryPage({
             >
               {t("subcategories")}
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {category.children.map((child) => (
                 <CategoryCard
                   key={child.id}
@@ -264,7 +264,7 @@ export default async function CategoryPage({
           <CategoryStarters articles={starters} locale={loc} />
         )}
 
-        <ArticleGrid articles={items} locale={loc} headingLevel={2} />
+        <ArticleGrid articles={items} locale={loc} headingLevel={2} priorityCount={1} />
         <Pagination
           page={page}
           totalPages={totalPages}
