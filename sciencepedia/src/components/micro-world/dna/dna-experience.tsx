@@ -11,7 +11,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import * as THREE from "three";
 
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -133,7 +132,7 @@ export function DnaExperience({ type }: { type: CellType }) {
   const [showHbonds, setShowHbonds] = useState(true);
   const [autoRotate, setAutoRotate] = useState(false);
   const [homeSignal, setHomeSignal] = useState(0);
-  const [preset, setPreset] = useState<{ dir: THREE.Vector3; nonce: number } | null>(null);
+  const [preset, setPreset] = useState<{ dir: [number, number, number]; nonce: number } | null>(null);
   const [exploreSignal, setExploreSignal] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -285,8 +284,12 @@ export function DnaExperience({ type }: { type: CellType }) {
   const presetNonce = useRef(0);
   const applyPreset = (dir: [number, number, number]) => {
     presetNonce.current += 1;
+    // Hướng truyền dạng tuple thuần, KHÔNG dùng THREE.Vector3 ở vỏ
+    // (PERF-05): import tĩnh three ở đây kéo cả three.js vào tải đầu
+    // dù cảnh đã dynamic. Cảnh tự đổi tuple thành Vector3.
+    const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
     setPreset({
-      dir: new THREE.Vector3(...dir).normalize(),
+      dir: [dir[0] / length, dir[1] / length, dir[2] / length],
       nonce: presetNonce.current,
     });
   };

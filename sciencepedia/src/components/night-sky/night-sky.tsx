@@ -359,6 +359,10 @@ export function NightSky() {
   const [geoNote, setGeoNote] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [ready, setReady] = useState(false);
+  /* Engine khung trời nạp/dựng hỏng (TOOL-03): SkyCanvas tự hiện lỗi +
+     nút thử lại trong khung; trang chỉ tắt lớp chữ "đang dựng bầu
+     trời" để nó không quay vô hạn đè lên trạng thái lỗi. */
+  const [engineFailed, setEngineFailed] = useState(false);
   /* Nền khung trời là ảnh toàn cảnh Ngân Hà thật (ESO) đắp dưới
      lớp vẽ của engine — từ 2026-12-04 theo yêu cầu của Linh chỉ
      còn view Thực tế, bỏ hẳn sơ đồ và công tắc chuyển chế độ. Ảnh
@@ -2931,6 +2935,7 @@ export function NightSky() {
                 time={time}
                 lang={locale}
                 onReady={() => setReady(true)}
+                onErrorChange={setEngineFailed}
                 focusRequest={focusRequest}
                 zoomRequest={zoomRequest}
                 fovRequest={fovRequest}
@@ -2988,7 +2993,7 @@ export function NightSky() {
                 }}
               />
 
-              {!ready && (
+              {!ready && !engineFailed && (
                 <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-300">
                   <span className="animate-pulse">{t("loading")}</span>
                 </p>

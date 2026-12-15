@@ -895,6 +895,8 @@
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ",
     "loading": "Đang dựng bầu trời…",
+    "engineError": "Chưa dựng được khung bầu trời — có thể do mất mạng giữa chừng. Phần còn lại của trang vẫn dùng bình thường.",
+    "engineRetry": "Thử lại",
     "aboutTitle": "Trang này khác gì Bản đồ bầu trời sâu?",
     "aboutBody": "Bản đồ bầu trời sâu của Sciencepedia hiển thị ảnh khảo sát thật để soi sâu vào một vùng trời. Trang này trả lời câu hỏi ngược lại: đứng ở một nơi trên Trái Đất vào một thời điểm — quá khứ, hiện tại hay tương lai — thì ngẩng đầu lên thấy gì. Chọn nơi và giờ, các hành tinh, Mặt Trăng, Mặt Trời và 88 chòm sao được đặt đúng vị trí của chúng trên vòm trời nơi đó, kể cả những thiên thể đang ở dưới đường chân trời mà mắt thường lúc ấy không thấy.",
     "spaceMapCta": "Muốn soi sâu hơn vào một vùng trời bằng ảnh khảo sát thật? Mở Bản đồ bầu trời sâu →",

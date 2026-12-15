@@ -54,7 +54,7 @@ function CameraRig({
    * phải lùi xa hơn hệ số chung, nếu không camera dí sát mất ngữ cảnh. */
   focusDistScale?: number;
   homeSignal: number;
-  preset: { dir: THREE.Vector3; nonce: number } | null;
+  preset: { dir: [number, number, number]; nonce: number } | null;
   exploreSignal: number;
   spin: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
@@ -112,9 +112,10 @@ function CameraRig({
   if (preset && preset.nonce !== lastPreset.current) {
     lastPreset.current = preset.nonce;
     if (home) {
-      const dist = Math.max(homeDist.current, fitFor(home, preset.dir));
+      const dir = new THREE.Vector3(...preset.dir);
+      const dist = Math.max(homeDist.current, fitFor(home, dir));
       goal.current = {
-        pos: home.center.clone().add(preset.dir.clone().multiplyScalar(dist)),
+        pos: home.center.clone().add(dir.multiplyScalar(dist)),
         target: home.center.clone(),
       };
     }
@@ -309,7 +310,7 @@ export function DnaScene({
   showHbonds: boolean;
   autoRotate: boolean;
   homeSignal: number;
-  preset: { dir: THREE.Vector3; nonce: number } | null;
+  preset: { dir: [number, number, number]; nonce: number } | null;
   exploreSignal: number;
   started: boolean;
   labelsOn: boolean;

@@ -165,3 +165,17 @@ test("nhãn fallback có đủ hai ngôn ngữ trong messages", () => {
     );
   }
 });
+
+test("nút tải lại cảnh đạt sàn chạm 44px (TOOL-04)", async () => {
+  const boundary = await makeBoundary();
+  boundary.state = { ...boundary.state, failed: true };
+  const texts: string[] = [];
+  const buttons: Props[] = [];
+  collect(boundary.render(), texts, buttons);
+  assert.equal(buttons.length, 1);
+  assert.match(
+    String(buttons[0].className),
+    /min-h-11/,
+    "nút thử lại trong khung lỗi phải cao tối thiểu 44px",
+  );
+});
