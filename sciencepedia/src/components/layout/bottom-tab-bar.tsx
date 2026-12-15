@@ -139,7 +139,7 @@ export function BottomTabBar() {
               href={tab.href}
               aria-current={tab.active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-[11px] leading-none whitespace-nowrap transition-colors",
+                "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-meta leading-none whitespace-nowrap transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",
