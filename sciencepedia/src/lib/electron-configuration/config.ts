@@ -289,15 +289,46 @@ export function shellSlotForIndex(
 }
 
 /**
- * Thời lượng một chuyến bay (ms). Bước tay: 550ms cho rõ cú bay.
- * Phát lại: gấp đôi nhịp bước, kẹp trong [260, 550] — chuyến bay nối
- * tiếp nhau thành dòng electron bay vào lần lượt mà không kéo dài
- * hành trình (nhịp bước tự nó không đổi).
+ * Nhịp lấp electron khi phát lại (Linh, 2026-12-15: "tốc độ lấp chậm
+ * lại, electron trước xong mới đến cái sau, không vào liên tiếp").
+ *
+ * Trước đây nhịp bước là 3600/Z ms còn chuyến bay dài gấp đôi nhịp
+ * bước, nên luôn có ≥2 electron bay chồng nhau (Fe: bước 138ms, bay
+ * 276ms; Og: bước ~31ms, bay 260ms — khoảng 9 chuyến chồng nhau).
+ *
+ * Nay một bước = một chuyến bay + một khoảng lắng (xung hạ cánh),
+ * và electron tiếp theo chỉ bắt đầu sau khi electron trước bay xong
+ * VÀ lắng xong: `stepMs = flightMs + settleMs` theo cấu trúc, cha
+ * hẹn bước kế bằng timeout nối chuỗi, mô hình Bohr xếp hàng mọi
+ * chuyến bay tới sớm. Không còn chồng chuyến ở bất kỳ Z nào.
+ *
+ * Thời lượng chuyến bay co theo Z để nguyên tố nặng không kéo dài
+ * vô hạn: Fe (26) bay 327ms + lắng 147ms = 474ms/electron, cả hành
+ * trình ~12,3 giây; Og (118) bay 200ms + lắng 90ms = 290ms/electron,
+ * ~34,2 giây. Nguyên tố nhẹ nhất bay 400ms + lắng 180ms.
  */
-export function flyDurationMs(stepIntervalMs: number | null): number {
-  if (stepIntervalMs === null) return 550;
-  return Math.min(550, Math.max(260, stepIntervalMs * 2));
+export interface FillingTiming {
+  /** Thời lượng một chuyến bay vào (ms). */
+  flightMs: number;
+  /** Khoảng lắng sau hạ cánh trước khi electron kế bắt đầu (ms). */
+  settleMs: number;
+  /** Nhịp một electron trọn vẹn: flightMs + settleMs. */
+  stepMs: number;
+  /** Tổng thời gian lấp đủ Z electron (ms), xấp xỉ stepMs × Z. */
+  totalMs: number;
 }
+
+export function fillingTiming(z: number): FillingTiming {
+  const clamped = Math.min(118, Math.max(1, Math.round(z)));
+  const flightMs = Math.round(Math.min(400, Math.max(200, 8500 / clamped)));
+  const settleMs = Math.round(Math.min(180, Math.max(80, flightMs * 0.45)));
+  const stepMs = flightMs + settleMs;
+  return { flightMs, settleMs, stepMs, totalMs: stepMs * clamped };
+}
+
+/** Bước tay từng electron: bay chậm hơn phát lại cho rõ cú bay. */
+export const MANUAL_FLIGHT_MS = 650;
+export const MANUAL_SETTLE_MS = 180;
 
 /** Góc cơ sở của chấm thứ `slot` trong lớp `shell` (trước khi cộng pha quay). */
 export function shellSlotAngle(shell: number, slot: number, count: number): number {
