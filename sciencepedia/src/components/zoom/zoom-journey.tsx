@@ -29,10 +29,8 @@ import type {
   ZoomTargetPoint,
   ZoomTargetRef,
 } from "@/components/zoom/target-tracker";
-import {
-  CENTER_MS,
-  type CenterTargetRef,
-} from "@/components/zoom/center-target-rig";
+import type { CenterTargetRef } from "@/components/zoom/center-target-rig";
+import { CENTER_MS } from "@/lib/zoom-center";
 
 const UniverseScene = dynamic(
   () =>

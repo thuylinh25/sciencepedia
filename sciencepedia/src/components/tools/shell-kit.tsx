@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { useProgress } from "@react-three/drei";
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 export { PANEL } from "@/components/human-atlas/panel";
+export { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 
 /**
  * Bộ vỏ công cụ dùng chung (audit H4): trước đây mỗi công cụ flagship tự
@@ -104,6 +104,50 @@ export function WebGLGate({
 }
 
 /**
+ * Tiến độ tải asset của cảnh 3D, đọc từ store `useProgress` của drei —
+ * nhưng nạp drei bằng `import()` động thay vì import tĩnh (PERF-05):
+ * import tĩnh ở đây kéo three.js vào chunk đầu của MỌI vỏ công cụ dùng
+ * shell-kit (kể cả vỏ chỉ lấy hằng lớp), phá tách chunk của cảnh
+ * `dynamic(..., ssr:false)` — đo production 2026-12-15: chunk three
+ * 101.066 B gzip nằm ngay trong HTML đầu của Reaction Lab và DNA.
+ * Nạp động thì drei/three chỉ về cùng lúc với chunk cảnh; store là
+ * zustand vanilla nên đăng ký muộn vẫn đọc được trạng thái hiện tại
+ * qua `getState()` rồi mới `subscribe`. Lớp phủ có thể hiện chậm hơn
+ * một nhịp so với trước — đổi lại giao diện vỏ không phải chờ three.
+ */
+function useSceneLoadProgress(): { active: boolean; progress: number } {
+  const [state, setState] = useState({ active: false, progress: 0 });
+  useEffect(() => {
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    import("@react-three/drei")
+      .then(({ useProgress }) => {
+        if (cancelled) return;
+        const sync = () => {
+          const next = useProgress.getState();
+          setState((prev) =>
+            prev.active === next.active && prev.progress === next.progress
+              ? prev
+              : { active: next.active, progress: next.progress },
+          );
+        };
+        sync();
+        unsubscribe = useProgress.subscribe(sync);
+      })
+      .catch(() => {
+        // drei không nạp được thì cảnh 3D cũng không nạp được —
+        // SceneErrorBoundary/dynamic fallback là nơi báo lỗi, lớp phủ
+        // tiến độ chỉ lặng lẽ không hiện.
+      });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
+  return state;
+}
+
+/**
  * Lớp phủ tiến độ tải của cảnh 3D, hai biến thể theo ngôn ngữ giao diện
  * đã duyệt của từng công cụ: "skeleton" (khung xương + phần trăm, trang
  * mô hình) và "pill" (viên thuốc nhỏ giữa sân khấu, Earth Climate).
@@ -115,7 +159,7 @@ export function SceneLoadOverlay({
   label: string;
   variant: "skeleton" | "pill";
 }) {
-  const { active, progress } = useProgress();
+  const { active, progress } = useSceneLoadProgress();
   if (!active) return null;
   if (variant === "pill") {
     return (

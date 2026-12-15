@@ -6,9 +6,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 import type { ZoomTargetWorldRef } from "@/components/zoom/target-tracker";
-
-/** Thời gian trượt camera, mili giây — mục 3 của P2 ("khoảng 300 ms"). */
-export const CENTER_MS = 300;
+import { CENTER_MS } from "@/lib/zoom-center";
 
 /**
  * Hộp lệnh "đưa đích về giữa khung": hành trình ghi một hàm vào đây, cảnh
