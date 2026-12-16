@@ -48,7 +48,7 @@ export interface PgPoolConfig {
   max: number;
   connectionTimeoutMillis: number;
   idleTimeoutMillis: number;
-  ssl?: { rejectUnauthorized: boolean };
+  ssl?: { rejectUnauthorized: boolean } | false;
 }
 
 /**
@@ -71,9 +71,31 @@ export interface PgPoolConfig {
  * - `connectionTimeoutMillis: 10s`: hỏng thì hỏng nhanh để trang hiện
  *   trạng thái lỗi + thử lại, thay vì treo khung tải vô hạn.
  */
-export function pgPoolConfig(rawUrl: string): PgPoolConfig {
+export function pgPoolConfig(
+  rawUrl: string,
+  options?: { viaHyperdrive?: boolean },
+): PgPoolConfig {
   const url = new URL(rawUrl);
   const sslmode = url.searchParams.get("sslmode")?.toLowerCase();
+  if (options?.viaHyperdrive) {
+    // Chặng Worker → Hyperdrive là kênh nội bộ KHÔNG TLS (Hyperdrive
+    // giữ TLS tới origin). Chuỗi của binding có thể mang sslmode bắt
+    // buộc; để pg tự bật TLS lên kênh này thì handshake treo tới
+    // timeout và truy vấn ném P2010 sau ~15s (triệu chứng 2026-12-16:
+    // health qua Hyperdrive lúc được 300ms, thường P2010 15,4s).
+    // Tài liệu Cloudflare: nối Hyperdrive bằng pg phải sslmode=disable.
+    url.searchParams.delete("connection_limit");
+    url.searchParams.delete("pool_timeout");
+    url.searchParams.delete("pgbouncer");
+    url.searchParams.set("sslmode", "disable");
+    return {
+      connectionString: url.toString(),
+      max: 5,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 30_000,
+      ssl: false,
+    };
+  }
   url.searchParams.delete("connection_limit");
   url.searchParams.delete("pool_timeout");
   url.searchParams.delete("pgbouncer");
