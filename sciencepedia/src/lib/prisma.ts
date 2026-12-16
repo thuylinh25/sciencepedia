@@ -125,7 +125,11 @@ function createPrisma(): PrismaClient {
     // Chưa có binding thì giữ đường DATABASE_URL như cũ.
     const hyperdriveUrl = hyperdriveConnectionString();
     databaseConnectionVia = hyperdriveUrl ? "hyperdrive" : "database-url";
-    const pool = new Pool(pgPoolConfig(hyperdriveUrl ?? (url as string)));
+    const pool = new Pool(
+      pgPoolConfig(hyperdriveUrl ?? (url as string), {
+        viaHyperdrive: Boolean(hyperdriveUrl),
+      }),
+    );
     return new PrismaClient({ adapter: new PrismaPg(pool), log: [...log] });
   }
   return new PrismaClient({

@@ -114,6 +114,15 @@ test("describeDatabaseTarget: host direct + username trần + placeholder bị l
   assert.equal(d.password, "placeholder");
 });
 
+test("qua Hyperdrive thì tắt TLS chặng Worker→Hyperdrive (sslmode=disable)", () => {
+  const config = pgPoolConfig(
+    "postgresql://u:p@hyperdrive.example.com:5432/postgres?sslmode=require",
+    { viaHyperdrive: true },
+  );
+  assert.equal(config.ssl, false);
+  assert.ok(config.connectionString.includes("sslmode=disable"));
+});
+
 test("describeDatabaseTarget: thiếu URL / URL hỏng", () => {
   assert.equal(describeDatabaseTarget(undefined).configured, false);
   assert.equal(describeDatabaseTarget("not a url").hostClass, "unparseable");
