@@ -688,8 +688,8 @@
     "showSun": "Sun & orbit",
     "factsTitle": "The Milky Way in numbers",
     "close": "Close",
-    "disclaimer": "This model illustrates shape and scale; it is not a dynamical simulation. Stars are scattered along logarithmic spirals with random noise, and the true positions of the spiral arms are still being remeasured — the map of the galaxy has been redrawn several times in the past two decades. The figures in the table come from observation.",
-    "disclaimerShort": "Illustrative model — details at the end of the page",
+    "disclaimer": "Simulated data: this model illustrates the shape and scale of a barred spiral galaxy — two major arms, two minor arms, the Orion spur, a central bar and a bulge — and is not a dynamical simulation. Individual star, dust and nebula positions are simulated along that structure; only the overall shape and the labelled landmarks follow observation, and the true positions of the spiral arms are still being remeasured — the map of the galaxy has been redrawn several times in the past two decades. The figures in the table come from observation.",
+    "disclaimerShort": "Simulated data — barred-spiral model, details at the end of the page",
     "view": {
       "top": "Top",
       "side": "Side",

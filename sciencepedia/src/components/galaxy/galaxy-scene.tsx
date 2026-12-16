@@ -380,7 +380,12 @@ function Galaxy({
       </mesh>
 
       {settings.showObjects && (
-        <GalaxyObjects sprite={sprite} onSelect={onSelect} />
+        <GalaxyObjects
+          sprite={sprite}
+          onSelect={onSelect}
+          locale={locale}
+          showLabels={settings.showLabels}
+        />
       )}
 
       {settings.showSun && sun && (
@@ -388,6 +393,7 @@ function Galaxy({
           <SunOrbit phaseRef={sunPhase} scientific={settings.scientific} />
           <SunMarker
             sprite={sprite}
+            playing={settings.playing}
             onSelect={onSelect}
             phaseRef={sunPhase}
             targetRef={targetRef}
@@ -423,7 +429,9 @@ function Galaxy({
           ),
         )}
 
-      {settings.showLabels && sun && (
+      {/* B14: nhãn Mặt Trời theo công tắc Mặt Trời — tắt Mặt Trời thì
+          nhãn không được lơ lửng một mình trên đĩa. */}
+      {settings.showLabels && settings.showSun && sun && (
         <SunLabel
           phaseRef={sunPhase}
           color={sun.color}
@@ -446,9 +454,14 @@ function Galaxy({
 function GalaxyObjects({
   sprite,
   onSelect,
+  locale,
+  showLabels,
 }: {
   sprite: THREE.Texture;
   onSelect: (id: string) => void;
+  locale: string;
+  /** Nhãn bấm được cho tinh vân/cụm sao (B14) — theo công tắc nhãn chung. */
+  showLabels: boolean;
 }) {
   return (
     <group>
@@ -488,6 +501,27 @@ function GalaxyObjects({
                 blending={THREE.AdditiveBlending}
               />
             </sprite>
+
+            {/* B14: lối vào chạm được + đọc được tên. Trước đây tinh
+                vân/cụm sao chỉ là chấm sáng không nhãn với vùng chạm
+                vô hình — trên điện thoại không có hover để khám phá,
+                nên coi như không tồn tại. Nhãn nhỏ hơn nhãn nhánh,
+                theo cùng công tắc nhãn; tắt nhãn thì vùng chạm vô
+                hình vẫn còn cho chuột. */}
+            {showLabels && (
+              <SceneLabel position={[0, 0.42, 0]} scale={0.75} zIndexRange={[20, 0]}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(object.id)}
+                  onPointerOver={() => (document.body.style.cursor = "pointer")}
+                  onPointerOut={() => (document.body.style.cursor = "auto")}
+                  className="max-lg:min-h-11 inline-flex items-center rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:border-white/60"
+                  style={{ color: object.color }}
+                >
+                  {locale === "en" ? object.nameEn : object.name}
+                </button>
+              </SceneLabel>
+            )}
           </group>
         );
       })}
@@ -778,12 +812,15 @@ function SunLabel({
  */
 function SunMarker({
   sprite,
+  playing,
   onSelect,
   phaseRef,
   targetRef,
   worldRef,
 }: {
   sprite: THREE.Texture;
+  /** B15: tạm dừng thì vòng xung cũng đứng yên, không đập theo đồng hồ. */
+  playing: boolean;
   onSelect: (id: string) => void;
   /** Pha quỹ đạo dùng chung — chấm sáng chạy dọc đường xoắn đã vẽ. */
   phaseRef: React.RefObject<number>;
@@ -794,16 +831,21 @@ function SunMarker({
 }) {
   const ring = useRef<THREE.Mesh>(null);
   const marker = useRef<THREE.Group>(null);
+  /** Pha xung tích luỹ chỉ khi đang phát — đóng băng khi tạm dừng (B15). */
+  const pulsePhase = useRef(0);
   const sun = GALAXY_FEATURES.find((feature) => feature.id === "sun");
 
-  useFrame(({ clock }) => {
+  useFrame((_, delta) => {
     // Hệ Mặt Trời thật sự di chuyển dọc quỹ đạo: quay quanh tâm và dao
     // động lên xuống xuyên qua đĩa bụi, 4 lần mỗi vòng, biên độ phóng
     // đại ×3 như chú thích chế độ khoa học đã ghi.
     marker.current?.position.set(...sunOrbitPosition(phaseRef.current));
     if (!ring.current) return;
-    // Nhịp đập 2 giây: to dần rồi mờ đi, lặp lại
-    const phase = (clock.elapsedTime % 2) / 2;
+    // Nhịp đập 2 giây: to dần rồi mờ đi, lặp lại. Pha tích luỹ theo
+    // delta và chỉ khi đang phát — trước đây đọc clock.elapsedTime nên
+    // tạm dừng đĩa đứng yên mà vòng xung vẫn đập (B15).
+    if (playing) pulsePhase.current = (pulsePhase.current + delta / 2) % 1;
+    const phase = pulsePhase.current;
     const scale = 1 + phase * 2.6;
     ring.current.scale.setScalar(scale);
     const material = ring.current.material as THREE.Material;
@@ -871,9 +913,12 @@ function SunMarker({
  */
 function FramingRig({
   view,
+  playing,
   controls,
 }: {
   view: CameraView;
+  /** B15: tạm dừng đóng băng cả chuyển cảnh camera tới góc đặt sẵn. */
+  playing: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
 }) {
   const camera = useThree((state) => state.camera);
@@ -958,7 +1003,9 @@ function FramingRig({
   );
 
   useFrame((_, delta) => {
-    if (settled.current || view === "free") return;
+    // B15: đang tạm dừng thì camera không tự lerp tiếp — bấm phát lại
+    // thì chuyển cảnh đi tiếp từ đúng chỗ đã đóng băng.
+    if (!playing || settled.current || view === "free") return;
 
     const direction = VIEW_DIRECTIONS[view];
     const framing = framingFor(direction);
@@ -1147,7 +1194,9 @@ export function GalaxyScene({
           factor={3}
           saturation={0}
           fade
-          speed={0.2}
+          // B15: sao nền cũng dừng khi tạm dừng (speed 0 đóng băng
+          // shader twinkle của drei), không chỉ đĩa quay.
+          speed={settings.playing ? 0.2 : 0}
         />
 
         <Galaxy
@@ -1172,7 +1221,11 @@ export function GalaxyScene({
             onEnd={onTourEnd}
           />
         ) : (
-          <FramingRig view={settings.view} controls={controls} />
+          <FramingRig
+            view={settings.view}
+            playing={settings.playing}
+            controls={controls}
+          />
         )}
 
         {/* Rê được bằng chuột phải hoặc hai ngón: không có nó thì thiên hà luôn
