@@ -2083,7 +2083,12 @@
     "captionQuicklime": "Strongly exothermic — quicklime meeting water can boil and spit",
     "captionAmmoniaHydrochloric": "The white smoke is tiny NH₄Cl crystals hanging in the air",
     "captionEthanol": "Complete combustion in plenty of oxygen — too little oxygen makes poisonous CO",
-    "lessonStepsHeading": "The {name} lesson — 5 steps"
+    "lessonStepsHeading": "The {name} lesson — 5 steps",
+    "legacyLinkNotice": "Free mode / Build the Molecule were removed — old links open the 21-reaction lesson catalogue.",
+    "groupJumpLabel": "Jump to a reaction group",
+    "pauseScene": "Pause animation",
+    "resumeScene": "Resume animation",
+    "scrubLabel": "Scrub the step 3 animation"
   },
   "electronConfig": {
     "kicker": "Interactive tool · Chemistry",

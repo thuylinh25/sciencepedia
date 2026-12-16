@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -21,6 +21,7 @@ import {
   Loader2,
   Milk,
   Mountain,
+  Pause,
   Play,
   RotateCcw,
   Scale,
@@ -203,6 +204,50 @@ export function ReactionLab() {
   const [lessonRunId, setLessonRunId] = useState(0);
   const [depth, setDepth] = useState<DepthLevel>("simple");
   const [resetSignal, setResetSignal] = useState(0);
+  // B8: deep-link ?reaction=&step= (step 1-based cho người chia sẻ) +
+  // thông báo một dòng khi link Tự do/Build cũ được mở.
+  const [legacyNotice, setLegacyNotice] = useState(false);
+  const deepLinkReady = useRef(false);
+  // B10: tạm dừng/tua vòng lặp bước 3 (chỉ cảnh morph của bài học).
+  const [scenePaused, setScenePaused] = useState(false);
+  const [scrubValue, setScrubValue] = useState(0);
+  const scrubRef = useRef<number | null>(null);
+  const stageRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const legacyValues = ["free", "build", "build-molecule", "tu-do", "tudo"];
+    const isLegacy = ["mode", "tab", "view"].some((key) =>
+      legacyValues.includes((params.get(key) ?? "").toLowerCase()),
+    ) || params.has("build") || params.has("free");
+    if (isLegacy) setLegacyNotice(true);
+    const reactionParam = params.get("reaction");
+    if (reactionParam && REACTION_BY_ID.has(reactionParam as ReactionId)) {
+      setLessonId(reactionParam as ReactionId);
+    }
+    const stepParam = Number(params.get("step"));
+    if (Number.isInteger(stepParam) && stepParam >= 1 && stepParam <= 5) {
+      setLessonStep(stepParam - 1);
+    }
+    deepLinkReady.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!deepLinkReady.current) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("reaction", lessonId);
+    url.searchParams.set("step", String(lessonStep + 1));
+    for (const key of ["mode", "tab", "view", "build", "free"]) {
+      url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, "", url);
+  }, [lessonId, lessonStep]);
+
+  // Đổi bài/bước: hoạt cảnh chạy lại bình thường, bỏ tạm dừng/tua cũ.
+  useEffect(() => {
+    setScenePaused(false);
+    scrubRef.current = null;
+  }, [lessonId, lessonStep]);
   const { frameRef, isFullscreen, toggleFullscreen } =
     useStageFullscreen<HTMLElement>();
 
@@ -265,6 +310,14 @@ export function ReactionLab() {
     setLessonId(id);
     setLessonStep(0);
     setLessonRunId((r) => r + 1);
+    // B6: danh mục nằm đáy trang trên mobile — chạm là cuộn về sân khấu
+    // để thấy cảnh đổi, thay vì đổi lặng lẽ ngoài màn hình.
+    if (window.innerWidth < 1024) {
+      stageRef.current?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
   };
 
   return (
@@ -291,6 +344,18 @@ export function ReactionLab() {
         </span>
       </div>
 
+      {legacyNotice && (
+        <p className="border-b border-amber-300/25 bg-amber-300/10 px-4 py-2 text-panel text-amber-100">
+          {t("legacyLinkNotice")}
+        </p>
+      )}
+      {/* B6/B9: thông báo trình đọc màn hình khi đổi bài/bước. */}
+      <p aria-live="polite" className="sr-only">
+        {L(REACTION_CONTENT[lessonId].name)} —{" "}
+        {t("stepOf", { current: lessonStep + 1, total: lesson.steps.length })}:{" "}
+        {L(lesson.steps[lessonStep].title)}
+      </p>
+
       {/* Mobile (TOOL-16): sân khấu lên đầu, rồi phương trình, panel
           bài học, timeline, danh mục cuối — ấn tượng đầu là mô hình,
           không phải danh mục 21 mục. Desktop giữ lưới 3 cột bằng
@@ -300,7 +365,7 @@ export function ReactionLab() {
         <Catalogue activeReactionId={lessonId} onStartLesson={startLesson} />
 
         {/* Sân khấu 3D */}
-        <section ref={frameRef} className="relative order-1 lg:col-start-2 lg:row-start-1">
+        <section ref={(el) => { frameRef.current = el; stageRef.current = el; }} className="relative order-1 scroll-mt-20 lg:col-start-2 lg:row-start-1">
           <div
             className={cn(
               "relative h-[340px] w-full sm:h-[400px] lg:h-full lg:min-h-[560px]",
@@ -333,6 +398,8 @@ export function ReactionLab() {
                 ch4AngleLabel={locale === "en" ? "109.5°" : "109,5°"}
                 lonePairLabel={t("lonePairLabel")}
                 reactionCaption={captionKey ? t(captionKey) : null}
+                paused={scenePaused}
+                scrubRef={scrubRef}
               />
               </ContextLostGuard>
               <SceneLoadOverlay label={t("loadingScene")} variant="pill" />
@@ -351,7 +418,7 @@ export function ReactionLab() {
                 variant="stage-ghost"
                 size="sm"
                 onClick={() => setResetSignal((s) => s + 1)}
-                className="gap-1 rounded-lg border border-white/15 bg-stage-bar/85 px-2.5 text-label font-semibold text-stage-dim hover:bg-stage-bar/85 hover:text-white"
+                className="min-h-11 gap-1 rounded-lg border border-white/15 bg-stage-bar/85 px-2.5 text-label font-semibold text-stage-dim hover:bg-stage-bar/85 hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
                 {t("resetView")}
@@ -363,6 +430,41 @@ export function ReactionLab() {
             </div>
           </div>
         </section>
+
+        {/* B10: tạm dừng + tua vòng lặp bước 3 (không áp cho cảnh liên
+            kết riêng của bài nước). */}
+        {lessonStep === 2 && lessonId !== "water" && (
+          <div className="relative z-10 order-1 flex items-center gap-3 border-t border-white/5 bg-[#090F20]/90 px-4 py-2 lg:col-start-2 lg:row-start-1 lg:self-end lg:border-t-0 lg:bg-transparent">
+            <Button
+              type="button"
+              variant="stage-ghost"
+              size="sm"
+              aria-pressed={scenePaused}
+              onClick={() => {
+                if (scenePaused) scrubRef.current = null;
+                setScenePaused((v) => !v);
+              }}
+              className="min-h-11 gap-1.5 rounded-lg border border-white/15 bg-stage-bar/85 px-3 text-label font-semibold text-stage-dim hover:text-white"
+            >
+              {scenePaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              {scenePaused ? t("resumeScene") : t("pauseScene")}
+            </Button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={scrubValue}
+              aria-label={t("scrubLabel")}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setScrubValue(v);
+                scrubRef.current = v / 100;
+                setScenePaused(true);
+              }}
+              className="min-h-11 flex-1 accent-cyan-300"
+            />
+          </div>
+        )}
 
         {/* Thanh phương trình */}
         <div
@@ -431,7 +533,7 @@ export function ReactionLab() {
                 </span>
                 <span
                   className={cn(
-                    "text-label font-semibold leading-tight",
+                    "min-h-8 text-label font-semibold leading-tight",
                     state === "on" ? "text-amber-200" : "text-stage-faint",
                   )}
                 >
@@ -467,6 +569,7 @@ function Catalogue({
     ),
   });
 
+  const listRef = useRef<HTMLDivElement>(null);
   let flatIndex = -1;
   return (
     <aside
@@ -480,16 +583,55 @@ function Catalogue({
         <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-stage-faint">
           {t("catalogueHeading")} · {REACTIONS.length}
         </h3>
+        {/* B6: nhảy nhóm trên mobile — dải cuộn ngang ~3,5k px cần lối
+            tắt tới từng nhóm, không chỉ affordance cuộn. */}
         <div
+          role="group"
+          aria-label={t("groupJumpLabel")}
+          className="mb-2 flex gap-1.5 overflow-x-auto pb-1 lg:hidden"
+        >
+          {REACTION_GROUPS.map((group) => (
+            <button
+              key={group}
+              type="button"
+              onClick={() => {
+                const list = listRef.current;
+                const target = list?.querySelector<HTMLElement>(
+                  `[data-reaction-group="${group}"]`,
+                );
+                if (list && target) {
+                  list.scrollTo({
+                    left: target.offsetLeft - list.offsetLeft,
+                    behavior: "smooth",
+                  });
+                }
+              }}
+              className="min-h-11 flex-none rounded-full border border-white/15 px-3 text-label font-semibold text-stage-dim"
+            >
+              {t(GROUP_LABEL_KEYS[group])}
+            </button>
+          ))}
+        </div>
+        <div
+          ref={listRef}
           {...reactionListbox.containerProps}
           aria-label={t("objectListLabel")}
           className="flex gap-1.5 overflow-x-auto pb-1 lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-0.5 lg:overflow-x-visible lg:overflow-y-auto lg:pb-0 lg:pr-1"
         >
           {REACTION_GROUPS.map((group) => (
-            <div key={group} className="contents">
-              <h4 className="flex flex-none items-center px-2.5 text-label font-bold uppercase tracking-widest text-stage-ghost lg:pb-1 lg:pt-2.5">
+            <div
+              key={group}
+              role="group"
+              aria-label={t(GROUP_LABEL_KEYS[group])}
+              className="contents"
+            >
+              <span
+                aria-hidden="true"
+                data-reaction-group={group}
+                className="flex flex-none items-center px-2.5 text-label font-bold uppercase tracking-widest text-stage-ghost lg:pb-1 lg:pt-2.5"
+              >
                 {t(GROUP_LABEL_KEYS[group])}
-              </h4>
+              </span>
               {REACTIONS.filter((r) => r.group === group).map((reaction) => {
                 flatIndex += 1;
                 const index = flatIndex;
@@ -501,9 +643,10 @@ function Catalogue({
                     type="button"
                     {...reactionListbox.getItemProps(index, active)}
                     onClick={() => onStartLesson(reaction.id)}
+                    aria-label={`${locale === "en" ? REACTION_CONTENT[reaction.id].name.en : REACTION_CONTENT[reaction.id].name.vi}${reaction.simplified ? ` · ${t("simplifiedBadge")}` : ""}`}
                     title={t("startLesson")}
                     className={cn(
-                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-panel text-stage-dim transition-colors lg:min-h-10 lg:flex-none",
+                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-panel text-stage-dim transition-colors lg:min-h-11 lg:flex-none",
                       active
                         ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                         : "border border-transparent hover:bg-white/5 hover:text-white",
@@ -578,7 +721,7 @@ function EducationPanel({
           onClick={() => onDepthChange(item.key)}
           aria-pressed={depth === item.key}
           className={cn(
-            "rounded-full px-3 text-xs font-medium",
+            "min-h-11 rounded-full px-3 text-xs font-medium",
             depth === item.key
               ? "bg-cyan-800 font-semibold text-white shadow hover:bg-cyan-800"
               : "text-stage-faint hover:bg-transparent hover:text-stage-soft",
