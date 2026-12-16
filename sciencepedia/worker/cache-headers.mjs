@@ -6,14 +6,14 @@
 // mang dấu vân nội dung của Next (chunk/CSS/font/media đều hash), nên
 // đệm bất biến một năm là an toàn: nội dung đổi thì tên file đổi.
 //
-// Vì sao sửa ở Worker bọc chứ không ở `next.config` headers() hay
-// `public/_headers`: asset tĩnh trên Cloudflare được binding ASSETS
-// phục vụ TRƯỚC khi tới Next handler, nên headers() của Next không
-// chạm được vào chúng; còn `_headers` trong thư mục asset do OpenNext
-// sinh ra (`.open-next/assets`) không phải file ta kiểm soát — đặt
-// `public/_headers` phụ thuộc việc OpenNext có chép nó qua hay không.
-// Worker bọc (`worker/index.mjs`) là điểm duy nhất chắc chắn thấy mọi
-// phản hồi, và logic ở đây test được bằng node --test như cron-guard.
+// Đường chính là `public/_headers` (OpenNext chép vào
+// `.open-next/assets`, Static Assets áp header khi phục vụ) — đo
+// live sau #458 cho thấy wrapper Worker KHÔNG thấy request chunk vì
+// Static Assets phục vụ trước Worker, và `run_worker_first` làm
+// hỏng Workers Builds (#459). Logic ở đây giữ làm lớp dự phòng nếu
+// request chunk có đi qua Worker (preview/local), và test được bằng
+// node --test như cron-guard. `next.config` headers() không chạm
+// được asset tĩnh trên Cloudflare.
 
 export const IMMUTABLE_STATIC_CACHE_CONTROL =
   "public, max-age=31536000, immutable";
