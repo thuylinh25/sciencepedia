@@ -49,8 +49,12 @@ function rimExtents(
 const CASES = [
   { name: "desktop 1280×640", width: 1280, height: 640 },
   { name: "desktop 1920×900", width: 1920, height: 900 },
+  { name: "mobile dọc 430×740", width: 430, height: 740 },
   { name: "mobile dọc 390×700", width: 390, height: 700 },
   { name: "mobile dọc 360×640", width: 360, height: 640 },
+  // B11: hai đầu dải điện thoại dọc 320–430px — đĩa không được cắt
+  // >40% như bản camera cố định trước kiểm toán delta.
+  { name: "mobile dọc 320×568", width: 320, height: 568 },
 ] as const;
 
 for (const { name, width, height } of CASES) {
@@ -77,6 +81,10 @@ for (const { name, width, height } of CASES) {
       assert.ok(ext.minX >= -1, `minX=${ext.minX}`);
       assert.ok(ext.maxX <= 1, `maxX=${ext.maxX}`);
       assert.ok(ext.maxY <= 1, `maxY=${ext.maxY}`);
+      // Khoảng cách vừa khung phải nằm trong maxDistance của
+      // OrbitControls (90) — xa hơn thì người xem chạm trần zoom
+      // ngay ở khung mở đầu.
+      assert.ok(framing.distance <= 90, `distance=${framing.distance}`);
       assert.ok(
         ext.minY >= yBottomLimit,
         `mép dưới đĩa NDC y=${ext.minY} dưới giới hạn thanh điều khiển ${yBottomLimit}`,

@@ -266,29 +266,30 @@ export function MilkyWay() {
           {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
             sân khấu (H1 thật là sr-only ở page), dòng hướng dẫn theo
             loại con trỏ và ẩn dưới sm như mẫu Hệ Mặt Trời. Không mang
-            `data-chrome`: ẩn giao diện để ngắm cảnh thì tên mô hình
-            vẫn ở lại, đúng như chip Hệ Mặt Trời. Khi chuyến bay đang
-            chạy, thẻ lời dẫn chiếm phía trên nên chip rút đi. */}
-          {!settings.tour && (
-            <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
-              <p className="font-display text-base font-bold text-white sm:text-xl">
-                {t("title")}
-              </p>
-              <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
-                {t("subtitle")}
-              </p>
-              <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
-                {t("subtitleTouch")}
-              </p>
-              {/* TOOL-19: disclaimer đầy đủ nằm cuối trang dưới fold —
-                  dòng ngắn này ở ngay chip tiêu đề trên sân khấu (cả
-                  mobile, cả khi ẩn giao diện vì chip không mang
-                  data-chrome), như dòng "Dữ liệu giả lập" của Vũ trụ. */}
-              <p className="mt-1 text-xs font-medium text-amber-300">
-                {t("disclaimerShort")}
-              </p>
-            </div>
-          )}
+            `data-chrome` và KHÔNG rút đi khi chuyến bay chạy (B13):
+            dòng "Dữ liệu giả lập" trong chip phải không ẩn được ở mọi
+            trạng thái — ẩn giao diện, chuyến bay — vì mô hình shader
+            trông thật hơn nên rủi ro hiểu nhầm là ảnh/dữ liệu thật cao
+            hơn. Thẻ lời dẫn chuyến bay nay neo đáy/mép phải nên không
+            còn tranh chỗ với chip. */}
+          <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+            <p className="font-display text-base font-bold text-white sm:text-xl">
+              {t("title")}
+            </p>
+            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
+              {t("subtitle")}
+            </p>
+            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
+              {t("subtitleTouch")}
+            </p>
+            {/* TOOL-19: disclaimer đầy đủ nằm cuối trang dưới fold —
+                dòng ngắn này ở ngay chip tiêu đề trên sân khấu (cả
+                mobile, cả khi ẩn giao diện vì chip không mang
+                data-chrome), như dòng "Dữ liệu giả lập" của Vũ trụ. */}
+            <p className="mt-1 text-xs font-medium text-amber-300">
+              {t("disclaimerShort")}
+            </p>
+          </div>
 
           {/* Nút toàn màn hình góc trên-phải — đúng công thức Hệ Mặt
             Trời (kính white/10, 44px dưới lg). Bảng số liệu và thẻ
