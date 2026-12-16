@@ -6,17 +6,13 @@
   "main": "worker/index.mjs",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // DELTA-A2: mặc định Workers Static Assets phục vụ file khớp TRƯỚC
-  // Worker, nên wrapper gắn cache bất biến trong worker/index.mjs
-  // không bao giờ thấy request /_next/static/* (đo live 2026-12-16:
-  // chunk vẫn max-age=0 sau khi merge #458). run_worker_first chỉ
-  // cho đúng tiền tố đó: wrapper tự lấy file qua binding ASSETS rồi
-  // gắn header; mọi asset khác vẫn đi đường tắt của Cloudflare.
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
-    "run_worker_first": ["/_next/static/*"]
-  },
+  // DELTA-A2: cache bất biến cho /_next/static/* khai ở
+  // public/_headers (đường chính thức của OpenNext/Static Assets) —
+  // Static Assets phục vụ file khớp trước Worker nên wrapper trong
+  // worker/index.mjs không thấy request chunk. Đừng thêm
+  // run_worker_first: build Workers 2026-12-16 hỏng với cấu hình đó
+  // (PR #459) trong khi _headers không cần Worker chạy.
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   // GIỮ biến runtime đặt tay trên dashboard qua mỗi lần deploy.
   // Mặc định wrangler deploy (kể cả Workers Builds) ghi đè toàn bộ

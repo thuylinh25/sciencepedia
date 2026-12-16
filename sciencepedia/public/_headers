@@ -1,0 +1,10 @@
+# DELTA-A2 (delta audit 2026-12-15): asset /_next/static/* mang dấu
+# vân nội dung, đệm bất biến một năm như Vercel. Đây là đường chính
+# thức của OpenNext cho Static Assets caching — file này được chép
+# vào .open-next/assets lúc build và Cloudflare áp header khi phục
+# vụ asset, không cần Worker chạy (wrapper worker/index.mjs không
+# thấy request chunk vì Static Assets phục vụ trước).
+# https://developers.cloudflare.com/workers/static-assets/headers
+# https://opennext.js.org/cloudflare/caching#static-assets-caching
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

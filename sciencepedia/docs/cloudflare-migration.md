@@ -139,12 +139,15 @@ smoke-check nội dung đạt.
 
 - **A2 — `/_next/static/*` bất biến trên Cloudflare.** Asset mang dấu
   vân nội dung được binding ASSETS phục vụ trước Next handler, nên
-  `headers()` trong `next.config.ts` không chạm được vào chúng và
-  thư mục asset do OpenNext sinh ra không phải chỗ đặt `_headers` bền
-  vững. Worker bọc (`worker/index.mjs` + `worker/cache-headers.mjs`)
-  gắn `Cache-Control: public, max-age=31536000, immutable` cho đúng
-  GET/HEAD 200 dưới `/_next/static/` — khớp Vercel; 404 của chunk cũ
-  và mọi đường khác giữ nguyên header gốc. Kiểm chứng sau deploy:
+  `headers()` trong `next.config.ts` không chạm được vào chúng.
+  Đường chính thức của OpenNext là `public/_headers` (chép vào
+  `.open-next/assets` lúc build, Static Assets áp header) — khai
+  `/_next/static/*` → `Cache-Control: public, max-age=31536000,
+  immutable`, khớp Vercel. Wrapper Worker
+  (`worker/cache-headers.mjs`) giữ làm lớp dự phòng; đo live sau
+  #458 cho thấy Static Assets phục vụ chunk trước Worker nên
+  wrapper một mình không đủ, và `run_worker_first` làm hỏng Workers
+  Builds (#459) nên không dùng. Kiểm chứng sau deploy:
   `curl -sI <host>/_next/static/chunks/<chunk>.js` phải thấy
   `immutable` ở cả hai host.
 - **A6 — HTML `private, no-store`: gốc rễ là `loading.tsx`.** Đo
