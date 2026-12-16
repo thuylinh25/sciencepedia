@@ -43,7 +43,7 @@ export default async function AdminLayout({
 
   return (
     /* Namespace client của admin + form bài viết (PERF-01). */
-    <ClientMessagesProvider
+    <ClientMessagesProvider locale={locale}
       namespaces={["admin", "article", "glossary", "status"]}
     >
       {/* `content-start` để hai cột KHÔNG bị kéo cao bằng nhau.

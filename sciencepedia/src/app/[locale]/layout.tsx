@@ -134,7 +134,7 @@ export default async function LocaleLayout({
         </noscript>
         {/* Chỉ namespace toàn cục xuống client (PERF-01) — segment
             cần thêm tự khai ở layout của nó. */}
-        <ClientMessagesProvider>
+        <ClientMessagesProvider locale={locale}>
           <Providers>
             <HashScroll />
 
@@ -154,7 +154,7 @@ export default async function LocaleLayout({
                 {children}
               </main>
               <FooterSlot>
-                <SiteFooter />
+                <SiteFooter locale={locale as Locale} />
               </FooterSlot>
             </div>
             {/* Thanh tab dưới đáy (chỉ điện thoại): điều hướng cố định

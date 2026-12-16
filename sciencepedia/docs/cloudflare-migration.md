@@ -135,6 +135,43 @@ theo domain trong cùng lượt; host phục vụ không còn là workers.dev n�
 header noindex tự hết, không cần sửa mã. Không cắt DNS/index trước khi
 smoke-check nội dung đạt.
 
+## Cache: asset tĩnh bất biến + HTML ẩn danh (delta audit A2/A6)
+
+- **A2 — `/_next/static/*` bất biến trên Cloudflare.** Asset mang dấu
+  vân nội dung được binding ASSETS phục vụ trước Next handler, nên
+  `headers()` trong `next.config.ts` không chạm được vào chúng và
+  thư mục asset do OpenNext sinh ra không phải chỗ đặt `_headers` bền
+  vững. Worker bọc (`worker/index.mjs` + `worker/cache-headers.mjs`)
+  gắn `Cache-Control: public, max-age=31536000, immutable` cho đúng
+  GET/HEAD 200 dưới `/_next/static/` — khớp Vercel; 404 của chunk cũ
+  và mọi đường khác giữ nguyên header gốc. Kiểm chứng sau deploy:
+  `curl -sI <host>/_next/static/chunks/<chunk>.js` phải thấy
+  `immutable` ở cả hai host.
+- **A6 — HTML `private, no-store`: gốc rễ là `loading.tsx`.** Đo
+  2026-12-16 cả hai host: mọi trang HTML (kể cả `/vi/privacy`,
+  `/vi/series`) trả `private, no-cache, no-store` + Vercel `MISS`,
+  dù nhiều trang khai `revalidate` ISR và bảng route build hiện
+  `● SSG`. Chẩn đoán bằng build cục bộ với `dynamic = "error"` trên
+  `/vi/privacy`: route dùng `headers()`. Thủ phạm: mọi `loading.tsx`
+  gọi `getTranslations("common")` không locale (loading không nhận
+  params) — next-intl phải đọc header `x-next-intl-locale` qua
+  `headers()`, dynamic API đó kéo toàn bộ segment xuống render động.
+  Đã sửa: nhãn tải song ngữ tĩnh (`route-loading.tsx`, test khoá
+  `route-loading.test.ts` cấm next-intl server trong loading), và
+  locale tường minh ở cây layout (`ClientMessagesProvider`,
+  `SiteFooter`, `SearchHeaderForm`) thay vì `getLocale()`/
+  `getMessages()` không locale. Sau sửa, build cục bộ (DB giả) đã
+  thật sự prerender `/vi/categories` và chỉ hỏng vì DB giả không
+  nối được — trước sửa trang đó lặng lẽ rơi xuống dynamic. Kèm theo:
+  middleware next-intl không còn đặt cookie `NEXT_LOCALE`
+  (`localeCookie: false`, `src/i18n/routing.ts`) — với
+  `localePrefix: "always"` + `localeDetection: false` cookie không
+  quyết định gì, mà phản hồi mang `Set-Cookie` thì CDN không đệm
+  dùng chung cho khách ẩn danh được. Kiểm chứng sau deploy:
+  `curl -sI <host>/vi/series` phải hết `private, no-store` (Vercel:
+  `public, s-maxage=…` + `HIT`/`PRERENDER` ở lượt sau), và không còn
+  `Set-Cookie: NEXT_LOCALE`.
+
 ## Giới hạn gói Free cần theo dõi
 
 ~100.000 request/ngày, CPU/request thấp, giới hạn kích thước Worker,

@@ -63,7 +63,7 @@ import { Button } from "@/components/ui/button";
  * P1-8): viên thuốc tối nổi trên hero vũ trụ như mọi bề mặt khác.
  */
 export async function SearchHeaderForm({ locale }: { locale: Locale }) {
-  const ts = await getTranslations("search");
+  const ts = await getTranslations({ locale, namespace: "search" });
 
   return (
     <form

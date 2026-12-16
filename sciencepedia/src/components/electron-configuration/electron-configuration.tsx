@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, LayoutGrid, Pause, Play } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FastForward,
+  LayoutGrid,
+  Pause,
+  Play,
+} from "lucide-react";
 
 import {
   CATEGORY_COLORS,
@@ -74,6 +81,15 @@ export function ElectronConfiguration({
     window.history.replaceState(null, "", url);
   }
   const [playing, setPlaying] = useState(false);
+  // DELTA-B16: tạm dừng phải TIẾP TỤC được từ đúng electron đang dở,
+  // không chỉ có "lấp lại từ đầu". `paused` tách khỏi `playing` để nút
+  // chính đổi thành Tiếp tục thay vì phát lại.
+  const [paused, setPaused] = useState(false);
+  const [speed, setSpeed] = useState<1 | 2 | 4>(1);
+  // Thông báo cho trình đọc màn hình: chỉ các mốc (tạm dừng/tiếp
+  // tục/đủ), không đọc từng electron — tiến độ chi tiết nằm ở
+  // progressbar bên dưới.
+  const [announcement, setAnnouncement] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Chuyến bay electron vào/ra mô hình Bohr: chỉ phát lại và bước
@@ -122,6 +138,28 @@ export function ElectronConfiguration({
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     setPlaying(false);
+    setPaused(false);
+  }
+
+  function pauseFilling() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    setPlaying(false);
+    setPaused(true);
+    setAnnouncement(t("pausedAt", { placed: placedRef.current, total: z }));
+  }
+
+  function resumeFilling() {
+    setPaused(false);
+    setPlaying(true);
+    setAnnouncement(t("resumedAt", { placed: placedRef.current, total: z }));
+  }
+
+  function skipToEnd() {
+    stopTimer();
+    setFlight(null);
+    setPlaced(z);
+    setAnnouncement(t("completeAnnouncement", { total: z }));
   }
 
   function selectElement(nextZ: number) {
@@ -140,6 +178,7 @@ export function ElectronConfiguration({
       return;
     }
     setPlaced(0);
+    setAnnouncement("");
     setPlaying(true);
   }
 
@@ -148,7 +187,14 @@ export function ElectronConfiguration({
   // sau khi bước trước đã gửi, cách nhau đúng stepMs = flightMs +
   // settleMs — chứ không phải interval cố định để chuyến bay chồng
   // nhau như trước. Fe ~474ms/electron (~12,3s), Og ~290ms (~34,2s).
-  const timing = fillingTiming(z);
+  const baseTiming = fillingTiming(z);
+  // DELTA-B16: tốc độ chia đều cả nhịp bay lẫn lắng — chuyến bay vẫn
+  // tuần tự tuyệt đối, chỉ nhanh hơn (Og 34,2s ở 1× → ~8,6s ở 4×).
+  const timing = {
+    stepMs: baseTiming.stepMs / speed,
+    flightMs: baseTiming.flightMs / speed,
+    settleMs: baseTiming.settleMs / speed,
+  };
 
   useEffect(() => {
     if (!playing) return;
@@ -158,6 +204,8 @@ export function ElectronConfiguration({
       const p = placedRef.current;
       if (p >= z) {
         setPlaying(false);
+        setPaused(false);
+        setAnnouncement(t("completeAnnouncement", { total: z }));
         return;
       }
       sendFlight("in", p);
@@ -173,7 +221,7 @@ export function ElectronConfiguration({
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [playing, z, timing.stepMs]);
+  }, [playing, z, timing.stepMs, t]);
 
   const categoryColor = CATEGORY_COLORS[element.category];
 
@@ -297,8 +345,33 @@ export function ElectronConfiguration({
                   key={value}
                   type="button"
                   role="tab"
+                  id={`electron-tab-${value}`}
+                  aria-controls={`electron-panel-${value}`}
                   aria-selected={view === value}
+                  // DELTA-B17: tablist đúng ngữ nghĩa WAI-ARIA — một
+                  // điểm dừng Tab duy nhất (tab đang chọn), phím mũi
+                  // tên chuyển tab và đưa focus theo.
+                  tabIndex={view === value ? 0 : -1}
                   onClick={() => selectView(value)}
+                  onKeyDown={(event) => {
+                    const order: ElectronView[] = ["atom", "boxes"];
+                    const index = order.indexOf(value);
+                    let next: ElectronView | null = null;
+                    if (event.key === "ArrowRight")
+                      next = order[(index + 1) % order.length];
+                    else if (event.key === "ArrowLeft")
+                      next =
+                        order[(index - 1 + order.length) % order.length];
+                    else if (event.key === "Home") next = order[0];
+                    else if (event.key === "End")
+                      next = order[order.length - 1];
+                    if (!next) return;
+                    event.preventDefault();
+                    selectView(next);
+                    document
+                      .getElementById(`electron-tab-${next}`)
+                      ?.focus();
+                  }}
                   className={cn(
                     "min-h-11 flex-1 rounded-lg px-3.5 text-sm font-semibold whitespace-nowrap transition",
                     view === value
@@ -313,7 +386,12 @@ export function ElectronConfiguration({
           </div>
 
           {view === "atom" ? (
-            <div className="mt-5">
+            <div
+              role="tabpanel"
+              id="electron-panel-atom"
+              aria-labelledby="electron-tab-atom"
+              className="mt-5"
+            >
               <AtomModel
                 element={element}
                 placed={placed}
@@ -329,7 +407,11 @@ export function ElectronConfiguration({
               />
             </div>
           ) : (
-            <>
+            <div
+              role="tabpanel"
+              id="electron-panel-boxes"
+              aria-labelledby="electron-tab-boxes"
+            >
               <div className="mt-4 flex justify-end gap-3 text-xs text-muted-foreground">
                 {(Object.keys(SUBSHELL_COLORS) as SubshellLetter[]).map(
                   (letter) => (
@@ -476,20 +558,37 @@ export function ElectronConfiguration({
               </div>
             </dl>
           </div>
-
-            </>
+            </div>
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             {playing ? (
               <button
                 type="button"
-                onClick={stopTimer}
+                onClick={pauseFilling}
                 className="flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-5 text-sm font-bold text-stage-accent-ink transition hover:brightness-105"
               >
                 <Pause className="size-4" />
                 {t("pause")}
               </button>
+            ) : paused && !complete ? (
+              <>
+                <button
+                  type="button"
+                  onClick={resumeFilling}
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 px-5 text-sm font-bold text-stage-accent-ink transition hover:brightness-105"
+                >
+                  <Play className="size-4" />
+                  {t("resume")}
+                </button>
+                <button
+                  type="button"
+                  onClick={replay}
+                  className="min-h-11 rounded-xl border bg-background/60 px-4 text-sm font-semibold transition hover:bg-accent"
+                >
+                  {t("replay")}
+                </button>
+              </>
             ) : (
               <button
                 type="button"
@@ -500,6 +599,37 @@ export function ElectronConfiguration({
                 {t("replay")}
               </button>
             )}
+            <button
+              type="button"
+              disabled={complete}
+              onClick={skipToEnd}
+              className="flex min-h-11 items-center gap-2 rounded-xl border bg-background/60 px-4 text-sm font-semibold transition hover:bg-accent disabled:opacity-35"
+            >
+              <FastForward className="size-4" />
+              {t("skipToEnd")}
+            </button>
+            <div
+              role="group"
+              aria-label={t("speedLabel")}
+              className="flex rounded-xl border bg-background/60 p-1"
+            >
+              {([1, 2, 4] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={speed === value}
+                  onClick={() => setSpeed(value)}
+                  className={cn(
+                    "min-h-11 min-w-11 rounded-lg px-2.5 text-sm font-semibold transition",
+                    speed === value
+                      ? "bg-amber-300 text-stage-accent-ink"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  {value}×
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               disabled={placed <= 0}
@@ -528,6 +658,27 @@ export function ElectronConfiguration({
               {t("progress", { placed, total: z })}
             </div>
           </div>
+          {/* DELTA-B16: thanh tiến độ thật + progressbar cho trình đọc
+              màn hình (valuetext đọc đúng câu tiến độ), kèm live
+              region chỉ báo các mốc tạm dừng/tiếp tục/đủ. */}
+          <div
+            role="progressbar"
+            aria-label={t("progress", { placed, total: z })}
+            aria-valuemin={0}
+            aria-valuemax={z}
+            aria-valuenow={placed}
+            aria-valuetext={t("progress", { placed, total: z })}
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              aria-hidden
+              className="h-full rounded-full bg-amber-400 transition-[width] duration-300"
+              style={{ width: `${z === 0 ? 0 : (placed / z) * 100}%` }}
+            />
+          </div>
+          <p aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
         </section>
 
         {/* ---------- Cột phải: ba nguyên lý + ngoại lệ ----------
@@ -613,8 +764,16 @@ export function ElectronConfiguration({
           <DialogHeader>
             <DialogTitle>{t("pickerTitle")}</DialogTitle>
           </DialogHeader>
+          {/* DELTA-B17: 18 cột ép vào bề ngang điện thoại cho ô ~14px —
+              không chạm nổi. Bảng giữ bề ngang tối thiểu 540px (ô
+              ~27px) và cuộn ngang trong hộp thoại ở khổ hẹp; từ sm
+              hộp thoại đủ rộng nên không cuộn. */}
+          <p className="text-xs text-muted-foreground sm:hidden">
+            {t("pickerScrollHint")}
+          </p>
+          <div className="overflow-x-auto pb-1">
           <div
-            className="grid gap-[3px]"
+            className="grid min-w-[540px] gap-[3px]"
             style={{ gridTemplateColumns: "repeat(18, minmax(0, 1fr))" }}
           >
             {ELEMENTS.map((e) => (
@@ -644,6 +803,7 @@ export function ElectronConfiguration({
                 {e.symbol}
               </button>
             ))}
+          </div>
           </div>
         </DialogContent>
       </Dialog>

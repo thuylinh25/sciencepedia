@@ -314,11 +314,15 @@ export function SiteHeader({
                 {SERIES.map((series) => (
                   <DropdownMenuItem key={series.slug} asChild>
                     <Link href={`/series/${series.slug}`}>
-                      <span className="min-w-0 flex-1 truncate">
+                      {/* DELTA-C10: tiêu đề dài xuống dòng thay vì
+                          truncate lặng, số đếm mang đơn vị "bài". */}
+                      <span className="min-w-0 flex-1 leading-snug break-words">
                         {locale === "en" ? series.titleEn : series.title}
                       </span>
-                      <span className="text-xs text-muted-foreground">
-                        {series.articleSlugs.length}
+                      <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
+                        {t("seriesArticleCount", {
+                          count: series.articleSlugs.length,
+                        })}
                       </span>
                     </Link>
                   </DropdownMenuItem>
@@ -587,11 +591,13 @@ export function SiteHeader({
                             "bg-muted text-primary-strong",
                         )}
                       >
-                        <span className="min-w-0 flex-1 truncate">
+                        <span className="min-w-0 flex-1 leading-snug break-words">
                           {locale === "en" ? series.titleEn : series.title}
                         </span>
-                        <span className="text-xs">
-                          {series.articleSlugs.length}
+                        <span className="shrink-0 text-xs whitespace-nowrap">
+                          {t("seriesArticleCount", {
+                            count: series.articleSlugs.length,
+                          })}
                         </span>
                       </Link>
                     ))}

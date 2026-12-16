@@ -142,14 +142,18 @@ export function BottomTabBar() {
               href={tab.href}
               aria-current={tab.active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-meta leading-none whitespace-nowrap transition-colors",
+                /* DELTA-C11: `min-w-0 basis-0` + nhãn ellipsis là van an
+                   toàn khi phóng chữ 200% — trước đây `flex-1` +
+                   nowrap để nhãn dài đẩy tràn thanh tab thay vì co
+                   lại trong ô của nó. */
+                "flex min-h-14 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-meta leading-none transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <tab.icon className="size-5" aria-hidden />
-              {tab.label}
+              <tab.icon className="size-5 shrink-0" aria-hidden />
+              <span className="max-w-full truncate">{tab.label}</span>
             </Link>
           ))}
         </div>

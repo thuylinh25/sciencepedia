@@ -20,7 +20,7 @@ export default async function SegmentLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <ClientMessagesProvider namespaces={["earthClimate"]}>
+    <ClientMessagesProvider locale={locale} namespaces={["earthClimate"]}>
       {children}
     </ClientMessagesProvider>
   );

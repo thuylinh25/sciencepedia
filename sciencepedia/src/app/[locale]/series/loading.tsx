@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { LOADING_LABEL } from "@/components/route-loading";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -6,11 +6,10 @@ import { Skeleton } from "@/components/ui/skeleton";
  * tiêu đề + lưới thẻ series (danh sách) / bìa + lộ trình (chi tiết
  * dùng chung khung này qua segment).
  */
-export default async function SeriesLoading() {
-  const t = await getTranslations("common");
+export default function SeriesLoading() {
   return (
     <div className="container-page page-pad" role="status" aria-busy="true">
-      <span className="sr-only">{t("loading")}</span>
+      <span className="sr-only">{LOADING_LABEL}</span>
       <div aria-hidden>
         <Skeleton className="h-4 w-32" />
         <Skeleton className="mt-3 h-10 w-72 max-w-full" />

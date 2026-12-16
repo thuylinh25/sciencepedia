@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -40,14 +40,20 @@ export function FooterNavGroup({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   return (
-    <nav aria-label={title} className={cn("lg:col-span-2", className)}>
+    // DELTA-C14: không bọc mỗi nhóm trong <nav aria-label> nữa — năm
+    // landmark điều hướng trùng tên với chính <h2> bên trong khiến
+    // trình đọc màn hình liệt kê mỗi nhóm hai lần. Tiêu đề <h2> đã là
+    // mốc điều hướng đủ cho footer; landmark <footer> bao ngoài.
+    <div className={cn("lg:col-span-2", className)}>
       <h2 className="text-sm font-semibold text-foreground/80">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
+          aria-controls={panelId}
           className="flex min-h-11 w-full items-center gap-2 lg:hidden"
         >
           {icon}
@@ -65,7 +71,9 @@ export function FooterNavGroup({
           <span>{title}</span>
         </span>
       </h2>
-      <div className={cn(!open && "max-lg:hidden")}>{children}</div>
-    </nav>
+      <div id={panelId} className={cn(!open && "max-lg:hidden")}>
+        {children}
+      </div>
+    </div>
   );
 }

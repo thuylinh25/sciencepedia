@@ -1,15 +1,14 @@
-import { getTranslations } from "next-intl/server";
+import { LOADING_LABEL } from "@/components/route-loading";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Khung tải từ điển thuật ngữ (IA-15): tiêu đề + ô tìm + hàng chữ cái +
  * danh sách thuật ngữ dạng dòng — khác hẳn lưới thẻ của khung gốc.
  */
-export default async function GlossaryLoading() {
-  const t = await getTranslations("common");
+export default function GlossaryLoading() {
   return (
     <div className="container-page page-pad" role="status" aria-busy="true">
-      <span className="sr-only">{t("loading")}</span>
+      <span className="sr-only">{LOADING_LABEL}</span>
       <div aria-hidden>
         <Skeleton className="h-4 w-32" />
         <Skeleton className="mt-3 h-10 w-72 max-w-full" />

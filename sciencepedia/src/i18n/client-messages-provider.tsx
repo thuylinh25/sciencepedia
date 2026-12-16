@@ -19,12 +19,23 @@ import {
  */
 export async function ClientMessagesProvider({
   namespaces = [],
+  locale,
   children,
 }: {
   namespaces?: readonly ClientNamespace[];
+  /**
+   * DELTA-A6: locale tường minh từ params của layout. Không truyền thì
+   * `getMessages()` phải đọc header `x-next-intl-locale` qua
+   * `headers()` — một dynamic API khiến MỌI trang mất prerender/ISR
+   * và trả HTML `private, no-store` (đo 2026-12-16, cả hai host;
+   * `dynamic = "error"` xác nhận route dùng `headers`).
+   * `setRequestLocale` không cứu được ở đây vì layout/page render ở
+   * các phạm vi cache React khác nhau.
+   */
+  locale?: string;
   children: ReactNode;
 }) {
-  const messages = await getMessages();
+  const messages = await getMessages(locale ? { locale } : undefined);
   return (
     <NextIntlClientProvider
       messages={pickClientMessages(messages, [

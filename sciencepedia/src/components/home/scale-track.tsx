@@ -200,7 +200,10 @@ export function ScaleTrack() {
                 )}
                 <Link
                   href={node.href}
-                  aria-current={isActive || undefined}
+                  // DELTA-C12: không aria-current ở đây — "active" chỉ là
+                  // trạm gần tâm rãnh cuộn, không phải trang hiện tại;
+                  // aria-current="true" nói sai với trình đọc màn hình.
+                  // Vị trí đã có dòng "Trạm n/8" ngay dưới rãnh.
                   onClick={markUsed}
                   className="group relative flex min-h-[7.5rem] flex-col items-center rounded-xl px-1 pt-2 pb-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 active:bg-white/[0.06]"
                 >
@@ -224,10 +227,7 @@ export function ScaleTrack() {
                   </span>
                   <span
                     aria-hidden
-                    className={cn(
-                      "mt-1 leading-none transition-all duration-300",
-                      isActive ? "text-[1.5625rem]" : "text-xl",
-                    )}
+                    className="mt-1 text-[1.375rem] leading-none"
                   >
                     {node.icon}
                   </span>
@@ -237,9 +237,13 @@ export function ScaleTrack() {
                       // ("Hệ Mặt Trời", "Cơ thể người") xuống dòng có
                       // kiểm soát, thang đo mọi trạm thẳng hàng, không
                       // chen nhau ở 320–430px (Linh 2026-12-15).
-                      "mt-1.5 flex min-h-[2.3em] items-start justify-center text-meta leading-[1.15] transition-all duration-300",
+                      // DELTA-C12: một cỡ chữ duy nhất (text-label) cho
+                      // cả active lẫn không — trước đây nhãn nhảy
+                      // 11px → 12px khi trạm thành active, chữ giật
+                      // mỗi lần vuốt. Phân biệt bằng đậm/màu thôi.
+                      "mt-1.5 flex min-h-[2.3em] items-start justify-center text-label leading-[1.15] transition-colors duration-300",
                       isActive
-                        ? "text-label font-extrabold text-white"
+                        ? "font-extrabold text-white"
                         : "font-semibold text-white/80",
                     )}
                   >

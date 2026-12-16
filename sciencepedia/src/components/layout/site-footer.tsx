@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   Bell,
@@ -46,10 +46,12 @@ const FEATURED_TOOL_HREFS = [
   "/periodic-table",
 ] as const;
 
-export async function SiteFooter() {
-  const t = await getTranslations("footer");
-  const tNav = await getTranslations("nav");
-  const locale = (await getLocale()) as Locale;
+export async function SiteFooter({ locale }: { locale: Locale }) {
+  // DELTA-A6: locale tường minh từ layout — getLocale()/
+  // getTranslations() không locale đọc headers() và kéo mọi trang
+  // xuống dynamic (HTML private, no-store). Xem client-messages-provider.
+  const t = await getTranslations({ locale, namespace: "footer" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
   const year = new Date().getFullYear();
 
   // Cùng query với thanh điều hướng — footer nằm trong layout chung, xem
@@ -92,7 +94,8 @@ export async function SiteFooter() {
     .filter((series) => series !== undefined)
     .map((series) => ({
       href: `/series/${series.slug}`,
-      label: `${pick(locale, series.title, series.titleEn)} · ${series.articleSlugs.length}`,
+      // DELTA-C10: số đếm mang đơn vị như dropdown Lộ trình, không số trần.
+      label: `${pick(locale, series.title, series.titleEn)} · ${t("seriesArticleCount", { count: series.articleSlugs.length })}`,
     }));
 
   const fields = categories.map((category) => ({
