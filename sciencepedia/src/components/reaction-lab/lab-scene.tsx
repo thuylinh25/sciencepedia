@@ -42,6 +42,21 @@ import {
 
 type Vec3 = [number, number, number];
 
+/** B7: chú thích trung thực dài (55–75 ký tự) phải wrap trong sân khấu
+ * 320–430px thay vì nowrap tràn/clip — giới hạn bề rộng theo viewport,
+ * neo dưới cảnh như cũ, bo góc thẻ thay vì pill một dòng. */
+const HONESTY_CAPTION_STYLE: React.CSSProperties = {
+  display: "block",
+  maxWidth: "min(78vw, 340px)",
+  whiteSpace: "normal",
+  textAlign: "center",
+  lineHeight: 1.35,
+  fontSize: 12,
+  background: "rgba(4,8,20,.78)",
+  padding: "5px 10px",
+  borderRadius: 12,
+};
+
 function lerp3(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
@@ -314,12 +329,16 @@ function MorphScene({
   progressRef,
   showElectrons,
   showLabels,
+  declutterHydrogenLabels = false,
 }: {
   atoms: MorphAtom[];
   bonds: MorphBond[];
   progressRef: React.MutableRefObject<number>;
   showElectrons: boolean;
   showLabels: boolean;
+  /** B10: cảnh quang hợp 36 nguyên tử — ẩn nhãn H (đông nhất, cầu trắng
+   * nhỏ) để nhãn C/O đọc được trên mobile; nguyên tử H vẫn hiện. */
+  declutterHydrogenLabels?: boolean;
 }) {
   const groupRefs = useRef<(THREE.Group | null)[]>([]);
 
@@ -347,7 +366,10 @@ function MorphScene({
             <sphereGeometry args={[radiusOf(atom.symbol), 28, 28]} />
             <meshStandardMaterial color={colorOf(atom.symbol)} roughness={0.32} />
           </mesh>
-          {showLabels && <SymbolLabel symbol={atom.symbol} position={[0, 0, 0]} />}
+          {showLabels &&
+            !(declutterHydrogenLabels && atom.symbol === "H") && (
+              <SymbolLabel symbol={atom.symbol} position={[0, 0, 0]} />
+            )}
         </group>
       ))}
       {bonds.map((bond, i) => (
@@ -1201,14 +1223,7 @@ function IonicLatticeScene({
       {phase === 2 && (
         <Html position={[0.4, -1.55, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span
-            style={{
-              color: "#A5F3FC",
-              fontSize: 12,
-              whiteSpace: "nowrap",
-              background: "rgba(4,8,20,.75)",
-              padding: "4px 10px",
-              borderRadius: 999,
-            }}
+            style={{ ...HONESTY_CAPTION_STYLE, color: "#A5F3FC" }}
           >
             {latticeCaption}
           </span>
@@ -1356,14 +1371,7 @@ function RustScene({
       {done && (
         <Html position={[0, -1.5, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span
-            style={{
-              color: "#FDE68A",
-              fontSize: 12,
-              whiteSpace: "nowrap",
-              background: "rgba(4,8,20,.75)",
-              padding: "4px 10px",
-              borderRadius: 999,
-            }}
+            style={{ ...HONESTY_CAPTION_STYLE, color: "#FDE68A" }}
           >
             {rustCaption}
           </span>
@@ -1701,6 +1709,8 @@ export function LabScene({
   ch4AngleLabel,
   lonePairLabel,
   reactionCaption,
+  paused = false,
+  scrubRef,
 }: {
   stage: StageSpec;
   showElectrons: boolean;
@@ -1721,6 +1731,9 @@ export function LabScene({
   /** Chú thích trung thực dưới cảnh của phản ứng mở rộng (đơn giản hoá,
    *  điều kiện phản ứng…); null với các cảnh đã có chú thích riêng. */
   reactionCaption: string | null;
+  /** B10: tạm dừng vòng lặp bước 3 + tua tay (scrubRef 0–1, null = tự chạy). */
+  paused?: boolean;
+  scrubRef?: React.MutableRefObject<number | null>;
 }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const lowPower = useLowPower();
@@ -1862,6 +1875,8 @@ export function LabScene({
         <directionalLight position={[-4, -2, -3]} intensity={0.35} color="#7DD3FC" />
         <ProgressDriver
           progressRef={progressRef}
+          paused={paused}
+          scrubRef={scrubRef}
           active={morphKey !== null}
           loop={
             stage.kind === "lesson-reaction" && stage.loop && !reducedMotion
@@ -1910,6 +1925,7 @@ export function LabScene({
               }
               showElectrons={showElectrons}
               showLabels={showLabels}
+              declutterHydrogenLabels={sceneReactionId === "photosynthesis"}
             />
           )}
           {(sceneReactionId === "salt" || sceneReactionId === "magnesium") && (
@@ -1938,13 +1954,9 @@ export function LabScene({
             >
               <span
                 style={{
+                  ...HONESTY_CAPTION_STYLE,
                   color:
                     sceneReactionId === "electrolysis" ? "#A5F3FC" : "#FDE68A",
-                  fontSize: 12,
-                  whiteSpace: "nowrap",
-                  background: "rgba(4,8,20,.75)",
-                  padding: "4px 10px",
-                  borderRadius: 999,
                 }}
               >
                 {sceneReactionId === "electrolysis"
@@ -2284,15 +2296,28 @@ function ProgressDriver({
   progressRef,
   active,
   loop = false,
+  paused = false,
+  scrubRef,
 }: {
   progressRef: React.MutableRefObject<number>;
   active: boolean;
   loop?: boolean;
+  paused?: boolean;
+  scrubRef?: React.MutableRefObject<number | null>;
 }) {
   const cycleRef = useRef(0);
   const wasLooping = useRef(false);
   useFrame((_, delta) => {
     if (!active) return;
+    // B10: tua tay đặt thẳng progress (kể cả reduced-motion); tạm dừng
+    // đóng băng chu kỳ, tiếp tục từ đúng chỗ dừng.
+    if (scrubRef?.current != null) {
+      const v = THREE.MathUtils.clamp(scrubRef.current, 0, 1);
+      progressRef.current = v;
+      cycleRef.current = v * 3.4;
+      return;
+    }
+    if (paused) return;
     // Vào bước vòng lặp là chu kỳ bắt đầu lại từ đầu cảnh.
     if (loop && !wasLooping.current) cycleRef.current = 0;
     wasLooping.current = loop;

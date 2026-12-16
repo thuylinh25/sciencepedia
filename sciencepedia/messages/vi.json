@@ -2083,7 +2083,12 @@
     "captionQuicklime": "Phản ứng toả nhiệt mạnh — vôi sống gặp nước có thể sôi và bắn",
     "captionAmmoniaHydrochloric": "Khói trắng là tinh thể NH₄Cl li ti lơ lửng trong không khí",
     "captionEthanol": "Cháy hoàn toàn trong đủ oxi — thiếu oxi sẽ sinh khí CO độc",
-    "lessonStepsHeading": "Bài học {name} — 5 bước"
+    "lessonStepsHeading": "Bài học {name} — 5 bước",
+    "legacyLinkNotice": "Chế độ Tự do / Build the Molecule đã gỡ — liên kết cũ mở vào danh mục bài học 21 phản ứng.",
+    "groupJumpLabel": "Nhảy tới nhóm phản ứng",
+    "pauseScene": "Tạm dừng hoạt cảnh",
+    "resumeScene": "Tiếp tục hoạt cảnh",
+    "scrubLabel": "Tua hoạt cảnh bước 3"
   },
   "electronConfig": {
     "kicker": "Công cụ tương tác · Hoá học",
