@@ -48,6 +48,7 @@ export interface PgPoolConfig {
   max: number;
   connectionTimeoutMillis: number;
   idleTimeoutMillis: number;
+  allowExitOnIdle?: boolean;
   ssl?: { rejectUnauthorized: boolean } | false;
 }
 
@@ -90,9 +91,19 @@ export function pgPoolConfig(
     url.searchParams.set("sslmode", "disable");
     return {
       connectionString: url.toString(),
-      max: 5,
+      // Pool phía Hyperdrive chỉ ~20 kết nối origin (gói Free) và mỗi
+      // request một Pool riêng (xem prisma.ts): max 5/request thì 4
+      // request song song đã chiếm hết slot, request sau chờ ~15s rồi
+      // ném 58000 "Timed out while waiting for an open slot in the
+      // pool" (log Observability 2026-12-16). max 2 vẫn cho truy vấn
+      // song song trong một trang, phần dư xếp hàng trong pg pool.
+      // idleTimeout ngắn + allowExitOnIdle là lưới dự phòng: pool
+      // không được đóng tường minh (after() ở prisma.ts) cũng tự
+      // nhả kết nối sau 5s rảnh thay vì giữ 30s qua nhiều request.
+      max: 2,
       connectionTimeoutMillis: 10_000,
-      idleTimeoutMillis: 30_000,
+      idleTimeoutMillis: 5_000,
+      allowExitOnIdle: true,
       ssl: false,
     };
   }

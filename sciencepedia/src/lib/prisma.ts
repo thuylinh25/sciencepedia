@@ -4,6 +4,7 @@ import { Pool } from "pg";
 
 import { pgPoolConfig, resolvePrismaRuntimeMode } from "./prisma-runtime";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { after } from "next/server";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -111,6 +112,9 @@ function hyperdriveConnectionString(): string | undefined {
   }
 }
 
+/** Pool pg của từng client adapter-pg, để đóng tường minh cuối request. */
+const poolByClient = new WeakMap<PrismaClient, Pool>();
+
 function createPrisma(): PrismaClient {
   const mode = resolvePrismaRuntimeMode({
     SCIENCEPEDIA_RUNTIME: process.env.SCIENCEPEDIA_RUNTIME,
@@ -130,7 +134,12 @@ function createPrisma(): PrismaClient {
         viaHyperdrive: Boolean(hyperdriveUrl),
       }),
     );
-    return new PrismaClient({ adapter: new PrismaPg(pool), log: [...log] });
+    const client = new PrismaClient({
+      adapter: new PrismaPg(pool),
+      log: [...log],
+    });
+    poolByClient.set(client, pool);
+    return client;
   }
   return new PrismaClient({
     ...(url ? { datasourceUrl: url } : {}),
@@ -177,6 +186,41 @@ function createPrismaOrThrowingProxy(): PrismaClient {
  */
 const prismaPerRequest = new WeakMap<object, PrismaClient>();
 
+/**
+ * Đóng client/pool của request sau khi response xong.
+ *
+ * Client mỗi request mà không đóng thì socket tới Hyperdrive sống
+ * qua nhiều request trong cùng isolate (timer idle của pg không
+ * chạy khi isolate bị đóng băng giữa các request), tích tụ tới khi
+ * cạn slot pool phía Hyperdrive (~20 origin, gói Free): mọi truy
+ * vấn sau chờ ~15s rồi ném 58000 "Timed out while waiting for an
+ * open slot in the pool" (log Observability 2026-12-16, kể cả
+ * health một truy vấn). `after()` chạy sau khi response đã gửi —
+ * đúng điểm an toàn để $disconnect + pool.end(). Ngoài request
+ * store của Next (after ném lỗi) thì dự phòng bằng waitUntil trì
+ * hoãn, vẫn hơn là rò kết nối vô hạn.
+ */
+function scheduleRequestClientCleanup(client: PrismaClient): void {
+  const close = async () => {
+    await client.$disconnect().catch(() => undefined);
+    await poolByClient.get(client)?.end().catch(() => undefined);
+  };
+  try {
+    after(close);
+  } catch {
+    try {
+      const ctx = getCloudflareContext().ctx as
+        | { waitUntil?: (promise: Promise<unknown>) => void }
+        | undefined;
+      ctx?.waitUntil?.(
+        new Promise((resolve) => setTimeout(resolve, 20_000)).then(close),
+      );
+    } catch {
+      // Không có cơ chế đóng: idleTimeout ngắn của pool là lưới cuối.
+    }
+  }
+}
+
 function prismaForCurrentRequest(): PrismaClient {
   let contextKey: object | undefined;
   try {
@@ -193,6 +237,7 @@ function prismaForCurrentRequest(): PrismaClient {
   if (!client) {
     client = createPrisma();
     prismaPerRequest.set(contextKey, client);
+    scheduleRequestClientCleanup(client);
   }
   return client;
 }

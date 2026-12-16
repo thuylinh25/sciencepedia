@@ -121,6 +121,11 @@ test("qua Hyperdrive thì tắt TLS chặng Worker→Hyperdrive (sslmode=disable
   );
   assert.equal(config.ssl, false);
   assert.ok(config.connectionString.includes("sslmode=disable"));
+  // Pool Hyperdrive ~20 slot origin, mỗi request một Pool: max phải
+  // nhỏ và idle ngắn, không thì cạn slot -> 58000 (2026-12-16).
+  assert.equal(config.max, 2);
+  assert.equal(config.idleTimeoutMillis, 5_000);
+  assert.equal(config.allowExitOnIdle, true);
 });
 
 test("describeDatabaseTarget: thiếu URL / URL hỏng", () => {
