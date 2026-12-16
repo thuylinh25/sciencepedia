@@ -11,13 +11,24 @@
 // docs/cloudflare-migration.md.
 import handler from "../.open-next/worker.js";
 import { shouldRunScheduledCron } from "./cron-guard.mjs";
-import { withImmutableStaticCache } from "./cache-headers.mjs";
+import {
+  isImmutableStaticPath,
+  withImmutableStaticCache,
+} from "./cache-headers.mjs";
 
 export default {
   // DELTA-A2: gắn cache bất biến cho `/_next/static/*` (asset mang dấu
   // vân nội dung) — lý do không sửa được ở next.config/_headers nằm ở
   // cache-headers.mjs. Mọi phản hồi khác đi qua nguyên vẹn.
   async fetch(request, env, ctx) {
+    // wrangler run_worker_first đưa /_next/static/* vào Worker trước
+    // Static Assets: tự phục vụ qua binding ASSETS (Next handler
+    // không giữ file tĩnh trong bundle server) rồi gắn header.
+    const { pathname } = new URL(request.url);
+    if (isImmutableStaticPath(pathname) && env?.ASSETS?.fetch) {
+      const asset = await env.ASSETS.fetch(request);
+      return withImmutableStaticCache(request, asset);
+    }
     const response = await handler.fetch(request, env, ctx);
     return withImmutableStaticCache(request, response);
   },
