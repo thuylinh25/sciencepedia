@@ -156,6 +156,55 @@ function createPrismaOrThrowingProxy(): PrismaClient {
   }
 }
 
-export const prisma = createPrismaOrThrowingProxy();
+/**
+ * Trên Workers, client/pool KHÔNG được dùng chung qua các request:
+ * socket mở trong request này không dùng được ở request khác (I/O
+ * isolation của workerd). Client toàn cục chạy được request đầu rồi
+ * treo ~15s và ném P2010 ở các request sau — đúng triệu chứng
+ * 2026-12-16 sau khi Hyperdrive binding lên: health lần đầu
+ * `database.ok: true, via: "hyperdrive"` (370ms), sau đó P2010 đều
+ * đặn 15,4s. Vì vậy ở chế độ adapter-pg, mỗi request một
+ * Pool + PrismaClient riêng, cache theo object context của request
+ * (WeakMap — request xong là client được thu hồi; Hyperdrive giữ
+ * pool thật phía Cloudflare nên tạo client mới mỗi request là rẻ).
+ * Trong cùng một request mọi lần chạm `prisma` dùng chung một client
+ * nên `$transaction` vẫn nguyên vẹn. Ngoài request context
+ * Cloudflare (build tĩnh) rơi về client toàn cục như cũ.
+ */
+const prismaPerRequest = new WeakMap<object, PrismaClient>();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+function prismaForCurrentRequest(): PrismaClient {
+  let contextKey: object | undefined;
+  try {
+    const context = getCloudflareContext() as {
+      ctx?: object;
+      env?: object;
+    };
+    contextKey = context.ctx ?? context.env;
+  } catch {
+    contextKey = undefined;
+  }
+  if (!contextKey) return createPrismaOrThrowingProxy();
+  let client = prismaPerRequest.get(contextKey);
+  if (!client) {
+    client = createPrisma();
+    prismaPerRequest.set(contextKey, client);
+  }
+  return client;
+}
+
+const isCloudflareRuntime = process.env.SCIENCEPEDIA_RUNTIME === "cloudflare";
+
+export const prisma: PrismaClient = isCloudflareRuntime
+  ? new Proxy({} as PrismaClient, {
+      get(_target, property) {
+        const client = prismaForCurrentRequest();
+        const value = Reflect.get(client, property, client);
+        return typeof value === "function" ? value.bind(client) : value;
+      },
+    })
+  : createPrismaOrThrowingProxy();
+
+if (!isCloudflareRuntime && process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}
