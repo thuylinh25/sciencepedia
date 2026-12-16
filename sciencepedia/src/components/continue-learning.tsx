@@ -12,18 +12,20 @@
  * (CONT-05).
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Bookmark, Compass } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import {
-  firstUnread,
-  loadReadSlugs,
-  readCountIn,
-} from "@/lib/series-progress";
+import { loadReadSlugs, seriesProgressState } from "@/lib/series-progress";
+import { cn } from "@/lib/utils";
 import { loadVisitedModels } from "@/lib/visited-models";
 import { Card } from "@/components/ui/card";
+
+/* Trước khung vẽ đầu sau hydrate (DELTA-B2): panel không nhấp nháy
+   hiện rồi biến mất với người chưa có tiến độ. */
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export type ContinueSeriesData = {
   slug: string;
@@ -36,12 +38,14 @@ export function ContinueLearning({
   microTotal,
   showSaved = false,
   hideWhenEmpty = false,
+  className,
 }: {
   series: ContinueSeriesData[];
   microTotal: number;
   /** IA-07: lối vào Đã lưu ngay trong khối tiến độ ở /profile. */
   showSaved?: boolean;
   hideWhenEmpty?: boolean;
+  className?: string;
 }) {
   const t = useTranslations("common");
   const tAuth = useTranslations("auth");
@@ -49,26 +53,27 @@ export function ContinueLearning({
   const [visited, setVisited] = useState(0);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     setRead(loadReadSlugs(window.localStorage));
     setVisited(loadVisitedModels().length);
     setReady(true);
   }, []);
 
   const inProgress = series
-    .map((item) => {
-      const total = item.articleSlugs.length;
-      const readCount = readCountIn(read, item.articleSlugs);
-      const next = firstUnread(read, item.articleSlugs);
-      return { ...item, total, readCount, next };
-    })
-    .filter((item) => item.readCount > 0 && item.next !== null);
+    .map((item) => ({
+      ...item,
+      ...seriesProgressState(read, item.articleSlugs),
+    }))
+    .filter((item) => item.status === "in-progress");
 
   const hasProgress = inProgress.length > 0 || visited > 0;
-  if (ready && hideWhenEmpty && !hasProgress) return null;
+  /* DELTA-B2: khi hideWhenEmpty, chưa biết tiến độ (SSR/khung đầu) thì
+     KHÔNG dựng panel — trước đây panel hiện trong HTML đầu rồi biến mất
+     sau hydrate, đẩy lưới thẻ xuống rồi kéo lên. */
+  if (hideWhenEmpty && (!ready || !hasProgress)) return null;
 
   return (
-    <Card variant="panel" className="gap-4 p-5 sm:p-6">
+    <Card variant="panel" className={cn("gap-4 p-5 sm:p-6", className)}>
       <h2 className="font-display text-xl font-bold tracking-tight">
         {t("continueLearning")}
       </h2>

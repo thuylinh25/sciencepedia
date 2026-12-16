@@ -13,16 +13,12 @@
  * client xuống trang chủ (PERF-01).
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import {
-  firstUnread,
-  loadReadSlugs,
-  readCountIn,
-} from "@/lib/series-progress";
+import { loadReadSlugs, seriesProgressState } from "@/lib/series-progress";
 import { AssetImage } from "@/components/ui/asset-image";
 import { Card } from "@/components/ui/card";
 
@@ -34,22 +30,27 @@ export type SeriesStripData = {
   articleSlugs: string[];
   articleCountLabel: string;
   startLabel: string;
+  readAgainLabel: string;
 };
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export function SeriesStrip({ series }: { series: SeriesStripData[] }) {
   const t = useTranslations("common");
   const [read, setRead] = useState<ReadonlySet<string>>(new Set());
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     setRead(loadReadSlugs(window.localStorage));
   }, []);
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {series.map((item) => {
-        const total = item.articleSlugs.length;
-        const readCount = readCountIn(read, item.articleSlugs);
-        const next = firstUnread(read, item.articleSlugs);
+        const { total, readCount, next, status } = seriesProgressState(
+          read,
+          item.articleSlugs,
+        );
         return (
           <Card key={item.slug} variant="media" className="h-full bg-card/60">
             <div className="relative h-28 shrink-0 overflow-hidden">
@@ -84,9 +85,11 @@ export function SeriesStrip({ series }: { series: SeriesStripData[] }) {
                 href={next ? `/articles/${next.slug}` : `/series/${item.slug}`}
                 className="relative z-10 mt-2 inline-flex min-h-11 items-center gap-1 font-bold text-accent hover:underline"
               >
-                {readCount > 0 && next
+                {status === "in-progress" && next
                   ? t("continueAtArticle", { position: next.position })
-                  : item.startLabel}
+                  : status === "complete"
+                    ? item.readAgainLabel
+                    : item.startLabel}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>

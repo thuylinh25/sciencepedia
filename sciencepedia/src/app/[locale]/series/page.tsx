@@ -123,17 +123,16 @@ export default async function SeriesIndexPage({
       />
 
       {/* IA-04: đang học dở ở đầu trang lộ trình. */}
-      <div className="mb-8">
-        <ContinueLearning
-          hideWhenEmpty
-          microTotal={MICRO_MODELS.length}
-          series={cards.map((card) => ({
-            slug: card.slug,
-            title: card.title,
-            articleSlugs: card.articleSlugs,
-          }))}
-        />
-      </div>
+      <ContinueLearning
+        hideWhenEmpty
+        className="mb-8"
+        microTotal={MICRO_MODELS.length}
+        series={cards.map((card) => ({
+          slug: card.slug,
+          title: card.title,
+          articleSlugs: card.articleSlugs,
+        }))}
+      />
 
       <SeriesCardGrid series={cards} />
 

@@ -8,28 +8,39 @@
  * không lệch hydrate.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Check, Clock } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
-  firstUnread,
   loadReadSlugs,
   markRead,
   readCountIn,
+  resetSeriesProgress,
+  seriesProgressState,
+  unmarkRead,
 } from "@/lib/series-progress";
 import { AssetImage } from "@/components/ui/asset-image";
 import { Card } from "@/components/ui/card";
 import { ImageCredit } from "@/components/article/image-credit";
 
-function useReadSlugs(): ReadonlySet<string> {
+/* Đọc localStorage TRƯỚC khi trình duyệt vẽ khung hình đầu sau hydrate
+   (useLayoutEffect phía client) để tiến độ không "pop-in" đẩy nội dung
+   (DELTA-B2); phía server dùng useEffect để khỏi cảnh báo SSR. */
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function useReadSlugs(): [
+  ReadonlySet<string>,
+  (next: ReadonlySet<string>) => void,
+] {
   const [read, setRead] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     setRead(loadReadSlugs(window.localStorage));
   }, []);
-  return read;
+  return [read, setRead];
 }
 
 export type SeriesCardData = {
@@ -42,14 +53,15 @@ export type SeriesCardData = {
 
 export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
   const t = useTranslations("series");
-  const read = useReadSlugs();
+  const [read] = useReadSlugs();
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {series.map((item, index) => {
-        const total = item.articleSlugs.length;
-        const readCount = readCountIn(read, item.articleSlugs);
-        const next = firstUnread(read, item.articleSlugs);
+        const { total, readCount, next, status } = seriesProgressState(
+          read,
+          item.articleSlugs,
+        );
         return (
           <Card
             key={item.slug}
@@ -117,7 +129,7 @@ export function SeriesCardGrid({ series }: { series: SeriesCardData[] }) {
                   }
                   className="relative z-10 inline-flex min-h-11 items-center gap-1 font-bold text-accent hover:underline"
                 >
-                  {readCount === 0
+                  {status === "not-started"
                     ? t("start")
                     : next
                       ? t("continueReading", { position: next.position })
@@ -158,16 +170,16 @@ export function SeriesDetail({
   totalReadingLabel: string;
 }) {
   const t = useTranslations("series");
-  const read = useReadSlugs();
+  const [read, setRead] = useReadSlugs();
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const slugs = articles.map((article) => article.slug);
-  const total = articles.length;
-  const readCount = readCountIn(read, slugs);
-  const next = firstUnread(read, slugs);
+  const { total, readCount, next, status, displayPosition } =
+    seriesProgressState(read, slugs);
   const cta = next
     ? {
         href: `/articles/${next.slug}`,
         label:
-          readCount === 0
+          status === "not-started"
             ? t("startReading")
             : t("continueReading", { position: next.position }),
       }
@@ -178,8 +190,10 @@ export function SeriesDetail({
 
   return (
     <>
+      {/* DELTA-B5: mobile tiêu đề/nội dung lên trước, bìa xuống sau —
+          bìa h-52 từng đẩy H1 khỏi màn hình đầu. Desktop giữ bìa trái. */}
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-9">
-        <div className="w-full shrink-0 md:w-[380px]">
+        <div className="order-2 w-full shrink-0 md:order-1 md:w-[380px]">
           <div className="relative h-52 overflow-hidden rounded-2xl md:h-56">
             {/* CONT-02: bìa chi tiết không có alt mô tả riêng thì alt=""
                 (trang trí) — alt={title} cũ khiến SR đọc tiêu đề hai lần. */}
@@ -196,7 +210,7 @@ export function SeriesDetail({
           </div>
           <ImageCredit credit={coverCredit} className="mt-2" />
         </div>
-        <div className="min-w-0">
+        <div className="order-1 min-w-0 md:order-2">
           <p className="text-sm font-bold tracking-[0.14em] text-accent uppercase">
             {t("breadcrumb")}
           </p>
@@ -240,7 +254,7 @@ export function SeriesDetail({
           <span className="text-muted-foreground">
             <strong className="text-foreground">
               {t("articlePosition", {
-                position: Math.min(readCount + (next ? 1 : 0), total),
+                position: displayPosition,
                 total,
               })}
             </strong>{" "}
@@ -260,6 +274,41 @@ export function SeriesDetail({
             style={{ width: total ? `${(readCount / total) * 100}%` : "0%" }}
           />
         </div>
+        {readCount > 0 &&
+          (confirmingReset ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <p className="w-full text-sm text-muted-foreground">
+                {t("resetConfirm")}
+              </p>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-full border border-destructive/60 px-4 font-medium text-destructive hover:bg-destructive/10"
+                onClick={() => {
+                  setRead(
+                    resetSeriesProgress(window.localStorage, read, slugs),
+                  );
+                  setConfirmingReset(false);
+                }}
+              >
+                {t("resetYes")}
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-full border px-4 font-medium hover:bg-muted"
+                onClick={() => setConfirmingReset(false)}
+              >
+                {t("resetCancel")}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              onClick={() => setConfirmingReset(true)}
+            >
+              {t("resetProgress")}
+            </button>
+          ))}
       </div>
 
       <section className="mt-10" aria-labelledby="series-path-heading">
@@ -277,11 +326,11 @@ export function SeriesDetail({
             const done = read.has(article.slug);
             const isNext = next?.slug === article.slug;
             return (
-              <li key={article.slug}>
+              <li key={article.slug} className="flex items-stretch gap-2">
                 <Link
                   href={`/articles/${article.slug}`}
                   className={cn(
-                    "flex min-h-11 items-center gap-4 rounded-2xl border bg-card/60 p-4 transition-colors hover:border-accent/60 sm:px-5",
+                    "flex min-h-11 flex-1 items-center gap-4 rounded-2xl border bg-card/60 p-4 transition-colors hover:border-accent/60 sm:px-5",
                     isNext && "border-accent",
                   )}
                 >
@@ -314,6 +363,22 @@ export function SeriesDetail({
                     {t("readMinutes", { count: article.readingTime })}
                   </span>
                 </Link>
+                {done && (
+                  <button
+                    type="button"
+                    aria-label={t("unmarkReadLabel", {
+                      title: article.title,
+                    })}
+                    className="inline-flex min-h-11 shrink-0 items-center self-center rounded-full border px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                    onClick={() =>
+                      setRead(
+                        unmarkRead(window.localStorage, read, article.slug),
+                      )
+                    }
+                  >
+                    {t("unmarkRead")}
+                  </button>
+                )}
               </li>
             );
           })}
@@ -347,7 +412,7 @@ export function ArticleSeriesStrips({
   const t = useTranslations("series");
   const [read, setRead] = useState<ReadonlySet<string>>(new Set());
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const loaded = loadReadSlugs(window.localStorage);
     setRead(markRead(window.localStorage, loaded, currentSlug));
   }, [currentSlug]);

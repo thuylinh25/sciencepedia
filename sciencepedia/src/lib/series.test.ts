@@ -2,12 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { FEATURED_SERIES_SLUGS, SERIES, seriesForArticle } from "./series";
+import { SERIES_NAV } from "./series-nav";
 import {
   firstUnread,
   loadReadSlugs,
   markRead,
   parseReadSlugs,
   readCountIn,
+  resetSeriesProgress,
+  seriesProgressState,
+  unmarkRead,
 } from "./series-progress";
 
 /**
@@ -267,4 +271,48 @@ test("tiến độ: parse dữ liệu hỏng, đánh dấu đã đọc, bài ti�
     position: 2,
   });
   assert.equal(firstUnread(read, ["a", "c"]), null);
+});
+
+test("SERIES_NAV nhẹ khớp registry SERIES (DELTA-C9)", () => {
+  assert.deepEqual(
+    SERIES_NAV,
+    SERIES.map((series) => ({
+      slug: series.slug,
+      title: series.title,
+      titleEn: series.titleEn,
+      articleCount: series.articleSlugs.length,
+    })),
+  );
+});
+
+test("tiến độ: bỏ dấu từng bài, đặt lại một series, trạng thái nhất quán (B1/B3)", () => {
+  const store = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+  };
+  let read: ReadonlySet<string> = new Set(["a", "c", "x"]);
+
+  // Bỏ dấu một bài: chỉ bài đó mất dấu, kho lưu khớp.
+  read = unmarkRead(storage, read, "c");
+  assert.deepEqual(read, new Set(["a", "x"]));
+  assert.deepEqual(loadReadSlugs(storage), new Set(["a", "x"]));
+
+  // Đặt lại series [a,b,c]: giữ dấu ngoài series ("x").
+  read = resetSeriesProgress(storage, new Set(["a", "b", "x"]), ["a", "b", "c"]);
+  assert.deepEqual(read, new Set(["x"]));
+  assert.deepEqual(loadReadSlugs(storage), new Set(["x"]));
+
+  // B3: đọc lệch thứ tự (chỉ bài 3) — vị trí hiển thị là bài đọc tiếp
+  // (1), không phải readCount + 1 (2).
+  const skewed = seriesProgressState(new Set(["c"]), ["a", "b", "c"]);
+  assert.equal(skewed.status, "in-progress");
+  assert.equal(skewed.displayPosition, 1);
+  assert.deepEqual(skewed.next, { slug: "a", position: 1 });
+
+  assert.equal(seriesProgressState(new Set(), ["a"]).status, "not-started");
+  const done = seriesProgressState(new Set(["a", "b"]), ["a", "b"]);
+  assert.equal(done.status, "complete");
+  assert.equal(done.displayPosition, 2);
+  assert.equal(done.next, null);
 });

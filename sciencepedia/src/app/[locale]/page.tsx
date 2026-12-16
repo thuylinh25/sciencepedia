@@ -128,6 +128,7 @@ export default async function HomePage({
                 count: item.articleSlugs.length,
               }),
               startLabel: tSeries("start"),
+              readAgainLabel: tSeries("readAgain"),
             }))}
         />
       </Section>

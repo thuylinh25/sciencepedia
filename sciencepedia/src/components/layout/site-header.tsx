@@ -20,7 +20,9 @@ import {
   SITE_TOOLS_BY_FIELD,
 } from "@/lib/site-tools";
 import { cn } from "@/lib/utils";
-import { SERIES } from "@/lib/series";
+/* DELTA-C9: header ở mọi trang chỉ nhập bản nav nhẹ, không cả registry
+   SERIES (20 KB mô tả/ghi công/slug). Khớp registry được khoá bằng test. */
+import { SERIES_NAV } from "@/lib/series-nav";
 import { isFocusedRoute } from "@/lib/auth-routes";
 import { Button } from "@/components/ui/button";
 import {
@@ -127,6 +129,25 @@ export function SiteHeader({
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
+  /* DELTA-C8: aria-current chỉ cho đích ĐÚNG trang đang đứng (khớp
+     tuyệt đối), không phải mọi tiền tố. */
+  const ariaCurrent = (href: string) =>
+    pathname === href ? ("page" as const) : undefined;
+
+  /* DELTA-C8: drawer gập nhóm — mặc định chỉ mở nhóm chứa trang hiện
+     tại, còn lại thu gọn để Công cụ tới được trong một màn hình cuộn
+     (trước đây ~38 link luôn xổ). */
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(
+    () => ({
+      categories: pathname.startsWith("/categories"),
+      series: pathname.startsWith("/series"),
+      tools:
+        pathname.startsWith("/tools") ||
+        SITE_TOOLS.some((item) => pathname.startsWith(item.href)),
+    }),
+  );
+  const toggleGroup = (group: string) =>
+    setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
 
   const overHero = DARK_HERO_ROUTES.includes(pathname);
   const focused = isFocusedRoute(pathname);
@@ -248,8 +269,8 @@ export function SiteHeader({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-60">
                   {categories.map((category) => (
-                    <DropdownMenuItem key={category.slug} asChild>
-                      <Link href={`/categories/${category.slug}`}>
+                    <DropdownMenuItem key={category.slug} asChild className="min-h-11">
+                      <Link href={`/categories/${category.slug}`} aria-current={ariaCurrent(`/categories/${category.slug}`)}>
                         <CategoryIcon name={category.icon} className="size-4" />
                         {categoryName(category)}
                       </Link>
@@ -258,20 +279,20 @@ export function SiteHeader({
                   {/* Dưới đường kẻ ngăn là khối "xem toàn bộ", không phải
                       một lĩnh vực nữa. */}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/articles">
+                  <DropdownMenuItem asChild className="min-h-11">
+                    <Link href="/articles" aria-current={ariaCurrent("/articles")}>
                       <Newspaper className="size-4" />
                       {t("articles")}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/categories">{t("categories")}</Link>
+                  <DropdownMenuItem asChild className="min-h-11">
+                    <Link href="/categories" aria-current={ariaCurrent("/categories")}>{t("categories")}</Link>
                   </DropdownMenuItem>
                   {/* Cửa vào từ điển thuật ngữ (kiểm toán kiến trúc
                       2026-12-14, P1-7): 75 mục từ trước đây không có lối
                       vào từ điều hướng chính. */}
-                  <DropdownMenuItem asChild>
-                    <Link href="/glossary">
+                  <DropdownMenuItem asChild className="min-h-11">
+                    <Link href="/glossary" aria-current={ariaCurrent("/glossary")}>
                       <BookOpen className="size-4" />
                       {t("glossary")}
                     </Link>
@@ -311,25 +332,23 @@ export function SiteHeader({
                 align="start"
                 className="max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto"
               >
-                {SERIES.map((series) => (
-                  <DropdownMenuItem key={series.slug} asChild>
-                    <Link href={`/series/${series.slug}`}>
+                {SERIES_NAV.map((series) => (
+                  <DropdownMenuItem key={series.slug} asChild className="min-h-11">
+                    <Link href={`/series/${series.slug}`} aria-current={ariaCurrent(`/series/${series.slug}`)}>
                       {/* DELTA-C10: tiêu đề dài xuống dòng thay vì
                           truncate lặng, số đếm mang đơn vị "bài". */}
                       <span className="min-w-0 flex-1 leading-snug break-words">
                         {locale === "en" ? series.titleEn : series.title}
                       </span>
                       <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
-                        {t("seriesArticleCount", {
-                          count: series.articleSlugs.length,
-                        })}
+                        {t("articleCount", { count: series.articleCount })}
                       </span>
                     </Link>
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/series">{t("allSeries")}</Link>
+                <DropdownMenuItem asChild className="min-h-11">
+                  <Link href="/series" aria-current={ariaCurrent("/series")}>{t("allSeries")}</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -358,8 +377,8 @@ export function SiteHeader({
                       {t(group.labelKey)}
                     </DropdownMenuLabel>
                     {group.tools.map((item) => (
-                      <DropdownMenuItem key={item.href} asChild>
-                        <Link href={item.href}>
+                      <DropdownMenuItem key={item.href} asChild className="min-h-11">
+                        <Link href={item.href} aria-current={ariaCurrent(item.href)}>
                           <item.icon className="size-4" />
                           {t(item.navKey)}
                         </Link>
@@ -376,10 +395,10 @@ export function SiteHeader({
                     P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô.
                     Hai nhãn riêng để không tưởng là hai tập khác nhau. */}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/tools">{t("allTools")}</Link>
+                <DropdownMenuItem asChild className="min-h-11">
+                  <Link href="/tools" aria-current={ariaCurrent("/tools")}>{t("allTools")}</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
+                <DropdownMenuItem asChild className="min-h-11">
                   <Link href={MODELS_VIEW_HREF}>{t("modelsLibrary")}</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -516,50 +535,80 @@ export function SiteHeader({
                     — và mọi mục nằm dưới mép màn hình trở thành không với tới
                     được. Trên điện thoại, đó là "Mô hình 3D" và tất cả những
                     gì đứng sau danh sách lĩnh vực. */}
-                  <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4">
-                    {/* Nhãn là đích thật "Danh mục", không phải "Khám phá":
-                        ở desktop "Khám phá" là nút mở menu (không đích),
-                        dùng lại ở đây khiến một chữ mang hai nghĩa (IA-06). */}
-                    <Link
-                      href="/categories"
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
-                        isActive("/categories") &&
-                          "bg-muted text-primary-strong",
-                      )}
-                    >
-                      {t("categories")}
-                    </Link>
-
-                    {categories.map((category) => (
+                  <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 pb-4">
+                    {/* DELTA-C8: ba nhóm gập được (Danh mục / Lộ trình /
+                        Công cụ), mặc định chỉ mở nhóm chứa trang hiện
+                        tại; mọi hàng chạm đều min-h-11 (44px) và link
+                        đúng trang mang aria-current="page". Nhãn nhóm là
+                        đích thật ("Danh mục", không phải "Khám phá" —
+                        IA-06); nút chevron riêng để gập/mở. */}
+                    <div className="flex items-center gap-1">
                       <Link
-                        key={category.slug}
-                        href={`/categories/${category.slug}`}
+                        href="/categories"
+                        aria-current={ariaCurrent("/categories")}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
-                          "ml-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                          isActive(`/categories/${category.slug}`) &&
+                          "flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-muted",
+                          isActive("/categories") &&
                             "bg-muted text-primary-strong",
                         )}
                       >
-                        <CategoryIcon name={category.icon} className="size-4" />
-                        {categoryName(category)}
+                        {t("categories")}
                       </Link>
-                    ))}
+                      <button
+                        type="button"
+                        aria-expanded={!!openGroups.categories}
+                        aria-controls="drawer-categories"
+                        aria-label={t("toggleGroup", {
+                          name: t("categories"),
+                        })}
+                        onClick={() => toggleGroup("categories")}
+                        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"
+                      >
+                        <ChevronDown
+                          className={cn(
+                            "size-5 transition-transform",
+                            openGroups.categories && "rotate-180",
+                          )}
+                          aria-hidden
+                        />
+                      </button>
+                    </div>
+                    {openGroups.categories && (
+                      <div
+                        id="drawer-categories"
+                        className="flex flex-col gap-1"
+                      >
+                        {categories.map((category) => (
+                          <Link
+                            key={category.slug}
+                            href={`/categories/${category.slug}`}
+                            aria-current={ariaCurrent(
+                              `/categories/${category.slug}`,
+                            )}
+                            onClick={() => setMobileOpen(false)}
+                            className={cn(
+                              "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                              isActive(`/categories/${category.slug}`) &&
+                                "bg-muted text-primary-strong",
+                            )}
+                          >
+                            <CategoryIcon
+                              name={category.icon}
+                              className="size-4"
+                            />
+                            {categoryName(category)}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
 
-                    {/* "Bài viết" đặt NGAY SAU danh sách lĩnh vực, cùng bậc
-                      với "Khám phá" chứ không thụt vào như các lĩnh vực: nó là
-                      toàn bộ kho không phân loại, không phải một lĩnh vực nữa.
-                      Cùng lý do với vị trí của nó trong menu xổ trên desktop.
-                      Nó là link viết cứng ở đây, không suy ra từ danh sách
-                      nào khác — đừng để nó rơi mất khi các danh sách kia
-                      thay đổi. */}
                     <Link
                       href="/articles"
+                      aria-current={ariaCurrent("/articles")}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-muted",
                         isActive("/articles") && "bg-muted text-primary-strong",
                       )}
                     >
@@ -567,46 +616,72 @@ export function SiteHeader({
                       {t("articles")}
                     </Link>
 
-                    {/* Series ngay cạnh Bài viết trong menu hamburger
-                        (Linh chốt 2026-12-15); thanh tab dưới giữ 5 tab. */}
-                    <Link
-                      href="/series"
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
-                        isActive("/series") && "bg-muted text-primary-strong",
-                      )}
-                    >
-                      <BookOpen className="size-4" />
-                      {t("series")}
-                    </Link>
-                    {SERIES.map((series) => (
+                    <div className="flex items-center gap-1">
                       <Link
-                        key={series.slug}
-                        href={`/series/${series.slug}`}
+                        href="/series"
+                        aria-current={ariaCurrent("/series")}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
-                          "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                          isActive(`/series/${series.slug}`) &&
+                          "flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-muted",
+                          isActive("/series") &&
                             "bg-muted text-primary-strong",
                         )}
                       >
-                        <span className="min-w-0 flex-1 leading-snug break-words">
-                          {locale === "en" ? series.titleEn : series.title}
-                        </span>
-                        <span className="shrink-0 text-xs whitespace-nowrap">
-                          {t("seriesArticleCount", {
-                            count: series.articleSlugs.length,
-                          })}
-                        </span>
+                        <BookOpen className="size-4" />
+                        {t("series")}
                       </Link>
-                    ))}
+                      <button
+                        type="button"
+                        aria-expanded={!!openGroups.series}
+                        aria-controls="drawer-series"
+                        aria-label={t("toggleGroup", { name: t("series") })}
+                        onClick={() => toggleGroup("series")}
+                        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"
+                      >
+                        <ChevronDown
+                          className={cn(
+                            "size-5 transition-transform",
+                            openGroups.series && "rotate-180",
+                          )}
+                          aria-hidden
+                        />
+                      </button>
+                    </div>
+                    {openGroups.series && (
+                      <div id="drawer-series" className="flex flex-col gap-1">
+                        {SERIES_NAV.map((series) => (
+                          <Link
+                            key={series.slug}
+                            href={`/series/${series.slug}`}
+                            aria-current={ariaCurrent(
+                              `/series/${series.slug}`,
+                            )}
+                            onClick={() => setMobileOpen(false)}
+                            className={cn(
+                              "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                              isActive(`/series/${series.slug}`) &&
+                                "bg-muted text-primary-strong",
+                            )}
+                          >
+                            <span className="min-w-0 flex-1 leading-snug break-words">
+                              {locale === "en" ? series.titleEn : series.title}
+                            </span>
+                            <span className="shrink-0 text-xs whitespace-nowrap">
+                              {t("articleCount", {
+                                count: series.articleCount,
+                              })}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
 
                     <Link
                       href="/glossary"
+                      aria-current={ariaCurrent("/glossary")}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
+                        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-muted",
                         isActive("/glossary") && "bg-muted text-primary-strong",
                       )}
                     >
@@ -614,56 +689,75 @@ export function SiteHeader({
                       {t("glossary")}
                     </Link>
 
-                    {/* Cửa vào mục lục công cụ theo lĩnh vực (`/tools`,
-                        đích của tab Công cụ) — drawer trước đây chỉ có
-                        chế độ xem Thư viện mô hình (IA-01). */}
-                    <Link
-                      href="/tools"
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
-                        isActive("/tools") && "bg-muted text-primary-strong",
-                      )}
-                    >
-                      {t("allTools")}
-                    </Link>
-
-                    <Link
-                      href={MODELS_VIEW_HREF}
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "mt-2 flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-muted",
-                        isActive("/tools") && "bg-muted text-primary-strong",
-                      )}
-                    >
-                      {t("modelsLibrary")}
-                    </Link>
-                    {/* Cùng bốn nhóm lĩnh vực như dropdown desktop và
-                        trang /tools. Hàng công cụ cao tối thiểu 44px
-                        (`min-h-11`) — sàn mục tiêu chạm trên điện thoại. */}
-                    {SITE_TOOLS_BY_FIELD.map((group) => (
-                      <div key={group.field} className="flex flex-col gap-1">
-                        <p className="mt-3 ml-3 px-3 text-label font-bold tracking-[0.1em] text-primary-strong uppercase">
-                          {t(group.labelKey)}
-                        </p>
-                        {group.tools.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setMobileOpen(false)}
-                            className={cn(
-                              "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                              isActive(item.href) &&
-                                "bg-muted text-primary-strong",
-                            )}
+                    <div className="flex items-center gap-1">
+                      <Link
+                        href="/tools"
+                        aria-current={ariaCurrent("/tools")}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-muted",
+                          isActive("/tools") &&
+                            "bg-muted text-primary-strong",
+                        )}
+                      >
+                        {t("allTools")}
+                      </Link>
+                      <button
+                        type="button"
+                        aria-expanded={!!openGroups.tools}
+                        aria-controls="drawer-tools"
+                        aria-label={t("toggleGroup", { name: t("models") })}
+                        onClick={() => toggleGroup("tools")}
+                        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"
+                      >
+                        <ChevronDown
+                          className={cn(
+                            "size-5 transition-transform",
+                            openGroups.tools && "rotate-180",
+                          )}
+                          aria-hidden
+                        />
+                      </button>
+                    </div>
+                    {openGroups.tools && (
+                      <div id="drawer-tools" className="flex flex-col gap-1">
+                        <Link
+                          href={MODELS_VIEW_HREF}
+                          onClick={() => setMobileOpen(false)}
+                          className="ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        >
+                          {t("modelsLibrary")}
+                        </Link>
+                        {/* Cùng bốn nhóm lĩnh vực như dropdown desktop
+                            và trang /tools. */}
+                        {SITE_TOOLS_BY_FIELD.map((group) => (
+                          <div
+                            key={group.field}
+                            className="flex flex-col gap-1"
                           >
-                            <item.icon className="size-4" />
-                            {t(item.navKey)}
-                          </Link>
+                            <p className="mt-3 ml-3 px-3 text-label font-bold tracking-[0.1em] text-primary-strong uppercase">
+                              {t(group.labelKey)}
+                            </p>
+                            {group.tools.map((item) => (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={ariaCurrent(item.href)}
+                                onClick={() => setMobileOpen(false)}
+                                className={cn(
+                                  "ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                                  isActive(item.href) &&
+                                    "bg-muted text-primary-strong",
+                                )}
+                              >
+                                <item.icon className="size-4" />
+                                {t(item.navKey)}
+                              </Link>
+                            ))}
+                          </div>
                         ))}
                       </div>
-                    ))}
-
+                    )}
                   </nav>
 
                 </SheetContent>

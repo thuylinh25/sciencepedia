@@ -33,6 +33,8 @@
     "allSeries": "View all series",
     "seriesArticleCount": "{count} articles",
     "modelsLibrary": "3D model library",
+    "articleCount": "{count} articles",
+    "toggleGroup": "Expand or collapse {name}",
     "backHome": "Back to home",
     "humanAtlas": "3D Human Atlas",
     "microWorld": "The Micro World in 3D",
@@ -650,7 +652,13 @@
     "coverCredit": "Series cover",
     "metaDescription": "{count} science series to read in order: the Solar System, the night sky, quantum physics, cosmology, the brain, the human body and more.",
     "readDone": "(read)",
-    "progressStorageNote": "Progress is stored only in this browser. Opening an article counts as having read it."
+    "progressStorageNote": "Progress is stored only in this browser. Opening an article counts as having read it.",
+    "resetProgress": "Reset progress for this series",
+    "resetConfirm": "Reset for real? Every article in this series will lose its read mark in this browser. Articles shared with other series lose their mark there too.",
+    "resetYes": "Reset",
+    "resetCancel": "Keep it",
+    "unmarkRead": "Unmark as read",
+    "unmarkReadLabel": "Unmark as read: {title}"
   },
   "footer": {
     "about": "About Sciencepedia",
