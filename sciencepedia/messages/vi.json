@@ -33,6 +33,8 @@
     "allSeries": "Xem tất cả series",
     "seriesArticleCount": "{count} bài",
     "modelsLibrary": "Thư viện mô hình 3D",
+    "articleCount": "{count} bài",
+    "toggleGroup": "Mở hoặc thu gọn mục {name}",
     "backHome": "Về trang chủ",
     "humanAtlas": "Bản đồ cơ thể người 3D",
     "microWorld": "Thế giới vi mô 3D",
@@ -650,7 +652,13 @@
     "coverCredit": "Ảnh bìa series",
     "metaDescription": "{count} series khoa học đọc theo lộ trình có thứ tự: Hệ Mặt Trời, bầu trời đêm, lượng tử, vũ trụ học, não bộ, cơ thể người và hơn nữa.",
     "readDone": "(đã đọc)",
-    "progressStorageNote": "Tiến độ chỉ lưu trên trình duyệt này. Mở một bài được tính là đã đọc bài đó."
+    "progressStorageNote": "Tiến độ chỉ lưu trên trình duyệt này. Mở một bài được tính là đã đọc bài đó.",
+    "resetProgress": "Đặt lại tiến độ series này",
+    "resetConfirm": "Đặt lại thật không? Mọi bài trong series sẽ mất dấu đã đọc trên trình duyệt này. Bài thuộc nhiều series cũng mất dấu ở các series đó.",
+    "resetYes": "Đặt lại",
+    "resetCancel": "Giữ nguyên",
+    "unmarkRead": "Bỏ dấu đã đọc",
+    "unmarkReadLabel": "Bỏ dấu đã đọc: {title}"
   },
   "footer": {
     "about": "Về Sciencepedia",

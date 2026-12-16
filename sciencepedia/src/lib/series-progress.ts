@@ -74,3 +74,80 @@ export function firstUnread(
   if (index === -1) return null;
   return { slug: articleSlugs[index], position: index + 1 };
 }
+
+function persist(storage: SeriesStorage, next: ReadonlySet<string>): void {
+  try {
+    storage.setItem(SERIES_READ_KEY, JSON.stringify([...next]));
+  } catch {
+    // Không lưu được thì giữ trong bộ nhớ của phiên này.
+  }
+}
+
+/**
+ * Bỏ đánh dấu một bài (DELTA-B1): mở nhầm bài không còn là "đã đọc"
+ * vĩnh viễn. Trả về tập mới, không sửa tập cũ.
+ */
+export function unmarkRead(
+  storage: SeriesStorage,
+  current: ReadonlySet<string>,
+  slug: string,
+): Set<string> {
+  const next = new Set(current);
+  next.delete(slug);
+  persist(storage, next);
+  return next;
+}
+
+/**
+ * Đặt lại tiến độ một series (DELTA-B1): gỡ dấu mọi bài của series này,
+ * giữ nguyên dấu của các series khác. Lưu ý trung thực: kho chỉ là tập
+ * slug, nên một bài thuộc nhiều series sẽ mất dấu ở các series kia nữa —
+ * giao diện phải nói rõ điều đó trước khi đặt lại.
+ */
+export function resetSeriesProgress(
+  storage: SeriesStorage,
+  current: ReadonlySet<string>,
+  articleSlugs: readonly string[],
+): Set<string> {
+  const next = new Set(current);
+  for (const slug of articleSlugs) next.delete(slug);
+  persist(storage, next);
+  return next;
+}
+
+export type SeriesProgressState = {
+  total: number;
+  readCount: number;
+  /** Bài chưa đọc đầu tiên; null khi đã đọc hết (hoặc series rỗng). */
+  next: { slug: string; position: number } | null;
+  status: "not-started" | "in-progress" | "complete";
+  /**
+   * Vị trí hiển thị ở đầu khối tiến độ: vị trí của bài đọc tiếp
+   * (firstUnread), KHÔNG phải readCount + 1 — đọc không theo thứ tự thì
+   * hai số này lệch nhau và mọi bề mặt phải nói cùng một số (DELTA-B3).
+   * Đã đọc hết thì là bài cuối.
+   */
+  displayPosition: number;
+};
+
+/** Một nguồn sự thật cho trạng thái tiến độ ở thẻ/dải/chi tiết (B3). */
+export function seriesProgressState(
+  read: ReadonlySet<string>,
+  articleSlugs: readonly string[],
+): SeriesProgressState {
+  const total = articleSlugs.length;
+  const readCount = readCountIn(read, articleSlugs);
+  const next = firstUnread(read, articleSlugs);
+  return {
+    total,
+    readCount,
+    next,
+    status:
+      readCount === 0
+        ? "not-started"
+        : next === null
+          ? "complete"
+          : "in-progress",
+    displayPosition: next ? next.position : total,
+  };
+}
