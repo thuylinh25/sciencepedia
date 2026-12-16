@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "@/i18n/routing";
 import { assetUrl } from "@/lib/asset";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import type { CellType } from "@/lib/cell/cell-types";
 import type { ModelFraming } from "@/components/model-viewer/model-scene";
 import {
@@ -68,7 +67,6 @@ export function CellTypeViewer({
 }) {
   const t = useTranslations("cellType");
   const locale = useLocale() as Locale;
-  const reducedMotion = usePrefersReducedMotion();
 
   const partIds = useMemo(
     () => (type.parts.length > 0 ? type.parts.map((p) => p.id) : ["cell"]),
@@ -99,7 +97,7 @@ export function CellTypeViewer({
           partIds={partIds}
           accentById={accentById}
           selected={selected}
-          autoRotate={autoRotate && !reducedMotion}
+          autoRotate={autoRotate}
           homeSignal={homeSignal}
           onSelect={onSelect}
           modelRotationY={detailAngle}

@@ -98,6 +98,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import type { SceneError } from "@/components/human-atlas/anatomy-scene";
 import { useContentActivity } from "@/hooks/use-content-activity";
 import { useSlowConnection } from "@/lib/hooks/use-slow-connection";
+import { useAutoRotate } from "@/lib/hooks/use-auto-rotate";
 
 /**
  * three.js (~600 KB) và cảnh chỉ tải khi trang này chạy ở trình duyệt:
@@ -134,7 +135,9 @@ const initial: SceneState = {
   // Nhìn thẳng: hộp bao chiếu lên màn đúng bằng chiều cao cơ thể, nên khung
   // mặc định to nhất có thể mà không cắt đầu/chân. Nhìn ¾ vẫn có ở cột camera.
   view: "front",
-  rotate: false,
+  // Cổng tự xoay mở sẵn; hook useAutoRotate quyết định mặc định thật
+  // theo giảm chuyển động/Save-Data (xem effectiveRotate).
+  rotate: true,
   reset: 0,
   focus: 0,
 };
@@ -244,13 +247,27 @@ export function HumanAtlas({
   const [anatomy, setAnatomy] = useState<AnatomyData | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [progress, setProgress] = useState(0);
-  const [state, setState] = useState<SceneState>(() => ({
-    ...initial,
-    // Mặc định tự quay (Linh 2026-12-15), trừ giảm chuyển động.
-    rotate:
-      typeof window === "undefined" ||
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  }));
+  const [state, setState] = useState<SceneState>(initial);
+  /*
+   * DELTA-C5/C1/C4: tự xoay qua hook chung thay cho matchMedia đọc
+   * một lần lúc khởi tạo state — bản cũ đọc window ngay trong
+   * initializer (server và client cho hai giá trị khác nhau, lệch
+   * hydration, và đổi tuỳ chọn hệ thống sau đó không ai nghe).
+   * `state.rotate` nay là cổng "chưa bị chọn mảnh/góc nhìn chặn":
+   * mọi lối chọn đặt nó false để dừng quay; trạng thái quay thật là
+   * hook (mặc định bật, giảm chuyển động/Save-Data mặc định tắt, bấm
+   * tay ghi đè, 55s tự dừng) VÀ cổng ấy.
+   */
+  const autoRotate = useAutoRotate();
+  const effectiveRotate = autoRotate.spinning && state.rotate;
+  const toggleRotate = () => {
+    if (effectiveRotate) {
+      autoRotate.setSpinning(false);
+    } else {
+      setState((s) => ({ ...s, rotate: true }));
+      autoRotate.setSpinning(true);
+    }
+  };
   /** State mới nhất cho handler ổn định (chạm vào cảnh) — không phải gắn lại handler mỗi lần đổi. */
   const isolateRef = useRef(state);
   useEffect(() => {
@@ -903,7 +920,7 @@ export function HumanAtlas({
           <AnatomyScene
             key={attempt}
             atlas={atlas}
-            state={{ ...state, surround, inspectorOpen: detailOpen }}
+            state={{ ...state, rotate: effectiveRotate, surround, inspectorOpen: detailOpen }}
             dark={dark}
             ariaLabel={t("canvasLabel")}
             scrollLabel={t("scrollBody")}
@@ -1151,12 +1168,12 @@ export function HumanAtlas({
         ))}
         <span aria-hidden className="mx-2 my-1 h-px bg-border atlas-short:hidden" />
         <ToolButton
-          label={state.rotate ? t("pauseRotate") : t("rotate")}
-          active={state.rotate}
+          label={effectiveRotate ? t("pauseRotate") : t("rotate")}
+          active={effectiveRotate}
           disabled={spread >= 0.4}
-          onClick={() => setState((s) => ({ ...s, rotate: !s.rotate }))}
+          onClick={toggleRotate}
         >
-          {state.rotate ? <Pause aria-hidden /> : <RotateCw aria-hidden />}
+          {effectiveRotate ? <Pause aria-hidden /> : <RotateCw aria-hidden />}
         </ToolButton>
         <ToolButton label={t("resetLabel")} onClick={reset}>
           <RotateCcw aria-hidden />

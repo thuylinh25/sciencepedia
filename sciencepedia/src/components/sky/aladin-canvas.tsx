@@ -25,7 +25,10 @@ import {
 
 import { useAladin, type SkyView } from "@/hooks/use-aladin";
 import { cn } from "@/lib/utils";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import {
+  AUTO_ROTATE_RESUME_DELAY_MS,
+  useAutoRotate,
+} from "@/lib/hooks/use-auto-rotate";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -135,11 +138,16 @@ export function AladinCanvas({
     setInfoOpen(window.matchMedia("(min-width: 640px)").matches);
   }, []);
 
-  const reducedMotion = usePrefersReducedMotion();
-  // Mặc định tự quay ở bề mặt thiên thể (Linh 2026-12-15); giảm
-  // chuyển động thì đứng yên, nút vẫn bật tay được.
-  const [spinning, setSpinning] = useState(true);
-  const effectiveSpinning = spinning && !reducedMotion;
+  // Mặc định tự xoay ở bề mặt thiên thể (Linh 2026-12-15); giảm
+  // chuyển động/Save-Data mặc định tắt, bấm tay ghi đè được, 55s tự
+  // dừng (DELTA-C1/C4 — useAutoRotate).
+  const { spinning: effectiveSpinning, toggle: toggleSpinning } =
+    useAutoRotate();
+  // DELTA-C2: đang kéo/chụm/cuộn thì vòng quay phải nhường tay —
+  // trước đây interval 60ms vẫn pan trong lúc kéo, tranh với người
+  // xem ngay lần kéo đầu tiên. Thả tay xong chờ 4s rảnh mới quay
+  // tiếp (mỗi wheel/pointer mới đặt lại đồng hồ rảnh).
+  const [interactionPaused, setInteractionPaused] = useState(false);
   const [hintVisible, setHintVisible] = useState(false);
 
   /**
@@ -209,21 +217,52 @@ export function AladinCanvas({
     const node = containerRef.current;
     if (!node) return;
 
-    const mark = () => {
-      touchedRef.current = true;
+    const activePointers = new Set<number>();
+    let resumeTimer: number | undefined;
+
+    const scheduleResume = () => {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        // Quay tiếp từ đúng chỗ người xem vừa kéo tới.
+        touchedRef.current = true;
+        setInteractionPaused(false);
+      }, AUTO_ROTATE_RESUME_DELAY_MS);
     };
 
-    // `pointerdown` bắt cả chuột lẫn chạm. `wheel` bắt cuộn để phóng.
-    node.addEventListener("pointerdown", mark);
-    node.addEventListener("wheel", mark, { passive: true });
+    const onPointerDown = (e: PointerEvent) => {
+      touchedRef.current = true;
+      activePointers.add(e.pointerId);
+      window.clearTimeout(resumeTimer);
+      setInteractionPaused(true);
+    };
+    const onPointerEnd = (e: PointerEvent) => {
+      if (!activePointers.delete(e.pointerId)) return;
+      // Chụm hai ngón: chỉ hẹn quay lại khi ngón cuối cùng rời khung.
+      if (activePointers.size === 0) scheduleResume();
+    };
+    const onWheel = () => {
+      touchedRef.current = true;
+      setInteractionPaused(true);
+      scheduleResume();
+    };
+
+    // `pointerdown` bắt cả chuột lẫn chạm (kéo + chụm); thả tay nghe
+    // trên window vì ngón tay thường rời khung trước khi nhả.
+    node.addEventListener("pointerdown", onPointerDown);
+    node.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
     return () => {
-      node.removeEventListener("pointerdown", mark);
-      node.removeEventListener("wheel", mark);
+      window.clearTimeout(resumeTimer);
+      node.removeEventListener("pointerdown", onPointerDown);
+      node.removeEventListener("wheel", onWheel);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
     };
   }, [containerRef, status]);
 
   useEffect(() => {
-    if (!effectiveSpinning || status !== "ready") return;
+    if (!effectiveSpinning || interactionPaused || status !== "ready") return;
 
     /** Kinh độ effect này đang điều khiển. `null` = chưa đọc lần nào. */
     let longitude: number | null = null;
@@ -252,7 +291,7 @@ export function AladinCanvas({
     }, 60);
 
     return () => window.clearInterval(timer);
-  }, [effectiveSpinning, status, centre, fov, panTo]);
+  }, [effectiveSpinning, interactionPaused, status, centre, fov, panTo]);
 
   /**
    * Gợi ý "kéo để xoay", tự tắt.
@@ -495,7 +534,7 @@ export function AladinCanvas({
       {canSpin && status === "ready" && (
         <button
           type="button"
-          onClick={() => setSpinning(!effectiveSpinning)}
+          onClick={toggleSpinning}
           aria-label={t("autoRotate")}
           title={t("autoRotate")}
           aria-pressed={effectiveSpinning}
@@ -511,7 +550,7 @@ export function AladinCanvas({
           ) : (
             <Play className="size-3.5" aria-hidden />
           )}
-          <span className="hidden sm:inline">{t("autoRotate")}</span>
+          <span>{t("autoRotate")}</span>
         </button>
       )}
 

@@ -16,6 +16,7 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { useAutoRotate } from "@/lib/hooks/use-auto-rotate";
 import type { CellType } from "@/lib/cell/cell-types";
 import {
   BACKBONE_COLOR,
@@ -134,7 +135,9 @@ export function DnaExperience({ type }: { type: CellType }) {
   const [showBases, setShowBases] = useState(true);
   const [showBackbone, setShowBackbone] = useState(true);
   const [showHbonds, setShowHbonds] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(true); // mặc định tự quay (Linh 2026-12-15)
+  // Mặc định tự xoay; giảm chuyển động/Save-Data mặc định tắt, bấm tay
+  // ghi đè được, 55s tự dừng (DELTA-C1/C4 — useAutoRotate).
+  const { spinning: autoRotate, toggle: toggleAutoRotate } = useAutoRotate();
   const [homeSignal, setHomeSignal] = useState(0);
   const [preset, setPreset] = useState<{ dir: [number, number, number]; nonce: number } | null>(null);
   const [exploreSignal, setExploreSignal] = useState(0);
@@ -605,17 +608,17 @@ export function DnaExperience({ type }: { type: CellType }) {
               <Play className="size-4 shrink-0" aria-hidden />
             </PillButton>
             <PillButton
-              onClick={() => setAutoRotate((v) => !v)}
-              pressed={autoRotate && !reducedMotion}
+              onClick={toggleAutoRotate}
+              pressed={autoRotate}
               aria-label={t("autoRotate")}
               title={t("autoRotate")}
             >
-              {autoRotate && !reducedMotion ? (
+              {autoRotate ? (
                 <Pause className="size-4 shrink-0" aria-hidden />
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden />
               )}
-              <span className="hidden xl:inline">{t("autoRotate")}</span>
+              <span>{t("autoRotate")}</span>
             </PillButton>
             <PillButton
               onClick={resetView}
@@ -657,7 +660,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                 showBases={showBases}
                 showBackbone={showBackbone}
                 showHbonds={showHbonds}
-                autoRotate={autoRotate && !reducedMotion}
+                autoRotate={autoRotate}
                 homeSignal={homeSignal}
                 preset={preset}
                 exploreSignal={exploreSignal}
