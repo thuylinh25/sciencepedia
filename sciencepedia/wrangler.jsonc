@@ -28,7 +28,23 @@
   // Nối thẳng pg/pg-cloudflare tới Supavisor bị đóng kết nối ở tầng
   // TLS (Batch 0, 2026-12-15); Hyperdrive giữ pool + TLS phía
   // Cloudflare. src/lib/prisma.ts ưu tiên binding này khi có mặt.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "79e7a96e35fe41cd9615d8e764e23a65" }],
+  // localConnectionString dưới đây là GIỮ CHỖ vô hại (localhost, mật
+  // khẩu giả), KHÔNG phải secret và không dùng ở production: bước
+  // deploy của OpenNext gọi getPlatformProxy() (giả lập local) và
+  // wrangler ném lỗi "no local hyperdrive connection string" nếu
+  // binding thiếu cả localConnectionString lẫn remote:true — build
+  // 2026-12-15 hỏng đúng ở bước deploy vì thiếu trường này. Worker
+  // đã deploy dùng config ID + credential phía Cloudflare. Muốn chạy
+  // local nối DB thật: đặt env
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (đè lên
+  // giữ chỗ), không commit chuỗi thật vào file này.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "79e7a96e35fe41cd9615d8e764e23a65",
+      "localConnectionString": "postgres://postgres:password@localhost:5432/postgres"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.lethuylinh25.workers.dev",
     // Cờ runtime để src/lib/prisma.ts chọn driver adapter pg trên Workers

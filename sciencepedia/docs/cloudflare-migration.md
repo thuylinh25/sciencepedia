@@ -158,7 +158,15 @@ chưa có binding thì giữ đường `DATABASE_URL`. `/api/health` báo
 
 Đã thực hiện 2026-12-15: chủ tài khoản tạo config `sciencepedia-db`
 (caching tắt, origin session pooler cổng 5432), binding `HYPERDRIVE`
-khai trong `wrangler.jsonc`. Các bước gốc dưới đây giữ làm hồ sơ:
+khai trong `wrangler.jsonc`. Lượt deploy đầu hỏng ở bước deploy (build
+xong): OpenNext gọi `getPlatformProxy()` (giả lập local) và wrangler
+ném lỗi `no local hyperdrive connection string` vì binding thiếu cả
+`localConnectionString` lẫn `remote: true`. Khắc phục không cần thêm
+secret: khai `localConnectionString` giữ chỗ localhost trong
+`wrangler.jsonc` (chỉ dùng cho giả lập local lúc deploy/dev; Worker đã
+deploy dùng config ID phía Cloudflare). Chạy local nối DB thật thì đặt
+env `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` (đè lên
+giữ chỗ), không commit chuỗi thật. Các bước gốc dưới đây giữ làm hồ sơ:
 
 1. Cloudflare → Workers & Pages → **Hyperdrive** → Create configuration.
    Origin: host **session pooler** `aws-<n>-<region>.pooler.supabase.com`
