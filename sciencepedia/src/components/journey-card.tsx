@@ -1,5 +1,17 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Atom,
+  Dna,
+  Earth,
+  Microscope,
+  Orbit,
+  PersonStanding,
+  Sparkles,
+  Telescope,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import {
@@ -38,6 +50,23 @@ import { cn } from "@/lib/utils";
  * vốn đã là client (hub vi mô, học chòm sao).
  */
 
+/**
+ * DELTA-C13: icon trạm bằng Lucide thay emoji của `SCALE_CHAIN` —
+ * emoji vẽ mỗi hệ điều hành một kiểu và đứng ngoài hệ icon của site.
+ * `station.icon` vẫn là glyph của ScaleRail/rãnh vuốt trang chủ;
+ * thẻ này chỉ tra icon theo id, id lạ rơi về Sparkles.
+ */
+const STATION_ICONS: Record<string, LucideIcon> = {
+  atom: Atom,
+  dna: Dna,
+  cell: Microscope,
+  human: PersonStanding,
+  earth: Earth,
+  solar: Orbit,
+  milkyway: Telescope,
+  universe: Sparkles,
+};
+
 function StationLink({
   station,
   direction,
@@ -53,28 +82,31 @@ function StationLink({
 }) {
   const isNext = direction === "next";
   const Arrow = isNext ? ArrowRight : ArrowLeft;
+  const StationIcon = STATION_ICONS[station.id] ?? Sparkles;
   return (
     <Link
       href={station.href}
       className={cn(
         // min-h-11: sàn chạm 44px cho điều hướng chính (audit H-1) —
         // thẻ thực tế cao hơn nhiều, sàn này chỉ là lưới an toàn.
-        "group flex min-h-11 w-full items-center gap-3 rounded-2xl border bg-card/40 px-4 py-3 transition-colors hover:bg-card",
+        "group flex min-h-11 w-full items-center gap-3 rounded-2xl border bg-card/40 px-4 py-3 transition-colors outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/40",
         isNext && "flex-row-reverse text-right",
       )}
     >
       <span
         aria-hidden
-        className="grid size-10 shrink-0 place-items-center rounded-full text-lg leading-none"
-        style={{ background: `${station.accent}26` }}
+        className="grid size-10 shrink-0 place-items-center rounded-full"
+        style={{ background: `${station.accent}26`, color: station.accent }}
       >
-        {station.icon}
+        <StationIcon className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {label}
         </span>
-        <span className="block truncate font-display text-base font-semibold leading-snug">
+        {/* DELTA-C13: không truncate lặng ở 320px — tên trạm dài
+            xuống dòng thay vì bị cắt mất chữ. */}
+        <span className="block font-display text-base font-semibold leading-snug break-words">
           {name}
         </span>
         <span className="block text-xs text-muted-foreground">{scale}</span>

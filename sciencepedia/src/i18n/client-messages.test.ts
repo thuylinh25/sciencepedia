@@ -145,9 +145,12 @@ test("namespace toàn cục tồn tại ở cả hai ngôn ngữ", () => {
 
 test("layout gốc chỉ gửi namespace toàn cục xuống client (PERF-01)", () => {
   const layout = readFileSync(path.join(APP_LOCALE, "layout.tsx"), "utf8");
+  // DELTA-A6: prop locale tường minh là bắt buộc (không locale thì
+  // getMessages đọc headers() và kéo mọi trang xuống dynamic); điều
+  // bất biến PERF-01 khoá là không prop `namespaces` ở layout gốc.
   assert.ok(
-    layout.includes("<ClientMessagesProvider>"),
-    "layout gốc phải dùng ClientMessagesProvider không prop namespace",
+    layout.includes("<ClientMessagesProvider locale={locale}>"),
+    "layout gốc phải dùng ClientMessagesProvider locale tường minh, không prop namespace",
   );
   assert.ok(
     !layout.includes("NextIntlClientProvider"),

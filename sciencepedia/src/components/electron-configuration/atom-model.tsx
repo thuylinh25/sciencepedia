@@ -402,13 +402,21 @@ export function AtomModel({
                 strokeDasharray={count === 0 ? "3 6" : undefined}
                 opacity={count === 0 ? 0.45 : 1}
               />
+              {/* DELTA-B17: nhãn lớp n= ở fontSize 11 trong viewBox
+                  480 hiển thị ~320px trên điện thoại chỉ còn ~7px
+                  hiệu dụng. 15 đơn vị ≈ 10px ở 320px, kèm viền tối
+                  (paintOrder stroke) để đọc được khi electron chạy
+                  qua. */}
               <text
                 x={CENTER}
-                y={CENTER - ringRadius(i, shellCount) - 5}
+                y={CENTER - ringRadius(i, shellCount) - 6}
                 textAnchor="middle"
-                fontSize={11}
+                fontSize={15}
                 fontWeight={700}
-                fill="rgba(125,211,252,0.75)"
+                fill="rgba(125,211,252,0.9)"
+                stroke="rgba(4,7,15,0.85)"
+                strokeWidth={3}
+                paintOrder="stroke"
               >
                 n={i + 1}
               </text>

@@ -20,7 +20,7 @@ export default async function SegmentLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <ClientMessagesProvider namespaces={["humanAtlas"]}>
+    <ClientMessagesProvider locale={locale} namespaces={["humanAtlas"]}>
       {children}
     </ClientMessagesProvider>
   );

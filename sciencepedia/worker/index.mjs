@@ -11,9 +11,16 @@
 // docs/cloudflare-migration.md.
 import handler from "../.open-next/worker.js";
 import { shouldRunScheduledCron } from "./cron-guard.mjs";
+import { withImmutableStaticCache } from "./cache-headers.mjs";
 
 export default {
-  fetch: handler.fetch,
+  // DELTA-A2: gắn cache bất biến cho `/_next/static/*` (asset mang dấu
+  // vân nội dung) — lý do không sửa được ở next.config/_headers nằm ở
+  // cache-headers.mjs. Mọi phản hồi khác đi qua nguyên vẹn.
+  async fetch(request, env, ctx) {
+    const response = await handler.fetch(request, env, ctx);
+    return withImmutableStaticCache(request, response);
+  },
 
   async scheduled(_event, env, ctx) {
     if (!shouldRunScheduledCron(env)) {

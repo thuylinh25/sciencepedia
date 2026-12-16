@@ -20,7 +20,7 @@ export default async function SegmentLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <ClientMessagesProvider namespaces={["periodicTable"]}>
+    <ClientMessagesProvider locale={locale} namespaces={["periodicTable"]}>
       {children}
     </ClientMessagesProvider>
   );

@@ -20,7 +20,7 @@ export default async function SegmentLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <ClientMessagesProvider namespaces={["cellType", "microWorld"]}>
+    <ClientMessagesProvider locale={locale} namespaces={["cellType", "microWorld"]}>
       {children}
     </ClientMessagesProvider>
   );

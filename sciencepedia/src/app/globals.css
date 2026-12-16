@@ -1372,6 +1372,16 @@
   box-shadow: 0 0 0 100vmax #04060e;
 }
 
+/* DELTA-C7: khung dọc điện thoại (320–430px) đĩa ở scale 0.97 chiếm
+   gần trọn bề ngang, chrome (breadcrumb/nút) ngồi hẳn trên đĩa và
+   không còn lề nền sao. Thu đĩa còn 0.94 ở khổ dọc để chừa một vành
+   lề thật quanh thiên thể; khổ ngang/desktop giữ 0.97 tràn viền. */
+@media (orientation: portrait) {
+  .aladin-body-view .aladin-fullscreen {
+    transform: scale(0.94);
+  }
+}
+
 /**
  * Trái Đất EPIC: trôi nhẹ và quầng sáng thở.
  *
@@ -1536,8 +1546,12 @@ html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
     radial-gradient(1.5px 1.5px at 48% 8%, rgb(255 255 255 / 0.3), transparent 60%),
     radial-gradient(1px 1px at 24% 92%, rgb(255 255 255 / 0.4), transparent 60%);
   background-color: transparent;
-  /* Chừa vùng đĩa ở giữa: sao chỉ sống ở lề quanh thiên thể. */
-  mask-image: radial-gradient(circle at center, transparent 44vmin, black 54vmin);
+  /* Chừa vùng đĩa ở giữa: sao chỉ sống ở lề quanh thiên thể.
+     DELTA-C7: đĩa bán kính 48,5vmin (scale 0.97; dọc 0.94 → 47vmin)
+     nên mặt nạ cũ transparent 44vmin → black 54vmin cho sao nhấp
+     nháy NGAY TRÊN vành đĩa. Mặt nạ nay bắt đầu ở 50vmin — ngoài
+     đĩa ở mọi khổ — và mở hết ở 58vmin. */
+  mask-image: radial-gradient(circle at center, transparent 50vmin, black 58vmin);
 }
 @media (prefers-reduced-motion: no-preference) {
   .aladin-starfield {

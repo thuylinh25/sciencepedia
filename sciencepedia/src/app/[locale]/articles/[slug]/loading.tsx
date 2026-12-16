@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { LOADING_LABEL } from "@/components/route-loading";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -6,11 +6,10 @@ import { Skeleton } from "@/components/ui/skeleton";
  * breadcrumb, tiêu đề, dòng meta, ảnh bìa, cột chữ measure-prose —
  * thay cho skeleton lưới thẻ của khung gốc.
  */
-export default async function ArticleLoading() {
-  const t = await getTranslations("common");
+export default function ArticleLoading() {
   return (
     <div className="container-page page-pad" role="status" aria-busy="true">
-      <span className="sr-only">{t("loading")}</span>
+      <span className="sr-only">{LOADING_LABEL}</span>
       <div aria-hidden className="mx-auto max-w-3xl">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="mt-6 h-10 w-full" />
