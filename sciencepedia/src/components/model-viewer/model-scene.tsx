@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
+import { AUTO_ROTATE_RESUME_DELAY_MS } from "@/lib/hooks/use-auto-rotate";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -90,6 +91,10 @@ function CameraRig({
   const lastHomeBounds = useRef<GroupBounds | null>(null);
   const lastFocus = useRef<GroupBounds | null>(null);
   const interacting = useRef(false);
+  // DELTA-C3: thả tay ra không quay lại ngay — chờ 4s rảnh để người
+  // xem kịp ngắm góc vừa kéo tới (trước đây quay tiếp tức thì, nhãn
+  // đi lạc khỏi chỗ vừa đặt).
+  const resumeAt = useRef(0);
   const attachedTo = useRef<OrbitControlsImpl | null>(null);
 
   // Người dùng bắt đầu kéo là đích bay bị huỷ ngay và tự xoay tạm dừng —
@@ -104,6 +109,7 @@ function CameraRig({
     });
     c.addEventListener("end", () => {
       interacting.current = false;
+      resumeAt.current = performance.now() + AUTO_ROTATE_RESUME_DELAY_MS;
     });
   }
 
@@ -212,7 +218,7 @@ function CameraRig({
       }
       return;
     }
-    if (spin && !interacting.current) {
+    if (spin && !interacting.current && performance.now() >= resumeAt.current) {
       const offset = camera.position
         .clone()
         .sub(ctrl.target)

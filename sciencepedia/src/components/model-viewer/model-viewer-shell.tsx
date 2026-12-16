@@ -16,7 +16,7 @@ import {
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { useAutoRotate } from "@/lib/hooks/use-auto-rotate";
 import {
   ContextLostGuard,
   SceneLoadOverlay,
@@ -316,12 +316,11 @@ export function ModelViewerShell({
   footerNote?: ReactNode;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  // Mặc định TỰ QUAY (Linh 2026-12-15: "mặc định các mô hình tự
-  // quay"); giảm chuyển động thì hiệu lực tắt và nút hiện đúng trạng
-  // thái thật, người dùng vẫn bật/tắt tay được.
-  const reducedMotion = usePrefersReducedMotion();
-  const [autoRotate, setAutoRotate] = useState(true);
-  const effectiveAutoRotate = autoRotate && !reducedMotion;
+  // Mặc định TỰ XOAY (Linh 2026-12-15); giảm chuyển động/Save-Data
+  // thì mặc định tắt nhưng bấm tay ghi đè được, quay quá 55s tự dừng
+  // — ngữ nghĩa chung ở useAutoRotate (DELTA-C1/C4).
+  const { spinning: effectiveAutoRotate, toggle: toggleAutoRotate } =
+    useAutoRotate();
   const [homeSignal, setHomeSignal] = useState(0);
 
   const resetView = () => {
@@ -343,7 +342,7 @@ export function ModelViewerShell({
       controls={
         <>
           <PillButton
-            onClick={() => setAutoRotate(!effectiveAutoRotate)}
+            onClick={toggleAutoRotate}
             pressed={effectiveAutoRotate}
             aria-label={labels.autoRotate}
             title={labels.autoRotate}
@@ -353,7 +352,9 @@ export function ModelViewerShell({
             ) : (
               <Play className="size-4 shrink-0" aria-hidden />
             )}
-            <span className="hidden sm:inline">{labels.autoRotate}</span>
+            {/* DELTA-C6: nhãn chữ hiện cả trên mobile — icon Play/Pause
+                trơ trọi không nói rõ trạng thái hay hành động. */}
+            <span>{labels.autoRotate}</span>
           </PillButton>
           <PillButton
             onClick={resetView}
