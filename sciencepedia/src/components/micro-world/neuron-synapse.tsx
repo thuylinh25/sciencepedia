@@ -89,13 +89,13 @@ export function NeuronSynapse() {
       aria-label={t("title")}
       className="mt-10 rounded-[20px] border border-[#24335f] bg-gradient-to-b from-[#0d1430] to-[#0a1026] p-5 text-[#e8ecf6] sm:p-[22px]"
     >
-      <h2 className="text-[22px] font-bold">{t("title")}</h2>
+      <h2 className="text-[1.375rem] font-bold">{t("title")}</h2>
       <p className="mb-4 mt-1.5 max-w-[820px] leading-relaxed text-[#aab4cf]">{t("lead")}</p>
 
       <div className="relative overflow-hidden rounded-2xl border border-[#1e2a4d] bg-[#080d1e]">
         <div className="border-b border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm sm:absolute sm:left-3.5 sm:top-3 sm:z-10 sm:max-w-[430px] sm:rounded-xl sm:border">
           <b className="text-base text-[#ffd94d]">{t(`stage${stage + 1}Title`)}</b>
-          <p className="mt-0.5 text-[14.5px] leading-normal text-[#dbe3f7]">
+          <p className="mt-0.5 text-sm leading-normal text-[#dbe3f7]">
             {t(`stage${stage + 1}Body`)}
           </p>
         </div>
@@ -107,7 +107,7 @@ export function NeuronSynapse() {
           viewBox="0 34 1000 398"
           role="img"
           aria-label={t("svgLabel")}
-          className="block h-auto w-full [shape-rendering:geometricPrecision] [text-rendering:optimizeLegibility] [&_text]:font-[650] [&_text]:[paint-order:stroke] [&_text]:[stroke-linejoin:round] [&_text]:[stroke-width:4px] [&_text]:[stroke:#080d1e] max-sm:[&_text]:text-[21px] max-sm:[&_text]:[stroke-width:5px]"
+          className="block h-auto w-full [shape-rendering:geometricPrecision] [text-rendering:optimizeLegibility] [&_text]:font-[650] [&_text]:[paint-order:stroke] [&_text]:[stroke-linejoin:round] [&_text]:[stroke-width:4px] [&_text]:[stroke:#080d1e] max-sm:[&_text]:text-[1.3125rem] max-sm:[&_text]:[stroke-width:5px]"
         >
           <defs>
             <radialGradient id="synapse-glow">
@@ -271,17 +271,17 @@ export function NeuronSynapse() {
             type="button"
             onClick={() => seek(i / 5 + 0.001)}
             aria-current={stage === i ? "step" : undefined}
-            className={`min-h-11 rounded-xl border p-3 text-left text-[13px] leading-[1.45] text-[#c6cfe6] ${
+            className={`min-h-11 rounded-xl border p-3 text-left text-panel leading-[1.45] text-[#c6cfe6] ${
               stage === i ? "border-[#ffd94d] bg-[#141d42]" : "border-[#22315f] bg-[#0b1229]"
             }`}
           >
-            <b className="mb-[3px] block text-[13.5px] text-white">{t(`stage${i + 1}Title`)}</b>
+            <b className="mb-[3px] block text-panel text-white">{t(`stage${i + 1}Title`)}</b>
             {t(`stage${i + 1}Body`)}
           </button>
         ))}
       </div>
 
-      <p className="mt-4 border-t border-[#1e2a4d] pt-3 text-[13px] leading-relaxed text-[#8b96b8]">
+      <p className="mt-4 border-t border-[#1e2a4d] pt-3 text-panel leading-relaxed text-[#8b96b8]">
         {t("note")}
       </p>
     </section>
