@@ -176,11 +176,21 @@ const EXPECTED_NEXT: Record<string, string[]> = {
     "spike-protein",
     "antibody",
     "bacterium"
+  ],
+  "adipocyte": [
+    "goblet-cell",
+    "osteocyte",
+    "insulin"
+  ],
+  "goblet-cell": [
+    "adipocyte",
+    "bacterium",
+    "animal-cell"
   ]
 };
 
 test("cạnh có kiểu giữ nguyên hành trình của NEXT_BY_MODEL cũ", () => {
-  assert.equal(MODEL_EDGES.length, 96);
+  assert.equal(MODEL_EDGES.length, 102);
   for (const model of MICRO_MODELS) {
     assert.deepEqual(
       nextModelIds(model.id),

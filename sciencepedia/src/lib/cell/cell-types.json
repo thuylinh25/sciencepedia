@@ -2798,6 +2798,214 @@
         "en": "In the thylakoid membranes of chloroplasts, in plants, algae and cyanobacteria.",
         "vi": "Trên màng thylakoid của lục lạp, ở thực vật, tảo và vi khuẩn lam."
       }
+    },
+    {
+      "accent": "#f59e0b",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào mỡ — Schematic adipocyte",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/adipocyte"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 4 (The Tissue Level of Organization)",
+          "text": {
+            "en": "In white adipose tissue each adipocyte holds one large lipid droplet that pushes the nucleus and cytoplasm to the cell's edge — the classic signet-ring look under the microscope.",
+            "vi": "Trong mô mỡ trắng, mỗi tế bào mỡ chứa một giọt lipid lớn ép nhân và bào tương ra sát rìa tế bào — hình 'nhẫn mặt đá' kinh điển dưới kính hiển vi."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 4 (The Tissue Level of Organization)",
+          "text": {
+            "en": "Adipose tissue is far more than storage: it cushions organs, insulates the body against heat loss and secretes hormones such as leptin that help regulate appetite.",
+            "vi": "Mô mỡ không chỉ để dự trữ: nó đệm bảo vệ cơ quan, cách nhiệt cho cơ thể và tiết hormone như leptin giúp điều hoà cảm giác đói."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 4 (The Tissue Level of Organization)",
+          "text": {
+            "en": "When the body stores more energy, existing adipocytes swell first; only when they reach their limit do precursor cells mature into new adipocytes.",
+            "vi": "Khi cơ thể trữ thêm năng lượng, các tế bào mỡ hiện có phình to trước; chỉ khi chúng chạm giới hạn, tế bào tiền thân mới trưởng thành thành tế bào mỡ mới."
+          }
+        }
+      ],
+      "id": "adipocyte",
+      "model": "models/adipocyte.4e3925c5a0.glb",
+      "name": {
+        "en": "Adipocyte (Fat Cell)",
+        "vi": "Tế bào mỡ"
+      },
+      "parts": [
+        {
+          "id": "lipid-droplet",
+          "name": {
+            "en": "Lipid droplet",
+            "vi": "Giọt lipid"
+          },
+          "note": {
+            "en": "One large droplet of triglyceride filling most of the cell — the energy store itself.",
+            "vi": "Một giọt triglyceride lớn chiếm gần hết tế bào — chính là kho năng lượng của cơ thể."
+          }
+        },
+        {
+          "id": "cytoplasm-rim",
+          "name": {
+            "en": "Cytoplasm rim",
+            "vi": "Vành bào tương"
+          },
+          "note": {
+            "en": "The living cytoplasm squeezed into a thin rim around the droplet, drawn translucent so the droplet shows through.",
+            "vi": "Phần bào tương sống bị ép thành vành mỏng quanh giọt lipid, vẽ trong mờ để nhìn thấy giọt bên trong."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Flattened nucleus",
+            "vi": "Nhân dẹt sát rìa"
+          },
+          "note": {
+            "en": "The nucleus pressed flat against the cell edge by the droplet — pushed aside, but still running the cell.",
+            "vi": "Nhân bị giọt lipid ép dẹt sát rìa tế bào — bị đẩy sang một bên nhưng vẫn điều khiển tế bào."
+          }
+        },
+        {
+          "id": "membrane",
+          "name": {
+            "en": "Cell membrane",
+            "vi": "Màng tế bào"
+          },
+          "note": {
+            "en": "The outer membrane, drawn faintly; it carries receptors for insulin and other signals that tell the cell to store or release fat.",
+            "vi": "Màng ngoài vẽ mờ; trên màng có thụ thể insulin và các tín hiệu ra lệnh cho tế bào trữ hay giải phóng mỡ."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — lipid droplet, cytoplasm rim and flattened peripheral nucleus.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — giọt lipid, vành bào tương và nhân dẹt sát rìa."
+      },
+      "role": {
+        "en": "Stores energy as fat, cushions and insulates the body, and secretes hormones such as leptin.",
+        "vi": "Dự trữ năng lượng dưới dạng mỡ, đệm và cách nhiệt cho cơ thể, tiết hormone như leptin."
+      },
+      "size": {
+        "en": "~50–100 µm across",
+        "vi": "Đường kính ~50–100 µm"
+      },
+      "tagline": {
+        "en": "A cell that is almost entirely one drop of fat",
+        "vi": "Tế bào gần như chỉ gồm một giọt mỡ"
+      },
+      "where": {
+        "en": "White adipose tissue under the skin, around organs and in bone marrow.",
+        "vi": "Mô mỡ trắng dưới da, quanh các cơ quan và trong tuỷ xương."
+      }
+    },
+    {
+      "accent": "#2dd4bf",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào đài — Schematic goblet cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/goblet-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 23 (The Digestive System)",
+          "text": {
+            "en": "Goblet cells are scattered among the absorptive cells lining the intestine; each one secretes mucus that lubricates the gut wall and protects it from digestive enzymes and bacteria.",
+            "vi": "Tế bào đài nằm rải rác giữa các tế bào hấp thu lót ruột; mỗi tế bào tiết chất nhầy bôi trơn thành ruột và bảo vệ nó khỏi enzyme tiêu hoá cùng vi khuẩn."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 24 (The Respiratory System)",
+          "text": {
+            "en": "In the airways, goblet-cell mucus traps inhaled dust and microbes; cilia then sweep the loaded mucus upward to be cleared.",
+            "vi": "Trong đường thở, chất nhầy của tế bào đài giữ bụi và vi sinh vật hít vào; lông chuyển sau đó quét lớp nhầy ấy lên trên để tống ra ngoài."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 4 (The Tissue Level of Organization)",
+          "text": {
+            "en": "The goblet shape is the job made visible: a narrow base holding the nucleus and a wide cup packed with mucin granules ready to be released at the surface.",
+            "vi": "Hình chiếc chén chính là công việc hiện thành hình: đáy hẹp chứa nhân, miệng chén rộng chứa đầy hạt mucin sẵn sàng phóng thích ra bề mặt."
+          }
+        }
+      ],
+      "id": "goblet-cell",
+      "model": "models/goblet-cell.dd89dc6711.glb",
+      "name": {
+        "en": "Goblet Cell",
+        "vi": "Tế bào đài"
+      },
+      "parts": [
+        {
+          "id": "mucin-granules",
+          "name": {
+            "en": "Mucin granules",
+            "vi": "Hạt mucin"
+          },
+          "note": {
+            "en": "Packed granules of mucin, the protein that swells with water to become mucus when released.",
+            "vi": "Các hạt mucin đóng gói chặt — protein khi phóng thích sẽ hút nước trương lên thành chất nhầy."
+          }
+        },
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The flask-shaped body, drawn translucent so the granules and nucleus show through; narrow at the base, wide at the secreting cup.",
+            "vi": "Thân hình bình cổ hẹp vẽ trong mờ để thấy hạt và nhân bên trong; hẹp ở đáy, rộng ở chén tiết."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Basal nucleus",
+            "vi": "Nhân ở đáy"
+          },
+          "note": {
+            "en": "The nucleus sits in the narrow base, below the mucin cup — out of the way of the secretion it directs.",
+            "vi": "Nhân nằm ở đáy hẹp, dưới chén mucin — tránh sang một bên khỏi dòng tiết mà nó điều khiển."
+          }
+        },
+        {
+          "id": "microvilli",
+          "name": {
+            "en": "Microvilli",
+            "vi": "Vi nhung mao"
+          },
+          "note": {
+            "en": "Short microvilli around the apical opening, far sparser than on absorptive neighbours — this cell secretes rather than absorbs.",
+            "vi": "Vi nhung mao ngắn quanh miệng đỉnh, thưa hơn hẳn tế bào hấp thu bên cạnh — tế bào này tiết chứ không hấp thu."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — the apical mucin-granule cup, basal nucleus and short microvilli around the opening.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — chén hạt mucin ở đỉnh, nhân ở đáy hẹp và vi nhung mao ngắn quanh miệng."
+      },
+      "role": {
+        "en": "Secretes mucus that lubricates and protects the lining of the gut and airways.",
+        "vi": "Tiết chất nhầy bôi trơn và bảo vệ niêm mạc ruột cùng đường thở."
+      },
+      "size": {
+        "en": "~20–30 µm tall",
+        "vi": "Cao ~20–30 µm"
+      },
+      "tagline": {
+        "en": "A living cup that pours out protective mucus",
+        "vi": "Chiếc chén sống rót chất nhầy bảo vệ"
+      },
+      "where": {
+        "en": "Epithelium lining the intestines and airways.",
+        "vi": "Biểu mô lót ruột và đường thở."
+      }
     }
   ]
 }
