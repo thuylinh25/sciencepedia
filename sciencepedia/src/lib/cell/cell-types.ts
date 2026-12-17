@@ -15,10 +15,13 @@ import type { Localized } from "./organelles";
  * `credit` và hiển thị dưới khung 3D.
  */
 export type CellPart = {
-  /** Tên node trong GLB đã xử lý */
+  /** Tên node trong GLB đã xử lý — hoặc id phần trình bày do trang bổ
+   *  sung (vd thụ thể lympho, xem `surfaceMarkers`). */
   id: string;
   name: Localized;
   note: Localized;
+  /** Màu chấm chip + highlight riêng của phần; mặc định accent của loại. */
+  color?: string;
 };
 
 export type CellFact = {
@@ -38,6 +41,17 @@ export type CellType = {
   role: Localized;
   facts: CellFact[];
   parts: CellPart[];
+  /**
+   * Dấu trình bày gieo lên bề mặt một phần của mô hình gốc (thụ thể
+   * kháng nguyên của lympho). Phần tương ứng vẫn khai trong `parts`
+   * để có chip + mô tả; ghi chú trung thực nằm ở presentationNote.
+   */
+  surfaceMarkers?: {
+    hostPartId: string;
+    partId: string;
+    count?: number;
+    color?: string;
+  };
   /**
    * Ghi chú trình bày trung thực, song ngữ: mô hình gốc đã bị thay
    * đổi thế nào (tô lại màu, giảm lưới, cắt lớp) hoặc trang trình bày

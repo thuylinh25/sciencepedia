@@ -15,6 +15,7 @@ import {
   PartModel,
   type GroupBounds,
   type PartBoundsMap,
+  type SurfaceMarkersConfig,
 } from "./part-model";
 
 /** Hướng nhìn nhà khi khung nhà tính từ hộp bao: khớp góc đã kiểm chứng
@@ -245,6 +246,7 @@ export function ModelScene({
   onSelect,
   modelRotationY,
   framing,
+  surfaceMarkers,
 }: {
   url: string;
   partIds: string[];
@@ -256,6 +258,8 @@ export function ModelScene({
   /** Xoay Y ban đầu (rad) của mô hình — xem `detailAngle` trong registry hub */
   modelRotationY?: number;
   framing: ModelFraming;
+  /** Dấu trình bày trên bề mặt (thụ thể lympho) — chuyển xuống PartModel. */
+  surfaceMarkers?: SurfaceMarkersConfig;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const lowPower = useLowPower();
@@ -291,6 +295,7 @@ export function ModelScene({
             onSelect={onSelect}
             onBounds={setBounds}
             modelRotationY={modelRotationY}
+            surfaceMarkers={surfaceMarkers}
           />
         </Suspense>
         <OrbitControls
