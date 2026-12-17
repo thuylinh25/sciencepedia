@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useLoader, type ThreeEvent } from "@react-three/fiber";
+import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -103,6 +103,11 @@ export function PartModel({
   });
 
   const tagged = useRef<TaggedMaterial[]>([]);
+  // Đợt nét 2026-12-17: anisotropy tối đa của GPU (kẹp 8) + mipmap cho
+  // mọi texture của mô hình — bề mặt nhìn xiên không bị nhoè/moire.
+  const maxAnisotropy = useThree((state) =>
+    Math.min(8, state.gl.capabilities.getMaxAnisotropy()),
+  );
   /** Nhóm dấu theo partId + raycast gốc của từng mesh dấu, để bật/tắt
    *  theo chế độ mà không gieo/dựng lại. */
   const markerGroups = useRef<
@@ -141,6 +146,20 @@ export function PartModel({
         list.push(obj);
         meshesByGroup.set(gid, list);
         const mat = (obj.material as THREE.MeshStandardMaterial).clone();
+        for (const tex of [
+          mat.map,
+          mat.normalMap,
+          mat.roughnessMap,
+          mat.metalnessMap,
+          mat.emissiveMap,
+          mat.aoMap,
+        ]) {
+          if (!tex) continue;
+          tex.anisotropy = maxAnisotropy;
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.needsUpdate = true;
+        }
         obj.material = mat;
         obj.userData.groupId = gid;
         materials.push({
@@ -294,7 +313,7 @@ export function PartModel({
     wrapper.add(root, markerGroup);
     return wrapper;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gltf, modelRotationY, surfaceMarkers]);
+  }, [gltf, modelRotationY, surfaceMarkers, maxAnisotropy]);
 
   // Bật/tắt nhóm dấu theo chế độ: ẩn hẳn + tắt raycast từng mesh dấu
   // (three.js Raycaster và R3F đều không tự bỏ qua vật visible=false,

@@ -93,3 +93,14 @@ export function useLowPower(): boolean {
 export function stageDpr(lowPower: boolean): [number, number] {
   return lowPower ? [1, 1.25] : [1, 1.75];
 }
+
+/**
+ * Trần DPR cho trang chi tiết một mô hình (Thế giới vi mô + DNA,
+ * 2026-12-17): một canvas duy nhất toàn màn hình nên nâng lên 2 như
+ * Hệ Mặt Trời/Ngân Hà — cạnh mô hình và dấu thụ thể nét hơn rõ trên
+ * màn retina. Thẻ hub giữ 1,75 vì nhiều canvas cùng lúc. Máy yếu
+ * vẫn 1,25.
+ */
+export function detailDpr(lowPower: boolean): [number, number] {
+  return lowPower ? [1, 1.25] : [1, 2];
+}
