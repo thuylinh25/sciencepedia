@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { JOURNEYS, MODEL_EDGES, nextModelIds } from "./journeys";
+import { JOURNEYS, MODEL_EDGES, STEM_CELL_JOURNEY, nextModelIds } from "./journeys";
 import { MICRO_MODELS } from "./micro-world";
 
 /**
@@ -262,4 +262,33 @@ test("entitySlug của mô hình (nếu khai) trỏ tới entity có thật tron
     );
     seen.add(model.entitySlug);
   }
+});
+
+test("hành trình biệt hoá tế bào gốc: nhánh trỏ mô hình thật, song ngữ đủ", () => {
+  const ids = new Set(MICRO_MODELS.map((m) => m.id));
+  // Mô hình sơ đồ đang dựng song song (2026-12-17): chưa live thì
+  // giao diện tự ẩn đích; khi đã merge, id phải khớp registry.
+  const pending = new Set(["adipocyte", "goblet-cell"]);
+  const seen = new Set<string>();
+  assert.ok(STEM_CELL_JOURNEY.branches.length >= 4);
+  for (const branch of STEM_CELL_JOURNEY.branches) {
+    assert.ok(branch.title.vi && branch.title.en, branch.id);
+    assert.ok(branch.source.vi && branch.source.en, branch.id);
+    assert.ok(branch.modelIds.length > 0, branch.id);
+    for (const id of branch.modelIds) {
+      assert.ok(
+        ids.has(id) || pending.has(id),
+        `${branch.id}: đích lạ "${id}"`,
+      );
+      assert.ok(!seen.has(id), `đích trùng giữa các nhánh: ${id}`);
+      seen.add(id);
+    }
+  }
+  // Ba mức tiềm năng, song ngữ, không để trống.
+  assert.equal(STEM_CELL_JOURNEY.potency.length, 3);
+  for (const level of STEM_CELL_JOURNEY.potency) {
+    assert.ok(level.term.vi && level.term.en && level.text.vi && level.text.en);
+  }
+  assert.ok(STEM_CELL_JOURNEY.intro.vi && STEM_CELL_JOURNEY.intro.en);
+  assert.ok(STEM_CELL_JOURNEY.sourceNote.vi.includes("OpenStax"));
 });

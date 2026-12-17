@@ -225,3 +225,107 @@ export function nextModelIds(modelId: string): string[] {
     (edge) => edge.to,
   );
 }
+
+/**
+ * Hành trình biệt hoá tế bào gốc (chủ sở hữu duyệt 2026-12-17).
+ *
+ * Tế bào gốc KHÔNG có một hình dạng riêng để dựng mô hình đơn — nó là
+ * tế bào chưa biệt hoá; dựng một khối tròn mang tên "tế bào gốc" sẽ
+ * gây hiểu lầm là một loại tế bào cố định. Thay vào đó hành trình này
+ * vẽ sơ đồ (ghi nhãn rõ là sơ đồ) rồi rẽ nhánh tới các mô hình thật
+ * đã có trên hub. Nhánh nào mô hình chưa live (vd tế bào mỡ/tế bào
+ * đài đang dựng song song) thì giao diện tự ẩn đích đó, không link
+ * chết — cùng quy tắc với bước bài viết ở trên.
+ *
+ * Nội dung tiềm năng/biệt hoá theo OpenStax Anatomy and Physiology
+ * 2e, §3.6 "Cellular Differentiation".
+ */
+export type StemCellBranch = {
+  id: string;
+  title: { vi: string; en: string };
+  /** Dòng tế bào gốc nguồn của nhánh, nói plain-language. */
+  source: { vi: string; en: string };
+  modelIds: string[];
+};
+
+export const STEM_CELL_JOURNEY = {
+  id: "stem-cell-differentiation",
+  title: {
+    vi: "Hành trình biệt hoá tế bào gốc",
+    en: "The stem-cell differentiation journey",
+  },
+  intro: {
+    vi: "Tế bào gốc không có một hình dạng riêng: nó là tế bào chưa biệt hoá, nhân lớn và ít bào quan, vừa tự nhân đôi vừa có thể trở thành tế bào chuyên biệt. Sơ đồ dưới đây là hình vẽ minh hoạ, không phải mô hình một tế bào cụ thể — các nhánh dẫn tới mô hình thật trên trang này.",
+    en: "A stem cell has no single shape of its own: it is an undifferentiated cell with a large nucleus and few organelles that can both renew itself and become a specialised cell. The diagram below is a labelled schematic, not a model of one specific cell — the branches lead to the real models on this page.",
+  },
+  potency: [
+    {
+      term: { vi: "Toàn năng (totipotent)", en: "Totipotent" },
+      text: {
+        vi: "Hợp tử và vài tế bào đầu tiên sau thụ tinh — tạo được mọi tế bào của cơ thể lẫn nhau thai.",
+        en: "The zygote and the first few cells after fertilisation — can form every cell of the body and the placenta.",
+      },
+    },
+    {
+      term: { vi: "Vạn năng (pluripotent)", en: "Pluripotent" },
+      text: {
+        vi: "Tế bào gốc phôi — tạo được gần như mọi loại tế bào của cơ thể, nhưng một mình không thành cả cơ thể.",
+        en: "Embryonic stem cells — can form nearly every cell type in the body, but cannot on their own become a whole organism.",
+      },
+    },
+    {
+      term: { vi: "Đa năng (multipotent)", en: "Multipotent" },
+      text: {
+        vi: "Tế bào gốc trưởng thành trong mô — chỉ tạo được một họ tế bào liên quan, như tế bào gốc tạo máu sinh ra các tế bào máu.",
+        en: "Adult tissue stem cells — can form only one related family, as blood-forming stem cells produce the blood cells.",
+      },
+    },
+  ],
+  branches: [
+    {
+      id: "blood",
+      title: { vi: "Nhánh máu & miễn dịch", en: "Blood & immunity branch" },
+      source: {
+        vi: "Từ tế bào gốc tạo máu trong tuỷ xương (đa năng)",
+        en: "From blood-forming stem cells in the bone marrow (multipotent)",
+      },
+      modelIds: ["red-blood-cell", "lymphocyte", "macrophage", "platelet"],
+    },
+    {
+      id: "nerve",
+      title: { vi: "Nhánh thần kinh & cảm giác", en: "Nerve & sensory branch" },
+      source: {
+        vi: "Từ tế bào gốc thần kinh (đa năng)",
+        en: "From neural stem cells (multipotent)",
+      },
+      modelIds: ["neuron", "astrocyte", "oligodendrocyte", "rod-cell"],
+    },
+    {
+      id: "muscle",
+      title: { vi: "Nhánh cơ", en: "Muscle branch" },
+      source: {
+        vi: "Từ tế bào gốc trung mô và tế bào vệ tinh của cơ",
+        en: "From mesenchymal stem cells and muscle satellite cells",
+      },
+      modelIds: ["skeletal-muscle", "smooth-muscle", "cardiac-muscle"],
+    },
+    {
+      id: "bone-connective",
+      title: {
+        vi: "Nhánh xương & mô liên kết",
+        en: "Bone & connective-tissue branch",
+      },
+      source: {
+        vi: "Từ tế bào gốc trung mô trong tuỷ xương (đa năng)",
+        en: "From mesenchymal stem cells in the bone marrow (multipotent)",
+      },
+      // adipocyte / goblet-cell: mô hình sơ đồ đang dựng song song
+      // (2026-12-17); chưa live thì giao diện tự ẩn, không link chết.
+      modelIds: ["osteocyte", "adipocyte", "goblet-cell"],
+    },
+  ] satisfies StemCellBranch[],
+  sourceNote: {
+    vi: "Nguồn: OpenStax Anatomy and Physiology 2e, §3.6 Cellular Differentiation. Tiểu cầu là mảnh vỡ của tế bào nhân khổng lồ, không phải tế bào trọn vẹn.",
+    en: "Source: OpenStax Anatomy and Physiology 2e, §3.6 Cellular Differentiation. Platelets are fragments of a megakaryocyte, not whole cells.",
+  },
+};
