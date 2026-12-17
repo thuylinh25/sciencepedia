@@ -43,14 +43,12 @@ export type CellType = {
   parts: CellPart[];
   /**
    * Dấu trình bày gieo lên bề mặt một phần của mô hình gốc (thụ thể
-   * kháng nguyên của lympho). Phần tương ứng vẫn khai trong `parts`
-   * để có chip + mô tả; ghi chú trung thực nằm ở presentationNote.
+   * của lympho B/T/NK). JSON chỉ khai phần chủ; các nhóm dấu + phần
+   * chọn được tương ứng khai ở `lymphocyte-modes.ts`, viewer ghép
+   * lại. Ghi chú trung thực nằm ở presentationNote.
    */
   surfaceMarkers?: {
     hostPartId: string;
-    partId: string;
-    count?: number;
-    color?: string;
   };
   /**
    * Ghi chú trình bày trung thực, song ngữ: mô hình gốc đã bị thay
