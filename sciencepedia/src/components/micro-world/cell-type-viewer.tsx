@@ -145,7 +145,9 @@ export function CellTypeViewer({
                 ? "RCSB PDB"
                 : type.credit.url.includes("neuromorpho.org")
                   ? "NeuroMorpho.Org"
-                  : "Tactiles"})
+                  : type.credit.url.includes("sciencepedia")
+                    ? "Sciencepedia"
+                    : "Tactiles"})
           .
         </>
       }

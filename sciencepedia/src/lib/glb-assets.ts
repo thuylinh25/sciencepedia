@@ -61,7 +61,11 @@ export function hashedModelKey(id: string, sha256Hex: string): string {
  * trường `model` trong `src/lib/cell/cell-types.json` thành cùng khoá
  * (test `glb-assets.test.ts` khoá hai nơi phải khớp).
  */
-export const MODEL_KEY_OVERRIDES: Record<string, string> = {};
+export const MODEL_KEY_OVERRIDES: Record<string, string> = {
+  // Mô hình sơ đồ tự dựng 2026-12-17 — khoá có dấu vân ngay từ đầu.
+  adipocyte: "models/adipocyte.4e3925c5a0.glb",
+  "goblet-cell": "models/goblet-cell.dd89dc6711.glb",
+};
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */
 export function modelAssetKey(id: string): string {

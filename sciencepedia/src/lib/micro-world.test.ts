@@ -84,22 +84,24 @@ test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
   }
 });
 
-test("P2-4: 26/32 mô hình khai khớp, 6 mô hình cố ý chưa khai", () => {
+test("P2-4: 26/34 mô hình khai khớp, 8 mô hình cố ý chưa khai", () => {
   const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
     (model) => model.id,
   );
-  // Kho bài chưa có bài đủ gần cho sáu mô hình này (đông máu, xương,
-  // tiểu đường/insulin, quang hợp) — khai danh mục rộng sẽ hiện bài
+  // Kho bài chưa có bài đủ gần cho tám mô hình này (đông máu, xương,
+  // tiểu đường/insulin, quang hợp, mỡ, chất nhầy) — khai danh mục rộng sẽ hiện bài
   // lạc đề. Có bài thật thì khai và sửa danh sách này trong cùng PR.
   assert.deepEqual(unmatched.sort(), [
+    "adipocyte",
     "chlorophyll-a",
     "chloroplast",
+    "goblet-cell",
     "insulin",
     "osteocyte",
     "plant-cell",
     "platelet",
   ]);
-  assert.equal(MICRO_MODELS.length, 32);
+  assert.equal(MICRO_MODELS.length, 34);
 });
 
 test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {
@@ -135,6 +137,8 @@ test("trạm hành trình: phân tử thuộc trạm DNA, tế bào thuộc tr�
     "neuron",
     "plant-cell",
     "chloroplast",
+    "adipocyte",
+    "goblet-cell",
     "bacterium",
     "herpes-simplex-virus",
   ]) {

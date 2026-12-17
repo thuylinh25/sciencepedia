@@ -16,6 +16,7 @@ export type MicroGroupId =
   | "blood-immunity"
   | "nervous-sensory"
   | "muscle-bone-reproduction"
+  | "connective-epithelium"
   | "plants-photosynthesis"
   | "microbes-viruses"
   | "molecules";
@@ -378,6 +379,38 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#fbbf24",
   },
   {
+    id: "adipocyte",
+    group: "connective-epithelium",
+    href: "/micro-world/adipocyte",
+    status: "live",
+    name: "Tế bào mỡ",
+    nameEn: "Adipocyte (Fat Cell)",
+    scale: "~50–100 µm",
+    scaleEn: "~50–100 µm",
+    blurb:
+      "Tế bào gần như chỉ gồm một giọt mỡ: giọt lipid lớn chiếm gần hết thể tích, ép nhân dẹt sát rìa — kho năng lượng, lớp đệm và tuyến hormone trong một tế bào. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "A cell that is almost entirely one drop of fat: a single large lipid droplet fills it and presses the nucleus flat against the edge — energy store, cushion and hormone gland in one cell. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/adipocyte.jpg"),
+    color: "#f59e0b",
+  },
+  {
+    id: "goblet-cell",
+    group: "connective-epithelium",
+    href: "/micro-world/goblet-cell",
+    status: "live",
+    name: "Tế bào đài",
+    nameEn: "Goblet Cell",
+    scale: "cao ~20–30 µm",
+    scaleEn: "~20–30 µm tall",
+    blurb:
+      "Chiếc chén sống lót ruột và đường thở: đáy hẹp chứa nhân, miệng chén chứa đầy hạt mucin sẵn sàng phóng thích thành lớp chất nhầy bảo vệ. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "A living cup lining the gut and airways: a narrow base holding the nucleus and a wide cup packed with mucin granules ready to release as protective mucus. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/goblet-cell.jpg"),
+    color: "#2dd4bf",
+  },
+  {
     id: "dna",
     articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
@@ -654,7 +687,7 @@ export function microModelStation(id: string): "dna" | "cell" {
 }
 
 /**
- * Sáu nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
+ * Bảy nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
  * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
  * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
  * tự phẳng là thứ tự thêm vào qua các vòng, không còn ý nghĩa hiển thị).
@@ -721,6 +754,18 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "sperm",
       "egg-cell",
     ],
+  },
+  {
+    id: "connective-epithelium",
+    name: "Mô liên kết & biểu mô",
+    nameEn: "Connective Tissue & Epithelium",
+    description:
+      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — hai mô hình sơ đồ do Sciencepedia tự dựng",
+    descriptionEn:
+      "Cells that store, support and line the body's surfaces — two schematic models built by Sciencepedia",
+    range: "~20–100 µm",
+    rangeEn: "~20–100 µm",
+    modelIds: ["adipocyte", "goblet-cell"],
   },
   {
     id: "plants-photosynthesis",
