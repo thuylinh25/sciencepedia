@@ -16,6 +16,7 @@ import { JourneyCard } from "@/components/journey-card";
 import { DnaExperience } from "@/components/micro-world/dna/dna-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { FurtherReading } from "@/components/article/further-reading";
+import { NeuronSynapse } from "@/components/micro-world/neuron-synapse";
 
 export function generateStaticParams() {
   return CELL_TYPE_IDS.map((type) => ({ type }));
@@ -92,6 +93,8 @@ export default async function CellTypePage({
 
       <div className="container-page py-8">
         <p className="max-w-2xl text-lg text-muted-foreground">{tagline}</p>
+
+        {type === "neuron" ? <NeuronSynapse /> : null}
 
       <ContinueExploringRail
         modelId={type}
