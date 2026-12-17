@@ -184,6 +184,9 @@ export const MODEL_EDGES: ModelEdge[] = [
   { from: "goblet-cell", to: "adipocyte", rel: "same-topic" },
   { from: "goblet-cell", to: "bacterium", rel: "bridge" },
   { from: "goblet-cell", to: "animal-cell", rel: "bridge" },
+  { from: "endothelial-cell", to: "goblet-cell", rel: "same-topic" },
+  { from: "endothelial-cell", to: "red-blood-cell", rel: "bridge" },
+  { from: "endothelial-cell", to: "platelet", rel: "bridge" },
   { from: "dna", to: "nucleosome", rel: "same-topic" },
   { from: "dna", to: "ribosome", rel: "same-topic" },
   { from: "dna", to: "atp-synthase", rel: "same-topic" },
@@ -319,15 +322,13 @@ export const STEM_CELL_JOURNEY = {
       id: "bone-connective",
       title: {
         vi: "Nhánh xương & mô liên kết",
-        en: "Bone & connective-tissue branch",
+        en: "Bone, connective-tissue & vessel branch",
       },
       source: {
-        vi: "Từ tế bào gốc trung mô trong tuỷ xương (đa năng)",
-        en: "From mesenchymal stem cells in the bone marrow (multipotent)",
+        vi: "Từ tế bào gốc trung mô trong tuỷ xương và tế bào tiền thân nội mô của trung bì phôi",
+        en: "From mesenchymal stem cells in the bone marrow and embryonic mesoderm endothelial progenitors",
       },
-      // adipocyte / goblet-cell: mô hình sơ đồ đang dựng song song
-      // (2026-12-17); chưa live thì giao diện tự ẩn, không link chết.
-      modelIds: ["osteocyte", "adipocyte", "goblet-cell"],
+      modelIds: ["osteocyte", "adipocyte", "goblet-cell", "endothelial-cell"],
     },
   ] satisfies StemCellBranch[],
   sourceNote: {

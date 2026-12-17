@@ -3006,6 +3006,110 @@
         "en": "Epithelium lining the intestines and airways.",
         "vi": "Biểu mô lót ruột và đường thở."
       }
+    },
+    {
+      "accent": "#fb7185",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào nội mô — Schematic endothelial cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/endothelial-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 20 (The Cardiovascular System: Blood Vessels and Circulation)",
+          "text": {
+            "en": "The endothelium is a single layer of flattened squamous cells lining the inside of the heart and every blood vessel — the only tissue that touches the blood along its whole journey.",
+            "vi": "Nội mô là một lớp duy nhất gồm các tế bào lát dẹt lót mặt trong tim và mọi mạch máu — mô duy nhất tiếp xúc với máu suốt hành trình của nó."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 20 (The Cardiovascular System: Blood Vessels and Circulation)",
+          "text": {
+            "en": "Endothelial cells are active regulators, not passive wallpaper: they release nitric oxide to relax the vessel wall, control what passes into tissues, and keep the surface non-stick so blood does not clot on it.",
+            "vi": "Tế bào nội mô là bộ điều hoà chủ động, không phải lớp giấy dán thụ động: chúng phóng thích nitric oxide làm giãn thành mạch, kiểm soát chất đi vào mô, và giữ bề mặt không dính để máu không đông trên đó."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 4 (The Tissue Level of Organization)",
+          "text": {
+            "en": "Simple squamous epithelium is built for exchange: one cell thick with thin edges, so gases, water and small solutes cross quickly — in capillaries the endothelium is nearly the whole wall.",
+            "vi": "Biểu mô lát đơn sinh ra để trao đổi: dày đúng một tế bào với rìa mỏng, để khí, nước và chất tan nhỏ đi qua nhanh — ở mao mạch, nội mô gần như là toàn bộ thành mạch."
+          }
+        }
+      ],
+      "id": "endothelial-cell",
+      "model": "models/endothelial-cell.5bbb8f4af8.glb",
+      "name": {
+        "en": "Endothelial Cell",
+        "vi": "Tế bào nội mô"
+      },
+      "parts": [
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Flattened cell body",
+            "vi": "Thân tế bào dẹt"
+          },
+          "note": {
+            "en": "The thin, elongated body drawn translucent, stretched along the direction of blood flow; its edges thin to a fraction of a micrometre so exchange stays fast.",
+            "vi": "Thân dẹt kéo dài vẽ trong mờ, duỗi theo hướng dòng máu; rìa mỏng tới một phần nhỏ của micromet để trao đổi luôn nhanh."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Central nucleus bulge",
+            "vi": "Nhân phồng ở giữa"
+          },
+          "note": {
+            "en": "The nucleus makes the one thick spot in an otherwise paper-thin cell — the bump you would see lining a capillary.",
+            "vi": "Nhân tạo điểm dày duy nhất trong tế bào mỏng như giấy — chỗ phồng nhìn thấy được khi soi lòng mao mạch."
+          }
+        },
+        {
+          "id": "junctions",
+          "name": {
+            "en": "Cell junctions (border)",
+            "vi": "Viền nối tế bào"
+          },
+          "note": {
+            "en": "The rim where this cell locks to its neighbours; junctions tighten or loosen to control how much fluid and protein leak out of the vessel.",
+            "vi": "Viền nơi tế bào này khóa với tế bào kề; các mối nối siết hay nới để kiểm soát lượng dịch và protein rò ra khỏi mạch."
+          }
+        },
+        {
+          "id": "glycocalyx",
+          "name": {
+            "en": "Glycocalyx",
+            "vi": "Lớp glycocalyx"
+          },
+          "note": {
+            "en": "A sugary coat on the blood-facing surface, drawn as small dots; it senses flow, shields the wall and helps keep platelets from sticking.",
+            "vi": "Lớp áo đường trên mặt hướng vào lòng mạch, vẽ thành hạt nhỏ; nó cảm nhận dòng chảy, che chở thành mạch và giúp tiểu cầu không dính vào."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — flattened elongated body, central nucleus bulge, junction rim and glycocalyx dots. A single cell is shown; in the body thousands tile the vessel wall edge to edge.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — thân dẹt kéo dài, nhân phồng ở giữa, viền nối tế bào và hạt glycocalyx. Mô hình chỉ hiện một tế bào; trong cơ thể hàng nghìn tế bào lát kín thành mạch cạnh nối cạnh."
+      },
+      "role": {
+        "en": "Lines blood vessels, controls exchange and vessel tone, and keeps blood from clotting on the wall.",
+        "vi": "Lót lòng mạch máu, kiểm soát trao đổi và trương lực mạch, giữ máu không đông trên thành mạch."
+      },
+      "size": {
+        "en": "~25–50 µm long, under 1 µm thick at the edges",
+        "vi": "Dài ~25–50 µm, rìa mỏng dưới 1 µm"
+      },
+      "tagline": {
+        "en": "The living tile lining every blood vessel",
+        "vi": "Tấm lát sống lót mặt trong mọi mạch máu"
+      },
+      "where": {
+        "en": "Inner lining of the heart, arteries, capillaries and veins.",
+        "vi": "Lớp lót trong của tim, động mạch, mao mạch và tĩnh mạch."
+      }
     }
   ]
 }

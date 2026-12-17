@@ -411,6 +411,22 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#2dd4bf",
   },
   {
+    id: "endothelial-cell",
+    group: "connective-epithelium",
+    href: "/micro-world/endothelial-cell",
+    status: "live",
+    name: "Tế bào nội mô",
+    nameEn: "Endothelial Cell",
+    scale: "dài ~25–50 µm",
+    scaleEn: "~25–50 µm long",
+    blurb:
+      "Tấm lát sống lót mặt trong mọi mạch máu: tế bào dẹt kéo dài theo dòng chảy, nhân phồng ở giữa, rìa mỏng khóa chặt với tế bào kề — hàng rào quyết định chất gì được rời khỏi máu. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The living tile lining the inside of every blood vessel: a flattened cell stretched along the flow, nucleus bulging at the centre, thin edges locked to its neighbours — the barrier deciding what may leave the blood. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/endothelial-cell.jpg"),
+    color: "#fb7185",
+  },
+  {
     id: "dna",
     articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
@@ -760,12 +776,12 @@ export const MICRO_GROUPS: MicroGroup[] = [
     name: "Mô liên kết & biểu mô",
     nameEn: "Connective Tissue & Epithelium",
     description:
-      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — hai mô hình sơ đồ do Sciencepedia tự dựng",
+      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — ba mô hình sơ đồ do Sciencepedia tự dựng",
     descriptionEn:
-      "Cells that store, support and line the body's surfaces — two schematic models built by Sciencepedia",
+      "Cells that store, support and line the body's surfaces — three schematic models built by Sciencepedia",
     range: "~20–100 µm",
     rangeEn: "~20–100 µm",
-    modelIds: ["adipocyte", "goblet-cell"],
+    modelIds: ["adipocyte", "goblet-cell", "endothelial-cell"],
   },
   {
     id: "plants-photosynthesis",

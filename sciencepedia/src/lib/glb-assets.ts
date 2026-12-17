@@ -65,6 +65,7 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   // Mô hình sơ đồ tự dựng 2026-12-17 — khoá có dấu vân ngay từ đầu.
   adipocyte: "models/adipocyte.4e3925c5a0.glb",
   "goblet-cell": "models/goblet-cell.dd89dc6711.glb",
+  "endothelial-cell": "models/endothelial-cell.5bbb8f4af8.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */
