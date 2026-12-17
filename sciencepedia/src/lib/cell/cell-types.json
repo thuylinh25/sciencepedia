@@ -758,26 +758,14 @@
             "vi": "Vành bào tương"
           },
           "note": {
-            "en": "The thin shell of cytoplasm around the nucleus — drawn translucent blue in this model so the nucleus shows through. Its surface carries the antigen receptors (the amber markers).",
-            "vi": "Lớp bào tương mỏng ôm quanh nhân — trong mô hình được vẽ trong mờ màu xanh để nhìn thấy nhân bên trong. Bề mặt lớp này mang các thụ thể kháng nguyên (dấu màu hổ phách)."
-          }
-        },
-        {
-          "color": "#f5b942",
-          "id": "receptors",
-          "name": {
-            "en": "Antigen receptors",
-            "vi": "Thụ thể kháng nguyên"
-          },
-          "note": {
-            "en": "The amber Y-shaped markers on the surface — antigen receptors. B cells carry BCRs and T cells carry TCRs; each cell recognises one specific antigen. Their size and number are enlarged so they can be seen.",
-            "vi": "Các dấu hình chữ Y màu hổ phách trên bề mặt — thụ thể nhận diện kháng nguyên. Lympho B mang thụ thể BCR, lympho T mang TCR; mỗi tế bào chỉ nhận diện một kháng nguyên nhất định. Kích thước và số lượng được phóng đại để nhìn thấy."
+            "en": "The thin shell of cytoplasm around the nucleus — drawn translucent blue in this model so the nucleus shows through. Its surface carries each lymphocyte line's receptor markers (switch B / T / NK to compare); in NK mode the rim is drawn more translucent so the cytotoxic granules inside show.",
+            "vi": "Lớp bào tương mỏng ôm quanh nhân — trong mô hình được vẽ trong mờ màu xanh để nhìn thấy nhân bên trong. Bề mặt lớp này mang dấu thụ thể của từng dòng lympho (chuyển B / T / NK để so sánh); ở chế độ NK vành vẽ trong mờ hơn để thấy hạt độc bên trong."
           }
         }
       ],
       "presentationNote": {
-        "en": "The page groups the model into three selectable parts — the large nucleus, the cytoplasm rim drawn translucent blue so the nucleus shows through, and the antigen receptors. The receptors are generic presentation markers added by Sciencepedia onto the original model's surface: B cells carry BCRs and T cells carry TCRs, and the model is still a generic lymphocyte that does not distinguish B, T and NK cells.",
-        "vi": "Trang gom mô hình thành ba phần chọn được — nhân lớn, vành bào tương vẽ xanh trong mờ để nhân lộ ra, và thụ thể kháng nguyên. Thụ thể là dấu trình bày khái quát do Sciencepedia bổ sung lên bề mặt mô hình gốc: lympho B mang BCR, lympho T mang TCR, và mô hình vẫn là lympho nói chung, không phân biệt lympho B, T và NK."
+        "en": "The B, T and NK modes share one base model; the receptors and granules are presentation markers added by Sciencepedia, enlarged in size and number to be visible. B mode: Y-shaped BCR receptors, CD19/CD20 markers. T mode: straight-stalked TCR with a CD3 cluster, CD3 marker (CD4 or CD8). NK mode: activating and inhibitory receptors plus cytotoxic granules in the cytoplasm, CD56 marker and no CD3. In reality the three lines look almost alike under the microscope — laboratories tell them apart by CD markers, not by shape. The cytoplasm rim is drawn translucent blue so the nucleus shows through, and more translucent in NK mode so the granules show.",
+        "vi": "Ba chế độ B, T và NK dùng chung một mô hình gốc; thụ thể và hạt độc là dấu trình bày do Sciencepedia bổ sung, kích thước và số lượng phóng đại để nhìn thấy. Chế độ B: thụ thể BCR hình chữ Y, dấu CD19/CD20. Chế độ T: TCR cuống thẳng kèm cụm CD3, dấu CD3 (CD4 hoặc CD8). Chế độ NK: thụ thể kích hoạt/ức chế và hạt độc trong bào tương, dấu CD56, không có CD3. Ngoài đời ba dòng trông gần như giống nhau dưới kính hiển vi — phòng xét nghiệm phân biệt bằng dấu CD, không bằng hình dạng. Vành bào tương vẽ xanh trong mờ để nhân lộ ra, và trong mờ hơn ở chế độ NK để thấy hạt độc."
       },
       "role": {
         "en": "Recognises specific antigens and runs the adaptive immune response: B cells produce antibodies, T cells kill infected cells and coordinate the attack, NK cells hunt abnormal cells.",
@@ -788,10 +776,7 @@
         "vi": "Đường kính 6–15 µm — lympho nhỏ 6–9 µm, lympho lớn 9–15 µm"
       },
       "surfaceMarkers": {
-        "color": "#f5b942",
-        "count": 90,
-        "hostPartId": "cytoplasm",
-        "partId": "receptors"
+        "hostPartId": "cytoplasm"
       },
       "tagline": {
         "en": "The immune system's memory keeper — learns an enemy's face once, remembers it for life",

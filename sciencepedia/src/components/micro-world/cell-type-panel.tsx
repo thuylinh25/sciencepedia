@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Activity, Lightbulb, MapPin, Ruler, X } from "lucide-react";
 
@@ -23,10 +24,17 @@ export function CellTypePanel({
   type,
   selected,
   onSelect,
+  extraAfterChips,
+  extraFooter,
 }: {
   type: CellType;
   selected: string | null;
   onSelect: (id: string | null) => void;
+  /** Khối phụ ngay dưới hàng chip phần (lympho: tên phụ + huy hiệu CD). */
+  extraAfterChips?: ReactNode;
+  /** Khối phụ cuối panel, sau danh sách fact (lympho: bảng so sánh
+   *  dấu CD + ghi chú trung thực). */
+  extraFooter?: ReactNode;
 }) {
   const t = useTranslations("cellType");
   const locale = useLocale() as Locale;
@@ -78,6 +86,8 @@ export function CellTypePanel({
                 </Chip>
               ))}
             </div>
+
+            {extraAfterChips}
 
             {currentPart && (
               <div className="mt-3 rounded-2xl bg-background/60 p-3">
@@ -144,6 +154,8 @@ export function CellTypePanel({
             ))}
           </div>
         </div>
+
+        {extraFooter}
       </div>
     </div>
   );

@@ -1,33 +1,76 @@
 import * as THREE from "three";
 
 /**
- * Dấu thụ thể kháng nguyên trên bề mặt tế bào (trang Tế bào lympho).
+ * Dấu trình bày trên bề mặt tế bào (trang Tế bào lympho, ba chế độ
+ * B / T / NK).
  *
- * Mô hình gốc không vẽ thụ thể; Sciencepedia bổ sung các dấu hình chữ Y
- * màu hổ phách gieo lên bề mặt thật của mesh chủ (vành bào tương) —
- * điểm gieo lấy mẫu theo diện tích tam giác, hướng theo pháp tuyến bề
- * mặt, khoảng cách tối thiểu giữa các dấu để phân bố đều. Đây là dấu
- * trình bày khái quát (BCR của lympho B / TCR của lympho T), đã công bố
- * trong presentationNote của mô hình; kích thước và số lượng được phóng
- * đại để nhìn thấy ở cỡ khung hình, không phải tỉ lệ thật.
+ * Mô hình gốc không vẽ thụ thể; Sciencepedia bổ sung các dấu gieo lên
+ * bề mặt thật của mesh chủ (vành bào tương) — điểm gieo lấy mẫu theo
+ * diện tích tam giác, hướng theo pháp tuyến bề mặt, khoảng cách tối
+ * thiểu giữa các dấu để phân bố đều. Mỗi dòng lympho một hình dấu:
+ * BCR chữ Y (B), TCR cuống thẳng + cụm CD3 (T), thụ thể kích hoạt /
+ * ức chế và hạt độc trong vành bào tương (NK). Đây là dấu trình bày
+ * khái quát, đã công bố trong presentationNote của mô hình; kích
+ * thước và số lượng được phóng đại để nhìn thấy ở cỡ khung hình,
+ * không phải tỉ lệ thật.
  */
 
 export type SurfaceMarkerSample = {
   position: THREE.Vector3;
   normal: THREE.Vector3;
-  /** Góc xoay quanh pháp tuyến (rad) — dấu chữ Y không đều tăm tắp. */
+  /** Góc xoay quanh pháp tuyến (rad) — dấu không đều tăm tắp. */
   roll: number;
   /** Hệ số cỡ 0.85–1.15. */
   scale: number;
 };
 
+/** Hình dấu trình bày: mỗi loại một hình học riêng (xem `markerGeometries`). */
+export type SurfaceMarkerKind =
+  | "bcr"
+  | "tcr"
+  | "nk-activating"
+  | "nk-inhibitory"
+  | "granule";
+
+/**
+ * Một nhóm dấu chọn được như một phần của mô hình. Nhiều nhóm cùng
+ * bám một mesh chủ (NK: kích hoạt + ức chế + hạt); mọi nhóm dựng một
+ * lần lúc nạp, chế độ nào hiện nhóm nào do `activeMarkerPartIds` ở
+ * PartModel quyết định — chuyển chế độ không gieo lại.
+ */
+export type SurfaceMarkerGroupConfig = {
+  /** Id phần chọn được của nhóm dấu (vd "bcr", "granules"). */
+  partId: string;
+  kind: SurfaceMarkerKind;
+  count: number;
+  color: string;
+  /** Màu phụ của dấu hai màu (cụm CD3 nhạt hơn cuống TCR). */
+  secondaryColor?: string;
+  /** Seed gieo xác định; mặc định giữ phân bố BCR gốc. */
+  seed?: number;
+  /**
+   * Gieo chung một hồ điểm rồi cắt lát: hai nhóm cùng `poolCount` +
+   * `seed` (kích hoạt/ức chế NK) lấy hai nửa rời nhau của cùng một
+   * phân bố Poisson — xen kẽ đều mà không bao giờ chồng điểm.
+   */
+  pool?: { count: number; offset: number };
+};
+
 export type SurfaceMarkersConfig = {
   /** Phần trong GLB mà dấu bám lên bề mặt (vd "cytoplasm"). */
   hostPartId: string;
-  /** Id phần chọn được của chính các dấu (vd "receptors"). */
-  partId: string;
-  count?: number;
-  color?: string;
+  groups: SurfaceMarkerGroupConfig[];
+};
+
+/** Chiều cao chót dấu trên bề mặt (đơn vị mô hình, trước hệ số cỡ) —
+ *  khung bao của phần dấu và khung nhà cộng thêm phần này để không
+ *  cắt dấu ở mép. Hạt nằm trong vành nên chót = chính vị trí hạt. */
+export const MARKER_TIP_HEIGHT: Record<SurfaceMarkerKind, number> = {
+  bcr: 0.62,
+  tcr: 0.6,
+  "nk-activating": 0.5,
+  "nk-inhibitory": 0.42,
+  granule: 0,
 };
 
 /** RNG xác định (mulberry32) — cùng seed thì cùng phân bố ở mọi lượt tải. */
@@ -211,56 +254,172 @@ export function sampleSurfaceMarkers(
 }
 
 /**
- * Hình dấu chữ Y cục bộ: trục +Y là hướng ra ngoài bề mặt, gốc ở chân
- * dấu. Thân ngắn, hai nhánh chĩa lên hai phía, đầu nhánh có nút tròn —
- * đọc được là "thụ thể" ở cỡ nhỏ mà không cần chi tiết phân tử.
- * Chiều cao tổng ~0.55 đơn vị mô hình (tế bào đường kính ~8).
+ * Kéo điểm gieo trên bề mặt vào trong vành bào tương (hạt độc NK):
+ * vị trí = tâm + (điểm bề mặt − tâm) × hệ số 0,80–0,86 (suy từ hệ số
+ * cỡ đã gieo nên vẫn xác định theo seed). Hạt vì thế nằm giữa nhân
+ * và màng, không lồi ra ngoài bề mặt.
  */
-function receptorGeometries(): THREE.BufferGeometry[] {
-  const stem = new THREE.CylinderGeometry(0.04, 0.052, 0.34, 8);
-  stem.translate(0, 0.13, 0); // chân chìm 0.04 dưới bề mặt
-
-  const armAngle = 0.65;
-  const armLength = 0.3;
-  const forkY = 0.28;
-  const makeArm = (side: 1 | -1) => {
-    const geo = new THREE.CylinderGeometry(0.032, 0.04, armLength, 8);
-    geo.translate(0, armLength / 2, 0);
-    geo.rotateZ(side * -armAngle);
-    geo.translate(0, forkY, 0);
-    return geo;
-  };
-  const makeTip = (side: 1 | -1) => {
-    const geo = new THREE.SphereGeometry(0.082, 12, 10);
-    geo.translate(
-      side * Math.sin(armAngle) * armLength,
-      forkY + Math.cos(armAngle) * armLength,
-      0,
-    );
-    return geo;
-  };
-  return [stem, makeArm(1), makeArm(-1), makeTip(1), makeTip(-1)];
+export function insetSamples(
+  samples: SurfaceMarkerSample[],
+  center: THREE.Vector3,
+): SurfaceMarkerSample[] {
+  return samples.map((s) => {
+    const factor = 0.8 + ((s.scale - 0.85) / 0.3) * 0.06;
+    return {
+      ...s,
+      position: center
+        .clone()
+        .add(s.position.clone().sub(center).multiplyScalar(factor)),
+    };
+  });
 }
 
 /**
- * Dựng nhóm dấu thụ thể: mỗi bộ phận của chữ Y là một InstancedMesh
- * dùng chung ma trận instance (vị trí + hướng pháp tuyến + roll + cỡ)
- * và chung một vật liệu để highlight/mờ theo phần như mesh thường.
- * Toạ độ mẫu là toạ độ world của mô hình đã nạp — nhóm này đứng cạnh
- * gốc mô hình chứ không lồng trong nó (tránh áp xoay hai lần).
+ * Gieo điểm cho một nhóm dấu theo cấu hình của nó: hồ chung thì cắt
+ * lát, hạt thì kéo vào trong vành. `poolCache` để hai nhóm cùng hồ
+ * (kích hoạt/ức chế NK) chỉ gieo hồ một lần.
  */
-export function buildSurfaceReceptors(
-  samples: SurfaceMarkerSample[],
-  color: string,
-): { group: THREE.Group; material: THREE.MeshStandardMaterial } {
-  const material = new THREE.MeshStandardMaterial({
+export function sampleMarkerGroup(
+  meshes: THREE.Mesh[],
+  center: THREE.Vector3,
+  group: SurfaceMarkerGroupConfig,
+  poolCache?: Map<string, SurfaceMarkerSample[]>,
+): SurfaceMarkerSample[] {
+  let samples: SurfaceMarkerSample[];
+  if (group.pool) {
+    const key = `${group.seed ?? "default"}:${group.pool.count}`;
+    let pool = poolCache?.get(key);
+    if (!pool) {
+      pool = sampleSurfaceMarkers(meshes, center, group.pool.count, group.seed);
+      poolCache?.set(key, pool);
+    }
+    samples = pool.slice(group.pool.offset, group.pool.offset + group.count);
+  } else {
+    samples = sampleSurfaceMarkers(meshes, center, group.count, group.seed);
+  }
+  return group.kind === "granule" ? insetSamples(samples, center) : samples;
+}
+
+type MarkerPiece = {
+  geometry: THREE.BufferGeometry;
+  /** "secondary" = màu phụ (cụm CD3); còn lại dùng màu chính của nhóm. */
+  role: "primary" | "secondary";
+};
+
+/**
+ * Hình dấu cục bộ theo loại: trục +Y là hướng ra ngoài bề mặt, gốc ở
+ * chân dấu (hạt: gốc ở tâm hạt). Đọc được ở cỡ nhỏ mà không cần chi
+ * tiết phân tử; chiều cao tổng ~0,5–0,6 đơn vị mô hình (tế bào đường
+ * kính ~8), hạt đường kính ~0,26.
+ */
+function markerGeometries(kind: SurfaceMarkerKind): MarkerPiece[] {
+  switch (kind) {
+    case "bcr": {
+      // Chữ Y: thân ngắn, hai nhánh chĩa lên, đầu nhánh có nút tròn.
+      const stem = new THREE.CylinderGeometry(0.04, 0.052, 0.34, 8);
+      stem.translate(0, 0.13, 0); // chân chìm 0.04 dưới bề mặt
+      const armAngle = 0.65;
+      const armLength = 0.3;
+      const forkY = 0.28;
+      const makeArm = (side: 1 | -1) => {
+        const geo = new THREE.CylinderGeometry(0.032, 0.04, armLength, 8);
+        geo.translate(0, armLength / 2, 0);
+        geo.rotateZ(side * -armAngle);
+        geo.translate(0, forkY, 0);
+        return geo;
+      };
+      const makeTip = (side: 1 | -1) => {
+        const geo = new THREE.SphereGeometry(0.082, 12, 10);
+        geo.translate(
+          side * Math.sin(armAngle) * armLength,
+          forkY + Math.cos(armAngle) * armLength,
+          0,
+        );
+        return geo;
+      };
+      return [stem, makeArm(1), makeArm(-1), makeTip(1), makeTip(-1)].map(
+        (geometry) => ({ geometry, role: "primary" as const }),
+      );
+    }
+    case "tcr": {
+      // Cuống thẳng + đầu tròn; hai chấm CD3 nhạt ở hai bên chân.
+      const stalk = new THREE.CylinderGeometry(0.042, 0.055, 0.44, 8);
+      stalk.translate(0, 0.18, 0);
+      const head = new THREE.SphereGeometry(0.11, 14, 12);
+      head.translate(0, 0.47, 0);
+      const makeCd3 = (side: 1 | -1) => {
+        const geo = new THREE.SphereGeometry(0.056, 10, 8);
+        geo.translate(side * 0.13, 0.05, 0);
+        return geo;
+      };
+      return [
+        { geometry: stalk, role: "primary" },
+        { geometry: head, role: "primary" },
+        { geometry: makeCd3(1), role: "secondary" },
+        { geometry: makeCd3(-1), role: "secondary" },
+      ];
+    }
+    case "nk-activating": {
+      // Cuống + núm tròn xanh lá ("thúc giết").
+      const stalk = new THREE.CylinderGeometry(0.04, 0.052, 0.36, 8);
+      stalk.translate(0, 0.14, 0);
+      const knob = new THREE.SphereGeometry(0.1, 14, 12);
+      knob.translate(0, 0.4, 0);
+      return [
+        { geometry: stalk, role: "primary" },
+        { geometry: knob, role: "primary" },
+      ];
+    }
+    case "nk-inhibitory": {
+      // Cuống + thanh ngang đỏ ("phanh") — khác hẳn núm tròn kích hoạt.
+      const stalk = new THREE.CylinderGeometry(0.04, 0.052, 0.32, 8);
+      stalk.translate(0, 0.12, 0);
+      const bar = new THREE.CapsuleGeometry(0.045, 0.24, 4, 10);
+      bar.rotateZ(Math.PI / 2);
+      bar.translate(0, 0.34, 0);
+      return [
+        { geometry: stalk, role: "primary" },
+        { geometry: bar, role: "primary" },
+      ];
+    }
+    case "granule": {
+      // Hạt độc trong vành bào tương — cầu hồng, gốc ở tâm hạt.
+      return [
+        { geometry: new THREE.SphereGeometry(0.13, 14, 12), role: "primary" },
+      ];
+    }
+  }
+}
+
+function markerMaterial(color: string): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
     color,
     roughness: 0.45,
     metalness: 0,
     emissive: new THREE.Color(color),
     emissiveIntensity: 0.18,
   });
-  const group = new THREE.Group();
+}
+
+/**
+ * Dựng một nhóm dấu: mỗi bộ phận của dấu là một InstancedMesh dùng
+ * chung ma trận instance (vị trí + hướng pháp tuyến + roll + cỡ).
+ * Vật liệu theo vai (chính/phụ) trả về để PartModel đăng ký
+ * highlight/mờ như phần thường — dấu hai màu vẫn chọn là một phần.
+ * Toạ độ mẫu là toạ độ world của mô hình đã nạp — nhóm này đứng cạnh
+ * gốc mô hình chứ không lồng trong nó (tránh áp xoay hai lần).
+ */
+export function buildMarkerGroup(
+  samples: SurfaceMarkerSample[],
+  group: Pick<SurfaceMarkerGroupConfig, "kind" | "color" | "secondaryColor">,
+): { group: THREE.Group; materials: THREE.MeshStandardMaterial[] } {
+  const primary = markerMaterial(group.color);
+  const secondary = group.secondaryColor
+    ? markerMaterial(group.secondaryColor)
+    : primary;
+  const materials =
+    secondary === primary ? [primary] : [primary, secondary];
+  const root = new THREE.Group();
   const up = new THREE.Vector3(0, 1, 0);
   const matrix = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
@@ -271,15 +430,23 @@ export function buildSurfaceReceptors(
     rollQuat.setFromAxisAngle(up, s.roll);
     quat.multiply(rollQuat);
     scaleVec.setScalar(s.scale);
-    // Chìm chân dấu một chút vào bề mặt để không hở khe ở chỗ cong.
-    const pos = s.position.clone().addScaledVector(s.normal, -0.02);
+    // Chìm chân dấu một chút vào bề mặt để không hở khe ở chỗ cong;
+    // hạt nằm trong vành thì giữ nguyên tâm đã kéo vào.
+    const pos =
+      group.kind === "granule"
+        ? s.position.clone()
+        : s.position.clone().addScaledVector(s.normal, -0.02);
     return matrix.compose(pos, quat, scaleVec).clone();
   });
-  for (const geo of receptorGeometries()) {
-    const instanced = new THREE.InstancedMesh(geo, material, samples.length);
+  for (const piece of markerGeometries(group.kind)) {
+    const instanced = new THREE.InstancedMesh(
+      piece.geometry,
+      piece.role === "secondary" ? secondary : primary,
+      samples.length,
+    );
     matrices.forEach((m, i) => instanced.setMatrixAt(i, m));
     instanced.instanceMatrix.needsUpdate = true;
-    group.add(instanced);
+    root.add(instanced);
   }
-  return { group, material };
+  return { group: root, materials };
 }
