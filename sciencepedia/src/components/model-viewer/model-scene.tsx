@@ -4,7 +4,7 @@ import { Suspense, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
-import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
+import { detailDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { AUTO_ROTATE_RESUME_DELAY_MS } from "@/lib/hooks/use-auto-rotate";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -278,8 +278,13 @@ export function ModelScene({
           near: framing.camera.near,
           far: framing.camera.far,
         }}
-        dpr={stageDpr(lowPower)}
-        gl={{ antialias: true }}
+        dpr={detailDpr(lowPower)}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          // ACES mặc định R3F; phơi sáng 1,12 như Hệ Mặt Trời/Ngân Hà
+          // để vùng sáng trung không bị nén xám (đợt nét 2026-12-17).
+          gl.toneMappingExposure = 1.12;
+        }}
         onPointerMissed={() => onSelect(null)}
       >
         <color attach="background" args={["#030817"]} />

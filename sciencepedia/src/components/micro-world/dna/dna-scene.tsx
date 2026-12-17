@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
-import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
+import { detailDpr, useLowPower } from "@/lib/hooks/use-low-power";
 import { AUTO_ROTATE_RESUME_DELAY_MS } from "@/lib/hooks/use-auto-rotate";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -365,8 +365,13 @@ export function DnaScene({
         ref={sceneLoop.ref}
         frameloop={sceneLoop.frameloop}
         camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
-        dpr={stageDpr(lowPower)}
-        gl={{ antialias: true }}
+        dpr={detailDpr(lowPower)}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          // ACES mặc định R3F; phơi sáng 1,12 như Hệ Mặt Trời/Ngân Hà
+          // để vùng sáng trung không bị nén xám (đợt nét 2026-12-17).
+          gl.toneMappingExposure = 1.12;
+        }}
         onPointerMissed={() => {
           if (mode === "main") onClearFocus();
         }}

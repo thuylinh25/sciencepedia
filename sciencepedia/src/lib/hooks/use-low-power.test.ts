@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { isLowPowerDevice, stageDpr } from "./use-low-power";
+import { detailDpr, isLowPowerDevice, stageDpr } from "./use-low-power";
 
 /**
  * TOOL-05: ngưỡng lowPower phải BẢO THỦ — máy mạnh không được bị làm
@@ -66,4 +66,9 @@ test("desktop không bao giờ lowPower, kể cả ít nhân", () => {
 test("trần DPR dùng chung: thường 1,75 — yếu 1,25", () => {
   assert.deepEqual(stageDpr(false), [1, 1.75]);
   assert.deepEqual(stageDpr(true), [1, 1.25]);
+});
+
+test("trần DPR trang chi tiết mô hình: thường 2 — yếu 1,25", () => {
+  assert.deepEqual(detailDpr(false), [1, 2]);
+  assert.deepEqual(detailDpr(true), [1, 1.25]);
 });
