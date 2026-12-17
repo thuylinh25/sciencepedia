@@ -247,6 +247,9 @@ export function ModelScene({
   modelRotationY,
   framing,
   surfaceMarkers,
+  activeMarkerPartIds,
+  partOpacity,
+  selectablePartIds,
 }: {
   url: string;
   partIds: string[];
@@ -260,6 +263,12 @@ export function ModelScene({
   framing: ModelFraming;
   /** Dấu trình bày trên bề mặt (thụ thể lympho) — chuyển xuống PartModel. */
   surfaceMarkers?: SurfaceMarkersConfig;
+  /** Nhóm dấu đang hiện theo chế độ — chuyển xuống PartModel. */
+  activeMarkerPartIds?: string[];
+  /** Độ mờ ghi đè theo phần — chuyển xuống PartModel. */
+  partOpacity?: Record<string, number>;
+  /** Phần bấm chọn được lúc này — chuyển xuống PartModel. */
+  selectablePartIds?: string[];
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const lowPower = useLowPower();
@@ -301,6 +310,9 @@ export function ModelScene({
             onBounds={setBounds}
             modelRotationY={modelRotationY}
             surfaceMarkers={surfaceMarkers}
+            activeMarkerPartIds={activeMarkerPartIds}
+            partOpacity={partOpacity}
+            selectablePartIds={selectablePartIds}
           />
         </Suspense>
         <OrbitControls

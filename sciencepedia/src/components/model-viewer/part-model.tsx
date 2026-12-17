@@ -6,8 +6,10 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import {
-  buildSurfaceReceptors,
-  sampleSurfaceMarkers,
+  buildMarkerGroup,
+  MARKER_TIP_HEIGHT,
+  sampleMarkerGroup,
+  type SurfaceMarkerSample,
   type SurfaceMarkersConfig,
 } from "./surface-receptors";
 
@@ -67,6 +69,9 @@ export function PartModel({
   onBounds,
   modelRotationY,
   surfaceMarkers,
+  activeMarkerPartIds,
+  partOpacity,
+  selectablePartIds,
 }: {
   url: string;
   partIds: string[];
@@ -75,8 +80,19 @@ export function PartModel({
   onSelect: (id: string | null) => void;
   onBounds: (bounds: PartBoundsMap) => void;
   /** Dấu trình bày gieo lên bề mặt một phần (thụ thể lympho) — xem
-   *  `surface-receptors.ts`. Dấu là một phần chọn được như phần thật. */
+   *  `surface-receptors.ts`. Mọi nhóm dựng một lần; dấu là phần chọn
+   *  được như phần thật. */
   surfaceMarkers?: SurfaceMarkersConfig;
+  /** Nhóm dấu đang hiện (chế độ B/T/NK); bỏ trống = hiện tất cả.
+   *  Nhóm ẩn cũng tắt raycast — three.js/R3F không tự bỏ qua vật
+   *  `visible=false` khi bắt bấm. */
+  activeMarkerPartIds?: string[];
+  /** Độ mờ ghi đè theo phần (NK: vành bào tương trong mờ hơn để thấy
+   *  hạt độc bên trong). Ghi đè kèm `transparent` + tắt `depthWrite`. */
+  partOpacity?: Record<string, number>;
+  /** Phần bấm chọn được lúc này; bỏ trống = mọi phần. NK không có
+   *  chip vành bào tương nên bấm vào vành không chọn gì. */
+  selectablePartIds?: string[];
   /** Xoay Y ban đầu (rad) áp lên cả mô hình trước khi đo khung — xem
    *  `detailAngle` trong registry hub. Khung bao đo SAU khi xoay nên
    *  camera nhà và khung bay-tới-từng-phần vẫn khớp với mô hình đã xoay. */
@@ -92,6 +108,11 @@ export function PartModel({
   const maxAnisotropy = useThree((state) =>
     Math.min(8, state.gl.capabilities.getMaxAnisotropy()),
   );
+  /** Nhóm dấu theo partId + raycast gốc của từng mesh dấu, để bật/tắt
+   *  theo chế độ mà không gieo/dựng lại. */
+  const markerGroups = useRef<
+    Map<string, { group: THREE.Group; raycasts: Map<THREE.Object3D, THREE.Object3D["raycast"]> }>
+  >(new Map());
 
   const scene = useMemo(() => {
     const root = gltf.scene.clone(true);
@@ -206,65 +227,82 @@ export function PartModel({
       }
     }
 
-    // Dấu thụ thể trên bề mặt (lympho): gieo theo hình học thật của
-    // phần chủ, đứng cạnh gốc mô hình trong toạ độ world đã đo (lồng
-    // vào root sẽ áp xoay ban đầu hai lần). Vật liệu dấu đăng ký như
-    // một phần thường nên highlight/mờ/bấm chọn dùng chung cơ chế.
+    // Dấu trình bày trên bề mặt (lympho B/T/NK): gieo theo hình học
+    // thật của phần chủ, đứng cạnh gốc mô hình trong toạ độ world đã
+    // đo (lồng vào root sẽ áp xoay ban đầu hai lần). Mọi nhóm của mọi
+    // chế độ dựng một lần ở đây; chuyển chế độ chỉ bật/tắt hiển thị
+    // (effect dưới) nên không gieo lại. Vật liệu dấu đăng ký như một
+    // phần thường nên highlight/mờ/bấm chọn dùng chung cơ chế — dấu
+    // hai màu (TCR + CD3) đăng ký cả hai vật liệu cùng một phần.
     let markerGroup: THREE.Group | null = null;
+    markerGroups.current = new Map();
     if (surfaceMarkers) {
       const hostMeshes = meshesByGroup.get(surfaceMarkers.hostPartId) ?? [];
       const hostBounds = bounds[surfaceMarkers.hostPartId] ?? bounds.__all;
-      const samples = sampleSurfaceMarkers(
-        hostMeshes,
-        hostBounds.center,
-        surfaceMarkers.count ?? 90,
-      );
-      if (samples.length > 0) {
-        const built = buildSurfaceReceptors(
-          samples,
-          surfaceMarkers.color ?? "#f5b942",
+      const poolCache = new Map<string, SurfaceMarkerSample[]>();
+      const allTipPoints: number[] = [];
+      for (const groupConfig of surfaceMarkers.groups) {
+        const samples = sampleMarkerGroup(
+          hostMeshes,
+          hostBounds.center,
+          groupConfig,
+          poolCache,
         );
-        markerGroup = built.group;
-        markerGroup.traverse((obj) => {
-          obj.userData.groupId = surfaceMarkers.partId;
+        if (samples.length === 0) continue;
+        const built = buildMarkerGroup(samples, groupConfig);
+        const raycasts = new Map<THREE.Object3D, THREE.Object3D["raycast"]>();
+        built.group.traverse((obj) => {
+          obj.userData.groupId = groupConfig.partId;
+          raycasts.set(obj, obj.raycast);
         });
-        const mat = built.material;
-        materials.push({
-          material: mat,
-          groupId: surfaceMarkers.partId,
-          base: {
-            color: mat.color.clone(),
-            emissive: mat.emissive.clone(),
-            emissiveIntensity: mat.emissiveIntensity,
-            opacity: mat.opacity,
-            transparent: mat.transparent,
-            depthWrite: mat.depthWrite,
-          },
+        markerGroups.current.set(groupConfig.partId, {
+          group: built.group,
+          raycasts,
         });
-        // Khung bay-tới của dấu = khung phần chủ nới thêm chiều cao dấu;
-        // điểm khớp khung gồm cả chót dấu để khung nhà không cắt dấu ở mép.
+        markerGroup ??= new THREE.Group();
+        markerGroup.add(built.group);
+        for (const mat of built.materials) {
+          materials.push({
+            material: mat,
+            groupId: groupConfig.partId,
+            base: {
+              color: mat.color.clone(),
+              emissive: mat.emissive.clone(),
+              emissiveIntensity: mat.emissiveIntensity,
+              opacity: mat.opacity,
+              transparent: mat.transparent,
+              depthWrite: mat.depthWrite,
+            },
+          });
+        }
+        // Khung bay-tới của dấu = khung phần chủ nới thêm chiều cao
+        // dấu; điểm khớp khung gồm cả chót dấu (hạt: chính vị trí hạt)
+        // để khung nhà không cắt dấu ở mép — cộng chót của MỌI nhóm
+        // vào __all để khung nhà ổn định qua các chế độ.
+        const tipHeight = MARKER_TIP_HEIGHT[groupConfig.kind];
         const tipPoints: number[] = [];
         for (const s of samples) {
           const tip = s.position
             .clone()
-            .addScaledVector(s.normal, 0.62 * s.scale);
+            .addScaledVector(s.normal, tipHeight * s.scale);
           tipPoints.push(tip.x, tip.y, tip.z);
         }
-        bounds[surfaceMarkers.partId] = {
+        allTipPoints.push(...tipPoints);
+        bounds[groupConfig.partId] = {
           center: hostBounds.center.clone(),
-          radius: hostBounds.radius + 0.6,
-          size: hostBounds.size.clone().addScalar(1.2),
+          radius: hostBounds.radius + tipHeight,
+          size: hostBounds.size.clone().addScalar(tipHeight * 2),
           points: new Float32Array([
             ...(hostBounds.points ?? []),
             ...tipPoints,
           ]),
         };
-        if (bounds.__all.points) {
-          bounds.__all.points = new Float32Array([
-            ...bounds.__all.points,
-            ...tipPoints,
-          ]);
-        }
+      }
+      if (bounds.__all.points && allTipPoints.length > 0) {
+        bounds.__all.points = new Float32Array([
+          ...bounds.__all.points,
+          ...allTipPoints,
+        ]);
       }
     }
 
@@ -277,22 +315,43 @@ export function PartModel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf, modelRotationY, surfaceMarkers, maxAnisotropy]);
 
+  // Bật/tắt nhóm dấu theo chế độ: ẩn hẳn + tắt raycast từng mesh dấu
+  // (three.js Raycaster và R3F đều không tự bỏ qua vật visible=false,
+  // dấu ẩn vẫn bắt bấm nếu chỉ ẩn). Không gieo/dựng lại khi chuyển.
+  useEffect(() => {
+    for (const [partId, entry] of markerGroups.current) {
+      const visible =
+        !activeMarkerPartIds || activeMarkerPartIds.includes(partId);
+      entry.group.visible = visible;
+      entry.group.traverse((obj) => {
+        const original = entry.raycasts.get(obj);
+        if (original) obj.raycast = visible ? original : () => {};
+      });
+    }
+  }, [activeMarkerPartIds, scene]);
+
   useEffect(() => {
     for (const { material, groupId, base } of tagged.current) {
+      // Độ mờ ghi đè (NK: vành bào tương) thay opacity gốc và luôn
+      // kèm transparent + tắt depthWrite để thấy hạt bên trong.
+      const override = partOpacity?.[groupId];
+      const baseOpacity = override ?? base.opacity;
+      const baseTransparent = override !== undefined ? true : base.transparent;
+      const baseDepthWrite = override !== undefined ? false : base.depthWrite;
       if (!selected) {
         material.color.copy(base.color);
         material.emissive.copy(base.emissive);
         material.emissiveIntensity = base.emissiveIntensity;
-        material.opacity = base.opacity;
-        material.transparent = base.transparent;
-        material.depthWrite = base.depthWrite;
+        material.opacity = baseOpacity;
+        material.transparent = baseTransparent;
+        material.depthWrite = baseDepthWrite;
       } else if (groupId === selected) {
         material.color.copy(base.color);
         material.emissive.set(accentById[groupId] ?? "#ffffff");
         material.emissiveIntensity = 0.65;
-        material.opacity = base.opacity;
-        material.transparent = base.transparent;
-        material.depthWrite = base.depthWrite;
+        material.opacity = baseOpacity;
+        material.transparent = baseTransparent;
+        material.depthWrite = baseDepthWrite;
       } else {
         // Mờ bằng CẢ màu tối đi lẫn opacity — chỉ hạ opacity thì các lớp
         // hình học chồng nhau vẫn cộng alpha về gần như cũ (bài học từ đám
@@ -300,13 +359,13 @@ export function PartModel({
         material.color.copy(base.color).multiplyScalar(0.3);
         material.emissive.copy(base.emissive);
         material.emissiveIntensity = base.emissiveIntensity;
-        material.opacity = base.opacity * 0.1;
+        material.opacity = baseOpacity * 0.1;
         material.transparent = true;
         material.depthWrite = false;
       }
       material.needsUpdate = true;
     }
-  }, [selected, scene, accentById]);
+  }, [selected, scene, accentById, partOpacity]);
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     // R3F vẫn bắn onClick sau thao tác kéo xoay — chỉ tính là bấm chọn khi
@@ -314,8 +373,13 @@ export function PartModel({
     if (e.delta > 6) return;
     const gid = e.object.userData.groupId as string | undefined;
     // Mô hình một khối (`cell`) không có phần để chọn — bấm vào nó không
-    // làm gì, tránh highlight vô nghĩa.
-    if (gid && gid !== "cell") {
+    // làm gì, tránh highlight vô nghĩa. Phần ngoài danh sách chọn được
+    // của chế độ hiện tại (vành bào tương ở NK) cũng vậy.
+    if (
+      gid &&
+      gid !== "cell" &&
+      (!selectablePartIds || selectablePartIds.includes(gid))
+    ) {
       e.stopPropagation();
       onSelect(gid);
     }

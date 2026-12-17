@@ -95,6 +95,7 @@ export function ModelStageFrame({
   panel,
   footerNote,
   titleExtra,
+  stageOverlay,
   panelHidden = false,
   children,
 }: {
@@ -108,8 +109,14 @@ export function ModelStageFrame({
   peek: ModelPeek;
   panel: ReactNode;
   footerNote?: ReactNode;
-  /** Khối phụ dưới chip tiêu đề (DNA: chuyển chế độ, nút bắt đầu). */
+  /** Khối phụ dưới chip tiêu đề (DNA: chuyển chế độ, nút bắt đầu;
+   *  lympho: nút chuyển B/T/NK). Nằm trong khối tiêu đề `data-chrome`
+   *  nên ẩn giao diện là ẩn theo. */
   titleExtra?: ReactNode;
+  /** Lớp phủ góc dưới-trái sân khấu (chú thích dấu lympho): trên pill
+   *  kính, dưới sheet mobile khi sheet mở, không che panel desktop.
+   *  Mang `data-chrome` — ẩn giao diện thì ẩn theo. */
+  stageOverlay?: ReactNode;
   /** Ẩn panel + peek (DNA lúc intro điện ảnh chạy). */
   panelHidden?: boolean;
   children: ReactNode;
@@ -175,6 +182,18 @@ export function ModelStageFrame({
         </div>
         {titleExtra}
       </div>
+
+      {/* Lớp phủ góc dưới-trái (chú thích dấu): mobile nằm trên thanh
+          peek của sheet, desktop trên pill kính; z dưới panel nên
+          sheet mở là che nó thay vì chồng lên nội dung panel. */}
+      {stageOverlay ? (
+        <div
+          data-chrome
+          className="pointer-events-none absolute bottom-[9.5rem] left-3 z-20 sm:left-4 lg:bottom-20"
+        >
+          {stageOverlay}
+        </div>
+      ) : null}
 
       {/* Panel thông tin: sheet dưới (mobile) / cột phải (desktop).
           Một bản duy nhất, CSS đổi vị trí theo bề rộng. */}
@@ -304,6 +323,8 @@ export function ModelViewerShell({
   renderScene,
   renderPanel,
   renderPeek,
+  renderTitleExtra,
+  renderStageOverlay,
   footerNote,
 }: {
   title: string;
@@ -313,6 +334,11 @@ export function ModelViewerShell({
   renderScene: (state: ModelViewerSceneState) => ReactNode;
   renderPanel: (state: ModelViewerPanelState) => ReactNode;
   renderPeek?: (state: ModelViewerPanelState) => ModelPeek;
+  /** Khối phụ dưới chip tiêu đề, nhận trạng thái chọn để trang tự
+   *  dọn lựa chọn khi chuyển chế độ (lympho B/T/NK). */
+  renderTitleExtra?: (state: ModelViewerPanelState) => ReactNode;
+  /** Lớp phủ góc dưới-trái sân khấu (chú thích dấu lympho). */
+  renderStageOverlay?: (state: ModelViewerPanelState) => ReactNode;
   footerNote?: ReactNode;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -338,6 +364,8 @@ export function ModelViewerShell({
         renderPeek?.({ selected, onSelect: setSelected }) ?? { title }
       }
       panel={renderPanel({ selected, onSelect: setSelected })}
+      titleExtra={renderTitleExtra?.({ selected, onSelect: setSelected })}
+      stageOverlay={renderStageOverlay?.({ selected, onSelect: setSelected })}
       footerNote={footerNote}
       controls={
         <>
