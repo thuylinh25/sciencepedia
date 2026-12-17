@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Dựng mô hình SƠ ĐỒ tế bào mỡ (adipocyte) + tế bào đài (goblet cell).
+"""Dựng mô hình SƠ ĐỒ tế bào mỡ (adipocyte) + tế bào đài (goblet cell)
++ tế bào nội mô (endothelial cell).
 
 Khảo sát vòng 7 (2026-12-17) không tìm được mô hình giấy phép sạch đạt
-chuẩn cho hai loại này, nên Sciencepedia tự dựng hình học sơ đồ từ cấu
+chuẩn cho các loại này (ứng viên nội mô duy nhất bị loại vì hình thái
+không bảo vệ được), nên Sciencepedia tự dựng hình học sơ đồ từ cấu
 trúc sách giáo khoa (OpenStax Anatomy and Physiology 2e, ch. 4 — mô mỡ
-trắng một giọt lipid lớn, nhân dẹt sát rìa; ch. 23/24 — tế bào đài hình
-chén, hạt mucin ở cực đỉnh, nhân ở đáy). Trang hiển thị ghi rõ đây là
-mô hình sơ đồ, không phải tế bào thật được quét.
+trắng một giọt lipid lớn, nhân dẹt sát rìa, biểu mô lát đơn; ch. 20 —
+nội mô lót lòng mạch; ch. 23/24 — tế bào đài hình chén, hạt mucin ở
+cực đỉnh, nhân ở đáy). Trang hiển thị ghi rõ đây là mô hình sơ đồ,
+không phải tế bào thật được quét.
 
 Mỗi phần là một node GLB mang tên khớp `parts[].id` trong
 src/lib/cell/cell-types.json. Kích thước chuẩn hoá như các mô hình vi
@@ -117,10 +120,51 @@ def goblet():
     return scene
 
 
+def endothelial():
+    scene = trimesh.Scene()
+    # Thân lát dẹt kéo dài theo dòng chảy: dài 8, rộng 3.4, mỏng dần ra rìa
+    body = sphere(1.0, scale=(4.0, 0.42, 1.7), subdiv=4)
+    body.visual.material = mat((0.88, 0.38, 0.44, 0.5), 0.5)
+    scene.add_geometry(body, node_name="cell-body")
+    # Nhân phồng ở giữa — nơi dày nhất của tế bào lát đơn
+    nucleus = sphere(1.0, center=(0, 0.1, 0), scale=(1.3, 0.62, 0.88), subdiv=4)
+    nucleus.visual.material = mat((0.42, 0.30, 0.78, 1.0), 0.5)
+    scene.add_geometry(nucleus, node_name="nucleus")
+    # Viền nối tế bào quanh chu vi — chỗ tế bào này khóa với tế bào kề
+    ring = trimesh.creation.torus(
+        major_radius=1.0, minor_radius=0.085, major_sections=96, minor_sections=12
+    )
+    ring.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    ring.apply_scale((3.68, 1.5, 1.52))
+    ring.visual.material = mat((0.62, 0.16, 0.34, 1.0), 0.45)
+    scene.add_geometry(ring, node_name="junctions")
+    # Lớp glycocalyx: hạt nhỏ trên mặt hướng vào lòng mạch (seed cố định)
+    rng = np.random.default_rng(20261217)
+    dots = []
+    for _ in range(240):
+        x = rng.uniform(-3.7, 3.7)
+        z = rng.uniform(-1.5, 1.5)
+        q = (x / 4.0) ** 2 + (z / 1.7) ** 2
+        if q > 0.92 or (abs(x) < 1.45 and abs(z) < 1.0):
+            continue
+        y = 0.42 * math.sqrt(max(0.0, 1 - q)) + 0.05
+        dots.append(
+            sphere(rng.uniform(0.045, 0.075), center=(x, y, z), subdiv=1)
+        )
+    glycocalyx = trimesh.util.concatenate(dots)
+    glycocalyx.visual.material = mat((0.98, 0.85, 0.55, 1.0), 0.6)
+    scene.add_geometry(glycocalyx, node_name="glycocalyx")
+    return scene
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/models"
     os.makedirs(out, exist_ok=True)
-    for name, scene in [("adipocyte", adipocyte()), ("goblet-cell", goblet())]:
+    for name, scene in [
+        ("adipocyte", adipocyte()),
+        ("goblet-cell", goblet()),
+        ("endothelial-cell", endothelial()),
+    ]:
         path = os.path.join(out, f"{name}.glb")
         scene.export(path)
         check = trimesh.load(path)

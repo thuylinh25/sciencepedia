@@ -186,11 +186,16 @@ const EXPECTED_NEXT: Record<string, string[]> = {
     "adipocyte",
     "bacterium",
     "animal-cell"
+  ],
+  "endothelial-cell": [
+    "goblet-cell",
+    "red-blood-cell",
+    "platelet"
   ]
 };
 
 test("cạnh có kiểu giữ nguyên hành trình của NEXT_BY_MODEL cũ", () => {
-  assert.equal(MODEL_EDGES.length, 102);
+  assert.equal(MODEL_EDGES.length, 105);
   for (const model of MICRO_MODELS) {
     assert.deepEqual(
       nextModelIds(model.id),
@@ -276,9 +281,7 @@ test("entitySlug của mô hình (nếu khai) trỏ tới entity có thật tron
 
 test("hành trình biệt hoá tế bào gốc: nhánh trỏ mô hình thật, song ngữ đủ", () => {
   const ids = new Set(MICRO_MODELS.map((m) => m.id));
-  // Mô hình sơ đồ đang dựng song song (2026-12-17): chưa live thì
-  // giao diện tự ẩn đích; khi đã merge, id phải khớp registry.
-  const pending = new Set(["adipocyte", "goblet-cell"]);
+  const pending = new Set<string>();
   const seen = new Set<string>();
   assert.ok(STEM_CELL_JOURNEY.branches.length >= 4);
   for (const branch of STEM_CELL_JOURNEY.branches) {
