@@ -73,7 +73,10 @@ export function CellTypeViewer({
     [type],
   );
   const accentById = useMemo(
-    () => Object.fromEntries(type.parts.map((p) => [p.id, type.accent])),
+    () =>
+      Object.fromEntries(
+        type.parts.map((p) => [p.id, p.color ?? type.accent]),
+      ),
     [type],
   );
 
@@ -102,6 +105,7 @@ export function CellTypeViewer({
           onSelect={onSelect}
           modelRotationY={detailAngle}
           framing={FRAMING}
+          surfaceMarkers={type.surfaceMarkers}
         />
       )}
       renderPanel={({ selected, onSelect }) => (

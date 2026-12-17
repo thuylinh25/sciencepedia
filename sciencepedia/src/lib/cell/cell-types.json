@@ -758,14 +758,26 @@
             "vi": "Vành bào tương"
           },
           "note": {
-            "en": "The thin shell of cytoplasm around the nucleus — drawn translucent blue in this model so the nucleus shows through. Its surface carries the antigen receptors.",
-            "vi": "Lớp bào tương mỏng ôm quanh nhân — trong mô hình được vẽ trong mờ màu xanh để nhìn thấy nhân bên trong. Bề mặt lớp này mang các thụ thể nhận diện kháng nguyên."
+            "en": "The thin shell of cytoplasm around the nucleus — drawn translucent blue in this model so the nucleus shows through. Its surface carries the antigen receptors (the amber markers).",
+            "vi": "Lớp bào tương mỏng ôm quanh nhân — trong mô hình được vẽ trong mờ màu xanh để nhìn thấy nhân bên trong. Bề mặt lớp này mang các thụ thể kháng nguyên (dấu màu hổ phách)."
+          }
+        },
+        {
+          "color": "#f5b942",
+          "id": "receptors",
+          "name": {
+            "en": "Antigen receptors",
+            "vi": "Thụ thể kháng nguyên"
+          },
+          "note": {
+            "en": "The amber Y-shaped markers on the surface — antigen receptors. B cells carry BCRs and T cells carry TCRs; each cell recognises one specific antigen. Their size and number are enlarged so they can be seen.",
+            "vi": "Các dấu hình chữ Y màu hổ phách trên bề mặt — thụ thể nhận diện kháng nguyên. Lympho B mang thụ thể BCR, lympho T mang TCR; mỗi tế bào chỉ nhận diện một kháng nguyên nhất định. Kích thước và số lượng được phóng đại để nhìn thấy."
           }
         }
       ],
       "presentationNote": {
-        "en": "The page groups the model into two selectable parts — the large nucleus and the cytoplasm rim, drawn translucent blue so the nucleus shows through. The antigen receptors on the surface are not drawn, and the model is a generic lymphocyte: it does not distinguish B, T and NK cells.",
-        "vi": "Trang gom mô hình thành hai phần chọn được — nhân lớn và vành bào tương, vẽ xanh trong mờ để nhân lộ ra. Thụ thể kháng nguyên trên bề mặt không được vẽ, và mô hình là lympho nói chung: nó không phân biệt lympho B, T và NK."
+        "en": "The page groups the model into three selectable parts — the large nucleus, the cytoplasm rim drawn translucent blue so the nucleus shows through, and the antigen receptors. The receptors are generic presentation markers added by Sciencepedia onto the original model's surface: B cells carry BCRs and T cells carry TCRs, and the model is still a generic lymphocyte that does not distinguish B, T and NK cells.",
+        "vi": "Trang gom mô hình thành ba phần chọn được — nhân lớn, vành bào tương vẽ xanh trong mờ để nhân lộ ra, và thụ thể kháng nguyên. Thụ thể là dấu trình bày khái quát do Sciencepedia bổ sung lên bề mặt mô hình gốc: lympho B mang BCR, lympho T mang TCR, và mô hình vẫn là lympho nói chung, không phân biệt lympho B, T và NK."
       },
       "role": {
         "en": "Recognises specific antigens and runs the adaptive immune response: B cells produce antibodies, T cells kill infected cells and coordinate the attack, NK cells hunt abnormal cells.",
@@ -774,6 +786,12 @@
       "size": {
         "en": "6–15 µm across — small lymphocytes 6–9 µm, large ones 9–15 µm",
         "vi": "Đường kính 6–15 µm — lympho nhỏ 6–9 µm, lympho lớn 9–15 µm"
+      },
+      "surfaceMarkers": {
+        "color": "#f5b942",
+        "count": 90,
+        "hostPartId": "cytoplasm",
+        "partId": "receptors"
       },
       "tagline": {
         "en": "The immune system's memory keeper — learns an enemy's face once, remembers it for life",

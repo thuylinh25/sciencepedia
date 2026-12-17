@@ -5,6 +5,13 @@ import { useLoader, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import {
+  buildSurfaceReceptors,
+  sampleSurfaceMarkers,
+  type SurfaceMarkersConfig,
+} from "./surface-receptors";
+
+export type { SurfaceMarkersConfig };
 
 export type GroupBounds = {
   center: THREE.Vector3;
@@ -59,6 +66,7 @@ export function PartModel({
   onSelect,
   onBounds,
   modelRotationY,
+  surfaceMarkers,
 }: {
   url: string;
   partIds: string[];
@@ -66,6 +74,9 @@ export function PartModel({
   selected: string | null;
   onSelect: (id: string | null) => void;
   onBounds: (bounds: PartBoundsMap) => void;
+  /** Dấu trình bày gieo lên bề mặt một phần (thụ thể lympho) — xem
+   *  `surface-receptors.ts`. Dấu là một phần chọn được như phần thật. */
+  surfaceMarkers?: SurfaceMarkersConfig;
   /** Xoay Y ban đầu (rad) áp lên cả mô hình trước khi đo khung — xem
    *  `detailAngle` trong registry hub. Khung bao đo SAU khi xoay nên
    *  camera nhà và khung bay-tới-từng-phần vẫn khớp với mô hình đã xoay. */
@@ -175,11 +186,77 @@ export function PartModel({
         bounds[gid].points = samplePoints(meshes, 2000);
       }
     }
+
+    // Dấu thụ thể trên bề mặt (lympho): gieo theo hình học thật của
+    // phần chủ, đứng cạnh gốc mô hình trong toạ độ world đã đo (lồng
+    // vào root sẽ áp xoay ban đầu hai lần). Vật liệu dấu đăng ký như
+    // một phần thường nên highlight/mờ/bấm chọn dùng chung cơ chế.
+    let markerGroup: THREE.Group | null = null;
+    if (surfaceMarkers) {
+      const hostMeshes = meshesByGroup.get(surfaceMarkers.hostPartId) ?? [];
+      const hostBounds = bounds[surfaceMarkers.hostPartId] ?? bounds.__all;
+      const samples = sampleSurfaceMarkers(
+        hostMeshes,
+        hostBounds.center,
+        surfaceMarkers.count ?? 90,
+      );
+      if (samples.length > 0) {
+        const built = buildSurfaceReceptors(
+          samples,
+          surfaceMarkers.color ?? "#f5b942",
+        );
+        markerGroup = built.group;
+        markerGroup.traverse((obj) => {
+          obj.userData.groupId = surfaceMarkers.partId;
+        });
+        const mat = built.material;
+        materials.push({
+          material: mat,
+          groupId: surfaceMarkers.partId,
+          base: {
+            color: mat.color.clone(),
+            emissive: mat.emissive.clone(),
+            emissiveIntensity: mat.emissiveIntensity,
+            opacity: mat.opacity,
+            transparent: mat.transparent,
+            depthWrite: mat.depthWrite,
+          },
+        });
+        // Khung bay-tới của dấu = khung phần chủ nới thêm chiều cao dấu;
+        // điểm khớp khung gồm cả chót dấu để khung nhà không cắt dấu ở mép.
+        const tipPoints: number[] = [];
+        for (const s of samples) {
+          const tip = s.position
+            .clone()
+            .addScaledVector(s.normal, 0.62 * s.scale);
+          tipPoints.push(tip.x, tip.y, tip.z);
+        }
+        bounds[surfaceMarkers.partId] = {
+          center: hostBounds.center.clone(),
+          radius: hostBounds.radius + 0.6,
+          size: hostBounds.size.clone().addScalar(1.2),
+          points: new Float32Array([
+            ...(hostBounds.points ?? []),
+            ...tipPoints,
+          ]),
+        };
+        if (bounds.__all.points) {
+          bounds.__all.points = new Float32Array([
+            ...bounds.__all.points,
+            ...tipPoints,
+          ]);
+        }
+      }
+    }
+
     // Báo lên ngoài trong microtask — không setState của cha giữa render
     queueMicrotask(() => onBounds(bounds));
-    return root;
+    if (!markerGroup) return root;
+    const wrapper = new THREE.Group();
+    wrapper.add(root, markerGroup);
+    return wrapper;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gltf, modelRotationY]);
+  }, [gltf, modelRotationY, surfaceMarkers]);
 
   useEffect(() => {
     for (const { material, groupId, base } of tagged.current) {

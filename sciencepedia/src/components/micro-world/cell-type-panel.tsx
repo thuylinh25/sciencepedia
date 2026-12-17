@@ -72,7 +72,7 @@ export function CellTypePanel({
                 >
                   <span
                     className="size-2.5 rounded-full"
-                    style={{ backgroundColor: type.accent }}
+                    style={{ backgroundColor: part.color ?? type.accent }}
                   />
                   {text(part.name, locale)}
                 </Chip>
