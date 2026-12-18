@@ -89,7 +89,7 @@ test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
   }
 });
 
-test("P2-4: 26/38 mô hình khai khớp, 12 mô hình cố ý chưa khai", () => {
+test("P2-4: 26/44 mô hình khai khớp, 18 mô hình cố ý chưa khai", () => {
   const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
     (model) => model.id,
   );
@@ -99,18 +99,24 @@ test("P2-4: 26/38 mô hình khai khớp, 12 mô hình cố ý chưa khai", () =>
   assert.deepEqual(unmatched.sort(), [
     "adipocyte",
     "cell-nucleus",
+    "chlamydomonas",
     "chlorophyll-a",
     "chloroplast",
+    "cyanobacterium",
     "endothelial-cell",
     "goblet-cell",
     "golgi-apparatus",
+    "guard-cells",
     "insulin",
     "mitochondrion",
     "osteocyte",
     "plant-cell",
     "platelet",
+    "pollen-grain",
+    "root-hair-cell",
+    "xylem-vessel",
   ]);
-  assert.equal(MICRO_MODELS.length, 38);
+  assert.equal(MICRO_MODELS.length, 44);
 });
 
 test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {
