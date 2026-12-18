@@ -59,6 +59,9 @@ export default async function CellTypePage({
   // nguồn với `cardAngle` của thẻ, để thẻ và trang chi tiết mở cùng một góc.
   const hubModel = MICRO_MODELS.find((m) => m.id === type);
   const detailAngle = hubModel?.detailAngle;
+  // Tính cách chuyển động (Brown/thở/tĩnh) cũng khai trong registry
+  // hub — trang chỉ chuyển tiếp, viewer ghép với accent của mô hình.
+  const motion = hubModel?.motion;
 
 
   return (
@@ -88,7 +91,7 @@ export default async function CellTypePage({
       {type === "dna" ? (
         <DnaExperience type={cellType} />
       ) : (
-        <CellTypeViewer type={cellType} detailAngle={detailAngle} />
+        <CellTypeViewer type={cellType} detailAngle={detailAngle} motion={motion} />
       )}
 
       <div className="container-page py-8">
