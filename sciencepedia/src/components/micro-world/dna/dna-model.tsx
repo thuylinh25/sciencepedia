@@ -91,6 +91,26 @@ export function DnaModel({
       const key = resolveKey(obj);
       if (!key) return;
       const mat = (obj.material as THREE.MeshStandardMaterial).clone();
+      // Chỉnh vật liệu theo vai trò (đợt nâng hình 2026-12-18): khung
+      // xương bóng hơn để bắt phản xạ môi trường, base satin kèm ánh
+      // màu nghỉ rất nhẹ để 4 màu A/T/G/C đọc rõ cả phía khuất sáng,
+      // liên kết hydro phát sáng nhẹ. Màu gốc giữ nguyên — chỉ độ
+      // bóng/ánh nghỉ thay đổi, không đổi mã màu base.
+      if (key === "backbone") {
+        mat.roughness = 0.32;
+        mat.metalness = 0.05;
+        mat.envMapIntensity = 0.9;
+      } else if (key === "hbonds") {
+        mat.roughness = 0.5;
+        mat.envMapIntensity = 0.5;
+        mat.emissive.set(HBOND_COLOR);
+        mat.emissiveIntensity = 0.18;
+      } else {
+        mat.roughness = 0.42;
+        mat.envMapIntensity = 0.7;
+        mat.emissive.copy(glowColorFor(key));
+        mat.emissiveIntensity = 0.07;
+      }
       obj.material = mat;
       obj.userData.meshKey = key;
       const list = meshesByKey.get(key) ?? [];
@@ -232,9 +252,10 @@ export function DnaModel({
         }
       } else {
         // Công thức làm mờ của part-model: tối màu + hạ opacity cùng lúc.
+        // Ánh màu nghỉ cũng tắt hẳn — phần mờ không được phát sáng.
         material.color.copy(base.color).multiplyScalar(0.3);
         material.emissive.copy(base.emissive);
-        material.emissiveIntensity = base.emissiveIntensity;
+        material.emissiveIntensity = 0;
         material.opacity = base.opacity * 0.1;
         material.transparent = true;
         material.depthWrite = false;
