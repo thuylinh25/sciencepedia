@@ -21,6 +21,7 @@ import { useLowPower } from "@/lib/hooks/use-low-power";
 import { STAGE_CAMERAS, stageOf, type Vec3 } from "@/lib/synapse-sim";
 import {
   SynapseNarration,
+  type NarrationStatus,
   type NarrationSynth,
   type NarrationUtterance,
 } from "@/lib/synapse-narration";
@@ -78,6 +79,7 @@ export function NeuronSynapse() {
   const [selected, setSelected] = useState<SynapseStructure | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
+  const [voiceStatus, setVoiceStatus] = useState<NarrationStatus>("ok");
   const stateRef = useRef({ progress: 0, playing: false, speed: 1 });
   const progressRef = useRef(0);
   const stageRef = useRef(0);
@@ -97,6 +99,7 @@ export function NeuronSynapse() {
           : null;
       narrationRef.current = new SynapseNarration({
         synth,
+        onStatus: setVoiceStatus,
         createUtterance: (text) =>
           new SpeechSynthesisUtterance(text) as unknown as NarrationUtterance,
       });
@@ -197,7 +200,11 @@ export function NeuronSynapse() {
     const next = !stateRef.current.playing;
     stateRef.current.playing = next;
     setPlaying(next);
-    if (next) speakStage(stageOf(stateRef.current.progress));
+    if (next) {
+      // Trong cử chỉ bấm: gỡ paused của Chrome + hâm nóng giọng.
+      narration().resume();
+      speakStage(stageOf(stateRef.current.progress));
+    }
     else stopNarration();
   };
   const nextStep = () =>
@@ -372,6 +379,13 @@ export function NeuronSynapse() {
           </button>
         ))}
       </div>
+      {voiceStatus !== "ok" && (
+        <p role="status" className="mt-2 text-sm text-[#ffd94d]">
+          {voiceStatus === "fallback-voice"
+            ? t("voiceFallback")
+            : t("voiceUnavailable")}
+        </p>
+      )}
 
     </section>
   );

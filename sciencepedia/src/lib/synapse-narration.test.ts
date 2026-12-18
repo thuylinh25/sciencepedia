@@ -84,6 +84,7 @@ class MockSynth implements NarrationSynth {
   voices: NarrationVoice[] = [{ lang: "vi-VN" }, { lang: "en-US" }];
   spoken: NarrationUtterance[] = [];
   cancels = 0;
+  resumes = 0;
   private listeners = new Set<() => void>();
 
   cancel() {
@@ -91,6 +92,9 @@ class MockSynth implements NarrationSynth {
   }
   speak(utterance: NarrationUtterance) {
     this.spoken.push(utterance);
+  }
+  resume() {
+    this.resumes += 1;
   }
   getVoices() {
     return this.voices;
@@ -108,8 +112,10 @@ class MockSynth implements NarrationSynth {
 
 function makeNarration(synth: MockSynth | null) {
   const deferred: Array<() => void> = [];
+  const statuses: string[] = [];
   const narration = new SynapseNarration({
     synth,
+    onStatus: (status) => statuses.push(status),
     createUtterance: (text) => ({
       text,
       lang: "",
@@ -121,7 +127,11 @@ function makeNarration(synth: MockSynth | null) {
     defer: (fn) => deferred.push(fn),
     voiceWaitMs: 10,
   });
-  return { narration, flushDeferred: () => deferred.splice(0).forEach((fn) => fn()) };
+  return {
+    narration,
+    statuses,
+    flushDeferred: () => deferred.splice(0).forEach((fn) => fn()),
+  };
 }
 
 test("đọc caption giai đoạn, giữ isSpeaking tới khi utterance kết thúc", async () => {
@@ -181,15 +191,36 @@ test("câu xếp chờ tick bị stop thì không bao giờ speak", async () => 
   assert.equal(synth.spoken.length, 0);
 });
 
-test("không giọng khớp locale thì không đọc, không giữ chờ", async () => {
+test("không giọng khớp locale thì đọc giọng mặc định + báo fallback", async () => {
   const synth = new MockSynth();
-  synth.voices = [{ lang: "en-US" }];
-  const { narration, flushDeferred } = makeNarration(synth);
+  synth.voices = [{ lang: "en-US", default: true }, { lang: "fr-FR" }];
+  const { narration, statuses, flushDeferred } = makeNarration(synth);
   const queued = await narration.speakStage(0, "1 · A", "Thân A.", "vi", 1);
   flushDeferred();
-  assert.equal(queued, false);
+  // Linh 2026-12-18: bấm Phát không nghe thấy gì — không im lặng nữa.
+  assert.equal(queued, true);
+  assert.equal(synth.spoken.length, 1);
+  assert.equal(synth.spoken[0].voice?.lang, "en-US");
+  assert.deepEqual(statuses, ["fallback-voice"]);
+  synth.spoken[0].onend?.();
   assert.equal(narration.isSpeaking(), false);
-  assert.equal(synth.spoken.length, 0);
+});
+
+test("resume trước speak gỡ paused Chrome; lỗi thật báo status error", async () => {
+  const synth = new MockSynth();
+  const { narration, statuses, flushDeferred } = makeNarration(synth);
+  narration.resume();
+  await narration.speakStage(0, "1 · A", "Thân A.", "vi", 1);
+  flushDeferred();
+  assert.ok(synth.resumes >= 2);
+  synth.spoken[0].onerror?.({ error: "synthesis-failed" });
+  assert.equal(narration.isSpeaking(), false);
+  assert.equal(statuses.at(-1), "error");
+  // Lỗi do cancel chủ động không báo.
+  await narration.speakStage(1, "2 · B", "Thân B.", "vi", 1);
+  flushDeferred();
+  synth.spoken[1].onerror?.({ error: "canceled" });
+  assert.equal(statuses.at(-1), "ok");
 });
 
 test("chờ voiceschanged khi danh sách giọng ban đầu rỗng", async () => {
@@ -204,10 +235,11 @@ test("chờ voiceschanged khi danh sách giọng ban đầu rỗng", async () =>
   assert.equal(synth.spoken[0].voice?.lang, "vi-VN");
 });
 
-test("không có TTS thì không đọc và không giữ chờ", async () => {
-  const { narration } = makeNarration(null);
+test("không có TTS thì không đọc, không giữ chờ, báo no-tts", async () => {
+  const { narration, statuses } = makeNarration(null);
   assert.equal(await narration.speakStage(0, "1 · A", "Thân.", "vi", 1), false);
   assert.equal(narration.isSpeaking(), false);
+  assert.deepEqual(statuses, ["no-tts"]);
 });
 
 test("tốc độ đọc khớp tốc độ hoạt hình 0,5/1/2", async () => {
