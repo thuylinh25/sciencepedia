@@ -858,17 +858,29 @@ export const filterPublishedSlugs = cache(
  * chữ của link (bảng chi tiết ở Bản đồ cơ thể người). Cùng lối nuốt lỗi: mất
  * CSDL thì không link nào hiện, trang vẫn dựng được.
  */
+const getPublishedArticleTitlesCached = unstable_cache(
+  async (
+    slugs: string[],
+  ): Promise<{ slug: string; title: string; titleEn: string | null }[]> =>
+    prisma.article.findMany({
+      where: { ...PUBLISHED, slug: { in: slugs } },
+      select: { slug: true, title: true, titleEn: true },
+    }),
+  ["published-article-titles"],
+  { revalidate: 86400, tags: ["articles"] },
+);
+
 export const getPublishedArticleTitles = cache(
   async (
     slugs: string[],
   ): Promise<{ slug: string; title: string; titleEn: string | null }[]> => {
-    if (slugs.length === 0) return [];
+    const normalizedSlugs = [...new Set(slugs)].sort();
+    if (normalizedSlugs.length === 0) return [];
     try {
-      return await prisma.article.findMany({
-        where: { ...PUBLISHED, slug: { in: slugs } },
-        select: { slug: true, title: true, titleEn: true },
-      });
+      return await getPublishedArticleTitlesCached(normalizedSlugs);
     } catch (error) {
+      // Lỗi nằm NGOÀI unstable_cache: một lần DB chớp tắt không đóng băng
+      // danh sách rỗng trong data-cache suốt 24 giờ.
       console.error("[getPublishedArticleTitles] không truy vấn được:", error);
       return [];
     }
@@ -882,59 +894,76 @@ export const getPublishedArticleTitles = cache(
  * Cùng lối nuốt lỗi với `getPublishedArticleTitles`: mất CSDL thì khối
  * đọc thêm biến mất, trang vẫn dựng được.
  */
+type RelatedArticleForModel = {
+  slug: string;
+  title: string;
+  titleEn: string | null;
+  categoryName: string;
+  categoryNameEn: string;
+};
+
+const getRelatedArticlesForModelCached = unstable_cache(
+  async (spec: ArticleMatchSpec): Promise<RelatedArticleForModel[]> => {
+    const rows = await prisma.article.findMany({
+      where: {
+        ...PUBLISHED,
+        OR: [
+          ...(spec.categories.length > 0
+            ? [{ category: { slug: { in: spec.categories } } }]
+            : []),
+          ...(spec.tags.length > 0
+            ? [{ tags: { some: { tag: { slug: { in: spec.tags } } } } }]
+            : []),
+        ],
+      },
+      select: {
+        slug: true,
+        title: true,
+        titleEn: true,
+        views: true,
+        category: { select: { slug: true, name: true, nameEn: true } },
+        tags: { select: { tag: { select: { slug: true } } } },
+      },
+    });
+    const bySlug = new Map(rows.map((r) => [r.slug, r]));
+    const candidates: RelatedCandidate[] = rows.map((r) => ({
+      slug: r.slug,
+      views: r.views,
+      categorySlug: r.category.slug,
+      tagSlugs: r.tags.map((t) => t.tag.slug),
+    }));
+    return pickRelated(candidates, spec).map((c) => {
+      const r = bySlug.get(c.slug);
+      return {
+        slug: c.slug,
+        title: r?.title ?? c.slug,
+        titleEn: r?.titleEn ?? null,
+        categoryName: r?.category.name ?? "",
+        categoryNameEn: r?.category.nameEn ?? "",
+      };
+    });
+  },
+  ["related-articles-for-model"],
+  { revalidate: 86400, tags: ["articles"] },
+);
+
 export const getRelatedArticlesForModel = cache(
-  async (
-    spec: ArticleMatchSpec,
-  ): Promise<
-    {
-      slug: string;
-      title: string;
-      titleEn: string | null;
-      categoryName: string;
-      categoryNameEn: string;
-    }[]
-  > => {
-    if (spec.categories.length === 0 && spec.tags.length === 0) return [];
+  async (spec: ArticleMatchSpec): Promise<RelatedArticleForModel[]> => {
+    const normalizedSpec: ArticleMatchSpec = {
+      categories: [...new Set(spec.categories)].sort(),
+      tags: [...new Set(spec.tags)].sort(),
+    };
+    if (
+      normalizedSpec.categories.length === 0 &&
+      normalizedSpec.tags.length === 0
+    ) {
+      return [];
+    }
     try {
-      const rows = await prisma.article.findMany({
-        where: {
-          ...PUBLISHED,
-          OR: [
-            ...(spec.categories.length > 0
-              ? [{ category: { slug: { in: spec.categories } } }]
-              : []),
-            ...(spec.tags.length > 0
-              ? [{ tags: { some: { tag: { slug: { in: spec.tags } } } } }]
-              : []),
-          ],
-        },
-        select: {
-          slug: true,
-          title: true,
-          titleEn: true,
-          views: true,
-          category: { select: { slug: true, name: true, nameEn: true } },
-          tags: { select: { tag: { select: { slug: true } } } },
-        },
-      });
-      const bySlug = new Map(rows.map((r) => [r.slug, r]));
-      const candidates: RelatedCandidate[] = rows.map((r) => ({
-        slug: r.slug,
-        views: r.views,
-        categorySlug: r.category.slug,
-        tagSlugs: r.tags.map((t) => t.tag.slug),
-      }));
-      return pickRelated(candidates, spec).map((c) => {
-        const r = bySlug.get(c.slug);
-        return {
-          slug: c.slug,
-          title: r?.title ?? c.slug,
-          titleEn: r?.titleEn ?? null,
-          categoryName: r?.category.name ?? "",
-          categoryNameEn: r?.category.nameEn ?? "",
-        };
-      });
+      return await getRelatedArticlesForModelCached(normalizedSpec);
     } catch (error) {
+      // Như trên: lỗi DB không được vào data-cache; chỉ kết quả thật mới
+      // được đệm 24 giờ và tag `articles` làm mới khi bài viết thay đổi.
       console.error("[getRelatedArticlesForModel] không truy vấn được:", error);
       return [];
     }
