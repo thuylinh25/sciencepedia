@@ -183,6 +183,7 @@ export default async function HomePage({
         <SectionHeading
           title={t("browseCategories")}
           subtitle={t("browseCategoriesSubtitle")}
+          href="/categories"
         />
         {/* Không thẻ nào ở đây được `priority` (Major #5d): mục này ở gần
             cuối trang, preload ảnh bìa của nó chỉ tranh tải với hero. */}
