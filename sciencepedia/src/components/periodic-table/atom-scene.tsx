@@ -9,6 +9,7 @@ import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 
 import type { ChemElement } from "@/lib/periodic-table/elements";
+import { ELECTRON_COLOR, NEUTRON_COLOR, PROTON_COLOR } from "./atom-colors";
 import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
 
 export type AtomMode = "bohr" | "quantum";
@@ -40,8 +41,8 @@ function Nucleus({ protons, neutrons }: { protons: number; neutrons: number }) {
     const radius = 0.34 * Math.cbrt(Math.max(total, 1)) + 0.15;
     const all = clusterPositions(total, radius);
     const cols: THREE.Color[] = [];
-    const protonColor = new THREE.Color("#f87171");
-    const neutronColor = new THREE.Color("#94a3b8");
+    const protonColor = new THREE.Color(PROTON_COLOR);
+    const neutronColor = new THREE.Color(NEUTRON_COLOR);
     // Xen kẽ proton/neutron theo tỉ lệ để hạt nhân trông trộn đều.
     const order: boolean[] = [];
     let p = protons;
@@ -115,13 +116,13 @@ function BohrShell({
     <group rotation={tilt}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius, 0.012, 8, 96]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={0.35} />
+        <meshBasicMaterial color={ELECTRON_COLOR} transparent opacity={0.35} />
       </mesh>
       <group ref={group}>
         {electrons.map((pos, i) => (
           <mesh key={i} position={pos}>
             <sphereGeometry args={[0.085, 10, 10]} />
-            <meshStandardMaterial color="#38bdf8" emissive="#0369a1" emissiveIntensity={0.7} />
+            <meshStandardMaterial color={ELECTRON_COLOR} emissive="#0369a1" emissiveIntensity={0.7} />
           </mesh>
         ))}
       </group>
@@ -166,7 +167,7 @@ function QuantumShell({
     <group ref={group}>
       <mesh scale={[1, 0.82, 1]}>
         <sphereGeometry args={[radius, 32, 32]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={0.05} depthWrite={false} />
+        <meshBasicMaterial color={ELECTRON_COLOR} transparent opacity={0.05} depthWrite={false} />
       </mesh>
       {points.map((pos, i) => (
         <mesh key={i} position={pos}>
@@ -226,7 +227,7 @@ export function AtomScene({
         <InvalidateOnRender />
         <ambientLight intensity={0.75} />
         <pointLight position={[6, 6, 6]} intensity={60} />
-        <pointLight position={[-6, -3, -4]} intensity={25} color="#38bdf8" />
+        <pointLight position={[-6, -3, -4]} intensity={25} color={ELECTRON_COLOR} />
         <Nucleus protons={protons} neutrons={neutrons} />
         {mode === "bohr"
           ? shells.map((count, i) => (
