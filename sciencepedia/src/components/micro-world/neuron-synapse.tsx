@@ -9,6 +9,8 @@
  * nhãn. Cảnh three.js nạp động (chunk riêng, ssr: false) trong
  * `synapse-scene.tsx`; toán mô phỏng ở `lib/synapse-sim.ts`.
  * Giảm chuyển động: đứng yên, xem bằng nút bước, camera nhảy thẳng.
+ * Giọng đọc gắn với nút Phát (Linh 2026-12-18: không nút đọc riêng):
+ * trang mở ở trạng thái chờ, bấm Phát chạy cả hình lẫn giọng.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -74,17 +76,17 @@ export function NeuronSynapse() {
   const stageRef = useRef(0);
   const lastInteractRef = useRef(0);
   const nonceRef = useRef(0);
-  // Đọc giải thích bằng giọng trình duyệt (speechSynthesis): chỉ bắt
-  // đầu sau khi người xem tự bấm Phát (cử chỉ người dùng), đọc câu
-  // dẫn ngắn của từng giai đoạn, sang giai đoạn mới thì cắt câu cũ
-  // để luôn khớp hình. Tắt tiếng bằng nút riêng.
-  const [narration, setNarration] = useState(true);
-  const narrationRef = useRef({ enabled: true, started: false, stage: -1 });
+  // Đọc giải thích bằng giọng trình duyệt (speechSynthesis), gắn
+  // thẳng vào vòng đời Phát/Tạm dừng — không nút đọc riêng (Linh
+  // 2026-12-18). Bấm Phát: đọc câu dẫn của giai đoạn hiện tại, sang
+  // giai đoạn mới cắt câu cũ để luôn khớp hình; Tạm dừng/kéo thanh/
+  // bước tay: cắt giọng. Phát lại đọc lại từ đầu giai đoạn hiện tại.
+  const narrationRef = useRef({ stage: -1 });
   const speakStage = useCallback(
     (stageIndex: number) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
       const n = narrationRef.current;
-      if (!n.enabled || !n.started) return;
+      if (!stateRef.current.playing) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(t(`narration${stageIndex + 1}`));
       utter.lang = locale === "vi" ? "vi-VN" : "en-US";
@@ -111,16 +113,13 @@ export function NeuronSynapse() {
     setCameraCommand({ position, target, nonce: nonceRef.current });
   }, []);
 
-  // Tự phát trừ khi người dùng bật giảm chuyển động. UI chỉ cập nhật
+  // Không tự phát: chờ người xem bấm Phát để hình và giọng cùng bắt
+  // đầu (giọng trình duyệt cũng cần cử chỉ người dùng). UI chỉ cập nhật
   // ~15 lần/giây (thanh kéo + thẻ giai đoạn), cảnh đọc progressRef
   // mỗi khung nên chuyển động vẫn mượt mà không re-render liên tục.
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReducedMotion(reduced);
-    if (!reduced) {
-      stateRef.current.playing = true;
-      setPlaying(true);
-    }
     let raf = 0;
     let last = performance.now();
     let lastUi = 0;
@@ -154,7 +153,7 @@ export function NeuronSynapse() {
   }, [flyTo, speakStage]);
 
   const seek = useCallback(
-    (value: number, pause = true, frameStage = false, readStage = false) => {
+    (value: number, pause = true, frameStage = false) => {
       stateRef.current.progress = value;
       progressRef.current = value;
       stageRef.current = stageOf(value);
@@ -163,41 +162,26 @@ export function NeuronSynapse() {
         setPlaying(false);
       }
       setProgress(value);
-      // Kéo thanh/bấm thẻ: cắt câu đang đọc; chỉ đọc giai đoạn mới
-      // khi người xem chủ động bấm bước/thẻ (readStage).
+      // Kéo thanh/bước tay: cắt câu đang đọc, không tự đọc giai đoạn
+      // mới — giọng chỉ đi cùng trạng thái Phát.
       stopNarration();
-      if (readStage) {
-        narrationRef.current.started = true;
-        speakStage(stageOf(value));
-      }
       if (frameStage) {
         const cam = STAGE_CAMERAS[stageOf(value)];
         flyTo(cam.position, cam.target);
       }
     },
-    [flyTo, speakStage, stopNarration],
+    [flyTo, stopNarration],
   );
 
   const togglePlay = () => {
     const next = !stateRef.current.playing;
     stateRef.current.playing = next;
     setPlaying(next);
-    narrationRef.current.started = true;
     if (next) speakStage(stageOf(stateRef.current.progress));
     else stopNarration();
   };
-  const toggleNarration = () => {
-    const next = !narration;
-    setNarration(next);
-    narrationRef.current.enabled = next;
-    if (!next) stopNarration();
-    else if (stateRef.current.playing) {
-      narrationRef.current.started = true;
-      speakStage(stageOf(stateRef.current.progress));
-    }
-  };
   const nextStep = () =>
-    seek(((Math.floor(progress * 5) + 1) % 5) / 5 + 0.001, true, true, true);
+    seek(((Math.floor(progress * 5) + 1) % 5) / 5 + 0.001, true, true);
   const chooseSpeed = (value: number) => {
     stateRef.current.speed = value;
     setSpeed(value);
@@ -232,7 +216,7 @@ export function NeuronSynapse() {
       >
         {/* Sân khấu 3D: cao theo viewport, không tràn ngang mobile. */}
         <div
-          className="relative h-[min(68svh,560px)] min-h-[380px] w-full touch-none"
+          className="relative h-[min(72svh,600px)] min-h-[380px] w-full touch-none"
           role="img"
           aria-label={t("svgLabel")}
         >
@@ -325,10 +309,14 @@ export function NeuronSynapse() {
         )}
       </div>
 
-      <p className="mt-2.5 text-sm text-[#8b96b8]">{t("hint")}</p>
-
-      {/* Chip chọn cấu trúc — đường vào bằng bàn phím/chạm thay cho bấm 3D. */}
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("hint")}>
+      {/* Chọn cấu trúc bằng bàn phím: ẩn khỏi giao diện thường
+          (Linh 2026-12-18 bỏ hàng chip), chỉ hiện khi focus bằng
+          phím Tab để người dùng bàn phím vẫn mở được giải thích. */}
+      <div
+        className="sr-only focus-within:not-sr-only focus-within:mt-3 focus-within:flex focus-within:flex-wrap focus-within:gap-2"
+        role="group"
+        aria-label={t("title")}
+      >
         {STRUCTURES.map((s) => (
           <button
             key={s}
@@ -354,18 +342,6 @@ export function NeuronSynapse() {
           className="min-h-11 rounded-full border border-[#f5c518] bg-[#f5c518] px-[18px] py-2.5 text-sm font-bold text-[#141414]"
         >
           {playing ? `⏸ ${t("pause")}` : `▶ ${t("play")}`}
-        </button>
-        <button
-          type="button"
-          onClick={toggleNarration}
-          aria-pressed={narration}
-          className={`min-h-11 rounded-full border px-[18px] py-2.5 text-sm ${
-            narration
-              ? "border-[#ffd94d] bg-[#2c3d78] text-white"
-              : "border-[#2c3d78] bg-[#16224a] text-[#c6cfe6]"
-          }`}
-        >
-          {narration ? "🔊" : "🔇"} {t("narrationToggle")}
         </button>
         <button
           type="button"
@@ -400,9 +376,6 @@ export function NeuronSynapse() {
         ))}
       </div>
 
-      <p className="mt-4 border-t border-[#1e2a4d] pt-3 text-panel leading-relaxed text-[#8b96b8]">
-        {t("note")}
-      </p>
     </section>
   );
 }
