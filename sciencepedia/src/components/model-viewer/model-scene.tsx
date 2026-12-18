@@ -15,6 +15,21 @@ import * as THREE from "three";
 
 import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
 import {
+  particleCount,
+  resolveAccent,
+  resolveEnvIntensity,
+  resolveMotion,
+  type ModelPresentation,
+} from "./presentation";
+import {
+  AmbientParticles,
+  applyRendererGrade,
+  GentleMotion,
+  LightingRig,
+  MicroBackdrop,
+  SceneEnvironment,
+} from "./scene-kit";
+import {
   PartModel,
   type GroupBounds,
   type PartBoundsMap,
@@ -251,6 +266,7 @@ export function ModelScene({
   activeMarkerPartIds,
   partOpacity,
   selectablePartIds,
+  presentation,
 }: {
   url: string;
   partIds: string[];
@@ -270,6 +286,10 @@ export function ModelScene({
   partOpacity?: Record<string, number>;
   /** Phần bấm chọn được lúc này — chuyển xuống PartModel. */
   selectablePartIds?: string[];
+  /** Trình bày theo nhóm mô hình (chuyển động thở/Brown, màu accent,
+   *  cường độ môi trường) — mọi trường tuỳ chọn, mặc định an toàn;
+   *  xem `presentation.ts` để nhóm registry khai cho phân tử/vi sinh. */
+  presentation?: ModelPresentation;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const lowPower = useLowPower();
@@ -282,6 +302,7 @@ export function ModelScene({
       <Canvas
         ref={sceneLoop.ref}
         frameloop={sceneLoop.frameloop}
+        resize={{ offsetSize: true }}
         camera={{
           position: framing.camera.position,
           fov: framing.camera.fov,
@@ -290,37 +311,43 @@ export function ModelScene({
         }}
         dpr={detailDpr(lowPower)}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
-          // ACES mặc định R3F; phơi sáng 1,12 như Hệ Mặt Trời/Ngân Hà
-          // để vùng sáng trung không bị nén xám (đợt nét 2026-12-17).
-          gl.toneMappingExposure = 1.12;
-        }}
+        onCreated={({ gl }) => applyRendererGrade(gl)}
         onPointerMissed={() => onSelect(null)}
       >
         <color attach="background" args={["#030817"]} />
-        <ambientLight intensity={0.85} />
-        <directionalLight position={[4, 7, 3]} intensity={2.2} />
-        <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+        <MicroBackdrop accent={resolveAccent(presentation)} />
+        <SceneEnvironment intensity={resolveEnvIntensity(presentation)} />
+        <LightingRig />
+        <AmbientParticles count={particleCount("detail", lowPower)} />
         <Suspense fallback={null}>
-          <PartModel
-            url={url}
-            partIds={partIds}
-            accentById={accentById}
-            selected={selected}
-            onSelect={onSelect}
-            onBounds={setBounds}
-            modelRotationY={modelRotationY}
-            surfaceMarkers={surfaceMarkers}
-            activeMarkerPartIds={activeMarkerPartIds}
-            partOpacity={partOpacity}
-            selectablePartIds={selectablePartIds}
-          />
+          <GentleMotion
+            kind={resolveMotion(presentation)}
+            active={autoRotate && !selected}
+          >
+            <PartModel
+              url={url}
+              partIds={partIds}
+              accentById={accentById}
+              selected={selected}
+              onSelect={onSelect}
+              onBounds={setBounds}
+              modelRotationY={modelRotationY}
+              surfaceMarkers={surfaceMarkers}
+              activeMarkerPartIds={activeMarkerPartIds}
+              partOpacity={partOpacity}
+              selectablePartIds={selectablePartIds}
+            />
+          </GentleMotion>
         </Suspense>
         <OrbitControls
           ref={controls}
           makeDefault
           enableDamping
           dampingFactor={0.08}
+          rotateSpeed={0.85}
+          zoomSpeed={0.9}
+          panSpeed={0.8}
+          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
           minDistance={framing.controls.minDistance}
           maxDistance={framing.controls.maxDistance}
           target={framing.controls.target}

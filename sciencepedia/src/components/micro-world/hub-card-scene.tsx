@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
@@ -12,6 +12,13 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { pointsOrbitFitDistance } from "@/lib/camera-fit";
+import { enhanceModelMaterials } from "@/components/model-viewer/material-enhance";
+import { particleCount } from "@/components/model-viewer/presentation";
+import {
+  AmbientParticles,
+  applyRendererGrade,
+  LightingRig,
+} from "@/components/model-viewer/scene-kit";
 
 /** Hướng nhìn nhà: khớp góc đã dùng render ảnh thẻ của các mô hình. */
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
@@ -37,6 +44,25 @@ function CardModel({
   const interacting = useRef(false);
   const framed = useRef(false);
   const readyFrames = useRef(0);
+  // Clone cây mô hình + nâng cấp vật liệu dùng chung như trang chi
+  // tiết (thẻ và trang cùng diện mạo): KHÔNG sửa gltf.scene trong
+  // cache loader — sửa trực tiếp sẽ rò sang trang chi tiết dùng
+  // chung cache. Anisotropy kẹp 4 ở cỡ thẻ; vật liệu clone dispose
+  // khi thẻ gỡ cảnh (cuộn khỏi hub), geometry/texture giữ cache.
+  const maxAnisotropy = useThree((s) =>
+    Math.min(4, s.gl.capabilities.getMaxAnisotropy()),
+  );
+  const { model, ownedMaterials } = useMemo(() => {
+    const model = gltf.scene.clone(true);
+    const ownedMaterials = enhanceModelMaterials(model, maxAnisotropy);
+    return { model, ownedMaterials };
+  }, [gltf, maxAnisotropy]);
+  useEffect(
+    () => () => {
+      for (const mat of ownedMaterials) mat.dispose();
+    },
+    [ownedMaterials],
+  );
 
   // Khớp khung theo kích thước THẬT đo từ hình học, cùng hệ số với
   // khung nhà của trang mô hình (2,05 / thuôn dài 3,1 — xem dna-scene).
@@ -46,7 +72,7 @@ function CardModel({
   useEffect(() => {
     if (framed.current) return;
     framed.current = true;
-    const box = new THREE.Box3().setFromObject(gltf.scene);
+    const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const radius = size.length() / 2;
@@ -58,9 +84,9 @@ function CardModel({
     // khuyết 2026-12-18): đo thêm hình chiếu thật của đám điểm đỉnh
     // trên vòng xoay Y của thẻ và chỉ lùi camera khi mô hình thật sự
     // tràn khung, mô hình vừa khung giữ nguyên cỡ khớp ảnh tĩnh.
-    gltf.scene.updateWorldMatrix(true, true);
+    model.updateWorldMatrix(true, true);
     const meshes: THREE.Mesh[] = [];
-    gltf.scene.traverse((o) => {
+    model.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
     });
     let total = 0;
@@ -102,7 +128,7 @@ function CardModel({
     // ngay lúc này là lớp 3D bắt đầu hiện trong lúc camera vừa nhảy.
     // useFrame dưới đây chờ hai khung đã vẽ ở khung khớp rồi mới báo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gltf]);
+  }, [model]);
 
   useFrame((_, delta) => {
     if (group.current && !interacting.current) {
@@ -116,9 +142,24 @@ function CardModel({
 
   return (
     <group ref={group} rotation={[0, initialRotationY ?? 0, 0]}>
-      <primitive object={gltf.scene} />
+      <primitive object={model} />
     </group>
   );
+}
+
+/**
+ * Thẻ hub không được nuốt cuộn trang trên cảm ứng: OrbitControls đặt
+ * `touch-action: none` lên canvas ngay khi dựng kể cả khi `enabled`
+ * tắt, nên vùng thẻ chặn cuộn dọc trên điện thoại. Guard chạy sau
+ * OrbitControls (đặt cuối trong Canvas) trả `pan-y` khi không tương
+ * tác bằng chuột — chạm thẻ vẫn mở trang, cuộn trang đi qua thẻ.
+ */
+function TouchActionGuard({ interactive }: { interactive: boolean }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    gl.domElement.style.touchAction = interactive ? "none" : "pan-y";
+  }, [gl, interactive]);
+  return null;
 }
 
 /**
@@ -153,10 +194,17 @@ export function HubCardScene({
         gl={{ antialias: true, alpha: true }}
         ref={sceneLoop.ref}
         frameloop={sceneLoop.frameloop}
+        onCreated={({ gl }) => applyRendererGrade(gl)}
       >
-        <ambientLight intensity={0.85} />
-        <directionalLight position={[4, 7, 3]} intensity={2.2} />
-        <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+        {/* Cùng rig đèn + hạt với trang chi tiết; bỏ môi trường PMREM
+            và cầu nền ở thẻ (nhiều canvas cùng sống — nền là gradient
+            CSS ở hub-card-3d, hạt 72 điểm/1 draw call, máy yếu tắt). */}
+        <LightingRig />
+        <AmbientParticles
+          count={particleCount("card", lowPower)}
+          size={0.11}
+          opacity={0.42}
+        />
         <Suspense fallback={null}>
           <CardModel url={url} initialRotationY={initialRotationY} onReady={onReady} />
         </Suspense>
@@ -164,10 +212,12 @@ export function HubCardScene({
           makeDefault
           enableDamping
           dampingFactor={0.08}
+          rotateSpeed={0.85}
           enablePan={false}
           enableZoom={false}
           enabled={interactive}
         />
+        <TouchActionGuard interactive={interactive} />
       </Canvas>
     </SceneErrorBoundary>
   );

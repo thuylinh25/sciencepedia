@@ -156,6 +156,17 @@ export function ModelStageFrame({
         )}
       >
         {children}
+        {/* Vignette CSS phủ cảnh (0 draw call): tối dần về mép để mắt
+            neo vào mô hình ở tâm, chrome kính nổi rõ hơn trên nền.
+            Không bắt sự kiện — kéo xoay/chạm xuyên qua như thường. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(115% 90% at 50% 42%, transparent 55%, rgba(2,6,20,0.5) 100%)",
+          }}
+        />
       </div>
 
       {/* Chip tiêu đề góc trên-trái: đường về hub + tên mô hình + chip

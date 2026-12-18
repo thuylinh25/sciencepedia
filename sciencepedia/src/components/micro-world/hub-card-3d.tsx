@@ -92,6 +92,13 @@ export function HubCard3D({
         "absolute inset-0 bg-stage-deep transition-opacity duration-300 motion-reduce:transition-none",
         ready ? "opacity-100" : "pointer-events-none opacity-0",
       )}
+      // Nền gradient sâu + vignette bằng CSS (0 draw call ở thẻ —
+      // canvas alpha trong suốt cho gradient xuyên qua, cùng tông
+      // backdrop cầu của trang chi tiết).
+      style={{
+        background:
+          "radial-gradient(120% 90% at 50% 38%, #0d1b3d 0%, #071228 52%, #030817 100%)",
+      }}
       onPointerDown={(e) => {
         dragged.current = false;
         dragStart.current = { x: e.clientX, y: e.clientY };
