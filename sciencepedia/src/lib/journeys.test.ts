@@ -119,12 +119,27 @@ const EXPECTED_NEXT: Record<string, string[]> = {
   ],
   "cell-nucleus": [
     "dna",
-    "mitochondrion",
+    "endoplasmic-reticulum",
     "golgi-apparatus"
   ],
   "golgi-apparatus": [
+    "lysosome",
     "cell-nucleus",
-    "mitochondrion",
+    "animal-cell"
+  ],
+  "ribosome-80s": [
+    "endoplasmic-reticulum",
+    "ribosome",
+    "dna"
+  ],
+  "endoplasmic-reticulum": [
+    "golgi-apparatus",
+    "ribosome-80s",
+    "cell-nucleus"
+  ],
+  "lysosome": [
+    "golgi-apparatus",
+    "macrophage",
     "animal-cell"
   ],
   "dna": [

@@ -82,8 +82,14 @@ test("tìm 'tế bào' / 'te bao' thấy mô hình tế bào, khớp tên đứn
 test("tìm 'DNA' và 'ribosome' ra đúng mô hình", () => {
   const candidates = microModelDestinations();
   assert.equal(matchDestinations("DNA", candidates)[0]?.href, "/micro-world/dna");
+  // Hai ribosome: 80S nhân thực (bào quan) đứng trước 70S vi khuẩn (phân tử)
+  // trong thứ tự hub nên thắng khi tìm chung "ribosome"; ghi rõ 70S thì ra 70S.
   assert.equal(
     matchDestinations("ribosome", candidates)[0]?.href,
+    "/micro-world/ribosome-80s",
+  );
+  assert.equal(
+    matchDestinations("ribosome 70s", candidates)[0]?.href,
     "/micro-world/ribosome",
   );
 });

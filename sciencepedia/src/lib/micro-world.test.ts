@@ -89,7 +89,7 @@ test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
   }
 });
 
-test("P2-4: 31/50 mô hình khai khớp, 19 mô hình cố ý chưa khai", () => {
+test("P2-4: 31/53 mô hình khai khớp, 22 mô hình cố ý chưa khai", () => {
   const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
     (model) => model.id,
   );
@@ -103,21 +103,24 @@ test("P2-4: 31/50 mô hình khai khớp, 19 mô hình cố ý chưa khai", () =>
     "chlorophyll-a",
     "chloroplast",
     "cyanobacterium",
+    "endoplasmic-reticulum",
     "endothelial-cell",
     "goblet-cell",
     "golgi-apparatus",
     "guard-cells",
     "insulin",
+    "lysosome",
     "mitochondrion",
     "osteoblast",
     "osteocyte",
     "plant-cell",
     "platelet",
     "pollen-grain",
+    "ribosome-80s",
     "root-hair-cell",
     "xylem-vessel",
   ]);
-  assert.equal(MICRO_MODELS.length, 50);
+  assert.equal(MICRO_MODELS.length, 53);
 });
 
 test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {

@@ -969,6 +969,133 @@ def osteoblast():
     return scene
 
 
+def ribosome():
+    scene = trimesh.Scene()
+    # Tiểu đơn vị lớn: khối trên, hơi lệch, có gờ trung tâm
+    large = trimesh.util.concatenate([
+        sphere(1.0, center=(0, 1.35, 0), scale=(2.9, 1.7, 2.45), subdiv=4),
+        sphere(1.0, center=(-1.9, 0.55, 0.5), scale=(1.15, 1.25, 1.3), subdiv=3),
+        sphere(1.0, center=(2.0, 0.7, -0.4), scale=(1.05, 1.15, 1.2), subdiv=3),
+    ])
+    large.visual.material = mat((0.50, 0.30, 0.85, 0.78), 0.5)
+    scene.add_geometry(large, node_name="large-subunit")
+    # Tiểu đơn vị nhỏ: khối dưới dẹt hơn, mRNA luồn qua khe giữa hai đơn vị
+    small = trimesh.util.concatenate([
+        sphere(1.0, center=(0.1, -1.7, 0), scale=(2.45, 1.2, 2.1), subdiv=4),
+        sphere(1.0, center=(-1.7, -1.0, -0.4), scale=(0.95, 0.95, 1.05), subdiv=3),
+    ])
+    small.visual.material = mat((0.30, 0.50, 0.95, 0.82), 0.5)
+    scene.add_geometry(small, node_name="small-subunit")
+    # mRNA: sợi uốn qua khe, hai đầu thò ra ngoài
+    mrna_pts = [(-4.0, -0.75, 0.9), (-2.6, -0.45, 0.45), (-1.2, -0.35, 0.15),
+                (0.2, -0.4, 0.0), (1.6, -0.35, -0.2), (2.8, -0.55, -0.55),
+                (4.0, -0.95, -0.95)]
+    mrna = tube(mrna_pts, 0.13, sections=10)
+    mrna.visual.material = mat((0.95, 0.42, 0.08, 1.0), 0.4)
+    scene.add_geometry(mrna, node_name="mrna")
+    # tRNA: ba phân tử hình chữ L đứng trong khe, đầu mang amino acid
+    trnas = []
+    for x, tilt in [(-1.15, -0.18), (0.05, 0.0), (1.25, 0.18)]:
+        stem = tube([(x, -0.35, 0.95), (x + tilt, 0.75, 0.95),
+                     (x + tilt * 2.2, 1.55, 1.0)], [0.17, 0.15, 0.13], sections=10)
+        arm = tube([(x + tilt, 0.75, 0.95), (x + tilt + 0.55, 1.05, 1.25)],
+                   [0.13, 0.11], sections=10)
+        bead = sphere(0.24, center=(x + tilt * 2.2, 1.72, 1.0), subdiv=2)
+        trnas += [stem, arm, bead]
+    trna_mesh = trimesh.util.concatenate(trnas)
+    trna_mesh.visual.material = mat((0.20, 0.80, 0.65, 1.0), 0.45)
+    scene.add_geometry(trna_mesh, node_name="trna")
+    # Đường hầm thoát: ống xuyên tiểu đơn vị lớn + chuỗi protein mới sinh thò ra
+    tunnel = tube([(0.1, 1.5, -0.2), (0.55, 2.6, -0.55), (1.0, 3.45, -0.85)],
+                  [0.34, 0.36, 0.38], sections=14)
+    chain_pts = [(0.1, 1.45, -0.2), (0.55, 2.6, -0.55), (1.05, 3.6, -0.9),
+                 (1.75, 3.95, -0.7), (2.45, 3.8, -0.15), (2.9, 3.25, 0.35)]
+    chain = tube(chain_pts, 0.15, sections=10)
+    beads = [sphere(0.21, center=p, subdiv=2) for p in chain_pts[2:]]
+    exit_mesh = trimesh.util.concatenate([tunnel, chain] + beads)
+    exit_mesh.visual.material = mat((0.98, 0.80, 0.30, 1.0), 0.4)
+    scene.add_geometry(exit_mesh, node_name="exit-tunnel")
+    return scene
+
+
+def endoplasmic_reticulum():
+    scene = trimesh.Scene()
+    rng = np.random.default_rng(20261218)
+    # Lưới nội chất hạt: các túi dẹt xếp lớp quanh nhân, mặt ngoài gắn ribosome
+    sheets, lumens, dots = [], [], []
+    for i, (y, rx, rz) in enumerate([(-1.9, 3.5, 2.5), (-0.95, 3.75, 2.65),
+                                     (0.0, 3.85, 2.7), (0.95, 3.6, 2.55)]):
+        sheets.append(sphere(1.0, center=(-0.55, y, 0), scale=(rx, 0.34, rz), subdiv=3))
+        lumens.append(sphere(1.0, center=(-0.55, y, 0),
+                             scale=(rx * 0.94, 0.17, rz * 0.94), subdiv=3))
+        for _ in range(46):
+            ang = rng.uniform(0, 2 * math.pi)
+            rr = math.sqrt(rng.uniform(0.25, 1.0))
+            x = -0.55 + rx * rr * math.cos(ang)
+            z = rz * rr * math.sin(ang)
+            side = 1 if rng.uniform() < 0.5 else -1
+            dots.append(sphere(rng.uniform(0.11, 0.16),
+                               center=(x, y + side * 0.42, z), subdiv=1))
+    rough = trimesh.util.concatenate(sheets)
+    rough.visual.material = mat((0.15, 0.42, 0.85, 0.92), 0.5)
+    scene.add_geometry(rough, node_name="rough-er")
+    lumen = trimesh.util.concatenate(lumens)
+    lumen.visual.material = mat((0.35, 0.65, 0.95, 0.45), 0.55)
+    scene.add_geometry(lumen, node_name="lumen")
+    ribo = trimesh.util.concatenate(dots)
+    ribo.visual.material = mat((0.55, 0.35, 0.85, 1.0), 0.5)
+    scene.add_geometry(ribo, node_name="attached-ribosomes")
+    # Lưới nội chất trơn: mạng ống uốn ở phía bên, không ribosome
+    tubules = []
+    for k in range(7):
+        y0 = -2.3 + k * 0.72
+        pts = [(2.2, y0, -1.2 + 0.35 * k), (3.1, y0 + 0.35, -0.7 + 0.3 * k),
+               (3.75, y0 - 0.15, 0.15 + 0.22 * k), (3.3, y0 + 0.5, 0.95 + 0.15 * k)]
+        tubules.append(tube(pts, 0.26, sections=12, joints=False))
+    smooth = trimesh.util.concatenate(tubules)
+    smooth.visual.material = mat((0.25, 0.75, 0.70, 0.9), 0.5)
+    scene.add_geometry(smooth, node_name="smooth-er")
+    # Màng nhân: nửa cầu phía trái nối liền với lưới hạt
+    envelope = sphere(2.55, center=(-2.2, 0, 0), subdiv=4)
+    envelope = cut(envelope, lambda c: c[:, 0] < -1.35)
+    envelope.visual.material = mat((0.55, 0.40, 0.90, 0.35), 0.5, double=True)
+    scene.add_geometry(envelope, node_name="nuclear-envelope")
+    return scene
+
+
+def lysosome():
+    scene = trimesh.Scene()
+    rng = np.random.default_rng(20261218)
+    # Bên trong axit: lõi trong mờ màu ấm
+    interior = sphere(3.45, subdiv=3)
+    interior.visual.material = mat((0.98, 0.55, 0.20, 0.22), 0.6)
+    scene.add_geometry(interior, node_name="acidic-interior")
+    # Màng đơn bao ngoài, trong mờ để thấy enzyme
+    membrane = sphere(3.85, subdiv=3)
+    membrane.visual.material = mat((0.90, 0.35, 0.45, 0.22), 0.45)
+    scene.add_geometry(membrane, node_name="membrane")
+    # Enzyme thủy phân axit: hạt đặc rải trong lòng
+    enzymes = []
+    for _ in range(130):
+        v = rng.normal(size=3)
+        v = v / np.linalg.norm(v) * 3.1 * (rng.uniform(0, 1) ** (1 / 3))
+        enzymes.append(sphere(rng.uniform(0.17, 0.30), center=tuple(v), subdiv=1))
+    enzyme_mesh = trimesh.util.concatenate(enzymes)
+    enzyme_mesh.visual.material = mat((0.80, 0.15, 0.45, 1.0), 0.45)
+    scene.add_geometry(enzyme_mesh, node_name="acid-hydrolases")
+    # Bơm proton trên màng: núm nhỏ hướng ra ngoài, giữ pH ~4,5-5
+    pumps = []
+    for _ in range(42):
+        v = rng.normal(size=3)
+        v = v / np.linalg.norm(v)
+        pumps.append(sphere(0.20, center=tuple(3.85 * v), subdiv=2))
+        pumps.append(sphere(0.13, center=tuple(4.12 * v), subdiv=2))
+    pump_mesh = trimesh.util.concatenate(pumps)
+    pump_mesh.visual.material = mat((0.98, 0.80, 0.30, 1.0), 0.4)
+    scene.add_geometry(pump_mesh, node_name="proton-pumps")
+    return scene
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/models"
     os.makedirs(out, exist_ok=True)
@@ -979,6 +1106,9 @@ def main():
         "mitochondrion": mitochondrion,
         "cell-nucleus": nucleus,
         "golgi-apparatus": golgi,
+        "ribosome-80s": ribosome,
+        "endoplasmic-reticulum": endoplasmic_reticulum,
+        "lysosome": lysosome,
         "guard-cells": guard_cells,
         "pollen-grain": pollen_grain,
         "xylem-vessel": xylem_vessel,

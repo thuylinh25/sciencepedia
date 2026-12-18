@@ -528,6 +528,54 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#34d399",
   },
   {
+    id: "ribosome-80s",
+    group: "organelles",
+    href: "/micro-world/ribosome-80s",
+    status: "live",
+    name: "Ribosome 80S",
+    nameEn: "Ribosome (80S)",
+    scale: "~25–30 nm",
+    scaleEn: "~25–30 nm",
+    blurb:
+      "Cỗ máy lắp ráp protein của tế bào nhân thực tách riêng để xem kỹ: hai tiểu đơn vị kẹp sợi mRNA, tRNA mang amino acid tới và chuỗi protein mới sinh luồn qua đường hầm thoát. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The eukaryotic protein assembly machine on its own: two subunits clamping an mRNA strand, tRNAs delivering amino acids and the growing chain threading out of the exit tunnel. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/ribosome-80s.jpg"),
+    color: "#8b5cf6",
+  },
+  {
+    id: "endoplasmic-reticulum",
+    group: "organelles",
+    href: "/micro-world/endoplasmic-reticulum",
+    status: "live",
+    name: "Lưới nội chất",
+    nameEn: "Endoplasmic Reticulum",
+    scale: "mạng lưới khắp tế bào",
+    scaleEn: "network throughout the cell",
+    blurb:
+      "Mạng màng nối nhân với Golgi: lưới hạt gắn ribosome tổng hợp protein, lưới trơn dạng ống làm lipid và giải độc, lòng lưới là nơi protein gấp cuộn. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The membrane network linking nucleus to Golgi: ribosome-studded rough ER making proteins, tubular smooth ER making lipids and detoxifying, and the lumen where proteins fold. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/endoplasmic-reticulum.jpg"),
+    color: "#38bdf8",
+  },
+  {
+    id: "lysosome",
+    group: "organelles",
+    href: "/micro-world/lysosome",
+    status: "live",
+    name: "Lysosome",
+    nameEn: "Lysosome",
+    scale: "~0,1–1,2 µm",
+    scaleEn: "~0.1–1.2 µm",
+    blurb:
+      "Dạ dày của tế bào tách riêng để xem kỹ: túi màng chứa enzyme thủy phân, lòng axit pH 4,5–5 được giữ bằng bơm proton, tiêu hoá mầm bệnh và bào quan hỏng. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The cell's stomach on its own: a membrane sac of hydrolytic enzymes, an acidic pH 4.5–5 interior maintained by proton pumps, digesting pathogens and worn-out organelles. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/lysosome.jpg"),
+    color: "#f43f5e",
+  },
+  {
     id: "dna",
     articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
@@ -977,12 +1025,20 @@ export const MICRO_GROUPS: MicroGroup[] = [
     name: "Bào quan",
     nameEn: "Organelles",
     description:
-      "Tế bào động vật nguyên vẹn, rồi các cỗ máy bên trong nó tách riêng để xem kỹ — ba mô hình sơ đồ do Sciencepedia tự dựng",
+      "Tế bào động vật nguyên vẹn, rồi các cỗ máy bên trong nó tách riêng để xem kỹ — sáu mô hình sơ đồ do Sciencepedia tự dựng",
     descriptionEn:
-      "The whole animal cell, then the machines inside it shown on their own — three schematic models built by Sciencepedia",
-    range: "~1–30 µm",
-    rangeEn: "~1–30 µm",
-    modelIds: ["animal-cell", "mitochondrion", "cell-nucleus", "golgi-apparatus"],
+      "The whole animal cell, then the machines inside it shown on their own — six schematic models built by Sciencepedia",
+    range: "~25 nm–30 µm",
+    rangeEn: "~25 nm–30 µm",
+    modelIds: [
+      "animal-cell",
+      "mitochondrion",
+      "cell-nucleus",
+      "golgi-apparatus",
+      "ribosome-80s",
+      "endoplasmic-reticulum",
+      "lysosome",
+    ],
   },
   {
     id: "blood-immunity",
@@ -1047,9 +1103,9 @@ export const MICRO_GROUPS: MicroGroup[] = [
     name: "Mô liên kết & biểu mô",
     nameEn: "Connective Tissue & Epithelium",
     description:
-      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — ba mô hình sơ đồ do Sciencepedia tự dựng",
+      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — sáu mô hình sơ đồ do Sciencepedia tự dựng",
     descriptionEn:
-      "Cells that store, support and line the body's surfaces — three schematic models built by Sciencepedia",
+      "Cells that store, support and line the body's surfaces — six schematic models built by Sciencepedia",
     range: "~20–100 µm",
     rangeEn: "~20–100 µm",
     modelIds: ["adipocyte", "goblet-cell", "endothelial-cell"],
