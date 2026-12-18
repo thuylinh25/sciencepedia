@@ -388,9 +388,13 @@ function Galaxy({
         />
       )}
 
+      {/* Mặt phẳng khoa học độc lập với công tắc Mặt Trời: tắt Mặt
+          Trời mà bật khoa học vẫn phải thấy mặt phẳng + biên độ. */}
+      {settings.scientific && <GalacticPlane />}
+
       {settings.showSun && sun && (
         <>
-          <SunOrbit phaseRef={sunPhase} scientific={settings.scientific} />
+          <SunOrbit phaseRef={sunPhase} />
           <SunMarker
             sprite={sprite}
             playing={settings.playing}
@@ -562,12 +566,9 @@ const ORBIT_WIDTH = 0.035;
  */
 function SunOrbit({
   phaseRef,
-  scientific,
 }: {
   /** Pha quỹ đạo dùng chung với chấm Mặt Trời và nhãn — xem Galaxy. */
   phaseRef: React.RefObject<number>;
-  /** Hiện thêm mặt phẳng thiên hà và hai mặt biên độ */
-  scientific: boolean;
 }) {
   const head = useRef<THREE.Group>(null);
   const trail = useRef<THREE.Group>(null);
@@ -697,8 +698,6 @@ function SunOrbit({
           <meshBasicMaterial color="#fff2cc" toneMapped={false} />
         </mesh>
       </group>
-
-      {scientific && <GalacticPlane />}
     </group>
   );
 }
@@ -713,27 +712,66 @@ const TRAIL_SPAN = 0.16;
  * Mặt phẳng thiên hà và hai mặt biên độ — chỉ hiện ở chế độ khoa học.
  *
  * Không có một mặt phẳng để so, đường xoắn chỉ là một đường cong đẹp; người
- * xem không có gì để biết nó đang dao động QUANH cái gì. Ba vòng tròn mảnh
- * đồng tâm ở ba độ cao làm đúng việc đó, rẻ hơn nhiều so với một mặt phẳng
- * trong suốt phủ kín đĩa.
+ * xem không có gì để biết nó đang dao động QUANH cái gì. Đĩa trong suốt + lưới vòng/nan xanh và hai vòng biên độ hồng đủ đậm để
+ * bật/tắt khác rõ ngay trên sân khấu.
  */
 function GalacticPlane() {
   const radii = useMemo(
     () => [0.45, 0.7, 1, 1.25].map((k) => SUN_RADIUS_UNITS * k),
     [],
   );
+  const spokes = useMemo(
+    () => Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2),
+    [],
+  );
+  const outer = SUN_RADIUS_UNITS * 1.25;
 
   return (
     <group>
+      {/* Đĩa mặt phẳng trong suốt: bật khoa học là thấy ngay một mặt
+          phẳng xanh phủ đĩa sao, không còn vòng mảnh chìm trong sao
+          (Linh 2026-12-18: bật/tắt trông như nhau). */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[outer, 96]} />
+        <meshBasicMaterial
+          color="#38bdf8"
+          transparent
+          opacity={0.07}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
       {radii.map((radius) => (
         <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[radius - 0.006, radius + 0.006, 160]} />
+          <ringGeometry args={[radius - 0.02, radius + 0.02, 160]} />
           <meshBasicMaterial
             color="#7dd3fc"
             transparent
-            opacity={radius === SUN_RADIUS_UNITS ? 0.35 : 0.12}
+            opacity={radius === SUN_RADIUS_UNITS ? 0.85 : 0.4}
             side={THREE.DoubleSide}
             depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+      {/* Nan lưới hướng tâm: đọc được mặt phẳng cả khi nhìn ngang */}
+      {spokes.map((angle) => (
+        <mesh
+          key={angle}
+          position={[
+            Math.cos(angle) * (outer / 2),
+            0,
+            Math.sin(angle) * (outer / 2),
+          ]}
+          rotation={[0, -angle, Math.PI / 2]}
+        >
+          <cylinderGeometry args={[0.012, 0.012, outer, 6]} />
+          <meshBasicMaterial
+            color="#7dd3fc"
+            transparent
+            opacity={0.35}
+            depthWrite={false}
+            toneMapped={false}
           />
         </mesh>
       ))}
@@ -742,14 +780,37 @@ function GalacticPlane() {
       {[SUN_VERTICAL_UNITS, -SUN_VERTICAL_UNITS].map((y) => (
         <mesh key={y} position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry
-            args={[SUN_RADIUS_UNITS - 0.004, SUN_RADIUS_UNITS + 0.004, 160]}
+            args={[SUN_RADIUS_UNITS - 0.025, SUN_RADIUS_UNITS + 0.025, 160]}
           />
           <meshBasicMaterial
             color="#f9a8d4"
             transparent
-            opacity={0.3}
+            opacity={0.8}
             side={THREE.DoubleSide}
             depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+      {/* Trụ đứng nối hai mặt biên độ ở bán kính Mặt Trời */}
+      {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((angle) => (
+        <mesh
+          key={angle}
+          position={[
+            Math.cos(angle) * SUN_RADIUS_UNITS,
+            0,
+            Math.sin(angle) * SUN_RADIUS_UNITS,
+          ]}
+        >
+          <cylinderGeometry
+            args={[0.014, 0.014, SUN_VERTICAL_UNITS * 2, 6]}
+          />
+          <meshBasicMaterial
+            color="#f9a8d4"
+            transparent
+            opacity={0.55}
+            depthWrite={false}
+            toneMapped={false}
           />
         </mesh>
       ))}

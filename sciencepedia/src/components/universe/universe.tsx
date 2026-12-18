@@ -285,29 +285,28 @@ export function Universe() {
             </ContextLostGuard>
           )}
 
-          {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
-            sân khấu (H1 thật là sr-only ở page), dòng hướng dẫn theo
-            loại con trỏ và ẩn dưới sm như mẫu Hệ Mặt Trời. Chip KHÔNG
-            mang `data-chrome` và mang luôn dòng "Dữ liệu giả lập":
-            nhãn trung thực phải còn nhìn thấy cả khi ẩn giao diện và
-            cả trên điện thoại (trước đây nó nằm trong thẻ mô hình bị
-            ẩn dưới md và mờ theo chrome). */}
+          {/* Chip tiêu đề góc trên-trái: chỉ còn tên trang (Linh
+              2026-12-18 bỏ dòng hướng dẫn kéo/xoay và dòng vàng mô
+              hình minh hoạ dưới tiêu đề, như Ngân Hà; ghi chú đầy đủ
+              vẫn ở cuối trang, nhãn giả lập vẫn ở thẻ chú giải). */}
           <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
-            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
-              {t("subtitle")}
-            </p>
-            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
-              {t("subtitleTouch")}
-            </p>
-            {/* TOOL-19: dòng ngắn cạnh sân khấu trỏ tới disclaimer đầy
-                đủ cuối trang; kindSimulated vẫn ở thẻ chú giải. */}
-            <p className="mt-1 text-xs font-medium text-amber-300">
-              {t("disclaimerShort")}
-            </p>
           </div>
+
+          {/* Chú thích chế độ khoa học ngay trên sân khấu (như Ngân
+              Hà): bật là thấy lưới khoảng rỗng, chú thích gọi tên. */}
+          {settings.scientific && (
+            <div
+              data-chrome
+              className="pointer-events-none absolute bottom-24 left-3 z-10 max-w-[16rem] rounded-2xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-glass-xl sm:bottom-28 sm:left-4"
+            >
+              <p className="font-semibold text-violet-300">
+                {t("scientificLegendVoid")}
+              </p>
+            </div>
+          )}
 
           {/* Chọn mốc vũ trụ bằng bàn phím (audit P2-6): mốc trước đây
               chỉ bấm được trên canvas. Bảng listbox hiện khi Tab tới —
@@ -340,7 +339,7 @@ export function Universe() {
           {!journey.active && (
           <div
             data-chrome
-            className="pointer-events-none absolute top-[8.5rem] left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-glass-xl md:block"
+            className="pointer-events-none absolute top-[4.75rem] left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-glass-xl md:block"
           >
             <h2 className="font-display text-sm font-bold text-white">
               {t("modelName")}

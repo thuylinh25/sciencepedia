@@ -122,8 +122,6 @@ test("TOOL-18/19: khóa hint + disclaimer ngắn đủ cả VI lẫn EN", () => 
     for (const [ns, key] of [
       ["sky", "dragHint"],
       ["sky", "dragHintTouch"],
-      ["galaxy", "disclaimerShort"],
-      ["universe", "disclaimerShort"],
       ["admin", "color"],
     ] as const) {
       assert.ok(

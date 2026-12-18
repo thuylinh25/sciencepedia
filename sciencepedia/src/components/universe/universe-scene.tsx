@@ -544,13 +544,25 @@ function Voids({
             cosmicVoid.centre.z,
           ]}
         >
+          {/* Lưới + vỏ mờ đủ đậm để bật khoa học khác rõ ngay
+              (trước opacity 0,13 xám chìm trong sợi sao). */}
           <mesh>
-            <sphereGeometry args={[cosmicVoid.radius, 14, 10]} />
+            <sphereGeometry args={[cosmicVoid.radius, 24, 16]} />
             <meshBasicMaterial
-              color="#64748b"
+              color="#a78bfa"
               wireframe
               transparent
-              opacity={0.13}
+              opacity={0.38}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+          <mesh>
+            <sphereGeometry args={[cosmicVoid.radius, 32, 24]} />
+            <meshBasicMaterial
+              color="#8b5cf6"
+              transparent
+              opacity={0.05}
               depthWrite={false}
             />
           </mesh>
