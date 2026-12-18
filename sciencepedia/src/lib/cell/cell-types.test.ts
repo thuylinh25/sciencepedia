@@ -4,29 +4,19 @@ import assert from "node:assert/strict";
 import { CELL_TYPES } from "./cell-types";
 
 /**
- * Trung thực trình bày (kiểm toán §14 P2-3): mọi mô hình vi mô phải
- * có presentationNote song ngữ — thay đổi so với gốc (tô lại màu,
- * giảm lưới) hoặc cách trang trình bày (gom phần, đóng băng khoảnh
- * khắc, màu minh hoạ, cấu trúc PDB). 12 mô hình cuối được bổ sung
- * 2026-12-14; test này chặn mô hình mới thiếu note.
- * Ngoại lệ duy nhất: neuron — chủ trang quyết 2026-12-18 khung cuối
- * panel chỉ giữ dòng ghi công, bỏ phần ghi chú còn lại.
+ * Khung cuối panel chỉ còn dòng ghi công: chủ trang quyết
+ * 2026-12-18 bỏ ghi chú trình bày dài ở MỌI mô hình (nơron đi
+ * trước ở PR #469, lympho là ca kích hoạt đợt này). Dữ liệu không
+ * còn trường presentationNote; dòng nguồn/giấy phép nằm ở `credit`
+ * và test dưới khoá nó. Mô hình sơ đồ tự dựng: credit ghi rõ
+ * "Mô hình sơ đồ … — Sciencepedia (CC BY 4.0)".
  */
-test("mọi mô hình có presentationNote song ngữ không rỗng", () => {
+test("không mô hình nào còn presentationNote (khung chỉ ghi công)", () => {
   assert.ok(CELL_TYPES.length >= 31);
   for (const type of CELL_TYPES) {
-    if (type.id === "neuron") {
-      assert.equal(type.presentationNote, undefined);
-      continue;
-    }
-    assert.ok(type.presentationNote, `${type.id} thiếu presentationNote`);
     assert.ok(
-      type.presentationNote.vi.trim().length > 40,
-      `${type.id} presentationNote.vi quá ngắn`,
-    );
-    assert.ok(
-      type.presentationNote.en.trim().length > 40,
-      `${type.id} presentationNote.en quá ngắn`,
+      !("presentationNote" in type),
+      `${type.id} còn presentationNote`,
     );
   }
 });

@@ -38,10 +38,6 @@
         "vi": "Hồng cầu"
       },
       "parts": [],
-      "presentationNote": {
-        "en": "The model is presented as one undivided solid: the haemoglobin packed inside a real red blood cell is not drawn, and the red is the author's illustrative colour. A mature red blood cell really has no nucleus or mitochondria to show — the biconcave disc shape is the whole story here.",
-        "vi": "Mô hình được trình bày nguyên khối, không tách phần: hemoglobin chật kín bên trong hồng cầu thật không được vẽ, và màu đỏ là màu minh hoạ của tác giả. Hồng cầu trưởng thành thật sự không có nhân hay ti thể để thể hiện — hình đĩa lõm hai mặt là toàn bộ câu chuyện ở đây."
-      },
       "role": {
         "en": "Picks up oxygen in the lungs and delivers it to every tissue, carrying some waste CO₂ back to the lungs.",
         "vi": "Nhận oxy ở phổi và chở tới mọi mô trong cơ thể, đồng thời mang một phần khí CO₂ thải quay về phổi."
@@ -168,10 +164,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The page groups the model into just two selectable parts — the branched fibres and their nuclei. Intercalated discs, myofibrils and mitochondria are not separate parts, and the colours are the author's: this is a small network of joined cells, not one isolated cardiac cell.",
-        "vi": "Trang gom mô hình thành đúng hai phần chọn được — các sợi phân nhánh và nhân của chúng. Đĩa xen, tơ cơ và ti thể không phải phần tách riêng, và màu sắc là của tác giả: đây là một mạng nhỏ các tế bào nối nhau, không phải một tế bào cơ tim đơn lẻ."
-      },
       "role": {
         "en": "Contracts involuntarily to pump blood around the body — rhythmically, for a whole lifetime, without a day off.",
         "vi": "Co bóp không tự chủ để bơm máu đi khắp cơ thể — nhịp nhàng suốt đời, không một ngày nghỉ."
@@ -243,10 +235,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The page groups the model into two selectable parts — a bundle of parallel fibres and the nuclei pressed to their rims. The actin–myosin myofibrils inside each fibre are not drawn as separate parts, the colours are the author's, and the bundle is an excerpt: a real fibre can run up to 30 cm.",
-        "vi": "Trang gom mô hình thành hai phần chọn được — một bó sợi song song và các nhân ép ở rìa sợi. Tơ cơ actin–myosin bên trong mỗi sợi không được vẽ thành phần tách riêng, màu sắc là của tác giả, và bó sợi chỉ là một đoạn trích: sợi cơ thật có thể dài tới 30 cm."
-      },
       "role": {
         "en": "Contracts on command to pull on bones: walking, running, gripping, speaking, smiling.",
         "vi": "Co theo ý muốn để kéo xương: đi, chạy, cầm nắm, nói, cười."
@@ -318,10 +306,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The page groups the model into two selectable parts — the spindle-shaped cell bodies and their single central nuclei. The contractile filaments inside are not separate parts and the colours are the author's; the absence of cross-stripes, which gives smooth muscle its name, is real.",
-        "vi": "Trang gom mô hình thành hai phần chọn được — thân tế bào hình thoi và nhân duy nhất ở giữa mỗi tế bào. Sợi co bên trong không phải phần tách riêng và màu sắc là của tác giả; việc không có vân ngang, nguồn gốc của tên gọi cơ trơn, là thật."
-      },
       "role": {
         "en": "Contracts slowly, tirelessly and involuntarily: pushing food along the gut, adjusting the width of blood vessels.",
         "vi": "Co chậm, bền và không theo ý muốn: đẩy thức ăn dọc ống tiêu hoá, điều tiết đường kính mạch máu."
@@ -377,10 +361,6 @@
         "vi": "Tinh trùng"
       },
       "parts": [],
-      "presentationNote": {
-        "en": "The model is presented as one undivided solid, so the acrosome cap, the mitochondria-packed midpiece and the flagellum's inner machinery are not selectable parts. The colour is the author's and the tail is frozen mid-swim — a living sperm beats its tail continuously.",
-        "vi": "Mô hình được trình bày nguyên khối, không tách phần, nên mũ acrosome, đoạn giữa chật kín ti thể và bộ máy bên trong roi bơi không phải phần chọn được. Màu sắc là của tác giả và đuôi bị đóng băng giữa nhịp bơi — tinh trùng sống quẫy đuôi liên tục."
-      },
       "role": {
         "en": "Swims to the egg cell and delivers the father's half of the genome to fertilise it.",
         "vi": "Bơi tới tế bào trứng và đưa nửa bộ gen của người cha vào để thụ tinh."
@@ -436,10 +416,6 @@
         "vi": "Tiểu cầu"
       },
       "parts": [],
-      "presentationNote": {
-        "en": "The model is presented as one undivided solid: the granules and internal machinery of a real platelet are not drawn. The shape is frozen as drawn by the author — in the blood a platelet is a disc that changes shape dramatically when it activates at a wound.",
-        "vi": "Mô hình được trình bày nguyên khối, không tách phần: các hạt và bộ máy bên trong tiểu cầu thật không được vẽ. Hình dạng bị đóng băng như tác giả vẽ — trong máu, tiểu cầu là một đĩa đổi hình rõ rệt khi hoạt hoá tại vết thương."
-      },
       "role": {
         "en": "Sticks to torn vessel walls, piles into a plug and kicks off blood clotting.",
         "vi": "Dính vào thành mạch bị rách, kết thành nút chặn máu và khởi động quá trình đông máu."
@@ -551,10 +527,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The exported model file had lost its colours (only grey shapes remained) — Sciencepedia repainted it to match the author's own Sketchfab presentation (purple nucleus, orange granules, teal Golgi, pink mitochondria) and made the membrane translucent; a solid inner fill sphere was removed so the organelles can be seen.",
-        "vi": "Màu gốc của file mô hình đã bị mất khi tác giả xuất bản (chỉ còn các khối xám) — Sciencepedia tô lại theo đúng bản trình bày của tác giả trên Sketchfab (nhân tím, hạt cam, Golgi xanh ngọc, ti thể hồng) và làm màng trong mờ; một khối cầu đặc lấp đầy bên trong đã được bỏ đi để nhìn thấy các bào quan."
-      },
       "role": {
         "en": "Swims to infection sites, engulfs bacteria whole and digests them with the enzyme granules in its cytoplasm.",
         "vi": "Bơi tới ổ viêm, nuốt trọn vi khuẩn rồi tiêu hoá chúng bằng các hạt enzyme trong bào tương."
@@ -677,10 +649,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This model was rebuilt from the coordinate data of PDB 1BNA — a 12-base-pair DNA segment with the sequence CGCGAATTCGCG (the classic Drew–Dickerson dodecamer). The bases are coloured BY BASE TYPE for learning — A green, T red, G yellow, C blue — not by atom as in the previous model. The hydrogen bonds are computed from the structure's coordinates (2 per A–T pair, 3 per G–C pair) and drawn as pale-yellow dashes. The molecular surface is split into parts by nearest atom — the same method as this site's other molecule models.",
-        "vi": "Mô hình này được dựng lại từ dữ liệu tọa độ của PDB 1BNA — đoạn DNA 12 cặp base với trình tự CGCGAATTCGCG (dodecamer Drew–Dickerson kinh điển). Các base được tô màu THEO LOẠI BASE để dễ học — A xanh lá, T đỏ, G vàng, C xanh dương — chứ không tô theo nguyên tử như mô hình cũ. Liên kết hydro được tính từ tọa độ của cấu trúc (mỗi cặp A–T có 2 liên kết, mỗi cặp G–C có 3) và vẽ thành các vạch đứt màu vàng nhạt. Bề mặt phân tử được chia phần theo nguyên tử gần nhất — cùng phương pháp với các mô hình phân tử khác của trang này."
-      },
       "role": {
         "en": "Stores genetic information as a sequence of four bases — the blueprint from which the cell builds every protein.",
         "vi": "Lưu trữ thông tin di truyền dưới dạng trình tự bốn loại base — bản thiết kế để tế bào chế tạo mọi protein."
@@ -759,10 +727,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The B, T and NK modes share one base model; the receptors and granules are presentation markers added by Sciencepedia, enlarged in size and number to be visible. B mode: Y-shaped BCR receptors, CD19/CD20 markers. T mode: straight-stalked TCR with a CD3 cluster, CD3 marker (CD4 or CD8). NK mode: activating and inhibitory receptors plus cytotoxic granules in the cytoplasm, CD56 marker and no CD3. In reality the three lines look almost alike under the microscope — laboratories tell them apart by CD markers, not by shape. The cytoplasm rim is drawn translucent blue so the nucleus shows through, and more translucent in NK mode so the granules show.",
-        "vi": "Ba chế độ B, T và NK dùng chung một mô hình gốc; thụ thể và hạt độc là dấu trình bày do Sciencepedia bổ sung, kích thước và số lượng phóng đại để nhìn thấy. Chế độ B: thụ thể BCR hình chữ Y, dấu CD19/CD20. Chế độ T: TCR cuống thẳng kèm cụm CD3, dấu CD3 (CD4 hoặc CD8). Chế độ NK: thụ thể kích hoạt/ức chế và hạt độc trong bào tương, dấu CD56, không có CD3. Ngoài đời ba dòng trông gần như giống nhau dưới kính hiển vi — phòng xét nghiệm phân biệt bằng dấu CD, không bằng hình dạng. Vành bào tương vẽ xanh trong mờ để nhân lộ ra, và trong mờ hơn ở chế độ NK để thấy hạt độc."
-      },
       "role": {
         "en": "Recognises specific antigens and runs the adaptive immune response: B cells produce antibodies, T cells kill infected cells and coordinate the attack, NK cells hunt abnormal cells.",
         "vi": "Nhận diện kháng nguyên đặc hiệu và điều phối đáp ứng miễn dịch thích ứng: lympho B sản xuất kháng thể, lympho T diệt tế bào nhiễm và chỉ huy, lympho NK săn tế bào bất thường."
@@ -844,10 +808,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The model freezes one moment of phagocytosis: the pink rod bacteria caught in the pseudopods are prey in the scene, not part of the cell. The page groups it into body-plus-pseudopods and bacteria; the nucleus and organelles are not separate parts, and the colours are the author's.",
-        "vi": "Mô hình đóng băng một khoảnh khắc thực bào: các vi khuẩn hình que màu hồng kẹt trong chân giả là con mồi trong cảnh, không phải một phần của tế bào. Trang gom mô hình thành thân-cùng-chân-giả và vi khuẩn; nhân và bào quan không phải phần tách riêng, và màu sắc là của tác giả."
-      },
       "role": {
         "en": "Phagocyte and cleaner: swallows bacteria, dead cells and debris in the tissues; also presents antigens to wake up the adaptive immune response.",
         "vi": "Thực bào và dọn dẹp: nuốt vi khuẩn, xác tế bào và mảnh vụn trong mô; đồng thời trình diện kháng nguyên để đánh thức đáp ứng miễn dịch thích ứng."
@@ -959,10 +919,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The page groups the model into five selectable parts — disc stack, mitochondria, Golgi, nucleus and the translucent body wrapping them. The orange spiral fibre inside the body is not described by the model's author, so it is grouped with the body; the colours are the author's, not the cell's.",
-        "vi": "Trang gom mô hình thành năm phần chọn được — chồng đĩa, ti thể, bộ Golgi, nhân và thân trong mờ bao quanh chúng. Sợi xoắn màu cam bên trong thân không được tác giả mô hình mô tả nên được gom vào thân; màu sắc là của tác giả, không phải của tế bào."
-      },
       "role": {
         "en": "Catches dim light and turns it into nerve signals: rhodopsin in the disc stack absorbs a photon and starts an electrical change that travels to the brain.",
         "vi": "Bắt ánh sáng yếu và biến thành tín hiệu thần kinh: rhodopsin trong chồng đĩa hấp thụ photon, khởi phát một dòng thay đổi điện thế chạy về não."
@@ -1030,10 +986,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This model was AI-generated (Tripo) and shared by its author B-OnCellAR under CC BY: the whole surface is a single mesh with one painted texture, so it cannot be split into organelles like the hand-built models elsewhere in this hub. Sciencepedia reduced the mesh from 1.89 million to ~94 thousand triangles so the page loads quickly; the shape and colours are unchanged.",
-        "vi": "Mô hình này do AI tạo hình (Tripo) và được tác giả B-OnCellAR chia sẻ theo CC BY: toàn bộ bề mặt là một lưới liền phủ một texture vẽ sẵn, nên không tách được từng bào quan như các mô hình dựng tay khác trong hub. Sciencepedia giảm lưới từ 1,89 triệu xuống ~94 nghìn mặt cho nhẹ trang web; hình dáng và màu sắc giữ nguyên bản."
-      },
       "role": {
         "en": "Maintains the bone matrix around itself, senses the mechanical forces acting on the bone, and sends the signals that coordinate when bone is broken down or rebuilt.",
         "vi": "Duy trì chất nền xương quanh mình, cảm nhận lực cơ học tác động lên xương và phát tín hiệu điều phối khi nào cần phá bỏ hay xây mới xương."
@@ -1134,10 +1086,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a tactile teaching model by Julio Hidalgo from the Tactiles project (CC BY-SA 4.0) — originally a 3D-printed set for visually impaired students: the egg's three layers are three separable nested 'bowls', each carrying a Braille letter tag (kept in this model). The source files are uncoloured; the colours were added by Sciencepedia to tell the layers apart. The model is shared again under the same CC BY-SA 4.0 licence.",
-        "vi": "Đây là mô hình giáo dục xúc giác của Julio Hidalgo trong dự án Tactiles (giấy phép CC BY-SA 4.0) — vốn là bộ in 3D cho học sinh khiếm thị: ba lớp của trứng làm thành ba 'bát' lồng nhau tách rời được, mỗi lớp mang một thẻ chữ nổi Braille (được giữ nguyên trong mô hình này). File gốc không có màu; màu sắc do Sciencepedia tô thêm để phân biệt các lớp. Mô hình được chia sẻ lại theo cùng giấy phép CC BY-SA 4.0."
-      },
       "role": {
         "en": "The female gamete: carries half the genome plus almost all the luggage — cytoplasm, nutrients, mitochondria — for the embryo's first days.",
         "vi": "Tế bào sinh dục cái: mang nửa bộ gen cùng gần như toàn bộ hành trang — bào tương, dưỡng chất, ti thể — cho phôi trong những ngày đầu tiên."
@@ -1216,10 +1164,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The original file's mesh was reduced so the page loads quickly; the shapes and the author's colours are unchanged. One transparency adjustment by Sciencepedia: the author's cytoplasm is two near-identical concentric spheres, whose stacked transparency (alpha 0.63 each) added up to an almost opaque shell that hid the nucleus — the cytoplasm material's alpha was lowered to 0.20 so the dark-violet bean nucleus shows through, as the author's own Sketchfab presentation intends.",
-        "vi": "Lưới của file gốc được giảm để trang tải nhanh; hình dạng và màu sắc của tác giả được giữ nguyên. Một điều chỉnh về độ trong suốt do Sciencepedia thực hiện: bào tương của tác giả gồm hai khối cầu gần như trùng nhau lồng vào nhau, độ trong suốt cộng dồn (alpha 0,63 mỗi lớp) khiến vỏ tế bào gần như đục hẳn và che khuất nhân — alpha của vật liệu bào tương được hạ xuống 0,20 để khối nhân hạt đậu tím đậm hiện rõ xuyên qua, đúng ý đồ trình bày của tác giả trên Sketchfab."
-      },
       "role": {
         "en": "A travelling phagocyte: it engulfs microbes and debris in the blood, then settles in the tissues as a macrophage or dendritic cell and keeps eating — while also showing antigens to lymphocytes.",
         "vi": "Một thực bào lưu động: nuốt vi sinh vật và mảnh vỡ trong máu, rồi vào mô định cư thành đại thực bào hoặc tế bào tua và tiếp tục 'ăn' — đồng thời trình diện kháng nguyên cho lympho."
@@ -1298,10 +1242,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The original file's mesh was reduced from about 177,000 to about 88,000 triangles so the page loads quickly; the shapes and the author's colours are unchanged.",
-        "vi": "Lưới của file gốc được giảm từ khoảng 177.000 xuống khoảng 88.000 tam giác để trang tải nhanh; hình dạng và màu sắc của tác giả được giữ nguyên."
-      },
       "role": {
         "en": "Specialises in enemies too big to swallow: it docks onto parasitic worms and empties its toxic granules onto them, and it helps regulate allergic and inflammatory responses.",
         "vi": "Chuyên trị kẻ địch quá lớn để nuốt: bám lên giun ký sinh và trút các hạt độc lên chúng, đồng thời tham gia điều tiết phản ứng dị ứng và viêm."
@@ -1380,10 +1320,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The original file's mesh was reduced from about 506,000 to about 96,000 triangles so the page loads quickly; the shapes and the author's colours are unchanged.",
-        "vi": "Lưới của file gốc được giảm từ khoảng 506.000 xuống khoảng 96.000 tam giác để trang tải nhanh; hình dạng và màu sắc của tác giả được giữ nguyên."
-      },
       "role": {
         "en": "Raises the chemical alarm: at an injury or allergen it releases histamine and heparin from its granules, intensifying inflammation and calling other defenders to the site.",
         "vi": "Kéo chuông báo động hoá học: khi có tổn thương hay dị nguyên, nó giải phóng histamine và heparin từ các hạt, làm tăng phản ứng viêm và gọi các tế bào phòng thủ khác tới."
@@ -1462,10 +1398,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The four heme groups sit buried in pockets inside each chain; the source surface model does not draw them as separate solids, so heme is not a separate selectable part here — the surface above each heme belongs to its chain.",
-        "vi": "Bốn nhóm heme nằm sâu trong túi của từng chuỗi; mô hình bề mặt nguồn không vẽ heme thành khối riêng nên trang này không tách heme thành phần chọn riêng — phần bề mặt phía trên mỗi heme thuộc về chuỗi chứa nó."
-      },
       "role": {
         "en": "Picks up oxygen in the lungs, delivers it to the tissues, and ferries CO₂ back.",
         "vi": "Nhặt oxy ở phổi, chở tới các mô, rồi mang CO₂ quay về phổi để thải ra."
@@ -1544,10 +1476,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The author's original palette repeats across all 12 chains of the hexamer and looks patchy. This page recolours it to the standard two-colour scheme — A chains amber, B chains blue. The model's geometry is unchanged.",
-        "vi": "Màu gốc của tác giả lặp lại một bảng màu cho cả 12 chuỗi nên nhìn rối mắt. Trang này tô lại theo quy ước 2 màu: chuỗi A màu hổ phách, chuỗi B màu xanh dương. Hình học mô hình giữ nguyên."
-      },
       "role": {
         "en": "Tells cells to take up glucose, lowering blood sugar after meals. The hexamer is the storage form; once secreted it splits into active monomers.",
         "vi": "Báo cho tế bào 'hấp thụ glucose đi' — hạ đường huyết sau bữa ăn. Dạng hexamer là dạng cất kho; khi tiết vào máu nó tách thành monomer hoạt động."
@@ -1626,10 +1554,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a surface model of one IgG1 antibody from PDB entry 1IGY, shown without any antigen bound. The page groups it into heavy and light chains and the colours distinguish the chains for learning — a real antibody has no such colours.",
-        "vi": "Đây là mô hình bề mặt của một kháng thể IgG1 từ mục PDB 1IGY, thể hiện khi chưa gắn kháng nguyên nào. Trang gom mô hình thành chuỗi nặng và chuỗi nhẹ, màu sắc phân biệt các chuỗi để học — kháng thể thật không có những màu như vậy."
-      },
       "role": {
         "en": "Binds specifically to foreign antigens (viruses, bacteria, toxins) and tags them for destruction by other immune cells.",
         "vi": "Bám đặc hiệu vào kháng nguyên lạ (virus, vi khuẩn, độc tố), đánh dấu chúng để các tế bào miễn dịch khác tiêu diệt."
@@ -1719,10 +1643,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is the PDB 7VHN structure frozen in its 'one RBD up' conformation, presented without the viral membrane it normally stands on. The three identical chains are coloured separately so the up/down states can be told apart — in the virus the spike flexes between conformations.",
-        "vi": "Đây là cấu trúc PDB 7VHN đóng băng ở trạng thái 'một RBD dựng lên', trình bày không kèm màng virus mà nó thường đứng trên đó. Ba chuỗi giống hệt nhau được tô màu riêng để phân biệt trạng thái dựng/nằm — trong virus, gai spike uốn chuyển giữa các trạng thái."
-      },
       "role": {
         "en": "Uses its receptor-binding domain (RBD) to grip the ACE2 protein on human cells, opening the way for the virus to get inside.",
         "vi": "Dùng vùng gắn thụ thể (RBD) để bám vào protein ACE2 trên tế bào người, mở đường cho virus chui vào trong."
@@ -1812,10 +1732,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "Parts are grouped from the 3JBU structure's own chains (each mesh face assigned by its nearest atom). The tRNA + mRNA group is small and sits deep in the cleft between the subunits, so it is hard to see until selected. The model was reduced from 319,204 to 149,928 triangles for fast web loading; its overall shape is unchanged.",
-        "vi": "Các phần được gom từ chính các chuỗi của cấu trúc 3JBU (mỗi mặt lưới được gán theo nguyên tử gần nhất). Nhóm tRNA + mRNA rất nhỏ và nằm sâu trong khe giữa hai tiểu đơn vị nên khó nhìn khi chưa chọn. Mô hình đã giảm từ 319.204 xuống 149.928 tam giác để tải nhanh trên web; hình dạng tổng thể giữ nguyên."
-      },
       "role": {
         "en": "Reads the mRNA message and links amino acids in the exact order it specifies to build a protein.",
         "vi": "Đọc bản tin mRNA và nối các axit amin theo đúng trình tự để tạo thành protein."
@@ -1905,10 +1821,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The three selectable parts are a teaching grouping, not physically separate blocks: the F1 group contains α, β, δ, ε and OSCP; the shaft group is the γ subunit alone; the Fo group contains a, the c-ring, e, f, g, two small associated subunits and the peripheral stalk b, d, F6 (whose job is to hold the F1 head still).",
-        "vi": "Ba phần chọn được là cách gom nhóm phục vụ học tập, không phải ranh giới vật lý tách rời: nhóm F1 gồm α, β, δ, ε, OSCP; nhóm trục chỉ gồm chuỗi γ; nhóm Fo gồm a, vòng c, e, f, g, hai tiểu đơn vị nhỏ đi kèm và cả cuống ngoài b, d, F6 (cuống này về chức năng giữ đầu F1 đứng yên)."
-      },
       "role": {
         "en": "Lets protons flow through to spin its shaft, and uses that rotation to press ADP + Pi into ATP — the cell's universal energy currency.",
         "vi": "Cho proton chảy qua để quay trục, dùng vòng quay đó ép ADP + Pi thành ATP — nguồn năng lượng chung của tế bào."
@@ -1987,10 +1899,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is the nucleosome core particle from PDB entry 1EQZ: 147 base pairs of DNA around the eight-histone core, without the linker DNA (and H1) that connect nucleosomes in chromatin. The page groups it into DNA and histone core — the eight histones are one selectable part, not eight — and the colours distinguish the two groups for learning.",
-        "vi": "Đây là hạt lõi nucleosome từ mục PDB 1EQZ: 147 cặp base DNA quấn quanh lõi tám histone, không kèm DNA nối (và H1) liên kết các nucleosome trong chromatin. Trang gom mô hình thành DNA và lõi histone — tám histone là một phần chọn được, không phải tám phần — và màu sắc phân biệt hai nhóm để học."
-      },
       "role": {
         "en": "The first level of DNA compaction — and a gatekeeper controlling which DNA stretches are open for gene reading.",
         "vi": "Cuộn DNA gọn lại ở cấp độ đầu tiên và kiểm soát đoạn DNA nào được 'mở' ra để đọc gen."
@@ -2058,10 +1966,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The shape was traced from a real astrocyte in mouse neocortex (Hernandez-Garzon et al., Nature Communications 2019; archived at NeuroMorpho.Org, CC BY-SA 4.0). The model is built by sweeping tubes along the traced skeleton, keeping the measured radii (with a 0.1 µm floor so the finest branches stay visible). Tracing data contains no nucleus or organelles, and light microscopy captures only the main processes — the finest terminal twigs are not in the model.",
-        "vi": "Hình dạng được truy vết từ một tế bào sao thật trong tân vỏ não của chuột (Hernandez-Garzon và cộng sự, Nature Communications 2019; lưu trữ tại NeuroMorpho.Org, CC BY-SA 4.0). Mô hình được dựng bằng cách quét ống dọc theo khung xương đã truy vết, giữ nguyên bán kính đo được (với mức tối thiểu 0,1 µm để các nhánh mảnh nhất vẫn nhìn thấy). Dữ liệu truy vết không chứa nhân hay bào quan, và kính hiển vi quang học chỉ ghi được các nhánh chính — các nhánh tận cùng mảnh hơn không có trong mô hình."
-      },
       "role": {
         "en": "Support cell of the brain and spinal cord: it nourishes neurons, helps guard the blood–brain barrier and keeps the tissue around synapses in balance.",
         "vi": "Tế bào chống đỡ của não và tuỷ sống: nuôi dưỡng nơron, góp phần bảo vệ hàng rào máu–não và giữ cân bằng môi trường quanh synap."
@@ -2129,10 +2033,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This model is an oligodendrocyte PRECURSOR cell (an NG2-glia cell), traced in full 3D from a rat hippocampal slice (Lien archive, NeuroMorpho.Org, CC BY-SA 4.0; The Journal of Physiology 2013) — not a mature myelinating oligodendrocyte: every mature-cell reconstruction in the repository is a flat 2D culture tracing, unusable as a 3D model, while this precursor was preserved in three dimensions. The mesh is swept as tubes along the traced skeleton. It shows the cell itself only and contains NO myelin — the sheaths are made later, by the mature cell. Tracing data has no nucleus or organelles and captures the main processes only.",
-        "vi": "Mô hình này là một tế bào TIỀN THÂN của tế bào ít nhánh (tế bào đệm NG2), được truy vết trọn 3D từ lát cắt hải mã chuột (Lien archive, NeuroMorpho.Org, CC BY-SA 4.0; The Journal of Physiology 2013) — không phải tế bào ít nhánh trưởng thành đang tạo myelin: mọi bản truy vết tế bào trưởng thành trong kho đều là bản vẽ phẳng 2D từ nuôi cấy, không dựng được mô hình 3D, còn tế bào tiền thân này được bảo toàn đủ ba chiều. Lưới được quét thành ống dọc theo khung xương truy vết. Mô hình chỉ thể hiện chính tế bào và KHÔNG chứa myelin — bao myelin do tế bào trưởng thành tạo ra sau này. Dữ liệu truy vết không có nhân hay bào quan và chỉ ghi được các nhánh chính."
-      },
       "role": {
         "en": "In its mature form, this is the central nervous system's myelin-maker, insulating axons in the brain and spinal cord; the model shows its precursor stage.",
         "vi": "Ở dạng trưởng thành, đây là tế bào tạo myelin của hệ thần kinh trung ương, cách điện cho các sợi trục trong não và tuỷ sống; mô hình thể hiện giai đoạn tiền thân của nó."
@@ -2288,10 +2188,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This page recolours the model organelle by organelle (the original is textured with photos). Two centrosomes present in the source file have been removed — higher-plant cells do not have centrosomes.",
-        "vi": "Trang này tô lại mô hình theo từng bào quan (bản gốc dùng ảnh texture). Hai trung thể có trong file gốc đã được loại bỏ — tế bào thực vật bậc cao không có trung thể."
-      },
       "role": {
         "en": "It makes the plant's food by photosynthesis and releases oxygen; its huge central vacuole stores water and keeps the cell — and the plant — firm.",
         "vi": "Tế bào quang hợp tạo thức ăn cho cây và nhả oxy; không bào trung tâm khổng lồ trữ nước, giữ cho tế bào — và cả cây — căng cứng."
@@ -2370,10 +2266,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The source file names no parts (it uses a single material). The two groups on this page are separated by the model's geometry — the body-sized shells as the envelope, the discs and sheets inside as the thylakoid system. Some small fragments that could not be identified were left out. The stroma — the fluid filling the chloroplast — is the space around the thylakoids, not a separate solid, so it is not a clickable part.",
-        "vi": "File gốc không đặt tên bộ phận nào (chỉ dùng một vật liệu duy nhất). Hai nhóm trên trang này được phân loại theo hình dạng hình học của mô hình — các vỏ bao trọn thân là màng bao, các đĩa và phiến bên trong là hệ thylakoid. Một số mảnh nhỏ không nhận diện được đã được lược bỏ. Chất nền stroma — phần dịch lấp đầy lục lạp — là không gian bao quanh hệ thylakoid chứ không phải một khối rắn riêng, nên không bấm chọn được."
-      },
       "role": {
         "en": "It runs photosynthesis: capturing light energy in its thylakoid membranes and using it to build sugars from carbon dioxide and water.",
         "vi": "Nó thực hiện quang hợp: thu giữ năng lượng ánh sáng trên các màng thylakoid và dùng nó để tạo đường từ khí carbon dioxide và nước."
@@ -2507,10 +2399,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The source model (built in Tinkercad) names none of its parts; every group on this page was identified by isolating each mesh of the file and inspecting its shape. Five identical smooth spheres in the file could not be matched to any verifiable structure and were left out. The model is a lengthwise section, made to show the inside.",
-        "vi": "Mô hình gốc (dựng bằng Tinkercad) không đặt tên bộ phận nào; mọi nhóm trên trang này được nhận diện bằng cách tách từng khối của file và xem xét hình dạng của chúng. Năm khối cầu nhẵn giống hệt nhau trong file không đối chiếu được với cấu trúc xác thực nào nên đã được lược bỏ. Mô hình là một mặt cắt dọc, được làm để lộ phần bên trong."
-      },
       "role": {
         "en": "Bacteria recycle nutrients, fix nitrogen, ferment food — and some cause disease. This model shows the standard kit of a rod-shaped bacterium (a bacillus).",
         "vi": "Vi khuẩn tái chế chất dinh dưỡng, cố định đạm, lên men thức ăn — và một số gây bệnh. Mô hình này cho thấy bộ trang bị chuẩn của một trực khuẩn (bacillus)."
@@ -2633,10 +2521,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "The model shows a half-sectioned particle so the inner layers are visible; an intact virion is a roughly spherical particle fully covered in spikes. The source file contains no model of the DNA genome — in the real virus a double-stranded DNA molecule lies inside the capsid, but it is not drawn here.",
-        "vi": "Mô hình trình bày một hạt virus bổ đôi để lộ các lớp bên trong; hạt virus nguyên vẹn ngoài đời là một khối gần tròn phủ kín gai. File gốc không chứa mô hình bộ gen ADN — ở virus thật, một phân tử ADN sợi kép nằm bên trong capsid, nhưng nó không được vẽ ở đây."
-      },
       "role": {
         "en": "Like all viruses it cannot copy itself: it must enter a living cell and borrow that cell's machinery to make new virus particles.",
         "vi": "Như mọi virus, nó không tự nhân lên được: phải xâm nhập một tế bào sống và mượn bộ máy của tế bào đó để tạo hạt virus mới."
@@ -2759,10 +2643,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "A ball-and-stick model from NIH 3D (structure: ChemSpider 16736115). By NIH 3D convention the hydrogen atoms are not drawn: the real molecule is C₅₅H₇₂MgN₄O₅, and the 65 balls here are its heavy atoms — 55 carbon, 5 oxygen, 4 nitrogen and 1 magnesium, exactly as counted from the file.",
-        "vi": "Mô hình bi-và-que từ NIH 3D (cấu trúc: ChemSpider 16736115). Theo quy ước của NIH 3D, các nguyên tử hydro không được vẽ: phân tử thật có công thức C₅₅H₇₂MgN₄O₅, và 65 quả cầu ở đây là các nguyên tử nặng của nó — 55 carbon, 5 oxy, 4 nitơ và 1 magie, đúng như đếm được từ file."
-      },
       "role": {
         "en": "It is the main light-harvesting pigment of photosynthesis: it absorbs blue and red light and passes the energy on to the reaction centres that drive sugar-making.",
         "vi": "Đây là sắc tố thu sáng chính của quang hợp: nó hấp thụ ánh sáng xanh dương và đỏ, rồi truyền năng lượng tới các trung tâm phản ứng thúc đẩy việc tạo đường."
@@ -2863,10 +2743,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — lipid droplet, cytoplasm rim and flattened peripheral nucleus.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — giọt lipid, vành bào tương và nhân dẹt sát rìa."
-      },
       "role": {
         "en": "Stores energy as fat, cushions and insulates the body, and secretes hormones such as leptin.",
         "vi": "Dự trữ năng lượng dưới dạng mỡ, đệm và cách nhiệt cho cơ thể, tiết hormone như leptin."
@@ -2967,10 +2843,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — the apical mucin-granule cup, basal nucleus and short microvilli around the opening.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — chén hạt mucin ở đỉnh, nhân ở đáy hẹp và vi nhung mao ngắn quanh miệng."
-      },
       "role": {
         "en": "Secretes mucus that lubricates and protects the lining of the gut and airways.",
         "vi": "Tiết chất nhầy bôi trơn và bảo vệ niêm mạc ruột cùng đường thở."
@@ -3071,10 +2943,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — flattened elongated body, central nucleus bulge, junction rim and glycocalyx dots. A single cell is shown; in the body thousands tile the vessel wall edge to edge.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — thân dẹt kéo dài, nhân phồng ở giữa, viền nối tế bào và hạt glycocalyx. Mô hình chỉ hiện một tế bào; trong cơ thể hàng nghìn tế bào lát kín thành mạch cạnh nối cạnh."
-      },
       "role": {
         "en": "Lines blood vessels, controls exchange and vessel tone, and keeps blood from clotting on the wall.",
         "vi": "Lót lòng mạch máu, kiểm soát trao đổi và trương lực mạch, giữ máu không đông trên thành mạch."

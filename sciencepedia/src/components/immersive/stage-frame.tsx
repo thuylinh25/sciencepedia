@@ -89,7 +89,7 @@ export const StageFrame = forwardRef<HTMLElement, StageFrameProps>(
 
 /**
  * SourceNote — một khuôn cho dòng ghi công / tuyên bố trung thực
- * (disclaimer, presentationNote, ghi công CC BY) trên sân khấu công
+ * (disclaimer, ghi công CC BY) trên sân khấu công
  * cụ (kiểm toán §8.2 mục 4).
  *
  * Luật bất biến: SourceNote KHÔNG mang `data-chrome` — ẩn giao diện

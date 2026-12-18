@@ -6,7 +6,6 @@ import type { Localized } from "./organelles";
 import {
   isLymphocyteModeId,
   LYMPHOCYTE_CD_TABLE,
-  LYMPHOCYTE_HONESTY_NOTE,
   LYMPHOCYTE_MARKER_GROUPS,
   LYMPHOCYTE_MARKER_PARTS,
   LYMPHOCYTE_MODES,
@@ -148,7 +147,7 @@ test("nhóm dấu: số lượng, màu, seed cố định theo mockup", () => {
   );
 });
 
-test("bảng so sánh CD + ghi chú trung thực song ngữ, đủ dấu CD", () => {
+test("bảng so sánh CD song ngữ, đủ dấu CD", () => {
   assert.equal(LYMPHOCYTE_CD_TABLE.length, 3);
   assert.deepEqual(
     LYMPHOCYTE_CD_TABLE.map((r) => r.mode),
@@ -160,11 +159,12 @@ test("bảng so sánh CD + ghi chú trung thực song ngữ, đủ dấu CD", ()
     assertBilingual(row.cd, `${row.mode}.cd`);
     assertBilingual(row.job, `${row.mode}.job`);
   }
-  assertBilingual(LYMPHOCYTE_HONESTY_NOTE, "honesty");
+  // Khung ghi chú dưới bảng CD đã bỏ (chủ trang 2026-12-18); dấu CD
+  // vẫn đủ trong bảng so sánh.
   for (const lang of ["vi", "en"] as const) {
-    const note = LYMPHOCYTE_HONESTY_NOTE[lang];
+    const cds = LYMPHOCYTE_CD_TABLE.map((r) => r.cd[lang]).join(" ");
     for (const term of ["CD19", "CD20", "CD3", "CD56"]) {
-      assert.ok(note.includes(term), `${lang} thiếu ${term}`);
+      assert.ok(cds.includes(term), `${lang} thiếu ${term}`);
     }
   }
 });
