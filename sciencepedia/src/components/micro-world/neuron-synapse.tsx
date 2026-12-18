@@ -21,6 +21,7 @@ import { useLowPower } from "@/lib/hooks/use-low-power";
 import { STAGE_CAMERAS, stageOf, type Vec3 } from "@/lib/synapse-sim";
 import {
   SynapseNarration,
+  type NarrationAudio,
   type NarrationStatus,
   type NarrationSynth,
   type NarrationUtterance,
@@ -99,7 +100,7 @@ export function NeuronSynapse() {
           : null;
       narrationRef.current = new SynapseNarration({
         synth,
-        createAudio: (url) => new Audio(url),
+        createAudio: (url) => new Audio(url) as unknown as NarrationAudio,
         onStatus: setVoiceStatus,
         createUtterance: (text) =>
           new SpeechSynthesisUtterance(text) as unknown as NarrationUtterance,
