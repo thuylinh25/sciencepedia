@@ -20,6 +20,7 @@ import { Chip } from "@/components/ui/chip";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type { AtomMode } from "./atom-scene";
+import { ELECTRON_COLOR, NEUTRON_COLOR, PROTON_COLOR } from "./atom-colors";
 
 const AtomScene = dynamic(
   () => import("./atom-scene").then((mod) => mod.AtomScene),
@@ -88,10 +89,32 @@ export function AtomViewer({ element }: { element: ChemElement }) {
             variant="rotate"
             className="bottom-12"
           />
-          <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-meta text-white/85 backdrop-blur-glass">
-            {element.number} {t("protons")} · {neutrons} {t("neutrons")} ·{" "}
-            {element.shells.reduce((a, b) => a + b, 0)} {t("electrons")}
-          </span>
+          <ul
+            aria-label={t("legendLabel")}
+            className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-black/55 px-3 py-1.5 text-meta text-white/90 backdrop-blur-glass"
+          >
+            {(
+              [
+                [PROTON_COLOR, t("protons", { count: element.number })],
+                [NEUTRON_COLOR, t("neutrons", { count: neutrons })],
+                [
+                  ELECTRON_COLOR,
+                  t("electrons", {
+                    count: element.shells.reduce((a, b) => a + b, 0),
+                  }),
+                ],
+              ] as const
+            ).map(([color, label]) => (
+              <li key={label} className="flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="size-2.5 flex-none rounded-full"
+                  style={{ backgroundColor: color }}
+                />
+                {label}
+              </li>
+            ))}
+          </ul>
         </WebGLGate>
       </div>
 

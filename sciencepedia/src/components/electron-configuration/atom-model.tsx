@@ -540,6 +540,29 @@ export function AtomModel({
             />
           ))}
         </svg>
+
+        {/* Chú thích màu hạt: cầu vàng = hạt nhân, chấm xanh = electron. */}
+        <ul
+          aria-label={t("legendLabel")}
+          className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-black/55 px-3 py-1.5 text-meta text-white/90 backdrop-blur-glass"
+        >
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="size-2.5 flex-none rounded-full"
+              style={{ backgroundColor: "#F59E0B" }}
+            />
+            {t("legendNucleus", { z: element.number })}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="size-2.5 flex-none rounded-full"
+              style={{ backgroundColor: "#38BDF8" }}
+            />
+            {t("legendElectron", { placed, total: element.number })}
+          </li>
+        </ul>
       </div>
 
       {/* Ô nguyên tố góc dưới trái + số đọc, như ảnh tham khảo. */}
