@@ -1719,7 +1719,7 @@
   "microWorld": {
     "title": "The Micro World",
     "subtitle": "Structures too small for the naked eye — from cells down to molecules — built as 3D models you can touch.",
-    "metaDescription": "Explore 32 interactive 3D models of the microscopic world: from animal and plant cells and bacteria down to DNA, ribosomes and the molecules of life.",
+    "metaDescription": "Explore interactive 3D models of the microscopic world: from animal and plant cells and bacteria down to DNA, ribosomes and the molecules of life.",
     "openModel": "Open model",
     "comingSoon": "Coming soon",
     "furtherReading": "Further reading",
@@ -1733,6 +1733,10 @@
     "resultCount": "{count} models",
     "noResults": "No model matches “{query}”.",
     "clearSearch": "Clear search",
+    "startWithCell": "Start with the Animal Cell",
+    "followStemJourney": "Follow the stem-cell journey",
+    "libraryTitle": "Model library",
+    "libraryIntro": "{count} models grouped by topic — use the search box and filter chips above to jump straight to the model you need.",
     "synapse": {
       "title": "Two neurons communicating across a synapse",
       "lead": "An electrical impulse races down the axon, becomes a chemical signal to cross the synaptic cleft, then turns back into an electrical impulse in the next neuron — and so on, across the body.",
