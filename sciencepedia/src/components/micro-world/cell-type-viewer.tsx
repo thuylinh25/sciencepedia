@@ -22,6 +22,7 @@ import {
   type LymphocyteModeId,
 } from "@/lib/cell/lymphocyte-modes";
 import type { ModelFraming } from "@/components/model-viewer/model-scene";
+import type { ModelMotionKind } from "@/components/model-viewer/presentation";
 import type { SurfaceMarkersConfig } from "@/components/model-viewer/surface-receptors";
 import {
   ModelLoaderOverlay,
@@ -81,10 +82,14 @@ const FRAMING: ModelFraming = {
 export function CellTypeViewer({
   type,
   detailAngle,
+  motion,
 }: {
   type: CellType;
   /** Xoay Y ban đầu (rad) của mô hình — xem `detailAngle` trong registry hub */
   detailAngle?: number;
+  /** Tính cách chuyển động nhẹ — xem `motion` trong registry hub
+   *  (micro-world.ts); không khai thì lõi render mặc định "breathing" */
+  motion?: ModelMotionKind;
 }) {
   const t = useTranslations("cellType");
   const locale = useLocale() as Locale;
@@ -216,6 +221,7 @@ export function CellTypeViewer({
           onSelect={onSelect}
           modelRotationY={detailAngle}
           framing={FRAMING}
+          presentation={{ motion, accent: type.accent }}
           surfaceMarkers={surfaceMarkers}
           activeMarkerPartIds={
             isLymphocyte ? modeData.markerPartIds : undefined

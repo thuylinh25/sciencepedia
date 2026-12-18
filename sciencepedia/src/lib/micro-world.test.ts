@@ -230,3 +230,30 @@ test("kiểm toán 2026-12-18: geometry khớp credit, href/ảnh/màu/EN đủ 
   }
   assert.equal(schematic, 21);
 });
+
+test("chuyển động trình bày: brownian = phân tử + vi sinh, still = cấu trúc tĩnh, còn lại breathing", () => {
+  // Nối dây presentation 2026-12-18: registry khai `motion` cho cả 53,
+  // trang chi tiết chuyển vào ModelScene kèm accent. Khoá quy tắc theo
+  // nhóm + tổng số để mô hình mới không lặng lẽ rơi về mặc định sai
+  // tính cách (phân tử "thở" thay vì trôi Brown là lỗi gốc của đợt này).
+  const counts = { breathing: 0, brownian: 0, still: 0 };
+  for (const model of MICRO_MODELS) {
+    counts[model.motion] += 1;
+    if (model.group === "molecules" || model.group === "microbes-viruses") {
+      assert.equal(model.motion, "brownian", model.id);
+    }
+    if (
+      model.group === "organelles" ||
+      model.group === "blood-immunity" ||
+      model.group === "connective-epithelium" ||
+      model.group === "nervous-sensory"
+    ) {
+      assert.equal(
+        model.motion,
+        model.group === "nervous-sensory" ? "still" : "breathing",
+        model.id,
+      );
+    }
+  }
+  assert.deepEqual(counts, { breathing: 26, brownian: 11, still: 16 });
+});
