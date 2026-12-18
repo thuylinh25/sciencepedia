@@ -99,6 +99,7 @@ export function NeuronSynapse() {
           : null;
       narrationRef.current = new SynapseNarration({
         synth,
+        createAudio: (url) => new Audio(url),
         onStatus: setVoiceStatus,
         createUtterance: (text) =>
           new SpeechSynthesisUtterance(text) as unknown as NarrationUtterance,
