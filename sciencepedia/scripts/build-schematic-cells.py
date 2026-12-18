@@ -157,14 +157,156 @@ def endothelial():
     return scene
 
 
+def mitochondrion():
+    scene = trimesh.Scene()
+    # Màng ngoài: bao hình xúc xích trong mờ
+    outer = sphere(1.0, scale=(4.0, 2.15, 2.15), subdiv=4)
+    outer.visual.material = mat((0.95, 0.45, 0.25, 0.28), 0.5)
+    scene.add_geometry(outer, node_name="outer-membrane")
+    # Chất nền (matrix) bên trong màng trong
+    matrix = sphere(1.0, scale=(3.55, 1.78, 1.78), subdiv=4)
+    matrix.visual.material = mat((0.98, 0.75, 0.45, 0.16), 0.6)
+    scene.add_geometry(matrix, node_name="matrix")
+    # Màng trong gấp thành các nếp cristae dạng đĩa sóng
+    plates = []
+    for i, x in enumerate([-2.6, -1.75, -0.9, 0.0, 0.9, 1.75, 2.6]):
+        r = 1.72 * math.sqrt(max(0.05, 1 - (x / 3.7) ** 2))
+        plate = sphere(1.0, center=(x, 0.12 * math.sin(i * 1.7), 0.1 * math.cos(i * 2.3)),
+                       scale=(0.16, r, r * 0.94), subdiv=3)
+        plates.append(plate)
+    cristae = trimesh.util.concatenate(plates)
+    cristae.visual.material = mat((0.78, 0.22, 0.12, 1.0), 0.45)
+    scene.add_geometry(cristae, node_name="cristae")
+    # DNA ti thể: vài vòng tròn nhỏ trong chất nền
+    rings = []
+    for cx, cy, cz, rot in [(-1.3, 0.7, 0.6, 0.6), (1.4, -0.6, 0.7, 1.9), (0.2, 0.9, -0.7, 2.8)]:
+        ring = trimesh.creation.torus(major_radius=0.42, minor_radius=0.055,
+                                      major_sections=40, minor_sections=8)
+        ring.apply_transform(trimesh.transformations.rotation_matrix(rot, [1, 0.4, 0.2]))
+        ring.apply_translation((cx, cy, cz))
+        rings.append(ring)
+    mtdna = trimesh.util.concatenate(rings)
+    mtdna.visual.material = mat((0.35, 0.75, 0.95, 1.0), 0.4)
+    scene.add_geometry(mtdna, node_name="mtdna")
+    # Ribosome ti thể: hạt nhỏ rải trong chất nền (seed cố định)
+    rng = np.random.default_rng(20261218)
+    dots = []
+    for _ in range(160):
+        x = rng.uniform(-3.3, 3.3)
+        r_max = 1.6 * math.sqrt(max(0.0, 1 - (x / 3.6) ** 2))
+        ang = rng.uniform(0, 2 * math.pi)
+        rr = r_max * math.sqrt(rng.uniform(0, 1))
+        dots.append(sphere(rng.uniform(0.05, 0.085),
+                           center=(x, rr * math.cos(ang), rr * math.sin(ang)), subdiv=1))
+    ribosomes = trimesh.util.concatenate(dots)
+    ribosomes.visual.material = mat((0.45, 0.30, 0.75, 1.0), 0.55)
+    scene.add_geometry(ribosomes, node_name="ribosomes")
+    return scene
+
+
+def nucleus():
+    scene = trimesh.Scene()
+    # Màng nhân kép: hai lớp cầu trong mờ
+    outer = sphere(4.0, subdiv=3)
+    outer.visual.material = mat((0.55, 0.40, 0.90, 0.16), 0.45)
+    scene.add_geometry(outer, node_name="nuclear-envelope")
+    inner = sphere(3.68, subdiv=3)
+    inner.visual.material = mat((0.55, 0.40, 0.90, 0.22), 0.45)
+    scene.add_geometry(inner, node_name="inner-membrane")
+    # Lỗ nhân: vòng nhỏ xuyên màng, hướng theo bán kính (seed cố định)
+    rng = np.random.default_rng(20261218)
+    pores = []
+    for _ in range(64):
+        v = rng.normal(size=3)
+        v = v / np.linalg.norm(v)
+        pore = trimesh.creation.torus(major_radius=0.21, minor_radius=0.075,
+                                      major_sections=16, minor_sections=6)
+        # torus nằm trong mặt XY, pháp tuyến Z -> xoay Z về hướng v
+        z = np.array([0.0, 0.0, 1.0])
+        axis = np.cross(z, v)
+        if np.linalg.norm(axis) > 1e-6:
+            angle = math.acos(float(np.clip(np.dot(z, v), -1, 1)))
+            pore.apply_transform(trimesh.transformations.rotation_matrix(angle, axis))
+        pore.apply_translation(tuple(3.84 * v))
+        pores.append(pore)
+    pore_mesh = trimesh.util.concatenate(pores)
+    pore_mesh.visual.material = mat((0.98, 0.80, 0.35, 1.0), 0.45)
+    scene.add_geometry(pore_mesh, node_name="nuclear-pores")
+    # Chất nhiễm sắc: sợi xoắn ngẫu nhiên có kiểm soát trong nhân
+    strands = []
+    rng2 = np.random.default_rng(42)
+    for _ in range(18):
+        p = rng2.normal(size=3)
+        p = p / np.linalg.norm(p) * rng2.uniform(0.5, 2.2)
+        for _step in range(12):
+            strands.append(sphere(0.13, center=tuple(p), subdiv=1))
+            step = rng2.normal(size=3)
+            step = step / np.linalg.norm(step) * 0.34
+            p = p + step
+            if np.linalg.norm(p) > 3.3:
+                p = p / np.linalg.norm(p) * 3.3
+    chromatin = trimesh.util.concatenate(strands)
+    chromatin.visual.material = mat((0.38, 0.26, 0.80, 1.0), 0.55)
+    scene.add_geometry(chromatin, node_name="chromatin")
+    # Hạch nhân: khối đặc lệch tâm
+    nucleolus = sphere(1.05, center=(1.15, 0.75, 0.9), subdiv=3)
+    nucleolus.visual.material = mat((0.85, 0.35, 0.55, 1.0), 0.5)
+    scene.add_geometry(nucleolus, node_name="nucleolus")
+    return scene
+
+
+def golgi():
+    scene = trimesh.Scene()
+    # Chồng túi dẹt cong: mặt cis (dưới, nhận) -> trans (trên, xuất)
+    cis, medial, trans = [], [], []
+    layers = [
+        (-2.2, 3.3, 2.25), (-1.45, 3.55, 2.45), (-0.7, 3.7, 2.55),
+        (0.05, 3.65, 2.5), (0.8, 3.45, 2.35), (1.55, 3.1, 2.1), (2.25, 2.6, 1.8),
+    ]
+    for i, (y, rx, rz) in enumerate(layers):
+        sac = sphere(1.0, center=(0.14 * math.sin(i * 1.3), y, 0),
+                     scale=(rx, 0.30, rz), subdiv=3)
+        (cis if i < 2 else medial if i < 5 else trans).append(sac)
+    cis_mesh = trimesh.util.concatenate(cis)
+    cis_mesh.visual.material = mat((0.20, 0.65, 0.55, 1.0), 0.5)
+    scene.add_geometry(cis_mesh, node_name="cis-cisternae")
+    medial_mesh = trimesh.util.concatenate(medial)
+    medial_mesh.visual.material = mat((0.30, 0.75, 0.45, 1.0), 0.5)
+    scene.add_geometry(medial_mesh, node_name="medial-cisternae")
+    trans_mesh = trimesh.util.concatenate(trans)
+    trans_mesh.visual.material = mat((0.55, 0.85, 0.35, 1.0), 0.5)
+    scene.add_geometry(trans_mesh, node_name="trans-cisternae")
+    # Túi vận chuyển: hạt cầu quanh rìa, nhiều ở mặt trans (seed cố định)
+    rng = np.random.default_rng(20261218)
+    vesicles = []
+    for _ in range(90):
+        y = rng.uniform(-3.1, 3.4)
+        ang = rng.uniform(0, 2 * math.pi)
+        rr = rng.uniform(3.1, 3.95)
+        vesicles.append(sphere(rng.uniform(0.16, 0.34),
+                               center=(rr * math.cos(ang) * 0.95, y, rr * math.sin(ang) * 0.68),
+                               subdiv=1))
+    vesicle_mesh = trimesh.util.concatenate(vesicles)
+    vesicle_mesh.visual.material = mat((0.98, 0.80, 0.40, 1.0), 0.45)
+    scene.add_geometry(vesicle_mesh, node_name="vesicles")
+    return scene
+
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/models"
     os.makedirs(out, exist_ok=True)
-    for name, scene in [
-        ("adipocyte", adipocyte()),
-        ("goblet-cell", goblet()),
-        ("endothelial-cell", endothelial()),
-    ]:
+    builders = {
+        "adipocyte": adipocyte,
+        "goblet-cell": goblet,
+        "endothelial-cell": endothelial,
+        "mitochondrion": mitochondrion,
+        "cell-nucleus": nucleus,
+        "golgi-apparatus": golgi,
+    }
+    only = sys.argv[2:] if len(sys.argv) > 2 else list(builders)
+    for name in only:
+        scene = builders[name]()
         path = os.path.join(out, f"{name}.glb")
         scene.export(path)
         check = trimesh.load(path)

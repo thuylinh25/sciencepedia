@@ -13,6 +13,7 @@ import { assetUrl } from "@/lib/asset";
  * (Julio Hidalgo, CC BY-SA 4.0) ngoài Sketchfab.
  */
 export type MicroGroupId =
+  | "organelles"
   | "blood-immunity"
   | "nervous-sensory"
   | "muscle-bone-reproduction"
@@ -427,6 +428,54 @@ export const MICRO_MODELS: MicroModel[] = [
     color: "#fb7185",
   },
   {
+    id: "mitochondrion",
+    group: "organelles",
+    href: "/micro-world/mitochondrion",
+    status: "live",
+    name: "Ti thể",
+    nameEn: "Mitochondrion",
+    scale: "dài ~1–10 µm",
+    scaleEn: "~1–10 µm long",
+    blurb:
+      "Nhà máy điện của tế bào tách riêng để xem kỹ: màng trong gấp thành nếp cristae, chất nền chứa DNA vòng và ribosome riêng — di sản của vi khuẩn tổ tiên. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The cell's power plant on its own: inner membrane folded into cristae, matrix holding circular DNA and its own ribosomes — a legacy of its bacterial ancestor. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/mitochondrion.jpg"),
+    color: "#f97316",
+  },
+  {
+    id: "cell-nucleus",
+    group: "organelles",
+    href: "/micro-world/cell-nucleus",
+    status: "live",
+    name: "Nhân tế bào",
+    nameEn: "Cell Nucleus",
+    scale: "~5–10 µm",
+    scaleEn: "~5–10 µm",
+    blurb:
+      "Trung tâm điều khiển tách riêng để xem kỹ: màng kép xuyên lỗ nhân, chất nhiễm sắc xoắn bên trong và hạch nhân lắp ráp ribosome. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The control centre on its own: a double envelope pierced by nuclear pores, tangled chromatin inside and the nucleolus assembling ribosomes. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/cell-nucleus.jpg"),
+    color: "#a78bfa",
+  },
+  {
+    id: "golgi-apparatus",
+    group: "organelles",
+    href: "/micro-world/golgi-apparatus",
+    status: "live",
+    name: "Bộ máy Golgi",
+    nameEn: "Golgi Apparatus",
+    scale: "rộng ~1–3 µm",
+    scaleEn: "~1–3 µm wide",
+    blurb:
+      "Bưu điện của tế bào tách riêng để xem kỹ: chồng túi dẹt từ mặt cis nhận hàng tới mặt trans xuất hàng, túi vận chuyển vây quanh. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The cell's post office on its own: a stack of flattened sacs from the receiving cis face to the shipping trans face, ringed by transport vesicles. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/golgi-apparatus.jpg"),
+    color: "#34d399",
+  },
+  {
     id: "dna",
     articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
@@ -703,7 +752,7 @@ export function microModelStation(id: string): "dna" | "cell" {
 }
 
 /**
- * Bảy nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
+ * Tám nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
  * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
  * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
  * tự phẳng là thứ tự thêm vào qua các vòng, không còn ý nghĩa hiển thị).
@@ -724,6 +773,18 @@ export type MicroGroup = {
 };
 
 export const MICRO_GROUPS: MicroGroup[] = [
+  {
+    id: "organelles",
+    name: "Bào quan",
+    nameEn: "Organelles",
+    description:
+      "Các cỗ máy bên trong tế bào tách riêng để xem kỹ — ba mô hình sơ đồ do Sciencepedia tự dựng",
+    descriptionEn:
+      "The machines inside the cell, shown on their own — three schematic models built by Sciencepedia",
+    range: "~1–10 µm",
+    rangeEn: "~1–10 µm",
+    modelIds: ["mitochondrion", "cell-nucleus", "golgi-apparatus"],
+  },
   {
     id: "blood-immunity",
     name: "Máu & miễn dịch",
