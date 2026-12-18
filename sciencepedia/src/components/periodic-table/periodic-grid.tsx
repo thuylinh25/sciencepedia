@@ -23,14 +23,12 @@ function MobileTile({
   element,
   dimmed,
   selected,
-  inCompare,
   tabIndex,
   onSelect,
 }: {
   element: ChemElement;
   dimmed: boolean;
   selected: boolean;
-  inCompare: boolean;
   /** Roving tabindex (A11Y-04 phần dư): cả danh sách <sm một điểm dừng Tab. */
   tabIndex: number;
   onSelect: (e: ChemElement) => void;
@@ -63,7 +61,6 @@ function MobileTile({
     >
       <span className="flex items-start justify-between text-meta leading-none text-white/70">
         <span>{element.number}</span>
-        {inCompare && <span className="size-1.5 rounded-full bg-white" aria-hidden />}
       </span>
       <span className="font-display text-lg leading-none font-bold text-white">
         {element.symbol}
@@ -87,12 +84,10 @@ function MobileTile({
 export function PeriodicGrid({
   matches,
   selectedNumber,
-  compareNumbers,
   onSelect,
 }: {
   matches: Set<number> | null; // null = không lọc, mọi ô đều sáng
   selectedNumber: number | null;
-  compareNumbers: Set<number>;
   onSelect: (e: ChemElement) => void;
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -210,7 +205,6 @@ export function PeriodicGrid({
                   tabIndex={e.number === listActive ? 0 : -1}
                   dimmed={matches != null && !matches.has(e.number)}
                   selected={selectedNumber === e.number}
-                  inCompare={compareNumbers.has(e.number)}
                   onSelect={onSelect}
                 />
               ))}
@@ -222,7 +216,6 @@ export function PeriodicGrid({
     <PeriodicMap
       matches={matches}
       selectedNumber={selectedNumber}
-      compareNumbers={compareNumbers}
       onSelect={onSelect}
       className={
         mobileView === "map" ? "block xl:hidden" : "hidden sm:block xl:hidden"
@@ -247,7 +240,6 @@ export function PeriodicGrid({
             element={e}
             dimmed={matches != null && !matches.has(e.number)}
             selected={selectedNumber === e.number}
-            inCompare={compareNumbers.has(e.number)}
             tabIndex={e.number === roving.activeNumber ? 0 : -1}
             onSelect={onSelect}
           />

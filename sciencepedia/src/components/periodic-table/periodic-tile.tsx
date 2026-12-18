@@ -13,15 +13,14 @@ import { cn } from "@/lib/utils";
 /**
  * Một ô nguyên tố của lưới lớn — dùng chung cho lưới fluid (xl trở lên)
  * và chế độ bản đồ (sm → dưới xl). Ô không khớp bộ lọc bị làm mờ thay vì
- * biến mất; vòng sáng = đang chọn, chấm trắng = đang trong khay so sánh.
+ * biến mất; vòng sáng = đang chọn.
  *
  * Ngữ nghĩa (A11Y-04): ô là `gridcell` của lưới cha, mang
  * `aria-rowindex`/`aria-colindex` theo toạ độ thật thay cho phần tử
  * `row` — lưới CSS phẳng không có hàng DOM, và bọc hàng bằng
  * `display:contents` thì một số trình đọc màn hình nuốt mất ngữ nghĩa
  * của chính phần tử bọc. `aria-selected` thay `aria-pressed` (thuộc
- * tính của button, không hợp lệ trên gridcell); trạng thái khay so
- * sánh vốn chỉ là chấm trắng nay nằm trong `aria-label`. Roving
+ * tính của button, không hợp lệ trên gridcell). Roving
  * tabindex do lưới cha cấp qua `tabIndex` (một điểm dừng Tab cho cả
  * lưới, xem `use-roving-grid.ts`); Enter/Space vẫn kích hoạt như nút.
  */
@@ -29,14 +28,12 @@ export function Tile({
   element,
   dimmed,
   selected,
-  inCompare,
   tabIndex,
   onSelect,
 }: {
   element: ChemElement;
   dimmed: boolean;
   selected: boolean;
-  inCompare: boolean;
   /** Roving tabindex từ lưới cha: 0 cho ô giữ điểm dừng Tab, -1 còn lại. */
   tabIndex: number;
   onSelect: (e: ChemElement) => void;
@@ -75,7 +72,7 @@ export function Tile({
       data-number={element.number}
       tabIndex={tabIndex}
       onClick={handleClick}
-      aria-label={`${element.number} · ${element.symbol} · ${name} · ${element.mass} u · ${t(`states.${element.phase}`)} · ${t(`categories.${element.category}`)}${inCompare ? ` · ${t("detail.inCompare")}` : ""}`}
+      aria-label={`${element.number} · ${element.symbol} · ${name} · ${element.mass} u · ${t(`states.${element.phase}`)} · ${t(`categories.${element.category}`)}`}
       aria-selected={selected}
       aria-rowindex={element.ypos}
       aria-colindex={element.xpos}
@@ -97,9 +94,6 @@ export function Tile({
     >
       <span className="flex items-start justify-between text-meta leading-none text-white/70">
         <span>{element.number}</span>
-        {inCompare && (
-          <span className="size-1.5 rounded-full bg-white" aria-hidden />
-        )}
       </span>
       <span className="text-center font-display text-[0.9375rem] leading-none font-bold text-white sm:text-base">
         {element.symbol}

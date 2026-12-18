@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Scale, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 import {
   CATEGORY_COLORS,
@@ -13,7 +13,6 @@ import {
   type ElementCategory,
 } from "@/lib/periodic-table/elements";
 import { searchElements } from "@/lib/periodic-table/search";
-import { FLOATING_TRAY } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,7 +23,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { CompareDialog } from "./compare-dialog";
 import { ElementDetail } from "./element-detail";
 import { FlameLab } from "./flame-lab";
 import { PeriodicGrid } from "./periodic-grid";
@@ -36,8 +34,8 @@ const selectClass =
 
 /**
  * Khối khám phá chính của trang Bảng tuần hoàn: tìm kiếm + lọc tức thì
- * (ô không khớp bị làm mờ, không biến mất), lưới 118 ô, panel chi tiết,
- * khay so sánh, và các mục Thử lửa / Câu chuyện bên dưới.
+ * (ô không khớp bị làm mờ, không biến mất), lưới 118 ô, panel chi tiết
+ * và mục Thử lửa bên dưới.
  */
 export function PeriodicTableExplorer() {
   const t = useTranslations("periodicTable");
@@ -49,8 +47,6 @@ export function PeriodicTableExplorer() {
   const [period, setPeriod] = useState("");
   const [group, setGroup] = useState("");
   const [selected, setSelected] = useState<ChemElement | null>(null);
-  const [compare, setCompare] = useState<ChemElement[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
 
   const filtering =
     query.trim() !== "" || category !== "" || state !== "" || period !== "" || group !== "";
@@ -79,20 +75,6 @@ export function PeriodicTableExplorer() {
     setGroup("");
   };
 
-  const toggleCompare = (e: ChemElement) => {
-    setCompare((prev) => {
-      if (prev.some((c) => c.number === e.number)) {
-        return prev.filter((c) => c.number !== e.number);
-      }
-      if (prev.length >= 3) return prev;
-      return [...prev, e];
-    });
-  };
-
-  const compareNumbers = useMemo(
-    () => new Set(compare.map((e) => e.number)),
-    [compare],
-  );
 
   return (
     <div className="flex flex-col gap-14">
@@ -214,7 +196,6 @@ export function PeriodicTableExplorer() {
         <PeriodicGrid
           matches={matches}
           selectedNumber={selected?.number ?? null}
-          compareNumbers={compareNumbers}
           onSelect={setSelected}
         />
         <p className="text-xs text-muted-foreground">{t("sourceNote")}</p>
@@ -222,58 +203,6 @@ export function PeriodicTableExplorer() {
 
       <FlameLab />
 
-      {/* Khay so sánh nổi */}
-      {compare.length > 0 && (
-        <div className={FLOATING_TRAY}>
-          <Scale className="size-4 flex-none text-muted-foreground" aria-hidden />
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-            {compare.map((e) => (
-              <span
-                key={e.number}
-                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold"
-                style={{
-                  borderColor: `${CATEGORY_COLORS[e.category]}80`,
-                  background: `${CATEGORY_COLORS[e.category]}1f`,
-                }}
-              >
-                {e.symbol}
-                <span className="hidden font-normal text-muted-foreground sm:inline">
-                  {elementName(e, locale)}
-                </span>
-                {/* Vùng bấm 40px (p-3 + icon 16) nhưng -m-2 kéo hộp luồng
-                    về gần cỡ cũ: khay nổi không phình theo vùng chạm
-                    (quét mobile 2026-12-08, H3 còn lại — nút xoá ~16px). */}
-                <button
-                  type="button"
-                  onClick={() => toggleCompare(e)}
-                  aria-label={t("compare.remove", { symbol: e.symbol })}
-                  className="-m-2 rounded-full p-3 hover:bg-white/15"
-                >
-                  <X className="size-4" />
-                </button>
-              </span>
-            ))}
-            {compare.length >= 3 && (
-              <span className="text-meta text-muted-foreground">{t("compare.max")}</span>
-            )}
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            disabled={compare.length < 2}
-            onClick={() => setCompareOpen(true)}
-          >
-            {t("compare.view")}
-          </Button>
-        </div>
-      )}
-
-      <CompareDialog
-        elements={compare}
-        open={compareOpen}
-        onOpenChange={setCompareOpen}
-        onRemove={toggleCompare}
-      />
 
       {/* Panel chi tiết — hộp thoại căn giữa (trước đây là ngăn kéo dính phải;
           chủ sở hữu phản ánh thông tin "bị lệch sang bên phải" nên đổi vị trí,

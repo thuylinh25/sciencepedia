@@ -1595,7 +1595,7 @@
   "periodicTable": {
     "title": "Bảng tuần hoàn tương tác",
     "subtitle": "118 nguyên tố hoá học trong một bảng sống: bấm vào từng ô để xem cấu hình electron, mô hình nguyên tử 3D và câu chuyện đằng sau mỗi nguyên tố.",
-    "metaDescription": "Khám phá bảng tuần hoàn tương tác của Sciencepedia: đủ 118 nguyên tố với dữ liệu khoa học, mô hình nguyên tử 3D, phòng thí nghiệm thử lửa và so sánh nguyên tố.",
+    "metaDescription": "Khám phá bảng tuần hoàn tương tác của Sciencepedia: đủ 118 nguyên tố với dữ liệu khoa học, mô hình nguyên tử 3D, và phòng thí nghiệm thử lửa.",
     "sourceNote": "Dữ liệu: Periodic-Table-JSON (Bowserinator), giấy phép CC BY-SA 3.0, biên soạn từ Wikipedia. Trường nào nguồn không có, trang để trống thay vì đoán.",
     "clearFilters": "Xoá bộ lọc",
     "matchCount": "{count} nguyên tố khớp",
@@ -1654,8 +1654,6 @@
       "biologicalRole": "Vai trò sinh học",
       "overview": "Tổng quan",
       "atomTab": "Nguyên tử 3D",
-      "addToCompare": "Thêm vào so sánh",
-      "inCompare": "Đã chọn để so sánh",
       "predictedNote": "Cấu hình dự đoán, chưa được thực nghiệm xác nhận.",
       "viewElectronConfig": "Xem electron lấp orbital →",
       "shellDistribution": "Phân bố theo lớp",
@@ -1688,14 +1686,6 @@
     "stories": {
       "title": "Câu chuyện đằng sau các nguyên tố",
       "funFact": "Sự thật thú vị"
-    },
-    "compare": {
-      "title": "So sánh nguyên tố",
-      "selected": "Đang so sánh {count}/3",
-      "view": "Xem bảng so sánh",
-      "clear": "Xoá hết",
-      "max": "Tối đa 3 nguyên tố.",
-      "remove": "Bỏ {symbol}"
     },
     "map": {
       "jumpTo": "Nhảy tới:",
