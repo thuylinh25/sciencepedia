@@ -45,19 +45,16 @@ export type CellType = {
    * Dấu trình bày gieo lên bề mặt một phần của mô hình gốc (thụ thể
    * của lympho B/T/NK). JSON chỉ khai phần chủ; các nhóm dấu + phần
    * chọn được tương ứng khai ở `lymphocyte-modes.ts`, viewer ghép
-   * lại. Ghi chú trung thực nằm ở presentationNote.
+   * lại.
    */
   surfaceMarkers?: {
     hostPartId: string;
   };
   /**
-   * Ghi chú trình bày trung thực, song ngữ: mô hình gốc đã bị thay
-   * đổi thế nào (tô lại màu, giảm lưới, cắt lớp) hoặc trang trình bày
-   * nó ra sao (gom phần, đóng băng khoảnh khắc, màu minh hoạ, cấu trúc
-   * PDB nào). Mọi mô hình đều phải có — khoá bằng cell-types.test.ts
-   * (kiểm toán P2-3: 12 mô hình cuối bổ sung 2026-12-14).
+   * Khung cuối panel chỉ còn dòng ghi công từ `credit` dưới đây —
+   * chủ trang quyết 2026-12-18 bỏ ghi chú trình bày dài ở mọi mô
+   * hình (như nơron PR #469); khoá bằng cell-types.test.ts.
    */
-  presentationNote?: Localized;
   credit: {
     author: string;
     title: string;

@@ -14,7 +14,6 @@ import {
   LYMPHOCYTE_CD_TABLE,
   LYMPHOCYTE_CD_TABLE_HEADERS,
   LYMPHOCYTE_FACT_SOURCE,
-  LYMPHOCYTE_HONESTY_NOTE,
   LYMPHOCYTE_MARKER_GROUPS,
   LYMPHOCYTE_MARKER_PARTS,
   LYMPHOCYTE_MODES,
@@ -348,9 +347,6 @@ export function CellTypeViewer({
                     ))}
                   </tbody>
                 </table>
-                <p className="mt-3 rounded-2xl border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-                  {txt(LYMPHOCYTE_HONESTY_NOTE)}
-                </p>
               </div>
             ) : undefined
           }
@@ -366,19 +362,12 @@ export function CellTypeViewer({
             summary: `${modeData.cdBadges.map(txt).join(" · ")} — ${row ? txt(row.job) : txt(modeData.subtitle)}`,
           };
         }
-        // Chưa chọn phần: peek hiện ghi chú trình bày (nếu có) để
-        // công bố không bị chôn trong sheet đóng, không thì tagline.
-        return {
-          title: txt(type.name),
-          summary: type.presentationNote
-            ? txt(type.presentationNote)
-            : txt(type.tagline),
-        };
+        // Chưa chọn phần: peek hiện tagline (khung cuối panel chỉ
+        // còn dòng ghi công — quyết định chủ trang 2026-12-18).
+        return { title: txt(type.name), summary: txt(type.tagline) };
       }}
       footerNote={
         <>
-          {type.presentationNote &&
-            `${locale === "en" ? type.presentationNote.en : type.presentationNote.vi} `}
           {t("creditBy")}{" "}
           <a
             href={type.credit.url}

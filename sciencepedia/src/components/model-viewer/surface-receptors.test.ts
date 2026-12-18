@@ -10,7 +10,12 @@ import {
   type SurfaceMarkerKind,
 } from "./surface-receptors";
 import { cellTypeById } from "@/lib/cell/cell-types";
-import { LYMPHOCYTE_MARKER_GROUPS } from "@/lib/cell/lymphocyte-modes";
+import {
+  LYMPHOCYTE_CD_TABLE,
+  LYMPHOCYTE_MARKER_GROUPS,
+  LYMPHOCYTE_MARKER_PARTS,
+  LYMPHOCYTE_MODES,
+} from "@/lib/cell/lymphocyte-modes";
 
 /**
  * Dấu trình bày lympho B/T/NK (Linh duyệt mockup 2026-12-17): dấu
@@ -19,7 +24,8 @@ import { LYMPHOCYTE_MARKER_GROUPS } from "@/lib/cell/lymphocyte-modes";
  * tuyến hướng ra ngoài, phân bố không tụm, cùng seed cho cùng kết
  * quả, hạt NK nằm trong vành, hai nhóm NK cắt hồ chung không chồng
  * điểm — hình học từng loại dấu, và dữ liệu lympho công bố đủ
- * BCR/TCR/CD56 song ngữ trong presentationNote.
+ * BCR/TCR/CD56 song ngữ trong panel chế độ (khung cuối panel chỉ
+ * còn dòng ghi công từ 2026-12-18).
  */
 
 function sphereMesh(radius: number) {
@@ -203,14 +209,29 @@ test("dữ liệu lympho: phần gốc + host dấu + công bố BCR/TCR/CD56 so
   );
   assert.equal(ly.surfaceMarkers?.hostPartId, "cytoplasm");
   for (const lang of ["vi", "en"] as const) {
-    const note = ly.presentationNote?.[lang] ?? "";
+    const panel = [
+      ...LYMPHOCYTE_CD_TABLE.flatMap((r) => [
+        r.receptor[lang],
+        r.cd[lang],
+        r.job[lang],
+      ]),
+      ...LYMPHOCYTE_MARKER_PARTS.flatMap((p) => [
+        p.name[lang],
+        p.note[lang],
+      ]),
+      ...Object.values(LYMPHOCYTE_MODES).flatMap((m) => [
+        m.name[lang],
+        m.subtitle[lang],
+        ...m.cdBadges.map((b) => b[lang]),
+        m.body[lang],
+        m.fact[lang],
+        ...m.legend.map((l) => l.label[lang]),
+      ]),
+    ].join(" ");
     for (const term of ["BCR", "TCR", "CD19", "CD20", "CD3", "CD56"]) {
-      assert.ok(note.includes(term), `${lang} thiếu ${term}`);
+      assert.ok(panel.includes(term), `${lang} thiếu ${term}`);
     }
-    // Không còn khẳng định mô hình chung không phân biệt ba dòng.
-    assert.ok(!note.includes("không phân biệt"), lang);
-    assert.ok(!note.includes("does not distinguish"), lang);
-    assert.ok(!note.includes("không được vẽ"), lang);
-    assert.ok(!note.includes("not drawn"), lang);
+    assert.ok(!panel.includes("không được vẽ"), lang);
+    assert.ok(!panel.includes("not drawn"), lang);
   }
 });
