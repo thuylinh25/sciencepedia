@@ -86,7 +86,10 @@ export function HubCard3D({
         // Nền đặc trùng màu nền vùng ảnh: khi lớp 3D hiện lên nó CHE HẲN
         // ảnh tĩnh bên dưới — trước đây nền trong suốt làm hai bản (tĩnh
         // + xoay) chồng bóng lên nhau (Linh báo 2026-12-04).
-        "absolute inset-0 bg-stage-deep transition-opacity duration-700",
+        // Mờ dần ngắn (300ms): lớp 3D đã khớp cỡ ảnh tĩnh và chỉ hiện
+        // sau khi vẽ xong ở khung khớp, nên chuyển cảnh không còn đọc
+        // thành mô hình thu nhỏ; reduced-motion thì hiện thẳng.
+        "absolute inset-0 bg-stage-deep transition-opacity duration-300 motion-reduce:transition-none",
         ready ? "opacity-100" : "pointer-events-none opacity-0",
       )}
       onPointerDown={(e) => {
