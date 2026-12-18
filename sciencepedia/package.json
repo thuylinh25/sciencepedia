@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test \"src/**/*.test.ts\" \"worker/*.test.mjs\"",
+    "test": "tsx --test \"src/**/*.test.ts\" \"worker/*.test.mjs\" \"scripts/*.test.mjs\"",
     "smoke:content": "node scripts/smoke-content.mjs",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
@@ -65,7 +65,8 @@
     "report:prereq-gaps": "tsx scripts/prereq-gap-report.ts",
     "cf:build": "prisma generate && opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && wrangler dev",
-    "cf:deploy": "npm run cf:build && wrangler deploy"
+    "cf:deploy": "npm run cf:build && wrangler deploy",
+    "cache:warm": "node scripts/warm-micro-world-cache.mjs"
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"

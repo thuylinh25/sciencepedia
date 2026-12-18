@@ -20,8 +20,13 @@ import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { FurtherReading } from "@/components/article/further-reading";
 import { microModelById } from "@/lib/micro-world";
 
-/** Danh sách bài liên quan lấy từ DB — dựng lại theo nhịp của Human Atlas. */
-export const revalidate = 3600;
+/**
+ * Danh sách bài liên quan lấy từ DB, nhưng cùng nhịp 24 giờ với các trang
+ * mô hình Thế giới vi mô khác: truy vấn nền đã có data-cache/tag
+ * `articles`, còn TTL ngắn hơn chỉ làm tăng lượt render lạnh trên
+ * Cloudflare Workers Free mà không làm nội dung tươi hơn đáng kể.
+ */
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,

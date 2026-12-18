@@ -1,0 +1,68 @@
+name: Warm Micro World cache
+
+# Workers Cache trống sau mỗi deploy (cross_version_cache cố ý tắt), nên
+# lượt đầu tiên ở mỗi colo render lạnh trong Worker và có thể chạm trần
+# CPU gói Free (503 thoáng qua ở /vi/micro-world/astrocyte, 2026-12-18).
+# Workflow này chờ Workers Builds của ĐÚNG commit vừa push vào main xong
+# rồi gọi hub + mọi trang mô hình × 2 locale để máy nhận lượt lạnh thay
+# người dùng. Cache theo colo: chỉ colo máy chạy chạm tới được làm ấm;
+# colo khác vẫn có thể lạnh (xem ghi chú trong script).
+#
+# Fail soft: build lỗi/timeout hoặc vài URL warm không qua chỉ ghi
+# warning, không làm đỏ pipeline — warm-up là tối ưu, không phải cổng.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: warm-micro-world-cache
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Chờ Workers Builds của commit này
+        id: wait-build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          deadline=$((SECONDS + 1200))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            line=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs?per_page=100" \
+              --jq '.check_runs[] | select(.name == "Workers Builds: sciencepedia" and .app.slug == "cloudflare-workers-and-pages") | [.status, (.conclusion // "")] | @tsv' \
+              2>/dev/null | head -n 1 || true)
+            status=$(printf '%s' "$line" | cut -f1)
+            conclusion=$(printf '%s' "$line" | cut -f2)
+            echo "Workers Builds: status=${status:-chưa-thấy} conclusion=${conclusion:-}"
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" = "success" ]; then
+                echo "ready=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "::warning::Workers Builds kết thúc với conclusion=${conclusion}; bỏ qua warm-up cho commit này."
+                echo "ready=false" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::Chờ Workers Builds quá 20 phút; bỏ qua warm-up cho commit này."
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+
+      - name: Làm ấm hub + trang mô hình Thế giới vi mô
+        if: steps.wait-build.outputs.ready == 'true'
+        working-directory: sciencepedia
+        run: npm run cache:warm
