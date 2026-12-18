@@ -5,6 +5,7 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
+import { AUTO_ROTATE_RAD_PER_SEC } from "@/lib/hooks/use-auto-rotate";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -13,8 +14,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 /** Hướng nhìn nhà: khớp góc đã dùng render ảnh thẻ của các mô hình. */
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
-/** Tự xoay chậm trên thẻ: đủ để thấy đây là mô hình sống, không gây rối mắt. */
-const SPIN_RAD_PER_SEC = 0.1;
+/** Tự xoay trên thẻ theo tốc độ dùng chung AUTO_ROTATE_RAD_PER_SEC. */
 
 function CardModel({
   url,
@@ -78,7 +78,7 @@ function CardModel({
 
   useFrame((_, delta) => {
     if (group.current && !interacting.current) {
-      group.current.rotation.y += delta * SPIN_RAD_PER_SEC;
+      group.current.rotation.y += delta * AUTO_ROTATE_RAD_PER_SEC;
     }
     if (framed.current && readyFrames.current < 2) {
       readyFrames.current += 1;

@@ -5,7 +5,10 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { detailDpr, useLowPower } from "@/lib/hooks/use-low-power";
-import { AUTO_ROTATE_RESUME_DELAY_MS } from "@/lib/hooks/use-auto-rotate";
+import {
+  AUTO_ROTATE_RAD_PER_SEC,
+  AUTO_ROTATE_RESUME_DELAY_MS,
+} from "@/lib/hooks/use-auto-rotate";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -29,7 +32,6 @@ import type {
 import { DnaModel } from "./dna-model";
 
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
-const SPIN_RAD_PER_SEC = 0.1;
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 const INTRO_MODEL_URLS = {
@@ -176,7 +178,7 @@ function CameraRig({
       const offset = camera.position
         .clone()
         .sub(ctrl.target)
-        .applyAxisAngle(UP_AXIS, delta * SPIN_RAD_PER_SEC);
+        .applyAxisAngle(UP_AXIS, delta * AUTO_ROTATE_RAD_PER_SEC);
       camera.position.copy(ctrl.target).add(offset);
       ctrl.update();
     }
