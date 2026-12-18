@@ -56,7 +56,7 @@ function ModelCard({
     <>
       <div className="relative aspect-[8/5] overflow-hidden bg-stage-deep">
         {model.image ? (
-          <CardImage src={model.image} name={name} color={model.color} live={!!live} />
+          <CardImage src={model.image} name={name} color={model.color} />
         ) : (
           <div
             className="grid h-full place-items-center"

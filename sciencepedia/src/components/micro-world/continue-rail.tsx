@@ -50,7 +50,10 @@ export function ContinueExploringRail({
                     alt={name}
                     fill
                     sizes="(max-width: 768px) 100vw, 400px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    // Không phóng khi hover — cuộn đưa thẻ vào dưới
+                    // con trỏ đứng yên cũng kích hoạt hover, thẻ trông
+                    // như tự to lên khi vừa cuộn tới (Linh 2026-12-18).
+                    className="object-cover"
                   />
                 )}
               </div>
