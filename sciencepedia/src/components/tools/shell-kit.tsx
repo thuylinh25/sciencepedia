@@ -56,17 +56,6 @@ export const BOTTOM_BAR_STICKY = "sticky bottom-3 z-30";
 export const BOTTOM_BAR_PANEL =
   "rounded-3xl border border-stage-border bg-stage-panel/85 shadow-lg backdrop-blur-glass-xl";
 
-/** Khay nổi dính đáy giữa màn hình trên trang cuộn (khay so sánh của
- * Bảng tuần hoàn): cùng họ kính với `PANEL` nhưng bóng sâu hơn và nền
- * đặc hơn một nấc vì nó trôi trên nội dung đang cuộn.
- *
- * Dưới `lg` khay phải nổi TRÊN thanh tab dưới (cao 3.5rem + vùng an
- * toàn) cộng 1rem khoảng thở: `bottom-4` cũ đặt khay cùng z-tray (40) với tab
- * bar nhưng tab bar render sau trong layout nên phủ gần hết khay trên
- * điện thoại (TOOL-02). Desktop không có tab bar, giữ `bottom-4`. */
-export const FLOATING_TRAY =
-  "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-tray flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border bg-background/92 px-3.5 py-2.5 shadow-xl backdrop-blur-glass-xl supports-[backdrop-filter]:bg-background/85 lg:bottom-4";
-
 /**
  * Cổng kiểm tra DUY NHẤT cho mọi sân khấu three.js (TOOL-06): kiểm tra
  * đúng `webgl2` vì three 0.180 bỏ WebGL1 — bản cũ tạo context `webgl`

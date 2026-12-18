@@ -22,7 +22,7 @@ import {
 export function useRovingGrid(selectedNumber: number | null) {
   const [activeNumber, setActiveNumber] = useState(selectedNumber ?? 1);
 
-  // Nguyên tố được chọn từ ngoài lưới (tìm kiếm, khay so sánh…) thành
+  // Nguyên tố được chọn từ ngoài lưới (tìm kiếm…) thành
   // điểm dừng Tab, để vào lưới bằng Tab là tới đúng ô đang xem.
   useEffect(() => {
     if (selectedNumber != null) setActiveNumber(selectedNumber);

@@ -46,8 +46,6 @@ test("ô là gridcell có row/colindex và aria-selected, không aria-pressed", 
   assert.match(tile, /aria-colindex=\{element\.xpos\}/);
   assert.match(tile, /aria-selected=\{selected\}/);
   assert.doesNotMatch(tile, /aria-pressed=/);
-  // Trạng thái khay so sánh (chấm trắng) phải nghe được.
-  assert.match(tile, /detail\.inCompare/);
 });
 
 test("chế độ bản đồ không còn role=application", () => {

@@ -1595,7 +1595,7 @@
   "periodicTable": {
     "title": "Interactive Periodic Table",
     "subtitle": "All 118 chemical elements in one living table: click any tile to see its electron configuration, a 3D atomic model and the story behind the element.",
-    "metaDescription": "Explore Sciencepedia's interactive periodic table: all 118 elements with scientific data, 3D atomic models, a flame test laboratory and element comparison.",
+    "metaDescription": "Explore Sciencepedia's interactive periodic table: all 118 elements with scientific data, 3D atomic models, and a flame test laboratory.",
     "sourceNote": "Data: Periodic-Table-JSON (Bowserinator), CC BY-SA 3.0, compiled from Wikipedia. Where the source has no value, the page leaves it blank rather than guessing.",
     "clearFilters": "Clear filters",
     "matchCount": "{count} elements match",
@@ -1655,8 +1655,6 @@
       "biologicalRole": "Biological role",
       "overview": "Overview",
       "atomTab": "3D atom",
-      "addToCompare": "Add to compare",
-      "inCompare": "Selected for comparison",
       "predictedNote": "Predicted configuration, not yet experimentally confirmed.",
       "viewElectronConfig": "Watch the orbitals fill →",
       "shellDistribution": "Shell distribution",
@@ -1689,15 +1687,6 @@
     "stories": {
       "title": "Stories behind the elements",
       "funFact": "Fun fact"
-    },
-    "compare": {
-      "title": "Compare elements",
-      "selected": "Comparing {count}/3",
-      "view": "View comparison",
-      "clear": "Clear all",
-      "max": "Up to 3 elements.",
-      "remove": "Remove {symbol}",
-      "atomicNumber": "Atomic number"
     },
     "map": {
       "jumpTo": "Jump to:",

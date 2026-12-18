@@ -27,7 +27,6 @@ const SHELL_KIT_IMPORT = 'from "@/components/tools/shell-kit"';
 /** Bề mặt ĐÃ thuộc vỏ chung: tệp trang/shell chính của từng sân khấu. */
 const ON_KIT_SURFACES: Record<string, string> = {
   "Khí hậu Trái Đất": "src/components/climate/climate-experience.tsx",
-  "Bảng tuần hoàn": "src/components/periodic-table/periodic-table.tsx",
   "Phòng thí nghiệm phản ứng": "src/components/reaction-lab/reaction-lab.tsx",
   "Hệ Mặt Trời — trang chính": "src/components/solar/solar-system.tsx",
   "Hệ Mặt Trời — quả cầu trong bài viết":
@@ -96,22 +95,6 @@ test("đặc tả cử chỉ ghi đúng danh sách ngoại lệ trên", () => {
     assert.ok(spec.includes(short), `đặc tả cử chỉ thiếu ngoại lệ ${short}`);
   }
   assert.ok(spec.includes("shell-kit"), "đặc tả phải nhắc vỏ shell-kit");
-});
-
-test("FLOATING_TRAY nổi trên thanh tab dưới ở mobile (TOOL-02)", () => {
-  const kit = read("src/components/tools/shell-kit.tsx");
-  const tray = kit.match(/FLOATING_TRAY =\s*"([^"]+)"/)?.[1] ?? "";
-  // Tab bar cao 3.5rem + safe-area; khay phải cách đáy ít nhất chừng đó
-  // cộng khoảng thở, và chỉ từ lg (không còn tab bar) mới về bottom-4.
-  assert.ok(
-    tray.includes("bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"),
-    "FLOATING_TRAY phải nâng trên tab bar dưới lg",
-  );
-  assert.ok(tray.includes("lg:bottom-4"), "desktop giữ bottom-4");
-  assert.ok(
-    !/(^|\s)bottom-4(\s|$)/.test(tray),
-    "không còn bottom-4 trần (bị tab bar phủ)",
-  );
 });
 
 test("cổng WebGL kiểm tra đúng WebGL2 và giải phóng context (TOOL-06)", () => {

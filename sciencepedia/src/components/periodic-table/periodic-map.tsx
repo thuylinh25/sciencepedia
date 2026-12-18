@@ -65,13 +65,11 @@ function prefersReducedMotion(): boolean {
 export function PeriodicMap({
   matches,
   selectedNumber,
-  compareNumbers,
   onSelect,
   className = "hidden sm:block xl:hidden",
 }: {
   matches: Set<number> | null;
   selectedNumber: number | null;
-  compareNumbers: Set<number>;
   onSelect: (e: ChemElement) => void;
   /** Lớp hiển thị của khung ngoài — PeriodicGrid đổi khi điện thoại
    * chọn xem bản đồ (TOOL-13); mặc định giữ dải sm→xl như cũ. */
@@ -417,7 +415,6 @@ export function PeriodicMap({
               element={e}
               dimmed={matches != null && !matches.has(e.number)}
               selected={selectedNumber === e.number}
-              inCompare={compareNumbers.has(e.number)}
               tabIndex={e.number === roving.activeNumber ? 0 : -1}
               onSelect={handleSelect}
             />

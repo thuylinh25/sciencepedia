@@ -105,7 +105,7 @@ bảng chú giải ở trên.
 | 17 | `/micro-world/dna` | A, B, C, D, G, H | | | Trải nghiệm DNA tương tác: các trạng thái của trải nghiệm (xem mô hình, chuỗi bazơ, liên kết hydro) chuyển đúng; panel nằm dưới canvas, không che mô hình |
 | 18 | `/micro-world/[type]` (các mô hình còn lại: kháng thể, nơ-ron, các loại tế bào…) | A, B, C, D, G, H | | | Kiểm tối thiểu 2 mô hình ngoài DNA; chạm chọn phần mô hình phản hồi đúng |
 | 19 | `/animal-cell` | A, B, C, D, G, H | | | Chạm bào quan trên mô hình và trên hàng chip cho cùng kết quả; hàng chip 10 bào quan có dấu hiệu còn cuộn tiếp |
-| 20 | `/periodic-table` | A, B, C, G, H | | | Điện thoại: chế độ danh sách nhóm; **tablet + điện thoại nằm ngang (≥640px): lưới đầy đủ** — hộp thoại nguyên tố mở từ cả hai chế độ, 3 tab không bị xén; khay so sánh: nút xoá đủ lớn để bấm |
+| 20 | `/periodic-table` | A, B, C, G, H | | | Điện thoại: chế độ danh sách nhóm; **tablet + điện thoại nằm ngang (≥640px): lưới đầy đủ** — hộp thoại nguyên tố mở từ cả hai chế độ, 3 tab không bị xén |
 | 21 | `/reaction-lab` (mới) | A, B, C, D, G, H | | | Bài học nước 5 bước đi hết được bằng chạm; sandbox 5 phản ứng: kéo/thả nguyên tử vào vùng phản ứng bằng cảm ứng, mô hình phân tử 3D cuối (vd H₂O) xoay/pinch được |
 | 22 | `/earth-climate` | A, B, C, D, G, H | | | Kéo đồng hồ thời gian 1880–2100: địa cầu 3D và mọi biểu đồ đổi cùng lúc; **trên Safari iOS trang không kéo ngang được** (đối chứng lỗi H1 — bảng sr-only phình bề ngang tài liệu); tiêu đề trang không tự cắt |
 | 23 | `/human-atlas` **(partial trong harness)** | A, B, C, D, G, H | | | Mô hình nạp thật từ R2: chạm chọn mảnh/cơ quan, thanh trượt "Tách lớp" kéo được bằng ngón tay, thời gian nạp mô hình chấp nhận được trên mạng di động |
