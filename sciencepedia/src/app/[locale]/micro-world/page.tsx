@@ -15,7 +15,7 @@ import { JOURNEYS } from "@/lib/journeys";
 import { SITE_TOOLS } from "@/lib/site-tools";
 import { getPublishedArticleTitles } from "@/server/queries";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
-import { Link } from "@/i18n/navigation";
+import { ArrowDown, Boxes, Route } from "lucide-react";
 
 export async function generateMetadata({
   params,
@@ -95,35 +95,64 @@ export default async function MicroWorldPage({
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
         <ExploredCounter total={liveCount} />
-        {/* Điểm bắt đầu cho người mới: một hành động chính (mô hình mở
-            đầu) và một lối theo hành trình biệt hoá; thư viện tìm/lọc
-            nằm ngay dưới cho người đã biết mình tìm gì. */}
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <Link
-            href="/micro-world/animal-cell"
-            className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            {t("startWithCell")}
-          </Link>
+        {/* Hai lối khám phá (tái cấu trúc 2026-12-18): đi theo hành
+            trình có sẵn, hoặc tự chọn từng mô hình trong thư viện.
+            Hai thẻ neo xuống đúng hai mục phía dưới. */}
+        <nav
+          aria-label={t("pathsLabel")}
+          className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        >
           <a
-            href="#stem-journey"
-            className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            href="#journeys"
+            className="group flex min-h-11 items-start gap-3 rounded-3xl border bg-card p-4 shadow-raised transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-5"
           >
-            {t("followStemJourney")}
+            <Route className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 font-display text-lg font-bold">
+                {t("journeysTitle")}
+                <ArrowDown
+                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-y-0.5"
+                  aria-hidden
+                />
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                {t("pathJourneysDesc")}
+              </span>
+            </span>
           </a>
-        </div>
+          <a
+            href="#library"
+            className="group flex min-h-11 items-start gap-3 rounded-3xl border bg-card p-4 shadow-raised transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-5"
+          >
+            <Boxes className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 font-display text-lg font-bold">
+                {t("libraryTitle")}
+                <ArrowDown
+                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-y-0.5"
+                  aria-hidden
+                />
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                {t("pathLibraryDesc", { count: MICRO_MODELS.length })}
+              </span>
+            </span>
+          </a>
+        </nav>
       </header>
 
-      {/* Tìm/lọc + thẻ mở đầu + các nhóm (TOOL-15); dải hành trình
-          là children phía server, ẩn khi đang lọc. */}
-      <HubBrowser locale={locale}>
-        <JourneysRail
-          locale={locale}
-          heading={t("journeysTitle")}
-          articleTitles={journeyArticleTitles}
-          toolLabels={journeyToolLabels}
-        />
-      </HubBrowser>
+      {/* Mục 1 — Hành trình khám phá: luôn hiện, độc lập với tìm/lọc. */}
+      <JourneysRail
+        locale={locale}
+        heading={t("journeysTitle")}
+        intro={t("journeysIntro")}
+        thematicHeading={t("thematicJourneysTitle")}
+        articleTitles={journeyArticleTitles}
+        toolLabels={journeyToolLabels}
+      />
+
+      {/* Mục 2 — Thư viện mô hình 3D: tìm/lọc chỉ sống trong mục này. */}
+      <HubBrowser locale={locale} />
 
       {/* Cuối hub: thẻ hành trình thang bậc — hub này là trạm Tế bào
           (xem `components/journey-card.tsx`). Khác với JourneysRail ở

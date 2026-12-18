@@ -236,7 +236,7 @@ test("mọi cạnh trỏ tới mô hình live có trang, không tự vòng, khô
     assert.ok(!seen.has(key), `cạnh trùng ${key}`);
     seen.add(key);
     // Nhãn loại cạnh phải khớp nhóm thật: same-topic = cùng nhóm hub,
-    // bridge = khác nhóm (thẻ mở đầu không nhóm luôn là bridge).
+    // bridge = khác nhóm.
     const sameGroup = Boolean(from.group) && from.group === to.group;
     assert.equal(
       edge.rel,

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MICRO_MODELS, microModelStation } from "./micro-world";
+import {
+  MICRO_GROUPS,
+  MICRO_MODELS,
+  microModelsInGroup,
+  microModelStation,
+} from "./micro-world";
 import { TOOL_ARTICLE_MATCH } from "./related-tools";
 
 /**
@@ -152,4 +157,21 @@ test("trạm hành trình: phân tử thuộc trạm DNA, tế bào thuộc tr�
   for (const model of MICRO_MODELS) {
     assert.ok(["dna", "cell"].includes(microModelStation(model.id)), model.id);
   }
+});
+
+test("thư viện: mọi mô hình thuộc đúng một nhóm, animal-cell đầu nhóm Bào quan", () => {
+  const grouped = MICRO_GROUPS.flatMap((group) =>
+    microModelsInGroup(group).map((model) => ({ group, model })),
+  );
+  // Không mô hình nào đứng ngoài thư viện, không mô hình nào trùng nhóm.
+  assert.equal(grouped.length, MICRO_MODELS.length);
+  assert.equal(new Set(grouped.map(({ model }) => model.id)).size, MICRO_MODELS.length);
+  for (const { group, model } of grouped) {
+    assert.equal(model.group, group.id, model.id);
+  }
+  // Tế bào động vật tích hợp vào thư viện: thẻ đầu tiên của nhóm đầu
+  // tiên (Bào quan), mang huy hiệu nổi bật — không còn thẻ mở đầu riêng.
+  assert.equal(MICRO_GROUPS[0].id, "organelles");
+  assert.equal(MICRO_GROUPS[0].modelIds[0], "animal-cell");
+  assert.equal(microModelsInGroup(MICRO_GROUPS[0])[0].id, "animal-cell");
 });

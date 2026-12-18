@@ -27,9 +27,9 @@ export type MicroModel = {
   /** Chỉ có khi mô hình thật sự có trang */
   href?: string;
   status: "live" | "soon";
-  /** Nhóm chủ đề trên hub (xem MICRO_GROUPS). Chỉ "animal-cell" không
-   *  thuộc nhóm nào — nó là thẻ mở đầu đứng một mình trước các nhóm. */
-  group?: MicroGroupId;
+  /** Nhóm chủ đề trên hub (xem MICRO_GROUPS). Mọi mô hình thuộc đúng
+   *  một nhóm — kể cả "animal-cell" (đầu nhóm Bào quan, thẻ nổi bật). */
+  group: MicroGroupId;
   name: string;
   nameEn: string;
   /** Kích thước đặc trưng của đối tượng, để người đọc hình dung tỉ lệ */
@@ -91,6 +91,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "animal-cell",
     articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
+    group: "organelles",
     href: "/micro-world/animal-cell",
     status: "live",
     name: "Tế bào động vật",
@@ -756,7 +757,8 @@ export function microModelStation(id: string): "dna" | "cell" {
  * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
  * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
  * tự phẳng là thứ tự thêm vào qua các vòng, không còn ý nghĩa hiển thị).
- * Mọi mô hình trừ thẻ mở đầu "animal-cell" phải thuộc đúng một nhóm:
+ * Mọi mô hình phải thuộc đúng một nhóm ("animal-cell" đứng đầu nhóm
+ * Bào quan với huy hiệu nổi bật, không còn là thẻ mở đầu đứng riêng):
  * khối kiểm tra dưới đây (chỉ chạy ngoài production) sẽ nổ ngay khi một
  * mô hình mới bị quên xếp nhóm hoặc bị xếp trùng.
  */
@@ -778,12 +780,12 @@ export const MICRO_GROUPS: MicroGroup[] = [
     name: "Bào quan",
     nameEn: "Organelles",
     description:
-      "Các cỗ máy bên trong tế bào tách riêng để xem kỹ — ba mô hình sơ đồ do Sciencepedia tự dựng",
+      "Tế bào động vật nguyên vẹn, rồi các cỗ máy bên trong nó tách riêng để xem kỹ — ba mô hình sơ đồ do Sciencepedia tự dựng",
     descriptionEn:
-      "The machines inside the cell, shown on their own — three schematic models built by Sciencepedia",
-    range: "~1–10 µm",
-    rangeEn: "~1–10 µm",
-    modelIds: ["mitochondrion", "cell-nucleus", "golgi-apparatus"],
+      "The whole animal cell, then the machines inside it shown on their own — three schematic models built by Sciencepedia",
+    range: "~1–30 µm",
+    rangeEn: "~1–30 µm",
+    modelIds: ["animal-cell", "mitochondrion", "cell-nucleus", "golgi-apparatus"],
   },
   {
     id: "blood-immunity",
@@ -918,16 +920,15 @@ if (process.env.NODE_ENV !== "production") {
     }
   }
   for (const model of MICRO_MODELS) {
-    if (model.id === "animal-cell") {
-      if (model.group !== undefined || seen.has(model.id)) {
-        throw new Error(
-          'micro-world: "animal-cell" là thẻ mở đầu, không được thuộc nhóm nào',
-        );
-      }
-    } else if (!seen.has(model.id)) {
+    if (!seen.has(model.id)) {
       throw new Error(
         `micro-world: mô hình "${model.id}" chưa được xếp vào nhóm nào`,
       );
     }
+  }
+  if (MICRO_GROUPS[0]?.modelIds[0] !== "animal-cell") {
+    throw new Error(
+      'micro-world: "animal-cell" phải đứng đầu nhóm Bào quan (thẻ nổi bật của thư viện)',
+    );
   }
 }

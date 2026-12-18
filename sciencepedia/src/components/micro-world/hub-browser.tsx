@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Clock3, Search, X } from "lucide-react";
+import { Clock3, Search, Star, X } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -23,23 +23,27 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 
 /**
- * Hub Thế giới vi mô phía client (TOOL-15): 32 thẻ mô hình trước đây
- * chỉ có nhóm + hành trình — tìm một mô hình cụ thể phải cuộn qua tối
- * đa 32 thẻ. Nay có ô tìm theo tên/mô tả (gập dấu tiếng Việt) và chip
- * lọc theo nhóm dính dưới header khi cuộn (IA-13). Khi đang lọc,
- * thẻ mở đầu + dải hành trình nhường chỗ cho kết quả; xoá lọc thì
- * bố cục cũ trở lại nguyên vẹn.
+ * Thư viện mô hình 3D của hub Thế giới vi mô (TOOL-15, tái cấu trúc
+ * 2026-12-18): ô tìm theo tên/mô tả (gập dấu tiếng Việt) và chip lọc
+ * theo nhóm dính dưới header khi cuộn thư viện (IA-13). Tìm/lọc CHỈ
+ * tác động trong mục thư viện này — mục Hành trình khám phá phía trên
+ * (server, ngoài component này) luôn hiện, không bị lọc che. Tế bào
+ * động vật là thẻ đầu nhóm Bào quan với huy hiệu nổi bật, không còn
+ * thẻ mở đầu đứng riêng (và không còn bản sao khi đang lọc).
  */
 
 function ModelCard({
   model,
   locale,
   soonLabel,
+  featuredLabel,
   groupName,
 }: {
   model: MicroModel;
   locale: string;
   soonLabel: string;
+  /** Huy hiệu nổi bật — chỉ thẻ Tế bào động vật đầu thư viện. */
+  featuredLabel?: string;
   /** Tên nhóm chủ đề — giúp nhận diện thẻ khi cuộn dài qua thư viện. */
   groupName?: string;
 }) {
@@ -72,6 +76,12 @@ function ModelCard({
             chỉ dựng cho thẻ đã có trang thật (mô hình theo khoá
             models/<id>.glb — quy ước chung của mọi mô hình trong hub). */}
         {live && <HubCard3D modelId={model.id} initialRotationY={model.cardAngle} />}
+        {featuredLabel && (
+          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-meta font-semibold text-primary-foreground">
+            <Star className="size-3" aria-hidden />
+            {featuredLabel}
+          </span>
+        )}
         {/* Huy hiệu chỉ còn cho thẻ Sắp có — thẻ đã sống thì mô hình 3D
             tự nói lên điều đó (gỡ nhãn "Mở mô hình" theo ý Linh). */}
         {!live && (
@@ -91,9 +101,9 @@ function ModelCard({
             {groupName}
           </p>
         )}
-        <h2 className="mt-0.5 font-display text-xl font-bold sm:text-2xl">
+        <h3 className="mt-0.5 font-display text-xl font-bold sm:text-2xl">
           {name}
-        </h2>
+        </h3>
         <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
           {blurb}
         </p>
@@ -139,9 +149,9 @@ function GroupHeader({
       <div className="flex items-stretch gap-3.5">
         <span className="w-1 flex-none rounded-full bg-primary" aria-hidden />
         <div>
-          <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
+          <h3 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
             {name}
-          </h2>
+          </h3>
           <p className="mt-1 text-sm leading-normal text-muted-foreground">
             {description}
           </p>
@@ -154,20 +164,11 @@ function GroupHeader({
   );
 }
 
-export function HubBrowser({
-  locale,
-  children,
-}: {
-  locale: string;
-  /** Dải hành trình (server) — hiện khi không lọc, ẩn khi đang tìm. */
-  children?: ReactNode;
-}) {
+export function HubBrowser({ locale }: { locale: string }) {
   const t = useTranslations("microWorld");
   const [query, setQuery] = useState("");
   const [groupId, setGroupId] = useState<MicroGroupId | "all">("all");
   const filtering = query.trim() !== "" || groupId !== "all";
-
-  const lead = MICRO_MODELS.find((m) => m.id === "animal-cell");
 
   const matches = useMemo(() => {
     if (!filtering) return null;
@@ -195,10 +196,18 @@ export function HubBrowser({
   };
 
   return (
-    <>
-      {/* Tìm + lọc nhóm, dính dưới header khi cuộn (IA-13): hub dài
-          32 thẻ, thanh lọc phải theo được người đọc xuống cuối. */}
-      <div className="sticky top-16 z-30 -mx-1 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:top-20">
+    <section id="library" className="mt-14 scroll-mt-24 lg:scroll-mt-28">
+      <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
+        {t("libraryTitle")}
+      </h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+        {t("libraryIntro", { count: MICRO_MODELS.length })}
+      </p>
+
+      {/* Tìm + lọc nhóm, dính dưới header khi cuộn thư viện (IA-13):
+          thanh lọc theo người đọc xuống cuối thư viện, nhưng chỉ sống
+          trong mục này — hành trình phía trên không bị ảnh hưởng. */}
+      <div className="sticky top-16 z-30 -mx-1 mt-5 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:top-20">
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -241,35 +250,10 @@ export function HubBrowser({
         </div>
       </div>
 
-      {!filtering && lead && (
-        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
-          <ModelCard model={lead} locale={locale} soonLabel={t("comingSoon")} />
-        </div>
-      )}
-
-      {!filtering && children}
-
       {filtering && (
         <p className="mb-2 text-xs text-muted-foreground" role="status">
           {t("resultCount", { count: matches?.size ?? 0 })}
         </p>
-      )}
-
-      {filtering && lead && matches?.has(lead.id) && (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
-          <ModelCard model={lead} locale={locale} soonLabel={t("comingSoon")} />
-        </div>
-      )}
-
-      {!filtering && (
-        <div className="mt-14">
-          <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
-            {t("libraryTitle")}
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            {t("libraryIntro", { count: MICRO_MODELS.length })}
-          </p>
-        </div>
       )}
 
       {MICRO_GROUPS.map((group) => {
@@ -293,6 +277,9 @@ export function HubBrowser({
                   model={model}
                   locale={locale}
                   soonLabel={t("comingSoon")}
+                  featuredLabel={
+                    model.id === "animal-cell" ? t("featuredModel") : undefined
+                  }
                   groupName={locale === "en" ? group.nameEn : group.name}
                 />
               ))}
@@ -317,6 +304,6 @@ export function HubBrowser({
           </Button>
         </div>
       )}
-    </>
+    </section>
   );
 }
