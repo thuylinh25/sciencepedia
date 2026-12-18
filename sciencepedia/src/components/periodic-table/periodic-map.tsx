@@ -422,8 +422,8 @@ export function PeriodicMap({
               onSelect={handleSelect}
             />
           ))}
-          <Placeholder col={3} row={6} label="57–70" color={CATEGORY_COLORS.lanthanide} />
-          <Placeholder col={3} row={7} label="89–102" color={CATEGORY_COLORS.actinide} />
+          <Placeholder col={3} row={6} label="57–70" name={t("categories.lanthanide")} color={CATEGORY_COLORS.lanthanide} />
+          <Placeholder col={3} row={7} label="89–102" name={t("categories.actinide")} color={CATEGORY_COLORS.actinide} />
           <div style={{ gridColumn: "1 / -1", gridRow: 8 }} className="h-2.5" aria-hidden />
         </div>
 
