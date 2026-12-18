@@ -2959,6 +2959,340 @@
         "en": "Inner lining of the heart, arteries, capillaries and veins.",
         "vi": "Lớp lót trong của tim, động mạch, mao mạch và tĩnh mạch."
       }
+    },
+    {
+      "id": "mitochondrion",
+      "name": {
+        "vi": "Ti thể",
+        "en": "Mitochondrion"
+      },
+      "accent": "#f97316",
+      "tagline": {
+        "vi": "Nhà máy điện của tế bào, có DNA riêng",
+        "en": "The cell's power plant, with its own DNA"
+      },
+      "where": {
+        "vi": "Trong hầu hết tế bào nhân thực; nhiều nhất ở tế bào cơ, tim và thần kinh.",
+        "en": "In almost every eukaryotic cell; most numerous in muscle, heart and nerve cells."
+      },
+      "size": {
+        "vi": "Dài ~1–10 µm",
+        "en": "~1–10 µm long"
+      },
+      "role": {
+        "vi": "Hô hấp tế bào: đốt nhiên liệu với oxy để tạo ATP, đồng tiền năng lượng của tế bào.",
+        "en": "Cellular respiration: burns fuel with oxygen to make ATP, the cell's energy currency."
+      },
+      "model": "models/mitochondrion.5c2d62bfd6.glb",
+      "parts": [
+        {
+          "id": "outer-membrane",
+          "name": {
+            "vi": "Màng ngoài",
+            "en": "Outer membrane"
+          },
+          "note": {
+            "vi": "Lớp màng trơn bao ngoài, vẽ trong mờ để nhìn thấy cấu trúc bên trong.",
+            "en": "The smooth outer membrane, drawn translucent so the inside shows through."
+          }
+        },
+        {
+          "id": "cristae",
+          "name": {
+            "vi": "Nếp gấp màng trong (cristae)",
+            "en": "Inner membrane folds (cristae)"
+          },
+          "note": {
+            "vi": "Màng trong gấp thành nhiều nếp để tăng diện tích bề mặt chứa chuỗi truyền electron và ATP synthase.",
+            "en": "The inner membrane folds into shelves that multiply the surface holding the electron transport chain and ATP synthase."
+          }
+        },
+        {
+          "id": "matrix",
+          "name": {
+            "vi": "Chất nền (matrix)",
+            "en": "Matrix"
+          },
+          "note": {
+            "vi": "Khoang trong cùng, nơi chu trình Krebs diễn ra và nhiên liệu được phân giải.",
+            "en": "The innermost compartment, where the Krebs cycle runs and fuel is broken down."
+          }
+        },
+        {
+          "id": "mtdna",
+          "name": {
+            "vi": "DNA ti thể",
+            "en": "Mitochondrial DNA"
+          },
+          "note": {
+            "vi": "Vài vòng DNA nhỏ riêng của ti thể — di sản của vi khuẩn tổ tiên, truyền theo dòng mẹ.",
+            "en": "A few small DNA rings of the mitochondrion's own — a legacy of its bacterial ancestor, inherited from the mother."
+          }
+        },
+        {
+          "id": "ribosomes",
+          "name": {
+            "vi": "Ribosome ti thể",
+            "en": "Mitochondrial ribosomes"
+          },
+          "note": {
+            "vi": "Ribosome riêng, nhỏ như của vi khuẩn, dịch mã một số protein của chính ti thể.",
+            "en": "Its own small, bacteria-like ribosomes, translating some of the mitochondrion's own proteins."
+          }
+        }
+      ],
+      "facts": [
+        {
+          "text": {
+            "vi": "Màng trong gấp nếp cristae làm tăng diện tích bề mặt cho phản ứng tạo ATP — tế bào cần nhiều năng lượng có ti thể với cristae dày đặc hơn.",
+            "en": "Cristae folds increase the inner membrane's surface area for ATP-making reactions — energy-hungry cells have mitochondria packed with cristae."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        },
+        {
+          "text": {
+            "vi": "Ti thể có DNA vòng và ribosome riêng giống vi khuẩn — bằng chứng chính của thuyết nội cộng sinh: ti thể từng là vi khuẩn sống tự do.",
+            "en": "Mitochondria carry circular DNA and their own ribosomes, like bacteria — key evidence for endosymbiosis: they were once free-living bacteria."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        },
+        {
+          "text": {
+            "vi": "Một tế bào cơ tim có thể chứa hàng nghìn ti thể, chiếm tới một phần ba thể tích tế bào.",
+            "en": "A heart muscle cell can hold thousands of mitochondria, taking up as much as a third of the cell's volume."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        }
+      ],
+      "presentationNote": {
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải ti thể thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để cấu trúc đọc rõ — màng ngoài, nếp cristae, chất nền, DNA và ribosome riêng.",
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real mitochondrion: shape, colours and proportions are simplified so the structure reads clearly — outer membrane, cristae folds, matrix, its own DNA and ribosomes."
+      },
+      "credit": {
+        "title": "Mô hình sơ đồ ti thể — Schematic mitochondrion",
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/mitochondrion"
+      }
+    },
+    {
+      "id": "cell-nucleus",
+      "name": {
+        "vi": "Nhân tế bào",
+        "en": "Cell Nucleus"
+      },
+      "accent": "#a78bfa",
+      "tagline": {
+        "vi": "Trung tâm điều khiển chứa toàn bộ DNA",
+        "en": "The control centre holding all the DNA"
+      },
+      "where": {
+        "vi": "Trong hầu hết tế bào nhân thực; thường là bào quan lớn nhất của tế bào.",
+        "en": "In almost every eukaryotic cell; usually the cell's largest organelle."
+      },
+      "size": {
+        "vi": "Đường kính ~5–10 µm",
+        "en": "~5–10 µm across"
+      },
+      "role": {
+        "vi": "Lưu trữ DNA, điều khiển biểu hiện gen và sản xuất RNA.",
+        "en": "Stores DNA, controls gene expression and produces RNA."
+      },
+      "model": "models/cell-nucleus.6e6679ad6d.glb",
+      "parts": [
+        {
+          "id": "nuclear-envelope",
+          "name": {
+            "vi": "Màng nhân ngoài",
+            "en": "Outer nuclear membrane"
+          },
+          "note": {
+            "vi": "Lớp ngoài của màng nhân kép, nối liền với lưới nội chất.",
+            "en": "The outer layer of the double nuclear envelope, continuous with the endoplasmic reticulum."
+          }
+        },
+        {
+          "id": "inner-membrane",
+          "name": {
+            "vi": "Màng nhân trong",
+            "en": "Inner nuclear membrane"
+          },
+          "note": {
+            "vi": "Lớp trong của màng nhân kép, neo giữ chất nhiễm sắc ở mặt trong.",
+            "en": "The inner layer of the double envelope, anchoring chromatin on its inner face."
+          }
+        },
+        {
+          "id": "nuclear-pores",
+          "name": {
+            "vi": "Lỗ nhân",
+            "en": "Nuclear pores"
+          },
+          "note": {
+            "vi": "Cổng protein xuyên màng nhân: RNA và ribosome đi ra, protein điều hoà đi vào.",
+            "en": "Protein gates through the envelope: RNA and ribosomes leave, regulatory proteins enter."
+          }
+        },
+        {
+          "id": "chromatin",
+          "name": {
+            "vi": "Chất nhiễm sắc",
+            "en": "Chromatin"
+          },
+          "note": {
+            "vi": "DNA quấn quanh protein histone thành sợi xoắn — dạng thư giãn của nhiễm sắc thể khi tế bào không phân chia.",
+            "en": "DNA wound around histone proteins into tangled fibres — the relaxed form of chromosomes between divisions."
+          }
+        },
+        {
+          "id": "nucleolus",
+          "name": {
+            "vi": "Hạch nhân",
+            "en": "Nucleolus"
+          },
+          "note": {
+            "vi": "Khối đặc nơi lắp ráp các tiểu đơn vị ribosome trước khi xuất ra bào tương.",
+            "en": "The dense body where ribosomal subunits are assembled before export to the cytoplasm."
+          }
+        }
+      ],
+      "facts": [
+        {
+          "text": {
+            "vi": "Màng nhân là màng kép có hàng nghìn lỗ nhân; mỗi lỗ là một phức hợp protein lớn kiểm soát chất ra vào nhân.",
+            "en": "The nuclear envelope is a double membrane pierced by thousands of nuclear pores, each a large protein complex controlling traffic in and out."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        },
+        {
+          "text": {
+            "vi": "Nếu kéo thẳng DNA trong một nhân tế bào người, sợi DNA dài khoảng 2 mét — được đóng gói nhờ quấn quanh histone thành chất nhiễm sắc.",
+            "en": "Stretched out, the DNA in one human nucleus would run about 2 metres — packed down by winding around histones as chromatin."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        },
+        {
+          "text": {
+            "vi": "Hồng cầu trưởng thành của người không có nhân: nó tống nhân ra để nhường chỗ cho hemoglobin, đổi lại không tự sửa chữa hay phân chia được nữa.",
+            "en": "A mature human red blood cell has no nucleus: it ejects it to make room for haemoglobin, at the cost of never repairing or dividing again."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        }
+      ],
+      "presentationNote": {
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải nhân tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để cấu trúc đọc rõ — màng kép, lỗ nhân, chất nhiễm sắc và hạch nhân.",
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real nucleus: shape, colours and proportions are simplified so the structure reads clearly — double envelope, nuclear pores, chromatin and nucleolus."
+      },
+      "credit": {
+        "title": "Mô hình sơ đồ nhân tế bào — Schematic cell nucleus",
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/cell-nucleus"
+      }
+    },
+    {
+      "id": "golgi-apparatus",
+      "name": {
+        "vi": "Bộ máy Golgi",
+        "en": "Golgi Apparatus"
+      },
+      "accent": "#34d399",
+      "tagline": {
+        "vi": "Bưu điện của tế bào: đóng gói và gửi hàng",
+        "en": "The cell's post office: packaging and dispatch"
+      },
+      "where": {
+        "vi": "Trong hầu hết tế bào nhân thực, gần nhân và lưới nội chất.",
+        "en": "In almost every eukaryotic cell, near the nucleus and endoplasmic reticulum."
+      },
+      "size": {
+        "vi": "Rộng ~1–3 µm",
+        "en": "~1–3 µm wide"
+      },
+      "role": {
+        "vi": "Chỉnh sửa, phân loại và đóng gói protein, lipid vào túi vận chuyển gửi đi khắp tế bào.",
+        "en": "Modifies, sorts and packages proteins and lipids into vesicles for delivery around the cell."
+      },
+      "model": "models/golgi-apparatus.4cd6b4fa86.glb",
+      "parts": [
+        {
+          "id": "cis-cisternae",
+          "name": {
+            "vi": "Mặt cis (mặt nhận)",
+            "en": "Cis face (receiving side)"
+          },
+          "note": {
+            "vi": "Chồng túi phía dưới nhận túi vận chuyển từ lưới nội chất mang protein mới tổng hợp.",
+            "en": "The lower stack receiving vesicles from the endoplasmic reticulum carrying newly made proteins."
+          }
+        },
+        {
+          "id": "medial-cisternae",
+          "name": {
+            "vi": "Túi giữa (medial)",
+            "en": "Medial cisternae"
+          },
+          "note": {
+            "vi": "Các túi ở giữa nơi protein được gắn thêm, cắt bớt đường và dấu hiệu nhận diện.",
+            "en": "The middle sacs where proteins gain and lose sugars and sorting tags."
+          }
+        },
+        {
+          "id": "trans-cisternae",
+          "name": {
+            "vi": "Mặt trans (mặt xuất)",
+            "en": "Trans face (shipping side)"
+          },
+          "note": {
+            "vi": "Chồng túi phía trên, nơi hàng hoá hoàn thiện được đóng vào túi gửi tới màng tế bào hay lysosome.",
+            "en": "The upper stack, where finished cargo is packed into vesicles bound for the cell membrane or lysosomes."
+          }
+        },
+        {
+          "id": "vesicles",
+          "name": {
+            "vi": "Túi vận chuyển",
+            "en": "Transport vesicles"
+          },
+          "note": {
+            "vi": "Túi màng nhỏ chở hàng giữa lưới nội chất, Golgi và các đích trong tế bào.",
+            "en": "Small membrane sacs ferrying cargo between the endoplasmic reticulum, Golgi and destinations in the cell."
+          }
+        }
+      ],
+      "facts": [
+        {
+          "text": {
+            "vi": "Bộ máy Golgi gồm các túi màng dẹt xếp chồng; protein đi qua từng túi từ mặt cis tới mặt trans và được chỉnh sửa dần trên đường đi.",
+            "en": "The Golgi apparatus is a stack of flattened membrane sacs; proteins pass from the cis to the trans face and are modified step by step along the way."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        },
+        {
+          "text": {
+            "vi": "Golgi gắn nhãn đường lên protein như dán địa chỉ bưu kiện, quyết định protein tới màng tế bào, lysosome hay xuất ra ngoài.",
+            "en": "The Golgi adds sugar tags to proteins like postal addresses, deciding whether they go to the cell membrane, a lysosome or outside the cell."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        },
+        {
+          "text": {
+            "vi": "Tế bào tiết nhiều — như tế bào tuyến tụy tiết insulin hay tế bào đài tiết chất nhầy — có bộ máy Golgi đặc biệt lớn.",
+            "en": "Heavy secretors — pancreatic cells releasing insulin or goblet cells releasing mucus — carry especially large Golgi apparatus."
+          },
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)"
+        }
+      ],
+      "presentationNote": {
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax), không phải bộ máy Golgi thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để cấu trúc đọc rõ — chồng túi cis–medial–trans và túi vận chuyển.",
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax), not a scanned real Golgi apparatus: shape, colours and proportions are simplified so the structure reads clearly — the cis–medial–trans stack and transport vesicles."
+      },
+      "credit": {
+        "title": "Mô hình sơ đồ bộ máy Golgi — Schematic Golgi apparatus",
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/golgi-apparatus"
+      }
     }
   ]
 }
