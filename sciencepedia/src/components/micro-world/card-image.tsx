@@ -3,8 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 
-import { cn } from "@/lib/utils";
-
 /**
  * Ảnh tĩnh của thẻ hub. Khi ảnh hỏng (CDN lỗi, mạng rớt), `next/image`
  * chỉ còn chữ alt trần trên nền đen — quét mobile 2026-12-08, M6. Ở đây
@@ -16,12 +14,10 @@ export function CardImage({
   src,
   name,
   color,
-  live,
 }: {
   src: string;
   name: string;
   color: string;
-  live?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -49,10 +45,12 @@ export function CardImage({
       alt={name}
       fill
       sizes="(max-width: 768px) 100vw, 560px"
-      className={cn(
-        "object-cover",
-        live && "transition-transform duration-500 group-hover:scale-105",
-      )}
+      // Không phóng ảnh khi hover: cuộn trang đưa thẻ vào dưới con trỏ
+      // đứng yên cũng kích hoạt hover, ảnh tĩnh to lên 5% rồi lớp 3D
+      // phủ lên ở cỡ thường — đọc thành "vừa scroll đến thì to" rồi
+      // thu nhỏ (Linh báo 2026-12-18). Thẻ vào khung ở đúng cỡ cuối;
+      // hover chỉ còn bóng đổ ở khung thẻ.
+      className="object-cover"
       onError={() => setFailed(true)}
     />
   );
