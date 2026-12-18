@@ -3947,6 +3947,328 @@
         "en": "Oceans, lakes, rivers, damp soil and rock surfaces worldwide.",
         "vi": "Đại dương, hồ, sông, đất ẩm và bề mặt đá khắp thế giới."
       }
+    },
+    {
+      "accent": "#e11d48",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào nón — Schematic cone cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/cone-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §15.4 (Vision)",
+          "text": {
+            "en": "Humans have three cone types, sensitive to short, medium and long wavelengths. Colour vision comes from comparing their three signals — no single cone sees a colour on its own.",
+            "vi": "Người có ba loại tế bào nón nhạy với bước sóng ngắn, trung bình và dài. Thị giác màu sinh ra từ việc so sánh ba tín hiệu đó — không một tế bào nón đơn lẻ nào tự nhìn thấy một màu."
+          }
+        },
+        {
+          "source": "OpenStax Psychology 2e, ch. 5 (Sensation and Perception)",
+          "text": {
+            "en": "Each retina holds only about 6 million cones against about 120 million rods, but cones are packed densely in the fovea, the centre of sharp vision — which is why detail and colour are best where you look directly.",
+            "vi": "Mỗi võng mạc chỉ có khoảng 6 triệu tế bào nón so với khoảng 120 triệu tế bào que, nhưng tế bào nón tập trung dày ở hoàng điểm, trung tâm thị lực sắc nét — vì vậy chi tiết và màu sắc rõ nhất ở đúng nơi bạn nhìn thẳng vào."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §15.4 (Vision)",
+          "text": {
+            "en": "Cones need bright light and saturate in dim conditions, where rods take over. That hand-over is why colours fade at dusk even though shapes remain visible.",
+            "vi": "Tế bào nón cần ánh sáng mạnh và bão hoà trong điều kiện mờ, nơi tế bào que tiếp quản. Sự bàn giao đó là lý do màu sắc nhạt đi lúc hoàng hôn dù hình dạng vẫn còn thấy được."
+          }
+        }
+      ],
+      "id": "cone-cell",
+      "model": "models/cone-cell.7f429fb64c.glb",
+      "name": {
+        "en": "Cone Cell",
+        "vi": "Tế bào nón"
+      },
+      "parts": [
+        {
+          "id": "outer-segment",
+          "name": {
+            "en": "Outer segment — tapered disc stack",
+            "vi": "Đoạn ngoài — chồng đĩa thuôn hình nón"
+          },
+          "note": {
+            "en": "Membrane discs that shrink towards the tip, giving the cell its cone shape — unlike the parallel-sided stack of a rod. The discs carry the photopigments that absorb light.",
+            "vi": "Các đĩa màng nhỏ dần về phía đỉnh, tạo hình nón cho tế bào — khác chồng đĩa song song của tế bào que. Trên đĩa là sắc tố thị giác hấp thụ ánh sáng."
+          }
+        },
+        {
+          "id": "mitochondria",
+          "name": {
+            "en": "Inner segment mitochondria",
+            "vi": "Ti thể đoạn trong"
+          },
+          "note": {
+            "en": "A dense cluster of mitochondria in the inner segment, just below the discs, powering the constant renewal of photopigment and the signal current.",
+            "vi": "Cụm ti thể dày đặc ở đoạn trong, ngay dưới chồng đĩa, cấp năng lượng cho việc tái tạo sắc tố thị giác liên tục và dòng tín hiệu."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân"
+          },
+          "note": {
+            "en": "The cell's control centre in the cell body, between the inner segment and the synaptic terminal.",
+            "vi": "Trung tâm điều khiển của tế bào ở phần thân, nằm giữa đoạn trong và đầu synap."
+          }
+        },
+        {
+          "id": "synaptic-terminal",
+          "name": {
+            "en": "Synaptic terminal (pedicle)",
+            "vi": "Đầu synap (chân pedicle)"
+          },
+          "note": {
+            "en": "The flattened foot at the base, wider than a rod's ending, releasing neurotransmitter onto bipolar and horizontal cells — the first step of the visual pathway to the brain.",
+            "vi": "Chân dẹt ở đáy, rộng hơn đầu tận của tế bào que, phóng thích chất dẫn truyền lên tế bào lưỡng cực và tế bào ngang — bước đầu của đường thị giác về não."
+          }
+        },
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The translucent body wrapping the inner segment and nucleus, narrowing into a fibre down to the synaptic terminal.",
+            "vi": "Lớp thân trong mờ bao quanh đoạn trong và nhân, thu hẹp thành sợi mảnh xuống đầu synap."
+          }
+        }
+      ],
+      "role": {
+        "en": "Detects bright light and colour: three cone types compare short, medium and long wavelengths to build colour vision.",
+        "vi": "Nhận ánh sáng mạnh và màu sắc: ba loại tế bào nón so sánh bước sóng ngắn, trung bình và dài để tạo thị giác màu."
+      },
+      "size": {
+        "en": "About 40–50 µm long",
+        "vi": "Dài khoảng 40–50 µm"
+      },
+      "tagline": {
+        "en": "The colour sensor of the retina, partner to the rod",
+        "vi": "Cảm biến màu của võng mạc, cặp đôi của tế bào que"
+      },
+      "where": {
+        "en": "In the retina, densest in the fovea at the centre of gaze.",
+        "vi": "Trong võng mạc, dày nhất ở hoàng điểm tại trung tâm hướng nhìn."
+      }
+    },
+    {
+      "accent": "#d97706",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào Schwann — Schematic Schwann cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/schwann-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2 (Nervous Tissue)",
+          "text": {
+            "en": "One Schwann cell wraps a single segment of one peripheral axon. In the brain and spinal cord the same job is done by oligodendrocytes, each wrapping segments of several axons at once.",
+            "vi": "Một tế bào Schwann quấn một đoạn duy nhất của một sợi trục ngoại biên. Trong não và tuỷ sống, việc tương tự do tế bào ít nhánh đảm nhiệm, mỗi tế bào quấn đoạn của nhiều sợi trục cùng lúc."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.4 (The Action Potential)",
+          "text": {
+            "en": "Myelin insulates the axon so the electrical signal jumps from node to node — saltatory conduction — reaching speeds of up to about 120 m/s in the fastest fibres.",
+            "vi": "Myelin cách điện cho sợi trục nên tín hiệu điện nhảy từ eo này sang eo kia — dẫn truyền nhảy cóc — đạt tốc độ tới khoảng 120 m/s ở các sợi nhanh nhất."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2 (Nervous Tissue)",
+          "text": {
+            "en": "After a peripheral nerve is cut, Schwann cells help clear the debris and form a guiding tube that the regrowing axon follows — one reason peripheral nerves can recover while central ones largely cannot.",
+            "vi": "Sau khi dây thần kinh ngoại biên bị cắt, tế bào Schwann giúp dọn mảnh vụn và tạo ống dẫn hướng cho sợi trục mọc lại đi theo — một lý do thần kinh ngoại biên có thể hồi phục còn thần kinh trung ương phần lớn thì không."
+          }
+        }
+      ],
+      "id": "schwann-cell",
+      "model": "models/schwann-cell.e62677a8dd.glb",
+      "name": {
+        "en": "Schwann Cell",
+        "vi": "Tế bào Schwann"
+      },
+      "parts": [
+        {
+          "id": "axon",
+          "name": {
+            "en": "Axon",
+            "vi": "Sợi trục"
+          },
+          "note": {
+            "en": "The nerve fibre running through the middle, carrying the electrical signal. Only the short gaps between myelin segments are exposed.",
+            "vi": "Sợi thần kinh chạy xuyên giữa, mang tín hiệu điện. Chỉ những khe ngắn giữa các đoạn myelin mới lộ ra ngoài."
+          }
+        },
+        {
+          "id": "myelin-sheath",
+          "name": {
+            "en": "Myelin sheath",
+            "vi": "Bao myelin"
+          },
+          "note": {
+            "en": "Layer upon layer of the Schwann cell's own membrane wrapped around the axon — the concentric rings at the cut ends show the wrapping. Two segments are shown; each belongs to its own Schwann cell.",
+            "vi": "Từng lớp màng của chính tế bào Schwann quấn quanh sợi trục — các vòng đồng tâm ở mặt cắt hai đầu cho thấy cách quấn. Hình vẽ hai đoạn; mỗi đoạn thuộc về một tế bào Schwann riêng."
+          }
+        },
+        {
+          "id": "node-of-ranvier",
+          "name": {
+            "en": "Node of Ranvier",
+            "vi": "Eo Ranvier"
+          },
+          "note": {
+            "en": "The bare gap between two myelin segments, packed with ion channels. The signal is regenerated here and effectively jumps node to node.",
+            "vi": "Khe trần giữa hai đoạn myelin, dày đặc kênh ion. Tín hiệu được tái tạo tại đây và thực chất nhảy từ eo này sang eo kia."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân"
+          },
+          "note": {
+            "en": "The Schwann cell's flattened nucleus, pushed to the outer layer of cytoplasm by the wrapped myelin inside.",
+            "vi": "Nhân dẹt của tế bào Schwann, bị lớp myelin quấn bên trong ép ra lớp bào tương ngoài cùng."
+          }
+        },
+        {
+          "id": "basal-lamina",
+          "name": {
+            "en": "Basal lamina",
+            "vi": "Màng đáy"
+          },
+          "note": {
+            "en": "The translucent sheet secreted around each Schwann cell. After injury it remains as a tube that guides the regrowing axon back to its target.",
+            "vi": "Tấm màng trong mờ tiết ra bao quanh mỗi tế bào Schwann. Sau chấn thương nó còn lại như một ống dẫn sợi trục mọc lại về đúng đích."
+          }
+        }
+      ],
+      "role": {
+        "en": "Wraps peripheral axons in insulating myelin so signals jump node to node, and guides regrowth after nerve injury.",
+        "vi": "Quấn myelin cách điện quanh sợi trục ngoại biên để tín hiệu nhảy eo này sang eo kia, và dẫn hướng mọc lại sau tổn thương thần kinh."
+      },
+      "size": {
+        "en": "Each segment ~0.2–1 mm long",
+        "vi": "Mỗi đoạn dài ~0,2–1 mm"
+      },
+      "tagline": {
+        "en": "The insulating wrapper of peripheral nerves",
+        "vi": "Lớp bọc cách điện của thần kinh ngoại biên"
+      },
+      "where": {
+        "en": "Around axons of peripheral nerves, outside the brain and spinal cord.",
+        "vi": "Quanh sợi trục của dây thần kinh ngoại biên, ngoài não và tuỷ sống."
+      }
+    },
+    {
+      "accent": "#0d9488",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ vi bào đệm — Schematic microglia",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/microglia"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2 (Nervous Tissue)",
+          "text": {
+            "en": "Microglia are the resident immune cells of the central nervous system. Even at rest their branches constantly extend and retract, surveying the tissue around them.",
+            "vi": "Vi bào đệm là tế bào miễn dịch thường trú của hệ thần kinh trung ương. Ngay cả khi nghỉ, các nhánh của chúng liên tục vươn ra và rút lại, rà soát mô xung quanh."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2 (Nervous Tissue)",
+          "text": {
+            "en": "When neurons are injured or infected, microglia change shape, move to the site and engulf debris and pathogens — the brain's own clean-up crew behind the blood–brain barrier.",
+            "vi": "Khi nơron bị tổn thương hoặc nhiễm trùng, vi bào đệm đổi hình dạng, di chuyển tới nơi và nuốt mảnh vụn cùng mầm bệnh — đội dọn dẹp riêng của não sau hàng rào máu–não."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, §12.2 (Nervous Tissue)",
+          "text": {
+            "en": "Unlike other glia, microglia do not arise from neural stem cells: they descend from early macrophage-lineage cells that entered the developing brain.",
+            "vi": "Khác các tế bào đệm khác, vi bào đệm không sinh ra từ tế bào gốc thần kinh: chúng là hậu duệ của các tế bào dòng đại thực bào sớm đã vào não đang phát triển."
+          }
+        }
+      ],
+      "id": "microglia",
+      "model": "models/microglia.ebe8238d8c.glb",
+      "name": {
+        "en": "Microglia",
+        "vi": "Vi bào đệm"
+      },
+      "parts": [
+        {
+          "id": "processes",
+          "name": {
+            "en": "Ramified processes",
+            "vi": "Nhánh phân cành"
+          },
+          "note": {
+            "en": "Fine branching processes in the resting, surveying state — they continually extend, retract and touch synapses, checking the neighbourhood for damage.",
+            "vi": "Các nhánh mảnh phân cành ở trạng thái nghỉ rà soát — chúng liên tục vươn ra, rút lại và chạm vào synap, kiểm tra vùng xung quanh xem có tổn thương không."
+          }
+        },
+        {
+          "id": "soma",
+          "name": {
+            "en": "Cell body (soma)",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The small central body from which the processes radiate; it rounds up and becomes mobile when the cell activates.",
+            "vi": "Thân nhỏ ở giữa, nơi các nhánh toả ra; khi tế bào hoạt hoá, thân tròn lại và trở nên di động."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân"
+          },
+          "note": {
+            "en": "The control centre, set off-centre in the soma.",
+            "vi": "Trung tâm điều khiển, nằm lệch tâm trong thân tế bào."
+          }
+        },
+        {
+          "id": "lysosomes",
+          "name": {
+            "en": "Lysosomes",
+            "vi": "Lysosome"
+          },
+          "note": {
+            "en": "Enzyme-filled sacs that digest what the cell engulfs — dead cells, debris and pathogens are broken down here.",
+            "vi": "Các túi chứa enzyme tiêu hoá những gì tế bào nuốt vào — tế bào chết, mảnh vụn và mầm bệnh bị phân huỷ tại đây."
+          }
+        }
+      ],
+      "role": {
+        "en": "Patrols the brain and spinal cord, surveying with branching processes and engulfing debris and pathogens when activated.",
+        "vi": "Tuần tra não và tuỷ sống, rà soát bằng các nhánh phân cành và nuốt mảnh vụn, mầm bệnh khi được hoạt hoá."
+      },
+      "size": {
+        "en": "Soma ~5–10 µm; branches span ~50 µm",
+        "vi": "Thân ~5–10 µm; nhánh toả ~50 µm"
+      },
+      "tagline": {
+        "en": "The brain's resident immune patrol",
+        "vi": "Đội tuần tra miễn dịch thường trú của não"
+      },
+      "where": {
+        "en": "Throughout the brain and spinal cord.",
+        "vi": "Khắp não và tuỷ sống."
+      }
     }
   ]
 }

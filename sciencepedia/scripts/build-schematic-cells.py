@@ -669,6 +669,156 @@ def golgi():
     return scene
 
 
+def cone_cell():
+    """Tế bào nón: đoạn ngoài hình nón (đĩa màng thuôn dần, khác đoạn
+    ngoài hình que của tế bào que), đoạn trong giàu ti thể, nhân và
+    đầu synap dạng chân (pedicle) dẹt."""
+    scene = trimesh.Scene()
+    # Đoạn ngoài: chồng đĩa màng đường kính giảm dần lên đỉnh -> hình nón
+    discs = []
+    for i in range(26):
+        t = i / 25
+        y = 1.55 + t * 2.35
+        r = 0.95 - 0.62 * t
+        discs.append(sphere(1.0, center=(0, y, 0), scale=(r, 0.055, r), subdiv=2))
+    outer = trimesh.util.concatenate(discs)
+    outer.visual.material = mat((0.85, 0.22, 0.30, 1.0), 0.45)
+    scene.add_geometry(outer, node_name="outer-segment")
+    # Ti thể cụm ở đoạn trong (ellipsoid) ngay dưới đoạn ngoài
+    rng = np.random.default_rng(20261218)
+    mitos = []
+    for _ in range(26):
+        ang = rng.uniform(0, 2 * math.pi)
+        rr = 0.72 * math.sqrt(rng.uniform(0, 1))
+        y = rng.uniform(0.15, 1.35)
+        mitos.append(sphere(0.30, center=(rr * math.cos(ang), y, rr * math.sin(ang)),
+                            scale=(0.62, 1.25, 0.62), subdiv=2))
+    mito_mesh = trimesh.util.concatenate(mitos)
+    mito_mesh.visual.material = mat((0.95, 0.45, 0.08, 1.0), 0.5)
+    scene.add_geometry(mito_mesh, node_name="mitochondria")
+    # Nhân ở thân dưới
+    nuc = sphere(0.72, center=(0, -1.15, 0), subdiv=4)
+    nuc.visual.material = mat((0.45, 0.32, 0.80, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nucleus")
+    # Đầu synap (pedicle): chân dẹt + túi synap nhỏ bên trong
+    pedicle = sphere(1.0, center=(0, -3.45, 0), scale=(1.05, 0.5, 0.8), subdiv=3)
+    ves = []
+    for _ in range(40):
+        ang = rng.uniform(0, 2 * math.pi)
+        rr = 0.8 * math.sqrt(rng.uniform(0, 1))
+        ves.append(sphere(0.11, center=(rr * math.cos(ang),
+                                        rng.uniform(-3.75, -3.2),
+                                        rr * 0.7 * math.sin(ang)), subdiv=1))
+    terminal = trimesh.util.concatenate([pedicle] + ves)
+    terminal.visual.material = mat((0.95, 0.68, 0.15, 1.0), 0.45)
+    scene.add_geometry(terminal, node_name="synaptic-terminal")
+    # Thân tế bào trong mờ: đoạn trong phình + sợi trục mảnh xuống pedicle
+    profile = [
+        (0.02, -3.9), (0.95, -3.85), (1.05, -3.45), (0.55, -3.0),
+        (0.34, -2.5), (0.62, -1.9), (0.85, -1.15), (0.8, -0.45),
+        (1.02, 0.25), (1.05, 0.95), (0.95, 1.5), (0.6, 1.72),
+        (0.02, 1.78),
+    ]
+    body = lathe(profile)
+    body.visual.material = mat((0.55, 0.75, 0.95, 0.20), 0.55)
+    scene.add_geometry(body, node_name="cell-body")
+    return scene
+
+
+def schwann_cell():
+    """Tế bào Schwann: một tế bào quấn myelin quanh MỘT đoạn sợi trục
+    ngoại biên; khe hở giữa hai đoạn myelin là eo Ranvier; nhân nằm ở
+    lớp bào tương ngoài cùng, bao ngoài là màng đáy (basal lamina)."""
+    scene = trimesh.Scene()
+    # Sợi trục: hai đoạn dưới myelin (đoạn giữa là eo Ranvier riêng)
+    axon_parts = []
+    for x0, x1 in [(-4.0, -0.42), (0.42, 4.0)]:
+        axon_parts.append(tube([(x0, 0, 0), (x1, 0, 0)], 0.52, sections=24, joints=False))
+    axon = trimesh.util.concatenate(axon_parts)
+    axon.visual.material = mat((0.98, 0.75, 0.45, 1.0), 0.5)
+    scene.add_geometry(axon, node_name="axon")
+    # Eo Ranvier: đoạn sợi trục trần giữa hai bao myelin, màu sáng hơn
+    node = tube([(-0.42, 0, 0), (0.42, 0, 0)], 0.54, sections=24, joints=False)
+    node.visual.material = mat((0.99, 0.45, 0.30, 1.0), 0.4)
+    scene.add_geometry(node, node_name="node-of-ranvier")
+    # Bao myelin: hai đoạn ống nhiều lớp (vòng đồng tâm ở mặt cắt hai đầu)
+    myelin_parts = []
+    for x0, x1 in [(-3.55, -0.5), (0.5, 3.55)]:
+        myelin_parts.append(tube([(x0, 0, 0), (x1, 0, 0)], 1.32, sections=36, joints=False))
+        for xe in (x0, x1):
+            for r in (0.72, 0.95, 1.18):
+                myelin_parts.append(ring(r, 0.07, (xe, 0, 0), axis=(1, 0, 0)))
+    myelin = trimesh.util.concatenate(myelin_parts)
+    myelin.visual.material = mat((0.92, 0.85, 0.62, 1.0), 0.5)
+    scene.add_geometry(myelin, node_name="myelin-sheath")
+    # Nhân dẹt trong lớp bào tương ngoài của đoạn myelin phải
+    nuc = sphere(0.62, center=(1.9, 1.28, 0.55), scale=(1.5, 0.5, 0.9), subdiv=3)
+    nuc.visual.material = mat((0.45, 0.32, 0.80, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nucleus")
+    # Màng đáy bao ngoài hai đoạn Schwann (ống trong mờ)
+    lamina_parts = []
+    for x0, x1 in [(-3.62, -0.44), (0.44, 3.62)]:
+        lamina_parts.append(tube([(x0, 0, 0), (x1, 0, 0)], 1.48, sections=36, joints=False))
+    lamina = trimesh.util.concatenate(lamina_parts)
+    lamina.visual.material = mat((0.55, 0.80, 0.95, 0.16), 0.55)
+    scene.add_geometry(lamina, node_name="basal-lamina")
+    return scene
+
+
+def microglia():
+    """Vi bào đệm ở trạng thái nghỉ (ramified): thân nhỏ, nhiều nhánh
+    phân cành mảnh vươn ra quét môi trường quanh; lysosome trong thân."""
+    scene = trimesh.Scene()
+    rng = np.random.default_rng(20261219)
+    # Nhánh phân cành: cây đệ quy xác định từ thân
+    branches = []
+
+    def grow(start, direction, length, radius, depth):
+        end = start + direction * length
+        branches.append(tube([tuple(start), tuple(end)],
+                             [radius, radius * 0.72], sections=7,
+                             joint_subdiv=1))
+        if depth == 0:
+            branches.append(sphere(radius * 0.9, center=tuple(end), subdiv=1))
+            return
+        for _ in range(2):
+            jitter = rng.normal(size=3)
+            jitter -= jitter.dot(direction) * direction
+            nd = direction + 0.75 * jitter / (np.linalg.norm(jitter) + 1e-9)
+            nd = nd / np.linalg.norm(nd)
+            grow(end, nd, length * rng.uniform(0.68, 0.82),
+                 radius * 0.7, depth - 1)
+
+    for i in range(8):
+        # hướng ban đầu theo lưới Fibonacci quanh thân (đều mọi phía)
+        phi = math.acos(1 - 2 * (i + 0.5) / 8)
+        theta = math.pi * (1 + math.sqrt(5)) * i
+        v = np.array([math.sin(phi) * math.cos(theta), math.cos(phi),
+                      math.sin(phi) * math.sin(theta)])
+        grow(v * 0.7, v, 1.30, 0.23, 3)
+    processes = trimesh.util.concatenate(branches)
+    processes.visual.material = mat((0.12, 0.62, 0.48, 1.0), 0.5)
+    scene.add_geometry(processes, node_name="processes")
+    # Thân tế bào (soma) nhỏ ở giữa
+    soma = sphere(1.05, scale=(1.15, 0.9, 1.0), subdiv=3)
+    soma.visual.material = mat((0.25, 0.62, 0.52, 0.55), 0.55)
+    scene.add_geometry(soma, node_name="soma")
+    # Nhân lệch tâm
+    nuc = sphere(0.55, center=(-0.25, 0.12, 0.2), scale=(1.2, 0.85, 0.95), subdiv=3)
+    nuc.visual.material = mat((0.45, 0.32, 0.80, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nucleus")
+    # Lysosome: hạt enzyme tiêu hoá trong thân
+    lysos = []
+    for _ in range(22):
+        v = rng.normal(size=3)
+        v = v / np.linalg.norm(v) * rng.uniform(0.45, 0.85)
+        lysos.append(sphere(rng.uniform(0.13, 0.22),
+                            center=(v[0] * 1.1, v[1] * 0.85, v[2]), subdiv=2))
+    lyso_mesh = trimesh.util.concatenate(lysos)
+    lyso_mesh.visual.material = mat((0.95, 0.42, 0.08, 1.0), 0.45)
+    scene.add_geometry(lyso_mesh, node_name="lysosomes")
+    return scene
+
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/models"
@@ -686,6 +836,9 @@ def main():
         "root-hair-cell": root_hair_cell,
         "chlamydomonas": chlamydomonas,
         "cyanobacterium": cyanobacterium,
+        "cone-cell": cone_cell,
+        "schwann-cell": schwann_cell,
+        "microglia": microglia,
     }
     only = sys.argv[2:] if len(sys.argv) > 2 else list(builders)
     for name in only:

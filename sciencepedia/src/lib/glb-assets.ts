@@ -76,6 +76,10 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   mitochondrion: "models/mitochondrion.5c2d62bfd6.glb",
   "cell-nucleus": "models/cell-nucleus.6e6679ad6d.glb",
   "golgi-apparatus": "models/golgi-apparatus.4cd6b4fa86.glb",
+  // Mô hình sơ đồ thần kinh tự dựng 2026-12-18.
+  "cone-cell": "models/cone-cell.7f429fb64c.glb",
+  "schwann-cell": "models/schwann-cell.e62677a8dd.glb",
+  microglia: "models/microglia.ebe8238d8c.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */
