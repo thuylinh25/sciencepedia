@@ -42,7 +42,7 @@ import { ConfigTokens, SemanticText } from "./config-text";
  * tính lại mỗi khung hình (pha quay đọc từ Web Animations API, số
  * electron trong lớp đọc từ ref mới nhất) nên chấm hạ cánh đúng chỗ
  * kể cả khi lớp đang giãn lại vì electron tiếp theo vừa vào. Kéo
- * thanh trượt / nhảy nguyên tố không có chuyến bay — cha không gửi
+ * nhảy nguyên tố không có chuyến bay — cha không gửi
  * `flight`, electron hiện ngay tại chỗ. Giảm chuyển động: đặt ngay,
  * không bay.
  */
@@ -107,7 +107,7 @@ export function AtomModel({
   active: boolean;
   /**
    * Chuyến bay của electron vừa đặt/gỡ — cha chỉ gửi khi phát lại
-   * hoặc bước từng electron; kéo thanh trượt/nhảy nguyên tố là null.
+   * hoặc bước từng electron; nhảy nguyên tố là null.
    */
   flight: ElectronFlight | null;
   flightDurationMs: number;
@@ -313,7 +313,7 @@ export function AtomModel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flight, reducedMotion, active, flightDurationMs, flightSettleMs, runFlightLoop, shellPhase]);
 
-  // Đổi nguyên tố (kéo thanh trượt/nhảy): huỷ mọi chuyến đang bay.
+  // Đổi nguyên tố (nhảy): huỷ mọi chuyến đang bay.
   useEffect(() => {
     airborneRef.current = [];
     pulsesRef.current = [];
