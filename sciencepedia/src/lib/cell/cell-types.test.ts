@@ -9,10 +9,16 @@ import { CELL_TYPES } from "./cell-types";
  * giảm lưới) hoặc cách trang trình bày (gom phần, đóng băng khoảnh
  * khắc, màu minh hoạ, cấu trúc PDB). 12 mô hình cuối được bổ sung
  * 2026-12-14; test này chặn mô hình mới thiếu note.
+ * Ngoại lệ duy nhất: neuron — chủ trang quyết 2026-12-18 khung cuối
+ * panel chỉ giữ dòng ghi công, bỏ phần ghi chú còn lại.
  */
 test("mọi mô hình có presentationNote song ngữ không rỗng", () => {
   assert.ok(CELL_TYPES.length >= 31);
   for (const type of CELL_TYPES) {
+    if (type.id === "neuron") {
+      assert.equal(type.presentationNote, undefined);
+      continue;
+    }
     assert.ok(type.presentationNote, `${type.id} thiếu presentationNote`);
     assert.ok(
       type.presentationNote.vi.trim().length > 40,
