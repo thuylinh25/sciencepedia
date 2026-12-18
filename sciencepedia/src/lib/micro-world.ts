@@ -441,7 +441,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Nhà máy điện của tế bào tách riêng để xem kỹ: màng trong gấp thành nếp cristae, chất nền chứa DNA vòng và ribosome riêng — di sản của vi khuẩn tổ tiên. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "The cell's power plant on its own: inner membrane folded into cristae, matrix holding circular DNA and its own ribosomes — a legacy of its bacterial ancestor. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/mitochondrion.jpg"),
+    image: assetUrl("explore/mitochondrion-v2.jpg"),
     color: "#f97316",
   },
   {
@@ -473,7 +473,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Bưu điện của tế bào tách riêng để xem kỹ: chồng túi dẹt từ mặt cis nhận hàng tới mặt trans xuất hàng, túi vận chuyển vây quanh. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "The cell's post office on its own: a stack of flattened sacs from the receiving cis face to the shipping trans face, ringed by transport vesicles. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/golgi-apparatus.jpg"),
+    image: assetUrl("explore/golgi-apparatus-v2.jpg"),
     color: "#34d399",
   },
   {
@@ -692,7 +692,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Hai tế bào hình hạt đậu làm cánh cửa của lá: trương nước thì cong ra mở lỗ cho CO2 vào, mất nước thì khép lại giữ ẩm — lục lạp, không bào và nhân hiện rõ bên trong. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "Two kidney-shaped cells working as the leaf's doorway: swollen with water they bow apart to let CO2 in, dried out they close to save moisture — chloroplasts, vacuoles and nuclei visible inside. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/guard-cells.jpg"),
+    image: assetUrl("explore/guard-cells-v2.jpg"),
     color: "#65a30d",
   },
   {
@@ -724,7 +724,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Đường ống dựng từ những tế bào đã chết: các yếu tố mạch rỗng xếp chồng, đĩa thủng cho nước đi thẳng, thành hoá gỗ cứng và lỗ viền cho nước lách sang mạch bên. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "A pipeline built from dead cells: hollow vessel elements stacked end to end, a perforation plate letting water straight through, lignified walls and bordered pits for sideways detours. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/xylem-vessel.jpg"),
+    image: assetUrl("explore/xylem-vessel-v2.jpg"),
     color: "#b45309",
   },
   {
@@ -740,7 +740,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Một tế bào vươn dài thành ống hút: lông mảnh len giữa hạt đất hút nước và muối khoáng, không bào vươn vào tận lông, ti thể cấp năng lượng — và không hề có lục lạp dưới đất tối. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "One cell stretched into a drinking straw: a thin hair threading between soil particles to absorb water and minerals, vacuole reaching into the hair, mitochondria supplying power — and no chloroplast at all in the dark soil. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/root-hair-cell.jpg"),
+    image: assetUrl("explore/root-hair-cell-v2.jpg"),
     color: "#84cc16",
   },
   {
@@ -756,7 +756,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Kẻ bơi một tế bào với chiếc chén xanh bên trong: hai roi quẫy như bơi ếch, lục lạp hình chén ôm thể pyrenoid, và điểm mắt đỏ cam giúp nó lái về phía sáng. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "A one-celled swimmer with a cup of green inside: two flagella beating breaststroke, a cup-shaped chloroplast cradling its pyrenoid, and an orange-red eyespot to steer by. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/chlamydomonas.jpg"),
+    image: assetUrl("explore/chlamydomonas-v2.jpg"),
     color: "#059669",
   },
   {
@@ -772,7 +772,7 @@ export const MICRO_MODELS: MicroModel[] = [
       "Quang hợp không lục lạp — và không nhân: sợi hạt chuỗi trong bao nhầy, màng thylakoid nằm tự do trong bào tương, vùng nhân phân tán, và dị bào chuyên cố định đạm. Mô hình sơ đồ do Sciencepedia tự dựng.",
     blurbEn:
       "Photosynthesis with no chloroplast — and no nucleus: a beaded filament in a jelly sheath, thylakoid membranes loose in the cytoplasm, a diffuse nucleoid, and a heterocyst specialising in nitrogen fixation. Schematic model built by Sciencepedia.",
-    image: assetUrl("explore/cyanobacterium.jpg"),
+    image: assetUrl("explore/cyanobacterium-v2.jpg"),
     color: "#0891b2",
   },
   {

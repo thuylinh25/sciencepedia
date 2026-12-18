@@ -11,6 +11,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { pointsOrbitFitDistance } from "@/lib/camera-fit";
 
 /** Hướng nhìn nhà: khớp góc đã dùng render ảnh thẻ của các mô hình. */
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
@@ -51,11 +52,38 @@ function CardModel({
     const radius = size.length() / 2;
     const dims = [size.x, size.y, size.z].sort((a, b) => b - a);
     const elongation = dims[1] > 0 ? dims[0] / dims[1] : 1;
-    const dist = THREE.MathUtils.clamp(
-      radius * (elongation > 4 ? 3.1 : 2.05),
-      3.5,
-      40,
-    );
+    const heuristic = radius * (elongation > 4 ? 3.1 : 2.05);
+    // Hệ số cứng theo đường chéo hộp cắt mép trên/dưới của mô hình
+    // cao/tròn (mạch gỗ, Golgi, lông hút rễ… — Linh báo ảnh thẻ
+    // khuyết 2026-12-18): đo thêm hình chiếu thật của đám điểm đỉnh
+    // trên vòng xoay Y của thẻ và chỉ lùi camera khi mô hình thật sự
+    // tràn khung, mô hình vừa khung giữ nguyên cỡ khớp ảnh tĩnh.
+    gltf.scene.updateWorldMatrix(true, true);
+    const meshes: THREE.Mesh[] = [];
+    gltf.scene.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+    });
+    let total = 0;
+    for (const m of meshes) total += m.geometry.attributes.position.count;
+    const stride = Math.max(1, Math.floor(total / 6000));
+    const sampled: number[] = [];
+    const v = new THREE.Vector3();
+    for (const m of meshes) {
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i += stride) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+        sampled.push(v.x, v.y, v.z);
+      }
+    }
+    const fit = pointsOrbitFitDistance({
+      points: sampled,
+      pivot: center,
+      dir: HOME_DIR,
+      fovDeg: 38,
+      aspect: 8 / 5,
+      margin: 1.09,
+    });
+    const dist = THREE.MathUtils.clamp(Math.max(heuristic, fit), 3.5, 40);
     camera.position.copy(center).add(HOME_DIR.clone().multiplyScalar(dist));
     if (controls) {
       controls.target.copy(center);
