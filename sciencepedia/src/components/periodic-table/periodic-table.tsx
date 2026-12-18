@@ -9,10 +9,10 @@ import {
   CATEGORY_ORDER,
   ELEMENTS,
   elementName,
-  foldText,
   type ChemElement,
   type ElementCategory,
 } from "@/lib/periodic-table/elements";
+import { searchElements } from "@/lib/periodic-table/search";
 import { FLOATING_TRAY } from "@/components/tools/shell-kit";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,21 +58,15 @@ export function PeriodicTableExplorer() {
 
   const matches = useMemo(() => {
     if (!filtering) return null;
-    const q = foldText(query.trim());
+    const q = query.trim();
+    const hits = q ? new Set(searchElements(q).map((e) => e.number)) : null;
     const set = new Set<number>();
     for (const e of ELEMENTS) {
       if (category && e.category !== category) continue;
       if (state && e.phase !== state) continue;
       if (period && e.period !== Number(period)) continue;
       if (group && e.group !== Number(group)) continue;
-      if (q) {
-        const hit =
-          foldText(e.name).includes(q) ||
-          foldText(e.nameVi).includes(q) ||
-          e.symbol.toLowerCase() === q ||
-          String(e.number) === q;
-        if (!hit) continue;
-      }
+      if (hits && !hits.has(e.number)) continue;
       set.add(e.number);
     }
     return set;
