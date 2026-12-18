@@ -112,6 +112,21 @@ const EXPECTED_NEXT: Record<string, string[]> = {
     "dna",
     "animal-cell"
   ],
+  "mitochondrion": [
+    "cell-nucleus",
+    "golgi-apparatus",
+    "animal-cell"
+  ],
+  "cell-nucleus": [
+    "dna",
+    "mitochondrion",
+    "golgi-apparatus"
+  ],
+  "golgi-apparatus": [
+    "cell-nucleus",
+    "mitochondrion",
+    "animal-cell"
+  ],
   "dna": [
     "nucleosome",
     "ribosome",
@@ -195,7 +210,7 @@ const EXPECTED_NEXT: Record<string, string[]> = {
 };
 
 test("cạnh có kiểu giữ nguyên hành trình của NEXT_BY_MODEL cũ", () => {
-  assert.equal(MODEL_EDGES.length, 105);
+  assert.equal(MODEL_EDGES.length, 114);
   for (const model of MICRO_MODELS) {
     assert.deepEqual(
       nextModelIds(model.id),
