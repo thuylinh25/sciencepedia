@@ -175,6 +175,40 @@ smoke-check nội dung đạt.
   `public, s-maxage=…` + `HIT`/`PRERENDER` ở lượt sau), và không còn
   `Set-Cookie: NEXT_LOCALE`.
 
+## Workers Cache — đệm HTML ở edge (2026-12-18, Error 1102)
+
+Trang chủ Cloudflare trả Error 1102 (vượt CPU 10ms/request gói Free)
+sáng 2026-12-18: HTML có `s-maxage` nhưng edge không đệm (không có
+`cf-cache-status`), mỗi lượt `/vi` Worker render lại, TTFB đo
+3,5–5,1s. Cache API `caches.default` không cứu được: tài liệu
+Cloudflare ghi thao tác Cache API trên `*.workers.dev` không có tác
+dụng. Đường đúng là **Workers Cache** (`"cache": { "enabled": true }`
+trong `wrangler.jsonc`, cần Wrangler ≥ 4.69 — repo đang 4.173):
+Cloudflare kiểm tra cache trước khi chạy Worker, đi theo Worker nên
+chạy cả trên workers.dev, hit thì Worker không chạy và không tốn CPU.
+
+Chính sách ở `worker/edge-cache.mjs` (test `edge-cache.test.mjs`):
+trang ISR công khai (`s-maxage`) nhận
+`cloudflare-cdn-cache-control: public, max-age=<s-maxage>,
+stale-while-revalidate=86400, stale-if-error=86400` — đổi s-maxage
+thành max-age vì Workers Cache không phục vụ stale cho phản hồi mang
+s-maxage; hết tươi trả bản cũ ngay + làm mới nền, lượt làm mới lỗi
+(1102/5xx) vẫn trả bản cũ. Đường `/api/`, admin/profile/bookmarks/
+login/search ép `no-store` tầng CDN (các route này vốn đã
+`private, no-store`). `cross_version_cache` tắt mặc định: deploy mới
+cache trống, nội dung mới áp ngay. R2 incremental cache của OpenNext
+chưa bật: repo không có binding R2 (bucket ảnh đi qua S3 credential,
+tên bucket nằm ở secret) nên không khai binding đoán tên.
+
+Quota cần theo dõi: khi bật Workers Cache, **mọi** request kể cả
+asset tĩnh (vốn miễn phí) tính vào trần 100.000 request/ngày gói
+Free; CPU chỉ tính khi miss/bypass. Xem Worker → Metrics trên
+dashboard; chạm trần request thì cân nhắc Paid bằng số đo.
+
+Kiểm chứng sau deploy: gọi `/vi` hai lượt, lượt hai phải có
+`cf-cache-status: HIT` (hoặc UPDATING/STALE) và TTFB giảm rõ;
+`/vi/profile` phải `BYPASS`.
+
 ## Giới hạn gói Free cần theo dõi
 
 ~100.000 request/ngày, CPU/request thấp, giới hạn kích thước Worker,

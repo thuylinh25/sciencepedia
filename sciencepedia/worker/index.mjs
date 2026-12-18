@@ -15,6 +15,7 @@ import {
   isImmutableStaticPath,
   withImmutableStaticCache,
 } from "./cache-headers.mjs";
+import { withEdgeCachePolicy } from "./edge-cache.mjs";
 
 export default {
   // DELTA-A2: gắn cache bất biến cho `/_next/static/*` (asset mang dấu
@@ -30,7 +31,13 @@ export default {
       return withImmutableStaticCache(request, asset);
     }
     const response = await handler.fetch(request, env, ctx);
-    return withImmutableStaticCache(request, response);
+    // Workers Cache (cache.enabled) đọc cloudflare-cdn-cache-control
+    // lớp này gắn: trang ISR công khai được đệm ở edge kèm SWR/
+    // stale-if-error, đường riêng tư ép no-store. Xem edge-cache.mjs.
+    return withEdgeCachePolicy(
+      request,
+      withImmutableStaticCache(request, response),
+    );
   },
 
   async scheduled(_event, env, ctx) {
