@@ -263,33 +263,37 @@ export function MilkyWay() {
             </ContextLostGuard>
           )}
 
-          {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
-            sân khấu (H1 thật là sr-only ở page), dòng hướng dẫn theo
-            loại con trỏ và ẩn dưới sm như mẫu Hệ Mặt Trời. Không mang
-            `data-chrome` và KHÔNG rút đi khi chuyến bay chạy (B13):
-            dòng "Dữ liệu giả lập" trong chip phải không ẩn được ở mọi
-            trạng thái — ẩn giao diện, chuyến bay — vì mô hình shader
-            trông thật hơn nên rủi ro hiểu nhầm là ảnh/dữ liệu thật cao
-            hơn. Thẻ lời dẫn chuyến bay nay neo đáy/mép phải nên không
-            còn tranh chỗ với chip. */}
+          {/* Chip tiêu đề góc trên-trái: chỉ còn tên trang (Linh
+              2026-12-18 bỏ dòng hướng dẫn kéo/xoay và dòng vàng "Dữ
+              liệu giả lập" dưới tiêu đề; ghi chú trung thực đầy đủ
+              vẫn ở cuối trang). */}
           <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
-            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:fine)]:sm:block">
-              {t("subtitle")}
-            </p>
-            <p className="mt-0.5 hidden text-xs text-stage-dim [@media(pointer:coarse)]:sm:block">
-              {t("subtitleTouch")}
-            </p>
-            {/* TOOL-19: disclaimer đầy đủ nằm cuối trang dưới fold —
-                dòng ngắn này ở ngay chip tiêu đề trên sân khấu (cả
-                mobile, cả khi ẩn giao diện vì chip không mang
-                data-chrome), như dòng "Dữ liệu giả lập" của Vũ trụ. */}
-            <p className="mt-1 text-xs font-medium text-amber-300">
-              {t("disclaimerShort")}
-            </p>
           </div>
+
+          {/* Chú thích chế độ khoa học ngay trên sân khấu: bật công
+              tắc là thấy mặt phẳng thiên hà + hai mặt biên độ trong
+              cảnh, chú thích này gọi tên chúng (trước đây chỉ có vòng
+              mảnh gần như vô hình + bảng số dưới fold, Linh 2026-12-18
+              nhận xét bật/tắt không khác gì). */}
+          {settings.scientific && (
+            <div
+              data-chrome
+              className="pointer-events-none absolute bottom-24 left-3 z-10 max-w-[16rem] rounded-2xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-glass-xl sm:bottom-28 sm:left-4"
+            >
+              <p className="font-semibold text-sky-300">
+                {t("scientificLegendPlane")}
+              </p>
+              <p className="mt-1 text-pink-300">
+                {t("scientificLegendAmplitude", {
+                  amplitude: SUN_VERTICAL_AMPLITUDE_LY,
+                  exaggeration: VERTICAL_EXAGGERATION,
+                })}
+              </p>
+            </div>
+          )}
 
           {/* Nút toàn màn hình góc trên-phải — đúng công thức Hệ Mặt
             Trời (kính white/10, 44px dưới lg). Bảng số liệu và thẻ

@@ -93,7 +93,7 @@ test("nhãn ẩn/hiện giao diện có cả hai ngôn ngữ", () => {
   }
 });
 
-test("Ngân Hà + Vũ trụ tràn viền mẫu Hệ Mặt Trời, nhãn giả lập không ẩn theo chrome", () => {
+test("Ngân Hà + Vũ trụ tràn viền mẫu Hệ Mặt Trời", () => {
   for (const rel of [
     "src/components/galaxy/milky-way.tsx",
     "src/components/universe/universe.tsx",
@@ -109,17 +109,41 @@ test("Ngân Hà + Vũ trụ tràn viền mẫu Hệ Mặt Trời, nhãn giả l�
     assert.ok(!source.includes("h-[62dvh]"), `${rel} bỏ khung hộp cũ`);
     assert.ok(source.includes("toggleFullscreen"), `${rel} có toàn màn hình`);
   }
-  // Chip tiêu đề Vũ trụ mang dòng "Dữ liệu giả lập" và không mang
-  // data-chrome: ẩn giao diện vẫn phải thấy nhãn trung thực.
+  // Linh 2026-12-18: chip tiêu đề Vũ trụ chỉ còn tên như Ngân Hà;
+  // nhãn giả lập vẫn ở thẻ chú giải, ghi chú đầy đủ cuối trang.
   const universe = read("src/components/universe/universe.tsx");
-  const chipIndex = universe.indexOf('t("kindSimulated")');
-  assert.ok(chipIndex > 0);
-  const before = universe.slice(Math.max(0, chipIndex - 900), chipIndex);
-  // Chỉ xét thẻ mở của chip (chú thích phía trên có nhắc data-chrome
-  // bằng chữ): thẻ div cuối cùng trước dòng nhãn không mang thuộc tính.
-  const chipTag = before.slice(before.lastIndexOf("<div"));
-  assert.ok(
-    !chipTag.includes("data-chrome"),
-    "chip tiêu đề + nhãn giả lập không bị đánh dấu chrome",
-  );
+  assert.ok(!universe.includes('t("disclaimerShort")'));
+  assert.ok(!universe.includes('t("subtitle")'));
+  assert.ok(!universe.includes('t("subtitleTouch")'));
+  assert.ok(universe.includes('t("kindSimulated")'));
+  assert.ok(universe.includes('t("scientificLegendVoid")'));
+  for (const locale of ["vi", "en"]) {
+    const messages = JSON.parse(read(`messages/${locale}.json`));
+    assert.equal(messages.universe.disclaimerShort, undefined);
+    assert.ok(messages.universe.scientificLegendVoid);
+    assert.ok(messages.universe.disclaimer.length > 50);
+  }
+});
+
+test("Ngân Hà: chip tiêu đề chỉ còn tên; chế độ khoa học thấy rõ trên sân khấu", () => {
+  const page = read("src/components/galaxy/milky-way.tsx");
+  const scene = read("src/components/galaxy/galaxy-scene.tsx");
+  // Linh 2026-12-18 bỏ dòng hướng dẫn + dòng vàng giả lập dưới tiêu đề
+  assert.ok(!page.includes('t("disclaimerShort")'));
+  assert.ok(!page.includes('t("subtitle")'));
+  assert.ok(!page.includes('t("subtitleTouch")'));
+  // Chú thích khoa học ngay trên sân khấu khi bật
+  assert.ok(page.includes('t("scientificLegendPlane")'));
+  assert.ok(page.includes('t("scientificLegendAmplitude"'));
+  // Mặt phẳng không phụ thuộc công tắc Mặt Trời
+  assert.ok(scene.includes("{settings.scientific && <GalacticPlane />}"));
+  assert.ok(!scene.includes("scientific={settings.scientific}"));
+  for (const locale of ["vi", "en"]) {
+    const messages = JSON.parse(read(`messages/${locale}.json`));
+    assert.ok(messages.galaxy.scientificLegendPlane);
+    assert.ok(messages.galaxy.scientificLegendAmplitude);
+    assert.equal(messages.galaxy.disclaimerShort, undefined);
+    // Ghi chú trung thực đầy đủ cuối trang vẫn còn
+    assert.ok(messages.galaxy.disclaimer.length > 50);
+  }
 });
