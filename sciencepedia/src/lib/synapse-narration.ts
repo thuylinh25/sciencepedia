@@ -13,10 +13,14 @@
  *   đoạn chờ giọng đọc xong mới sang giai đoạn kế — không cắt câu.
  * - Generation token chống utterance cũ: cancel rồi speak tách tick
  *   (race đã biết trên Chrome), sự kiện end/error của câu cũ bị bỏ qua.
- * - Chờ danh sách giọng (voiceschanged) và chọn giọng khớp locale;
- *   máy có giọng nhưng không giọng nào khớp ngôn ngữ trang thì không
- *   đọc (thà im lặng còn hơn giọng Anh đọc tiếng Việt), hoạt hình vẫn
- *   chạy bình thường và không bị giữ chờ.
+ * - Chờ danh sách giọng (voiceschanged) và chọn giọng khớp locale.
+ *   Máy không có giọng khớp ngôn ngữ trang (Linh 2026-12-18 bấm Phát
+ *   không nghe thấy gì — bản cũ im lặng hẳn) thì đọc bằng giọng mặc
+ *   định của máy và báo trạng thái "fallback-voice" để giao diện hiện
+ *   dòng gợi ý nhỏ, không im lặng âm thầm nữa.
+ * - resume() trước khi speak + nhắc resume định kỳ lúc đang đọc:
+ *   Chrome hay kẹt trạng thái paused sau cancel/câu dài, speak xong
+ *   không phát tiếng và onend không bao giờ tới.
  */
 
 export type NarrationLocale = "vi" | "en";
@@ -63,7 +67,11 @@ export function spokenCaption(
 
 export interface NarrationVoice {
   lang: string;
+  default?: boolean;
 }
+
+/** Trạng thái giọng đọc để giao diện báo cho người xem biết. */
+export type NarrationStatus = "ok" | "fallback-voice" | "no-tts" | "error";
 
 export interface NarrationUtterance {
   text: string;
@@ -71,12 +79,13 @@ export interface NarrationUtterance {
   voice: NarrationVoice | null;
   rate: number;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event?: { error?: string }) => void) | null;
 }
 
 export interface NarrationSynth {
   cancel(): void;
   speak(utterance: NarrationUtterance): void;
+  resume?(): void;
   getVoices(): NarrationVoice[];
   addEventListener?(type: "voiceschanged", listener: () => void): void;
   removeEventListener?(type: "voiceschanged", listener: () => void): void;
@@ -91,6 +100,8 @@ export interface NarrationDeps {
   voiceWaitMs?: number;
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (handle: unknown) => void;
+  /** Báo trạng thái giọng (fallback/không TTS/lỗi) cho giao diện. */
+  onStatus?: (status: NarrationStatus) => void;
 }
 
 export class SynapseNarration {
@@ -98,6 +109,7 @@ export class SynapseNarration {
   private generation = 0;
   private speaking = false;
   private stage = -1;
+  private resumeTimer: unknown = null;
 
   constructor(deps: NarrationDeps) {
     this.deps = deps;
@@ -129,17 +141,16 @@ export class SynapseNarration {
     this.stage = stageIndex;
     if (!synth) {
       this.speaking = false;
+      this.deps.onStatus?.("no-tts");
       return false;
     }
     // Giữ cuối giai đoạn ngay cả trong lúc chờ danh sách giọng.
     this.speaking = true;
 
-    const voice = await this.pickVoice(locale);
+    const picked = await this.pickVoice(locale);
     if (token !== this.generation) return false; // đã bị stop/thay câu
-    if (voice === "no-match") {
-      this.speaking = false;
-      return false;
-    }
+    const voice = picked?.voice ?? null;
+    this.deps.onStatus?.(picked?.fallback ? "fallback-voice" : "ok");
 
     const utter = this.deps.createUtterance(
       spokenCaption(title, body, locale),
@@ -148,16 +159,33 @@ export class SynapseNarration {
     if (voice) utter.voice = voice;
     utter.rate = Math.min(2, Math.max(0.5, speed));
     const finish = () => {
-      if (token === this.generation) this.speaking = false;
+      if (token === this.generation) {
+        this.speaking = false;
+        this.clearResumeTimer();
+      }
     };
     utter.onend = finish;
-    utter.onerror = finish;
+    utter.onerror = (event) => {
+      finish();
+      // cancel/chuyển câu chủ động không phải lỗi cần báo.
+      const code = event?.error;
+      if (
+        token === this.generation &&
+        code !== "canceled" &&
+        code !== "interrupted"
+      ) {
+        this.deps.onStatus?.("error");
+      }
+    };
 
     synth.cancel();
     const defer = this.deps.defer ?? ((fn) => setTimeout(fn, 50));
     defer(() => {
       if (token !== this.generation) return;
+      // Chrome kẹt paused sau cancel: resume ngay trước speak.
+      synth.resume?.();
       synth.speak(utter);
+      this.scheduleResume(token);
     });
     return true;
   }
@@ -167,27 +195,63 @@ export class SynapseNarration {
     this.generation += 1;
     this.speaking = false;
     this.stage = -1;
+    this.clearResumeTimer();
     this.deps.synth?.cancel();
+  }
+
+  /** Gọi trong cử chỉ bấm Phát: gỡ paused + hâm nóng danh sách giọng. */
+  resume(): void {
+    const synth = this.deps.synth;
+    if (!synth) return;
+    synth.getVoices();
+    synth.resume?.();
+  }
+
+  private scheduleResume(token: number): void {
+    this.clearResumeTimer();
+    const setTimer = this.deps.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
+    this.resumeTimer = setTimer(() => {
+      if (token !== this.generation || !this.speaking) return;
+      this.deps.synth?.resume?.();
+      this.scheduleResume(token);
+    }, 8000);
+    // Không giữ tiến trình test/server sống vì timer nhắc resume.
+    (this.resumeTimer as { unref?: () => void })?.unref?.();
+  }
+
+  private clearResumeTimer(): void {
+    if (this.resumeTimer === null) return;
+    const clearTimer =
+      this.deps.clearTimer ??
+      ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+    clearTimer(this.resumeTimer);
+    this.resumeTimer = null;
   }
 
   /**
    * Chọn giọng khớp locale. getVoices() lần đầu thường rỗng nên chờ
-   * voiceschanged tối đa voiceWaitMs. Trả giọng khớp, null khi danh
-   * sách vẫn rỗng (để trình duyệt tự chọn theo lang), hoặc "no-match"
-   * khi máy có giọng nhưng không giọng nào khớp ngôn ngữ trang.
+   * voiceschanged tối đa voiceWaitMs. Trả giọng khớp; danh sách vẫn
+   * rỗng thì null (trình duyệt tự chọn theo lang); máy có giọng nhưng
+   * không giọng nào khớp thì giọng mặc định kèm fallback=true để
+   * giao diện báo — vẫn đọc, không im lặng.
    */
   private pickVoice(
     locale: NarrationLocale,
-  ): Promise<NarrationVoice | null | "no-match"> {
+  ): Promise<{ voice: NarrationVoice | null; fallback: boolean } | null> {
     const synth = this.deps.synth;
-    if (!synth) return Promise.resolve("no-match");
+    if (!synth) return Promise.resolve(null);
     const match = () =>
       synth
         .getVoices()
         .find((v) => v.lang.toLowerCase().startsWith(locale));
+    const fallback = () => {
+      const voices = synth.getVoices();
+      const voice = voices.find((v) => v.default) ?? voices[0] ?? null;
+      return { voice, fallback: true };
+    };
     const found = match();
-    if (found) return Promise.resolve(found);
-    if (synth.getVoices().length > 0) return Promise.resolve("no-match");
+    if (found) return Promise.resolve({ voice: found, fallback: false });
+    if (synth.getVoices().length > 0) return Promise.resolve(fallback());
     if (!synth.addEventListener) return Promise.resolve(null);
 
     const waitMs = this.deps.voiceWaitMs ?? 800;
@@ -198,7 +262,9 @@ export class SynapseNarration {
       ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
     return new Promise((resolve) => {
       let settled = false;
-      const done = (value: NarrationVoice | null | "no-match") => {
+      const done = (
+        value: { voice: NarrationVoice | null; fallback: boolean } | null,
+      ) => {
         if (settled) return;
         settled = true;
         clearTimer(timer);
@@ -207,13 +273,13 @@ export class SynapseNarration {
       };
       const onVoices = () => {
         const voice = match();
-        if (voice) done(voice);
-        else if (synth.getVoices().length > 0) done("no-match");
+        if (voice) done({ voice, fallback: false });
+        else if (synth.getVoices().length > 0) done(fallback());
       };
       const timer = setTimer(() => {
         const voice = match();
-        if (voice) done(voice);
-        else done(synth.getVoices().length > 0 ? "no-match" : null);
+        if (voice) done({ voice, fallback: false });
+        else done(synth.getVoices().length > 0 ? fallback() : null);
       }, waitMs);
       synth.addEventListener?.("voiceschanged", onVoices);
     });

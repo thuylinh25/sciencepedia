@@ -1764,7 +1764,9 @@
       "stage4Title": "4 · Binding receptors, ions flow in",
       "stage4Body": "Molecules bind receptors on the spine, opening ion channels; the ion inflow raises the postsynaptic potential.",
       "stage5Title": "5 · Only above threshold, a new impulse",
-      "stage5Body": "The graded postsynaptic potential rises and decays with distance; only when it crosses threshold does the next neuron fire its own action potential through the network."
+      "stage5Body": "The graded postsynaptic potential rises and decays with distance; only when it crosses threshold does the next neuron fire its own action potential through the network.",
+      "voiceFallback": "No English voice was found, so narration uses your device's default voice.",
+      "voiceUnavailable": "This browser cannot play narration — the explanation text is still shown on stage."
     }
   },
   "cell": {
