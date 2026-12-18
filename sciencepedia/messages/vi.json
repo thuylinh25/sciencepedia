@@ -1696,7 +1696,6 @@
       "view": "Xem bảng so sánh",
       "clear": "Xoá hết",
       "max": "Tối đa 3 nguyên tố.",
-      "atomicNumber": "Số hiệu nguyên tử",
       "remove": "Bỏ {symbol}"
     },
     "map": {
@@ -2132,7 +2131,7 @@
   "electronConfig": {
     "kicker": "Công cụ tương tác · Hoá học",
     "title": "Cấu hình electron",
-    "subtitle": "Electron không xếp chỗ tuỳ tiện: chúng lấp đầy các orbital theo một thứ tự cố định — nguyên lý Aufbau. Kéo thanh trượt để xem từng electron tìm chỗ của mình, từ hiđro tới oganesson.",
+    "subtitle": "Electron không xếp chỗ tuỳ tiện: chúng lấp đầy các orbital theo một thứ tự cố định — nguyên lý Aufbau. Chọn một nguyên tố để xem từng electron tìm chỗ của mình, từ hiđro tới oganesson.",
     "metaDescription": "Xem electron lấp đầy orbital theo nguyên lý Aufbau cho cả 118 nguyên tố: mô hình nguyên tử Bohr, sơ đồ ô orbital, quy tắc Hund, nguyên lý Pauli và 20 ngoại lệ thật như crom, đồng, paladi.",
     "atomicNumber": "Số hiệu nguyên tử",
     "prevElement": "Nguyên tố trước",

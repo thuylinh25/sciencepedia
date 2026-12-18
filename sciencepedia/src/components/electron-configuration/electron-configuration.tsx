@@ -29,7 +29,6 @@ import {
 } from "@/lib/electron-configuration/config";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -93,7 +92,7 @@ export function ElectronConfiguration({
   const [pickerOpen, setPickerOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Chuyến bay electron vào/ra mô hình Bohr: chỉ phát lại và bước
-  // từng electron mới gửi chuyến bay; kéo thanh trượt/nhảy nguyên tố
+  // từng electron mới gửi chuyến bay; nhảy nguyên tố
   // thì xoá — electron hiện ngay tại chỗ, không mưa bay.
   const [flight, setFlight] = useState<ElectronFlight | null>(null);
   const flightSeq = useRef(0);
@@ -280,35 +279,10 @@ export function ElectronConfiguration({
           </Button>
         </div>
 
-        <div className="min-w-56 flex-1 max-sm:order-3 max-sm:basis-full">
-          <div className="mb-1 flex items-baseline justify-between text-xs text-muted-foreground">
-            <label htmlFor="electron-z" className="font-medium">
-              {t("atomicNumber")}
-            </label>
-            <span>
-              <b className="text-amber-600 dark:text-amber-300">Z = {z}</b> /
-              118
-            </span>
-          </div>
-          <Slider
-            id="electron-z"
-            min={1}
-            max={118}
-            step={1}
-            value={z}
-            onChange={(e) => selectElement(Number(e.target.value))}
-            className="w-full accent-amber-400"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>1 · H</span>
-            <span>118 · Og</span>
-          </div>
-        </div>
-
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-cyan-500/50 bg-cyan-500/5 px-4 text-sm font-semibold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-200 max-sm:order-2 max-sm:basis-full max-sm:justify-center"
+          className="ml-auto flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-cyan-500/50 bg-cyan-500/5 px-4 text-sm font-semibold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-200 max-sm:ml-0 max-sm:basis-full max-sm:justify-center"
         >
           <LayoutGrid className="size-4" />
           {t("pickFromTable")}

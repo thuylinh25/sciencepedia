@@ -258,7 +258,7 @@ export function shellCountsAt(element: ChemElement, placed: number): number[] {
 /**
  * Chuyến bay của một electron vào/ra mô hình Bohr (Linh, 2026-12-14:
  * "khi lấp electron bay lần lượt từ ngoài vào"). Chỉ phát lại và bước
- * từng electron mới có chuyến bay; kéo thanh trượt/nhảy nguyên tố thì
+ * từng electron mới có chuyến bay; nhảy nguyên tố thì
  * electron hiện ngay tại chỗ — quyết định đó nằm ở component cha, còn
  * ở đây là phần toán thuần để test khoá được.
  */
