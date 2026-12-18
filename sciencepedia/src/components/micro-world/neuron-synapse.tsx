@@ -1,88 +1,165 @@
 "use client";
 
 /**
- * Hoạt hình tương tác "Hai nơron giao tiếp qua synapse" trên trang
- * nơron — mockup Linh duyệt 2026-12-17 (bản nét: nhãn lớn, khung
- * cắt gần khe, nét đậm). SVG chạy vòng 14 giây qua 5 giai đoạn:
- * xung điện dọc sợi trục → túi chứa hợp nhất → chất dẫn truyền qua
- * khe → gắn thụ thể → xung mới lan khắp cơ thể. Điều khiển
- * phát/tạm dừng, bước tiếp, thanh kéo, tốc độ; thẻ 5 bước bấm nhảy
- * tới từng giai đoạn. Giảm chuyển động: đứng yên, xem bằng nút bước.
- * Nhãn/chú thích song ngữ qua namespace `microWorld.synapse`.
+ * "Hai nơron giao tiếp qua synapse" trên trang nơron — bản 3D nhập
+ * vai (brief Linh 2026-12-18) thay hoạt hình SVG phẳng trước đây.
+ * Giữ nguyên luồng học 5 giai đoạn, điều khiển phát/tạm dừng, bước
+ * tiếp, thanh kéo, tốc độ và thẻ 5 bước; thêm camera bay theo giai
+ * đoạn, chọn cấu trúc để xem giải thích, đặt lại góc nhìn, bật/tắt
+ * nhãn. Cảnh three.js nạp động (chunk riêng, ssr: false) trong
+ * `synapse-scene.tsx`; toán mô phỏng ở `lib/synapse-sim.ts`.
+ * Giảm chuyển động: đứng yên, xem bằng nút bước, camera nhảy thẳng.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
-const DUR = 14000;
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a), 0, 1);
-const ease = (x: number) => x * x * (3 - 2 * x);
+import { useLowPower } from "@/lib/hooks/use-low-power";
+import { HOME_CAMERA, STAGE_CAMERAS, stageOf, type Vec3 } from "@/lib/synapse-sim";
+import { ContextLostGuard, WebGLGate } from "@/components/tools/shell-kit";
+import type {
+  CameraCommand,
+  SynapseStructure,
+} from "@/components/micro-world/synapse-scene";
 
-const VES: Array<[number, number]> = [
-  [0.42, 0.3], [0.5, 0.22], [0.46, 0.42], [0.54, 0.36],
-  [0.4, 0.52], [0.52, 0.52], [0.47, 0.64], [0.55, 0.62],
+const SynapseScene = dynamic(
+  () =>
+    import("@/components/micro-world/synapse-scene").then(
+      (mod) => mod.SynapseScene,
+    ),
+  { ssr: false },
+);
+
+const DUR = 18000;
+const STRUCTURES: SynapseStructure[] = [
+  "axon",
+  "bouton",
+  "vesicle",
+  "cleft",
+  "receptor",
+  "spine",
 ];
-const RECEPTOR_Y = [180, 222, 264, 306];
-const NT = Array.from({ length: 26 }, (_, i) => ({
-  d: (i % 7) / 7,
-  y: 190 + ((i * 37) % 130),
-}));
-const BODY_NODES: Array<[number, number]> = [
-  [876, 80], [866, 130], [888, 150], [858, 200], [896, 215], [870, 250], [884, 262],
-];
+const STRUCTURE_CAMERAS: Record<SynapseStructure, { position: Vec3; target: Vec3 }> = {
+  axon: { position: [-6.5, 3.6, 10], target: [-5.2, 1.6, -0.6] },
+  bouton: { position: [1.6, 2.4, 9], target: [-2.2, 0.3, 0] },
+  vesicle: { position: [0.8, 1.8, 7.2], target: [-1.8, 0.2, 0] },
+  cleft: { position: [0.4, 1.2, 6.8], target: [0, 0, 0] },
+  receptor: { position: [2.6, 1.5, 7.4], target: [0.8, -0.1, 0] },
+  spine: { position: [3.6, 2.2, 9.6], target: [2.2, -0.3, 0] },
+};
+const STRUCTURE_KEYS: Record<SynapseStructure, string> = {
+  axon: "Axon",
+  bouton: "Bouton",
+  vesicle: "Vesicle",
+  cleft: "Cleft",
+  receptor: "Receptor",
+  spine: "Spine",
+};
 
 export function NeuronSynapse() {
   const t = useTranslations("microWorld.synapse");
+  const tMicro = useTranslations("microWorld");
+  const lowPower = useLowPower();
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [selected, setSelected] = useState<SynapseStructure | null>(null);
+  const [showLabels, setShowLabels] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
   const stateRef = useRef({ progress: 0, playing: false, speed: 1 });
+  const progressRef = useRef(0);
+  const stageRef = useRef(0);
+  const lastInteractRef = useRef(0);
+  const nonceRef = useRef(0);
 
-  // Tự phát trừ khi người dùng bật giảm chuyển động.
+  const flyTo = useCallback((position: Vec3, target: Vec3) => {
+    nonceRef.current += 1;
+    setCameraCommand({ position, target, nonce: nonceRef.current });
+  }, []);
+
+  // Tự phát trừ khi người dùng bật giảm chuyển động. UI chỉ cập nhật
+  // ~15 lần/giây (thanh kéo + thẻ giai đoạn), cảnh đọc progressRef
+  // mỗi khung nên chuyển động vẫn mượt mà không re-render liên tục.
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setReducedMotion(reduced);
     if (!reduced) {
       stateRef.current.playing = true;
       setPlaying(true);
     }
     let raf = 0;
     let last = performance.now();
+    let lastUi = 0;
     const loop = (now: number) => {
       const dt = now - last;
       last = now;
       const s = stateRef.current;
       if (s.playing) {
         s.progress = (s.progress + (dt * s.speed) / DUR) % 1;
-        setProgress(s.progress);
+        progressRef.current = s.progress;
+        const stage = stageOf(s.progress);
+        if (stage !== stageRef.current) {
+          stageRef.current = stage;
+          setProgress(s.progress);
+          // Camera bay theo giai đoạn, trừ khi người xem vừa tự kéo
+          // xoay — quyền điều khiển của họ luôn thắng.
+          if (now - lastInteractRef.current > 6000) {
+            const cam = STAGE_CAMERAS[stage];
+            flyTo(cam.position, cam.target);
+          }
+        } else if (now - lastUi > 66) {
+          lastUi = now;
+          setProgress(s.progress);
+        }
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [flyTo]);
 
-  const seek = (value: number, pause = true) => {
-    stateRef.current.progress = value;
-    if (pause) {
-      stateRef.current.playing = false;
-      setPlaying(false);
-    }
-    setProgress(value);
-  };
+  const seek = useCallback(
+    (value: number, pause = true, frameStage = false) => {
+      stateRef.current.progress = value;
+      progressRef.current = value;
+      stageRef.current = stageOf(value);
+      if (pause) {
+        stateRef.current.playing = false;
+        setPlaying(false);
+      }
+      setProgress(value);
+      if (frameStage) {
+        const cam = STAGE_CAMERAS[stageOf(value)];
+        flyTo(cam.position, cam.target);
+      }
+    },
+    [flyTo],
+  );
+
   const togglePlay = () => {
     stateRef.current.playing = !stateRef.current.playing;
     setPlaying(stateRef.current.playing);
   };
-  const nextStep = () => seek(((Math.floor(progress * 5) + 1) % 5) / 5 + 0.001);
+  const nextStep = () =>
+    seek(((Math.floor(progress * 5) + 1) % 5) / 5 + 0.001, true, true);
   const chooseSpeed = (value: number) => {
     stateRef.current.speed = value;
     setSpeed(value);
   };
+  const selectStructure = useCallback(
+    (s: SynapseStructure | null) => {
+      setSelected(s);
+      if (s) {
+        const cam = STRUCTURE_CAMERAS[s];
+        flyTo(cam.position, cam.target);
+      }
+    },
+    [flyTo],
+  );
 
-  const stage = Math.min(4, Math.floor(progress * 5));
-  const p1 = ease(seg(progress, 0, 0.2));
-  const p5 = ease(seg(progress, 0.82, 1));
+  const stage = stageOf(progress);
 
   return (
     <section
@@ -92,10 +169,54 @@ export function NeuronSynapse() {
       <h2 className="text-[1.375rem] font-bold">{t("title")}</h2>
       <p className="mb-4 mt-1.5 max-w-[820px] leading-relaxed text-[#aab4cf]">{t("lead")}</p>
 
-      <div className="relative overflow-hidden rounded-2xl border border-[#1e2a4d] bg-[#080d1e]">
-        <div className="border-b border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm sm:absolute sm:left-3.5 sm:top-3 sm:z-10 sm:max-w-[430px] sm:rounded-xl sm:border">
+      <div
+        className="relative overflow-hidden rounded-2xl border border-[#1e2a4d] bg-[#060a18]"
+        onPointerDown={() => {
+          lastInteractRef.current = performance.now();
+        }}
+      >
+        {/* Sân khấu 3D: cao theo viewport, không tràn ngang mobile. */}
+        <div
+          className="relative h-[min(68svh,560px)] min-h-[380px] w-full touch-none"
+          role="img"
+          aria-label={t("svgLabel")}
+        >
+          <WebGLGate unsupportedLabel={tMicro("webglUnsupported")}>
+            <ContextLostGuard>
+            <SynapseScene
+              progressRef={progressRef}
+              stage={stage}
+              selected={selected}
+              onSelect={selectStructure}
+              labels={{
+                axon: t("axonLabel"),
+                bouton: t("boutonLabel"),
+                cleft: t("cleftLabel"),
+                receptor: t("receptorLabel"),
+                spine: t("postLabel"),
+              }}
+              showLabels={showLabels}
+              lowPower={lowPower}
+              reducedMotion={reducedMotion}
+              cameraCommand={cameraCommand}
+            />
+            </ContextLostGuard>
+          </WebGLGate>
+          {/* Vignette điện ảnh, không chặn tương tác. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, transparent 55%, rgba(3,5,14,0.55) 100%)",
+            }}
+          />
+        </div>
+
+        {/* Thẻ giai đoạn nổi (desktop) / dưới sân khấu (mobile hẹp vẫn đọc được). */}
+        <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[min(430px,calc(100%-1.5rem))] rounded-xl border border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm">
           <b className="text-base text-[#ffd94d]">{t(`stage${stage + 1}Title`)}</b>
-          <p className="mt-0.5 text-sm leading-normal text-[#dbe3f7]">
+          <p className="mt-0.5 hidden text-sm leading-normal text-[#dbe3f7] sm:block">
             {t(`stage${stage + 1}Body`)}
           </p>
         </div>
@@ -103,123 +224,71 @@ export function NeuronSynapse() {
           {t(`stage${stage + 1}Title`)}
         </p>
 
-        <svg
-          viewBox="0 34 1000 398"
-          role="img"
-          aria-label={t("svgLabel")}
-          className="block h-auto w-full [shape-rendering:geometricPrecision] [text-rendering:optimizeLegibility] [&_text]:font-[650] [&_text]:[paint-order:stroke] [&_text]:[stroke-linejoin:round] [&_text]:[stroke-width:4px] [&_text]:[stroke:#080d1e] max-sm:[&_text]:text-[1.3125rem] max-sm:[&_text]:[stroke-width:5px]"
-        >
-          <defs>
-            <radialGradient id="synapse-glow">
-              <stop offset="0%" stopColor="#ffe98a" />
-              <stop offset="100%" stopColor="#ffe98a" stopOpacity="0" />
-            </radialGradient>
-          </defs>
+        {/* Điều khiển góc nhìn nổi góc phải. */}
+        <div className="absolute right-3 top-3 z-10 flex gap-2">
+          <button
+            type="button"
+            onClick={() => setShowLabels((v) => !v)}
+            aria-pressed={showLabels}
+            className={`min-h-11 rounded-full border px-4 py-2 text-sm backdrop-blur-sm ${
+              showLabels
+                ? "border-[#ffd94d] bg-[#2c3d78]/85 text-white"
+                : "border-[#2c3d78] bg-[#0a1026]/75 text-[#c6cfe6]"
+            }`}
+          >
+            {t("labelsToggle")}
+          </button>
+          <button
+            type="button"
+            onClick={() => flyTo(HOME_CAMERA.position, HOME_CAMERA.target)}
+            className="min-h-11 rounded-full border border-[#2c3d78] bg-[#0a1026]/75 px-4 py-2 text-sm text-[#c6cfe6] backdrop-blur-sm"
+          >
+            {t("resetView")}
+          </button>
+        </div>
 
-          {/* Bản đồ cơ thể (giai đoạn 5) */}
-          <g opacity={seg(progress, 0.8, 0.92)}>
-            <path
-              d="M858 60 q14-26 34 0 q6 40-4 78 l10 96 q2 30-14 30 l-8-70 -8 70 q-16 0-14-30 l10-96 q-10-38-6-78z"
-              fill="#101a3d"
-              stroke="#2c3d78"
-            />
-            <g fill="#ffd94d">
-              {BODY_NODES.map(([x, y], i) => (
-                <circle
-                  key={i}
-                  cx={x}
-                  cy={y}
-                  r="6.5"
-                  stroke="#7a5b00"
-                  strokeWidth="1.5"
-                  opacity={seg(progress, 0.84 + i * 0.02, 0.9 + i * 0.02)}
-                />
-              ))}
-            </g>
-            <text x="876" y="292" fill="#8b96b8" fontSize="16" textAnchor="middle">
-              {t("bodyLabel")}
-            </text>
-          </g>
-
-          {/* Sợi trục trước synapse */}
-          <path d="M-10 150 C 180 150, 300 170, 408 205" fill="none" stroke="#8f3a63" strokeWidth="38" strokeLinecap="round" />
-          <path d="M-10 150 C 180 150, 300 170, 408 205" fill="none" stroke="#e58bb1" strokeWidth="32" strokeLinecap="round" />
-          <path d="M-10 150 C 180 150, 300 170, 408 205" fill="none" stroke="#f3b8d0" strokeWidth="20" strokeLinecap="round" opacity=".55" />
-          <g fill="#f6d365" stroke="#9a7414" strokeWidth="3">
-            <rect x="60" y="128" width="52" height="46" rx="20" transform="rotate(2 86 151)" />
-            <rect x="150" y="132" width="52" height="46" rx="20" transform="rotate(4 176 155)" />
-            <rect x="240" y="142" width="52" height="46" rx="20" transform="rotate(7 266 165)" />
-          </g>
-
-          {/* Đầu tận cùng + túi chứa */}
-          <ellipse cx="470" cy="230" rx="86" ry="92" fill="#e58bb1" stroke="#8f3a63" strokeWidth="4" />
-          <ellipse cx="470" cy="230" rx="72" ry="78" fill="#f0a8c4" />
-          {VES.map(([x, y], i) => {
-            const p = ease(seg(progress, 0.2 + i * 0.012, 0.4));
-            const dx = p * (90 - (i % 3) * 14);
-            const dy = p * ((230 - y * 460) * 0.55);
-            return (
-              <g
-                key={i}
-                transform={`translate(${dx} ${dy})`}
-                opacity={1 - seg(progress, 0.36, 0.44) * 0.85}
+        {/* Panel cấu trúc đang chọn. */}
+        {selected && (
+          <div className="absolute bottom-3 left-3 z-10 max-w-[min(400px,calc(100%-1.5rem))] rounded-xl border border-[#ffd94d]/50 bg-[rgba(10,14,34,.88)] px-4 py-3 backdrop-blur-sm">
+            <div className="flex items-start justify-between gap-3">
+              <b className="text-base text-[#ffd94d]">
+                {t(`structure${STRUCTURE_KEYS[selected]}Name`)}
+              </b>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label={t("close")}
+                className="-mr-1 -mt-1 grid min-h-11 min-w-11 place-items-center rounded-full text-lg text-[#c6cfe6]"
               >
-                <circle cx={x * 1000} cy={y * 460} r="18" fill="#ffffff" stroke="#a63d6e" strokeWidth="3.5" />
-                <circle cx={x * 1000 - 5} cy={y * 460 - 4} r="4.6" fill="#12a150" stroke="#063d1e" />
-                <circle cx={x * 1000 + 5} cy={y * 460 + 3} r="4.6" fill="#12a150" stroke="#063d1e" />
-                <circle cx={x * 1000} cy={y * 460 + 7} r="4.6" fill="#12a150" stroke="#063d1e" />
-              </g>
-            );
-          })}
+                ×
+              </button>
+            </div>
+            <p className="mt-1 text-sm leading-relaxed text-[#dbe3f7]">
+              {t(`structure${STRUCTURE_KEYS[selected]}Body`)}
+            </p>
+          </div>
+        )}
+      </div>
 
-          {/* Khe synapse */}
-          <rect x="556" y="120" width="26" height="220" fill="#0e2a4a" opacity=".9" />
-          <line x1="556" y1="120" x2="556" y2="340" stroke="#7fb2e5" strokeWidth="2.5" />
-          <line x1="582" y1="120" x2="582" y2="340" stroke="#7fb2e5" strokeWidth="2.5" />
+      <p className="mt-2.5 text-sm text-[#8b96b8]">{t("hint")}</p>
 
-          {/* Đuôi gai nơron kế tiếp + thụ thể */}
-          <path d="M1010 300 C 860 300, 720 285, 640 262" fill="none" stroke="#2c5a8f" strokeWidth="45" strokeLinecap="round" />
-          <path d="M1010 300 C 860 300, 720 285, 640 262" fill="none" stroke="#7fb2e5" strokeWidth="38" strokeLinecap="round" />
-          <ellipse cx="618" cy="258" rx="42" ry="104" fill="#7fb2e5" stroke="#2c5a8f" strokeWidth="4" />
-          <ellipse cx="612" cy="258" rx="30" ry="90" fill="#a8cdf0" />
-          <g stroke="#ffd94d" strokeWidth="8" strokeLinecap="round">
-            {RECEPTOR_Y.map((y) => (
-              <path key={y} d={`M592 ${y} l-14 -10 M592 ${y} l-14 10`} />
-            ))}
-          </g>
-
-          {/* Chất dẫn truyền thần kinh */}
-          <g fill="#4dff88" stroke="#063d1e" strokeWidth="1.6">
-            {NT.map((sd, i) => {
-              const p = ease(seg(progress, 0.4 + sd.d * 0.08, 0.62 + sd.d * 0.06));
-              const q = ease(seg(progress, 0.62 + sd.d * 0.05, 0.8));
-              const x = 545 + p * 30 + q * 8;
-              const y =
-                sd.y + Math.sin(p * 6 + i) * 8 * (1 - q) + (RECEPTOR_Y[i % 4] - sd.y) * q;
-              return (
-                <circle
-                  key={i}
-                  r="6.5"
-                  cx={x}
-                  cy={y}
-                  opacity={progress < 0.4 ? 0 : 1 - seg(progress, 0.86, 0.95)}
-                />
-              );
-            })}
-          </g>
-
-          {/* Vệt sáng xung điện */}
-          <circle cx={-10 + p1 * 460} cy={150 + p1 * 75} r="46" fill="url(#synapse-glow)" opacity={progress < 0.22 ? 0.95 : 0} />
-          <circle cx={640 + p5 * 370} cy={262 + p5 * 38} r="46" fill="url(#synapse-glow)" opacity={progress > 0.8 ? 0.95 : 0} />
-
-          <g fontSize="18" fill="#eef2ff">
-            <text x="70" y="105">{t("axonLabel")}</text>
-            <text x="408" y="105">{t("boutonLabel")}</text>
-            <text x="398" y="392">{t("cleftLabel")}</text>
-            <text x="716" y="392">{t("postLabel")}</text>
-            <text x="640" y="150" fill="#ffd94d">{t("receptorLabel")}</text>
-          </g>
-        </svg>
+      {/* Chip chọn cấu trúc — đường vào bằng bàn phím/chạm thay cho bấm 3D. */}
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("hint")}>
+        {STRUCTURES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => selectStructure(selected === s ? null : s)}
+            aria-pressed={selected === s}
+            className={`min-h-11 rounded-full border px-4 py-2 text-sm ${
+              selected === s
+                ? "border-[#ffd94d] bg-[#2c3d78] text-white"
+                : "border-[#2c3d78] bg-[#16224a] text-[#e8ecf6]"
+            }`}
+          >
+            {t(`structure${STRUCTURE_KEYS[s]}Name`)}
+          </button>
+        ))}
       </div>
 
       <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
@@ -269,7 +338,7 @@ export function NeuronSynapse() {
           <button
             key={i}
             type="button"
-            onClick={() => seek(i / 5 + 0.001)}
+            onClick={() => seek(i / 5 + 0.001, true, true)}
             aria-current={stage === i ? "step" : undefined}
             className={`min-h-11 rounded-xl border p-3 text-left text-panel leading-[1.45] text-[#c6cfe6] ${
               stage === i ? "border-[#ffd94d] bg-[#141d42]" : "border-[#22315f] bg-[#0b1229]"
