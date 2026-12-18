@@ -5,6 +5,7 @@ import {
   boxFitDistance,
   orbitFitDistance,
   pointsFitDistance,
+  pointsOrbitFitDistance,
   spheresBox,
 } from "./camera-fit";
 
@@ -281,4 +282,23 @@ test("orbitFit: hộp cao (cảnh gỉ) cần xa hơn ở phương vị ngang so
     aspect: 1.29,
   });
   assert.ok(orbit > front, `${orbit} > ${front}`);
+});
+
+test("pointsOrbitFit: thanh cao xoay quanh Y cần xa hơn khung một hướng", () => {
+  // Thanh đứng cao 8, mỏng 1: ở mọi phương vị chiều cao vẫn bind —
+  // khoảng cách phải đủ cho nửa chiều cao 4 trong fov 38 (thẻ hub
+  // mạch gỗ bị cắt trên/dưới ở hệ số cứng cũ, 2026-12-18).
+  const pts: number[] = [];
+  for (const y of [-4, 4]) for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) pts.push(x, y, z);
+  const d = pointsOrbitFitDistance({
+    points: pts,
+    pivot: ORIGIN,
+    dir: { x: 0.55, y: 0.42, z: 0.72 },
+    fovDeg: 38,
+    aspect: 1.6,
+    margin: 1.09,
+  });
+  // Nửa chiều cao chiếu lên trục up ≈ 4·cos(cao độ) ≈ 3,6; cần
+  // d ≳ 3,6/tan(19°) ≈ 10,5 trước lề — hệ số cứng cũ cho ~10,05.
+  assert.ok(d > 11, `d=${d}`);
 });
