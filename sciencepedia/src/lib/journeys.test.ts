@@ -213,13 +213,16 @@ const EXPECTED_NEXT: Record<string, string[]> = {
   "root-hair-cell": ["xylem-vessel", "plant-cell", "bacterium"],
   "chlamydomonas": ["chloroplast", "cyanobacterium", "chlorophyll-a"],
   "cyanobacterium": ["chloroplast", "chlamydomonas", "bacterium"],
+  "cone-cell": ["rod-cell", "neuron", "astrocyte"],
+  "schwann-cell": ["neuron", "oligodendrocyte", "astrocyte"],
+  "microglia": ["astrocyte", "macrophage", "neuron"],
   "dendritic-cell": ["lymphocyte", "macrophage", "antibody"],
   "mast-cell": ["basophil", "antibody", "eosinophil"],
   "osteoblast": ["osteocyte", "golgi-apparatus", "skeletal-muscle"]
 };
 
 test("cạnh có kiểu giữ nguyên hành trình của NEXT_BY_MODEL cũ", () => {
-  assert.equal(MODEL_EDGES.length, 141);
+  assert.equal(MODEL_EDGES.length, 150);
   for (const model of MICRO_MODELS) {
     assert.deepEqual(
       nextModelIds(model.id),
