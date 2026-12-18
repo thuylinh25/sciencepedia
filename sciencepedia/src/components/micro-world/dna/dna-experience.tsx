@@ -679,7 +679,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                     started ? "top-[9.75rem] lg:top-[9rem]" : "top-[15rem] sm:top-[13.25rem] lg:top-[12.25rem]",
                   )}>
                   <div className="flex flex-wrap items-center gap-x-1 gap-y-0">
-                    <span className="pr-1 text-meta font-semibold tracking-wider text-white/60 uppercase">
+                    <span className="pr-1 text-meta font-semibold tracking-wider text-white/80 uppercase">
                       {txt(DNA_UI.legendShort)}
                     </span>
                     {(Object.keys(BASE_COLORS) as BaseLetter[]).map((letter) => (
