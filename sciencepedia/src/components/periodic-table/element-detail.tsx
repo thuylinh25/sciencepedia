@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink, Scale } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import {
   CATEGORY_COLORS,
@@ -13,7 +13,6 @@ import {
 } from "@/lib/periodic-table/elements";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AtomViewer } from "./atom-viewer";
 import { ShellDiagram } from "./shell-diagram";
@@ -59,15 +58,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  * Nội dung panel chi tiết của một nguyên tố. Chỉ hiện trường dữ liệu nguồn
  * thật sự có — trường trống thì ẩn cả ô, không điền đoán.
  */
-export function ElementDetail({
-  element,
-  inCompare,
-  onToggleCompare,
-}: {
-  element: ChemElement;
-  inCompare: boolean;
-  onToggleCompare: (e: ChemElement) => void;
-}) {
+export function ElementDetail({ element }: { element: ChemElement }) {
   const t = useTranslations("periodicTable");
   const locale = useLocale();
   const color = CATEGORY_COLORS[element.category];
@@ -244,15 +235,6 @@ export function ElementDetail({
       </Tabs>
 
       <div className="flex flex-col gap-2.5 border-t pt-4">
-        <Button
-          type="button"
-          variant={inCompare ? "secondary" : "outline"}
-          onClick={() => onToggleCompare(element)}
-          className="gap-2"
-        >
-          <Scale className="size-4" />
-          {inCompare ? t("detail.inCompare") : t("detail.addToCompare")}
-        </Button>
         <a
           href={element.source}
           target="_blank"
