@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  EDGE_STALE_WINDOW_SECONDS,
+  isEdgeCacheExcludedPath,
+  sMaxAgeSeconds,
+  withEdgeCachePolicy,
+} from "./edge-cache.mjs";
+
+const ISR = "s-maxage=300, stale-while-revalidate=31535700";
+
+test("đường riêng tư/động bị loại khỏi edge cache", () => {
+  for (const path of [
+    "/api/auth/session",
+    "/api/search",
+    "/vi/admin",
+    "/vi/admin/users",
+    "/en/profile",
+    "/vi/bookmarks",
+    "/en/login",
+    "/vi/search",
+  ]) {
+    assert.equal(isEdgeCacheExcludedPath(path), true, path);
+  }
+  for (const path of ["/vi", "/en/micro-world", "/vi/periodic-table", "/vi/articles/x"]) {
+    assert.equal(isEdgeCacheExcludedPath(path), false, path);
+  }
+});
+
+test("sMaxAgeSeconds đọc đúng s-maxage", () => {
+  assert.equal(sMaxAgeSeconds(ISR), 300);
+  assert.equal(sMaxAgeSeconds("public, max-age=60, s-maxage=3600"), 3600);
+  assert.equal(sMaxAgeSeconds("private, no-store"), null);
+  assert.equal(sMaxAgeSeconds(null), null);
+});
+
+test("trang ISR công khai nhận max-age + SWR + stale-if-error ở tầng CDN", () => {
+  const response = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/vi"),
+    new Response("<html>", { headers: { "cache-control": ISR } }),
+  );
+  assert.equal(
+    response.headers.get("cloudflare-cdn-cache-control"),
+    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+  );
+  // Cache-Control gốc giữ nguyên cho trình duyệt/Vercel.
+  assert.equal(response.headers.get("cache-control"), ISR);
+});
+
+test("đường loại trừ bị ép no-store kể cả khi lỡ có s-maxage", () => {
+  const response = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/vi/profile"),
+    new Response("<html>", { headers: { "cache-control": ISR } }),
+  );
+  assert.equal(response.headers.get("cloudflare-cdn-cache-control"), "no-store");
+});
+
+test("private/no-store, Set-Cookie, lỗi, POST, asset tĩnh giữ nguyên", () => {
+  const cases = [
+    [
+      new Request("https://sciencepedia.example/vi"),
+      new Response("x", { headers: { "cache-control": "private, no-store" } }),
+    ],
+    [
+      new Request("https://sciencepedia.example/vi"),
+      new Response("x", {
+        headers: { "cache-control": ISR, "set-cookie": "a=b" },
+      }),
+    ],
+    [
+      new Request("https://sciencepedia.example/vi"),
+      new Response("x", { status: 503, headers: { "cache-control": ISR } }),
+    ],
+    [
+      new Request("https://sciencepedia.example/vi", { method: "POST" }),
+      new Response("x", { headers: { "cache-control": ISR } }),
+    ],
+    [
+      new Request("https://sciencepedia.example/_next/static/chunks/a.js"),
+      new Response("x", {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      }),
+    ],
+  ];
+  for (const [request, response] of cases) {
+    assert.equal(
+      withEdgeCachePolicy(request, response).headers.get(
+        "cloudflare-cdn-cache-control",
+      ),
+      null,
+    );
+  }
+});
