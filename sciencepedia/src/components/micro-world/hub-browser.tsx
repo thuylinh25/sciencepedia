@@ -35,10 +35,13 @@ function ModelCard({
   model,
   locale,
   soonLabel,
+  groupName,
 }: {
   model: MicroModel;
   locale: string;
   soonLabel: string;
+  /** Tên nhóm chủ đề — giúp nhận diện thẻ khi cuộn dài qua thư viện. */
+  groupName?: string;
 }) {
   const name = locale === "en" ? model.nameEn : model.name;
   const scale = locale === "en" ? model.scaleEn : model.scale;
@@ -82,9 +85,16 @@ function ModelCard({
         </span>
         {live && <VisitedChip modelId={model.id} />}
       </div>
-      <div className="p-5">
-        <h2 className="font-display text-2xl font-bold">{name}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+      <div className="p-4 sm:p-5">
+        {groupName && (
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {groupName}
+          </p>
+        )}
+        <h2 className="mt-0.5 font-display text-xl font-bold sm:text-2xl">
+          {name}
+        </h2>
+        <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
           {blurb}
         </p>
       </div>
@@ -93,7 +103,8 @@ function ModelCard({
 
   const className = cn(
     "group overflow-hidden rounded-3xl border bg-card text-left shadow-raised",
-    live && "transition-shadow hover:shadow-lg",
+    live &&
+      "transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     !live && "opacity-90",
   );
 
@@ -112,9 +123,11 @@ function ModelCard({
 function GroupHeader({
   group,
   locale,
+  countLabel,
 }: {
   group: MicroGroup;
   locale: string;
+  countLabel: string;
 }) {
   const name = locale === "en" ? group.nameEn : group.name;
   const description =
@@ -135,7 +148,7 @@ function GroupHeader({
         </div>
       </div>
       <span className="flex-none rounded-full border px-3 py-[0.3rem] text-xs font-medium whitespace-nowrap text-muted-foreground">
-        {range}
+        {range} · {countLabel}
       </span>
     </div>
   );
@@ -229,7 +242,7 @@ export function HubBrowser({
       </div>
 
       {!filtering && lead && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
           <ModelCard model={lead} locale={locale} soonLabel={t("comingSoon")} />
         </div>
       )}
@@ -243,8 +256,19 @@ export function HubBrowser({
       )}
 
       {filtering && lead && matches?.has(lead.id) && (
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
           <ModelCard model={lead} locale={locale} soonLabel={t("comingSoon")} />
+        </div>
+      )}
+
+      {!filtering && (
+        <div className="mt-14">
+          <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
+            {t("libraryTitle")}
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            {t("libraryIntro", { count: MICRO_MODELS.length })}
+          </p>
         </div>
       )}
 
@@ -254,15 +278,22 @@ export function HubBrowser({
         );
         if (filtering && models.length === 0) return null;
         return (
-          <section key={group.id} className="mt-14">
-            <GroupHeader group={group} locale={locale} />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <section key={group.id} className="mt-10 sm:mt-12">
+            <GroupHeader
+              group={group}
+              locale={locale}
+              countLabel={t("resultCount", {
+                count: models.length,
+              })}
+            />
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
               {models.map((model) => (
                 <ModelCard
                   key={model.id}
                   model={model}
                   locale={locale}
                   soonLabel={t("comingSoon")}
+                  groupName={locale === "en" ? group.nameEn : group.name}
                 />
               ))}
             </div>

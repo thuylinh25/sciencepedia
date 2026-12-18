@@ -267,6 +267,43 @@ export const STEM_CELL_JOURNEY = {
     vi: "Tế bào gốc không có một hình dạng riêng: nó là tế bào chưa biệt hoá, nhân lớn và ít bào quan, vừa tự nhân đôi vừa có thể trở thành tế bào chuyên biệt. Sơ đồ dưới đây là hình vẽ minh hoạ, không phải mô hình một tế bào cụ thể — các nhánh dẫn tới mô hình thật trên trang này.",
     en: "A stem cell has no single shape of its own: it is an undifferentiated cell with a large nucleus and few organelles that can both renew itself and become a specialised cell. The diagram below is a labelled schematic, not a model of one specific cell — the branches lead to the real models on this page.",
   },
+  potencyTitle: {
+    vi: "Mức tiềm năng — khả năng tạo loại tế bào",
+    en: "Potency — how many cell types a stem cell can form",
+  },
+  selectBranch: {
+    vi: "Chọn một nhánh biệt hoá để khám phá",
+    en: "Choose a differentiation branch to explore",
+  },
+  /** Ba chặng khái niệm chung của mọi nhánh; nguồn tế bào gốc cụ thể
+   *  lấy từ `branch.source`, đích chuyên biệt là mô hình thật của nhánh. */
+  stages: {
+    stem: {
+      title: { vi: "1 · Tế bào gốc", en: "1 · Stem cell" },
+      text: {
+        vi: "Vừa tự nhân đôi để giữ nguồn, vừa có thể bắt đầu biệt hoá khi nhận tín hiệu phù hợp.",
+        en: "Renews itself to maintain the source, and can begin differentiating when it receives the right signals.",
+      },
+    },
+    progenitor: {
+      title: { vi: "2 · Tế bào tiền thân", en: "2 · Progenitor cell" },
+      text: {
+        vi: "Đã cam kết theo một dòng nhất định: tiếp tục phân chia và dần chuyên hoá, khả năng tạo loại tế bào hẹp lại.",
+        en: "Committed to one lineage: it keeps dividing and gradually specialises, while the range of cell types it can form narrows.",
+      },
+    },
+    specialized: {
+      title: { vi: "3 · Tế bào chuyên biệt", en: "3 · Specialised cells" },
+      text: {
+        vi: "Mô hình thật thuộc nhánh này trên trang — bấm để mở:",
+        en: "Real models from this branch on this page — tap to open:",
+      },
+    },
+  },
+  diagramNote: {
+    vi: "Sơ đồ rút gọn cho mục đích học tập: ngoài thực tế mỗi nhánh đi qua nhiều bước trung gian và nhiều loại tế bào tiền thân khác nhau, và không phải mọi tế bào chuyên biệt đều sinh ra từ một tế bào gốc trưởng thành duy nhất — mỗi mô có nguồn tế bào gốc riêng của nó.",
+    en: "A simplified diagram for learning: in reality each branch passes through many intermediate steps and several kinds of progenitor cell, and not every specialised cell arises from a single adult stem cell — each tissue has its own stem-cell source.",
+  },
   potency: [
     {
       term: { vi: "Toàn năng (totipotent)", en: "Totipotent" },

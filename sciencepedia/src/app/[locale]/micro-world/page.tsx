@@ -15,6 +15,7 @@ import { JOURNEYS } from "@/lib/journeys";
 import { SITE_TOOLS } from "@/lib/site-tools";
 import { getPublishedArticleTitles } from "@/server/queries";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata({
   params,
@@ -88,12 +89,29 @@ export default async function MicroWorldPage({
         })}
       />
 
-      <header className="mb-8">
+      <header className="mb-6">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
         <ExploredCounter total={liveCount} />
+        {/* Điểm bắt đầu cho người mới: một hành động chính (mô hình mở
+            đầu) và một lối theo hành trình biệt hoá; thư viện tìm/lọc
+            nằm ngay dưới cho người đã biết mình tìm gì. */}
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Link
+            href="/micro-world/animal-cell"
+            className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {t("startWithCell")}
+          </Link>
+          <a
+            href="#stem-journey"
+            className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {t("followStemJourney")}
+          </a>
+        </div>
       </header>
 
       {/* Tìm/lọc + thẻ mở đầu + các nhóm (TOOL-15); dải hành trình

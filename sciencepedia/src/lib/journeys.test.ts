@@ -304,4 +304,18 @@ test("hành trình biệt hoá tế bào gốc: nhánh trỏ mô hình thật, s
   }
   assert.ok(STEM_CELL_JOURNEY.intro.vi && STEM_CELL_JOURNEY.intro.en);
   assert.ok(STEM_CELL_JOURNEY.sourceNote.vi.includes("OpenStax"));
+  // Sơ đồ tương tác ba chặng (2026-12-18): nhãn song ngữ đủ, và ghi
+  // chú rút gọn phải nói rõ không phải một tế bào gốc sinh mọi tế bào.
+  for (const stage of Object.values(STEM_CELL_JOURNEY.stages)) {
+    assert.ok(stage.title.vi && stage.title.en);
+    assert.ok(stage.text.vi && stage.text.en);
+  }
+  assert.ok(
+    STEM_CELL_JOURNEY.potencyTitle.vi && STEM_CELL_JOURNEY.potencyTitle.en,
+  );
+  assert.ok(
+    STEM_CELL_JOURNEY.selectBranch.vi && STEM_CELL_JOURNEY.selectBranch.en,
+  );
+  assert.ok(STEM_CELL_JOURNEY.diagramNote.vi.includes("rút gọn"));
+  assert.ok(STEM_CELL_JOURNEY.diagramNote.en.includes("simplified"));
 });

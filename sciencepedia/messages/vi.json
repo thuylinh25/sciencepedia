@@ -1719,7 +1719,7 @@
   "microWorld": {
     "title": "Thế giới vi mô",
     "subtitle": "Những cấu trúc nhỏ tới mức mắt thường không thấy — từ tế bào tới phân tử — dựng thành mô hình 3D để bạn chạm vào.",
-    "metaDescription": "Khám phá 32 mô hình 3D tương tác của thế giới vi mô: từ tế bào động vật, tế bào thực vật và vi khuẩn xuống tới DNA, ribosome và các phân tử của sự sống.",
+    "metaDescription": "Khám phá các mô hình 3D tương tác của thế giới vi mô: từ tế bào động vật, tế bào thực vật và vi khuẩn xuống tới DNA, ribosome và các phân tử của sự sống.",
     "openModel": "Mở mô hình",
     "comingSoon": "Sắp có",
     "furtherReading": "Đọc thêm",
@@ -1733,6 +1733,10 @@
     "resultCount": "{count} mô hình",
     "noResults": "Không có mô hình nào khớp với “{query}”.",
     "clearSearch": "Xoá tìm kiếm",
+    "startWithCell": "Bắt đầu với Tế bào động vật",
+    "followStemJourney": "Theo hành trình biệt hoá tế bào gốc",
+    "libraryTitle": "Thư viện mô hình",
+    "libraryIntro": "{count} mô hình theo nhóm chủ đề — dùng ô tìm và chip lọc phía trên để tới thẳng mô hình bạn cần.",
     "synapse": {
       "title": "Hai nơron giao tiếp qua synapse",
       "lead": "Xung điện chạy dọc sợi trục, biến thành tín hiệu hoá học để băng qua khe synapse, rồi lại thành xung điện ở nơron kế tiếp — và cứ thế lan khắp cơ thể.",
