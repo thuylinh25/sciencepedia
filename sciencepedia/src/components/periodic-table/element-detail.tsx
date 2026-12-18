@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, Lightbulb } from "lucide-react";
 
 import {
   CATEGORY_COLORS,
@@ -11,6 +11,7 @@ import {
   kelvinToCelsius,
   type ChemElement,
 } from "@/lib/periodic-table/elements";
+import { DISCOVERY_STORIES } from "@/lib/periodic-table/stories";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -75,6 +76,7 @@ export function ElementDetail({ element }: { element: ChemElement }) {
       : element.bioRole.vi
     : null;
   const hasApplications = Boolean(uses?.length || bio);
+  const story = DISCOVERY_STORIES.find((s) => s.symbol === element.symbol);
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -127,6 +129,39 @@ export function ElementDetail({ element }: { element: ChemElement }) {
 
         <TabsContent value="overview" className="flex flex-col gap-5 pt-4">
           <p className="text-sm leading-relaxed">{summary}</p>
+
+          {story && (
+            <section
+              aria-label={t("stories.title")}
+              className="rounded-2xl border bg-card/60 p-4"
+              style={{ borderColor: `${color}55` }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <BookOpen className="size-4 text-sky-400" aria-hidden />
+                  {t("stories.title")}
+                </h3>
+                <span className="rounded-full border px-2.5 py-1 text-meta font-semibold text-muted-foreground">
+                  {story.year}
+                </span>
+              </div>
+              <h4 className="mt-2.5 font-display text-lg leading-snug font-bold">
+                {locale === "en" ? story.titleEn : story.titleVi}
+              </h4>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {locale === "en" ? story.bodyEn : story.bodyVi}
+              </p>
+              <p className="mt-3 flex items-start gap-2 border-t pt-3 text-panel leading-relaxed">
+                <Lightbulb className="mt-0.5 size-4 flex-none text-amber-400" aria-hidden />
+                <span>
+                  <span className="font-medium text-amber-500 dark:text-amber-300">
+                    {t("stories.funFact")}:{" "}
+                  </span>
+                  {locale === "en" ? story.factEn : story.factVi}
+                </span>
+              </p>
+            </section>
+          )}
 
           <dl className="grid grid-cols-2 gap-2">
             <Fact label={t("detail.atomicMass")}>{formatMass(element.mass)} u</Fact>
