@@ -185,3 +185,48 @@ test("thư viện: mọi mô hình thuộc đúng một nhóm, animal-cell đầ
   assert.equal(MICRO_GROUPS[0].modelIds[0], "animal-cell");
   assert.equal(microModelsInGroup(MICRO_GROUPS[0])[0].id, "animal-cell");
 });
+
+test("kiểm toán 2026-12-18: geometry khớp credit, href/ảnh/màu/EN đủ cho mọi mô hình", async () => {
+  const { CELL_TYPES } = await import("./cell/cell-types");
+  const byId = new Map(CELL_TYPES.map((t) => [t.id, t]));
+  // 52 loại trong cell-types.json + animal-cell (trang riêng) = 53 thẻ.
+  assert.equal(CELL_TYPES.length, MICRO_MODELS.length - 1);
+  let schematic = 0;
+  for (const model of MICRO_MODELS) {
+    assert.equal(model.status, "live", model.id);
+    assert.equal(model.href, `/micro-world/${model.id}`, model.id);
+    assert.ok(model.image, `${model.id} thiếu ảnh thẻ`);
+    for (const field of [model.nameEn, model.scaleEn, model.blurbEn]) {
+      assert.ok(field.trim().length > 0, `${model.id} thiếu bản EN`);
+    }
+    if (model.geometry === "schematic") schematic += 1;
+    const cell = byId.get(model.id);
+    if (model.id === "animal-cell") {
+      assert.equal(cell, undefined);
+      continue;
+    }
+    assert.ok(cell, `${model.id} không có trong cell-types.json`);
+    // Màu thẻ hub và accent panel là một: lệch nhau là hai nơi ghi một sự thật.
+    assert.equal(model.color.toLowerCase(), cell.accent.toLowerCase(), model.id);
+    // Sơ đồ tự dựng ⇔ credit Sciencepedia ghi rõ "Mô hình sơ đồ";
+    // nguồn ngoài ⇔ credit tác giả ngoài + giấy phép + URL.
+    if (model.geometry === "schematic") {
+      assert.equal(cell.credit.author, "Sciencepedia", model.id);
+      assert.match(cell.credit.title, /Mô hình sơ đồ/, model.id);
+    } else {
+      assert.notEqual(cell.credit.author, "Sciencepedia", model.id);
+      assert.ok(cell.credit.license && cell.credit.url.startsWith("https://"), model.id);
+    }
+    // Song ngữ panel: mọi trường hiển thị đều có cả vi lẫn en.
+    for (const field of [cell.name, cell.tagline, cell.where, cell.size, cell.role]) {
+      assert.ok(field.vi.trim() && field.en.trim(), model.id);
+    }
+    for (const part of cell.parts) {
+      assert.ok(part.name.vi && part.name.en && part.note.vi && part.note.en, `${model.id}/${part.id}`);
+    }
+    for (const fact of cell.facts) {
+      assert.ok(fact.text.vi && fact.text.en && fact.source, model.id);
+    }
+  }
+  assert.equal(schematic, 21);
+});

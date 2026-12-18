@@ -1719,6 +1719,8 @@
     "pathJourneysDesc": "Chưa biết bắt đầu từ đâu? Đi theo hành trình có hướng dẫn, từng bước một.",
     "pathLibraryDesc": "Đã biết mình tìm gì? Tự chọn trong {count} mô hình, có tìm kiếm và lọc theo nhóm.",
     "featuredModel": "Nổi bật",
+    "schematicModel": "Mô hình sơ đồ",
+    "clearFilters": "Xoá bộ lọc",
     "searchLabel": "Tìm mô hình",
     "searchPlaceholder": "Tìm mô hình theo tên…",
     "allGroups": "Tất cả",

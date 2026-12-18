@@ -30,6 +30,15 @@ export type MicroModel = {
   /** Nhóm chủ đề trên hub (xem MICRO_GROUPS). Mọi mô hình thuộc đúng
    *  một nhóm — kể cả "animal-cell" (đầu nhóm Bào quan, thẻ nổi bật). */
   group: MicroGroupId;
+  /**
+   * Nguồn hình học, để thẻ hub ghi trung thực ngay từ khâu khám phá:
+   * "schematic" = mô hình sơ đồ Sciencepedia tự dựng (credit trong
+   * cell-types.json ghi rõ "Mô hình sơ đồ …"), "sourced" = lưới lấy từ
+   * nguồn ngoài có ghi công/giấy phép ở trang chi tiết. Test
+   * micro-world.test.ts khoá trường này khớp credit từng mô hình —
+   * thêm mô hình mới mà khai sai nguồn sẽ đỏ test, không lặng lẽ sai.
+   */
+  geometry: "schematic" | "sourced";
   name: string;
   nameEn: string;
   /** Kích thước đặc trưng của đối tượng, để người đọc hình dung tỉ lệ */
@@ -92,6 +101,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "animal-cell",
     articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
     group: "organelles",
+    geometry: "sourced",
     href: "/micro-world/animal-cell",
     status: "live",
     name: "Tế bào động vật",
@@ -109,6 +119,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "red-blood-cell",
     articleMatch: { categories: ["sinh-ly-va-trao-doi-chat"], tags: ["y-hoc"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/red-blood-cell",
     status: "live",
     name: "Hồng cầu",
@@ -116,9 +127,9 @@ export const MICRO_MODELS: MicroModel[] = [
     scale: "~7–8 µm",
     scaleEn: "~7–8 µm",
     blurb:
-      "Tế bào duy nhất trong cơ thể tự loại bỏ nhân của mình: đĩa lõm hai mặt, chứa khoảng 300 triệu phân tử hemoglobin, sinh ra chỉ để chở oxy.",
+      "Tế bào trưởng thành không còn nhân: đĩa lõm hai mặt, chứa khoảng 300 triệu phân tử hemoglobin, sinh ra chỉ để chở oxy.",
     blurbEn:
-      "The one cell that throws away its own nucleus: a biconcave disc carrying some 300 million haemoglobin molecules, built only to transport oxygen.",
+      "A mature cell with no nucleus left: a biconcave disc carrying some 300 million haemoglobin molecules, built only to transport oxygen.",
     image: assetUrl("explore/red-blood-cell.jpg"),
     color: "#e05252",
   },
@@ -126,6 +137,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "white-blood-cell",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/white-blood-cell",
     status: "live",
     name: "Bạch cầu trung tính",
@@ -142,6 +154,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "platelet",
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/platelet",
     status: "live",
     name: "Tiểu cầu",
@@ -159,6 +172,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "lymphocyte",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/lymphocyte",
     status: "live",
     name: "Tế bào lympho",
@@ -176,6 +190,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "monocyte",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/monocyte",
     status: "live",
     name: "Bạch cầu đơn nhân",
@@ -193,6 +208,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "eosinophil",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/eosinophil",
     status: "live",
     name: "Bạch cầu ưa acid",
@@ -210,6 +226,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "basophil",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/basophil",
     status: "live",
     name: "Bạch cầu ưa kiềm",
@@ -227,6 +244,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "macrophage",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "sourced",
     href: "/micro-world/macrophage",
     status: "live",
     name: "Đại thực bào",
@@ -244,6 +262,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "neuron",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "sourced",
     href: "/micro-world/neuron",
     status: "live",
     name: "Tế bào thần kinh",
@@ -261,6 +280,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "rod-cell",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "sourced",
     href: "/micro-world/rod-cell",
     status: "live",
     name: "Tế bào que",
@@ -278,6 +298,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "cone-cell",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "schematic",
     href: "/micro-world/cone-cell",
     status: "live",
     name: "Tế bào nón",
@@ -295,6 +316,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "schwann-cell",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "schematic",
     href: "/micro-world/schwann-cell",
     status: "live",
     name: "Tế bào Schwann",
@@ -312,6 +334,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "microglia",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "schematic",
     href: "/micro-world/microglia",
     status: "live",
     name: "Vi bào đệm",
@@ -329,6 +352,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "cardiac-muscle",
     articleMatch: { categories: [], tags: ["van-dong"] },
     group: "muscle-bone-reproduction",
+    geometry: "sourced",
     href: "/micro-world/cardiac-muscle",
     status: "live",
     name: "Tế bào cơ tim",
@@ -351,6 +375,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "skeletal-muscle",
     articleMatch: { categories: [], tags: ["van-dong"] },
     group: "muscle-bone-reproduction",
+    geometry: "sourced",
     href: "/micro-world/skeletal-muscle",
     status: "live",
     name: "Tế bào cơ vân",
@@ -368,6 +393,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "smooth-muscle",
     articleMatch: { categories: [], tags: ["van-dong"] },
     group: "muscle-bone-reproduction",
+    geometry: "sourced",
     href: "/micro-world/smooth-muscle",
     status: "live",
     name: "Tế bào cơ trơn",
@@ -384,6 +410,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "osteocyte",
     group: "muscle-bone-reproduction",
+    geometry: "sourced",
     href: "/micro-world/osteocyte",
     status: "live",
     name: "Tế bào xương",
@@ -401,16 +428,17 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "sperm",
     articleMatch: { categories: ["di-truyen"], tags: ["dna"] },
     group: "muscle-bone-reproduction",
+    geometry: "sourced",
     href: "/micro-world/sperm",
     status: "live",
     name: "Tinh trùng",
     nameEn: "Sperm Cell",
-    scale: "~50 µm",
-    scaleEn: "~50 µm",
+    scale: "~50–60 µm",
+    scaleEn: "~50–60 µm",
     blurb:
-      "Tế bào nhỏ nhất của nam giới: một cái đầu chứa nửa bộ gen và một roi dài để bơi — toàn bộ thiết kế dồn cho một chuyến đi duy nhất.",
+      "Một trong những tế bào nhỏ nhất của nam giới: một cái đầu chứa nửa bộ gen và một roi dài để bơi — toàn bộ thiết kế dồn cho một chuyến đi duy nhất.",
     blurbEn:
-      "The male body's smallest cell: a head carrying half a genome and a long swimming tail — the whole design staked on a single journey.",
+      "One of the male body's smallest cells: a head carrying half a genome and a long swimming tail — the whole design staked on a single journey.",
     image: assetUrl("explore/sperm.jpg"),
     color: "#a5b4fc",
   },
@@ -418,6 +446,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "egg-cell",
     articleMatch: { categories: ["di-truyen"], tags: ["dna"] },
     group: "muscle-bone-reproduction",
+    geometry: "sourced",
     href: "/micro-world/egg-cell",
     status: "live",
     name: "Tế bào trứng",
@@ -434,6 +463,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "adipocyte",
     group: "connective-epithelium",
+    geometry: "schematic",
     href: "/micro-world/adipocyte",
     status: "live",
     name: "Tế bào mỡ",
@@ -450,6 +480,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "goblet-cell",
     group: "connective-epithelium",
+    geometry: "schematic",
     href: "/micro-world/goblet-cell",
     status: "live",
     name: "Tế bào đài",
@@ -466,6 +497,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "endothelial-cell",
     group: "connective-epithelium",
+    geometry: "schematic",
     href: "/micro-world/endothelial-cell",
     status: "live",
     name: "Tế bào nội mô",
@@ -482,6 +514,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "mitochondrion",
     group: "organelles",
+    geometry: "schematic",
     href: "/micro-world/mitochondrion",
     status: "live",
     name: "Ti thể",
@@ -498,6 +531,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "cell-nucleus",
     group: "organelles",
+    geometry: "schematic",
     href: "/micro-world/cell-nucleus",
     status: "live",
     name: "Nhân tế bào",
@@ -514,6 +548,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "golgi-apparatus",
     group: "organelles",
+    geometry: "schematic",
     href: "/micro-world/golgi-apparatus",
     status: "live",
     name: "Bộ máy Golgi",
@@ -530,6 +565,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "ribosome-80s",
     group: "organelles",
+    geometry: "schematic",
     href: "/micro-world/ribosome-80s",
     status: "live",
     name: "Ribosome 80S",
@@ -546,6 +582,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "endoplasmic-reticulum",
     group: "organelles",
+    geometry: "schematic",
     href: "/micro-world/endoplasmic-reticulum",
     status: "live",
     name: "Lưới nội chất",
@@ -562,6 +599,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "lysosome",
     group: "organelles",
+    geometry: "schematic",
     href: "/micro-world/lysosome",
     status: "live",
     name: "Lysosome",
@@ -579,6 +617,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "dna",
     articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/dna",
     status: "live",
     name: "DNA",
@@ -596,6 +635,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "hemoglobin",
     articleMatch: { categories: ["sinh-ly-va-trao-doi-chat"], tags: ["y-hoc"] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/hemoglobin",
     status: "live",
     name: "Hemoglobin",
@@ -612,6 +652,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "insulin",
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/insulin",
     status: "live",
     name: "Insulin (hexamer kẽm)",
@@ -629,6 +670,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "antibody",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/antibody",
     status: "live",
     name: "Kháng thể IgG",
@@ -648,6 +690,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "spike-protein",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/spike-protein",
     status: "live",
     name: "Gai spike SARS-CoV-2",
@@ -665,10 +708,11 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "ribosome",
     articleMatch: { categories: ["te-bao-va-phan-tu"], tags: ["dna"] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/ribosome",
     status: "live",
-    name: "Ribosome 70S",
-    nameEn: "Ribosome (70S)",
+    name: "Ribosome 70S (vi khuẩn)",
+    nameEn: "Ribosome 70S (bacterial)",
     scale: "~20–25 nm",
     scaleEn: "~20–25 nm",
     blurb:
@@ -682,6 +726,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "atp-synthase",
     articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/atp-synthase",
     status: "live",
     name: "ATP synthase",
@@ -699,6 +744,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "nucleosome",
     articleMatch: { categories: [], tags: ["dna"] },
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/nucleosome",
     status: "live",
     name: "Nucleosome",
@@ -716,6 +762,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "astrocyte",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "sourced",
     href: "/micro-world/astrocyte",
     status: "live",
     name: "Tế bào sao",
@@ -733,6 +780,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "oligodendrocyte",
     articleMatch: { categories: [], tags: ["nao-bo"] },
     group: "nervous-sensory",
+    geometry: "sourced",
     href: "/micro-world/oligodendrocyte",
     status: "live",
     name: "Tế bào ít nhánh",
@@ -749,6 +797,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "plant-cell",
     group: "plants-photosynthesis",
+    geometry: "sourced",
     href: "/micro-world/plant-cell",
     status: "live",
     name: "Tế bào thực vật",
@@ -765,6 +814,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "chloroplast",
     group: "plants-photosynthesis",
+    geometry: "sourced",
     href: "/micro-world/chloroplast",
     status: "live",
     name: "Lục lạp",
@@ -781,6 +831,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "guard-cells",
     group: "plants-photosynthesis",
+    geometry: "schematic",
     href: "/micro-world/guard-cells",
     status: "live",
     name: "Tế bào khí khổng",
@@ -797,6 +848,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "pollen-grain",
     group: "plants-photosynthesis",
+    geometry: "schematic",
     href: "/micro-world/pollen-grain",
     status: "live",
     name: "Hạt phấn",
@@ -813,6 +865,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "xylem-vessel",
     group: "plants-photosynthesis",
+    geometry: "schematic",
     href: "/micro-world/xylem-vessel",
     status: "live",
     name: "Mạch gỗ",
@@ -829,6 +882,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "root-hair-cell",
     group: "plants-photosynthesis",
+    geometry: "schematic",
     href: "/micro-world/root-hair-cell",
     status: "live",
     name: "Lông hút rễ",
@@ -845,6 +899,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "chlamydomonas",
     group: "plants-photosynthesis",
+    geometry: "schematic",
     href: "/micro-world/chlamydomonas",
     status: "live",
     name: "Tảo lục Chlamydomonas",
@@ -861,6 +916,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "cyanobacterium",
     group: "plants-photosynthesis",
+    geometry: "schematic",
     href: "/micro-world/cyanobacterium",
     status: "live",
     name: "Vi khuẩn lam",
@@ -878,6 +934,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "bacterium",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "microbes-viruses",
+    geometry: "sourced",
     href: "/micro-world/bacterium",
     status: "live",
     name: "Vi khuẩn",
@@ -895,6 +952,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "herpes-simplex-virus",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "microbes-viruses",
+    geometry: "sourced",
     href: "/micro-world/herpes-simplex-virus",
     status: "live",
     name: "Virus herpes simplex",
@@ -914,6 +972,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "dendritic-cell",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "schematic",
     href: "/micro-world/dendritic-cell",
     status: "live",
     name: "Tế bào tua",
@@ -931,6 +990,7 @@ export const MICRO_MODELS: MicroModel[] = [
     id: "mast-cell",
     articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
     group: "blood-immunity",
+    geometry: "schematic",
     href: "/micro-world/mast-cell",
     status: "live",
     name: "Tế bào mast",
@@ -947,6 +1007,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "osteoblast",
     group: "muscle-bone-reproduction",
+    geometry: "schematic",
     href: "/micro-world/osteoblast",
     status: "live",
     name: "Nguyên bào xương",
@@ -963,6 +1024,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "chlorophyll-a",
     group: "molecules",
+    geometry: "sourced",
     href: "/micro-world/chlorophyll-a",
     status: "live",
     name: "Diệp lục a",
@@ -1068,8 +1130,8 @@ export const MICRO_GROUPS: MicroGroup[] = [
     nameEn: "Nervous & Sensory",
     description: "Tế bào truyền và xử lý tín hiệu điện",
     descriptionEn: "Cells that transmit and process electrical signals",
-    range: "~59 µm–1 m",
-    rangeEn: "~59 µm–1 m",
+    range: "~5 µm–1 m",
+    rangeEn: "~5 µm–1 m",
     modelIds: [
       "neuron",
       "astrocyte",
@@ -1103,9 +1165,9 @@ export const MICRO_GROUPS: MicroGroup[] = [
     name: "Mô liên kết & biểu mô",
     nameEn: "Connective Tissue & Epithelium",
     description:
-      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — sáu mô hình sơ đồ do Sciencepedia tự dựng",
+      "Tế bào dự trữ, nâng đỡ và lót bảo vệ các bề mặt của cơ thể — cả ba mô hình sơ đồ do Sciencepedia tự dựng",
     descriptionEn:
-      "Cells that store, support and line the body's surfaces — six schematic models built by Sciencepedia",
+      "Cells that store, support and line the body's surfaces — all three schematic models built by Sciencepedia",
     range: "~20–100 µm",
     rangeEn: "~20–100 µm",
     modelIds: ["adipocyte", "goblet-cell", "endothelial-cell"],
@@ -1118,8 +1180,8 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "Tế bào của cây xanh, bào quan biến ánh sáng thành thức ăn và họ hàng quang hợp của chúng — sáu mô hình sơ đồ do Sciencepedia tự dựng",
     descriptionEn:
       "The cells of green plants, the organelle that turns light into food and their photosynthetic relatives — six schematic models built by Sciencepedia",
-    range: "~2 µm–1 mm",
-    rangeEn: "~2 µm–1 mm",
+    range: "~2 µm–hàng mét",
+    rangeEn: "~2 µm–metres",
     modelIds: [
       "plant-cell",
       "chloroplast",
