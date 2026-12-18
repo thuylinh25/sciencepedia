@@ -292,11 +292,7 @@ export function PeriodicTableExplorer() {
             <DialogDescription>{selected?.symbol}</DialogDescription>
           </DialogHeader>
           {selected && (
-            <ElementDetail
-              element={selected}
-              inCompare={compareNumbers.has(selected.number)}
-              onToggleCompare={toggleCompare}
-            />
+            <ElementDetail element={selected} />
           )}
         </DialogContent>
       </Dialog>
