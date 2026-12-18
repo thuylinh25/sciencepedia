@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  AUTO_ROTATE_RAD_PER_SEC,
   AUTO_ROTATE_RESUME_DELAY_MS,
   AUTO_ROTATE_STOP_MS,
   resolveAutoRotate,
@@ -88,6 +89,27 @@ test("nhãn tự xoay nhất quán 'Tự xoay'/'Auto-rotate' và hiện trên mo
     assert.ok(
       !/hidden (sm|xl):inline">\{[^}]*autoRotate/.test(src),
       `${rel}: nhãn Tự xoay còn ẩn trên mobile`,
+    );
+  }
+});
+
+test("tốc độ tự xoay êm: 0,05 rad/s, một vòng trên 2 phút (chủ trang 2026-12-18)", () => {
+  assert.equal(AUTO_ROTATE_RAD_PER_SEC, 0.05);
+  assert.ok((2 * Math.PI) / AUTO_ROTATE_RAD_PER_SEC > 120);
+  // Ba cảnh Thế giới vi mô/DNA dùng hằng số chung, không tự khai tốc độ riêng.
+  for (const rel of [
+    "src/components/model-viewer/model-scene.tsx",
+    "src/components/micro-world/dna/dna-scene.tsx",
+    "src/components/micro-world/hub-card-scene.tsx",
+  ]) {
+    const src = readFileSync(join(process.cwd(), rel), "utf8");
+    assert.ok(
+      src.includes("AUTO_ROTATE_RAD_PER_SEC"),
+      `${rel}: thiếu hằng số tốc độ dùng chung`,
+    );
+    assert.ok(
+      !/SPIN_RAD_PER_SEC\s*=/.test(src),
+      `${rel}: còn hằng số tốc độ riêng`,
     );
   }
 });
