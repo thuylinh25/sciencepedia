@@ -3947,6 +3947,350 @@
         "en": "Oceans, lakes, rivers, damp soil and rock surfaces worldwide.",
         "vi": "Đại dương, hồ, sông, đất ẩm và bề mặt đá khắp thế giới."
       }
+    },
+    {
+      "accent": "#0e7490",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào tua — Schematic dendritic cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/dendritic-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic and Immune System)",
+          "text": {
+            "en": "Dendritic cells bridge innate and adaptive immunity: they engulf pathogens in the tissues, chop their proteins into fragments, then carry those fragments to a lymph node to present to T cells.",
+            "vi": "Tế bào tua là cầu nối giữa miễn dịch bẩm sinh và miễn dịch thích ứng: nó nuốt mầm bệnh ở mô, cắt protein của chúng thành mảnh nhỏ, rồi mang mảnh đó tới hạch bạch huyết trình diện cho tế bào T."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic and Immune System)",
+          "text": {
+            "en": "The long dendrites multiply the surface area in contact with the surroundings, letting the cell sample more antigens and touch many T cells at once during presentation.",
+            "vi": "Các tua dài làm tăng diện tích bề mặt tiếp xúc với môi trường xung quanh, giúp tế bào tua 'nếm' được nhiều kháng nguyên hơn và chạm tới nhiều tế bào T cùng lúc khi trình diện."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic and Immune System)",
+          "text": {
+            "en": "Antigen fragments sit in the groove of MHC class II molecules on the dendritic cell surface; a helper T cell is activated only when it recognises that exact combination — how the immune system learns to recognise strangers.",
+            "vi": "Mảnh kháng nguyên được gắn trong rãnh của phân tử MHC lớp II trên bề mặt tế bào tua; tế bào T hỗ trợ nhận diện đúng tổ hợp đó mới được kích hoạt — đó là cách hệ miễn dịch học cách nhận mặt kẻ lạ."
+          }
+        }
+      ],
+      "id": "dendritic-cell",
+      "model": "models/dendritic-cell.b83cc50e4d.glb",
+      "name": {
+        "en": "Dendritic Cell",
+        "vi": "Tế bào tua"
+      },
+      "parts": [
+        {
+          "id": "dendrites",
+          "name": {
+            "en": "Dendrites",
+            "vi": "Tua nhánh (dendrite)"
+          },
+          "note": {
+            "en": "Long branches radiating in every direction like tree limbs — the source of the cell's name. They constantly reach out to collect antigens from the surrounding tissue.",
+            "vi": "Các tua dài toả mọi hướng như cành cây — nguồn gốc tên gọi của tế bào. Chúng liên tục vươn ra thu thập kháng nguyên trong mô xung quanh."
+          }
+        },
+        {
+          "id": "mhc-molecules",
+          "name": {
+            "en": "MHC class II molecules",
+            "vi": "Phân tử MHC lớp II"
+          },
+          "note": {
+            "en": "Forked molecules at the dendrite tips, each gripping an antigen fragment in its groove to present to helper T cells.",
+            "vi": "Các phân tử hình chạc trên đầu tua, mỗi phân tử kẹp một mảnh kháng nguyên trong rãnh của nó để trình diện cho tế bào T hỗ trợ."
+          }
+        },
+        {
+          "id": "antigen-fragments",
+          "name": {
+            "en": "Antigen fragments",
+            "vi": "Mảnh kháng nguyên"
+          },
+          "note": {
+            "en": "Red protein fragments cut from engulfed pathogens — the 'evidence' the dendritic cell carries to the lymph node.",
+            "vi": "Các mảnh protein đỏ cắt ra từ mầm bệnh đã bị nuốt — 'chứng cứ' mà tế bào tua mang tới hạch bạch huyết."
+          }
+        },
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The translucent central body, housing the machinery that chops proteins and loads fragments onto MHC molecules.",
+            "vi": "Thân tế bào trong mờ ở trung tâm, nơi chứa bộ máy cắt protein và lắp mảnh kháng nguyên lên phân tử MHC."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân tế bào"
+          },
+          "note": {
+            "en": "The off-centre nucleus running the dendritic cell's maturation programme when it meets a pathogen.",
+            "vi": "Nhân lệch tâm điều khiển chương trình trưởng thành của tế bào tua khi nó gặp mầm bệnh."
+          }
+        }
+      ],
+      "role": {
+        "en": "Collects antigens in the tissues and presents them to T cells, switching on adaptive immunity.",
+        "vi": "Thu thập kháng nguyên ở mô và trình diện cho tế bào T, bật hệ miễn dịch thích ứng."
+      },
+      "size": {
+        "en": "~10–15 µm, dendrites reach further",
+        "vi": "~10–15 µm, tua vươn xa hơn"
+      },
+      "tagline": {
+        "en": "The sentry that shows the immune system what to hunt",
+        "vi": "Lính gác chỉ cho hệ miễn dịch biết phải săn gì"
+      },
+      "where": {
+        "en": "In skin and mucosal tissues, then migrating to lymph nodes.",
+        "vi": "Ở da và niêm mạc, rồi di cư về hạch bạch huyết."
+      }
+    },
+    {
+      "accent": "#a21caf",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào mast — Schematic mast cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/mast-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic and Immune System)",
+          "text": {
+            "en": "Mast cells sit ready in connective tissue around blood vessels, packed with histamine granules. When an antigen cross-links the IgE antibodies on its membrane, the cell degranulates en masse — causing the vessel dilation, itching and swelling of an allergic reaction.",
+            "vi": "Tế bào mast nằm sẵn trong mô liên kết quanh mạch máu, chứa đầy hạt histamine. Khi kháng nguyên nối chéo các kháng thể IgE trên màng của nó, tế bào phóng hạt hàng loạt — gây giãn mạch, ngứa và sưng của phản ứng dị ứng."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic and Immune System)",
+          "text": {
+            "en": "Histamine is not only about allergy: at an infection site it makes vessels dilate and leak so white blood cells and plasma proteins arrive faster — inflammation is the price of rapid mobilisation.",
+            "vi": "Histamine không chỉ gây dị ứng: ở nơi nhiễm trùng, nó làm mạch máu giãn và thấm hơn để bạch cầu và protein huyết tương tràn tới nhanh hơn — viêm là cái giá của việc huy động quân nhanh."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 21 (The Lymphatic and Immune System)",
+          "text": {
+            "en": "When too many mast cells degranulate at once the result is anaphylaxis: vessels dilate body-wide and blood pressure crashes dangerously — why adrenaline is the first-line emergency drug.",
+            "vi": "Phản ứng quá mẫn toàn thân khi quá nhiều tế bào mast phóng hạt cùng lúc là sốc phản vệ: mạch giãn khắp cơ thể, huyết áp tụt nguy hiểm — lý do adrenaline là thuốc cấp cứu đầu tay."
+          }
+        }
+      ],
+      "id": "mast-cell",
+      "model": "models/mast-cell.4e20da76d6.glb",
+      "name": {
+        "en": "Mast Cell",
+        "vi": "Tế bào mast"
+      },
+      "parts": [
+        {
+          "id": "histamine-granules",
+          "name": {
+            "en": "Histamine granules",
+            "vi": "Hạt histamine"
+          },
+          "note": {
+            "en": "Hundreds of purple-pink granules loaded with histamine and other inflammatory mediators, ready to be released within seconds when the cell is triggered.",
+            "vi": "Hàng trăm hạt tím-hồng chứa histamine và các chất trung gian viêm, sẵn sàng phóng ra ngoài trong vài giây khi tế bào bị kích hoạt."
+          }
+        },
+        {
+          "id": "ige-receptors",
+          "name": {
+            "en": "IgE receptors",
+            "vi": "Thụ thể IgE"
+          },
+          "note": {
+            "en": "Y-shaped receptors on the membrane, each holding an IgE antibody like a loaded trigger waiting for the matching antigen.",
+            "vi": "Các thụ thể hình chữ Y trên màng, mỗi thụ thể giữ sẵn một kháng thể IgE như ngòi nổ chờ kháng nguyên đúng loại chạm vào."
+          }
+        },
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The translucent round body enclosing the granule mass; mast cells live long in tissues rather than circulating in blood like their basophil relatives.",
+            "vi": "Thân tròn trong mờ bao lấy khối hạt; tế bào mast sống lâu trong mô, không lưu thông trong máu như bạch cầu ái kiềm họ hàng của nó."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân tế bào"
+          },
+          "note": {
+            "en": "The round nucleus is often partly hidden by the granule mass under the microscope — a recognisable feature of mast cells in histology.",
+            "vi": "Nhân tròn thường bị khối hạt che khuất một phần dưới kính hiển vi — dấu hiệu nhận diện tế bào mast trong mô học."
+          }
+        }
+      ],
+      "role": {
+        "en": "Releases histamine to trigger inflammation and allergic responses.",
+        "vi": "Phóng histamine khởi phát viêm và phản ứng dị ứng."
+      },
+      "size": {
+        "en": "~10–20 µm",
+        "vi": "~10–20 µm"
+      },
+      "tagline": {
+        "en": "A tissue landmine packed with histamine",
+        "vi": "Quả mìn trong mô, nạp đầy histamine"
+      },
+      "where": {
+        "en": "In connective tissue around blood vessels, skin and airways.",
+        "vi": "Trong mô liên kết quanh mạch máu, da và đường thở."
+      }
+    },
+    {
+      "accent": "#0369a1",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ nguyên bào xương — Schematic osteoblast",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/osteoblast"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 6 (Bone Tissue and the Skeletal System)",
+          "text": {
+            "en": "Osteoblasts secrete osteoid — a collagen-rich matrix not yet mineralised — which then hardens as calcium salts deposit, turning the soft layer into real bone.",
+            "vi": "Nguyên bào xương tiết osteoid — chất nền giàu collagen chưa khoáng hoá — rồi chất nền này dần cứng lại khi muối canxi lắng đọng, biến lớp mềm thành xương thật."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 6 (Bone Tissue and the Skeletal System)",
+          "text": {
+            "en": "Bone is never still: osteoblasts constantly build while osteoclasts break down, and the whole adult skeleton is renewed roughly every ten years.",
+            "vi": "Xương không đứng yên: nguyên bào xương xây mới liên tục trong khi tế bào huỷ xương phá cũ, và toàn bộ bộ xương người trưởng thành được thay mới khoảng mỗi mười năm."
+          }
+        },
+        {
+          "source": "OpenStax Anatomy and Physiology 2e, ch. 6 (Bone Tissue and the Skeletal System)",
+          "text": {
+            "en": "An osteoblast buried by the matrix it secreted becomes an osteocyte — the mature bone cell sitting in a lacuna, linked to neighbours by slender processes that sense mechanical load.",
+            "vi": "Nguyên bào xương bị chính chất nền mình tiết ra chôn vùi sẽ trở thành tế bào xương (osteocyte) — tế bào trưởng thành nằm trong hốc xương, nối với nhau bằng tua mảnh để cảm nhận lực cơ học."
+          }
+        }
+      ],
+      "id": "osteoblast",
+      "model": "models/osteoblast.e12d317793.glb",
+      "name": {
+        "en": "Osteoblast",
+        "vi": "Nguyên bào xương"
+      },
+      "parts": [
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The cuboidal body sits in rows on the forming bone surface, secreting matrix toward the bone.",
+            "vi": "Thân hình khối ngồi thành hàng trên bề mặt xương đang hình thành, tiết chất nền về phía xương."
+          }
+        },
+        {
+          "id": "osteoid",
+          "name": {
+            "en": "Osteoid (unmineralised matrix)",
+            "vi": "Osteoid (chất nền chưa khoáng hoá)"
+          },
+          "note": {
+            "en": "The pale cream layer of newly secreted matrix, rich in collagen but not yet loaded with calcium salts — it will gradually harden into bone.",
+            "vi": "Lớp chất nền mới tiết màu kem nhạt, giàu collagen nhưng chưa có muối canxi — nó sẽ cứng dần thành xương."
+          }
+        },
+        {
+          "id": "bone-matrix",
+          "name": {
+            "en": "Mineralised bone matrix",
+            "vi": "Chất nền xương đã khoáng hoá"
+          },
+          "note": {
+            "en": "The hard bone slab below, where calcium salts have deposited on the collagen framework to make a load-bearing material.",
+            "vi": "Phiến xương cứng bên dưới, nơi muối canxi đã lắng đọng trên khung collagen thành vật liệu chịu lực."
+          }
+        },
+        {
+          "id": "endoplasmic-reticulum",
+          "name": {
+            "en": "Rough endoplasmic reticulum",
+            "vi": "Lưới nội chất hạt"
+          },
+          "note": {
+            "en": "The endoplasmic reticulum is highly developed because osteoblasts must produce large amounts of collagen — the mark of a professional protein-secreting cell.",
+            "vi": "Lưới nội chất phát triển rất mạnh vì nguyên bào xương phải sản xuất lượng lớn collagen — dấu hiệu của một tế bào tiết protein chuyên nghiệp."
+          }
+        },
+        {
+          "id": "golgi-apparatus",
+          "name": {
+            "en": "Golgi apparatus",
+            "vi": "Bộ máy Golgi"
+          },
+          "note": {
+            "en": "The Golgi apparatus packages collagen and enzymes into secretory vesicles aimed at the osteoid.",
+            "vi": "Bộ máy Golgi đóng gói collagen và enzyme vào túi tiết hướng về phía osteoid."
+          }
+        },
+        {
+          "id": "cell-processes",
+          "name": {
+            "en": "Cell processes",
+            "vi": "Tua bào tương"
+          },
+          "note": {
+            "en": "Slender processes reaching into the osteoid, keeping contact with neighbouring cells and with osteocytes buried below.",
+            "vi": "Các tua mảnh xuyên vào osteoid, giữ liên lạc với các tế bào kề và với tế bào xương đã bị chôn bên dưới."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân tế bào"
+          },
+          "note": {
+            "en": "The nucleus sits away from the bone surface, running the cell's collagen-production programme.",
+            "vi": "Nhân nằm ở phía xa bề mặt xương, điều khiển chương trình sản xuất collagen của tế bào."
+          }
+        }
+      ],
+      "role": {
+        "en": "Builds new bone by secreting osteoid that mineralises into hard matrix.",
+        "vi": "Xây xương mới bằng cách tiết osteoid rồi khoáng hoá thành chất nền cứng."
+      },
+      "size": {
+        "en": "~15–30 µm",
+        "vi": "~15–30 µm"
+      },
+      "tagline": {
+        "en": "The builder cell that lays down new bone",
+        "vi": "Tế bào thợ xây đặt từng lớp xương mới"
+      },
+      "where": {
+        "en": "On bone surfaces where new bone is forming.",
+        "vi": "Trên bề mặt xương nơi xương mới đang hình thành."
+      }
     }
   ]
 }

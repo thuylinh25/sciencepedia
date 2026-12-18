@@ -812,6 +812,56 @@ export const MICRO_MODELS: MicroModel[] = [
     detailAngle: 0.7,
   },
   {
+    id: "dendritic-cell",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
+    group: "blood-immunity",
+    href: "/micro-world/dendritic-cell",
+    status: "live",
+    name: "Tế bào tua",
+    nameEn: "Dendritic Cell",
+    scale: "~10–15 µm",
+    scaleEn: "~10–15 µm",
+    blurb:
+      "Lính gác trình diện kháng nguyên: tua dài thu thập mảnh mầm bệnh, phân tử MHC trên đầu tua kẹp mảnh đó trình cho tế bào T. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The antigen-presenting sentry: long dendrites collect pathogen fragments, and MHC molecules at their tips grip each fragment to show T cells. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/dendritic-cell.jpg"),
+    color: "#0e7490",
+  },
+  {
+    id: "mast-cell",
+    articleMatch: { categories: ["mien-dich"], tags: ["vi-sinh-vat"] },
+    group: "blood-immunity",
+    href: "/micro-world/mast-cell",
+    status: "live",
+    name: "Tế bào mast",
+    nameEn: "Mast Cell",
+    scale: "~10–20 µm",
+    scaleEn: "~10–20 µm",
+    blurb:
+      "Quả mìn histamine trong mô: hàng trăm hạt tím sẵn sàng phóng ra gây viêm và dị ứng, thụ thể IgE trên màng chờ kháng nguyên chạm ngòi. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "A histamine landmine in the tissues: hundreds of purple granules ready to discharge and drive inflammation and allergy, IgE receptors on the membrane waiting for antigen to pull the trigger. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/mast-cell.jpg"),
+    color: "#a21caf",
+  },
+  {
+    id: "osteoblast",
+    group: "muscle-bone-reproduction",
+    href: "/micro-world/osteoblast",
+    status: "live",
+    name: "Nguyên bào xương",
+    nameEn: "Osteoblast",
+    scale: "~15–30 µm",
+    scaleEn: "~15–30 µm",
+    blurb:
+      "Tế bào thợ xây của xương: ngồi trên bề mặt xương tiết osteoid giàu collagen, lớp osteoid cứng dần thành chất nền xương khoáng hoá. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "Bone's builder cell: it sits on the bone surface secreting collagen-rich osteoid, which gradually hardens into mineralised bone matrix. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/osteoblast.jpg"),
+    color: "#0369a1",
+  },
+  {
     id: "chlorophyll-a",
     group: "molecules",
     href: "/micro-world/chlorophyll-a",
@@ -901,6 +951,8 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "eosinophil",
       "basophil",
       "macrophage",
+      "dendritic-cell",
+      "mast-cell",
     ],
   },
   {
@@ -926,6 +978,7 @@ export const MICRO_GROUPS: MicroGroup[] = [
       "skeletal-muscle",
       "smooth-muscle",
       "osteocyte",
+      "osteoblast",
       "sperm",
       "egg-cell",
     ],

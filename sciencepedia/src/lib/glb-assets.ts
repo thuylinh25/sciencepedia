@@ -76,6 +76,10 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   mitochondrion: "models/mitochondrion.5c2d62bfd6.glb",
   "cell-nucleus": "models/cell-nucleus.6e6679ad6d.glb",
   "golgi-apparatus": "models/golgi-apparatus.4cd6b4fa86.glb",
+  // Mô hình sơ đồ miễn dịch/xương tự dựng 2026-12-18.
+  "dendritic-cell": "models/dendritic-cell.b83cc50e4d.glb",
+  "mast-cell": "models/mast-cell.4e20da76d6.glb",
+  osteoblast: "models/osteoblast.e12d317793.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */
