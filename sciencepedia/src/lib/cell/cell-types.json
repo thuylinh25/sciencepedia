@@ -370,8 +370,8 @@
         "vi": "Khoảng 50–60 µm từ đầu tới cuối đuôi; riêng phần đầu 5 µm"
       },
       "tagline": {
-        "en": "The male body's smallest cell — a head with half a genome and one swimming tail",
-        "vi": "Tế bào nhỏ nhất của nam giới — một cái đầu chứa nửa bộ gen và một cái roi để bơi"
+        "en": "One of the male body's smallest cells — a head with half a genome and one swimming tail",
+        "vi": "Một trong những tế bào nhỏ nhất của nam giới — một cái đầu chứa nửa bộ gen và một cái roi để bơi"
       },
       "where": {
         "en": "Made in the testes, then travels through the female reproductive tract to find the egg",
@@ -821,8 +821,8 @@
         "vi": "“Kẻ ăn lớn” của các mô — nuốt vi khuẩn, dọn xác tế bào, trình diện kháng nguyên"
       },
       "where": {
-        "en": "In tissues everywhere: lungs, liver, spleen, lymph nodes, skin — even the brain (microglia)",
-        "vi": "Khắp các mô: phổi, gan, lách, hạch bạch huyết, da, thậm chí trong não (vi thần kinh đệm)"
+        "en": "In tissues everywhere: lungs, liver, spleen, lymph nodes, skin — even the brain",
+        "vi": "Khắp các mô: phổi, gan, lách, hạch bạch huyết, da, thậm chí trong não"
       }
     },
     {
@@ -1165,8 +1165,8 @@
         }
       ],
       "role": {
-        "en": "A travelling phagocyte: it engulfs microbes and debris in the blood, then settles in the tissues as a macrophage or dendritic cell and keeps eating — while also showing antigens to lymphocytes.",
-        "vi": "Một thực bào lưu động: nuốt vi sinh vật và mảnh vỡ trong máu, rồi vào mô định cư thành đại thực bào hoặc tế bào tua và tiếp tục 'ăn' — đồng thời trình diện kháng nguyên cho lympho."
+        "en": "A travelling phagocyte: it engulfs microbes and debris in the blood, then settles in the tissues as a macrophage (some become monocyte-derived dendritic cells during inflammation) and keeps eating — while also showing antigens to lymphocytes.",
+        "vi": "Một thực bào lưu động: nuốt vi sinh vật và mảnh vỡ trong máu, rồi vào mô định cư thành đại thực bào (một số thành tế bào tua nguồn gốc đơn nhân khi viêm) và tiếp tục 'ăn' — đồng thời trình diện kháng nguyên cho lympho."
       },
       "size": {
         "en": "12–20 µm across — the largest white blood cell",
@@ -1745,8 +1745,8 @@
         "vi": "Cỗ máy dịch mã — nhà máy sản xuất protein"
       },
       "where": {
-        "en": "In the cytoplasm of every cell; this model is the ribosome of the bacterium E. coli.",
-        "vi": "Trong tế bào chất của mọi tế bào; mô hình này là ribosome của vi khuẩn E. coli."
+        "en": "In the cytoplasm of most cells; this model is the 70S ribosome of the bacterium E. coli.",
+        "vi": "Trong tế bào chất của hầu hết tế bào; mô hình này là ribosome 70S của vi khuẩn E. coli."
       }
     },
     {
@@ -1975,8 +1975,8 @@
         "vi": "≈ 68 µm (chiều trải của các nhánh)"
       },
       "tagline": {
-        "en": "The brain's most abundant support cell, shaped like a star",
-        "vi": "Tế bào chống đỡ nhiều nhất của não, mang hình ngôi sao"
+        "en": "The star-shaped glial cell that supports neurons in the brain",
+        "vi": "Tế bào đệm hình ngôi sao chống đỡ nơron trong não"
       },
       "where": {
         "en": "Brain and spinal cord (central nervous system)",
@@ -2042,8 +2042,8 @@
         "vi": "≈ 59 µm (chiều trải của các nhánh)"
       },
       "tagline": {
-        "en": "The myelin-making glial cell of the brain and spinal cord",
-        "vi": "Tế bào đệm tạo bao myelin của não và tuỷ sống"
+        "en": "The myelin-making glial cell of the brain and spinal cord — the model shows its precursor stage",
+        "vi": "Tế bào đệm tạo bao myelin của não và tuỷ sống — mô hình là giai đoạn tiền thân"
       },
       "where": {
         "en": "Brain and spinal cord (central nervous system)",
@@ -2656,8 +2656,8 @@
         "vi": "Sắc tố xanh lá thu giữ ánh sáng mặt trời"
       },
       "where": {
-        "en": "In the thylakoid membranes of chloroplasts, in plants, algae and cyanobacteria.",
-        "vi": "Trên màng thylakoid của lục lạp, ở thực vật, tảo và vi khuẩn lam."
+        "en": "In chloroplast thylakoid membranes in plants and algae; in cyanobacteria, in thylakoid membranes inside the cell (they have no chloroplasts).",
+        "vi": "Trên màng thylakoid của lục lạp ở thực vật và tảo; ở vi khuẩn lam, trên màng thylakoid trong tế bào (không có lục lạp)."
       }
     },
     {
@@ -3174,8 +3174,8 @@
         "vi": "Đường kính ~5–10 µm"
       },
       "tagline": {
-        "en": "The control centre holding all the DNA",
-        "vi": "Trung tâm điều khiển chứa toàn bộ DNA"
+        "en": "The control centre holding almost all the DNA",
+        "vi": "Trung tâm điều khiển chứa gần như toàn bộ DNA"
       },
       "where": {
         "en": "In almost every eukaryotic cell; usually the cell's largest organelle.",
@@ -3600,8 +3600,8 @@
         "vi": "Dạ dày của tế bào, giữ axit bằng bơm proton"
       },
       "where": {
-        "en": "In animal cells; most numerous in immune cells such as macrophages and neutrophils.",
-        "vi": "Trong tế bào động vật; nhiều nhất ở tế bào miễn dịch như đại thực bào và bạch cầu trung tính."
+        "en": "In animal and fungal cells (plants use a similar digestive vacuole); most numerous in immune cells such as macrophages and neutrophils.",
+        "vi": "Trong tế bào động vật và nấm (thực vật dùng không bào tiêu hoá tương tự); nhiều nhất ở tế bào miễn dịch như đại thực bào và bạch cầu trung tính."
       }
     },
     {
@@ -4254,8 +4254,8 @@
         }
       ],
       "role": {
-        "en": "Photosynthesises and releases oxygen without any chloroplast, and in filament types also fixes nitrogen for its neighbours.",
-        "vi": "Quang hợp và nhả oxy mà không cần lục lạp, và ở dạng sợi còn cố định đạm cho các tế bào kề bên."
+        "en": "Photosynthesises and releases oxygen without any chloroplast, and some filament types have heterocyst cells specialised for fixing nitrogen for their neighbours.",
+        "vi": "Quang hợp và nhả oxy mà không cần lục lạp, và một số dạng sợi có tế bào dị bào chuyên cố định đạm cho các tế bào kề bên."
       },
       "size": {
         "en": "Cells ~2–10 µm each; filaments can reach millimetres",

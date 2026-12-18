@@ -37,15 +37,15 @@ function ModelCard({
   locale,
   soonLabel,
   featuredLabel,
-  groupName,
+  schematicLabel,
 }: {
   model: MicroModel;
   locale: string;
   soonLabel: string;
   /** Huy hiệu nổi bật — chỉ thẻ Tế bào động vật đầu thư viện. */
   featuredLabel?: string;
-  /** Tên nhóm chủ đề — giúp nhận diện thẻ khi cuộn dài qua thư viện. */
-  groupName?: string;
+  /** Nhãn trung thực cho mô hình sơ đồ tự dựng (registry `geometry`). */
+  schematicLabel: string;
 }) {
   const name = locale === "en" ? model.nameEn : model.name;
   const scale = locale === "en" ? model.scaleEn : model.scale;
@@ -65,7 +65,7 @@ function ModelCard({
             }}
           >
             <span
-              className="font-display text-5xl font-bold"
+              className="px-4 text-center font-display text-2xl leading-tight font-bold break-words sm:text-4xl"
               style={{ color: model.color }}
             >
               {name}
@@ -96,12 +96,12 @@ function ModelCard({
         {live && <VisitedChip modelId={model.id} />}
       </div>
       <div className="p-4 sm:p-5">
-        {groupName && (
+        {model.geometry === "schematic" && (
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {groupName}
+            {schematicLabel}
           </p>
         )}
-        <h3 className="mt-0.5 font-display text-xl font-bold sm:text-2xl">
+        <h3 className="mt-0.5 font-display text-xl font-bold break-words sm:text-2xl">
           {name}
         </h3>
         <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
@@ -176,12 +176,17 @@ export function HubBrowser({ locale }: { locale: string }) {
     const set = new Set<string>();
     for (const model of MICRO_MODELS) {
       if (groupId !== "all" && model.group !== groupId) continue;
+      const group = MICRO_GROUPS.find((g) => g.id === model.group);
       if (
         q &&
         !foldText(model.name).includes(q) &&
         !foldText(model.nameEn).includes(q) &&
         !foldText(model.blurb).includes(q) &&
-        !foldText(model.blurbEn).includes(q)
+        !foldText(model.blurbEn).includes(q) &&
+        !foldText(model.scale).includes(q) &&
+        !foldText(model.scaleEn).includes(q) &&
+        !(group && foldText(group.name).includes(q)) &&
+        !(group && foldText(group.nameEn).includes(q))
       ) {
         continue;
       }
@@ -217,10 +222,20 @@ export function HubBrowser({ locale }: { locale: string }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("searchPlaceholder")}
-            className="h-11 pl-9 lg:h-10"
+            className={cn("h-11 pl-9 lg:h-10", query && "pr-11")}
             type="search"
             aria-label={t("searchLabel")}
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={t("clearSearch")}
+              className="absolute top-1/2 right-0 grid min-h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
         </div>
         <div
           className="mt-2.5 flex flex-wrap gap-1.5"
@@ -251,9 +266,19 @@ export function HubBrowser({ locale }: { locale: string }) {
       </div>
 
       {filtering && (
-        <p className="mb-2 text-xs text-muted-foreground" role="status">
-          {t("resultCount", { count: matches?.size ?? 0 })}
-        </p>
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground" role="status">
+            {t("resultCount", { count: matches?.size ?? 0 })}
+          </p>
+          <button
+            type="button"
+            onClick={clear}
+            className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <X className="size-3.5" aria-hidden />
+            {t("clearFilters")}
+          </button>
+        </div>
       )}
 
       {MICRO_GROUPS.map((group) => {
@@ -262,7 +287,11 @@ export function HubBrowser({ locale }: { locale: string }) {
         );
         if (filtering && models.length === 0) return null;
         return (
-          <section key={group.id} className="mt-10 sm:mt-12">
+          <section
+            key={group.id}
+            id={`library-${group.id}`}
+            className="mt-10 scroll-mt-56 sm:mt-12 lg:scroll-mt-60"
+          >
             <GroupHeader
               group={group}
               locale={locale}
@@ -280,7 +309,7 @@ export function HubBrowser({ locale }: { locale: string }) {
                   featuredLabel={
                     model.id === "animal-cell" ? t("featuredModel") : undefined
                   }
-                  groupName={locale === "en" ? group.nameEn : group.name}
+                  schematicLabel={t("schematicModel")}
                 />
               ))}
             </div>

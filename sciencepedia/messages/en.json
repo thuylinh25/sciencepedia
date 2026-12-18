@@ -1719,6 +1719,8 @@
     "pathJourneysDesc": "Not sure where to start? Follow a guided journey, one step at a time.",
     "pathLibraryDesc": "Know what you are looking for? Pick from {count} models, with search and group filters.",
     "featuredModel": "Featured",
+    "schematicModel": "Schematic model",
+    "clearFilters": "Clear filters",
     "searchLabel": "Search models",
     "searchPlaceholder": "Search models by name…",
     "allGroups": "All",

@@ -84,17 +84,17 @@ export function JourneysRail({
             key={journey.id}
             className="rounded-3xl border bg-card p-5 shadow-raised"
           >
-            <h3 className="font-display text-xl font-bold">
+            <h4 className="font-display text-xl font-bold break-words">
               {locale === "en" ? journey.title.en : journey.title.vi}
-            </h3>
+            </h4>
             <ol className="mt-4 flex flex-col gap-2">
               {steps.map((step, i) => (
                 <li key={step.href} className="flex items-center gap-2">
                   <Link
                     href={step.href}
                     className={cn(
-                      "group flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-sm",
-                      "transition-colors hover:bg-accent",
+                      "group flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-sm",
+                      "transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     )}
                   >
                     {step.isArticle && (

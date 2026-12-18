@@ -30,7 +30,7 @@ export function CardImage({
         }}
       >
         <span
-          className="font-display text-5xl font-bold"
+          className="px-4 text-center font-display text-2xl leading-tight font-bold break-words sm:text-4xl"
           style={{ color }}
         >
           {name}
