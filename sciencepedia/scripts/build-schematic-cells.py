@@ -817,6 +817,155 @@ def microglia():
     lyso_mesh = trimesh.util.concatenate(lysos)
     lyso_mesh.visual.material = mat((0.95, 0.42, 0.08, 1.0), 0.45)
     scene.add_geometry(lyso_mesh, node_name="lysosomes")
+def dendritic_cell():
+    scene = trimesh.Scene()
+    rng = np.random.default_rng(20261218)
+    # Thân tế bào trung tâm trong mờ
+    body = sphere(1.55, scale=(1.15, 0.95, 1.0), subdiv=3)
+    body.visual.material = mat((0.20, 0.62, 0.68, 0.38), 0.55)
+    scene.add_geometry(body, node_name="cell-body")
+    # Nhân lệch tâm, hình hạt đậu
+    nuc = sphere(0.85, center=(-0.35, -0.25, 0.2), scale=(1.15, 0.8, 0.9), subdiv=3)
+    nuc.visual.material = mat((0.42, 0.30, 0.78, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nucleus")
+    # Tua nhánh (dendrite): 14 tua chính toả mọi hướng, mỗi tua chẻ 2 nhánh con
+    dendrites = []
+    tips = []
+    for i in range(14):
+        # hướng đều trên mặt cầu (Fibonacci) + nhiễu seed cố định
+        y = 1 - 2 * (i + 0.5) / 14
+        r = math.sqrt(max(0.0, 1 - y * y))
+        theta = i * 2.399963 + rng.uniform(-0.15, 0.15)
+        d = np.array([r * math.cos(theta), y, r * math.sin(theta)])
+        mid = d * rng.uniform(2.3, 2.7) + rng.normal(0, 0.18, 3)
+        end = d * rng.uniform(3.3, 3.7) + rng.normal(0, 0.25, 3)
+        dendrites.append(tube([tuple(d * 0.9), tuple(mid), tuple(end)],
+                              [0.30, 0.19, 0.09], sections=8, joint_subdiv=1))
+        tips.append(end)
+        for _ in range(2):
+            bd = end + rng.normal(0, 0.55, 3) + d * rng.uniform(0.3, 0.7)
+            bd = bd / np.linalg.norm(bd) * min(np.linalg.norm(bd), 3.75)
+            dendrites.append(tube([tuple(mid), tuple((mid + bd) / 2), tuple(bd)],
+                                  [0.13, 0.09, 0.05], sections=7, joint_subdiv=1))
+            tips.append(bd)
+    dend = trimesh.util.concatenate(dendrites)
+    dend.visual.material = mat((0.16, 0.55, 0.62, 1.0), 0.55)
+    scene.add_geometry(dend, node_name="dendrites")
+    # Phân tử MHC II trên đầu tua: cuống ngắn + chạc hai đầu kẹp mảnh kháng nguyên
+    mhc = []
+    antigens = []
+    for tip in tips[::2]:
+        d = tip / np.linalg.norm(tip)
+        base = tip - d * 0.05
+        top = tip + d * 0.34
+        mhc.append(tube([tuple(base), tuple(top)], [0.055, 0.055], sections=5, joint_subdiv=1))
+        side = np.cross(d, [0, 1, 0])
+        if np.linalg.norm(side) < 0.2:
+            side = np.cross(d, [1, 0, 0])
+        side = side / np.linalg.norm(side)
+        for s in (-1, 1):
+            prong_end = top + d * 0.22 + side * 0.13 * s
+            mhc.append(tube([tuple(top), tuple(prong_end)], [0.045, 0.04], sections=5, joint_subdiv=1))
+        antigens.append(sphere(0.11, center=tuple(top + d * 0.20), subdiv=1))
+    mhc_mesh = trimesh.util.concatenate(mhc)
+    mhc_mesh.visual.material = mat((0.98, 0.72, 0.22, 1.0), 0.45)
+    scene.add_geometry(mhc_mesh, node_name="mhc-molecules")
+    ag_mesh = trimesh.util.concatenate(antigens)
+    ag_mesh.visual.material = mat((0.90, 0.25, 0.30, 1.0), 0.45)
+    scene.add_geometry(ag_mesh, node_name="antigen-fragments")
+    return scene
+
+
+def mast_cell():
+    scene = trimesh.Scene()
+    rng = np.random.default_rng(20261219)
+    # Thân tròn trong mờ
+    body = sphere(3.55, subdiv=3)
+    body.visual.material = mat((0.92, 0.45, 0.62, 0.20), 0.55)
+    scene.add_geometry(body, node_name="cell-body")
+    # Hạt histamine: hàng trăm hạt tím-hồng lấp đầy bào tương
+    granules = []
+    for _ in range(260):
+        v = rng.normal(0, 1, 3)
+        v = v / np.linalg.norm(v) * 3.15 * (rng.uniform(0, 1) ** (1 / 3))
+        if np.linalg.norm(v - np.array([0.7, -0.5, 0.3])) < 1.25:
+            continue  # chừa chỗ cho nhân
+        granules.append(sphere(rng.uniform(0.20, 0.34), center=tuple(v), subdiv=1))
+    gran = trimesh.util.concatenate(granules)
+    gran.visual.material = mat((0.62, 0.22, 0.72, 1.0), 0.45)
+    scene.add_geometry(gran, node_name="histamine-granules")
+    # Nhân tròn, thường bị hạt che khuất một phần
+    nuc = sphere(1.05, center=(0.7, -0.5, 0.3), subdiv=3)
+    nuc.visual.material = mat((0.42, 0.30, 0.78, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nucleus")
+    # Thụ thể IgE hình chữ Y trên màng
+    receptors = []
+    for i in range(46):
+        y = 1 - 2 * (i + 0.5) / 46
+        r = math.sqrt(max(0.0, 1 - y * y))
+        theta = i * 2.399963
+        d = np.array([r * math.cos(theta), y, r * math.sin(theta)])
+        base = d * 3.5
+        top = d * 3.8
+        receptors.append(tube([tuple(base), tuple(top)], [0.05, 0.05], sections=5, joint_subdiv=1))
+        side = np.cross(d, [0, 1, 0])
+        if np.linalg.norm(side) < 0.2:
+            side = np.cross(d, [1, 0, 0])
+        side = side / np.linalg.norm(side)
+        for s in (-1, 1):
+            receptors.append(tube([tuple(top), tuple(top + d * 0.26 + side * 0.15 * s)],
+                                  [0.04, 0.035], sections=5, joint_subdiv=1))
+    rec = trimesh.util.concatenate(receptors)
+    rec.visual.material = mat((0.98, 0.72, 0.22, 1.0), 0.45)
+    scene.add_geometry(rec, node_name="ige-receptors")
+    return scene
+
+
+def osteoblast():
+    scene = trimesh.Scene()
+    rng = np.random.default_rng(20261220)
+    # Chất nền xương đã khoáng hoá: phiến dưới cùng, màu ngà
+    matrix = sphere(1.0, center=(0, -3.35, 0), scale=(4.0, 0.65, 2.6), subdiv=3)
+    matrix.visual.material = mat((0.88, 0.80, 0.62, 1.0), 0.7)
+    scene.add_geometry(matrix, node_name="bone-matrix")
+    # Osteoid: lớp chất nền mới tiết, chưa khoáng hoá, nằm trên phiến xương
+    osteoid = sphere(1.0, center=(0, -2.45, 0), scale=(3.7, 0.42, 2.35), subdiv=3)
+    osteoid.visual.material = mat((0.96, 0.88, 0.70, 0.75), 0.6)
+    scene.add_geometry(osteoid, node_name="osteoid")
+    # Thân tế bào hình khối lập phương dẹt ngồi trên osteoid
+    body = sphere(1.0, center=(0, -0.55, 0), scale=(2.5, 1.55, 1.9), subdiv=3)
+    body.visual.material = mat((0.30, 0.62, 0.85, 0.42), 0.55)
+    scene.add_geometry(body, node_name="cell-body")
+    # Nhân ở phía xa bề mặt xương (cực đỉnh)
+    nuc = sphere(0.85, center=(-0.9, 0.15, 0.2), scale=(1.1, 0.85, 0.95), subdiv=3)
+    nuc.visual.material = mat((0.42, 0.30, 0.78, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nucleus")
+    # Lưới nội chất hạt phát triển mạnh: chồng túi dẹt quanh nhân
+    er = []
+    for i in range(6):
+        er.append(sphere(1.0, center=(0.55 + 0.12 * math.sin(i * 1.7), -1.25 + i * 0.42, -0.15),
+                         scale=(1.55 - i * 0.1, 0.16, 1.05 - i * 0.06), subdiv=3))
+    er_mesh = trimesh.util.concatenate(er)
+    er_mesh.visual.material = mat((0.20, 0.65, 0.55, 1.0), 0.5)
+    scene.add_geometry(er_mesh, node_name="endoplasmic-reticulum")
+    # Bộ máy Golgi cạnh nhân, phía hướng về osteoid
+    golgi_parts = []
+    for i in range(4):
+        golgi_parts.append(sphere(1.0, center=(1.55, -1.55 + i * 0.34, 0.75),
+                                  scale=(0.85 - i * 0.08, 0.13, 0.6 - i * 0.05), subdiv=3))
+    golgi_mesh = trimesh.util.concatenate(golgi_parts)
+    golgi_mesh.visual.material = mat((0.55, 0.85, 0.35, 1.0), 0.5)
+    scene.add_geometry(golgi_mesh, node_name="golgi-apparatus")
+    # Tua bào tương mảnh xuyên vào osteoid
+    processes = []
+    for _ in range(26):
+        x = rng.uniform(-2.2, 2.2)
+        z = rng.uniform(-1.6, 1.6)
+        processes.append(tube([(x, -1.9, z), (x + rng.normal(0, 0.15), -2.75, z + rng.normal(0, 0.15))],
+                              [0.06, 0.04], sections=5, joint_subdiv=1))
+    proc = trimesh.util.concatenate(processes)
+    proc.visual.material = mat((0.30, 0.62, 0.85, 1.0), 0.55)
+    scene.add_geometry(proc, node_name="cell-processes")
     return scene
 
 
@@ -839,6 +988,9 @@ def main():
         "cone-cell": cone_cell,
         "schwann-cell": schwann_cell,
         "microglia": microglia,
+        "dendritic-cell": dendritic_cell,
+        "mast-cell": mast_cell,
+        "osteoblast": osteoblast,
     }
     only = sys.argv[2:] if len(sys.argv) > 2 else list(builders)
     for name in only:

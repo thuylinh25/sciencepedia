@@ -80,6 +80,10 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   "cone-cell": "models/cone-cell.7f429fb64c.glb",
   "schwann-cell": "models/schwann-cell.e62677a8dd.glb",
   microglia: "models/microglia.ebe8238d8c.glb",
+  // Mô hình sơ đồ miễn dịch/xương tự dựng 2026-12-18.
+  "dendritic-cell": "models/dendritic-cell.b83cc50e4d.glb",
+  "mast-cell": "models/mast-cell.4e20da76d6.glb",
+  osteoblast: "models/osteoblast.e12d317793.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */

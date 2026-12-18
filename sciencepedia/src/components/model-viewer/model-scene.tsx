@@ -5,7 +5,10 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { detailDpr, useLowPower } from "@/lib/hooks/use-low-power";
-import { AUTO_ROTATE_RESUME_DELAY_MS } from "@/lib/hooks/use-auto-rotate";
+import {
+  AUTO_ROTATE_RAD_PER_SEC,
+  AUTO_ROTATE_RESUME_DELAY_MS,
+} from "@/lib/hooks/use-auto-rotate";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
@@ -22,12 +25,10 @@ import {
  * khi render ảnh thẻ của các mô hình tế bào. */
 const HOME_DIR = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
 
-/** Tốc độ tự xoay thủ công: ~10°/giây — đủ chậm để ngắm, đủ nhanh để
- * nhận ra ngay là mô hình đang xoay (autoRotate của OrbitControls tính
+/** Tự xoay thủ công theo thời gian thật (autoRotate của OrbitControls tính
  * theo SỐ KHUNG HÌNH chứ không theo thời gian, lại bị vòng bay-về đích
  * nuốt mất; đo thật trên production 2026-12-04: mô hình đứng yên hoàn
- * toàn). */
-const SPIN_RAD_PER_SEC = 0.1;
+ * toàn). Tốc độ: AUTO_ROTATE_RAD_PER_SEC dùng chung. */
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 /**
@@ -223,7 +224,7 @@ function CameraRig({
       const offset = camera.position
         .clone()
         .sub(ctrl.target)
-        .applyAxisAngle(UP_AXIS, delta * SPIN_RAD_PER_SEC);
+        .applyAxisAngle(UP_AXIS, delta * AUTO_ROTATE_RAD_PER_SEC);
       camera.position.copy(ctrl.target).add(offset);
       ctrl.update();
     }

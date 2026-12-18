@@ -27,6 +27,15 @@ import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
  * `resolveAutoRotate` thuần tuý để test khoá ngữ nghĩa không cần DOM.
  */
 
+/**
+ * Tốc độ tự xoay mô hình Thế giới vi mô + DNA: 0,05 rad/s ≈ 2,9°/giây,
+ * một vòng ~126 giây. Chủ trang yêu cầu giảm tốc 2026-12-18 (trước đây
+ * 0,1 rad/s ≈ 5,7°/giây — mô hình dài như lông hút rễ quét đầu mút thành
+ * cung lớn, nhìn nhanh và rối). Một hằng số chung để ba cảnh (chi tiết,
+ * DNA, thẻ hub) không lệch tốc độ nhau nữa.
+ */
+export const AUTO_ROTATE_RAD_PER_SEC = 0.05;
+
 /** Dừng tự xoay sau ~55 giây quay liên tục (DELTA-C4: 45–60s). */
 export const AUTO_ROTATE_STOP_MS = 55_000;
 

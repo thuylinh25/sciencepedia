@@ -89,7 +89,7 @@ test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
   }
 });
 
-test("P2-4: 29/47 mô hình khai khớp, 18 mô hình cố ý chưa khai", () => {
+test("P2-4: 31/50 mô hình khai khớp, 19 mô hình cố ý chưa khai", () => {
   const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
     (model) => model.id,
   );
@@ -109,6 +109,7 @@ test("P2-4: 29/47 mô hình khai khớp, 18 mô hình cố ý chưa khai", () =>
     "guard-cells",
     "insulin",
     "mitochondrion",
+    "osteoblast",
     "osteocyte",
     "plant-cell",
     "platelet",
@@ -116,7 +117,7 @@ test("P2-4: 29/47 mô hình khai khớp, 18 mô hình cố ý chưa khai", () =>
     "root-hair-cell",
     "xylem-vessel",
   ]);
-  assert.equal(MICRO_MODELS.length, 47);
+  assert.equal(MICRO_MODELS.length, 50);
 });
 
 test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {

@@ -108,10 +108,15 @@ import { AssetImage } from "@/components/ui/asset-image";
  * giữ lại vì nó là quy tắc chung cho thẻ kín hàng, không phải mã
  * riêng của bảng tuần hoàn.
  */
-const WORLDS: { id: WorldId; icon: string }[] = [
-  { id: "micro", icon: "🔬" },
-  { id: "earth", icon: "🌍" },
-  { id: "cosmos", icon: "🌌" },
+/* `href`: đích của tiêu đề thế giới — trải nghiệm chủ lực của thế giới
+   đó (thẻ đầu tiên trong WORLD_ORDER). Tiêu đề từng là chữ thường không
+   bấm được; chủ sản phẩm báo 2026-12-18 ("tiêu đề thế giới vi mô đang
+   không bấm được") nên cả ba tiêu đề cùng thành liên kết, không riêng
+   vi mô, để affordance nhất quán. */
+const WORLDS: { id: WorldId; icon: string; href: string }[] = [
+  { id: "micro", icon: "🔬", href: "/micro-world" },
+  { id: "earth", icon: "🌍", href: "/human-atlas" },
+  { id: "cosmos", icon: "🌌", href: "/zoom" },
 ];
 
 /** Span phải là class TĨNH để Tailwind thấy được lúc biên dịch. */
@@ -189,10 +194,21 @@ export async function InteractiveExplore() {
             <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <h2 className="font-display text-3xl font-bold tracking-tight">
-                  <span aria-hidden className="mr-2.5">
-                    {world.icon}
-                  </span>
-                  {tj(`worlds.${world.id}.name`)}
+                  <Link
+                    href={world.href}
+                    className="group inline-flex min-h-11 items-center rounded-lg transition-colors hover:text-primary-strong focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
+                  >
+                    <span aria-hidden className="mr-2.5">
+                      {world.icon}
+                    </span>
+                    <span className="underline-offset-4 group-hover:underline">
+                      {tj(`worlds.${world.id}.name`)}
+                    </span>
+                    <ArrowRight
+                      aria-hidden
+                      className="ml-2 size-6 shrink-0 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-1 group-hover:opacity-100 group-focus-visible:translate-x-1 group-focus-visible:opacity-100"
+                    />
+                  </Link>
                 </h2>
                 <p className="mt-2 text-base leading-relaxed text-muted-foreground">
                   {tj(`worlds.${world.id}.desc`)}
