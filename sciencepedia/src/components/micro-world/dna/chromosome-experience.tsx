@@ -181,7 +181,10 @@ export function ChromosomeExperience() {
               {i > 0 && (
                 <span
                   aria-hidden
-                  className="absolute top-[15px] right-1/2 left-[-50%] h-0.5 bg-white/10"
+                  className={cn(
+                    "absolute top-[15px] right-1/2 left-[-50%] h-0.5 transition-colors duration-500",
+                    i <= index ? "bg-amber-400/60" : "bg-white/10",
+                  )}
                 />
               )}
               <button
@@ -192,10 +195,12 @@ export function ChromosomeExperience() {
               >
                 <span
                   className={cn(
-                    "grid size-[30px] place-items-center rounded-full border text-sm font-bold transition-colors",
+                    "grid size-[30px] place-items-center rounded-full border text-sm font-bold transition-all duration-300",
                     isActive
-                      ? "border-amber-400 bg-amber-400/20 text-amber-200"
-                      : "border-white/20 bg-[#141b2e] text-white/70",
+                      ? "scale-110 border-amber-400 bg-amber-400/20 text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.35)] ring-2 ring-amber-400/30"
+                      : i < index
+                        ? "border-amber-400/40 bg-[#141b2e] text-amber-200/80"
+                        : "border-white/20 bg-[#141b2e] text-white/70",
                   )}
                 >
                   {i + 1}
@@ -220,20 +225,39 @@ export function ChromosomeExperience() {
 
       {/* Sân khấu sơ đồ của cấp đang chọn */}
       <div className="relative mt-3 h-[280px] overflow-hidden rounded-3xl border bg-stage-deep sm:h-[320px]">
+        {/* Nền sân khấu: hai quầng sáng + lưới chấm mờ — cùng ngôn ngữ
+            khí quyển với cảnh 3D, sơ đồ vẫn là SVG chính xác ghi nhãn. */}
         <div
+          aria-hidden
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(300px 200px at 50% 40%, rgba(38,52,96,0.55), transparent 70%)",
+              "radial-gradient(340px 220px at 50% 42%, rgba(49,68,126,0.6), transparent 70%), radial-gradient(220px 160px at 82% 88%, rgba(120,84,20,0.22), transparent 70%)",
           }}
         />
-        <div key={level.id} className="absolute inset-0 p-4">
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.35]"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(148,175,230,0.16) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+            maskImage:
+              "radial-gradient(70% 70% at 50% 50%, black, transparent)",
+            WebkitMaskImage:
+              "radial-gradient(70% 70% at 50% 50%, black, transparent)",
+          }}
+        />
+        <div
+          key={level.id}
+          className="absolute inset-0 p-4 [filter:drop-shadow(0_10px_24px_rgba(0,0,0,0.45))] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500"
+        >
           <LevelSchematic id={level.id} />
         </div>
-        <p className="absolute top-3 right-4 left-4 text-center text-xs leading-relaxed text-white/85 sm:text-sm">
+        <p className="absolute top-3 right-4 left-4 mx-auto w-fit max-w-full rounded-full border border-white/10 bg-stage-bg/60 px-3.5 py-1.5 text-center text-xs leading-relaxed text-white/90 backdrop-blur-glass sm:text-sm">
           {txt(level.annotation)}
         </p>
-        <p className="absolute bottom-3 left-4 text-meta text-white/70">
+        <p className="absolute bottom-3 left-4 rounded-full border border-white/10 bg-stage-bg/60 px-2.5 py-1 text-meta text-white/75 backdrop-blur-glass">
           {isNucleosome
             ? txt(CHROMOSOME_UI.realModelTitle)
             : txt(CHROMOSOME_UI.schematicNote)}
@@ -281,7 +305,10 @@ export function ChromosomeExperience() {
       )}
 
       {/* Tờ giải thích của cấp */}
-      <section className="mt-4 rounded-3xl border bg-white/[0.03] p-5">
+      <section
+        key={level.id}
+        className="mt-4 rounded-3xl border bg-white/[0.03] p-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500"
+      >
         <h2 className="font-display text-xl font-bold tracking-tight">
           {txt(level.heading)}
         </h2>
@@ -290,8 +317,12 @@ export function ChromosomeExperience() {
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {level.figures.map((f) => (
-            <div key={f.value} className="rounded-2xl border bg-white/[0.03] p-3.5">
+          {level.figures.map((f, fi) => (
+            <div
+              key={f.value}
+              className="rounded-2xl border bg-white/[0.03] p-3.5 transition-colors hover:border-amber-300/30 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both motion-safe:duration-500"
+              style={{ animationDelay: `${fi * 70}ms` }}
+            >
               <p className="font-display text-2xl font-bold text-amber-300">
                 {f.value}
               </p>

@@ -11,7 +11,6 @@ import {
   ORGANELLE_IDS,
   type OrganelleArticle,
 } from "@/lib/cell/organelles";
-import type { ModelFraming } from "@/components/model-viewer/model-scene";
 import {
   ModelLoaderOverlay,
   ModelViewerShell,
@@ -33,29 +32,19 @@ const MODEL_URL = assetUrl(modelAssetKey("animal-cell"));
 
 /**
  * Cảnh 3D chỉ chạy ở trình duyệt (WebGL) — nạp động với ssr: false, cùng
- * khuôn với `solar-system.tsx`. Cảnh và vỏ xem mô hình nay dùng chung với
- * các trang loại tế bào (thư mục `model-viewer/`); trang này chỉ khai báo
- * khung nhà cố định đã kiểm chứng và panel bào quan của mình.
+ * khuôn với `solar-system.tsx`. Trang này có sân khấu riêng
+ * (`animal-cell-scene.tsx`: rig đèn/phản xạ môi trường/khí quyển theo
+ * chuẩn Synapse, khung nhà cố định đã kiểm chứng giữ nguyên) trên cùng
+ * `PartModel` dùng chung; vỏ xem mô hình vẫn dùng chung với các trang
+ * loại tế bào.
  */
-const ModelScene = dynamic(
-  () =>
-    import("@/components/model-viewer/model-scene").then(
-      (mod) => mod.ModelScene,
-    ),
+const AnimalCellScene = dynamic(
+  () => import("./animal-cell-scene").then((mod) => mod.AnimalCellScene),
   {
     ssr: false,
     loading: () => <SceneLoadingFallback />,
   },
 );
-
-/** Khung nhà cố định: vị trí/tâm đã kiểm chứng khi dựng ảnh thẻ mô hình. */
-const FRAMING: ModelFraming = {
-  homeView: { position: [5.7, 5.0, 8.2], target: [-0.28, -0.1, 0.3] },
-  focusClamp: [1.6, 40],
-  homeClamp: [3, 40],
-  camera: { position: [5.7, 5.0, 8.2], fov: 38, near: 0.1, far: 120 },
-  controls: { minDistance: 1.2, maxDistance: 40, target: [-0.28, -0.1, 0.3] },
-};
 
 export function AnimalCell({
   articles,
@@ -81,18 +70,27 @@ export function AnimalCell({
         webglUnsupported: t("webglUnsupported"),
         loadingModel: t("loadingModel"),
       }}
-      renderScene={({ selected, autoRotate, homeSignal, onSelect }) => (
-        <ModelScene
-          url={MODEL_URL}
-          partIds={ORGANELLE_IDS}
-          accentById={accentById}
-          selected={selected}
-          autoRotate={autoRotate}
-          homeSignal={homeSignal}
-          onSelect={onSelect}
-          framing={FRAMING}
-        />
-      )}
+      renderScene={({ selected, autoRotate, homeSignal, onSelect }) => {
+        const organelle = ORGANELLES.find((o) => o.id === selected);
+        return (
+          <AnimalCellScene
+            url={MODEL_URL}
+            partIds={ORGANELLE_IDS}
+            accentById={accentById}
+            selected={selected}
+            selectedLabel={
+              organelle
+                ? locale === "en"
+                  ? organelle.name.en
+                  : organelle.name.vi
+                : null
+            }
+            autoRotate={autoRotate}
+            homeSignal={homeSignal}
+            onSelect={onSelect}
+          />
+        );
+      }}
       renderPanel={({ selected, onSelect }) => (
         <OrganellePanel
           selected={selected}

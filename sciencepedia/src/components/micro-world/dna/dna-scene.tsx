@@ -14,6 +14,8 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 
 import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
 import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
@@ -218,6 +220,128 @@ function IntroModel({
   return <primitive object={scene} />;
 }
 
+/** Số hạt dung dịch nền — máy yếu thưa hơn (chuẩn lowPower). */
+export const DNA_MOTE_COUNT = { full: 180, lowPower: 80 } as const;
+
+/**
+ * Nền gradient khí quyển (1 draw call, shader rẻ như cảnh Tế bào động
+ * vật/Synapse): quầng indigo sau chuỗi xoắn thay nền phẳng #030817.
+ */
+function AtmosphereBackdrop() {
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        vertexShader: /* glsl */ `
+          varying vec3 vP;
+          void main() {
+            vP = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          varying vec3 vP;
+          void main() {
+            vec3 d = normalize(vP);
+            vec3 base = mix(vec3(0.006, 0.012, 0.04), vec3(0.014, 0.04, 0.085), smoothstep(-0.7, 0.9, d.y));
+            float glow = pow(max(0.0, 1.0 - length(d.xy - vec2(0.0, 0.05))), 3.0);
+            base += vec3(0.03, 0.05, 0.11) * glow;
+            float amber = pow(max(0.0, dot(d, normalize(vec3(0.65, -0.3, -0.6)))), 5.0);
+            base += vec3(0.07, 0.045, 0.012) * amber;
+            gl_FragColor = vec4(base, 1.0);
+          }
+        `,
+      }),
+    [],
+  );
+  return (
+    <mesh material={material} renderOrder={-10} frustumCulled={false}>
+      <sphereGeometry args={[75, 32, 20]} />
+    </mesh>
+  );
+}
+
+/**
+ * Hạt lơ lửng trong dung dịch quanh phân tử — trình bày không khí như
+ * sao nền Hệ Mặt Trời, không phải cấu trúc hoá học. Một `Points`
+ * (1 draw call), gieo xác định, trôi xoay rất chậm; tắt khi giảm
+ * chuyển động.
+ */
+function SolutionMotes({ count, animate }: { count: number; animate: boolean }) {
+  const ref = useRef<THREE.Points>(null);
+  const geometry = useMemo(() => {
+    const positions = new Float32Array(count * 3);
+    let seed = 0x85ebca6b;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    for (let i = 0; i < count; i++) {
+      const r = 7 + rand() * 9;
+      const theta = rand() * Math.PI * 2;
+      const y = rand() * 2 - 1;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      positions[i * 3] = Math.cos(theta) * ring * r;
+      positions[i * 3 + 1] = y * r * 0.8;
+      positions[i * 3 + 2] = Math.sin(theta) * ring * r;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    return geo;
+  }, [count]);
+
+  useFrame((_, delta) => {
+    if (!animate || !ref.current) return;
+    ref.current.rotation.y -= delta * 0.006;
+  });
+
+  return (
+    <points ref={ref} geometry={geometry} frustumCulled={false}>
+      <pointsMaterial
+        color="#a8c4f0"
+        size={0.05}
+        sizeAttenuation
+        transparent
+        opacity={0.4}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+/**
+ * Dao động nhiệt trình bày của phân tử: lắc quanh trục xoắn ±0,9° và
+ * nghiêng ±0,4° theo chu kỳ ~14s — gợi chuyển động Brown của DNA
+ * trong dung dịch mà không biến dạng hình học 1BNA (không xoắn thêm,
+ * không tách cặp base). Chỉ chạy khi cảnh đang ở vòng always (tự xoay
+ * hoặc intro) và người dùng không giảm chuyển động; biên độ đủ nhỏ để
+ * điểm neo hotspot (toạ độ tĩnh) không lệch thấy được.
+ */
+function ThermalSway({
+  animate,
+  children,
+}: {
+  animate: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const g = ref.current;
+    if (!g) return;
+    if (!animate) {
+      g.rotation.set(0, 0, 0);
+      return;
+    }
+    const t = clock.elapsedTime;
+    g.rotation.y = Math.sin(t * 0.45) * 0.016;
+    g.rotation.z = Math.sin(t * 0.31 + 1.3) * 0.007;
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 function HotspotMarker({
   hotspot,
   index,
@@ -249,10 +373,10 @@ function HotspotMarker({
         }}
         aria-label={locale === "en" ? hotspot.title.en : hotspot.title.vi}
         className={
-          "flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border backdrop-blur-glass transition-all " +
+          "flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border backdrop-blur-glass transition-all duration-300 " +
           (active
-            ? "border-amber-300 bg-amber-400/90 text-stage-bg shadow-[0_0_18px_rgba(251,191,36,0.55)]"
-            : "border-white/40 bg-stage-bg/70 text-white hover:border-amber-200 hover:bg-stage-panel/85")
+            ? "scale-110 border-amber-300 bg-amber-400/90 text-stage-bg shadow-[0_0_22px_rgba(251,191,36,0.65)] ring-2 ring-amber-300/40"
+            : "border-white/40 bg-stage-bg/70 text-white shadow-[0_6px_18px_rgba(0,0,0,0.4)] hover:scale-105 hover:border-amber-200 hover:bg-stage-panel/85")
         }
         style={{ padding: labelsOn ? "6px 12px 6px 6px" : "6px" }}
       >
@@ -320,6 +444,7 @@ export function DnaScene({
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const lowPower = useLowPower();
+  const reducedMotion = usePrefersReducedMotion();
   const [bounds, setBounds] = useState<PartBoundsMap>({});
 
   // Nạp trước cả 3 mô hình intro ngay khi intro bắt đầu — các nhịp sau
@@ -353,20 +478,35 @@ export function DnaScene({
         camera={{ position: [9, 6.5, 11.5], fov: 38, near: 0.1, far: 160 }}
         dpr={detailDpr(lowPower)}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, scene }) => {
           // ACES mặc định R3F; phơi sáng 1,12 như Hệ Mặt Trời/Ngân Hà
           // để vùng sáng trung không bị nén xám (đợt nét 2026-12-17).
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.12;
+          // Phản xạ môi trường cục bộ như Synapse — khung xương/base
+          // hết vẻ nhựa phẳng, không tải mạng.
+          const pmrem = new THREE.PMREMGenerator(gl);
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          scene.environmentIntensity = 0.28;
+          pmrem.dispose();
         }}
         onPointerMissed={() => {
           if (mode === "main") onClearFocus();
         }}
       >
         <InvalidateOnRender />
-        <color attach="background" args={["#030817"]} />
-        <ambientLight intensity={0.85} />
-        <directionalLight position={[4, 7, 3]} intensity={2.2} />
-        <directionalLight position={[-5, 3, -4]} intensity={0.9} color="#88aaff" />
+        <fog attach="fog" args={["#040a1e", 22, 58]} />
+        <AtmosphereBackdrop />
+        {/* Rig đèn mềm: bán cầu nền + key ấm + rim lạnh + fill nhẹ —
+            thay ambient phẳng + 2 directional trước đây. */}
+        <hemisphereLight args={["#cfe0ff", "#141021", 0.55]} />
+        <directionalLight position={[4, 7, 3]} intensity={2.1} color="#fff3e2" />
+        <directionalLight position={[-5, 3, -4]} intensity={1.2} color="#88aaff" />
+        <pointLight position={[3.5, -4, 4.5]} intensity={18} color="#ffd9b8" />
+        <SolutionMotes
+          count={lowPower ? DNA_MOTE_COUNT.lowPower : DNA_MOTE_COUNT.full}
+          animate={!reducedMotion}
+        />
         <Suspense fallback={null}>
           {mode === "intro" ? (
             <IntroModel
@@ -380,15 +520,21 @@ export function DnaScene({
             />
           ) : (
             <>
-              <DnaModel
-                url={dnaUrl}
-                focus={focus}
-                showBases={showBases}
-                showBackbone={showBackbone}
-                showHbonds={showHbonds}
-                onPickMesh={onPickMesh}
-                onBounds={setBounds}
-              />
+              <ThermalSway
+                animate={
+                  !reducedMotion && autoRotate && !focus
+                }
+              >
+                <DnaModel
+                  url={dnaUrl}
+                  focus={focus}
+                  showBases={showBases}
+                  showBackbone={showBackbone}
+                  showHbonds={showHbonds}
+                  onPickMesh={onPickMesh}
+                  onBounds={setBounds}
+                />
+              </ThermalSway>
               {started &&
                 HOTSPOTS.map((h, i) => {
                   const b = bounds[h.anchorKey];

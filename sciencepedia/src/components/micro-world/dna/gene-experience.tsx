@@ -65,7 +65,10 @@ export function GeneExperience() {
   // ---- Thẻ giải thích đoạn đang chọn — panel bên (desktop) / dưới
   // khung (mobile), cùng khuôn thẻ chi tiết của chế độ Chuỗi ADN ----
   const explainer = (
-    <div className="flex h-full flex-col rounded-3xl border bg-stage-bg/90 p-5 text-white">
+    <div
+      key={selected}
+      className="flex h-full flex-col rounded-3xl border bg-stage-bg/90 p-5 text-white motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"
+    >
       <p className="text-label font-semibold tracking-wider text-white/70 uppercase">
         {txt(GENE_UI.roleTitle)}
       </p>
@@ -110,12 +113,35 @@ export function GeneExperience() {
       <div className="mt-4 lg:flex lg:items-stretch lg:gap-4">
         {/* Sân khấu sơ đồ */}
         <div className="relative flex-1 overflow-hidden rounded-3xl border bg-stage-deep px-2 py-4 sm:px-4">
+          {/* Nền sân khấu cùng ngôn ngữ khí quyển với stepper nhiễm
+              sắc thể — sơ đồ SVG vẫn ghi nhãn minh hoạ như cũ. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(420px 240px at 50% 45%, rgba(49,68,126,0.5), transparent 70%), radial-gradient(240px 160px at 88% 90%, rgba(120,84,20,0.18), transparent 70%)",
+            }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.3]"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(148,175,230,0.16) 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+              maskImage:
+                "radial-gradient(72% 72% at 50% 50%, black, transparent)",
+              WebkitMaskImage:
+                "radial-gradient(72% 72% at 50% 50%, black, transparent)",
+            }}
+          />
           <span className="absolute top-3 left-3 z-10 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-label font-semibold tracking-wider text-white/75 uppercase backdrop-blur-glass">
             {txt(GENE_UI.schematicLabel)}
           </span>
           <svg
             viewBox="0 0 720 250"
-            className="mx-auto w-full max-w-[760px]"
+            className="relative mx-auto w-full max-w-[760px]"
             role="group"
             aria-label={txt(GENE_UI.tapHint)}
           >
@@ -151,7 +177,7 @@ export function GeneExperience() {
                   aria-label={txt(s.name)}
                   onClick={() => setSelected(b.seg)}
                   onKeyDown={keySelect(b.seg)}
-                  className="cursor-pointer outline-none"
+                  className="cursor-pointer outline-none transition-opacity duration-300 [&:focus-visible_rect]:stroke-[#ffd97a]"
                   opacity={isSel ? 1 : 0.45}
                 >
                   <rect
@@ -165,6 +191,11 @@ export function GeneExperience() {
                     stroke={s.color}
                     strokeWidth={isSel ? 3 : 1.5}
                     strokeDasharray={b.thin ? "5 4" : undefined}
+                    style={
+                      isSel
+                        ? { filter: `drop-shadow(0 0 10px ${s.color}66)` }
+                        : undefined
+                    }
                   />
                   {b.inner && (
                     <text
@@ -194,7 +225,7 @@ export function GeneExperience() {
               );
             })}
           </svg>
-          <p className="pb-1 text-center text-xs text-white/70">
+          <p className="relative pb-1 text-center text-xs text-white/70">
             {txt(GENE_UI.tapHint)}
           </p>
         </div>
@@ -247,7 +278,10 @@ export function GeneExperience() {
         </h4>
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {HBB_FACTS.map((f) => (
-            <div key={f.value} className="rounded-3xl border bg-white/[0.03] p-4">
+            <div
+              key={f.value}
+              className="rounded-3xl border bg-white/[0.03] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300/30"
+            >
               <p className="font-display text-2xl font-bold break-words text-amber-300">
                 {f.value}
               </p>

@@ -72,9 +72,17 @@ export function OrganellePanel({
       </div>
 
       {current ? (
-        <div className="min-h-0 flex-1 overflow-y-auto border-t px-4 py-4">
+        <div
+          key={current.id}
+          className="min-h-0 flex-1 overflow-y-auto border-t px-4 py-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300"
+        >
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-xl font-bold">
+            <h3 className="font-display flex items-center gap-2 text-xl font-bold">
+              <span
+                aria-hidden
+                className="size-3 shrink-0 rounded-full"
+                style={{ backgroundColor: current.color }}
+              />
               {text(current.name, locale)}
             </h3>
             <button
