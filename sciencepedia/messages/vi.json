@@ -1742,8 +1742,6 @@
       "pause": "Tạm dừng",
       "nextStep": "Bước tiếp",
       "scrubLabel": "Tiến trình",
-      "resetView": "Đặt lại góc nhìn",
-      "labelsToggle": "Nhãn",
       "close": "Đóng",
       "structureAxonName": "Sợi trục và bao myelin",
       "structureAxonBody": "Điện thế hoạt động chạy dọc sợi trục; bao myelin cách điện giúp xung nhảy nhanh giữa các eo Ranvier, tới ~120 m/s ở sợi có myelin dày.",
@@ -1766,12 +1764,7 @@
       "stage4Title": "4 · Gắn vào thụ thể, ion tràn vào",
       "stage4Body": "Phân tử gắn vào thụ thể trên đầu gai, mở kênh ion; ion tràn vào làm điện thế sau synapse dâng lên.",
       "stage5Title": "5 · Vượt ngưỡng mới phóng xung mới",
-      "stage5Body": "Điện thế sau synapse dạng graded dâng dần và tắt dần theo khoảng cách; chỉ khi vượt ngưỡng, nơron kế tiếp mới phóng điện thế hoạt động của riêng nó lan đi khắp mạng lưới.",
-      "narration1": "Xung điện chạy dọc sợi trục, nhảy nhanh giữa các eo Ranvier nhờ bao myelin.",
-      "narration2": "Xung tới đầu tận cùng, canxi tràn vào, các túi chứa tiến về màng.",
-      "narration3": "Túi hợp nhất với màng, chất dẫn truyền băng qua khe synapse.",
-      "narration4": "Chất dẫn truyền gắn vào thụ thể, kênh ion mở, ion tràn vào.",
-      "narration5": "Điện thế vượt ngưỡng, nơron kế tiếp phóng xung mới lan khắp mạng lưới."
+      "stage5Body": "Điện thế sau synapse dạng graded dâng dần và tắt dần theo khoảng cách; chỉ khi vượt ngưỡng, nơron kế tiếp mới phóng điện thế hoạt động của riêng nó lan đi khắp mạng lưới."
     }
   },
   "cell": {
