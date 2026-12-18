@@ -164,9 +164,12 @@ export function StemCellJourney({ locale }: { locale: string }) {
         })}
       </div>
 
-      {/* Ba chặng của nhánh đang chọn */}
+      {/* Ba chặng của nhánh đang chọn. Desktop: chặng 1–2 thu gọn
+          (~22% mỗi chặng, chữ vẫn đọc trọn), chặng 3 mở rộng (~56%)
+          để thẻ mô hình thoáng và tên không bị cắt dấu ba chấm.
+          Mobile xếp dọc toàn bề ngang, chặng 3 giữ viền nhấn. */}
       <div
-        className="mt-4 grid gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1.4fr] lg:items-stretch"
+        className="mt-4 grid gap-3 lg:grid-cols-[0.75fr_auto_0.75fr_auto_1.9fr] lg:items-stretch"
         aria-live="polite"
       >
         <section className="rounded-2xl border p-4">
@@ -202,7 +205,7 @@ export function StemCellJourney({ locale }: { locale: string }) {
               <li key={model.id}>
                 <Link
                   href={model.href as string}
-                  className="group flex min-h-11 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="group flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {model.image ? (
                     <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-stage-deep">
@@ -222,7 +225,7 @@ export function StemCellJourney({ locale }: { locale: string }) {
                     />
                   )}
                   <span className="min-w-0">
-                    <span className="block truncate font-medium group-hover:underline">
+                    <span className="block font-medium break-words group-hover:underline">
                       {en ? model.nameEn : model.name}
                     </span>
                     <span className="block text-xs text-muted-foreground">
