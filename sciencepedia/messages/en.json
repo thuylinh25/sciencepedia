@@ -1769,6 +1769,12 @@
       "stage4Body": "Molecules bind receptors on the spine, opening ion channels; the ion inflow raises the postsynaptic potential.",
       "stage5Title": "5 · Only above threshold, a new impulse",
       "stage5Body": "The graded postsynaptic potential rises and decays with distance; only when it crosses threshold does the next neuron fire its own action potential through the network.",
+      "narrationToggle": "Read aloud",
+      "narration1": "The impulse races down the axon, jumping between nodes of Ranvier thanks to myelin.",
+      "narration2": "The impulse reaches the terminal, calcium rushes in, and vesicles move to the membrane.",
+      "narration3": "Vesicles fuse with the membrane and transmitter crosses the synaptic cleft.",
+      "narration4": "Transmitter binds the receptors, ion channels open, and ions flow in.",
+      "narration5": "Above threshold, the next neuron fires a new impulse through the network.",
       "note": "Schematic, not to scale: the real cleft is only 20–40 nanometres wide (enlarged here so diffusion is visible), membranes are translucent, and molecules and ions are drawn far larger than life. Neurotransmitter shown generically (e.g. glutamate, dopamine). With reduced motion on, the animation stays still and you step through manually."
     }
   },
