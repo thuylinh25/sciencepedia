@@ -28,7 +28,6 @@ import { CompareDialog } from "./compare-dialog";
 import { ElementDetail } from "./element-detail";
 import { FlameLab } from "./flame-lab";
 import { PeriodicGrid } from "./periodic-grid";
-import { StoriesSection } from "./stories-section";
 
 /* h-11 dưới lg theo sàn chạm 44px của site (TOOL-10): select trần
    không qua ui/select nên phải tự giữ sàn. */
@@ -222,7 +221,6 @@ export function PeriodicTableExplorer() {
       </div>
 
       <FlameLab />
-      <StoriesSection onSelect={setSelected} />
 
       {/* Khay so sánh nổi */}
       {compare.length > 0 && (
