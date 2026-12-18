@@ -5,6 +5,7 @@ import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { enhanceModelMaterials } from "./material-enhance";
 import {
   buildMarkerGroup,
   MARKER_TIP_HEIGHT,
@@ -114,7 +115,7 @@ export function PartModel({
     Map<string, { group: THREE.Group; raycasts: Map<THREE.Object3D, THREE.Object3D["raycast"]> }>
   >(new Map());
 
-  const scene = useMemo(() => {
+  const { scene, ownedMaterials } = useMemo(() => {
     const root = gltf.scene.clone(true);
     if (modelRotationY) root.rotation.y = modelRotationY;
     const materials: TaggedMaterial[] = [];
@@ -145,37 +146,39 @@ export function PartModel({
         const list = meshesByGroup.get(gid) ?? [];
         list.push(obj);
         meshesByGroup.set(gid, list);
-        const mat = (obj.material as THREE.MeshStandardMaterial).clone();
-        for (const tex of [
-          mat.map,
-          mat.normalMap,
-          mat.roughnessMap,
-          mat.metalnessMap,
-          mat.emissiveMap,
-          mat.aoMap,
-        ]) {
-          if (!tex) continue;
-          tex.anisotropy = maxAnisotropy;
-          tex.generateMipmaps = true;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.needsUpdate = true;
-        }
-        obj.material = mat;
         obj.userData.groupId = gid;
-        materials.push({
-          material: mat,
-          groupId: gid,
-          base: {
-            color: mat.color.clone(),
-            emissive: mat.emissive.clone(),
-            emissiveIntensity: mat.emissiveIntensity,
-            opacity: mat.opacity,
-            transparent: mat.transparent,
-            depthWrite: mat.depthWrite,
-          },
-        });
       }
     });
+
+    // Nâng cấp vật liệu dùng chung (physical + sheen/clearcoat nhẹ +
+    // kẹp PBR + anisotropy — material-enhance.ts): mọi mesh đều được
+    // bản clone riêng, kể cả mesh không thuộc phần nào; chỉ vật liệu
+    // Standard/Physical của phần có tên mới gắn thẻ highlight (vật
+    // liệu Basic cố ý phẳng thì để yên, không ép PBR). Vật liệu mảng
+    // nhiều primitive gắn thẻ từng phần tử.
+    const ownedMaterials = enhanceModelMaterials(
+      root,
+      maxAnisotropy,
+      ({ mesh, materials: meshMaterials }) => {
+        const gid = mesh.userData.groupId as string | undefined;
+        if (!gid) return;
+        for (const mat of meshMaterials) {
+          if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+          materials.push({
+            material: mat,
+            groupId: gid,
+            base: {
+              color: mat.color.clone(),
+              emissive: mat.emissive.clone(),
+              emissiveIntensity: mat.emissiveIntensity,
+              opacity: mat.opacity,
+              transparent: mat.transparent,
+              depthWrite: mat.depthWrite,
+            },
+          });
+        }
+      },
+    );
 
     tagged.current = materials;
 
@@ -308,10 +311,19 @@ export function PartModel({
 
     // Báo lên ngoài trong microtask — không setState của cha giữa render
     queueMicrotask(() => onBounds(bounds));
-    if (!markerGroup) return root;
+    // Vật liệu sở hữu của lần mount này (clone nâng cấp + dấu) để
+    // dispose khi gỡ cảnh; geometry/texture dùng chung cache loader
+    // nên không dispose ở đây.
+    const owned = [
+      ...ownedMaterials,
+      ...materials
+        .map((t) => t.material)
+        .filter((m) => !ownedMaterials.includes(m)),
+    ];
+    if (!markerGroup) return { scene: root, ownedMaterials: owned };
     const wrapper = new THREE.Group();
     wrapper.add(root, markerGroup);
-    return wrapper;
+    return { scene: wrapper, ownedMaterials: owned };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf, modelRotationY, surfaceMarkers, maxAnisotropy]);
 
@@ -329,6 +341,15 @@ export function PartModel({
       });
     }
   }, [activeMarkerPartIds, scene]);
+
+  // Dọn vật liệu clone khi cảnh bị thay/gỡ (trước đây rò mỗi lần
+  // mount trang mô hình). Cleanup bắt đúng mảng của lần mount cũ.
+  useEffect(
+    () => () => {
+      for (const mat of ownedMaterials) mat.dispose();
+    },
+    [ownedMaterials],
+  );
 
   useEffect(() => {
     for (const { material, groupId, base } of tagged.current) {
