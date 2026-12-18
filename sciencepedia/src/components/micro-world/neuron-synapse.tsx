@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useLowPower } from "@/lib/hooks/use-low-power";
 import { HOME_CAMERA, STAGE_CAMERAS, stageOf, type Vec3 } from "@/lib/synapse-sim";
@@ -58,6 +58,7 @@ const STRUCTURE_KEYS: Record<SynapseStructure, string> = {
 };
 
 export function NeuronSynapse() {
+  const locale = useLocale();
   const t = useTranslations("microWorld.synapse");
   const tMicro = useTranslations("microWorld");
   const lowPower = useLowPower();
@@ -73,6 +74,37 @@ export function NeuronSynapse() {
   const stageRef = useRef(0);
   const lastInteractRef = useRef(0);
   const nonceRef = useRef(0);
+  // Đọc giải thích bằng giọng trình duyệt (speechSynthesis): chỉ bắt
+  // đầu sau khi người xem tự bấm Phát (cử chỉ người dùng), đọc câu
+  // dẫn ngắn của từng giai đoạn, sang giai đoạn mới thì cắt câu cũ
+  // để luôn khớp hình. Tắt tiếng bằng nút riêng.
+  const [narration, setNarration] = useState(true);
+  const narrationRef = useRef({ enabled: true, started: false, stage: -1 });
+  const speakStage = useCallback(
+    (stageIndex: number) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      const n = narrationRef.current;
+      if (!n.enabled || !n.started) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(t(`narration${stageIndex + 1}`));
+      utter.lang = locale === "vi" ? "vi-VN" : "en-US";
+      const voice = window.speechSynthesis
+        .getVoices()
+        .find((v) => v.lang.toLowerCase().startsWith(locale));
+      if (voice) utter.voice = voice;
+      utter.rate = Math.min(1.6, Math.max(0.8, stateRef.current.speed));
+      n.stage = stageIndex;
+      window.speechSynthesis.speak(utter);
+    },
+    [locale, t],
+  );
+  const stopNarration = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    narrationRef.current.stage = -1;
+  }, []);
+  useEffect(() => stopNarration, [stopNarration]);
 
   const flyTo = useCallback((position: Vec3, target: Vec3) => {
     nonceRef.current += 1;
@@ -102,6 +134,7 @@ export function NeuronSynapse() {
         const stage = stageOf(s.progress);
         if (stage !== stageRef.current) {
           stageRef.current = stage;
+          speakStage(stage);
           setProgress(s.progress);
           // Camera bay theo giai đoạn, trừ khi người xem vừa tự kéo
           // xoay — quyền điều khiển của họ luôn thắng.
@@ -118,10 +151,10 @@ export function NeuronSynapse() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [flyTo]);
+  }, [flyTo, speakStage]);
 
   const seek = useCallback(
-    (value: number, pause = true, frameStage = false) => {
+    (value: number, pause = true, frameStage = false, readStage = false) => {
       stateRef.current.progress = value;
       progressRef.current = value;
       stageRef.current = stageOf(value);
@@ -130,23 +163,45 @@ export function NeuronSynapse() {
         setPlaying(false);
       }
       setProgress(value);
+      // Kéo thanh/bấm thẻ: cắt câu đang đọc; chỉ đọc giai đoạn mới
+      // khi người xem chủ động bấm bước/thẻ (readStage).
+      stopNarration();
+      if (readStage) {
+        narrationRef.current.started = true;
+        speakStage(stageOf(value));
+      }
       if (frameStage) {
         const cam = STAGE_CAMERAS[stageOf(value)];
         flyTo(cam.position, cam.target);
       }
     },
-    [flyTo],
+    [flyTo, speakStage, stopNarration],
   );
 
   const togglePlay = () => {
-    stateRef.current.playing = !stateRef.current.playing;
-    setPlaying(stateRef.current.playing);
+    const next = !stateRef.current.playing;
+    stateRef.current.playing = next;
+    setPlaying(next);
+    narrationRef.current.started = true;
+    if (next) speakStage(stageOf(stateRef.current.progress));
+    else stopNarration();
+  };
+  const toggleNarration = () => {
+    const next = !narration;
+    setNarration(next);
+    narrationRef.current.enabled = next;
+    if (!next) stopNarration();
+    else if (stateRef.current.playing) {
+      narrationRef.current.started = true;
+      speakStage(stageOf(stateRef.current.progress));
+    }
   };
   const nextStep = () =>
-    seek(((Math.floor(progress * 5) + 1) % 5) / 5 + 0.001, true, true);
+    seek(((Math.floor(progress * 5) + 1) % 5) / 5 + 0.001, true, true, true);
   const chooseSpeed = (value: number) => {
     stateRef.current.speed = value;
     setSpeed(value);
+    if (stateRef.current.playing) speakStage(stageOf(stateRef.current.progress));
   };
   const selectStructure = useCallback(
     (s: SynapseStructure | null) => {
@@ -214,7 +269,7 @@ export function NeuronSynapse() {
         </div>
 
         {/* Thẻ giai đoạn nổi (desktop) / dưới sân khấu (mobile hẹp vẫn đọc được). */}
-        <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[min(430px,calc(100%-1.5rem))] rounded-xl border border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[min(430px,calc(100%-1.5rem))] rounded-xl border border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm">
           <b className="text-base text-[#ffd94d]">{t(`stage${stage + 1}Title`)}</b>
           <p className="mt-0.5 hidden text-sm leading-normal text-[#dbe3f7] sm:block">
             {t(`stage${stage + 1}Body`)}
@@ -249,7 +304,7 @@ export function NeuronSynapse() {
 
         {/* Panel cấu trúc đang chọn. */}
         {selected && (
-          <div className="absolute bottom-3 left-3 z-10 max-w-[min(400px,calc(100%-1.5rem))] rounded-xl border border-[#ffd94d]/50 bg-[rgba(10,14,34,.88)] px-4 py-3 backdrop-blur-sm">
+          <div className="absolute bottom-3 right-3 z-10 max-w-[min(400px,calc(100%-1.5rem))] rounded-xl border border-[#ffd94d]/50 bg-[rgba(10,14,34,.88)] px-4 py-3 backdrop-blur-sm">
             <div className="flex items-start justify-between gap-3">
               <b className="text-base text-[#ffd94d]">
                 {t(`structure${STRUCTURE_KEYS[selected]}Name`)}
@@ -302,6 +357,18 @@ export function NeuronSynapse() {
         </button>
         <button
           type="button"
+          onClick={toggleNarration}
+          aria-pressed={narration}
+          className={`min-h-11 rounded-full border px-[18px] py-2.5 text-sm ${
+            narration
+              ? "border-[#ffd94d] bg-[#2c3d78] text-white"
+              : "border-[#2c3d78] bg-[#16224a] text-[#c6cfe6]"
+          }`}
+        >
+          {narration ? "🔊" : "🔇"} {t("narrationToggle")}
+        </button>
+        <button
+          type="button"
           onClick={nextStep}
           className="min-h-11 rounded-full border border-[#2c3d78] bg-[#16224a] px-[18px] py-2.5 text-sm text-[#e8ecf6]"
         >
@@ -329,23 +396,6 @@ export function NeuronSynapse() {
             }`}
           >
             {value}×
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4 grid gap-2.5 sm:grid-cols-5">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => seek(i / 5 + 0.001, true, true)}
-            aria-current={stage === i ? "step" : undefined}
-            className={`min-h-11 rounded-xl border p-3 text-left text-panel leading-[1.45] text-[#c6cfe6] ${
-              stage === i ? "border-[#ffd94d] bg-[#141d42]" : "border-[#22315f] bg-[#0b1229]"
-            }`}
-          >
-            <b className="mb-[3px] block text-panel text-white">{t(`stage${i + 1}Title`)}</b>
-            {t(`stage${i + 1}Body`)}
           </button>
         ))}
       </div>

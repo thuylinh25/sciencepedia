@@ -1766,6 +1766,12 @@
       "stage4Body": "Phân tử gắn vào thụ thể trên đầu gai, mở kênh ion; ion tràn vào làm điện thế sau synapse dâng lên.",
       "stage5Title": "5 · Vượt ngưỡng mới phóng xung mới",
       "stage5Body": "Điện thế sau synapse dạng graded dâng dần và tắt dần theo khoảng cách; chỉ khi vượt ngưỡng, nơron kế tiếp mới phóng điện thế hoạt động của riêng nó lan đi khắp mạng lưới.",
+      "narrationToggle": "Đọc giải thích",
+      "narration1": "Xung điện chạy dọc sợi trục, nhảy nhanh giữa các eo Ranvier nhờ bao myelin.",
+      "narration2": "Xung tới đầu tận cùng, canxi tràn vào, các túi chứa tiến về màng.",
+      "narration3": "Túi hợp nhất với màng, chất dẫn truyền băng qua khe synapse.",
+      "narration4": "Chất dẫn truyền gắn vào thụ thể, kênh ion mở, ion tràn vào.",
+      "narration5": "Điện thế vượt ngưỡng, nơron kế tiếp phóng xung mới lan khắp mạng lưới.",
       "note": "Mô hình minh hoạ, không đúng tỉ lệ: khe synapse thật chỉ rộng 20–40 nanomet (phóng đại trong mô hình để nhìn thấy khuếch tán), màng vẽ mờ xuyên sáng, phân tử và ion vẽ lớn hơn thật nhiều lần. Chất dẫn truyền thần kinh vẽ tượng trưng (vd glutamate, dopamine). Khi bật giảm chuyển động, hoạt hình đứng yên và bạn bấm từng bước để xem."
     }
   },
