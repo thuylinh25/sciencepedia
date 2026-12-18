@@ -84,6 +84,9 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   "dendritic-cell": "models/dendritic-cell.b83cc50e4d.glb",
   "mast-cell": "models/mast-cell.4e20da76d6.glb",
   osteoblast: "models/osteoblast.e12d317793.glb",
+  "ribosome-80s": "models/ribosome-80s.b9b309a548.glb",
+  "endoplasmic-reticulum": "models/endoplasmic-reticulum.21f24bf442.glb",
+  lysosome: "models/lysosome.8ef26bf5d8.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */

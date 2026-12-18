@@ -3283,6 +3283,328 @@
       }
     },
     {
+      "accent": "#8b5cf6",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ ribosome 80S — Schematic 80S ribosome",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/ribosome-80s"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "The eukaryotic 80S ribosome pairs a 60S large and 40S small subunit; bacterial 70S ribosomes are smaller — a difference many antibiotics exploit.",
+            "vi": "Ribosome nhân thực 80S gồm tiểu đơn vị lớn 60S và nhỏ 40S; ribosome vi khuẩn 70S nhỏ hơn — khác biệt này là đích của nhiều kháng sinh."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Ribosomes have no membrane and are not permanent: the subunits join only to translate an mRNA, then split apart again.",
+            "vi": "Ribosome không có màng bao và không cố định: hai tiểu đơn vị chỉ ráp lại khi bắt đầu dịch một mRNA, xong việc lại tách ra."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Many ribosomes reading one mRNA form a polysome, mass-producing copies of the same protein at once.",
+            "vi": "Nhiều ribosome cùng đọc một mRNA tạo thành polysome, sản xuất hàng loạt bản sao protein cùng lúc."
+          }
+        }
+      ],
+      "id": "ribosome-80s",
+      "model": "models/ribosome-80s.b9b309a548.glb",
+      "name": {
+        "en": "Ribosome (80S)",
+        "vi": "Ribosome 80S"
+      },
+      "parts": [
+        {
+          "id": "large-subunit",
+          "name": {
+            "en": "Large subunit (60S)",
+            "vi": "Tiểu đơn vị lớn (60S)"
+          },
+          "note": {
+            "en": "The upper block holding the catalytic centre that links amino acids and the protein exit tunnel.",
+            "vi": "Khối trên chứa trung tâm xúc tác nối các amino acid thành chuỗi và đường hầm thoát protein."
+          }
+        },
+        {
+          "id": "small-subunit",
+          "name": {
+            "en": "Small subunit (40S)",
+            "vi": "Tiểu đơn vị nhỏ (40S)"
+          },
+          "note": {
+            "en": "The lower block that holds the mRNA and checks codon–anticodon matching.",
+            "vi": "Khối dưới giữ mRNA và kiểm tra khớp mã giữa codon và anticodon của tRNA."
+          }
+        },
+        {
+          "id": "mrna",
+          "name": {
+            "en": "mRNA",
+            "vi": "mRNA"
+          },
+          "note": {
+            "en": "The message copied from DNA in the nucleus, threading through the cleft to be read codon by codon.",
+            "vi": "Sợi thông tin chép từ DNA trong nhân, luồn qua khe giữa hai tiểu đơn vị để được đọc từng bộ ba mã."
+          }
+        },
+        {
+          "id": "trna",
+          "name": {
+            "en": "tRNA",
+            "vi": "tRNA"
+          },
+          "note": {
+            "en": "L-shaped carriers bringing amino acids into place; three tRNAs pass through the A, P and E sites.",
+            "vi": "Phân tử hình chữ L mang amino acid tới đúng vị trí; ba tRNA lần lượt qua các vị trí A, P và E."
+          }
+        },
+        {
+          "id": "exit-tunnel",
+          "name": {
+            "en": "Exit tunnel",
+            "vi": "Đường hầm thoát"
+          },
+          "note": {
+            "en": "The channel through the large subunit: the growing protein chain threads through it and begins folding as it emerges.",
+            "vi": "Ống xuyên tiểu đơn vị lớn: chuỗi protein mới sinh luồn qua đây và bắt đầu gấp cuộn khi thò ra ngoài."
+          }
+        }
+      ],
+      "role": {
+        "en": "Translation: reads mRNA and assembles amino acids into a protein chain in the coded order.",
+        "vi": "Dịch mã: đọc mRNA và lắp ráp amino acid thành chuỗi protein theo đúng trình tự mã."
+      },
+      "size": {
+        "en": "~25–30 nm",
+        "vi": "~25–30 nm"
+      },
+      "tagline": {
+        "en": "The eukaryotic cell's protein assembly machine",
+        "vi": "Cỗ máy lắp ráp protein của tế bào nhân thực"
+      },
+      "where": {
+        "en": "Free in the cytoplasm or attached to the rough endoplasmic reticulum; assembled from parts made in the nucleolus.",
+        "vi": "Tự do trong bào tương hoặc gắn trên lưới nội chất hạt; lắp ráp từ các thành phần do hạch nhân tạo ra."
+      }
+    },
+    {
+      "accent": "#38bdf8",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ lưới nội chất — Schematic endoplasmic reticulum",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/endoplasmic-reticulum"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Rough ER looks 'rough' because ribosomes stud its surface; proteins entering its lumen are packaged off to the Golgi.",
+            "vi": "Lưới nội chất hạt được gọi là 'hạt' vì ribosome gắn kín mặt ngoài; protein vào lòng lưới sẽ được đóng túi gửi tới Golgi."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Smooth ER in liver cells detoxifies alcohol and drugs; in muscle, its specialised form stores calcium for contraction.",
+            "vi": "Lưới nội chất trơn ở tế bào gan chứa enzyme giải độc rượu và thuốc; ở cơ, dạng đặc biệt của nó dự trữ canxi cho co cơ."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "The endoplasmic reticulum accounts for more than half of all membrane in a typical eukaryotic cell.",
+            "vi": "Màng lưới nội chất chiếm hơn một nửa tổng màng trong tế bào nhân thực điển hình."
+          }
+        }
+      ],
+      "id": "endoplasmic-reticulum",
+      "model": "models/endoplasmic-reticulum.21f24bf442.glb",
+      "name": {
+        "en": "Endoplasmic Reticulum",
+        "vi": "Lưới nội chất"
+      },
+      "parts": [
+        {
+          "id": "rough-er",
+          "name": {
+            "en": "Rough ER",
+            "vi": "Lưới nội chất hạt"
+          },
+          "note": {
+            "en": "Flattened sacs stacked around the nucleus, studded with ribosomes — where secreted and membrane proteins are made.",
+            "vi": "Các túi dẹt xếp lớp quanh nhân, mặt ngoài gắn ribosome — nơi protein tiết và protein màng được tổng hợp."
+          }
+        },
+        {
+          "id": "attached-ribosomes",
+          "name": {
+            "en": "Attached ribosomes",
+            "vi": "Ribosome gắn màng"
+          },
+          "note": {
+            "en": "Ribosomes docked on the rough ER surface, feeding the growing protein chain straight into the lumen.",
+            "vi": "Ribosome bám mặt ngoài lưới hạt, bơm chuỗi protein mới sinh thẳng vào lòng lưới."
+          }
+        },
+        {
+          "id": "lumen",
+          "name": {
+            "en": "Lumen",
+            "vi": "Lòng lưới (lumen)"
+          },
+          "note": {
+            "en": "The space inside the ER membrane, where proteins fold, gain sugars and pass quality control.",
+            "vi": "Khoang bên trong màng lưới, nơi protein gấp cuộn, được gắn đường và kiểm tra chất lượng."
+          }
+        },
+        {
+          "id": "smooth-er",
+          "name": {
+            "en": "Smooth ER",
+            "vi": "Lưới nội chất trơn"
+          },
+          "note": {
+            "en": "A tubule network without ribosomes: it makes lipids, detoxifies compounds and stores calcium ions.",
+            "vi": "Mạng ống không ribosome: tổng hợp lipid, giải độc và dự trữ ion canxi."
+          }
+        },
+        {
+          "id": "nuclear-envelope",
+          "name": {
+            "en": "Connected nuclear envelope",
+            "vi": "Màng nhân nối liền"
+          },
+          "note": {
+            "en": "The outer nuclear membrane connects directly to the rough ER — one continuous membrane system.",
+            "vi": "Màng ngoài của nhân nối thẳng với lưới nội chất hạt — hai cấu trúc là một hệ màng liên tục."
+          }
+        }
+      ],
+      "role": {
+        "en": "Factory and transit hub: synthesises and folds proteins and lipids, then ships them to the Golgi.",
+        "vi": "Nhà máy và kho trung chuyển: tổng hợp, gấp cuộn protein và lipid rồi gửi sang Golgi."
+      },
+      "size": {
+        "en": "A network throughout the cell; sacs ~50 nm thick",
+        "vi": "Mạng lưới khắp tế bào, túi dẹt dày ~50 nm"
+      },
+      "tagline": {
+        "en": "The membrane network linking nucleus to Golgi",
+        "vi": "Mạng màng nối nhân với Golgi"
+      },
+      "where": {
+        "en": "Around the nucleus and throughout the cytoplasm of eukaryotic cells; smooth ER is extensive in liver cells.",
+        "vi": "Quanh nhân và lan khắp bào tương của tế bào nhân thực; lưới trơn phát triển mạnh ở tế bào gan."
+      }
+    },
+    {
+      "accent": "#f43f5e",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ lysosome — Schematic lysosome",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/lysosome"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Lysosomes fuse with sacs holding bacteria or worn organelles and digest the contents — self-recycling called autophagy.",
+            "vi": "Lysosome hợp nhất với túi chứa vi khuẩn hoặc bào quan hỏng rồi đổ enzyme vào tiêu hoá — cách tế bào tái chế chính mình gọi là tự thực (autophagy)."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Lysosomal enzymes are made in the ER and tagged with mannose-6-phosphate in the Golgi for delivery to lysosomes.",
+            "vi": "Enzyme lysosome do lưới nội chất tổng hợp, Golgi gắn nhãn mannose-6-phosphate để gửi đúng tới lysosome."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 4 (Cell Structure)",
+          "text": {
+            "en": "Missing one lysosomal enzyme causes a storage disease: undegraded material piles up, as in Tay–Sachs disease.",
+            "vi": "Thiếu một enzyme lysosome gây bệnh tích trữ: cơ chất không phân giải được dồn ứ dần, như bệnh Tay–Sachs."
+          }
+        }
+      ],
+      "id": "lysosome",
+      "model": "models/lysosome.8ef26bf5d8.glb",
+      "name": {
+        "en": "Lysosome",
+        "vi": "Lysosome"
+      },
+      "parts": [
+        {
+          "id": "membrane",
+          "name": {
+            "en": "Lysosomal membrane",
+            "vi": "Màng lysosome"
+          },
+          "note": {
+            "en": "A single membrane keeping digestive enzymes from leaking out; its inner face is sugar-coated against its own enzymes.",
+            "vi": "Màng đơn ngăn enzyme tiêu hoá rò ra bào tương; mặt trong phủ lớp đường bảo vệ màng khỏi chính enzyme của nó."
+          }
+        },
+        {
+          "id": "acid-hydrolases",
+          "name": {
+            "en": "Acid hydrolases",
+            "vi": "Enzyme thủy phân axit"
+          },
+          "note": {
+            "en": "About 50 enzymes breaking down proteins, lipids, carbohydrates and nucleic acids — active only in acid.",
+            "vi": "Khoảng 50 loại enzyme phân giải protein, lipid, carbohydrate và axit nucleic — chỉ hoạt động mạnh trong môi trường axit."
+          }
+        },
+        {
+          "id": "acidic-interior",
+          "name": {
+            "en": "Acidic interior (pH ~4.5–5)",
+            "vi": "Bên trong axit (pH ~4,5–5)"
+          },
+          "note": {
+            "en": "The lysosome interior is about 100 times more acidic than the cytoplasm, exactly what its hydrolases need.",
+            "vi": "Lòng lysosome axit hơn bào tương khoảng 100 lần, đúng điều kiện enzyme thủy phân cần để làm việc."
+          }
+        },
+        {
+          "id": "proton-pumps",
+          "name": {
+            "en": "Proton pumps",
+            "vi": "Bơm proton"
+          },
+          "note": {
+            "en": "Membrane pumps spending ATP to push H+ ions inward, maintaining the acidity.",
+            "vi": "Bơm trên màng dùng ATP đẩy ion H+ vào trong, giữ độ axit cho lysosome."
+          }
+        }
+      ],
+      "role": {
+        "en": "Intracellular digestion: breaks down swallowed material, worn-out organelles and pathogens.",
+        "vi": "Tiêu hoá nội bào: phân giải vật chất nuốt vào, bào quan hỏng và mầm bệnh."
+      },
+      "size": {
+        "en": "~0.1–1.2 µm",
+        "vi": "~0,1–1,2 µm"
+      },
+      "tagline": {
+        "en": "The cell's stomach, kept acidic by proton pumps",
+        "vi": "Dạ dày của tế bào, giữ axit bằng bơm proton"
+      },
+      "where": {
+        "en": "In animal cells; most numerous in immune cells such as macrophages and neutrophils.",
+        "vi": "Trong tế bào động vật; nhiều nhất ở tế bào miễn dịch như đại thực bào và bạch cầu trung tính."
+      }
+    },
+    {
       "accent": "#65a30d",
       "credit": {
         "author": "Sciencepedia",
