@@ -78,7 +78,26 @@ export function SectionHeading({
             Bậc giữa `sm:text-3xl` giữ nhịp: 640px không cần tới 36px, và nhảy
             thẳng 24 → 36 làm chữ giật một nấc thấy rõ ở đúng ngưỡng đó. */}
         <Tag className="font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:text-4xl">
-          {title}
+          {/* Có `href` thì chính tiêu đề cũng là liên kết (2026-12-18:
+              chủ sản phẩm bấm tiêu đề mục trang chủ và không đi đâu).
+              Liên kết "Xem tất cả" bên cạnh giữ nguyên cho ai quen mẫu
+              cũ; hai liên kết cùng đích là mẫu phổ biến, không hại. */}
+          {href ? (
+            <Link
+              href={href}
+              className="group inline-flex min-h-11 items-center rounded-lg transition-colors hover:text-primary-strong focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
+            >
+              <span className="underline-offset-4 group-hover:underline">
+                {title}
+              </span>
+              <ArrowRight
+                aria-hidden
+                className="ml-2 size-6 shrink-0 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-1 group-hover:opacity-100 group-focus-visible:translate-x-1 group-focus-visible:opacity-100"
+              />
+            </Link>
+          ) : (
+            title
+          )}
         </Tag>
         {subtitle && (
           <p className="mt-2 max-w-2xl text-base text-pretty text-muted-foreground">
