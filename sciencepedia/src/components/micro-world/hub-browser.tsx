@@ -201,14 +201,14 @@ export function HubBrowser({
           />
         </div>
         <div
-          className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-2.5 flex flex-wrap gap-1.5"
           role="group"
           aria-label={t("searchLabel")}
         >
           <Chip
             selected={groupId === "all"}
             onClick={() => setGroupId("all")}
-            className="px-3.5 lg:min-h-9"
+            className="min-h-11 px-3.5"
           >
             {t("allGroups")} · {MICRO_MODELS.length}
           </Chip>
@@ -219,7 +219,7 @@ export function HubBrowser({
               onClick={() =>
                 setGroupId(groupId === group.id ? "all" : group.id)
               }
-              className="px-3.5 lg:min-h-9"
+              className="min-h-11 px-3.5"
             >
               {locale === "en" ? group.nameEn : group.name} ·{" "}
               {microModelsInGroup(group).length}
