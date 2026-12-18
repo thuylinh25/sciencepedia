@@ -22,6 +22,7 @@ import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { SceneLabel } from "@/lib/three/scene-label";
 import { detailDpr } from "@/lib/hooks/use-low-power";
@@ -199,6 +200,62 @@ function glowTexture(): THREE.Texture {
   return tex;
 }
 
+
+/** Nhiễu vi mô xác định cho bump màng — bề mặt sinh học không trơn như nhựa. */
+function membraneBumpTexture(): THREE.Texture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const rand = mulberry32(991);
+    ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 5200; i++) {
+      const g = 96 + Math.floor(rand() * 72);
+      ctx.fillStyle = `rgb(${g},${g},${g})`;
+      ctx.beginPath();
+      ctx.arc(rand() * size, rand() * size, 0.6 + rand() * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 4);
+  return tex;
+}
+
+/** Vỏ fresnel: viền sáng ở rìa bóng tạo chiều sâu như khí quyển hành tinh. */
+function fresnelMaterial(color: string, power = 2.6, strength = 0.85): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uStrength: { value: strength } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uPower; uniform float uStrength;
+      varying vec3 vN; varying vec3 vV;
+      void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPower);
+        gl_FragColor = vec4(uColor, f * uStrength); }`,
+  });
+}
+
+/** Nền gradient sâu thay màu phẳng + khối mờ lộ viền tròn. */
+function backdropMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: `varying vec3 vP; void main(){ vP = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `varying vec3 vP;
+      void main(){ float h = normalize(vP).y * 0.5 + 0.5;
+        vec3 deep = vec3(0.012,0.02,0.05); vec3 mid = vec3(0.03,0.055,0.13);
+        vec3 glow = vec3(0.10,0.07,0.16);
+        vec3 c = mix(deep, mid, smoothstep(0.05,0.62,h));
+        c += glow * pow(max(0.0, 1.0 - abs(normalize(vP).x)), 3.0) * 0.55;
+        gl_FragColor = vec4(c, 1.0); }`,
+  });
+}
+
 const AXON_POINTS: Vec3[] = [
   [-13, 3.9, -3.2],
   [-9.5, 3.0, -1.9],
@@ -227,6 +284,7 @@ function CameraRig({
 }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const goal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const flight = useRef<{ from: THREE.Vector3; fromTarget: THREE.Vector3; t: number; lift: number } | null>(null);
   const lastNonce = useRef(-1);
 
   useEffect(() => {
@@ -236,6 +294,15 @@ function CameraRig({
       position: new THREE.Vector3(...command.position),
       target: new THREE.Vector3(...command.target),
     };
+    if (controls.current) {
+      const from = controls.current.object.position.clone();
+      flight.current = {
+        from,
+        fromTarget: controls.current.target.clone(),
+        t: 0,
+        lift: Math.min(2.2, from.distanceTo(goal.current.position) * 0.16),
+      };
+    }
     if (reducedMotion && controls.current) {
       const camera = controls.current.object;
       camera.position.copy(goal.current.position);
@@ -248,11 +315,20 @@ function CameraRig({
   useFrame((_, delta) => {
     const c = controls.current;
     if (!c || !goal.current) return;
-    const k = 1 - Math.exp(-delta * 2.1);
-    c.object.position.lerp(goal.current.position, k);
-    c.target.lerp(goal.current.target, k);
-    c.update();
-    if (c.object.position.distanceTo(goal.current.position) < 0.03) {
+    const f = flight.current;
+    if (f) {
+      // Bay vòng cung easeInOutCubic ~1.6s thay trượt tuyến tính.
+      f.t = Math.min(1, f.t + delta / 1.6);
+      const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2;
+      c.object.position.lerpVectors(f.from, goal.current.position, e);
+      c.object.position.y += Math.sin(e * Math.PI) * f.lift;
+      c.target.lerpVectors(f.fromTarget, goal.current.target, e);
+      c.update();
+      if (f.t >= 1) { goal.current = null; flight.current = null; }
+    } else {
+      c.object.position.copy(goal.current.position);
+      c.target.copy(goal.current.target);
+      c.update();
       goal.current = null;
     }
   });
@@ -269,6 +345,7 @@ function CameraRig({
       onStart={() => {
         // Người xem giành quyền: huỷ chuyến bay đang dở.
         goal.current = null;
+        flight.current = null;
       }}
     />
   );
@@ -383,6 +460,10 @@ function SceneContent({
       mitochondrion: organicSphere([0.85, 0.42, 0.42], 8.8, 0.09, 40, 28),
       ambient: ambientGeo,
       glow: glowTexture(),
+      bump: membraneBumpTexture(),
+      fresnelPink: fresnelMaterial("#ff7fae", 3.2, 0.42),
+      fresnelBlue: fresnelMaterial("#5aa8ff", 3.2, 0.42),
+      backdrop: backdropMaterial(),
     };
   }, [lowPower]);
 
@@ -391,7 +472,11 @@ function SceneContent({
     return () => {
       Object.values(g).forEach((item) => {
         if (Array.isArray(item)) item.forEach((x) => x.dispose());
-        else if (item instanceof THREE.BufferGeometry || item instanceof THREE.Texture)
+        else if (
+          item instanceof THREE.BufferGeometry ||
+          item instanceof THREE.Texture ||
+          item instanceof THREE.Material
+        )
           item.dispose();
       });
     };
@@ -574,10 +659,13 @@ function SceneContent({
       color={color}
       emissive={emissive}
       emissiveIntensity={0.08}
-      roughness={0.34}
+      roughness={0.52}
       metalness={0}
-      clearcoat={0.55}
-      clearcoatRoughness={0.5}
+      clearcoat={0.28}
+      clearcoatRoughness={0.65}
+      bumpMap={geo.bump}
+      bumpScale={0.6}
+      envMapIntensity={0.3}
       sheen={0.7}
       sheenColor={color}
       transparent
@@ -621,23 +709,18 @@ function SceneContent({
       <points ref={ambient} geometry={geo.ambient}>
         <pointsMaterial
           color="#9db4e8"
-          size={0.055}
+          map={geo.glow}
+          alphaTest={0.01}
+          size={0.14}
           sizeAttenuation
           transparent
           opacity={0.5}
           depthWrite={false}
         />
       </points>
-      {[
-        [-11, -4.5, -8, 4.5, "#3a2a55"],
-        [10, 4.5, -9, 5.5, "#1d3355"],
-        [2, -7, -10, 6, "#24304f"],
-      ].map(([x, y, z, r, color], i) => (
-        <mesh key={i} position={[x as number, y as number, z as number]}>
-          <sphereGeometry args={[r as number, 24, 16]} />
-          <meshBasicMaterial color={color as string} transparent opacity={0.16} depthWrite={false} />
-        </mesh>
-      ))}
+      <mesh material={geo.backdrop} renderOrder={-10}>
+        <sphereGeometry args={[46, 32, 20]} />
+      </mesh>
 
       {/* Sợi trục + bao myelin (eo Ranvier là khoảng hở giữa các đoạn). */}
       <mesh
@@ -651,11 +734,14 @@ function SceneContent({
       {geo.myelin.map((g, i) => (
         <mesh key={i} geometry={g} onClick={pick("axon")}>
           <meshPhysicalMaterial
-            color="#e6d29a"
+            color="#d9c48f"
             emissive="#6b5518"
             emissiveIntensity={0.12}
-            roughness={0.42}
-            clearcoat={0.4}
+            roughness={0.58}
+            clearcoat={0.18}
+            bumpMap={geo.bump}
+            bumpScale={0.35}
+            envMapIntensity={0.4}
             sheen={0.5}
             sheenColor="#f6e7bb"
           />
@@ -671,8 +757,9 @@ function SceneContent({
         onPointerOver={hover(true)}
         onPointerOut={hover(false)}
       >
-        {membrane("bouton", "#d9759f", "#8f3a63", 0.8)}
+        {membrane("bouton", "#c95d8c", "#7a2c50", 0.74)}
       </mesh>
+      <mesh geometry={geo.bouton} position={BOUTON.center} scale={1.015} material={geo.fresnelPink} renderOrder={7} />
       <mesh geometry={geo.mitochondrion} position={[-3.6, 1.15, -0.7]} rotation={[0.4, 0.8, 0.5]}>
         <meshStandardMaterial color="#e08a4e" emissive="#7a3c12" emissiveIntensity={0.45} roughness={0.5} />
       </mesh>
@@ -690,7 +777,7 @@ function SceneContent({
           ref={(m: THREE.MeshPhysicalMaterial | null) => {
             mats.current.vesicle = m;
           }}
-          color="#f3e9f7"
+          color="#dff5e6"
           emissive="#3f9e63"
           emissiveIntensity={0.22}
           roughness={0.25}
@@ -706,7 +793,7 @@ function SceneContent({
         args={[geo.channel, undefined, TOTAL_CHANNELS]}
         frustumCulled={false}
       >
-        <meshStandardMaterial color="#f0a04e" emissive="#b35c12" emissiveIntensity={0.25} roughness={0.4} />
+        <meshStandardMaterial color="#d98d45" emissive="#8a4a10" emissiveIntensity={0.25} roughness={0.45} metalness={0.1} envMapIntensity={0.6} />
       </instancedMesh>
 
       {/* Vùng khe: khối chọn vô hình để bấm vào khe xem giải thích. */}
@@ -729,8 +816,9 @@ function SceneContent({
         onPointerOver={hover(true)}
         onPointerOut={hover(false)}
       >
-        {membrane("spine", "#6f9ad6", "#2c5a8f", 0.8)}
+        {membrane("spine", "#5d8cc9", "#244e7d", 0.74)}
       </mesh>
+      <mesh geometry={geo.spine} position={SPINE.center} scale={1.015} material={geo.fresnelBlue} renderOrder={7} />
       <mesh geometry={geo.neck} onClick={pick("spine")}>
         {membrane("neck", "#6390cc", "#2c5a8f", 0.94)}
       </mesh>
@@ -756,7 +844,7 @@ function SceneContent({
         onPointerOver={hover(true)}
         onPointerOut={hover(false)}
       >
-        <meshStandardMaterial color="#ffd94d" emissive="#c79a12" emissiveIntensity={0.3} roughness={0.35} />
+        <meshStandardMaterial color="#e8c85a" emissive="#8a6a10" emissiveIntensity={0.3} roughness={0.42} metalness={0.15} envMapIntensity={0.7} />
       </instancedMesh>
 
       {/* Hạt: chất dẫn truyền (xanh lá), Ca²⁺ (cam), ion sau synapse (lam). */}
@@ -837,9 +925,15 @@ export function SynapseScene({
         camera={{ position: HOME_CAMERA.position, fov: 42, near: 0.1, far: 90 }}
         dpr={detailDpr(lowPower)}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, scene }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.12;
+          // Phản xạ môi trường cục bộ (không tải mạng) — vật liệu
+          // physical hết vẻ nhựa phẳng như cảnh Hệ Mặt Trời có texture.
+          const pmrem = new THREE.PMREMGenerator(gl);
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          scene.environmentIntensity = 0.16;
+          pmrem.dispose();
         }}
         onPointerMissed={() => onSelect(null)}
       >
