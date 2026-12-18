@@ -91,8 +91,39 @@ export interface NarrationSynth {
   removeEventListener?(type: "voiceschanged", listener: () => void): void;
 }
 
+/** MP3 đọc sẵn từng giai đoạn (Linh 2026-12-18: như Tuệ Pháp, máy nào
+ * cũng nghe được, không phụ thuộc giọng trình duyệt). Tên file mang
+ * dấu vân nội dung; đổi caption phải tạo lại file + cập nhật bảng này. */
+export const SYNAPSE_NARRATION_AUDIO: Record<NarrationLocale, string[]> = {
+  vi: [
+    "/audio/synapse/vi-stage1.832e2f1829.mp3",
+    "/audio/synapse/vi-stage2.62fd35ab94.mp3",
+    "/audio/synapse/vi-stage3.8d3271ecc5.mp3",
+    "/audio/synapse/vi-stage4.f6c95eb4c4.mp3",
+    "/audio/synapse/vi-stage5.387c51b060.mp3",
+  ],
+  en: [
+    "/audio/synapse/en-stage1.77312acc85.mp3",
+    "/audio/synapse/en-stage2.caf2e3547e.mp3",
+    "/audio/synapse/en-stage3.759493fd56.mp3",
+    "/audio/synapse/en-stage4.a8433a1d8b.mp3",
+    "/audio/synapse/en-stage5.fe6e73fcb4.mp3",
+  ],
+};
+
+export interface NarrationAudio {
+  playbackRate: number;
+  preservesPitch?: boolean;
+  onended: ((event?: unknown) => void) | null;
+  onerror: ((event?: unknown) => void) | null;
+  play(): Promise<void> | void;
+  pause(): void;
+}
+
 export interface NarrationDeps {
   synth: NarrationSynth | null;
+  /** Tạo phần tử audio cho MP3 đọc sẵn; thiếu thì dùng giọng trình duyệt. */
+  createAudio?: (url: string) => NarrationAudio;
   createUtterance: (text: string) => NarrationUtterance;
   /** Tách cancel/speak sang tick sau; tiêm được để test. */
   defer?: (fn: () => void) => void;
@@ -110,6 +141,7 @@ export class SynapseNarration {
   private speaking = false;
   private stage = -1;
   private resumeTimer: unknown = null;
+  private audio: NarrationAudio | null = null;
 
   constructor(deps: NarrationDeps) {
     this.deps = deps;
@@ -139,14 +171,21 @@ export class SynapseNarration {
     const synth = this.deps.synth;
     const token = ++this.generation;
     this.stage = stageIndex;
+    // Giữ cuối giai đoạn ngay cả trong lúc chờ danh sách giọng.
+    this.speaking = true;
+
+    // Ưu tiên MP3 đọc sẵn; lỗi tải/phát mới rơi về giọng trình duyệt.
+    const url = SYNAPSE_NARRATION_AUDIO[locale][stageIndex];
+    if (this.deps.createAudio && url) {
+      const played = await this.playAudio(url, token, speed);
+      if (played || token !== this.generation) return played;
+    }
+
     if (!synth) {
       this.speaking = false;
       this.deps.onStatus?.("no-tts");
       return false;
     }
-    // Giữ cuối giai đoạn ngay cả trong lúc chờ danh sách giọng.
-    this.speaking = true;
-
     const picked = await this.pickVoice(locale);
     if (token !== this.generation) return false; // đã bị stop/thay câu
     const voice = picked?.voice ?? null;
@@ -190,12 +229,62 @@ export class SynapseNarration {
     return true;
   }
 
+  private async playAudio(
+    url: string,
+    token: number,
+    speed: number,
+  ): Promise<boolean> {
+    let audio: NarrationAudio;
+    try {
+      audio = this.deps.createAudio!(url);
+    } catch {
+      return false;
+    }
+    this.audio = audio;
+    audio.playbackRate = Math.min(2, Math.max(0.5, speed));
+    audio.preservesPitch = true;
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const settle = (ok: boolean) => {
+        if (!settled) {
+          settled = true;
+          resolve(ok);
+        }
+      };
+      audio.onended = () => {
+        if (token === this.generation) this.speaking = false;
+      };
+      audio.onerror = () => {
+        if (token === this.generation) settle(false);
+      };
+      try {
+        const result = audio.play();
+        if (result && typeof result.then === "function") {
+          result.then(
+            () => {
+              if (token === this.generation) this.deps.onStatus?.("ok");
+              settle(true);
+            },
+            () => settle(false),
+          );
+        } else {
+          this.deps.onStatus?.("ok");
+          settle(true);
+        }
+      } catch {
+        settle(false);
+      }
+    });
+  }
+
   /** Cắt giọng ngay (tạm dừng/kéo thanh/bước tay/rời trang). */
   stop(): void {
     this.generation += 1;
     this.speaking = false;
     this.stage = -1;
     this.clearResumeTimer();
+    this.audio?.pause();
+    this.audio = null;
     this.deps.synth?.cancel();
   }
 

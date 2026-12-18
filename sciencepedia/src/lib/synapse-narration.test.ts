@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  SYNAPSE_NARRATION_AUDIO,
   SynapseNarration,
   spokenCaption,
   type NarrationSynth,
@@ -251,4 +252,57 @@ test("tốc độ đọc khớp tốc độ hoạt hình 0,5/1/2", async () => {
     assert.equal(synth.spoken.at(-1)?.rate, speed);
     narration.stop();
   }
+});
+
+test("MP3 đọc sẵn: đủ 5 giai đoạn × VI/EN, file thật trong public", () => {
+  for (const locale of ["vi", "en"] as const) {
+    assert.equal(SYNAPSE_NARRATION_AUDIO[locale].length, 5);
+    for (const url of SYNAPSE_NARRATION_AUDIO[locale]) {
+      assert.match(url, /^\/audio\/synapse\/(vi|en)-stage[1-5]\.[0-9a-f]{10}\.mp3$/);
+      const bytes = readFileSync(join(process.cwd(), "public", url));
+      assert.ok(bytes.length > 50_000, `${url} quá nhỏ`);
+      assert.equal(bytes.subarray(0, 3).toString("latin1"), "ID3");
+    }
+  }
+});
+
+test("phát MP3 trước, lỗi file mới rơi về giọng trình duyệt", async () => {
+  const played: string[] = [];
+  let synthSpoke = 0;
+  const narration = new SynapseNarration({
+    synth: {
+      cancel() {},
+      speak() { synthSpoke += 1; },
+      getVoices: () => [{ lang: "vi-VN" }],
+    },
+    createUtterance: (text) => ({ text, lang: "", voice: null, rate: 1, onend: null, onerror: null }),
+    createAudio: (url) => {
+      played.push(url);
+      return {
+        playbackRate: 1, onended: null, onerror: null,
+        play: () => Promise.resolve(), pause() {},
+      };
+    },
+    defer: (fn) => fn(),
+  });
+  assert.equal(await narration.speakStage(1, "2 · Ca²⁺", "thân", "vi", 2), true);
+  assert.deepEqual(played, [SYNAPSE_NARRATION_AUDIO.vi[1]]);
+  assert.equal(synthSpoke, 0);
+  assert.equal(narration.isSpeaking(), true);
+
+  const failing = new SynapseNarration({
+    synth: {
+      cancel() {},
+      speak() { synthSpoke += 1; },
+      getVoices: () => [{ lang: "vi-VN" }],
+    },
+    createUtterance: (text) => ({ text, lang: "", voice: null, rate: 1, onend: null, onerror: null }),
+    createAudio: () => ({
+      playbackRate: 1, onended: null, onerror: null,
+      play: () => Promise.reject(new Error("404")), pause() {},
+    }),
+    defer: (fn) => fn(),
+  });
+  assert.equal(await failing.speakStage(0, "1", "thân", "vi", 1), true);
+  assert.equal(synthSpoke, 1);
 });
