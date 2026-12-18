@@ -1742,8 +1742,6 @@
       "pause": "Pause",
       "nextStep": "Next step",
       "scrubLabel": "Progress",
-      "resetView": "Reset view",
-      "labelsToggle": "Labels",
       "close": "Close",
       "structureAxonName": "Axon and myelin sheath",
       "structureAxonBody": "The action potential races along the axon; insulating myelin lets it jump between nodes of Ranvier, reaching ~120 m/s in thickly myelinated fibres.",
@@ -1766,12 +1764,7 @@
       "stage4Title": "4 · Binding receptors, ions flow in",
       "stage4Body": "Molecules bind receptors on the spine, opening ion channels; the ion inflow raises the postsynaptic potential.",
       "stage5Title": "5 · Only above threshold, a new impulse",
-      "stage5Body": "The graded postsynaptic potential rises and decays with distance; only when it crosses threshold does the next neuron fire its own action potential through the network.",
-      "narration1": "The impulse races down the axon, jumping between nodes of Ranvier thanks to myelin.",
-      "narration2": "The impulse reaches the terminal, calcium rushes in, and vesicles move to the membrane.",
-      "narration3": "Vesicles fuse with the membrane and transmitter crosses the synaptic cleft.",
-      "narration4": "Transmitter binds the receptors, ion channels open, and ions flow in.",
-      "narration5": "Above threshold, the next neuron fires a new impulse through the network."
+      "stage5Body": "The graded postsynaptic potential rises and decays with distance; only when it crosses threshold does the next neuron fire its own action potential through the network."
     }
   },
   "cell": {

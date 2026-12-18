@@ -18,7 +18,12 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useLowPower } from "@/lib/hooks/use-low-power";
-import { HOME_CAMERA, STAGE_CAMERAS, stageOf, type Vec3 } from "@/lib/synapse-sim";
+import { STAGE_CAMERAS, stageOf, type Vec3 } from "@/lib/synapse-sim";
+import {
+  SynapseNarration,
+  type NarrationSynth,
+  type NarrationUtterance,
+} from "@/lib/synapse-narration";
 import { ContextLostGuard, WebGLGate } from "@/components/tools/shell-kit";
 import type {
   CameraCommand,
@@ -33,7 +38,10 @@ const SynapseScene = dynamic(
   { ssr: false },
 );
 
-const DUR = 18000;
+// 6 giây/giai đoạn ở 1×; nếu giọng đọc caption chưa xong, vòng lặp
+// giữ ở cuối giai đoạn chờ đọc hết mới sang giai đoạn kế (không cắt
+// câu giữa chừng như nhịp 3,6 giây trước đây).
+const DUR = 30000;
 const STRUCTURES: SynapseStructure[] = [
   "axon",
   "bouton",
@@ -68,7 +76,6 @@ export function NeuronSynapse() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState<SynapseStructure | null>(null);
-  const [showLabels, setShowLabels] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
   const stateRef = useRef({ progress: 0, playing: false, speed: 1 });
@@ -76,35 +83,41 @@ export function NeuronSynapse() {
   const stageRef = useRef(0);
   const lastInteractRef = useRef(0);
   const nonceRef = useRef(0);
-  // Đọc giải thích bằng giọng trình duyệt (speechSynthesis), gắn
-  // thẳng vào vòng đời Phát/Tạm dừng — không nút đọc riêng (Linh
-  // 2026-12-18). Bấm Phát: đọc câu dẫn của giai đoạn hiện tại, sang
-  // giai đoạn mới cắt câu cũ để luôn khớp hình; Tạm dừng/kéo thanh/
-  // bước tay: cắt giọng. Phát lại đọc lại từ đầu giai đoạn hiện tại.
-  const narrationRef = useRef({ stage: -1 });
+  // Đọc đúng caption đang hiện bằng giọng trình duyệt, gắn thẳng vào
+  // vòng đời Phát/Tạm dừng — không nút đọc riêng (Linh 2026-12-18).
+  // Bấm Phát: đọc tiêu đề + chú thích của giai đoạn hiện tại; hoạt
+  // hình giữ cuối giai đoạn chờ đọc xong mới chuyển; Tạm dừng/kéo
+  // thanh/bước tay: cắt giọng. Phát lại đọc lại từ đầu giai đoạn.
+  const narrationRef = useRef<SynapseNarration | null>(null);
+  const narration = useCallback(() => {
+    if (!narrationRef.current) {
+      const synth =
+        typeof window !== "undefined" && "speechSynthesis" in window
+          ? (window.speechSynthesis as unknown as NarrationSynth)
+          : null;
+      narrationRef.current = new SynapseNarration({
+        synth,
+        createUtterance: (text) =>
+          new SpeechSynthesisUtterance(text) as unknown as NarrationUtterance,
+      });
+    }
+    return narrationRef.current;
+  }, []);
   const speakStage = useCallback(
     (stageIndex: number) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      const n = narrationRef.current;
       if (!stateRef.current.playing) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(t(`narration${stageIndex + 1}`));
-      utter.lang = locale === "vi" ? "vi-VN" : "en-US";
-      const voice = window.speechSynthesis
-        .getVoices()
-        .find((v) => v.lang.toLowerCase().startsWith(locale));
-      if (voice) utter.voice = voice;
-      utter.rate = Math.min(1.6, Math.max(0.8, stateRef.current.speed));
-      n.stage = stageIndex;
-      window.speechSynthesis.speak(utter);
+      void narration().speakStage(
+        stageIndex,
+        t(`stage${stageIndex + 1}Title`),
+        t(`stage${stageIndex + 1}Body`),
+        locale === "vi" ? "vi" : "en",
+        stateRef.current.speed,
+      );
     },
-    [locale, t],
+    [locale, narration, t],
   );
   const stopNarration = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    narrationRef.current.stage = -1;
+    narrationRef.current?.stop();
   }, []);
   useEffect(() => stopNarration, [stopNarration]);
 
@@ -128,7 +141,14 @@ export function NeuronSynapse() {
       last = now;
       const s = stateRef.current;
       if (s.playing) {
-        s.progress = (s.progress + (dt * s.speed) / DUR) % 1;
+        let next = s.progress + (dt * s.speed) / DUR;
+        // Giọng đọc caption chưa xong thì giữ ở cuối giai đoạn, không
+        // sang giai đoạn mới cắt câu giữa chừng.
+        const boundary = (stageOf(s.progress) + 1) / 5;
+        if (narrationRef.current?.isSpeaking() && next >= boundary) {
+          next = boundary - 0.0005;
+        }
+        s.progress = next % 1;
         progressRef.current = s.progress;
         const stage = stageOf(s.progress);
         if (stage !== stageRef.current) {
@@ -234,7 +254,7 @@ export function NeuronSynapse() {
                 receptor: t("receptorLabel"),
                 spine: t("postLabel"),
               }}
-              showLabels={showLabels}
+              showLabels
               lowPower={lowPower}
               reducedMotion={reducedMotion}
               cameraCommand={cameraCommand}
@@ -262,29 +282,6 @@ export function NeuronSynapse() {
         <p aria-live="polite" className="sr-only">
           {t(`stage${stage + 1}Title`)}
         </p>
-
-        {/* Điều khiển góc nhìn nổi góc phải. */}
-        <div className="absolute right-3 top-3 z-10 flex gap-2">
-          <button
-            type="button"
-            onClick={() => setShowLabels((v) => !v)}
-            aria-pressed={showLabels}
-            className={`min-h-11 rounded-full border px-4 py-2 text-sm backdrop-blur-sm ${
-              showLabels
-                ? "border-[#ffd94d] bg-[#2c3d78]/85 text-white"
-                : "border-[#2c3d78] bg-[#0a1026]/75 text-[#c6cfe6]"
-            }`}
-          >
-            {t("labelsToggle")}
-          </button>
-          <button
-            type="button"
-            onClick={() => flyTo(HOME_CAMERA.position, HOME_CAMERA.target)}
-            className="min-h-11 rounded-full border border-[#2c3d78] bg-[#0a1026]/75 px-4 py-2 text-sm text-[#c6cfe6] backdrop-blur-sm"
-          >
-            {t("resetView")}
-          </button>
-        </div>
 
         {/* Panel cấu trúc đang chọn. */}
         {selected && (
