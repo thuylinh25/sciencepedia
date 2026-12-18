@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Dựng mô hình SƠ ĐỒ tế bào mỡ (adipocyte) + tế bào đài (goblet cell)
-+ tế bào nội mô (endothelial cell).
++ tế bào nội mô (endothelial cell) + 6 mô hình thực vật/vi sinh:
+tế bào khí khổng (guard-cells), hạt phấn (pollen-grain), mạch gỗ
+(xylem-vessel), tế bào lông hút (root-hair-cell), tảo lục đơn bào
+(chlamydomonas) và vi khuẩn lam dạng sợi (cyanobacterium).
 
 Khảo sát vòng 7 (2026-12-17) không tìm được mô hình giấy phép sạch đạt
 chuẩn cho các loại này (ứng viên nội mô duy nhất bị loại vì hình thái
@@ -27,12 +30,13 @@ import trimesh
 from trimesh.visual.material import PBRMaterial
 
 
-def mat(rgba, roughness=0.55):
+def mat(rgba, roughness=0.55, double=False):
     return PBRMaterial(
         baseColorFactor=[int(c * 255) for c in rgba],
         roughnessFactor=roughness,
         metallicFactor=0.0,
         alphaMode="BLEND" if rgba[3] < 1.0 else "OPAQUE",
+        doubleSided=double,
     )
 
 
@@ -49,6 +53,57 @@ def lathe(profile, sections=72):
     m = trimesh.creation.revolve(pts, sections=sections)
     # revolve quay quanh trục Z trong trimesh -> xoay về trục Y
     m.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+    return m
+
+
+def _align_z(mesh, direction):
+    """Xoay trục +Z của mesh (trục hình trụ/nón trimesh) về `direction`."""
+    d = np.asarray(direction, dtype=float)
+    d = d / np.linalg.norm(d)
+    axis = np.cross([0, 0, 1], d)
+    if np.linalg.norm(axis) < 1e-8:
+        if d[2] < 0:
+            mesh.apply_transform(
+                trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))
+        return mesh
+    angle = math.acos(max(-1.0, min(1.0, d[2])))
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(angle, axis))
+    return mesh
+
+
+def tube(points, radii, sections=12, joint_subdiv=2, joints=True):
+    """Ống dọc đường gấp khúc; `radii` là số hoặc danh sách theo điểm."""
+    pts = [np.asarray(p, dtype=float) for p in points]
+    if np.isscalar(radii):
+        radii = [radii] * len(pts)
+    parts = []
+    for i in range(len(pts) - 1):
+        seg = pts[i + 1] - pts[i]
+        cyl = trimesh.creation.cylinder(
+            radius=(radii[i] + radii[i + 1]) / 2,
+            height=np.linalg.norm(seg), sections=sections)
+        _align_z(cyl, seg)
+        cyl.apply_translation((pts[i] + pts[i + 1]) / 2)
+        parts.append(cyl)
+    for p, r in zip(pts, radii) if joints else []:
+        parts.append(sphere(r, center=tuple(p), subdiv=joint_subdiv))
+    return trimesh.util.concatenate(parts)
+
+
+def cut(mesh, keep):
+    """Giữ các mặt mà tâm mặt thỏa `keep(centroids) -> bool array` (cắt mở)."""
+    centroids = mesh.triangles.mean(axis=1)
+    faces = mesh.faces[keep(centroids)]
+    return trimesh.Trimesh(vertices=mesh.vertices.copy(), faces=faces,
+                           process=False)
+
+
+def ring(major, minor, center, axis=(0, 1, 0), sections=(48, 8)):
+    """Vòng torus với trục lỗ hướng theo `axis` (mặc định torus quanh Z)."""
+    m = trimesh.creation.torus(major_radius=major, minor_radius=minor,
+                               major_sections=sections[0], minor_sections=sections[1])
+    _align_z(m, axis)
+    m.apply_translation(center)
     return m
 
 
@@ -157,6 +212,328 @@ def endothelial():
     return scene
 
 
+def guard_cells():
+    scene = trimesh.Scene()
+    # Tế bào biểu bì lát nền (pavement) phẳng quanh khí khổng làm ngữ cảnh
+    pavement = []
+    rng = np.random.default_rng(20261218)
+    for gx in (-2.85, -0.95, 0.95, 2.85):
+        for gz in (-2.84, -1.42, 0.0, 1.42, 2.84):
+            if abs(gx) < 2.2 and abs(gz) < 3.0:
+                continue  # chừa chỗ cho cặp tế bào bảo vệ
+            jx, jz = rng.uniform(-0.14, 0.14, 2)
+            pavement.append(sphere(
+                1.0, center=(gx + jx, -0.42, gz + jz),
+                scale=(1.02, 0.3, 0.84), subdiv=2))
+    cells = trimesh.util.concatenate(pavement)
+    cells.visual.material = mat((0.3, 0.58, 0.3, 0.92), 0.6)
+    scene.add_geometry(cells, node_name="pavement-cells")
+    # Cặp tế bào bảo vệ hình hạt đậu ôm lỗ khí mở ở giữa (khe dọc trục Z)
+    bodies, chloroplasts, vacuoles, nuclei = [], [], [], []
+    for side in (-1, 1):
+        # Ellipsoid uốn cong: giữa phình ra ngoài, hai đầu chụm lại
+        # ôm lỗ khí hình thấu kính ở giữa
+        cell = sphere(1.0, scale=(0.92, 0.76, 2.9), subdiv=4)
+        v = cell.vertices.copy()
+        v[:, 0] += side * (0.3 + 1.2 * (1 - (v[:, 2] / 2.9) ** 2))
+        cell.vertices = v
+        bodies.append(cell)
+        # Lục lạp: đĩa xanh nằm sát mặt trên trong từng tế bào
+        for t in (0.16, 0.3, 0.44, 0.58, 0.72, 0.86):
+            z = -2.85 + 5.7 * t
+            x = side * (0.3 + 1.2 * (1 - (z / 2.9) ** 2)) + side * 0.2
+            chloroplasts.append(sphere(
+                1.0, center=(x, 0.6, z),
+                scale=(0.38, 0.17, 0.27), subdiv=2))
+        # Không bào lớn trong mờ kéo dài theo thân tế bào
+        vacuoles.append(sphere(
+            1.0, center=(side * 1.5, 0.12, -0.5),
+            scale=(0.5, 0.52, 1.5), subdiv=3))
+        nuclei.append(sphere(0.44, center=(side * 1.32, 0.38, 1.5), subdiv=3))
+    body = trimesh.util.concatenate(bodies)
+    body.visual.material = mat((0.22, 0.62, 0.28, 0.52), 0.5)
+    scene.add_geometry(body, node_name="guard-cells")
+    chloro = trimesh.util.concatenate(chloroplasts)
+    chloro.visual.material = mat((0.08, 0.5, 0.18, 1.0), 0.45)
+    scene.add_geometry(chloro, node_name="chloroplasts")
+    vac = trimesh.util.concatenate(vacuoles)
+    vac.visual.material = mat((0.45, 0.82, 0.9, 0.65), 0.35)
+    scene.add_geometry(vac, node_name="vacuoles")
+    nuc = trimesh.util.concatenate(nuclei)
+    nuc.visual.material = mat((0.42, 0.3, 0.78, 1.0), 0.5)
+    scene.add_geometry(nuc, node_name="nuclei")
+    return scene
+
+
+def pollen_grain():
+    scene = trimesh.Scene()
+    # Hướng nêm cắt mở hướng về phía người xem (+X/+Z, hơi lên)
+    wedge = np.array([1.0, 0.95, 0.4])
+    aperture_dirs = [np.asarray(d, float) / np.linalg.norm(d) for d in
+                     [(-0.55, -0.15, 0.82), (0.05, -0.92, 0.4),
+                      (-0.2, 0.3, -0.95)]]
+    wedge = wedge / np.linalg.norm(wedge)
+
+    def outside_wedge(cos_limit):
+        return lambda c: (c / np.linalg.norm(c, axis=1, keepdims=True)
+                          @ wedge) < cos_limit
+
+    # Vỏ ngoài exine có gai (echinate), cắt nêm để thấy lớp trong
+    shell = cut(sphere(3.15, subdiv=4), outside_wedge(0.62))
+    spikes = []
+    rng = np.random.default_rng(20261218)
+    n = 150
+    for i in range(n):  # phân bố Fibonacci đều trên mặt cầu
+        y = 1 - 2 * (i + 0.5) / n
+        r = math.sqrt(max(0.0, 1 - y * y))
+        theta = i * 2.399963
+        d = np.array([r * math.cos(theta), y, r * math.sin(theta)])
+        if d @ wedge > 0.6 or any(d @ a > 0.9 for a in aperture_dirs):
+            continue
+        cone = trimesh.creation.cone(radius=0.27, height=0.95, sections=8)
+        _align_z(cone, d)  # gốc nón ở gốc toạ độ, đỉnh hướng ra ngoài
+        cone.apply_translation(d * 3.02)
+        spikes.append(cone)
+    exine = trimesh.util.concatenate([shell] + spikes)
+    exine.visual.material = mat((0.85, 0.52, 0.12, 1.0), 0.55, double=True)
+    scene.add_geometry(exine, node_name="exine")
+    # Ba lỗ nảy mầm (aperture) sẫm màu trên vỏ, tránh nêm cắt
+    apertures = []
+    for d in aperture_dirs:
+        d = np.asarray(d, dtype=float)
+        d = d / np.linalg.norm(d)
+        patch = sphere(1.0, scale=(0.8, 0.8, 0.3), subdiv=3)
+        _align_z(patch, d)
+        patch.apply_translation(d * 3.16)
+        apertures.append(patch)
+    ap = trimesh.util.concatenate(apertures)
+    ap.visual.material = mat((0.34, 0.17, 0.05, 1.0), 0.6)
+    scene.add_geometry(ap, node_name="apertures")
+    # Lớp trong intine mỏng, cắt nêm rộng hơn exine
+    intine = cut(sphere(2.82, subdiv=4), outside_wedge(0.45))
+    intine.visual.material = mat((0.98, 0.88, 0.66, 1.0), 0.5, double=True)
+    scene.add_geometry(intine, node_name="intine")
+    # Tế bào sinh dưỡng lớn trong mờ chứa tế bào sinh sản hình thoi
+    vegetative = cut(sphere(2.42, subdiv=4), outside_wedge(0.22))
+    vegetative.visual.material = mat((0.9, 0.58, 0.16, 0.9), 0.5,
+                                     double=True)
+    scene.add_geometry(vegetative, node_name="vegetative-cell")
+    generative = sphere(1.0, center=(0.78, 0.62, 0.32),
+                        scale=(1.05, 0.68, 0.6), subdiv=3)
+    generative.visual.material = mat((0.88, 0.3, 0.15, 1.0), 0.45)
+    scene.add_geometry(generative, node_name="generative-cell")
+    return scene
+
+
+def xylem_vessel():
+    scene = trimesh.Scene()
+    # Ba đoạn mạch (vessel element) xếp chồng, thành rỗng, cắt bỏ 1/4
+    # phía trước (+X/+Z) để thấy lòng mạch và đĩa thủng bên trong
+    segments = []
+    for y0, y1 in [(-4.0, -1.42), (-1.24, 1.24), (1.42, 4.0)]:
+        profile = [(1.92, y0), (1.92, y1), (1.52, y1), (1.52, y0), (1.92, y0)]
+        segments.append(cut(lathe(profile, sections=56),
+                            lambda c: ~((c[:, 0] > 0.05) & (c[:, 2] > 0.05))))
+    vessel = trimesh.util.concatenate(segments)
+    vessel.visual.material = mat((0.78, 0.6, 0.4, 0.92), 0.6, double=True)
+    scene.add_geometry(vessel, node_name="vessel-elements")
+    # Đĩa thủng (perforation plate) ở hai khớp nối: vành + thanh ngang
+    plates = []
+    for y in (-1.33, 1.33):
+        plates.append(cut(
+            lathe([(1.52, y - 0.09), (1.52, y + 0.09), (0.88, y + 0.09),
+                   (0.88, y - 0.09), (1.52, y - 0.09)], sections=64),
+            lambda c: ~((c[:, 0] > 0.05) & (c[:, 2] > 0.05))))
+        for off in (-0.44, 0.0, 0.44):
+            bar = trimesh.creation.box(extents=(1.76, 0.13, 0.16))
+            bar.apply_translation((0, y, off))
+            plates.append(bar)
+    plate = trimesh.util.concatenate(plates)
+    plate.visual.material = mat((0.55, 0.36, 0.18, 1.0), 0.55)
+    scene.add_geometry(plate, node_name="perforation-plate")
+    # Dày hoá lignin dạng xoắn ốc bám mặt trong thành mạch
+    helix = []
+    for i in range(121):
+        t = i / 120
+        ang = t * 5 * 2 * math.pi
+        helix.append((1.5 * math.cos(ang), -3.85 + 7.7 * t,
+                      1.5 * math.sin(ang)))
+    lignin = tube(helix, 0.15, sections=10, joints=False)
+    lignin.visual.material = mat((0.4, 0.19, 0.09, 1.0), 0.5)
+    scene.add_geometry(lignin, node_name="lignin-thickening")
+    # Lỗ thông có viền (bordered pit): vòng nổi + chấm sẫm trên thành ngoài
+    pits = []
+    rng = np.random.default_rng(20261218)
+    for row, y in enumerate(np.linspace(-3.5, 3.5, 8)):
+        for k in range(6):
+            ang = 2 * math.pi * (k + 0.5 * (row % 2)) / 6 + rng.uniform(-0.06, 0.06)
+            d = np.array([math.cos(ang), 0, math.sin(ang)])
+            if d[0] > 0.1 and d[2] > 0.1:
+                continue  # tránh phần tư đã cắt
+            pits.append(ring(0.21, 0.07, tuple(d * 1.93 + [0, y, 0]),
+                             axis=tuple(d), sections=(28, 7)))
+            dot = sphere(1.0, scale=(0.11, 0.11, 0.06), subdiv=2)
+            _align_z(dot, d)
+            dot.apply_translation(d * 1.94 + [0, y, 0])
+            pits.append(dot)
+    pit_mesh = trimesh.util.concatenate(pits)
+    pit_mesh.visual.material = mat((0.36, 0.2, 0.1, 1.0), 0.55)
+    scene.add_geometry(pit_mesh, node_name="bordered-pits")
+    return scene
+
+
+def root_hair_cell():
+    scene = trimesh.Scene()
+    # Thân tế bào biểu bì rễ (khối bên trái), trong mờ thấy bào quan
+    body = sphere(1.0, center=(-2.35, 0, 0), scale=(1.55, 2.05, 1.55),
+                  subdiv=4)
+    body.visual.material = mat((0.25, 0.65, 0.32, 0.45), 0.55)
+    scene.add_geometry(body, node_name="cell-body")
+    # Lông hút: ống dài cong nhẹ vươn sang phải, đầu tròn
+    hair_pts = [(-1.1, 0.25, 0), (0.2, 0.42, 0), (1.6, 0.62, 0),
+                (2.8, 0.85, 0), (3.62, 1.05, 0)]
+    hair = trimesh.util.concatenate([
+        tube(hair_pts, [0.58, 0.5, 0.44, 0.4, 0.36], sections=16,
+             joints=False),
+        sphere(0.36, center=hair_pts[-1], subdiv=3),
+        sphere(0.58, center=hair_pts[0], subdiv=3),
+    ])
+    hair.visual.material = mat((0.42, 0.78, 0.42, 0.42), 0.5)
+    scene.add_geometry(hair, node_name="root-hair")
+    # Không bào trung tâm lớn, kéo dài vào tận lông hút
+    vac_parts = [sphere(1.0, center=(-2.45, -0.15, 0),
+                        scale=(1.05, 1.6, 1.05), subdiv=3),
+                 tube([(-1.4, 0.28, 0), (0.2, 0.42, 0), (1.6, 0.62, 0),
+                       (2.75, 0.84, 0)],
+                      [0.36, 0.3, 0.26, 0.2], sections=12, joints=False)]
+    vacuole = trimesh.util.concatenate(vac_parts)
+    vacuole.visual.material = mat((0.35, 0.75, 0.88, 0.55), 0.35)
+    scene.add_geometry(vacuole, node_name="vacuole")
+    # Nhân nằm trong lông hút (di chuyển theo đầu lông khi mọc)
+    nucleus = sphere(0.46, center=(2.35, 0.78, 0), subdiv=3)
+    nucleus.visual.material = mat((0.42, 0.3, 0.78, 1.0), 0.5)
+    scene.add_geometry(nucleus, node_name="nucleus")
+    # Ti thể: bầu dục nhỏ màu cam rải ở thân và dọc lông hút
+    rng = np.random.default_rng(20261218)
+    mitos = []
+    for _ in range(10):
+        mitos.append(sphere(
+            1.0, center=(-2.35 + rng.uniform(-1.0, 1.0),
+                         rng.uniform(-1.7, 1.7), rng.uniform(-0.9, 0.9)),
+            scale=(0.3, 0.17, 0.17), subdiv=2))
+    for x in (-0.2, 0.9, 1.9, 3.05):
+        y = 0.42 + 0.17 * x
+        mitos.append(sphere(1.0, center=(x, y + 0.18, 0.12),
+                            scale=(0.27, 0.15, 0.15), subdiv=2))
+    mito = trimesh.util.concatenate(mitos)
+    mito.visual.material = mat((0.85, 0.3, 0.02, 1.0), 0.45)
+    scene.add_geometry(mito, node_name="mitochondria")
+    return scene
+
+
+def chlamydomonas():
+    scene = trimesh.Scene()
+    # Thân hình trứng trong mờ, cực trước (có roi) ở trên
+    body = sphere(1.0, center=(0, -0.72, 0), scale=(2.0, 2.82, 2.0),
+                  subdiv=4)
+    body.visual.material = mat((0.42, 0.78, 0.48, 0.28), 0.45)
+    scene.add_geometry(body, node_name="cell-body")
+    # Hai roi cong vươn lên từ cực trước
+    flagella = []
+    for side in (-1, 1):
+        pts = []
+        for i in range(13):  # đường cong Bézier bậc hai cho roi mượt
+            t = i / 12
+            x = ((1 - t) ** 2 * 0.34 + 2 * (1 - t) * t * 0.7
+                 + t ** 2 * 2.45)
+            y = ((1 - t) ** 2 * 1.95 + 2 * (1 - t) * t * 3.9
+                 + t ** 2 * 4.22)
+            pts.append((side * x, y, 0.1 * t))
+        flagella.append(tube(pts, [0.1 - 0.045 * i / 12 for i in range(13)],
+                             sections=8, joints=False))
+    flag = trimesh.util.concatenate(flagella)
+    flag.visual.material = mat((0.1, 0.45, 0.42, 1.0), 0.5)
+    scene.add_geometry(flag, node_name="flagella")
+    # Lục lạp hình chén ôm nửa dưới tế bào, miệng chén mở lên trên
+    cup = sphere(1.0, center=(0, -1.15, 0), scale=(1.68, 2.05, 1.68),
+                 subdiv=4)
+    cup = cut(cup, lambda c: (c[:, 1] < 0.55)
+              & ~((c[:, 2] > 0.8) & (c[:, 1] < -0.9)))
+    cup.visual.material = mat((0.09, 0.52, 0.19, 0.95), 0.5, double=True)
+    scene.add_geometry(cup, node_name="chloroplast")
+    # Hạch tạo bột (pyrenoid) ở đáy chén lục lạp
+    pyrenoid = sphere(0.64, center=(0, -2.05, 0), subdiv=3)
+    pyrenoid.visual.material = mat((0.82, 0.92, 0.6, 1.0), 0.45)
+    scene.add_geometry(pyrenoid, node_name="pyrenoid")
+    # Nhân ở giữa, phía trên miệng chén
+    nucleus = sphere(0.64, center=(0, 0.72, 0), subdiv=3)
+    nucleus.visual.material = mat((0.42, 0.3, 0.78, 1.0), 0.5)
+    scene.add_geometry(nucleus, node_name="nucleus")
+    # Điểm mắt (eyespot) cam đỏ áp sát thành bên
+    eyespot = sphere(1.0, scale=(0.42, 0.28, 0.14), subdiv=3)
+    _align_z(eyespot, (0.78, 0.25, 0.58))
+    eyespot.apply_translation((1.58, 0.42, 0.92))
+    eyespot.visual.material = mat((0.96, 0.45, 0.08, 1.0), 0.4)
+    scene.add_geometry(eyespot, node_name="eyespot")
+    return scene
+
+
+def cyanobacterium():
+    scene = trimesh.Scene()
+    # Sợi 8 tế bào hình hạt chuỗi; 2 tế bào đầu cắt mở mặt trước
+    centers = [-2.87 + 0.82 * i for i in range(8)]
+    cells = []
+    for i, x in enumerate(centers):
+        if i == 6:
+            continue  # dị bào riêng ở dưới
+        cell = sphere(0.88, center=(x, 0, 0), scale=(0.56, 1.0, 1.0),
+                      subdiv=3)
+        if i in (0, 1):
+            cell = cut(cell, lambda c: c[:, 2] < 0.18)
+        cells.append(cell)
+    filament = trimesh.util.concatenate(cells)
+    filament.visual.material = mat((0.07, 0.57, 0.49, 0.45), 0.5,
+                                   double=True)
+    scene.add_geometry(filament, node_name="filament-cells")
+    # Dị bào (heterocyst): tế bào lớn hơn, nhạt màu, thành dày (vòng viền)
+    hetero = trimesh.util.concatenate([
+        sphere(1.02, center=(centers[6], 0, 0), scale=(0.62, 1.0, 1.0),
+               subdiv=3),
+        ring(1.0, 0.09, (centers[6], 0, 0), axis=(1, 0, 0)),
+    ])
+    hetero.visual.material = mat((0.88, 0.9, 0.62, 0.95), 0.55)
+    scene.add_geometry(hetero, node_name="heterocyst")
+    # Bao nhầy (sheath) trong mờ bọc quanh cả sợi
+    sheath = sphere(1.0, scale=(4.0, 1.12, 1.12), subdiv=3)
+    sheath.visual.material = mat((0.65, 0.88, 0.82, 0.25), 0.4)
+    scene.add_geometry(sheath, node_name="sheath")
+    # Màng thylakoid: vòng xếp chồng trong 2 tế bào cắt mở
+    rings = []
+    for i in (0, 1):
+        for dx in (-0.24, -0.08, 0.08, 0.24):
+            rings.append(ring(0.42, 0.1, (centers[i] + dx, 0, -0.18),
+                              axis=(1, 0, 0)))
+    thylakoids = trimesh.util.concatenate(rings)
+    thylakoids.visual.material = mat((0.06, 0.48, 0.3, 1.0), 0.5)
+    scene.add_geometry(thylakoids, node_name="thylakoids")
+    # Vùng nhân (nucleoid): cụm sợi ADN khuếch tán, KHÔNG phải cầu đặc —
+    # nhiều hạt nhỏ bất định hình trong 2 tế bào giữa sợi
+    rng = np.random.default_rng(20261218)
+    blobs = []
+    for i in (3, 4):
+        for _ in range(22):
+            blobs.append(sphere(
+                rng.uniform(0.12, 0.23),
+                center=(centers[i] + rng.uniform(-0.22, 0.22),
+                        rng.uniform(-0.42, 0.42),
+                        rng.uniform(-0.42, 0.42)),
+                subdiv=1))
+    nucleoid = trimesh.util.concatenate(blobs)
+    nucleoid.visual.material = mat((0.5, 0.34, 0.92, 0.95), 0.6)
+    scene.add_geometry(nucleoid, node_name="nucleoid")
+    return scene
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/models"
     os.makedirs(out, exist_ok=True)
@@ -164,6 +541,12 @@ def main():
         ("adipocyte", adipocyte()),
         ("goblet-cell", goblet()),
         ("endothelial-cell", endothelial()),
+        ("guard-cells", guard_cells()),
+        ("pollen-grain", pollen_grain()),
+        ("xylem-vessel", xylem_vessel()),
+        ("root-hair-cell", root_hair_cell()),
+        ("chlamydomonas", chlamydomonas()),
+        ("cyanobacterium", cyanobacterium()),
     ]:
         path = os.path.join(out, f"{name}.glb")
         scene.export(path)

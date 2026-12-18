@@ -66,6 +66,13 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   adipocyte: "models/adipocyte.4e3925c5a0.glb",
   "goblet-cell": "models/goblet-cell.dd89dc6711.glb",
   "endothelial-cell": "models/endothelial-cell.5bbb8f4af8.glb",
+  // Mô hình sơ đồ thực vật tự dựng 2026-12-18.
+  "guard-cells": "models/guard-cells.e4bd61ab0f.glb",
+  "pollen-grain": "models/pollen-grain.19f203ec37.glb",
+  "xylem-vessel": "models/xylem-vessel.77f544300f.glb",
+  "root-hair-cell": "models/root-hair-cell.a45f5ff2b5.glb",
+  chlamydomonas: "models/chlamydomonas.3554488c12.glb",
+  cyanobacterium: "models/cyanobacterium.410e50c76c.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */

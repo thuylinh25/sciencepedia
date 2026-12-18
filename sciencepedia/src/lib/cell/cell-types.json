@@ -3091,6 +3091,696 @@
         "en": "Inner lining of the heart, arteries, capillaries and veins.",
         "vi": "Lớp lót trong của tim, động mạch, mao mạch và tĩnh mạch."
       }
+    },
+    {
+      "accent": "#65a30d",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tế bào khí khổng — Schematic guard cells and stomata",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/guard-cells"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "A stoma opens when the two guard cells take up potassium ions and water follows: swollen with turgor, the kidney-shaped cells bow apart and a pore appears between them. Lose the water and they slump together, closing the pore.",
+            "vi": "Khí khổng mở khi hai tế bào khí khổng hút ion kali và nước đi theo vào: căng trương, hai tế bào hình hạt đậu cong ra xa nhau và một lỗ mở xuất hiện ở giữa. Mất nước, chúng xẹp lại áp vào nhau và lỗ đóng lại."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 8 (Photosynthesis)",
+          "text": {
+            "en": "Every open stoma is a trade-off: carbon dioxide for photosynthesis drifts in, but water vapour escapes through the same pore. Most of the water a plant loses leaves this way, so stomata close in drought even though that slows photosynthesis.",
+            "vi": "Mỗi khí khổng mở là một sự đánh đổi: khí carbon dioxide cho quang hợp đi vào, nhưng hơi nước cũng thoát ra qua chính lỗ đó. Phần lớn nước cây mất đi theo đường này, nên khi khô hạn khí khổng đóng lại dù điều đó làm quang hợp chậm đi."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "Guard cells are unusual in the leaf skin: unlike their pavement-cell neighbours, they contain chloroplasts, and they respond to light, carbon dioxide levels and drought signals from the roots to set the pore width.",
+            "vi": "Tế bào khí khổng khác lạ trong lớp biểu bì lá: không như các tế bào biểu bì kề bên, chúng chứa lục lạp, và chúng đáp ứng với ánh sáng, nồng độ carbon dioxide cùng tín hiệu khô hạn từ rễ để chỉnh độ mở của lỗ."
+          }
+        }
+      ],
+      "id": "guard-cells",
+      "model": "models/guard-cells.e4bd61ab0f.glb",
+      "name": {
+        "en": "Guard Cells & Stomata",
+        "vi": "Tế bào khí khổng"
+      },
+      "parts": [
+        {
+          "id": "guard-cells",
+          "name": {
+            "en": "Guard cell pair",
+            "vi": "Cặp tế bào khí khổng"
+          },
+          "note": {
+            "en": "Two kidney-shaped cells facing each other across the pore. Their inner walls, next to the pore, are thick and stiff while the outer walls are thin — so when they swell, they bow outward and the pore opens.",
+            "vi": "Hai tế bào hình hạt đậu đối diện nhau qua lỗ khí khổng. Thành trong, sát lỗ, dày và cứng trong khi thành ngoài mỏng — nên khi trương nước, chúng cong ra ngoài và lỗ mở ra."
+          }
+        },
+        {
+          "id": "chloroplasts",
+          "name": {
+            "en": "Chloroplasts",
+            "vi": "Lục lạp"
+          },
+          "note": {
+            "en": "Green chloroplasts inside each guard cell — rare in the leaf skin, where neighbouring cells have none. They help the guard cells sense light and power the ion pumping that opens the pore.",
+            "vi": "Các lục lạp xanh trong mỗi tế bào khí khổng — điều hiếm ở biểu bì lá, nơi các tế bào kề bên không có lục lạp. Chúng giúp tế bào khí khổng cảm nhận ánh sáng và cấp năng lượng cho việc bơm ion để mở lỗ."
+          }
+        },
+        {
+          "id": "vacuoles",
+          "name": {
+            "en": "Vacuoles",
+            "vi": "Không bào"
+          },
+          "note": {
+            "en": "The water-filled sacs whose filling and emptying drive the whole mechanism: full vacuoles make the cells turgid and open the pore, emptied ones let it close.",
+            "vi": "Các túi chứa nước mà việc đầy hay vơi của chúng điều khiển toàn bộ cơ chế: không bào đầy làm tế bào căng trương và mở lỗ, không bào vơi để lỗ đóng lại."
+          }
+        },
+        {
+          "id": "nuclei",
+          "name": {
+            "en": "Nuclei",
+            "vi": "Nhân tế bào"
+          },
+          "note": {
+            "en": "One nucleus in each guard cell, running its responses to light, carbon dioxide and drought signals.",
+            "vi": "Mỗi tế bào khí khổng có một nhân, điều khiển các phản ứng của nó với ánh sáng, carbon dioxide và tín hiệu khô hạn."
+          }
+        },
+        {
+          "id": "pavement-cells",
+          "name": {
+            "en": "Pavement cells",
+            "vi": "Tế bào biểu bì"
+          },
+          "note": {
+            "en": "The jigsaw-shaped skin cells surrounding the stoma, shown for context. They have no chloroplasts and do not change shape — only the guard pair moves.",
+            "vi": "Các tế bào biểu bì hình mảnh ghép bao quanh khí khổng, vẽ để thấy bối cảnh. Chúng không có lục lạp và không đổi hình dạng — chỉ cặp tế bào khí khổng mới cử động."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — the kidney-shaped guard pair, chloroplasts, vacuoles and nuclei, with pavement cells for context. A typical two-lipped stoma of a broad-leaved plant is shown; grasses use a different dumbbell shape.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — cặp tế bào hình hạt đậu, lục lạp, không bào và nhân, cùng tế bào biểu bì làm bối cảnh. Mô hình vẽ khí khổng hai môi điển hình của cây lá rộng; cây họ lúa dùng dạng quả tạ khác hẳn."
+      },
+      "role": {
+        "en": "Opens and closes the leaf's pores, letting carbon dioxide in for photosynthesis while limiting water loss.",
+        "vi": "Mở và đóng các lỗ trên lá, cho carbon dioxide vào để quang hợp đồng thời hạn chế mất nước."
+      },
+      "size": {
+        "en": "The pair is ~20–50 µm long",
+        "vi": "Cặp tế bào dài ~20–50 µm"
+      },
+      "tagline": {
+        "en": "Two cells that work as the leaf's adjustable doorway",
+        "vi": "Hai tế bào làm cánh cửa chỉnh được của chiếc lá"
+      },
+      "where": {
+        "en": "In the leaf skin (epidermis), mostly on the underside of broad leaves.",
+        "vi": "Trong biểu bì lá, chủ yếu ở mặt dưới của lá rộng."
+      }
+    },
+    {
+      "accent": "#ca8a04",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ hạt phấn — Schematic pollen grain",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/pollen-grain"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 32 (Plant Reproduction)",
+          "text": {
+            "en": "A pollen grain is not a single cell but the plant's tiny male gametophyte: a vegetative (tube) cell and a generative cell packaged inside a tough double wall, built to travel by wind or on an insect.",
+            "vi": "Hạt phấn không phải một tế bào đơn lẻ mà là thể giao tử đực tí hon của cây: một tế bào sinh dưỡng (tế bào ống phấn) và một tế bào sinh sản đóng gói trong lớp vỏ kép bền chắc, sinh ra để đi theo gió hoặc bám trên côn trùng."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 32 (Plant Reproduction)",
+          "text": {
+            "en": "The outer wall, the exine, is made of sporopollenin — one of the most decay-resistant materials in biology. That is why pollen survives in sediments for thousands of years and lets scientists read past climates from lake mud.",
+            "vi": "Vỏ ngoài, gọi là exine, làm từ sporopollenin — một trong những chất khó phân huỷ nhất trong sinh học. Vì thế hạt phấn tồn tại trong trầm tích hàng nghìn năm, giúp các nhà khoa học đọc khí hậu quá khứ từ bùn đáy hồ."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 32 (Plant Reproduction)",
+          "text": {
+            "en": "On a receptive stigma the grain germinates: the vegetative cell grows a pollen tube down through the style, and the generative cell divides into two sperm cells — one fertilises the egg, the other joins the central cell to form the endosperm that feeds the seed.",
+            "vi": "Trên đầu nhuỵ sẵn sàng, hạt phấn nảy mầm: tế bào sinh dưỡng mọc ống phấn xuyên xuống vòi nhuỵ, còn tế bào sinh sản phân chia thành hai tinh tử — một thụ tinh với trứng, một kết hợp với tế bào trung tâm tạo nội nhũ nuôi hạt."
+          }
+        }
+      ],
+      "id": "pollen-grain",
+      "model": "models/pollen-grain.19f203ec37.glb",
+      "name": {
+        "en": "Pollen Grain",
+        "vi": "Hạt phấn"
+      },
+      "parts": [
+        {
+          "id": "exine",
+          "name": {
+            "en": "Exine (spiky outer wall)",
+            "vi": "Exine (vỏ ngoài có gai)"
+          },
+          "note": {
+            "en": "The hard outer wall of sporopollenin, here drawn with spikes (echinate). The sculpture varies enormously between plant groups and helps grains stick to pollinators — and helps scientists tell pollen types apart.",
+            "vi": "Lớp vỏ ngoài cứng bằng sporopollenin, ở đây vẽ có gai. Hoa văn trên vỏ khác nhau rất nhiều giữa các nhóm cây, giúp hạt bám vào côn trùng thụ phấn — và giúp các nhà khoa học phân biệt các dạng hạt phấn."
+          }
+        },
+        {
+          "id": "apertures",
+          "name": {
+            "en": "Apertures (three furrows)",
+            "vi": "Khẩu độ (ba rãnh)"
+          },
+          "note": {
+            "en": "Three thinner furrows in the wall, each with a pore — the tricolporate pattern common in many broad-leaved plants. The pollen tube emerges through one of these weak spots, and the furrows let the grain fold as it dries.",
+            "vi": "Ba rãnh mỏng hơn trên vỏ, mỗi rãnh có một lỗ — dạng ba rãnh-lỗ phổ biến ở nhiều cây lá rộng. Ống phấn chui ra qua một trong những điểm yếu này, và các rãnh giúp hạt gấp lại khi khô."
+          }
+        },
+        {
+          "id": "intine",
+          "name": {
+            "en": "Intine (inner wall)",
+            "vi": "Intine (vỏ trong)"
+          },
+          "note": {
+            "en": "The softer inner wall of cellulose and pectin under the exine. When the grain germinates, this layer pushes out through an aperture to become the wall of the pollen tube.",
+            "vi": "Lớp vỏ trong mềm hơn bằng cellulose và pectin nằm dưới exine. Khi hạt nảy mầm, lớp này đội ra qua một khẩu độ để trở thành thành của ống phấn."
+          }
+        },
+        {
+          "id": "vegetative-cell",
+          "name": {
+            "en": "Vegetative (tube) cell",
+            "vi": "Tế bào sinh dưỡng (ống phấn)"
+          },
+          "note": {
+            "en": "The larger cell filling most of the grain. It carries the reserves for the journey and, on the stigma, grows the tube that delivers the sperm cells to the ovule.",
+            "vi": "Tế bào lớn hơn chiếm phần lớn hạt phấn. Nó mang chất dự trữ cho chuyến đi và, khi tới đầu nhuỵ, mọc ống phấn đưa các tinh tử tới noãn."
+          }
+        },
+        {
+          "id": "generative-cell",
+          "name": {
+            "en": "Generative cell",
+            "vi": "Tế bào sinh sản"
+          },
+          "note": {
+            "en": "A smaller cell floating inside the vegetative cell. It divides to form the two sperm cells needed for the flowering plants' double fertilisation.",
+            "vi": "Một tế bào nhỏ hơn nằm lơ lửng bên trong tế bào sinh dưỡng. Nó phân chia tạo hai tinh tử cần cho quá trình thụ tinh kép của cây có hoa."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real grain: shape, colours and proportions are simplified so the structure reads clearly — spiky exine, three apertures, intine and the two cells inside. It shows a generic spiky three-furrowed (echinate tricolporate) type, not any particular species; real pollen ranges from smooth spheres to elaborate sculptures.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải hạt phấn thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — exine có gai, ba khẩu độ, intine và hai tế bào bên trong. Mô hình vẽ dạng chung có gai ba rãnh, không phải loài cụ thể nào; hạt phấn thật trải từ hình cầu nhẵn tới hoa văn cầu kỳ."
+      },
+      "role": {
+        "en": "Carries the male cells of a flowering plant to the stigma, then grows a tube to deliver them to the ovule.",
+        "vi": "Mang các tế bào đực của cây có hoa tới đầu nhuỵ, rồi mọc ống phấn đưa chúng tới noãn."
+      },
+      "size": {
+        "en": "~25–50 µm across (varies widely by plant group)",
+        "vi": "Đường kính ~25–50 µm (thay đổi nhiều tuỳ nhóm cây)"
+      },
+      "tagline": {
+        "en": "A spiky armoured capsule carrying the plant's male cells",
+        "vi": "Viên nang bọc giáp gai chở các tế bào đực của cây"
+      },
+      "where": {
+        "en": "Made in the anthers of flowers; travels by wind or pollinators to the stigma.",
+        "vi": "Sinh ra trong bao phấn của hoa; theo gió hoặc côn trùng thụ phấn tới đầu nhuỵ."
+      }
+    },
+    {
+      "accent": "#b45309",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ mạch gỗ — Schematic xylem vessel",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/xylem-vessel"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "A xylem vessel is a pipeline of dead cells: vessel elements die at maturity, lose their contents and stack end to end, leaving a hollow tube. The wood of a tree trunk is mostly these empty, lignin-stiffened pipes.",
+            "vi": "Mạch gỗ là một đường ống gồm các tế bào đã chết: các yếu tố mạch chết khi trưởng thành, mất hết chất bên trong và xếp chồng đầu nối đầu, để lại một ống rỗng. Gỗ của thân cây chủ yếu là những ống rỗng cứng nhờ lignin này."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "Water climbs these pipes without any pump: evaporation from the leaves pulls on continuous columns of water held together by cohesion between water molecules — the transpiration pull that can lift water to the top of the tallest trees.",
+            "vi": "Nước leo lên các ống này mà không cần máy bơm: sự thoát hơi nước ở lá kéo các cột nước liên tục được giữ với nhau nhờ lực cố kết giữa các phân tử nước — sức kéo thoát hơi nước có thể đưa nước lên ngọn những cây cao nhất."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "Lignin in the walls does two jobs at once: it waterproofs the pipe and braces it against collapsing under the suction of the water column, which is also why wood is strong enough to build with.",
+            "vi": "Lignin trong thành mạch làm hai việc cùng lúc: chống thấm cho ống và chống đỡ để ống không bị bẹp dưới sức hút của cột nước — cũng là lý do gỗ đủ cứng để làm vật liệu xây dựng."
+          }
+        }
+      ],
+      "id": "xylem-vessel",
+      "model": "models/xylem-vessel.77f544300f.glb",
+      "name": {
+        "en": "Xylem Vessel",
+        "vi": "Mạch gỗ"
+      },
+      "parts": [
+        {
+          "id": "vessel-elements",
+          "name": {
+            "en": "Vessel elements (dead, hollow)",
+            "vi": "Yếu tố mạch (đã chết, rỗng)"
+          },
+          "note": {
+            "en": "Short, wide cells stacked end to end. Each one is dead and empty — no nucleus, no cytoplasm — so water flows through the open bore with little resistance.",
+            "vi": "Các tế bào ngắn và rộng xếp chồng đầu nối đầu. Mỗi tế bào đã chết và rỗng — không nhân, không bào tương — nên nước chảy qua lòng ống trống với rất ít lực cản."
+          }
+        },
+        {
+          "id": "perforation-plate",
+          "name": {
+            "en": "Perforation plate",
+            "vi": "Đĩa thủng (vách ngăn đầu ống)"
+          },
+          "note": {
+            "en": "The end wall between two elements, pierced by one large opening or several holes. It is all that remains of the wall where the two cells once met, and water passes straight through it.",
+            "vi": "Vách ngăn ở đầu giữa hai yếu tố mạch, có một lỗ lớn hoặc nhiều lỗ thủng. Đó là phần còn lại của vách nơi hai tế bào từng gặp nhau, và nước đi thẳng qua nó."
+          }
+        },
+        {
+          "id": "lignin-thickening",
+          "name": {
+            "en": "Lignified wall thickening",
+            "vi": "Thành dày hoá gỗ (lignin)"
+          },
+          "note": {
+            "en": "Extra wall material stiffened with lignin, laid down in rings, spirals or a pitted sheet. It keeps the pipe from collapsing under suction and gives wood its strength.",
+            "vi": "Phần thành tăng dày cứng nhờ lignin, xếp thành vòng, xoắn ốc hoặc tấm có lỗ. Nó giữ ống không bị bẹp dưới sức hút và tạo độ cứng cho gỗ."
+          }
+        },
+        {
+          "id": "bordered-pits",
+          "name": {
+            "en": "Bordered pits",
+            "vi": "Lỗ viền (hố có viền)"
+          },
+          "note": {
+            "en": "Paired thin spots in the side walls where water can slip sideways into a neighbouring vessel — a detour that keeps the supply flowing if one pipe blocks with an air bubble.",
+            "vi": "Các điểm mỏng đối xứng trên thành bên, nơi nước có thể lách sang mạch kề bên — đường vòng giúp dòng nước không bị ngắt khi một ống tắc vì bọt khí."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real vessel: shape, colours and proportions are simplified so the structure reads clearly — stacked hollow elements, a perforation plate, lignified thickening and bordered pits. Only a short stretch of vessel is shown; in a plant the pipe can run for metres.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải mạch gỗ thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — các yếu tố rỗng xếp chồng, đĩa thủng, thành dày hoá gỗ và lỗ viền. Mô hình chỉ hiện một đoạn mạch ngắn; trong cây, ống có thể dài hàng mét."
+      },
+      "role": {
+        "en": "Carries water and dissolved minerals from the roots up to the leaves, and helps support the plant.",
+        "vi": "Đưa nước và muối khoáng hoà tan từ rễ lên lá, đồng thời giúp nâng đỡ cây."
+      },
+      "size": {
+        "en": "Elements ~20–100 µm wide; the vessel can run for metres",
+        "vi": "Yếu tố mạch rộng ~20–100 µm; cả mạch có thể dài hàng mét"
+      },
+      "tagline": {
+        "en": "A pipeline built from dead, hollow cells",
+        "vi": "Đường ống dựng từ những tế bào chết rỗng ruột"
+      },
+      "where": {
+        "en": "In the xylem of roots, stems and leaf veins — the wood of trees.",
+        "vi": "Trong mạch gỗ của rễ, thân và gân lá — chính là gỗ của cây."
+      }
+    },
+    {
+      "accent": "#84cc16",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ lông hút rễ — Schematic root hair cell",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/root-hair-cell"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "Root hairs are extensions of single epidermal cells, and together they multiply the root's absorbing surface many times over — a seedling can carry thousands of them in the zone just behind each root tip.",
+            "vi": "Lông hút là phần kéo dài của từng tế bào biểu bì rễ, và cộng lại chúng nhân diện tích hấp thu của rễ lên nhiều lần — một cây con có thể mang hàng nghìn lông hút ở vùng ngay sau mỗi chóp rễ."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 31 (Soil and Plant Nutrition)",
+          "text": {
+            "en": "Water enters root hairs by osmosis, while mineral ions such as nitrate and potassium are often pumped in against their gradient — active work that needs energy, which is why these underground cells are rich in mitochondria.",
+            "vi": "Nước vào lông hút nhờ thẩm thấu, còn các ion khoáng như nitrat và kali thường được bơm vào ngược chiều nồng độ — việc chủ động cần năng lượng, nên các tế bào dưới đất này giàu ti thể."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 30 (Plant Form and Physiology)",
+          "text": {
+            "en": "Root hairs are short-lived: they form behind the growing tip, work for a few days, then die as that part of the root matures — the root constantly grows new hairs further along to replace them.",
+            "vi": "Lông hút sống rất ngắn: chúng hình thành sau chóp rễ đang lớn, làm việc vài ngày rồi chết khi đoạn rễ đó trưởng thành — rễ liên tục mọc lông hút mới ở phía trước để thay thế."
+          }
+        }
+      ],
+      "id": "root-hair-cell",
+      "model": "models/root-hair-cell.a45f5ff2b5.glb",
+      "name": {
+        "en": "Root Hair Cell",
+        "vi": "Lông hút rễ"
+      },
+      "parts": [
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The epidermal cell sitting in the root surface, drawn translucent so the inside shows. It has a cell wall and membrane like other plant cells — but no chloroplasts, because it lives in the dark underground.",
+            "vi": "Tế bào biểu bì nằm trên bề mặt rễ, vẽ trong mờ để thấy bên trong. Nó có thành và màng như tế bào thực vật khác — nhưng không có lục lạp, vì nó sống trong bóng tối dưới đất."
+          }
+        },
+        {
+          "id": "root-hair",
+          "name": {
+            "en": "Root hair",
+            "vi": "Lông hút"
+          },
+          "note": {
+            "en": "A long, thin tube of the same cell reaching between soil particles. Its huge surface compared with its volume is what makes absorption fast — the hair is the working end of the cell.",
+            "vi": "Ống dài mảnh của chính tế bào đó vươn vào giữa các hạt đất. Bề mặt rất lớn so với thể tích giúp hấp thu nhanh — lông hút là đầu làm việc của tế bào."
+          }
+        },
+        {
+          "id": "vacuole",
+          "name": {
+            "en": "Vacuole",
+            "vi": "Không bào"
+          },
+          "note": {
+            "en": "The large sap-filled vacuole extends from the cell body into the hair, keeping the cell turgid and pressing the living cytoplasm into a thin layer against the wall, close to the soil water.",
+            "vi": "Không bào lớn chứa dịch vươn từ thân tế bào vào tận lông hút, giữ tế bào căng trương và ép bào tương sống thành lớp mỏng sát thành, gần với nước trong đất."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân tế bào"
+          },
+          "note": {
+            "en": "The nucleus, often found near the base of the hair, directs the making of the membrane pumps that take up mineral ions.",
+            "vi": "Nhân tế bào, thường nằm gần gốc lông hút, điều khiển việc chế tạo các bơm trên màng để hút ion khoáng."
+          }
+        },
+        {
+          "id": "mitochondria",
+          "name": {
+            "en": "Mitochondria",
+            "vi": "Ti thể"
+          },
+          "note": {
+            "en": "Plentiful mitochondria release energy from sugars sent down from the leaves — the power supply for pumping minerals in against their gradient.",
+            "vi": "Nhiều ti thể giải phóng năng lượng từ đường gửi xuống từ lá — nguồn điện cho việc bơm muối khoáng vào ngược chiều nồng độ."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — the cell body in the root surface, the long hair, vacuole, nucleus and mitochondria. Note what is absent: no chloroplast, because this cell never sees light.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — thân tế bào trên bề mặt rễ, lông hút dài, không bào, nhân và ti thể. Hãy để ý điều vắng mặt: không có lục lạp, vì tế bào này không bao giờ thấy ánh sáng."
+      },
+      "role": {
+        "en": "Absorbs water and mineral ions from the soil through its long, thin hair.",
+        "vi": "Hấp thu nước và ion khoáng từ đất qua lông hút dài mảnh."
+      },
+      "size": {
+        "en": "Hair up to ~0.1–1 mm long, ~10 µm wide",
+        "vi": "Lông hút dài tới ~0,1–1 mm, rộng ~10 µm"
+      },
+      "tagline": {
+        "en": "One cell stretched into a drinking straw",
+        "vi": "Một tế bào vươn dài thành ống hút nước"
+      },
+      "where": {
+        "en": "On young roots, in the hair zone just behind each root tip.",
+        "vi": "Trên rễ non, ở vùng lông hút ngay sau mỗi chóp rễ."
+      }
+    },
+    {
+      "accent": "#059669",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ tảo lục Chlamydomonas — Schematic Chlamydomonas",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/chlamydomonas"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 28 (Protists)",
+          "text": {
+            "en": "Chlamydomonas is a single-celled green alga that swims with two flagella. It is a favourite laboratory model organism — easy to grow, and its flagella share their basic machinery with the cilia in our own airways.",
+            "vi": "Chlamydomonas là tảo lục đơn bào bơi bằng hai roi. Nó là sinh vật mô hình được ưa chuộng trong phòng thí nghiệm — dễ nuôi, và roi của nó dùng chung bộ máy cơ bản với lông chuyển trong đường thở của chúng ta."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 28 (Protists)",
+          "text": {
+            "en": "The orange-red eyespot is not an eye and forms no image: it shades a light sensor so the cell can tell which way the light lies, then steer its flagella to swim toward brightness for photosynthesis.",
+            "vi": "Điểm mắt màu đỏ cam không phải con mắt và không tạo hình ảnh: nó che bóng cho một cảm biến ánh sáng để tế bào biết sáng ở hướng nào, rồi lái hai roi bơi về phía sáng để quang hợp."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 8 (Photosynthesis)",
+          "text": {
+            "en": "One huge cup-shaped chloroplast fills much of the cell, with a dense pyrenoid at its base where carbon dioxide is concentrated for the enzyme that fixes it into sugar — a trick that lets the alga photosynthesise efficiently even in dilute CO2.",
+            "vi": "Một lục lạp khổng lồ hình chén chiếm phần lớn tế bào, với thể pyrenoid đặc ở đáy nơi carbon dioxide được tập trung cho enzyme cố định nó thành đường — mẹo giúp tảo quang hợp hiệu quả ngay cả khi CO2 loãng."
+          }
+        }
+      ],
+      "id": "chlamydomonas",
+      "model": "models/chlamydomonas.3554488c12.glb",
+      "name": {
+        "en": "Chlamydomonas",
+        "vi": "Tảo lục Chlamydomonas"
+      },
+      "parts": [
+        {
+          "id": "cell-body",
+          "name": {
+            "en": "Cell body",
+            "vi": "Thân tế bào"
+          },
+          "note": {
+            "en": "The egg-shaped cell, drawn translucent so the inside shows. A cell wall wraps it, and the whole organism is this one cell — it feeds, swims and reproduces alone.",
+            "vi": "Tế bào hình trứng, vẽ trong mờ để thấy bên trong. Thành tế bào bao quanh nó, và toàn bộ sinh vật chỉ là một tế bào này — nó tự ăn, tự bơi và tự sinh sản."
+          }
+        },
+        {
+          "id": "flagella",
+          "name": {
+            "en": "Flagella (two)",
+            "vi": "Roi (hai chiếc)"
+          },
+          "note": {
+            "en": "Two whip-like flagella at the front beat in a breaststroke to pull the cell through the water, steering it toward or away from light.",
+            "vi": "Hai roi dạng sợi ở phía trước quẫy như bơi ếch để kéo tế bào đi trong nước, lái nó về phía sáng hoặc tránh xa ánh sáng."
+          }
+        },
+        {
+          "id": "chloroplast",
+          "name": {
+            "en": "Cup-shaped chloroplast",
+            "vi": "Lục lạp hình chén"
+          },
+          "note": {
+            "en": "A single large chloroplast cupping the lower half of the cell — the green engine of photosynthesis, related to the chloroplasts in plant leaves.",
+            "vi": "Một lục lạp lớn duy nhất ôm lấy nửa dưới của tế bào — cỗ máy quang hợp màu xanh, họ hàng với lục lạp trong lá cây."
+          }
+        },
+        {
+          "id": "pyrenoid",
+          "name": {
+            "en": "Pyrenoid",
+            "vi": "Thể pyrenoid"
+          },
+          "note": {
+            "en": "A dense ball inside the chloroplast where the carbon-fixing enzyme is packed and carbon dioxide is concentrated, often ringed with starch plates.",
+            "vi": "Khối đặc bên trong lục lạp nơi enzyme cố định carbon tập trung dày và carbon dioxide được dồn lại, thường có vòng tinh bột bao quanh."
+          }
+        },
+        {
+          "id": "nucleus",
+          "name": {
+            "en": "Nucleus",
+            "vi": "Nhân tế bào"
+          },
+          "note": {
+            "en": "The nucleus sits in the hollow of the chloroplast cup — this alga is a eukaryote, with its DNA kept in a proper nucleus like plant and animal cells.",
+            "vi": "Nhân nằm trong lòng chén lục lạp — tảo này là sinh vật nhân thực, ADN được giữ trong nhân thật như tế bào thực vật và động vật."
+          }
+        },
+        {
+          "id": "eyespot",
+          "name": {
+            "en": "Eyespot",
+            "vi": "Điểm mắt"
+          },
+          "note": {
+            "en": "An orange-red patch of pigment granules near the front. It shades the light sensor beside it so the cell can judge the direction of light — sensing brightness, not seeing pictures.",
+            "vi": "Vệt hạt sắc tố đỏ cam gần phía trước. Nó che bóng cho cảm biến ánh sáng bên cạnh để tế bào phán đoán hướng sáng — cảm nhận độ sáng, chứ không nhìn thấy hình ảnh."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — two flagella, the cup-shaped chloroplast with its pyrenoid, nucleus and eyespot. Contractile vacuoles near the flagella, which bail out excess water, are not shown.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — hai roi, lục lạp hình chén với thể pyrenoid, nhân và điểm mắt. Không bào co bóp gần gốc roi, vốn bơm nước thừa ra ngoài, không được vẽ."
+      },
+      "role": {
+        "en": "A free-swimming single-celled alga that photosynthesises and steers itself toward the light.",
+        "vi": "Tảo đơn bào bơi tự do, quang hợp và tự lái mình về phía ánh sáng."
+      },
+      "size": {
+        "en": "~10 µm long",
+        "vi": "Dài ~10 µm"
+      },
+      "tagline": {
+        "en": "A one-celled swimmer with a cup of green inside",
+        "vi": "Kẻ bơi một tế bào với chiếc chén xanh bên trong"
+      },
+      "where": {
+        "en": "Fresh water and damp soil worldwide; also grown in laboratories everywhere.",
+        "vi": "Nước ngọt và đất ẩm khắp thế giới; cũng được nuôi trong các phòng thí nghiệm."
+      }
+    },
+    {
+      "accent": "#0891b2",
+      "credit": {
+        "author": "Sciencepedia",
+        "license": "CC BY 4.0",
+        "title": "Mô hình sơ đồ vi khuẩn lam — Schematic cyanobacterium",
+        "url": "https://sciencepedia-sciencepedia.vercel.app/vi/micro-world/cyanobacterium"
+      },
+      "facts": [
+        {
+          "source": "OpenStax Biology 2e, ch. 22 (Prokaryotes: Bacteria and Archaea)",
+          "text": {
+            "en": "Cyanobacteria photosynthesise and release oxygen, yet they have no chloroplast and no nucleus: the light-catching membranes (thylakoids) lie free in the cytoplasm, and the DNA floats in a diffuse nucleoid. Chloroplasts themselves descend from an ancient cyanobacterium swallowed by another cell.",
+            "vi": "Vi khuẩn lam quang hợp và nhả oxy, nhưng không có lục lạp cũng không có nhân: các màng thu ánh sáng (thylakoid) nằm tự do trong bào tương, còn ADN trôi trong vùng nhân phân tán. Chính lục lạp bắt nguồn từ một vi khuẩn lam cổ bị tế bào khác nuốt vào."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 22 (Prokaryotes: Bacteria and Archaea)",
+          "text": {
+            "en": "Cyanobacteria were the first organisms to release oxygen as a waste product of photosynthesis, over two billion years ago — slowly filling the air with the oxygen that later made animal life possible.",
+            "vi": "Vi khuẩn lam là sinh vật đầu tiên nhả oxy như chất thải của quang hợp, hơn hai tỉ năm trước — dần dần nạp vào không khí lượng oxy sau này giúp sự sống động vật trở nên khả thi."
+          }
+        },
+        {
+          "source": "OpenStax Biology 2e, ch. 22 (Prokaryotes: Bacteria and Archaea)",
+          "text": {
+            "en": "In filament-forming types, occasional cells become heterocysts: thick-walled specialists that give up photosynthesis to fix nitrogen from the air into a form the whole filament can use, sharing it with their neighbours.",
+            "vi": "Ở các dạng sợi, thỉnh thoảng một tế bào trở thành dị bào: chuyên gia thành dày từ bỏ quang hợp để cố định đạm từ không khí thành dạng cả sợi dùng được, rồi chia cho các tế bào kề bên."
+          }
+        }
+      ],
+      "id": "cyanobacterium",
+      "model": "models/cyanobacterium.410e50c76c.glb",
+      "name": {
+        "en": "Cyanobacterium",
+        "vi": "Vi khuẩn lam"
+      },
+      "parts": [
+        {
+          "id": "filament-cells",
+          "name": {
+            "en": "Filament cells",
+            "vi": "Tế bào sợi"
+          },
+          "note": {
+            "en": "A chain of bead-like photosynthetic cells joined end to end. Each cell is a complete bacterium; the filament is a colony that stays together after dividing.",
+            "vi": "Chuỗi tế bào quang hợp hình hạt chuỗi nối đầu với nhau. Mỗi tế bào là một vi khuẩn hoàn chỉnh; sợi là tập đoàn ở lại với nhau sau khi phân chia."
+          }
+        },
+        {
+          "id": "heterocyst",
+          "name": {
+            "en": "Heterocyst",
+            "vi": "Dị bào"
+          },
+          "note": {
+            "en": "A larger, thick-walled cell spaced along the filament. It does not photosynthesise or release oxygen — instead it fixes nitrogen gas into compounds the neighbouring cells can use.",
+            "vi": "Tế bào lớn hơn, thành dày, nằm rải dọc sợi. Nó không quang hợp và không nhả oxy — thay vào đó nó cố định khí đạm thành hợp chất các tế bào kề bên dùng được."
+          }
+        },
+        {
+          "id": "sheath",
+          "name": {
+            "en": "Mucilage sheath",
+            "vi": "Bao nhầy"
+          },
+          "note": {
+            "en": "A clear jelly coat around the filament, drawn translucent. It holds the chain together, traps moisture and shields the cells from drying and harsh light.",
+            "vi": "Lớp áo thạch trong suốt bao quanh sợi, vẽ trong mờ. Nó giữ chuỗi tế bào với nhau, giữ ẩm và che chở tế bào khỏi khô hạn cùng ánh sáng gắt."
+          }
+        },
+        {
+          "id": "thylakoids",
+          "name": {
+            "en": "Thylakoid membranes",
+            "vi": "Màng thylakoid"
+          },
+          "note": {
+            "en": "Folded membranes near the edge of each cell carrying the photosynthetic pigments. This is photosynthesis without a chloroplast — the membranes lie loose in the cytoplasm, not packed into an organelle.",
+            "vi": "Các màng gấp nếp gần rìa mỗi tế bào mang sắc tố quang hợp. Đây là quang hợp không cần lục lạp — màng nằm tự do trong bào tương, không đóng gói thành bào quan."
+          }
+        },
+        {
+          "id": "nucleoid",
+          "name": {
+            "en": "Nucleoid (no nucleus)",
+            "vi": "Vùng nhân (không có nhân)"
+          },
+          "note": {
+            "en": "The cell's DNA as a loose tangle in the middle of the cell, with no membrane around it — a nucleoid, not a nucleus. Bacteria keep their genes this way; only eukaryotes have true nuclei.",
+            "vi": "ADN của tế bào là một búi lỏng lẻo ở giữa tế bào, không có màng bao quanh — đó là vùng nhân, không phải nhân thật. Vi khuẩn giữ gen theo cách này; chỉ sinh vật nhân thực mới có nhân thật."
+          }
+        }
+      ],
+      "presentationNote": {
+        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real organism: shape, colours and proportions are simplified so the structure reads clearly — a beaded filament with a heterocyst and mucilage sheath, and thylakoid membranes and a diffuse nucleoid inside the cells. It shows a generic filament-forming type; many cyanobacteria are single cells or colonies instead.",
+        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải sinh vật thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — sợi hạt chuỗi với dị bào và bao nhầy, cùng màng thylakoid và vùng nhân phân tán trong tế bào. Mô hình vẽ dạng sợi chung; nhiều vi khuẩn lam sống đơn lẻ hoặc thành tập đoàn chứ không thành sợi."
+      },
+      "role": {
+        "en": "Photosynthesises and releases oxygen without any chloroplast, and in filament types also fixes nitrogen for its neighbours.",
+        "vi": "Quang hợp và nhả oxy mà không cần lục lạp, và ở dạng sợi còn cố định đạm cho các tế bào kề bên."
+      },
+      "size": {
+        "en": "Cells ~2–10 µm each; filaments can reach millimetres",
+        "vi": "Mỗi tế bào ~2–10 µm; sợi có thể dài tới hàng milimet"
+      },
+      "tagline": {
+        "en": "Photosynthesis with no chloroplast — and no nucleus",
+        "vi": "Quang hợp không lục lạp — và không nhân"
+      },
+      "where": {
+        "en": "Oceans, lakes, rivers, damp soil and rock surfaces worldwide.",
+        "vi": "Đại dương, hồ, sông, đất ẩm và bề mặt đá khắp thế giới."
+      }
     }
   ]
 }

@@ -84,7 +84,7 @@ test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
   }
 });
 
-test("P2-4: 26/35 mô hình khai khớp, 9 mô hình cố ý chưa khai", () => {
+test("P2-4: 26/41 mô hình khai khớp, 15 mô hình cố ý chưa khai", () => {
   const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
     (model) => model.id,
   );
@@ -93,16 +93,22 @@ test("P2-4: 26/35 mô hình khai khớp, 9 mô hình cố ý chưa khai", () => 
   // lạc đề. Có bài thật thì khai và sửa danh sách này trong cùng PR.
   assert.deepEqual(unmatched.sort(), [
     "adipocyte",
+    "chlamydomonas",
     "chlorophyll-a",
     "chloroplast",
+    "cyanobacterium",
     "endothelial-cell",
     "goblet-cell",
+    "guard-cells",
     "insulin",
     "osteocyte",
     "plant-cell",
     "platelet",
+    "pollen-grain",
+    "root-hair-cell",
+    "xylem-vessel",
   ]);
-  assert.equal(MICRO_MODELS.length, 35);
+  assert.equal(MICRO_MODELS.length, 41);
 });
 
 test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {
