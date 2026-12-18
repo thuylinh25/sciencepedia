@@ -37,19 +37,26 @@ function resolveStep(
 
 
 /**
- * Các hành trình tuyển chọn của hub Thế giới vi mô (audit H5): chuỗi
- * bài viết → công cụ → mô hình hiển thị như một dải bước có mũi tên.
- * Bước nào không còn đích thật (mô hình chưa có trang, bài đã gỡ) thì
- * tự rơi khỏi chuỗi; hành trình còn dưới 3 bước thì không hiện.
+ * Mục Hành trình khám phá của hub Thế giới vi mô (audit H5; tái cấu
+ * trúc 2026-12-18): hành trình biệt hoá tế bào gốc nổi bật trước, rồi
+ * các hành trình theo chủ đề — chuỗi bài viết → công cụ → mô hình như
+ * một dải bước có mũi tên. Mục này LUÔN hiện, độc lập với tìm/lọc của
+ * thư viện mô hình phía dưới. Bước nào không còn đích thật (mô hình
+ * chưa có trang, bài đã gỡ) thì tự rơi khỏi chuỗi; hành trình còn
+ * dưới 3 bước thì không hiện.
  */
 export function JourneysRail({
   locale,
   heading,
+  intro,
+  thematicHeading,
   articleTitles,
   toolLabels,
 }: {
   locale: string;
   heading: string;
+  intro: string;
+  thematicHeading: string;
   articleTitles: Map<string, string>;
   toolLabels: Map<string, string>;
 }) {
@@ -62,12 +69,16 @@ export function JourneysRail({
   if (journeys.length === 0) return null;
 
   return (
-    <section className="mt-14">
+    <section id="journeys" className="mt-10 scroll-mt-24 lg:scroll-mt-28">
       <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
         {heading}
       </h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{intro}</p>
       <StemCellJourney locale={locale} />
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <h3 className="mt-10 font-display text-xl font-bold sm:text-2xl">
+        {thematicHeading}
+      </h3>
+      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
         {journeys.map(({ journey, steps }) => (
           <div
             key={journey.id}

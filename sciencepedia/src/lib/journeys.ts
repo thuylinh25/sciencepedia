@@ -106,8 +106,7 @@ export const JOURNEYS: Journey[] = [
  * hướng ở đây là trộn hai lớp nghĩa vào một trường.
  *
  * - `same-topic`: đích cùng nhóm chủ đề trên hub (`MicroModel.group`).
- * - `bridge`: đích ở nhóm kề (hoặc thẻ mở đầu không nhóm) — bước bắc
- *   cầu sang chủ đề khác.
+ * - `bridge`: đích ở nhóm khác — bước bắc cầu sang chủ đề khác.
  *
  * Test `journeys.test.ts` khoá tính nhất quán nhãn ↔ nhóm, nên đổi
  * nhóm của một mô hình mà quên sửa nhãn cạnh sẽ đỏ ngay trong CI.
@@ -189,13 +188,13 @@ export const MODEL_EDGES: ModelEdge[] = [
   { from: "endothelial-cell", to: "platelet", rel: "bridge" },
   { from: "mitochondrion", to: "cell-nucleus", rel: "same-topic" },
   { from: "mitochondrion", to: "golgi-apparatus", rel: "same-topic" },
-  { from: "mitochondrion", to: "animal-cell", rel: "bridge" },
+  { from: "mitochondrion", to: "animal-cell", rel: "same-topic" },
   { from: "cell-nucleus", to: "dna", rel: "bridge" },
   { from: "cell-nucleus", to: "mitochondrion", rel: "same-topic" },
   { from: "cell-nucleus", to: "golgi-apparatus", rel: "same-topic" },
   { from: "golgi-apparatus", to: "cell-nucleus", rel: "same-topic" },
   { from: "golgi-apparatus", to: "mitochondrion", rel: "same-topic" },
-  { from: "golgi-apparatus", to: "animal-cell", rel: "bridge" },
+  { from: "golgi-apparatus", to: "animal-cell", rel: "same-topic" },
   { from: "dna", to: "nucleosome", rel: "same-topic" },
   { from: "dna", to: "ribosome", rel: "same-topic" },
   { from: "dna", to: "atp-synthase", rel: "same-topic" },

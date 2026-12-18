@@ -338,17 +338,13 @@ export default async function ToolsPage({ params, searchParams }: PageProps) {
         </p>
         <div className="space-y-10">
           {MICRO_MODEL_LIBRARY.map((section) => {
-            const groupName = section.group
-              ? locale === "en"
-                ? section.group.nameEn
-                : section.group.name
-              : t("microLead");
-            const groupNote = section.group
-              ? locale === "en"
+            const groupName =
+              locale === "en" ? section.group.nameEn : section.group.name;
+            const groupNote =
+              locale === "en"
                 ? section.group.descriptionEn
-                : section.group.description
-              : null;
-            const headingId = `tools-micro-${section.group?.id ?? "lead"}`;
+                : section.group.description;
+            const headingId = `tools-micro-${section.group.id}`;
             return (
               <section key={headingId} aria-labelledby={headingId}>
                 <h3
