@@ -3376,10 +3376,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — the kidney-shaped guard pair, chloroplasts, vacuoles and nuclei, with pavement cells for context. A typical two-lipped stoma of a broad-leaved plant is shown; grasses use a different dumbbell shape.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — cặp tế bào hình hạt đậu, lục lạp, không bào và nhân, cùng tế bào biểu bì làm bối cảnh. Mô hình vẽ khí khổng hai môi điển hình của cây lá rộng; cây họ lúa dùng dạng quả tạ khác hẳn."
-      },
       "role": {
         "en": "Opens and closes the leaf's pores, letting carbon dioxide in for photosynthesis while limiting water loss.",
         "vi": "Mở và đóng các lỗ trên lá, cho carbon dioxide vào để quang hợp đồng thời hạn chế mất nước."
@@ -3491,10 +3487,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real grain: shape, colours and proportions are simplified so the structure reads clearly — spiky exine, three apertures, intine and the two cells inside. It shows a generic spiky three-furrowed (echinate tricolporate) type, not any particular species; real pollen ranges from smooth spheres to elaborate sculptures.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải hạt phấn thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — exine có gai, ba khẩu độ, intine và hai tế bào bên trong. Mô hình vẽ dạng chung có gai ba rãnh, không phải loài cụ thể nào; hạt phấn thật trải từ hình cầu nhẵn tới hoa văn cầu kỳ."
-      },
       "role": {
         "en": "Carries the male cells of a flowering plant to the stigma, then grows a tube to deliver them to the ovule.",
         "vi": "Mang các tế bào đực của cây có hoa tới đầu nhuỵ, rồi mọc ống phấn đưa chúng tới noãn."
@@ -3595,10 +3587,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real vessel: shape, colours and proportions are simplified so the structure reads clearly — stacked hollow elements, a perforation plate, lignified thickening and bordered pits. Only a short stretch of vessel is shown; in a plant the pipe can run for metres.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải mạch gỗ thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — các yếu tố rỗng xếp chồng, đĩa thủng, thành dày hoá gỗ và lỗ viền. Mô hình chỉ hiện một đoạn mạch ngắn; trong cây, ống có thể dài hàng mét."
-      },
       "role": {
         "en": "Carries water and dissolved minerals from the roots up to the leaves, and helps support the plant.",
         "vi": "Đưa nước và muối khoáng hoà tan từ rễ lên lá, đồng thời giúp nâng đỡ cây."
@@ -3710,10 +3698,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — the cell body in the root surface, the long hair, vacuole, nucleus and mitochondria. Note what is absent: no chloroplast, because this cell never sees light.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — thân tế bào trên bề mặt rễ, lông hút dài, không bào, nhân và ti thể. Hãy để ý điều vắng mặt: không có lục lạp, vì tế bào này không bao giờ thấy ánh sáng."
-      },
       "role": {
         "en": "Absorbs water and mineral ions from the soil through its long, thin hair.",
         "vi": "Hấp thu nước và ion khoáng từ đất qua lông hút dài mảnh."
@@ -3836,10 +3820,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real cell: shape, colours and proportions are simplified so the structure reads clearly — two flagella, the cup-shaped chloroplast with its pyrenoid, nucleus and eyespot. Contractile vacuoles near the flagella, which bail out excess water, are not shown.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải tế bào thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — hai roi, lục lạp hình chén với thể pyrenoid, nhân và điểm mắt. Không bào co bóp gần gốc roi, vốn bơm nước thừa ra ngoài, không được vẽ."
-      },
       "role": {
         "en": "A free-swimming single-celled alga that photosynthesises and steers itself toward the light.",
         "vi": "Tảo đơn bào bơi tự do, quang hợp và tự lái mình về phía ánh sáng."
@@ -3951,10 +3931,6 @@
           }
         }
       ],
-      "presentationNote": {
-        "en": "This is a schematic model built by Sciencepedia from textbook structure (OpenStax Biology 2e), not a scanned real organism: shape, colours and proportions are simplified so the structure reads clearly — a beaded filament with a heterocyst and mucilage sheath, and thylakoid membranes and a diffuse nucleoid inside the cells. It shows a generic filament-forming type; many cyanobacteria are single cells or colonies instead.",
-        "vi": "Đây là mô hình sơ đồ do Sciencepedia tự dựng từ cấu trúc sách giáo khoa (OpenStax Biology 2e), không phải sinh vật thật được quét: hình dạng, màu sắc và tỉ lệ được đơn giản hoá để đọc rõ cấu trúc — sợi hạt chuỗi với dị bào và bao nhầy, cùng màng thylakoid và vùng nhân phân tán trong tế bào. Mô hình vẽ dạng sợi chung; nhiều vi khuẩn lam sống đơn lẻ hoặc thành tập đoàn chứ không thành sợi."
-      },
       "role": {
         "en": "Photosynthesises and releases oxygen without any chloroplast, and in filament types also fixes nitrogen for its neighbours.",
         "vi": "Quang hợp và nhả oxy mà không cần lục lạp, và ở dạng sợi còn cố định đạm cho các tế bào kề bên."
