@@ -41,14 +41,13 @@ const INTRO_MODEL_URLS = {
 } as const;
 
 /** Bộ máy bay camera mở rộng từ cell-type-scene: ngoài bay-về-nhà và
- * bay-tới-focus còn có góc nhìn đặt sẵn (hướng tùy ý) và cú “lặn” khám phá
+ * bay-tới-focus còn có cú “lặn” khám phá
  * (bay gần vào theo tín hiệu). */
 function CameraRig({
   home,
   focus,
   focusDistScale = 1,
   homeSignal,
-  preset,
   exploreSignal,
   spin,
   controls,
@@ -59,7 +58,6 @@ function CameraRig({
    * phải lùi xa hơn hệ số chung, nếu không camera dí sát mất ngữ cảnh. */
   focusDistScale?: number;
   homeSignal: number;
-  preset: { dir: [number, number, number]; nonce: number } | null;
   exploreSignal: number;
   spin: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
@@ -69,7 +67,6 @@ function CameraRig({
   const lastHome = useRef(homeSignal);
   const lastHomeBounds = useRef<GroupBounds | null>(null);
   const lastFocus = useRef<GroupBounds | null>(null);
-  const lastPreset = useRef(0);
   const lastExplore = useRef(exploreSignal);
   const homeDist = useRef(12);
   const interacting = useRef(false);
@@ -118,17 +115,6 @@ function CameraRig({
   if (homeSignal !== lastHome.current) {
     lastHome.current = homeSignal;
     if (home) flyHome(home);
-  }
-  if (preset && preset.nonce !== lastPreset.current) {
-    lastPreset.current = preset.nonce;
-    if (home) {
-      const dir = new THREE.Vector3(...preset.dir);
-      const dist = Math.max(homeDist.current, fitFor(home, dir));
-      goal.current = {
-        pos: home.center.clone().add(dir.multiplyScalar(dist)),
-        target: home.center.clone(),
-      };
-    }
   }
   if (exploreSignal !== lastExplore.current) {
     lastExplore.current = exploreSignal;
@@ -299,7 +285,6 @@ export function DnaScene({
   showHbonds,
   autoRotate,
   homeSignal,
-  preset,
   exploreSignal,
   started,
   labelsOn,
@@ -320,7 +305,6 @@ export function DnaScene({
   showHbonds: boolean;
   autoRotate: boolean;
   homeSignal: number;
-  preset: { dir: [number, number, number]; nonce: number } | null;
   exploreSignal: number;
   started: boolean;
   labelsOn: boolean;
@@ -441,7 +425,6 @@ export function DnaScene({
             focus?.kind === "base" ? 1.9 : focus?.kind === "pair" ? 1.4 : 1
           }
           homeSignal={homeSignal}
-          preset={mode === "main" ? preset : null}
           exploreSignal={exploreSignal}
           spin={autoRotate && !focus && mode === "main"}
           controls={controls}

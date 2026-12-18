@@ -139,7 +139,6 @@ export function DnaExperience({ type }: { type: CellType }) {
   // ghi đè được, 55s tự dừng (DELTA-C1/C4 — useAutoRotate).
   const { spinning: autoRotate, toggle: toggleAutoRotate } = useAutoRotate();
   const [homeSignal, setHomeSignal] = useState(0);
-  const [preset, setPreset] = useState<{ dir: [number, number, number]; nonce: number } | null>(null);
   const [exploreSignal, setExploreSignal] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -288,18 +287,6 @@ export function DnaExperience({ type }: { type: CellType }) {
     setHomeSignal((n) => n + 1);
   };
 
-  const presetNonce = useRef(0);
-  const applyPreset = (dir: [number, number, number]) => {
-    presetNonce.current += 1;
-    // Hướng truyền dạng tuple thuần, KHÔNG dùng THREE.Vector3 ở vỏ
-    // (PERF-05): import tĩnh three ở đây kéo cả three.js vào tải đầu
-    // dù cảnh đã dynamic. Cảnh tự đổi tuple thành Vector3.
-    const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
-    setPreset({
-      dir: [dir[0] / length, dir[1] / length, dir[2] / length],
-      nonce: presetNonce.current,
-    });
-  };
 
   const inIntro = introPhase === "playing";
   const focusKey = focus ? focusBoundsKey(focus) : null;
@@ -400,7 +387,7 @@ export function DnaExperience({ type }: { type: CellType }) {
       aria-pressed={on}
       onClick={() => set(!on)}
       className={cn(
-        "max-lg:min-h-11 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-meta font-medium backdrop-blur-glass transition-all",
+        "flex min-h-11 items-center gap-1 rounded-full border px-2 py-1 text-meta font-medium backdrop-blur-glass transition-all lg:min-h-8",
         on
           ? "border-white/50 bg-white/15 text-white"
           : "border-white/15 bg-stage-bg/60 text-white/70",
@@ -408,7 +395,7 @@ export function DnaExperience({ type }: { type: CellType }) {
     >
       {color && (
         <span
-          className="size-2.5 rounded-full"
+          className="size-2 rounded-full"
           style={{ backgroundColor: color, opacity: on ? 1 : 0.35 }}
         />
       )}
@@ -668,7 +655,6 @@ export function DnaExperience({ type }: { type: CellType }) {
                 showHbonds={showHbonds}
                 autoRotate={autoRotate}
                 homeSignal={homeSignal}
-                preset={preset}
                 exploreSignal={exploreSignal}
                 started={started}
                 labelsOn={showLabels}
@@ -685,71 +671,43 @@ export function DnaExperience({ type }: { type: CellType }) {
                 <GestureHint storageKey="dna" className="bottom-3" />
               )}
 
-              {/* Chú thích màu thường trực */}
+              {/* Chú thích màu thường trực — gọn một hàng, nằm dưới
+                  gợi ý điểm khám phá (titleExtra) nên không chồng nhau. */}
               {!inIntro && (
-                <div data-chrome className="absolute top-[10.75rem] left-3 z-40 rounded-2xl border border-white/12 bg-stage-bg/70 px-3 py-2.5 backdrop-blur-glass lg:top-[9.5rem]">
-                  <p className="hidden text-label font-semibold tracking-wider text-white/70 uppercase sm:block">
-                    {txt(DNA_UI.legend)}
-                  </p>
-                  <div className="mt-1.5 flex items-center gap-2.5">
+                <div data-chrome className={cn(
+                    "absolute left-3 z-40 w-fit max-w-[calc(100%-24px)] rounded-xl border border-white/12 bg-stage-bg/70 px-2 py-1 backdrop-blur-glass sm:left-4",
+                    started ? "top-[9.75rem] lg:top-[9rem]" : "top-[15rem] sm:top-[13.25rem] lg:top-[12.25rem]",
+                  )}>
+                  <div className="flex flex-wrap items-center gap-x-1 gap-y-0">
+                    <span className="pr-1 text-meta font-semibold tracking-wider text-white/60 uppercase">
+                      {txt(DNA_UI.legendShort)}
+                    </span>
                     {(Object.keys(BASE_COLORS) as BaseLetter[]).map((letter) => (
                       <button
                         key={letter}
                         type="button"
                         onClick={() => handleFocus({ kind: "type", letter })}
-                        className="flex min-h-11 min-w-11 items-center justify-center gap-1 text-xs font-bold text-white/90 transition-transform hover:scale-110"
+                        className="flex min-h-11 min-w-11 items-center justify-center transition-transform hover:scale-105 lg:min-h-8 lg:min-w-9"
                         aria-label={`Base ${letter}`}
                       >
-                        <span
-                          className="size-3 rounded-full"
-                          style={{ backgroundColor: BASE_COLORS[letter] }}
-                        />
-                        {letter}
+                        <span className="flex h-6 items-center gap-1 rounded-full bg-white/5 px-1.5 text-meta font-bold text-white/90">
+                          <span
+                            className="size-2 rounded-full"
+                            style={{ backgroundColor: BASE_COLORS[letter] }}
+                          />
+                          {letter}
+                        </span>
                       </button>
                     ))}
-                  </div>
-                  <div className="mt-1.5 hidden items-center gap-2.5 text-meta text-white/70 sm:flex">
-                    <span className="flex items-center gap-1">
-                      <span className="size-2.5 rounded-full" style={{ backgroundColor: BACKBONE_COLOR }} />
+                    <span className="flex items-center gap-1 px-1 text-meta text-white/70">
+                      <span className="size-2 rounded-full" style={{ backgroundColor: BACKBONE_COLOR }} />
                       {txt(DNA_UI.toggleBackbone)}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <span className="size-2.5 rounded-full" style={{ backgroundColor: HBOND_COLOR }} />
+                    <span className="flex items-center gap-1 px-1 text-meta text-white/70">
+                      <span className="size-2 rounded-full" style={{ backgroundColor: HBOND_COLOR }} />
                       H
                     </span>
                   </div>
-                </div>
-              )}
-
-              {/* Góc nhìn đặt sẵn */}
-              {!inIntro && (
-                <div data-chrome className="absolute top-3 right-3 z-40 flex flex-col items-end gap-1.5 lg:top-[15rem] lg:right-auto lg:left-3 lg:items-start">
-                  <span className="hidden px-1 text-right text-label font-semibold tracking-wider text-white/70 uppercase sm:block">
-                    {txt(DNA_UI.presets)}
-                  </span>
-                  {(
-                    [
-                      [txt(DNA_UI.presetFront), [0, 0.18, 1]],
-                      [txt(DNA_UI.presetSide), [1, 0.18, 0]],
-                      [txt(DNA_UI.presetTop), [0.3, 1, 0.3]],
-                    ] as [string, [number, number, number]][]
-                  ).map(([label, dir]) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => applyPreset(dir)}
-                      className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur-glass transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={resetView}
-                    className="max-lg:min-h-11 rounded-full border border-white/15 bg-stage-bg/70 px-2.5 py-1 text-meta font-medium text-white/85 backdrop-blur-glass transition-colors hover:border-amber-200/60 hover:text-white sm:px-3 sm:py-1.5 sm:text-meta"
-                  >
-                    ⟲ {t("resetView")}
-                  </button>
                 </div>
               )}
 
