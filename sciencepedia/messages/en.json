@@ -1614,6 +1614,7 @@
     "periodN": "Period {n}",
     "groupN": "Group {n}",
     "gridLabel": "Periodic table, 118 elements. Use the arrow keys to move between tiles, Enter for details.",
+    "searchPlaceholder": "Search by name, symbol or number… (e.g. iron, Fe, 26)",
     "lanthanideRow": "Lanthanides",
     "actinideRow": "Actinides",
     "categories": {

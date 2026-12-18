@@ -1614,6 +1614,7 @@
     "periodN": "Chu kỳ {n}",
     "groupN": "Nhóm {n}",
     "gridLabel": "Bảng tuần hoàn, 118 nguyên tố. Dùng phím mũi tên để di chuyển giữa các ô, Enter để xem chi tiết.",
+    "searchPlaceholder": "Tìm theo tên, ký hiệu hoặc số hiệu… (vd: sắt, Fe, 26)",
     "lanthanideRow": "Dãy Lantan",
     "actinideRow": "Dãy Actini",
     "categories": {

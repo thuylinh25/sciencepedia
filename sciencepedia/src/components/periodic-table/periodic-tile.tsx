@@ -126,11 +126,13 @@ export function Placeholder({
   col,
   row,
   label,
+  name,
   color,
 }: {
   col: number;
   row: number;
   label: string;
+  name: string;
   color: string;
 }) {
   return (
@@ -146,6 +148,9 @@ export function Placeholder({
     >
       <span className="text-meta leading-tight font-semibold" style={{ color }}>
         {label}
+      </span>
+      <span className="max-w-full truncate text-meta leading-tight text-white/70">
+        {name}
       </span>
     </div>
   );
