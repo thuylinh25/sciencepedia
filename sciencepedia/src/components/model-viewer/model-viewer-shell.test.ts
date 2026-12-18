@@ -59,19 +59,20 @@ test("panel lớp phủ: cột phải 364px desktop, sheet peek mobile kéo/ch�
   assert.ok(shell.includes("onPointerUp"), "peek phải kéo được");
 });
 
-test("ghi chú trình bày/ghi công là SourceNote ngoài chrome, peek ưu tiên hiện nó", () => {
+test("ghi công là SourceNote ngoài chrome, khung chỉ còn dòng nguồn", () => {
   assert.ok(shell.includes("footerNote"), "vỏ phải render footerNote");
   assert.ok(
     shell.includes('<SourceNote') && shell.includes('variant="panel"'),
     "footerNote phải qua SourceNote (không mang data-chrome)",
   );
   assert.ok(
-    cellViewer.includes("type.presentationNote"),
-    "peek loại tế bào phải hiện presentationNote khi chưa chọn phần",
+    !cellViewer.includes("presentationNote") &&
+      cellViewer.includes("type.credit"),
+    "viewer loại tế bào: khung chỉ dòng ghi công, không ghi chú dài",
   );
   assert.ok(
-    dna.includes("type.presentationNote"),
-    "peek/footer DNA phải hiện presentationNote",
+    !dna.includes("presentationNote") && dna.includes("type.credit"),
+    "DNA: khung chỉ dòng ghi công PDB, không ghi chú dài",
   );
 });
 

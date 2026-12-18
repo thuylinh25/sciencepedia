@@ -108,11 +108,7 @@ export function AnimalCell({
           ? { title: txt(organelle.name), summary: txt(organelle.function) }
           : { title: t("panelTitle"), summary: t("selectHint") };
       }}
-      footerNote={
-        <>
-          {t("schematicNote")} {t("credit")}
-        </>
-      }
+      footerNote={<>{t("credit")}</>}
     />
   );
 }

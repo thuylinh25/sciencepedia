@@ -210,7 +210,7 @@ test("ảnh chia sẻ og:image suy từ thẻ thư viện: mọi công cụ có 
   assert.equal(toolImage("/models"), undefined);
 });
 
-test("mục lục mô hình vi mô phủ đúng MICRO_MODELS một lần, thẻ mở đầu đứng riêng", () => {
+test("mục lục mô hình vi mô phủ đúng MICRO_MODELS một lần, animal-cell đầu nhóm Bào quan", () => {
   const ids = MICRO_MODEL_LIBRARY.flatMap((section) =>
     section.models.map((model) => model.id),
   );
@@ -219,11 +219,8 @@ test("mục lục mô hình vi mô phủ đúng MICRO_MODELS một lần, thẻ 
     new Set(ids),
     new Set(MICRO_MODELS.map((model) => model.id)),
   );
-  assert.equal(MICRO_MODEL_LIBRARY[0].group, null);
-  assert.deepEqual(
-    MICRO_MODEL_LIBRARY[0].models.map((model) => model.id),
-    ["animal-cell"],
-  );
+  assert.equal(MICRO_MODEL_LIBRARY[0].group.id, "organelles");
+  assert.equal(MICRO_MODEL_LIBRARY[0].models[0].id, "animal-cell");
   assert.equal(
     LIVE_MICRO_MODEL_COUNT,
     MICRO_MODELS.filter((model) => model.status === "live" && model.href)

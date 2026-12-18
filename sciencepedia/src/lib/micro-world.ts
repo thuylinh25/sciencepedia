@@ -13,6 +13,7 @@ import { assetUrl } from "@/lib/asset";
  * (Julio Hidalgo, CC BY-SA 4.0) ngoài Sketchfab.
  */
 export type MicroGroupId =
+  | "organelles"
   | "blood-immunity"
   | "nervous-sensory"
   | "muscle-bone-reproduction"
@@ -26,9 +27,9 @@ export type MicroModel = {
   /** Chỉ có khi mô hình thật sự có trang */
   href?: string;
   status: "live" | "soon";
-  /** Nhóm chủ đề trên hub (xem MICRO_GROUPS). Chỉ "animal-cell" không
-   *  thuộc nhóm nào — nó là thẻ mở đầu đứng một mình trước các nhóm. */
-  group?: MicroGroupId;
+  /** Nhóm chủ đề trên hub (xem MICRO_GROUPS). Mọi mô hình thuộc đúng
+   *  một nhóm — kể cả "animal-cell" (đầu nhóm Bào quan, thẻ nổi bật). */
+  group: MicroGroupId;
   name: string;
   nameEn: string;
   /** Kích thước đặc trưng của đối tượng, để người đọc hình dung tỉ lệ */
@@ -90,6 +91,7 @@ export const MICRO_MODELS: MicroModel[] = [
   {
     id: "animal-cell",
     articleMatch: { categories: ["te-bao-va-phan-tu"], tags: [] },
+    group: "organelles",
     href: "/micro-world/animal-cell",
     status: "live",
     name: "Tế bào động vật",
@@ -425,6 +427,54 @@ export const MICRO_MODELS: MicroModel[] = [
       "The living tile lining the inside of every blood vessel: a flattened cell stretched along the flow, nucleus bulging at the centre, thin edges locked to its neighbours — the barrier deciding what may leave the blood. Schematic model built by Sciencepedia.",
     image: assetUrl("explore/endothelial-cell.jpg"),
     color: "#fb7185",
+  },
+  {
+    id: "mitochondrion",
+    group: "organelles",
+    href: "/micro-world/mitochondrion",
+    status: "live",
+    name: "Ti thể",
+    nameEn: "Mitochondrion",
+    scale: "dài ~1–10 µm",
+    scaleEn: "~1–10 µm long",
+    blurb:
+      "Nhà máy điện của tế bào tách riêng để xem kỹ: màng trong gấp thành nếp cristae, chất nền chứa DNA vòng và ribosome riêng — di sản của vi khuẩn tổ tiên. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The cell's power plant on its own: inner membrane folded into cristae, matrix holding circular DNA and its own ribosomes — a legacy of its bacterial ancestor. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/mitochondrion.jpg"),
+    color: "#f97316",
+  },
+  {
+    id: "cell-nucleus",
+    group: "organelles",
+    href: "/micro-world/cell-nucleus",
+    status: "live",
+    name: "Nhân tế bào",
+    nameEn: "Cell Nucleus",
+    scale: "~5–10 µm",
+    scaleEn: "~5–10 µm",
+    blurb:
+      "Trung tâm điều khiển tách riêng để xem kỹ: màng kép xuyên lỗ nhân, chất nhiễm sắc xoắn bên trong và hạch nhân lắp ráp ribosome. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The control centre on its own: a double envelope pierced by nuclear pores, tangled chromatin inside and the nucleolus assembling ribosomes. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/cell-nucleus.jpg"),
+    color: "#a78bfa",
+  },
+  {
+    id: "golgi-apparatus",
+    group: "organelles",
+    href: "/micro-world/golgi-apparatus",
+    status: "live",
+    name: "Bộ máy Golgi",
+    nameEn: "Golgi Apparatus",
+    scale: "rộng ~1–3 µm",
+    scaleEn: "~1–3 µm wide",
+    blurb:
+      "Bưu điện của tế bào tách riêng để xem kỹ: chồng túi dẹt từ mặt cis nhận hàng tới mặt trans xuất hàng, túi vận chuyển vây quanh. Mô hình sơ đồ do Sciencepedia tự dựng.",
+    blurbEn:
+      "The cell's post office on its own: a stack of flattened sacs from the receiving cis face to the shipping trans face, ringed by transport vesicles. Schematic model built by Sciencepedia.",
+    image: assetUrl("explore/golgi-apparatus.jpg"),
+    color: "#34d399",
   },
   {
     id: "dna",
@@ -799,11 +849,12 @@ export function microModelStation(id: string): "dna" | "cell" {
 }
 
 /**
- * Bảy nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
+ * Tám nhóm chủ đề của hub (bố cục Linh duyệt qua mockup 2026-12-07).
  * `modelIds` chốt cả THÀNH VIÊN lẫn THỨ TỰ trong nhóm — trang hub vẽ
  * theo danh sách này chứ không theo thứ tự phẳng của MICRO_MODELS (thứ
  * tự phẳng là thứ tự thêm vào qua các vòng, không còn ý nghĩa hiển thị).
- * Mọi mô hình trừ thẻ mở đầu "animal-cell" phải thuộc đúng một nhóm:
+ * Mọi mô hình phải thuộc đúng một nhóm ("animal-cell" đứng đầu nhóm
+ * Bào quan với huy hiệu nổi bật, không còn là thẻ mở đầu đứng riêng):
  * khối kiểm tra dưới đây (chỉ chạy ngoài production) sẽ nổ ngay khi một
  * mô hình mới bị quên xếp nhóm hoặc bị xếp trùng.
  */
@@ -820,6 +871,18 @@ export type MicroGroup = {
 };
 
 export const MICRO_GROUPS: MicroGroup[] = [
+  {
+    id: "organelles",
+    name: "Bào quan",
+    nameEn: "Organelles",
+    description:
+      "Tế bào động vật nguyên vẹn, rồi các cỗ máy bên trong nó tách riêng để xem kỹ — ba mô hình sơ đồ do Sciencepedia tự dựng",
+    descriptionEn:
+      "The whole animal cell, then the machines inside it shown on their own — three schematic models built by Sciencepedia",
+    range: "~1–30 µm",
+    rangeEn: "~1–30 µm",
+    modelIds: ["animal-cell", "mitochondrion", "cell-nucleus", "golgi-apparatus"],
+  },
   {
     id: "blood-immunity",
     name: "Máu & miễn dịch",
@@ -963,16 +1026,15 @@ if (process.env.NODE_ENV !== "production") {
     }
   }
   for (const model of MICRO_MODELS) {
-    if (model.id === "animal-cell") {
-      if (model.group !== undefined || seen.has(model.id)) {
-        throw new Error(
-          'micro-world: "animal-cell" là thẻ mở đầu, không được thuộc nhóm nào',
-        );
-      }
-    } else if (!seen.has(model.id)) {
+    if (!seen.has(model.id)) {
       throw new Error(
         `micro-world: mô hình "${model.id}" chưa được xếp vào nhóm nào`,
       );
     }
+  }
+  if (MICRO_GROUPS[0]?.modelIds[0] !== "animal-cell") {
+    throw new Error(
+      'micro-world: "animal-cell" phải đứng đầu nhóm Bào quan (thẻ nổi bật của thư viện)',
+    );
   }
 }

@@ -35,9 +35,13 @@ function CardModel({
   const group = useRef<THREE.Group>(null);
   const interacting = useRef(false);
   const framed = useRef(false);
+  const readyFrames = useRef(0);
 
-  // Khớp khung theo kích thước THẬT đo từ hình học, cùng công thức với
-  // trang mô hình (mô hình thuôn dài lùi xa hơn để không cắt đầu đuôi).
+  // Khớp khung theo kích thước THẬT đo từ hình học, cùng hệ số với
+  // khung nhà của trang mô hình (2,05 / thuôn dài 3,1 — xem dna-scene).
+  // Hệ số cũ 2,6/3,9 lùi camera xa hơn ảnh tĩnh của thẻ, nên khi lớp
+  // 3D mờ dần phủ lên, mô hình trông như to rồi thu nhỏ ngay (Linh
+  // báo 2026-12-18). Khung khớp ảnh tĩnh thì hai lớp cùng một cỡ.
   useEffect(() => {
     if (framed.current) return;
     framed.current = true;
@@ -48,7 +52,7 @@ function CardModel({
     const dims = [size.x, size.y, size.z].sort((a, b) => b - a);
     const elongation = dims[1] > 0 ? dims[0] / dims[1] : 1;
     const dist = THREE.MathUtils.clamp(
-      radius * (elongation > 4 ? 3.9 : 2.6),
+      radius * (elongation > 4 ? 3.1 : 2.05),
       3.5,
       40,
     );
@@ -65,13 +69,20 @@ function CardModel({
       controls.addEventListener("start", start);
       controls.addEventListener("end", end);
     }
-    onReady();
+    // Chưa báo sẵn sàng ở đây: khung hình đầu tiên có thể đã vẽ ở vị
+    // trí camera mặc định của Canvas (xa/gần khác khung khớp) — báo
+    // ngay lúc này là lớp 3D bắt đầu hiện trong lúc camera vừa nhảy.
+    // useFrame dưới đây chờ hai khung đã vẽ ở khung khớp rồi mới báo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf]);
 
   useFrame((_, delta) => {
     if (group.current && !interacting.current) {
       group.current.rotation.y += delta * SPIN_RAD_PER_SEC;
+    }
+    if (framed.current && readyFrames.current < 2) {
+      readyFrames.current += 1;
+      if (readyFrames.current === 2) onReady();
     }
   });
 

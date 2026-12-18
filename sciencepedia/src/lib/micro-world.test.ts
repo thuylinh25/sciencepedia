@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MICRO_MODELS, microModelStation } from "./micro-world";
+import {
+  MICRO_GROUPS,
+  MICRO_MODELS,
+  microModelsInGroup,
+  microModelStation,
+} from "./micro-world";
 import { TOOL_ARTICLE_MATCH } from "./related-tools";
 
 /**
@@ -84,7 +89,7 @@ test("mọi articleMatch chỉ khai slug danh mục/thẻ có thật", () => {
   }
 });
 
-test("P2-4: 26/41 mô hình khai khớp, 15 mô hình cố ý chưa khai", () => {
+test("P2-4: 26/44 mô hình khai khớp, 18 mô hình cố ý chưa khai", () => {
   const unmatched = MICRO_MODELS.filter((model) => !model.articleMatch).map(
     (model) => model.id,
   );
@@ -93,14 +98,17 @@ test("P2-4: 26/41 mô hình khai khớp, 15 mô hình cố ý chưa khai", () =>
   // lạc đề. Có bài thật thì khai và sửa danh sách này trong cùng PR.
   assert.deepEqual(unmatched.sort(), [
     "adipocyte",
+    "cell-nucleus",
     "chlamydomonas",
     "chlorophyll-a",
     "chloroplast",
     "cyanobacterium",
     "endothelial-cell",
     "goblet-cell",
+    "golgi-apparatus",
     "guard-cells",
     "insulin",
+    "mitochondrion",
     "osteocyte",
     "plant-cell",
     "platelet",
@@ -108,7 +116,7 @@ test("P2-4: 26/41 mô hình khai khớp, 15 mô hình cố ý chưa khai", () =>
     "root-hair-cell",
     "xylem-vessel",
   ]);
-  assert.equal(MICRO_MODELS.length, 41);
+  assert.equal(MICRO_MODELS.length, 44);
 });
 
 test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {
@@ -155,4 +163,21 @@ test("trạm hành trình: phân tử thuộc trạm DNA, tế bào thuộc tr�
   for (const model of MICRO_MODELS) {
     assert.ok(["dna", "cell"].includes(microModelStation(model.id)), model.id);
   }
+});
+
+test("thư viện: mọi mô hình thuộc đúng một nhóm, animal-cell đầu nhóm Bào quan", () => {
+  const grouped = MICRO_GROUPS.flatMap((group) =>
+    microModelsInGroup(group).map((model) => ({ group, model })),
+  );
+  // Không mô hình nào đứng ngoài thư viện, không mô hình nào trùng nhóm.
+  assert.equal(grouped.length, MICRO_MODELS.length);
+  assert.equal(new Set(grouped.map(({ model }) => model.id)).size, MICRO_MODELS.length);
+  for (const { group, model } of grouped) {
+    assert.equal(model.group, group.id, model.id);
+  }
+  // Tế bào động vật tích hợp vào thư viện: thẻ đầu tiên của nhóm đầu
+  // tiên (Bào quan), mang huy hiệu nổi bật — không còn thẻ mở đầu riêng.
+  assert.equal(MICRO_GROUPS[0].id, "organelles");
+  assert.equal(MICRO_GROUPS[0].modelIds[0], "animal-cell");
+  assert.equal(microModelsInGroup(MICRO_GROUPS[0])[0].id, "animal-cell");
 });

@@ -10,7 +10,7 @@ import * as THREE from "three";
  * thiểu giữa các dấu để phân bố đều. Mỗi dòng lympho một hình dấu:
  * BCR chữ Y (B), TCR cuống thẳng + cụm CD3 (T), thụ thể kích hoạt /
  * ức chế và hạt độc trong vành bào tương (NK). Đây là dấu trình bày
- * khái quát, đã công bố trong presentationNote của mô hình; kích
+ * khái quát, đã công bố trong panel chế độ của mô hình; kích
  * thước và số lượng được phóng đại để nhìn thấy ở cỡ khung hình,
  * không phải tỉ lệ thật.
  */

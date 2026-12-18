@@ -531,12 +531,7 @@ export function DnaExperience({ type }: { type: CellType }) {
       }
     : activeHotspot
       ? { title: txt(activeHotspot.title), summary: txt(activeHotspot.body) }
-      : {
-          title: txt(type.name),
-          summary: type.presentationNote
-            ? txt(type.presentationNote)
-            : txt(type.tagline),
-        };
+      : { title: txt(type.name), summary: txt(type.tagline) };
 
   if (mode === "gene") {
     return (
@@ -558,7 +553,18 @@ export function DnaExperience({ type }: { type: CellType }) {
         panelHidden={inIntro}
         peek={peek}
         footerNote={
-          type.presentationNote ? txt(type.presentationNote) : undefined
+          <>
+            {t("creditBy")}{" "}
+            <a
+              href={type.credit.url}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              “{type.credit.title}” — {type.credit.author}
+            </a>{" "}
+            ({type.credit.license}, RCSB PDB).
+          </>
         }
         titleExtra={
           <div className="mt-2 w-[min(26rem,calc(100vw-24px))]">

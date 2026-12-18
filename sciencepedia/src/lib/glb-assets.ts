@@ -73,6 +73,9 @@ export const MODEL_KEY_OVERRIDES: Record<string, string> = {
   "root-hair-cell": "models/root-hair-cell.a45f5ff2b5.glb",
   chlamydomonas: "models/chlamydomonas.3554488c12.glb",
   cyanobacterium: "models/cyanobacterium.410e50c76c.glb",
+  mitochondrion: "models/mitochondrion.5c2d62bfd6.glb",
+  "cell-nucleus": "models/cell-nucleus.6e6679ad6d.glb",
+  "golgi-apparatus": "models/golgi-apparatus.4cd6b4fa86.glb",
 };
 
 /** Khoá R2 của một mô hình vi mô theo id — nơi duy nhất suy ra khoá này. */

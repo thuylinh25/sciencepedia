@@ -174,28 +174,23 @@ export function toolImage(href: string): string | undefined {
 
 /**
  * Mục lục mô hình Thế giới vi mô cho chế độ xem Thư viện mô hình:
- * thẻ mở đầu `animal-cell` đứng riêng (như trên hub `/micro-world`),
- * phần còn lại theo sáu nhóm chủ đề `MICRO_GROUPS`, thành viên và thứ
- * tự do registry mô hình chốt. Không danh sách riêng nào ở đây —
- * thêm mô hình vào `MICRO_MODELS` (kèm nhóm) là nó tự có mặt, và test
- * khoá mọi mô hình xuất hiện đúng một lần.
+ * theo các nhóm chủ đề `MICRO_GROUPS` (như thư viện trên hub
+ * `/micro-world` — `animal-cell` đứng đầu nhóm Bào quan), thành viên
+ * và thứ tự do registry mô hình chốt. Không danh sách riêng nào ở
+ * đây — thêm mô hình vào `MICRO_MODELS` (kèm nhóm) là nó tự có mặt,
+ * và test khoá mọi mô hình xuất hiện đúng một lần.
  */
 export type MicroLibrarySection = {
-  /** `null` cho thẻ mở đầu không thuộc nhóm nào. */
-  group: MicroGroup | null;
+  group: MicroGroup;
   models: MicroModel[];
 };
 
-export const MICRO_MODEL_LIBRARY: MicroLibrarySection[] = [
-  {
-    group: null,
-    models: MICRO_MODELS.filter((model) => model.id === "animal-cell"),
-  },
-  ...MICRO_GROUPS.map((group) => ({
+export const MICRO_MODEL_LIBRARY: MicroLibrarySection[] = MICRO_GROUPS.map(
+  (group) => ({
     group,
     models: microModelsInGroup(group),
-  })),
-];
+  }),
+);
 
 /** Số mô hình vi mô đang mở thật — con số in trên thư viện mô hình. */
 export const LIVE_MICRO_MODEL_COUNT = MICRO_MODELS.filter(

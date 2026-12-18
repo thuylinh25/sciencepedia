@@ -10,9 +10,8 @@ import type { SurfaceMarkerGroupConfig } from "@/components/model-viewer/surface
  * trong `cell-types.json`; các phần dấu khai ở đây.
  *
  * Nội dung song ngữ đầy đủ; sự kiện kèm nguồn OpenStax như mọi fact
- * của hub. Ghi chú trung thực (`LYMPHOCYTE_HONESTY_NOTE`) hiện cuối
- * panel: ngoài đời ba dòng trông gần như giống nhau, phòng xét
- * nghiệm phân biệt bằng dấu CD chứ không bằng hình dạng.
+ * của hub. Khung ghi chú dưới bảng CD đã bỏ theo quyết định chủ
+ * trang 2026-12-18.
  */
 
 export type LymphocyteModeId = "b" | "t" | "nk";
@@ -301,10 +300,4 @@ export const LYMPHOCYTE_CD_TABLE_HEADERS: {
   receptor: { vi: "Thụ thể nhận diện", en: "Recognition receptor" },
   cd: { vi: "Dấu CD", en: "CD markers" },
   job: { vi: "Việc chính", en: "Main job" },
-};
-
-/** Ghi chú trung thực cuối panel (mockup duyệt, song ngữ). */
-export const LYMPHOCYTE_HONESTY_NOTE: Localized = {
-  vi: "Ba dòng dùng chung một mô hình gốc; thụ thể và hạt là dấu trình bày do Sciencepedia bổ sung, kích thước và số lượng phóng đại để nhìn thấy. Ngoài đời, lympho B, T và NK trông gần như giống nhau dưới kính hiển vi — phòng xét nghiệm phân biệt bằng dấu hiệu bề mặt CD19/CD20, CD3 và CD56, không bằng hình dạng.",
-  en: "All three lines share one base model; receptors and granules are presentation markers added by Sciencepedia, enlarged in size and number to be visible. In reality B, T and NK cells look almost alike under the microscope — laboratories tell them apart by the surface markers CD19/CD20, CD3 and CD56, not by shape.",
 };
