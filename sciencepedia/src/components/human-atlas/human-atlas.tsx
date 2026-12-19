@@ -1142,7 +1142,7 @@ export function HumanAtlas({
         aria-label={t("cameraControls")}
         className={cn(
           PANEL,
-          "absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col p-1 lg:right-6",
+          "absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col p-1 atlas-phone:right-2 atlas-phone:p-0.5 lg:right-6",
           // Điện thoại: ngay dưới hai nút trên cùng, không canh giữa — cột 6 nút canh
           // giữa trên màn 320×568 đè lên nút "Về bản đồ này". Bảng chi tiết mở thì
           // ẩn hẳn: bảng chiếm nửa dưới, và "Đặt lại" vẫn có ở thanh dưới.
@@ -1214,7 +1214,7 @@ export function HumanAtlas({
           className={cn(
             PANEL,
             "absolute left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 p-1",
-            "atlas-wide:bottom-[8.75rem] atlas-phone:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] atlas-short:bottom-20",
+            "atlas-wide:bottom-[8.75rem] atlas-phone:bottom-[calc(5rem+env(safe-area-inset-bottom))] atlas-short:bottom-20",
           )}
         >
           <Button
@@ -1245,6 +1245,10 @@ export function HumanAtlas({
       {/* ---------------------------------------------------- thanh dưới
           Điện thoại: chừa 5rem bên phải cho nút trợ lý AI (position: fixed
           của layout) — không có khoảng này thì nút đó đè lên nút "Đặt lại".
+          Thanh điện thoại nén còn ~54px (nút xếp dọc cao đúng sàn chạm 44px,
+          đệm 4px) để mô hình được thêm chiều cao (báo lỗi 2026-12-19: khung
+          tách lớp/hệ cơ thể to quá, mô hình nhỏ); các bảng nổi neo trên thanh
+          này hạ theo mốc 5rem.
           Màn rộng: MỘT hàng (nhãn · thanh · % · đặt lại), ~48px. Bản ba hàng cao
           ~95px cộng dòng chú thích che mất ngực/bụng khi phóng to (2026-09-30);
           cảnh đo thanh này (`data-atlas-avoid`) nên mô hình được thêm chỗ. */}
@@ -1252,27 +1256,27 @@ export function HumanAtlas({
         data-atlas-avoid="bottom"
         className={cn(
           PANEL,
-          "absolute z-20 flex items-center gap-3 p-3 atlas-phone:gap-2 atlas-phone:p-2",
-          "atlas-phone:right-20 atlas-phone:bottom-[max(1rem,env(safe-area-inset-bottom))] atlas-phone:left-3",
+          "absolute z-20 flex items-center gap-3 p-3 atlas-phone:gap-1.5 atlas-phone:p-1",
+          "atlas-phone:right-20 atlas-phone:bottom-[max(0.75rem,env(safe-area-inset-bottom))] atlas-phone:left-2",
           "atlas-short:bottom-3 atlas-short:left-3 atlas-short:w-[16rem]",
           "atlas-wide:bottom-12 atlas-wide:left-1/2 atlas-wide:w-[34rem] atlas-wide:-translate-x-1/2 atlas-wide:gap-4 atlas-wide:px-4 atlas-wide:py-1.5",
         )}
       >
         <Button
           variant="ghost"
-          className="h-auto shrink-0 flex-col gap-1 px-2 py-1.5 text-meta atlas-phone:px-1 atlas-wide:hidden"
+          className="h-auto shrink-0 flex-col gap-1 px-2 py-1.5 text-meta atlas-phone:h-11 atlas-phone:gap-0 atlas-phone:px-1.5 atlas-phone:py-0.5 atlas-wide:hidden"
           onClick={() => openPanel("layers")}
           aria-label={structures.length > 0 ? t("atlasViews.structures.openLabel") : t("openSystems")}
           aria-expanded={panel === "layers"}
           aria-controls="atlas-systems"
         >
-          <Layers3 aria-hidden className="size-5" />
+          <Layers3 aria-hidden className="size-5 atlas-phone:size-4" />
           <span className="max-[379px]:sr-only atlas-short:sr-only">
             {structures.length > 0 ? t("atlasViews.structures.open") : t("systems")}
           </span>
         </Button>
         <div className="min-w-0 flex-1 atlas-wide:flex atlas-wide:items-center atlas-wide:gap-3">
-          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-wide:contents">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-phone:mb-0.5 atlas-phone:leading-none atlas-wide:contents">
             <label htmlFor="atlas-explode" className="shrink-0 font-medium whitespace-nowrap atlas-wide:order-1">
               {/* Điện thoại: thanh này chung hàng với hai nút, chỉ đủ chỗ cho nhãn ngắn. */}
               <span className="atlas-phone:hidden atlas-short:hidden">{t("explode")}</span>
@@ -1297,16 +1301,16 @@ export function HumanAtlas({
                 rotate: false,
               }));
             }}
-            className="block h-6 w-full cursor-pointer accent-[var(--accent)] atlas-wide:order-2 atlas-wide:min-w-0 atlas-wide:flex-1"
+            className="block h-6 w-full cursor-pointer accent-[var(--accent)] atlas-phone:h-5 atlas-wide:order-2 atlas-wide:min-w-0 atlas-wide:flex-1"
           />
         </div>
         <Button
           variant="ghost"
-          className="h-auto shrink-0 flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-phone:px-1.5 atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
+          className="h-auto shrink-0 flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-phone:h-11 atlas-phone:gap-0 atlas-phone:px-2 atlas-phone:py-0.5 atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
           onClick={reset}
           aria-label={t("resetLabel")}
         >
-          <RotateCcw aria-hidden className="size-5" />
+          <RotateCcw aria-hidden className="size-5 atlas-phone:size-4" />
           <span className="max-[379px]:sr-only atlas-short:sr-only">{t("reset")}</span>
         </Button>
       </div>
@@ -1344,7 +1348,7 @@ export function HumanAtlas({
       {!interacted && usable && !failure && (
         <p
           aria-hidden
-          className="pointer-events-none absolute inset-x-3 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-10 hidden justify-center atlas-phone:flex"
+          className="pointer-events-none absolute inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 hidden justify-center atlas-phone:flex"
         >
           <span className="rounded-full bg-background/85 px-3 py-1.5 text-center text-xs text-foreground/85 shadow-raised backdrop-blur-glass">
             {t("hintTouch")}
