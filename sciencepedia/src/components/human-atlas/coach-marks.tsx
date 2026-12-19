@@ -47,7 +47,7 @@ const STEPS = [
     bodyKey: "coach.tapBody",
     // Giữa sân khấu, trên thanh điều khiển đáy.
     position:
-      "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(7.25rem+env(safe-area-inset-bottom))] atlas-short:left-3 atlas-short:bottom-24 atlas-wide:bottom-32 atlas-wide:left-1/2 atlas-wide:-translate-x-1/2",
+      "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] atlas-short:left-3 atlas-short:bottom-24 atlas-wide:bottom-32 atlas-wide:left-1/2 atlas-wide:-translate-x-1/2",
   },
   {
     icon: Layers3,
@@ -55,14 +55,14 @@ const STEPS = [
     bodyKey: "coach.systemsBody",
     // Neo về phía panel hệ cơ thể bên trái trên màn rộng.
     position:
-      "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(7.25rem+env(safe-area-inset-bottom))] atlas-short:left-3 atlas-short:bottom-24 atlas-wide:bottom-32 atlas-wide:left-6",
+      "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] atlas-short:left-3 atlas-short:bottom-24 atlas-wide:bottom-32 atlas-wide:left-6",
   },
   {
     icon: Split,
     titleKey: "coach.explodeTitle",
     bodyKey: "coach.explodeBody",
     position:
-      "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(7.25rem+env(safe-area-inset-bottom))] atlas-short:left-3 atlas-short:bottom-24 atlas-wide:bottom-32 atlas-wide:left-1/2 atlas-wide:-translate-x-1/2",
+      "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] atlas-short:left-3 atlas-short:bottom-24 atlas-wide:bottom-32 atlas-wide:left-1/2 atlas-wide:-translate-x-1/2",
   },
 ] as const;
 

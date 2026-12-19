@@ -1381,8 +1381,12 @@ export default function AnatomyScene({
      *
      * Chiều cao hộp bao trên màn = min(FILL × chiều cao khung xem,
      * (1 − 2 × PAD) × chiều cao vùng quan sát). FILL 74% desktop, 70% tablet,
-     * 68% điện thoại; PAD 6% mỗi đầu. Đo thật (bộ xương, nhìn thẳng): 71% / 69% /
-     * 64% khung xem — thấp hơn FILL vì khoảng cách tính tới MẶT GẦN của hộp.
+     * 76% điện thoại (nâng từ 68% ngày 2026-12-19: thanh điều khiển dưới đã
+     * nén còn ~54px và tiêu đề không còn nổi trên sân khấu điện thoại, nên
+     * vế vùng quan sát mới là trần thật; mô hình vẫn cách đầu/chân 6% vùng
+     * trống mỗi phía); PAD 6% mỗi đầu. Đo thật (bộ xương, nhìn thẳng): 71% /
+     * 69% / 64% khung xem ở mức cũ — thấp hơn FILL vì khoảng cách tính tới
+     * MẶT GẦN của hộp.
      *
      * FILL tính trên CẢ khung xem (dưới thanh điều hướng của site), không trên
      * vùng quan sát: bản trước lấy 70% của vùng đã trừ thanh "Tách các lớp" —
@@ -1390,7 +1394,7 @@ export default function AnatomyScene({
      * hai giữ đầu và bàn chân cách mép trên và thanh trượt, vì cơ thể căn giữa
      * trong VÙNG QUAN SÁT: to hơn nữa là bàn chân chui sau thanh trượt.
      */
-    const frameFill = (w: number) => (w < 768 ? 0.68 : w < 1024 ? 0.7 : 0.74);
+    const frameFill = (w: number) => (w < 768 ? 0.76 : w < 1024 ? 0.7 : 0.74);
 
     /*
      * ## Tâm ngang (2026-09-29)

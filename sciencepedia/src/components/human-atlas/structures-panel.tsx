@@ -77,7 +77,7 @@ export function StructuresPanel({
         PANEL,
         "absolute z-30 hidden flex-col px-3 pt-3",
         "atlas-wide:bottom-36 atlas-wide:left-4 atlas-wide:top-32 atlas-wide:flex atlas-wide:w-64 lg:atlas-wide:left-6",
-        "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] atlas-phone:max-h-[45%]",
+        "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(5rem+env(safe-area-inset-bottom))] atlas-phone:max-h-[45%]",
         "atlas-short:bottom-3 atlas-short:left-3 atlas-short:top-3 atlas-short:w-64",
         open && "atlas-phone:flex atlas-short:flex",
       )}
