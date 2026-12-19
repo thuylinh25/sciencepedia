@@ -944,7 +944,12 @@ export function HumanAtlas({
       <FpsMeter />
 
       {/* ---------------------------------------------------- tiêu đề */}
-      <header data-atlas-avoid="top" className="pointer-events-none absolute top-3 left-4 z-10 max-w-[calc(100%-8rem)] sm:top-5 lg:left-6">
+      {/* Điện thoại/màn thấp: tiêu đề + dòng meta KHÔNG nổi trên sân khấu —
+          chữ phủ lên mô hình và bị header dính che khi cuộn nhẹ (báo lỗi
+          2026-12-19, trình duyệt trong Facebook). H1 vẫn trong DOM dạng
+          sr-only cho SEO/trình đọc màn hình; số mảnh/nguồn vẫn ở ngăn
+          "Nguồn & ghi công" và JSON-LD. Màn rộng giữ nguyên. */}
+      <header data-atlas-avoid="top" className="pointer-events-none absolute top-3 left-4 z-10 max-w-[calc(100%-8rem)] atlas-phone:sr-only atlas-short:sr-only sm:top-5 lg:left-6">
         {/* Không eyebrow trên H1 (Hallmark gate 54, polish 2026-10-28): dòng
             “Giải phẫu tương tác” + chấm xanh trang trí đã bỏ — H1 tự nó nói rõ
             công cụ là gì, dòng meta bên dưới ghi số mảnh/nguồn. Khoá
@@ -1073,11 +1078,11 @@ export function HumanAtlas({
             PANEL,
             "absolute z-20 flex items-center gap-1 rounded-full py-1 pr-1 pl-3 text-xs font-medium",
             "atlas-wide:top-5 atlas-wide:left-1/2 atlas-wide:-translate-x-1/2",
-            "atlas-phone:top-[5.75rem] atlas-phone:left-4",
+            "atlas-phone:top-3 atlas-phone:left-4 atlas-phone:max-w-[calc(100%-10rem)]",
             "atlas-short:top-3 atlas-short:left-1/2 atlas-short:-translate-x-1/2",
           )}
         >
-          <span>{t("atlasViews.chip", { name: viewName })}</span>
+          <span className="truncate">{t("atlasViews.chip", { name: viewName })}</span>
           {/* Vùng chạm 40px bằng lớp giả -inset-1.5: chip giữ nguyên
               chiều cao, nút không được phình theo (quét mobile
               2026-12-09, H-1). */}
@@ -1247,7 +1252,7 @@ export function HumanAtlas({
         data-atlas-avoid="bottom"
         className={cn(
           PANEL,
-          "absolute z-20 flex items-center gap-3 p-3",
+          "absolute z-20 flex items-center gap-3 p-3 atlas-phone:gap-2 atlas-phone:p-2",
           "atlas-phone:right-20 atlas-phone:bottom-[max(1rem,env(safe-area-inset-bottom))] atlas-phone:left-3",
           "atlas-short:bottom-3 atlas-short:left-3 atlas-short:w-[16rem]",
           "atlas-wide:bottom-12 atlas-wide:left-1/2 atlas-wide:w-[34rem] atlas-wide:-translate-x-1/2 atlas-wide:gap-4 atlas-wide:px-4 atlas-wide:py-1.5",
@@ -1255,7 +1260,7 @@ export function HumanAtlas({
       >
         <Button
           variant="ghost"
-          className="h-auto flex-col gap-1 px-2 py-1.5 text-meta atlas-wide:hidden"
+          className="h-auto shrink-0 flex-col gap-1 px-2 py-1.5 text-meta atlas-phone:px-1 atlas-wide:hidden"
           onClick={() => openPanel("layers")}
           aria-label={structures.length > 0 ? t("atlasViews.structures.openLabel") : t("openSystems")}
           aria-expanded={panel === "layers"}
@@ -1268,12 +1273,12 @@ export function HumanAtlas({
         </Button>
         <div className="min-w-0 flex-1 atlas-wide:flex atlas-wide:items-center atlas-wide:gap-3">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-wide:contents">
-            <label htmlFor="atlas-explode" className="truncate font-medium atlas-wide:order-1 atlas-wide:shrink-0">
+            <label htmlFor="atlas-explode" className="shrink-0 font-medium whitespace-nowrap atlas-wide:order-1">
               {/* Điện thoại: thanh này chung hàng với hai nút, chỉ đủ chỗ cho nhãn ngắn. */}
               <span className="atlas-phone:hidden atlas-short:hidden">{t("explode")}</span>
               <span className="hidden atlas-phone:inline atlas-short:inline">{t("explodeShort")}</span>
             </label>
-            <output htmlFor="atlas-explode" className="text-muted-foreground tabular-nums atlas-wide:order-3 atlas-wide:w-9 atlas-wide:text-right">
+            <output htmlFor="atlas-explode" className="shrink-0 text-muted-foreground tabular-nums atlas-wide:order-3 atlas-wide:w-9 atlas-wide:text-right">
               {Math.round(state.explode * 100)}%
             </output>
           </div>
@@ -1297,7 +1302,7 @@ export function HumanAtlas({
         </div>
         <Button
           variant="ghost"
-          className="h-auto flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
+          className="h-auto shrink-0 flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-phone:px-1.5 atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
           onClick={reset}
           aria-label={t("resetLabel")}
         >
