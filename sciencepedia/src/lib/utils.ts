@@ -214,8 +214,31 @@ export function isAllowedImageUrl(url: string): boolean {
   }
 }
 
+/**
+ * Địa chỉ chính thức từ 2026-12-21. `NEXT_PUBLIC_SITE_URL` bị chốt lúc
+ * BUILD (Next inline biến NEXT_PUBLIC_*), mà biến build trên Cloudflare
+ * Workers Builds từng trỏ bản Vercel — canonical/sitemap/OG trên
+ * sciencepedia.vn vì thế vẫn khai host vercel.app. Host triển khai tạm
+ * (vercel.app, workers.dev) không bao giờ là địa chỉ chính thức nữa nên
+ * quy về tên miền thật ngay trong mã, không phụ thuộc biến build; biến
+ * môi trường chỉ còn quyết định ở local/preview có host riêng.
+ */
+export const CANONICAL_SITE_URL = "https://sciencepedia.vn";
+
+export function siteBaseUrl(
+  configured: string | undefined = process.env.NEXT_PUBLIC_SITE_URL,
+): string {
+  if (!configured) return "http://localhost:3000";
+  try {
+    const { hostname } = new URL(configured);
+    if (hostname.endsWith(".vercel.app") || hostname.endsWith(".workers.dev")) {
+      return CANONICAL_SITE_URL;
+    }
+  } catch {
+    return "http://localhost:3000";
+  }
+  return configured;
+}
+
 export const absoluteUrl = (path = "") =>
-  new URL(
-    path,
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ).toString();
+  new URL(path, siteBaseUrl()).toString();

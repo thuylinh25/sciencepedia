@@ -30,7 +30,7 @@ const MODEL_IMAGE_EDGE = 1024;
 
 /** Wikimedia trả 403 cho request không khai User-Agent — như `cover-intake.ts`. */
 const USER_AGENT =
-  "SciencepediaCoverAlt/1.0 (+https://sciencepedia-sciencepedia.vercel.app)";
+  "SciencepediaCoverAlt/1.0 (+https://sciencepedia.vn)";
 const PRIVATE_HOST =
   /^(localhost|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$|\[?f[cd][0-9a-f]{2}:)/i;
 

@@ -37,7 +37,7 @@ import {
  */
 
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; SciencepediaBot/1.0; +https://sciencepedia-eight.vercel.app)";
+  "Mozilla/5.0 (compatible; SciencepediaBot/1.0; +https://sciencepedia.vn)";
 
 export type FeedSyncResult = {
   checked: number;
