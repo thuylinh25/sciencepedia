@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   EDGE_STALE_WINDOW_SECONDS,
   isEdgeCacheExcludedPath,
+  isOgImagePath,
   sMaxAgeSeconds,
   withEdgeCachePolicy,
 } from "./edge-cache.mjs";
@@ -91,4 +92,26 @@ test("private/no-store, Set-Cookie, lỗi, POST, asset tĩnh giữ nguyên", () 
       null,
     );
   }
+});
+
+test("ảnh OG là ngoại lệ trong /api/: đệm edge và gỡ Vary RSC", () => {
+  assert.equal(isOgImagePath("/api/og"), true);
+  assert.equal(isOgImagePath("/api/og/x"), true);
+  assert.equal(isOgImagePath("/api/ogx"), false);
+  assert.equal(isEdgeCacheExcludedPath("/api/og"), false);
+  const response = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/api/og?title=Sciencepedia"),
+    new Response("png", {
+      headers: {
+        "cache-control":
+          "public, immutable, no-transform, max-age=31536000, s-maxage=31536000",
+        vary: "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+      },
+    }),
+  );
+  assert.equal(
+    response.headers.get("cloudflare-cdn-cache-control"),
+    `public, max-age=31536000, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+  );
+  assert.equal(response.headers.get("vary"), null);
 });
