@@ -9,9 +9,10 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslations } from "next-intl";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Rocket } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useCompactStage } from "@/lib/hooks/use-low-power";
 import {
   immersiveKeyAction,
   isEditableTarget,
@@ -70,6 +71,56 @@ export function useImmersiveChrome() {
   }, [hidden]);
 
   return { hidden, hide, show, toggle };
+}
+
+/**
+ * Mobile mặc định ẩn panel điều khiển (Linh 2026-12-21): điện thoại
+ * mở trang là thấy mô hình sạch, chỉ còn nút mắt gọi panel và nút tàu
+ * vũ trụ mở hành trình. Áp một lần khi biết compact; người dùng mở
+ * panel rồi thì không tự ẩn lại. Desktop giữ nguyên hiện panel.
+ */
+export function useCompactDefaultHidden(chrome: {
+  hide: () => void;
+}): boolean {
+  const compact = useCompactStage();
+  const applied = useRef(false);
+  useEffect(() => {
+    if (compact && !applied.current) {
+      applied.current = true;
+      chrome.hide();
+    }
+  }, [compact, chrome]);
+  return compact;
+}
+
+/**
+ * Nút tàu vũ trụ nổi góc dưới-trái khi chrome đang ẩn trên mobile:
+ * lối vào hành trình khám phá mà không cần mở panel đầy đủ. Bấm là
+ * trang tự mở hành trình (và thường hiện lại chrome để đọc lời dẫn).
+ */
+export function JourneyFab({
+  label,
+  onStart,
+  className,
+}: {
+  label: string;
+  onStart: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onStart}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "absolute bottom-3 left-3 z-50 grid size-11 place-items-center rounded-full border border-white/20 bg-black/55 text-amber-300 shadow-lg backdrop-blur-glass-md transition-colors hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-white/70",
+        className,
+      )}
+    >
+      <Rocket className="size-5" aria-hidden />
+    </button>
+  );
 }
 
 /**

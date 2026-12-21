@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ExternalLink,
+  Eye,
+  EyeOff,
   Loader2,
   Pause,
   Play,
@@ -33,7 +35,7 @@ import {
   StageFullscreenButton,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
-import { useLowPower } from "@/lib/hooks/use-low-power";
+import { useCompactStage, useLowPower } from "@/lib/hooks/use-low-power";
 import { useObjectListbox } from "@/components/tools/object-listbox";
 import { cn } from "@/lib/utils";
 import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
@@ -76,6 +78,7 @@ export function SolarSystem({
   positions: PlanetPositions | null;
 }) {
   const t = useTranslations("solar");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
 
   /* Cổng WebGL lấy từ shell kit (trước đây trang tự chép hàm kiểm tra
@@ -150,6 +153,20 @@ export function SolarSystem({
    * tốc độ, và hai thứ đó ở lại ngoài.
    */
   const [optionsOpen, setOptionsOpen] = useState(false);
+
+  /* Mobile mặc định ẩn panel điều khiển (Linh 2026-12-21, cùng chuẩn
+   * Ngân Hà/Vũ Trụ): mở trang thấy mô hình sạch, nút mắt góc dưới
+   * gọi panel lại. Hệ Mặt Trời không có hành trình tàu vũ trụ nên
+   * không có nút tàu. Áp một lần khi biết compact. */
+  const compact = useCompactStage();
+  const [panelHidden, setPanelHidden] = useState(false);
+  const panelDefaultApplied = useRef(false);
+  useEffect(() => {
+    if (compact && !panelDefaultApplied.current) {
+      panelDefaultApplied.current = true;
+      setPanelHidden(true);
+    }
+  }, [compact]);
 
   /* Toàn màn hình thật trên chính khung sân khấu — bản dùng chung
    * trong immersive-chrome (P2-3): chip tiêu đề, danh sách hành tinh
@@ -323,7 +340,13 @@ export function SolarSystem({
 
             Nhãn "Tốc độ" sr-only dưới sm chứ KHÔNG xoá: thanh trượt
             vẫn cần nhãn cho trình đọc màn hình. */}
-        <div className={cn("absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5", selected && "max-sm:bottom-[5.25rem]")}>
+        <div
+          className={cn(
+            "absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5",
+            selected && "max-sm:bottom-[5.25rem]",
+            panelHidden && "hidden",
+          )}
+        >
           <Button
             size="icon-sm"
             variant="outline"
@@ -477,7 +500,28 @@ export function SolarSystem({
           >
             <RotateCcw className="size-4" />
           </Button>
+          <Button
+            size="icon-sm"
+            variant="outline"
+            onClick={() => setPanelHidden(true)}
+            aria-label={tCommon("hideUi")}
+            title={tCommon("hideUi")}
+            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+          >
+            <EyeOff className="size-4" />
+          </Button>
         </div>
+        {panelHidden && (
+          <button
+            type="button"
+            onClick={() => setPanelHidden(false)}
+            aria-label={tCommon("showUi")}
+            title={tCommon("showUi")}
+            className="absolute right-3 bottom-3 z-50 grid size-11 place-items-center rounded-full border border-white/15 bg-black/45 text-white/80 opacity-45 shadow-lg backdrop-blur-glass-md transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white/70"
+          >
+            <Eye className="size-5" aria-hidden />
+          </button>
+        )}
       </StageFrame>
 
       {/* --------------------------------------------- Nguồn và độ tin cậy
