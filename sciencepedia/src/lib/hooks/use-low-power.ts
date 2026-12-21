@@ -85,6 +85,48 @@ export function useLowPower(): boolean {
 }
 
 /**
+ * Sân khấu gọn cho điện thoại (2026-12-21, ảnh máy thật Linh: Ngân Hà
+ * tải lâu + panel/nhãn che mô hình): máy mạnh 8 nhân không bật
+ * `lowPower` nên điện thoại chạy đủ ~102k hạt ở DPR 2 như desktop —
+ * sinh hạt đồng bộ chặn luồng chính ~1 giây và GPU di động tô chồng
+ * hạt cộng dồn ở 2× điểm ảnh. `compact` là tầng giữa: cảm ứng +
+ * bề ngang ≤ 820px thì thưa hạt vừa, trần DPR 1,5, panel một hàng,
+ * ẩn nhãn phụ. Desktop và máy tính bảng lớn giữ nguyên chất lượng.
+ */
+let cachedCompact: boolean | null = null;
+
+function subscribeCompact(onChange: () => void) {
+  const queries = [
+    window.matchMedia("(pointer: coarse)"),
+    window.matchMedia("(max-width: 820px)"),
+  ];
+  const handler = () => {
+    cachedCompact = null;
+    onChange();
+  };
+  queries.forEach((mq) => mq.addEventListener("change", handler));
+  return () =>
+    queries.forEach((mq) => mq.removeEventListener("change", handler));
+}
+
+function getCompactSnapshot(): boolean {
+  if (cachedCompact === null) {
+    cachedCompact =
+      window.matchMedia("(pointer: coarse)").matches &&
+      window.matchMedia("(max-width: 820px)").matches;
+  }
+  return cachedCompact;
+}
+
+export function useCompactStage(): boolean {
+  return useSyncExternalStore(
+    subscribeCompact,
+    getCompactSnapshot,
+    getServerSnapshot,
+  );
+}
+
+/**
  * Trần DPR dùng chung cho các cảnh không phải flagship (TOOL-05):
  * máy thường 1,75 (atom/hub-card đã dùng mức này — chênh lệch so với
  * 2 gần như không thấy, số điểm ảnh dựng giảm ~23%), máy yếu 1,25

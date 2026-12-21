@@ -43,7 +43,7 @@ import {
   StageFullscreenButton,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
-import { useLowPower } from "@/lib/hooks/use-low-power";
+import { useCompactStage, useLowPower } from "@/lib/hooks/use-low-power";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -59,14 +59,25 @@ import type {
  */
 function GalaxySceneFallback() {
   const t = useTranslations("solar");
+  const tGalaxy = useTranslations("galaxy");
   return (
     <div
       role="status"
       className="grid h-full w-full place-items-center bg-stage-void"
     >
-      <span className="flex items-center gap-3 text-sm text-white/70">
-        <Loader2 className="size-4 animate-spin" />
-        {t("loading")}
+      {/* Khung chờ có hình: đĩa xoắn ốc mờ quay chậm bằng CSS thuần,
+          thay màn đen trống + một dòng chữ (Linh 2026-12-21: mô hình
+          tải lâu, sân khấu đen không biết đang chờ gì). */}
+      <span className="flex flex-col items-center gap-4">
+        <span aria-hidden className="relative block size-36">
+          <span className="absolute inset-0 animate-[spin_9s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(147,197,253,0.35)_60deg,transparent_130deg,rgba(253,224,171,0.3)_210deg,transparent_290deg,rgba(147,197,253,0.2)_340deg,transparent_360deg)] blur-[2px]" />
+          <span className="absolute inset-[30%] rounded-full bg-[radial-gradient(circle,rgba(255,236,200,0.85),rgba(255,200,120,0.25)_55%,transparent_72%)]" />
+          <span className="absolute inset-[12%] animate-[spin_14s_linear_infinite_reverse] rounded-full border border-dashed border-white/15" />
+        </span>
+        <span className="flex items-center gap-2.5 text-sm text-white/70">
+          <Loader2 className="size-4 animate-spin" />
+          {tGalaxy("title")} · {t("loading")}
+        </span>
       </span>
     </div>
   );
@@ -96,6 +107,7 @@ export function MilkyWay() {
   const webgl = useWebGLSupport();
   // TOOL-05: máy yếu thưa hạt + hạ DPR ở trang chính.
   const lowPower = useLowPower();
+  const compact = useCompactStage();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /**
    * Mô hình LUÔN mở ra ở trạng thái đang chạy, kể cả khi người dùng bật
@@ -259,6 +271,7 @@ export function MilkyWay() {
                 onTourStep={setTourStep}
                 onTourEnd={() => update("tour", false)}
                 lowPower={lowPower}
+                compact={compact}
               />
             </ContextLostGuard>
           )}
@@ -472,7 +485,7 @@ export function MilkyWay() {
                   onClick={() => update("view", view as CameraView)}
                   aria-pressed={settings.view === view}
                   className={cn(
-                    "inline-flex h-11 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70",
+                    "inline-flex h-11 items-center rounded-full px-2 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70 sm:px-2.5 sm:text-xs",
                     settings.view === view
                       ? "bg-white/15 text-white"
                       : "text-white/70 hover:text-white",
@@ -498,7 +511,7 @@ export function MilkyWay() {
               aria-pressed={settings.tour}
               aria-label={settings.tour ? t("tourStop") : t("tourStart")}
               title={settings.tour ? t("tourStop") : t("tourStart")}
-              className="order-3 sm:order-none"
+              className={`${optionsOpen ? "order-5" : "max-sm:hidden"} sm:order-none`}
             >
               <Rocket className="size-4 shrink-0" aria-hidden />
               <span className="hidden md:inline">
@@ -512,7 +525,7 @@ export function MilkyWay() {
               }}
               aria-label={tSolar("reset")}
               title={tSolar("reset")}
-              className="order-4 sm:order-none"
+              className={`${optionsOpen ? "order-5" : "max-sm:hidden"} sm:order-none`}
             >
               <RotateCcw className="size-4" aria-hidden />
             </PillButton>
@@ -522,7 +535,9 @@ export function MilkyWay() {
 
             {/* Tốc độ: nhãn sr-only dưới sm chứ KHÔNG xoá (thanh trượt
               vẫn cần nhãn cho trình đọc màn hình, như Hệ Mặt Trời). */}
-            <div className="order-6 flex min-w-[8rem] flex-1 items-center gap-2.5 sm:order-none sm:flex-none">
+            <div
+              className={`${optionsOpen ? "order-6 flex w-full" : "max-sm:hidden"} min-w-[8rem] flex-1 items-center gap-2.5 sm:order-none sm:flex sm:w-auto sm:flex-none`}
+            >
               <Label
                 htmlFor="galaxy-speed"
                 className="sr-only text-xs whitespace-nowrap text-stage-dim sm:not-sr-only"
@@ -554,7 +569,7 @@ export function MilkyWay() {
               aria-label={tSolar("options")}
               title={tSolar("options")}
               pressed={optionsOpen}
-              className="order-7 sm:hidden"
+              className="order-3 sm:hidden"
             >
               <SlidersHorizontal className="size-4" aria-hidden />
             </PillButton>
@@ -565,7 +580,7 @@ export function MilkyWay() {
               thành con trực tiếp của thanh. */}
             <div
               id="galaxy-options"
-              className={`${optionsOpen ? "grid" : "hidden"} order-5 w-full grid-cols-2 gap-x-4 gap-y-1 pb-1 sm:contents`}
+              className={`${optionsOpen ? "grid" : "hidden"} order-7 w-full grid-cols-2 gap-x-4 gap-y-1 pb-1 sm:contents`}
             >
               <div className="flex items-center gap-2">
                 <Switch
@@ -627,7 +642,7 @@ export function MilkyWay() {
             </span>
             <HideUiButton
               onHide={chrome.hide}
-              className="order-8 sm:order-none"
+              className="order-4 sm:order-none"
             />
           </GlassPill>
 

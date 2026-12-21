@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
@@ -238,6 +238,7 @@ function Galaxy({
   onSelect,
   locale,
   lowPower,
+  compact = false,
   targetRef,
   worldRef,
 }: {
@@ -245,6 +246,8 @@ function Galaxy({
   onSelect: (id: string | null) => void;
   locale: string;
   lowPower: boolean;
+  /** Tầng điện thoại: thưa hạt vừa + ẩn nhãn phụ (xem useCompactStage). */
+  compact?: boolean;
   /** Hành trình thu phóng: neo bám Mặt Trời. */
   targetRef?: ZoomTargetRef;
   worldRef?: ZoomTargetWorldRef;
@@ -265,15 +268,33 @@ function Galaxy({
    * nên ~104.000 hạt phủ chồng lên nhau là chỗ đắt nhất của cảnh này trên GPU di
    * động — đắt hơn nhiều so với `dpr`.
    */
-  const faint = useDiskGeometry(lowPower ? 20_000 : 52_000, 1.15, 1001, 0.046);
-  const medium = useDiskGeometry(lowPower ? 7_000 : 16_000, 0.9, 1002, 0.072);
-  const bright = useDiskGeometry(lowPower ? 1_400 : 3_200, 0.72, 1003, 0.11);
-  const bar = useBarGeometry(lowPower ? 5_000 : 12_000);
-  const bulgeOuter = useBulgeGeometry(lowPower ? 4_000 : 9_000, false);
-  const bulgeInner = useBulgeGeometry(lowPower ? 2_400 : 5_500, true);
-  const nebulae = useNebulaGeometry(lowPower ? 220 : 450);
-  const dust = useDustGeometry(lowPower ? 1_600 : 3_500);
-  const halo = useHaloGeometry(lowPower ? 320 : 700);
+  // Lớp hạt mờ + bụi + tinh vân hoãn sau khung đầu: sinh hạt đồng bộ
+  // của riêng lớp mờ chiếm hơn nửa thời gian dựng hình, mà khung đầu
+  // chỉ cần đĩa vừa/sáng + thanh + phình là đã ra dáng thiên hà. Lớp
+  // hoãn sinh + gắn vào sau ~60ms, người xem thấy mô hình trước, mật
+  // độ đầy đủ ngay sau đó thay vì màn đen chờ trọn gói.
+  const [deferred, setDeferred] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDeferred(true), 60);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  // Ba tầng mật độ: máy yếu ~42k hạt, điện thoại thường ~58k, còn lại
+  // ~102k. Điện thoại mạnh trước đây rơi vào tầng đầy đủ (lowPower chỉ
+  // bật ở máy ≤4 nhân/RAM ≤4GB) nên khung đầu chậm và GPU tô chồng
+  // hạt ở DPR 2 — ảnh máy thật Linh 2026-12-21.
+  const tier = lowPower ? 0 : compact ? 1 : 2;
+  const pick = (low: number, mid: number, full: number) =>
+    tier === 0 ? low : tier === 1 ? mid : full;
+  const faint = useDiskGeometry(pick(20_000, 28_000, 52_000), 1.15, 1001, 0.046, deferred);
+  const medium = useDiskGeometry(pick(7_000, 9_000, 16_000), 0.9, 1002, 0.072);
+  const bright = useDiskGeometry(pick(1_400, 1_800, 3_200), 0.72, 1003, 0.11);
+  const bar = useBarGeometry(pick(5_000, 7_000, 12_000));
+  const bulgeOuter = useBulgeGeometry(pick(4_000, 5_000, 9_000), false);
+  const bulgeInner = useBulgeGeometry(pick(2_400, 3_000, 5_500), true);
+  const nebulae = useNebulaGeometry(pick(220, 300, 450), deferred);
+  const dust = useDustGeometry(pick(1_600, 2_200, 3_500), deferred);
+  const halo = useHaloGeometry(pick(320, 450, 700));
 
   /**
    * Pha quỹ đạo của Mặt Trời, đếm bằng vòng kể từ vị trí nhà. Một nguồn
@@ -310,7 +331,7 @@ function Galaxy({
         />
       </mesh>
 
-      <StarLayer geometry={faint} opacity={0.62} />
+      {deferred && <StarLayer geometry={faint} opacity={0.62} />}
       <StarLayer geometry={medium} opacity={0.68} />
       <StarLayer geometry={bright} opacity={0.95} maxPoint={64} />
       <StarLayer geometry={bar} opacity={0.62} />
@@ -319,22 +340,26 @@ function Galaxy({
       <StarLayer geometry={halo} opacity={0.45} />
 
       {/* Tinh vân phát xạ mềm trong nhánh — dưới lớp bụi */}
-      <StarLayer
-        geometry={nebulae}
+      {deferred && (
+        <StarLayer
+          geometry={nebulae}
         opacity={0.1}
         softness={1}
         maxPoint={190}
-        renderOrder={2}
-      />
+          renderOrder={2}
+        />
+      )}
       {/* Vệt bụi tối che sáng phía sau: blending thường, vẽ sau sao/tinh vân */}
-      <StarLayer
-        geometry={dust}
+      {deferred && (
+        <StarLayer
+          geometry={dust}
         opacity={0.07}
         softness={1}
         maxPoint={150}
         blending={THREE.NormalBlending}
-        renderOrder={3}
-      />
+          renderOrder={3}
+        />
+      )}
 
       {/*
        * Sagittarius A*: hố đen KHÔNG phải một ngôi sao phát sáng khổng lồ.
@@ -384,7 +409,7 @@ function Galaxy({
           sprite={sprite}
           onSelect={onSelect}
           locale={locale}
-          showLabels={settings.showLabels}
+          showLabels={settings.showLabels && !compact}
         />
       )}
 
@@ -416,7 +441,7 @@ function Galaxy({
                 feature.id === "core" ? 0.9 : 0.35,
                 Math.sin(feature.angle) * feature.radius,
               ]}
-              scale={0.9}
+              scale={compact ? 0.72 : 0.9}
               zIndexRange={[20, 0]}
             >
               <button
@@ -424,7 +449,7 @@ function Galaxy({
                 onClick={() => onSelect(feature.id)}
                 onPointerOver={() => (document.body.style.cursor = "pointer")}
                 onPointerOut={() => (document.body.style.cursor = "auto")}
-                className="max-lg:min-h-11 inline-flex items-center rounded-full border border-white/25 bg-black/70 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:border-white/70"
+                className="max-lg:min-h-11 inline-flex items-center rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:border-white/70 sm:px-3 sm:py-1.5 sm:text-xs"
                 style={{ color: feature.color }}
               >
                 {locale === "en" ? feature.nameEn : feature.name}
@@ -437,6 +462,7 @@ function Galaxy({
           nhãn không được lơ lửng một mình trên đĩa. */}
       {settings.showLabels && settings.showSun && sun && (
         <SunLabel
+          compact={compact}
           phaseRef={sunPhase}
           color={sun.color}
           name={locale === "en" ? sun.nameEn : sun.name}
@@ -826,11 +852,13 @@ function GalacticPlane() {
  * vì co giãn phân số (xem SceneLabel).
  */
 function SunLabel({
+  compact = false,
   phaseRef,
   color,
   name,
   onSelect,
 }: {
+  compact?: boolean;
   phaseRef: React.RefObject<number>;
   color: string;
   name: string;
@@ -846,13 +874,13 @@ function SunLabel({
   const [homeX, homeY, homeZ] = sunOrbitPosition(0);
   return (
     <group ref={anchor} position={[homeX, homeY + LABEL_HEIGHT, homeZ]}>
-      <SceneLabel scale={0.9} zIndexRange={[20, 0]}>
+      <SceneLabel scale={compact ? 0.72 : 0.9} zIndexRange={[20, 0]}>
         <button
           type="button"
           onClick={() => onSelect("sun")}
           onPointerOver={() => (document.body.style.cursor = "pointer")}
           onPointerOut={() => (document.body.style.cursor = "auto")}
-          className="max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:border-yellow-200"
+          className="max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:border-yellow-200 sm:px-3 sm:py-1.5 sm:text-xs"
           style={{ color }}
         >
           {"☀ "}
@@ -1179,6 +1207,7 @@ export function GalaxyScene({
   interactive = true,
   transparent = false,
   lowPower = false,
+  compact = false,
   targetRef,
   centerRef,
 }: {
@@ -1205,6 +1234,8 @@ export function GalaxyScene({
    * Không đổi bố cục cảnh — xem chú thích ở `Galaxy`.
    */
   lowPower?: boolean;
+  /** Tầng điện thoại (useCompactStage): hạt thưa vừa, DPR 1,5, ẩn nhãn phụ. */
+  compact?: boolean;
   /** Hành trình thu phóng: hộp nhận toạ độ màn hình của Mặt Trời mỗi khung. */
   targetRef?: ZoomTargetRef;
   /** Hành trình thu phóng: hộp lệnh trượt camera đưa Mặt Trời về giữa khung. */
@@ -1231,9 +1262,11 @@ export function GalaxyScene({
          */
         resize={{ offsetSize: true }}
         camera={{ position: [0, 13, 16], fov: 45, near: 0.05, far: 420 }}
-        dpr={lowPower ? [1, 1.25] : [1, 2]}
+        dpr={lowPower ? [1, 1.25] : compact ? [1, 1.5] : [1, 2]}
         gl={{
-          antialias: true,
+          // Hạt shader đã mềm sẵn; khử răng cưa ở DPR 1,5 trên điện
+          // thoại tốn băng thông GPU mà gần như không thấy khác.
+          antialias: !compact && !lowPower,
           alpha: transparent,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
@@ -1251,7 +1284,7 @@ export function GalaxyScene({
         <Stars
           radius={90}
           depth={60}
-          count={lowPower ? 1200 : 2600}
+          count={lowPower ? 1200 : compact ? 1600 : 2600}
           factor={3}
           saturation={0}
           fade
@@ -1265,6 +1298,7 @@ export function GalaxyScene({
           onSelect={onSelect}
           locale={locale}
           lowPower={lowPower}
+          compact={compact}
           targetRef={targetRef}
           worldRef={targetWorldRef}
         />

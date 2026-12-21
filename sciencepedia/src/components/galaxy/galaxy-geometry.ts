@@ -423,11 +423,20 @@ function useGeometry(geometry: THREE.BufferGeometry) {
   return geometry;
 }
 
-export function useDiskGeometry(count: number, spreadScale: number, seed: number, size: number) {
+export function useDiskGeometry(
+  count: number,
+  spreadScale: number,
+  seed: number,
+  size: number,
+  enabled = true,
+) {
   return useGeometry(
     useMemo(
-      () => buildDiskStars(count, seed, { size, spreadScale }),
-      [count, seed, size, spreadScale],
+      () =>
+        enabled
+          ? buildDiskStars(count, seed, { size, spreadScale })
+          : new THREE.BufferGeometry(),
+      [count, seed, size, spreadScale, enabled],
     ),
   );
 }
@@ -445,12 +454,23 @@ export function useBulgeGeometry(count: number, inner: boolean) {
   );
 }
 
-export function useNebulaGeometry(count: number) {
-  return useGeometry(useMemo(() => buildNebulae(count, 4301), [count]));
+export function useNebulaGeometry(count: number, enabled = true) {
+  return useGeometry(
+    useMemo(
+      () => (enabled ? buildNebulae(count, 4301) : new THREE.BufferGeometry()),
+      [count, enabled],
+    ),
+  );
 }
 
-export function useDustGeometry(count: number) {
-  return useGeometry(useMemo(() => buildDustLanes(count, 4401), [count]));
+export function useDustGeometry(count: number, enabled = true) {
+  return useGeometry(
+    useMemo(
+      () =>
+        enabled ? buildDustLanes(count, 4401) : new THREE.BufferGeometry(),
+      [count, enabled],
+    ),
+  );
 }
 
 export function useHaloGeometry(count: number) {

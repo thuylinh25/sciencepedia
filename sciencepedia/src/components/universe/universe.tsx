@@ -586,6 +586,7 @@ export function Universe() {
               pressed={journey.active}
               aria-label={journey.active ? t("tourStop") : t("tourStart")}
               title={journey.active ? t("tourStop") : t("tourStart")}
+              className={`${optionsOpen ? "order-5" : "max-sm:hidden"} sm:order-none`}
             >
               <Rocket className="size-4 shrink-0" aria-hidden />
               <span className="hidden md:inline">
@@ -599,6 +600,7 @@ export function Universe() {
               }}
               aria-label={tSolar("reset")}
               title={tSolar("reset")}
+              className={`${optionsOpen ? "order-5" : "max-sm:hidden"} sm:order-none`}
             >
               <RotateCcw className="size-4" aria-hidden />
             </PillButton>
@@ -608,7 +610,9 @@ export function Universe() {
 
             {/* Tốc độ: nhãn sr-only dưới sm chứ KHÔNG xoá (thanh trượt
               vẫn cần nhãn cho trình đọc màn hình, như Hệ Mặt Trời). */}
-            <div className="flex min-w-[7rem] flex-1 items-center gap-2.5 sm:flex-none">
+            <div
+              className={`${optionsOpen ? "order-6 flex w-full" : "max-sm:hidden"} min-w-[7rem] flex-1 items-center gap-2.5 sm:order-none sm:flex sm:w-auto sm:flex-none`}
+            >
               <Label
                 htmlFor="universe-speed"
                 className="sr-only text-xs whitespace-nowrap text-stage-dim sm:not-sr-only"
@@ -651,7 +655,7 @@ export function Universe() {
               thành con trực tiếp của thanh. */}
             <div
               id="universe-options"
-              className={`${optionsOpen ? "grid" : "hidden"} order-first w-full grid-cols-2 gap-x-4 gap-y-1 pb-1 sm:contents`}
+              className={`${optionsOpen ? "grid" : "hidden"} order-7 w-full grid-cols-2 gap-x-4 gap-y-1 pb-1 sm:contents`}
             >
               <div className="flex items-center gap-2">
                 <Switch
