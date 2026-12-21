@@ -210,6 +210,55 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      /*
+       * Cache edge cho route công khai nặng CPU, nội dung chậm đổi.
+       * Đo production 21/12/2026: sitemap.xml (254KB, 5 truy vấn) và
+       * robots.txt trả `max-age=0` nên Cloudflare revalidate mỗi lượt bot,
+       * sinh lại toàn bộ trên Worker, chạm trần CPU free tier; /vi/tools và
+       * /vi/articles SSR mỗi lượt (private, no-store) dù HTML công khai,
+       * không cá nhân hoá (đăng nhập đọc phía client). s-maxage chỉ CDN
+       * dùng; phản hồi có Set-Cookie Cloudflare tự BYPASS.
+       */
+      {
+        source: "/sitemap.xml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/robots.txt",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/:locale(vi|en)/tools",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/:locale(vi|en)/articles",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
+          },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [
