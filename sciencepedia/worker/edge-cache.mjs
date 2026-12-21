@@ -33,7 +33,17 @@ export const EDGE_STALE_WINDOW_SECONDS = 86400;
 const EXCLUDED_PATH =
   /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login|search)(?:\/|$))/;
 
+// Ngoại lệ duy nhất trong /api/: ảnh OG là nội dung công khai bất biến
+// theo URL (title/category), sinh Satori tốn CPU hơn trần Free nên
+// PHẢI đệm edge như trang ISR. Trước 2026-12-21 đường này bị ép
+// no-store cùng mọi /api/* nên Cache Rule dashboard không ăn, crawler
+// thỉnh thoảng nhận 503 (Worker bị dừng vì CPU).
+export function isOgImagePath(pathname) {
+  return pathname === "/api/og" || pathname.startsWith("/api/og/");
+}
+
 export function isEdgeCacheExcludedPath(pathname) {
+  if (isOgImagePath(pathname)) return false;
   return EXCLUDED_PATH.test(pathname);
 }
 
@@ -44,9 +54,13 @@ export function sMaxAgeSeconds(cacheControl) {
   return match ? Number(match[1]) : null;
 }
 
-function withCdnCacheControl(response, value) {
+function withCdnCacheControl(response, value, { stripVary = false } = {}) {
   const headers = new Headers(response.headers);
   headers.set("cloudflare-cdn-cache-control", value);
+  // Ảnh OG không phụ thuộc header điều hướng RSC của Next; Vary chứa
+  // trường không chuẩn (rsc, next-router-*) khiến tầng cache bỏ qua
+  // phản hồi. Chỉ gỡ cho OG, trang HTML giữ Vary RSC nguyên vẹn.
+  if (stripVary) headers.delete("vary");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -75,5 +89,6 @@ export function withEdgeCachePolicy(request, response) {
   return withCdnCacheControl(
     response,
     `public, max-age=${ttl}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    { stripVary: isOgImagePath(pathname) },
   );
 }
