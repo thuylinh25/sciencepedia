@@ -151,7 +151,7 @@ export function ModelStageFrame({
           panel (desktop) — xem chú thích đầu tệp. */}
       <div
         className={cn(
-          "absolute inset-x-0 top-0 bottom-40 lg:bottom-0",
+          "absolute inset-x-0 top-0 bottom-36 lg:bottom-0",
           panelOpen && !panelHidden && "lg:right-[396px]",
         )}
       >
@@ -172,7 +172,7 @@ export function ModelStageFrame({
       {/* Chip tiêu đề góc trên-trái: đường về hub + tên mô hình + chip
           thang kích thước. H1 thật là sr-only ở trang. */}
       <div data-chrome className="absolute top-3 left-3 z-30 sm:top-4 sm:left-4">
-        <div className="rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:px-4 sm:py-2.5">
+        <div className="flex w-fit max-w-[calc(100vw-24px)] flex-wrap items-center gap-x-3 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-1.5 backdrop-blur-glass-md sm:px-4 lg:block lg:py-2.5">
           <Link
             href={backHref}
             className="max-lg:min-h-11 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
@@ -180,7 +180,7 @@ export function ModelStageFrame({
             <ArrowLeft className="size-3.5" aria-hidden />
             {backLabel}
           </Link>
-          <p className="mt-0.5 flex flex-wrap items-center gap-2">
+          <p className="flex flex-wrap items-center gap-2 lg:mt-0.5">
             <span className="font-display text-base font-bold text-white sm:text-xl">
               {title}
             </span>

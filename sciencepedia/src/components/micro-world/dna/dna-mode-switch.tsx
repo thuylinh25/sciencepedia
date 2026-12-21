@@ -57,13 +57,13 @@ export function DnaModeSwitch({
   return (
     <nav
       aria-label={en ? "DNA exploration modes" : "Chế độ khám phá DNA"}
-      className="mb-5 flex gap-2"
+      className="mb-5 flex gap-1.5 overflow-x-auto pb-0.5 sm:gap-2"
     >
       {MODES.map((mode) => {
         const isActive = mode.id === active;
         const className = cn(
           // min-h-11: sàn chạm 44px cho điều hướng chính (audit H-1).
-          "flex min-h-11 flex-1 items-center justify-center rounded-full border px-3 text-center text-sm transition-colors",
+          "flex min-h-11 shrink-0 items-center justify-center rounded-full border px-2.5 text-center text-xs whitespace-nowrap transition-colors sm:flex-1 sm:px-3 sm:text-sm",
           isActive
             ? "border-amber-400 bg-amber-400/15 font-bold text-amber-200"
             : "border-white/10 bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
