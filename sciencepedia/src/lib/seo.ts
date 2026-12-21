@@ -30,6 +30,13 @@ export const CONTACT_EMAIL = "sciencepedia.contact@gmail.com";
 export const FACEBOOK_PAGE_URL = "https://www.facebook.com/sciencepedia.vn";
 
 /**
+ * Kênh YouTube chính thức — kênh video của site (reel/video giải thích cơ
+ * chế đăng song song với fanpage). Cùng luật một chỗ với fanpage: footer
+ * trỏ vào đây, lệch địa chỉ là người xem đăng ký nhầm kênh khác.
+ */
+export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Sciencepedia-vn";
+
+/**
  * Tài khoản đứng tên tác giả và người duyệt của mọi bài hiện có. Đây là một
  * BAN, không phải một người — `docs/content-rules.md`, mục "Byline người
  * duyệt". Khai nó là `Person` trong JSON-LD là nói với Google rằng có một cá
@@ -58,7 +65,7 @@ function organizationNode() {
     email: CONTACT_EMAIL,
     // Fanpage cũng hiện ở footer và cuối mỗi bài — cùng luật "chỉ khai thứ
     // đang hiển thị" như email ở trên
-    sameAs: [FACEBOOK_PAGE_URL],
+    sameAs: [FACEBOOK_PAGE_URL, YOUTUBE_CHANNEL_URL],
   };
 }
 
