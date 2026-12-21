@@ -33,7 +33,7 @@ import {
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
 import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
-import { useLowPower } from "@/lib/hooks/use-low-power";
+import { useCompactStage, useLowPower } from "@/lib/hooks/use-low-power";
 import { WarpTransition } from "@/components/zoom/warp-transition";
 import type {
   ZoomTargetPoint,
@@ -214,6 +214,7 @@ function LevelScene({
   level,
   locale,
   lowPower,
+  compact,
   targetRef,
   centerRef,
 }: {
@@ -221,6 +222,8 @@ function LevelScene({
   locale: string;
   /** TOOL-05: máy yếu thưa hạt/hạ DPR ở cả bốn cấp. */
   lowPower: boolean;
+  /** Mobile: lớp phụ tinh vân/cụm sao mặc định tắt như trang Ngân Hà. */
+  compact: boolean;
   /** Hộp để cảnh ghi toạ độ màn hình của đích cấp kế tiếp (Ngân Hà trong
       mạng vũ trụ, Mặt Trời trong đĩa, Trái Đất trên quỹ đạo). Cấp Trái Đất
       không có cấp kế tiếp nên không dùng. */
@@ -256,7 +259,7 @@ function LevelScene({
             speed: 1,
             showLabels: true,
             showSun: true,
-            showObjects: true,
+            showObjects: !compact,
             view: "free",
             tour: false,
             scientific: false,
@@ -385,6 +388,7 @@ export function ZoomJourney() {
   const { frameRef, isFullscreen, toggleFullscreen } =
     useStageFullscreen<HTMLDivElement>();
   const lowPower = useLowPower();
+  const compact = useCompactStage();
 
   /* Lớp chờ của sân khấu (quét mobile 2026-12-08, M4): trước đây trong
      vài giây đầu — lúc các cảnh 3D còn đang dựng và nạp texture — khung
@@ -890,6 +894,7 @@ export function ZoomJourney() {
                     level={lvl}
                     locale={locale}
                     lowPower={lowPower}
+                    compact={compact}
                     targetRef={targetRefs.current[lvlIndex]}
                     centerRef={centerRefs.current[lvlIndex]}
                   />
@@ -1000,7 +1005,7 @@ export function ZoomJourney() {
         />
         <div
           id="zoom-hint"
-          className="pointer-events-none absolute top-[8.5rem] right-4 text-right text-xs text-white/70 sm:top-16"
+          className="pointer-events-none absolute top-[8.5rem] right-4 hidden text-right text-xs text-white/70 sm:top-16 [@media(pointer:fine)]:sm:block"
         >
           <p className="[@media(pointer:coarse)]:hidden">{t("hint")}</p>
           <p className="hidden [@media(pointer:coarse)]:block">

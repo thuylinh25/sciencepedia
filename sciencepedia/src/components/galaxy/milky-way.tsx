@@ -384,8 +384,7 @@ export function MilkyWay() {
             cảnh không ló sau chữ. Bảng số liệu nhường chỗ khi bay. */}
           {settings.tour && TOUR_STOPS[tourStep] && (
             <div
-              data-chrome
-              className="absolute inset-x-3 bottom-[8.5rem] max-h-[38dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
+              className="absolute inset-x-3 bottom-16 max-h-[32dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
             >
               <p className="text-meta text-white/70">
                 {t("tourProgress", {
@@ -677,7 +676,10 @@ export function MilkyWay() {
                     tour: true,
                     playing: false,
                   }));
-                  chrome.show();
+                  // Mobile: panel điều khiển KHÔNG tự hiện khi chạy
+                  // hành trình (Linh 2026-12-21) — chỉ thẻ chặng +
+                  // nút mắt/tàu ở mép; bấm mắt mới mở panel.
+                  if (!compact) chrome.show();
                 }}
               />
               <RestoreUiButton onShow={chrome.show} />

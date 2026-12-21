@@ -113,6 +113,31 @@ test("cổng WebGL kiểm tra đúng WebGL2 và giải phóng context (TOOL-06)"
   );
 });
 
+test("GestureHint ẩn trên mobile/cảm ứng, chỉ desktop chuột (Linh 2026-12-21)", () => {
+  const kit = read("src/components/tools/shell-kit.tsx");
+  assert.ok(
+    kit.includes("hidden -translate-x-1/2") &&
+      kit.includes("[@media(pointer:fine)]:sm:flex"),
+    "pill gợi ý phải ẩn ≤640px/pointer coarse, hiện pointer fine từ sm",
+  );
+  // Hint tương tự ngoài kit: bản đồ Aladin + hành trình thu phóng.
+  for (const rel of [
+    "src/components/sky/aladin-canvas.tsx",
+    "src/components/zoom/zoom-journey.tsx",
+  ]) {
+    assert.ok(
+      read(rel).includes("[@media(pointer:fine)]:sm:"),
+      `${rel} hint phải ẩn trên mobile/cảm ứng`,
+    );
+  }
+});
+
+test("Hệ Mặt Trời mobile mặc định tắt vệ tinh/lùn, bỏ đoạn nén tỉ lệ", () => {
+  const solar = read("src/components/solar/solar-system.tsx");
+  assert.ok(solar.includes("showMoons: false, showDwarfs: false"));
+  assert.ok(!solar.includes("scaleEducationalNote"));
+});
+
 test("không trang nào tự chép supportsWebGL ngoài shell-kit (TOOL-06)", () => {
   for (const rel of Object.values(ON_KIT_SURFACES)) {
     assert.ok(

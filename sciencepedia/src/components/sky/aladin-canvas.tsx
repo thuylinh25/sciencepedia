@@ -512,7 +512,7 @@ export function AladinCanvas({
       {status === "ready" && hintVisible && (
         <div
           className={cn(
-            "pointer-events-none flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-xs text-white/85 backdrop-blur-glass-sm transition-opacity duration-500",
+            "pointer-events-none hidden items-center gap-2 rounded-full bg-black/70 [@media(pointer:fine)]:sm:flex px-3 py-1.5 text-xs text-white/85 backdrop-blur-glass-sm transition-opacity duration-500",
             isFullscreen
               ? "fixed bottom-6 left-1/2 z-fullscreen -translate-x-1/2"
               : "absolute bottom-3 left-1/2 z-10 -translate-x-1/2",
