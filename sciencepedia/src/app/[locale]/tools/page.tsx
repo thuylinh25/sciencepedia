@@ -60,6 +60,9 @@ type PageProps = {
   searchParams: Promise<{ view?: string | string[] }>;
 };
 
+/// Nội dung tĩnh từ registry; ISR 1 ngày để không SSR mỗi lượt mở tab Công cụ.
+export const revalidate = 86400;
+
 export async function generateMetadata({
   params,
   searchParams,

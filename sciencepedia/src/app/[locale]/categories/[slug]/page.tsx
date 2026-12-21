@@ -23,7 +23,7 @@ import { CategoryNotice } from "@/components/category/category-notice";
 import { CategoryStarters } from "@/components/category/category-starters";
 import { AssetImage } from "@/components/ui/asset-image";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const PER_PAGE = 12;
 

@@ -20,7 +20,7 @@ import { Breadcrumb } from "@/components/breadcrumb";
  * bao giờ cho Google thấy được; (3) mỗi `[[...]]` trong bài thành một internal
  * link thật.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 // Mảng rỗng vẫn phải khai: thiếu `generateStaticParams` thì route động bị
 // render theo từng request thay vì ISR.

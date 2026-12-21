@@ -19,7 +19,7 @@ import { GlossaryIndex } from "@/components/glossary/glossary-index";
  * liệu với trang chi tiết (`getGlossaryIndex` trong `@/server/glossary`)
  * nên số lượng và định nghĩa không thể lệch nhau.
  */
-export const revalidate = 600;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

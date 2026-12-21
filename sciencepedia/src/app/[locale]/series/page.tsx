@@ -19,7 +19,7 @@ import { ContinueLearning } from "@/components/continue-learning";
 import { PageShell } from "@/components/page-shell";
 import { MICRO_MODELS } from "@/lib/micro-world";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,

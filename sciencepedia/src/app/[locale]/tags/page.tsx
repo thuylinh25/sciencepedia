@@ -7,7 +7,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getAllTags } from "@/server/queries";
 import { SectionHeading } from "@/components/section-heading";
 
-export const revalidate = 600;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

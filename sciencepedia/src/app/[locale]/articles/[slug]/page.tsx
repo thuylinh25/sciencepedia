@@ -60,7 +60,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AssetImage } from "@/components/ui/asset-image";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Dựng sẵn 10 bài mới nhất; phần còn lại render theo yêu cầu (dynamicParams

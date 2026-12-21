@@ -17,7 +17,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { SeriesDetail } from "@/components/series/series-client";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return SERIES.map((series) => ({ slug: series.slug }));
