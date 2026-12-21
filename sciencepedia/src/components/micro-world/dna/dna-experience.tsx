@@ -569,7 +569,10 @@ export function DnaExperience({ type }: { type: CellType }) {
                 </PillButton>
               </>
             )}
+            {/* Phát lại intro ẩn trên mobile để pill không tràn khi
+                nút Bắt đầu + nhãn Tự xoay đều có chữ (C6). */}
             <PillButton
+              className="hidden sm:inline-flex"
               onClick={replayIntro}
               aria-label={txt(DNA_UI.replayIntro)}
               title={txt(DNA_UI.replayIntro)}
@@ -587,7 +590,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden />
               )}
-              <span className="hidden sm:inline">{t("autoRotate")}</span>
+              <span>{t("autoRotate")}</span>
             </PillButton>
             <PillButton
               onClick={resetView}
