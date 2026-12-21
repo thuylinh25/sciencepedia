@@ -114,7 +114,7 @@ export function BottomTabBar() {
 
   return (
     <>
-      {/* Khoảng đệm trong luồng: cao đúng bằng thanh tab (56px) cộng
+      {/* Khoảng đệm trong luồng: cao đúng bằng thanh tab (52px) cộng
           vùng an toàn dưới đáy máy, để cuối footer không bị thanh che. */}
       <div
         aria-hidden
@@ -125,7 +125,7 @@ export function BottomTabBar() {
              để điều hướng. */
           (isToolRoute || isZoomRoute) && "short-screen:hidden",
         )}
-        style={{ height: "calc(3.5rem + env(safe-area-inset-bottom))" }}
+        style={{ height: "calc(52px + env(safe-area-inset-bottom))" }}
       />
       <nav
         aria-label={t("bottomNav")}
@@ -142,18 +142,23 @@ export function BottomTabBar() {
               href={tab.href}
               aria-current={tab.active ? "page" : undefined}
               className={cn(
-                /* DELTA-C11: `min-w-0 basis-0` + nhãn ellipsis là van an
-                   toàn khi phóng chữ 200% — trước đây `flex-1` +
-                   nowrap để nhãn dài đẩy tràn thanh tab thay vì co
-                   lại trong ô của nó. */
-                "flex min-h-14 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-meta leading-none transition-colors",
+                /* Cỡ px CỐ ĐỊNH, không rem (Linh chụp máy thật
+                   2026-12-21): máy đặt phóng chữ hệ thống lớn khiến
+                   mọi cỡ rem phình theo — thanh cao vọt, nhãn 5 tab
+                   bị ellipsis cắt cụt ("Trang ...", "Hành tr...").
+                   Thanh điều hướng là chrome ứng dụng: icon 22px,
+                   chữ 11px, cao 52px bất kể phóng chữ, nhãn dài
+                   nhất "Hành trình" ~58px vừa ô 78px ở 390px nên
+                   bỏ hẳn ellipsis. Vùng chạm 52px cao × ~78px rộng,
+                   trên sàn 44px. */
+                "flex min-h-[52px] min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-[3px] px-0.5 py-[6px] text-chrome leading-none transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <tab.icon className="size-5 shrink-0" aria-hidden />
-              <span className="max-w-full truncate">{tab.label}</span>
+              <tab.icon className="size-[22px] shrink-0" aria-hidden />
+              <span className="whitespace-nowrap">{tab.label}</span>
             </Link>
           ))}
         </div>

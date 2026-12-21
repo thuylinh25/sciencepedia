@@ -89,7 +89,7 @@ export async function ScaleRail() {
       aria-label={t("railTitle")}
       className="container-page relative z-10 -mt-10"
     >
-      <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#10162a] to-[#0a0e1e] px-5 py-6 shadow-[0_18px_44px_rgba(0,0,0,0.5)] sm:px-8 sm:py-7">
+      <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#10162a] to-[#0a0e1e] px-4 py-6 shadow-[0_18px_44px_rgba(0,0,0,0.5)] sm:px-8 sm:py-7">
         <h2 className="font-display text-2xl font-bold tracking-tight">
           {t("railTitle")}
         </h2>
@@ -145,7 +145,7 @@ export async function ScaleRail() {
                   }}
                 />
                 {row.map((node) => (
-                  <li key={node.id} className="relative sm:flex-1">
+                  <li key={node.id} className="relative min-w-0 sm:flex-1">
                     <Link
                       href={node.href}
                       className="group flex flex-col items-center rounded-xl text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"

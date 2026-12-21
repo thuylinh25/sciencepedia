@@ -205,7 +205,7 @@ export function ScaleTrack() {
                   // aria-current="true" nói sai với trình đọc màn hình.
                   // Vị trí đã có dòng "Trạm n/8" ngay dưới rãnh.
                   onClick={markUsed}
-                  className="group relative flex min-h-[7.5rem] flex-col items-center rounded-xl px-1 pt-2 pb-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 active:bg-white/[0.06]"
+                  className="group relative flex min-h-[120px] flex-col items-center rounded-xl px-1 pt-2 pb-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 active:bg-white/[0.06]"
                 >
                   {/* Vùng chấm 56px: chiều cao cố định để icon/tên/thang
                       không nhảy khi chấm active phình từ 15 lên 26px. */}
@@ -227,7 +227,7 @@ export function ScaleTrack() {
                   </span>
                   <span
                     aria-hidden
-                    className="mt-1 text-[1.375rem] leading-none"
+                    className="mt-1 text-[20px] leading-none"
                   >
                     {node.icon}
                   </span>
@@ -241,7 +241,10 @@ export function ScaleTrack() {
                       // cả active lẫn không — trước đây nhãn nhảy
                       // 11px → 12px khi trạm thành active, chữ giật
                       // mỗi lần vuốt. Phân biệt bằng đậm/màu thôi.
-                      "mt-1.5 flex min-h-[2.3em] items-start justify-center text-label leading-[1.15] transition-colors duration-300",
+                      // Cỡ px cố định thay token rem: phóng chữ hệ
+                      // thống lớn làm nhãn phình tràn ô 84px, cắt
+                      // mép thẻ (Linh chụp máy thật 2026-12-21).
+                      "mt-1.5 flex min-h-[28px] items-start justify-center text-chrome-label leading-[1.15] transition-colors duration-300",
                       isActive
                         ? "font-extrabold text-white"
                         : "font-semibold text-white/80",
@@ -251,7 +254,7 @@ export function ScaleTrack() {
                   </span>
                   <span
                     className={cn(
-                      "mt-0.5 text-meta whitespace-nowrap transition-colors duration-300",
+                      "mt-0.5 text-chrome whitespace-nowrap transition-colors duration-300",
                       isActive
                         ? "font-semibold text-white"
                         : "text-white/70",
@@ -289,7 +292,7 @@ export function ScaleTrack() {
           trong DOM, không aria-live — tránh trình đọc màn hình đọc
           liên tục khi vuốt. */}
       <div className="mt-3">
-        <div className="flex items-baseline justify-between gap-3 text-panel">
+        <div className="flex items-baseline justify-between gap-3 text-chrome-panel">
           <p className="text-muted-foreground">
             <span className="font-bold text-white">
               {t("card.position", {

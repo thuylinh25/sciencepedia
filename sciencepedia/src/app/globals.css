@@ -372,6 +372,18 @@
      text-[12.5px]/[13px]/[13.5px] (73 chỗ). Nay một bậc chính thức. */
   --text-panel: 0.8125rem;
   --text-panel--line-height: 1.125rem;
+  /* Chrome điều hướng mobile (thanh tab đáy, rãnh trạm trang chủ):
+     px CỐ ĐỊNH, không rem — phóng chữ hệ thống lớn làm cỡ rem phình
+     theo, thanh tab cao vọt và nhãn bị cắt cụt trên máy thật
+     (2026-12-21). Cùng bậc 11/12/13px như meta/label/panel nhưng
+     không co giãn theo cỡ chữ gốc; chỉ dùng cho chrome, không dùng
+     cho nội dung đọc. */
+  --text-chrome: 11px;
+  --text-chrome--line-height: 14px;
+  --text-chrome-label: 12px;
+  --text-chrome-label--line-height: 16px;
+  --text-chrome-panel: 13px;
+  --text-chrome-panel--line-height: 18px;
 
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",

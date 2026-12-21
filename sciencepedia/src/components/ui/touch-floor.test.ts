@@ -98,8 +98,8 @@ test("home/scale-track + scale-rail: ô trạm 84px, không đệm căn giữa, 
     "rãnh phải snap-proximity, không snap-mandatory",
   );
   assert.ok(
-    track.includes("min-h-[7.5rem]"),
-    "vùng bấm trạm phải cao ≥48px (7.5rem)",
+    track.includes("min-h-[120px]"),
+    "vùng bấm trạm phải cao ≥48px (120px cố định, không rem)",
   );
   // Ảnh chụp điện thoại thật 2026-12-12: đệm nửa khung hai đầu đẩy trạm
   // Nguyên tử vào giữa thẻ, nửa trái trống chết. Rãnh không được đệm
