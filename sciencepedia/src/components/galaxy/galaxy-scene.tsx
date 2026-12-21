@@ -12,6 +12,7 @@ import { createSmoothDelta } from "@/lib/three/smooth-delta";
 import { SceneLabel } from "@/lib/three/scene-label";
 import {
   fitGalaxyFraming,
+  GALAXY_COMPACT_DIRECTION,
   GALAXY_DEFAULT_DIRECTION,
   GALAXY_SIDE_DIRECTION,
   GALAXY_TOP_DIRECTION,
@@ -1038,6 +1039,7 @@ function FramingRig({
       stageWidthPx: size.width,
       stageHeightPx: size.height,
       overlayBottomPx: galaxyOverlayBottomPx(size.width),
+      margin: size.width < 640 ? 0.015 : undefined,
     });
 
   const applyShift = () => {
@@ -1063,7 +1065,11 @@ function FramingRig({
    */
   useLayoutEffect(() => {
     const direction =
-      view === "free" ? GALAXY_DEFAULT_DIRECTION : VIEW_DIRECTIONS[view];
+      view === "free"
+        ? size.width < 640
+          ? GALAXY_COMPACT_DIRECTION
+          : GALAXY_DEFAULT_DIRECTION
+        : VIEW_DIRECTIONS[view];
     const framing = framingFor(direction);
     targetShift.current = framing.shiftNdc;
     if (!initialized.current) {

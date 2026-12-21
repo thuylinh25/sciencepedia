@@ -136,7 +136,7 @@ export function Universe() {
    * sân khấu; thanh dưới sân khấu còn tốc độ + công tắc phụ, thẻ tỉ
    * lệ và số liệu ở dưới là nội dung đọc nên không mờ theo. */
   const chrome = useImmersiveChrome();
-  useCompactDefaultHidden(chrome);
+  const compact = useCompactDefaultHidden(chrome);
   /* Công tắc phụ gập sau nút tuỳ chọn dưới `sm` (mẫu thanh kính Hệ
    * Mặt Trời): thanh nổi đáy sân khấu chứa cả điều khiển chính lẫn
    * tốc độ + công tắc. Mặc định đóng như Hệ Mặt Trời. */
@@ -404,8 +404,7 @@ export function Universe() {
             Nền đen đậm hơn (70%) để nhãn cảnh sau thẻ không ló qua. */}
           {journeyStop && (
             <div
-              data-chrome
-              className="absolute inset-x-3 bottom-[8.5rem] max-h-[38dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
+              className="absolute inset-x-3 bottom-16 max-h-[32dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
             >
               <div className="flex items-start justify-between gap-3">
                 <p className="text-meta text-white/70">
@@ -716,7 +715,9 @@ export function Universe() {
                 label={t("tourStart")}
                 onStart={() => {
                   startJourney();
-                  chrome.show();
+                  // Mobile: panel không tự hiện khi du hành (Linh
+                  // 2026-12-21) — chỉ thẻ chặng + nút mắt/tàu.
+                  if (!compact) chrome.show();
                 }}
               />
               <RestoreUiButton onShow={chrome.show} />

@@ -299,6 +299,10 @@ export function panelDark(extra?: string): string {
  * vùng chạm 44px bằng hộp giả `after:-inset-2.5` quanh icon 24px —
  * pill giữ mỏng mà vẫn đạt sàn chạm.
  *
+ * Linh 2026-12-21: pill KHÔNG hiện trên mobile/cảm ứng (≤640px hoặc
+ * pointer coarse) vì che mô hình ở khung dọc — chỉ desktop chuột
+ * (pointer fine + từ sm) mới thấy. Xóa hiển thị, không xóa cử chỉ.
+ *
  * `variant="select"` cho cảnh chạm/bấm chọn được đối tượng;
  * `"rotate"` cho cảnh chỉ xoay/phóng (Khí hậu, Phòng phản ứng, nguyên
  * tử) — không hứa thao tác chọn mà cảnh không có.
@@ -357,7 +361,7 @@ export function GestureHint({
       ref={pillRef}
       data-chrome
       className={cn(
-        "absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/55 py-1 pr-1.5 pl-3.5 text-xs whitespace-nowrap text-white/85 shadow-lg backdrop-blur-glass-md",
+        "absolute bottom-24 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full [@media(pointer:fine)]:sm:flex border border-white/15 bg-black/55 py-1 pr-1.5 pl-3.5 text-xs whitespace-nowrap text-white/85 shadow-lg backdrop-blur-glass-md",
         className,
       )}
     >

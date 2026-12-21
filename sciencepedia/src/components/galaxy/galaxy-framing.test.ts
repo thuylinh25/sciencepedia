@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { DISK_RADIUS } from "@/lib/galaxy-data";
 import {
   fitGalaxyFraming,
+  GALAXY_COMPACT_DIRECTION,
   GALAXY_DEFAULT_DIRECTION,
   GALAXY_SIDE_DIRECTION,
   GALAXY_TOP_DIRECTION,
@@ -119,4 +120,31 @@ test("khung càng hẹp hoặc thanh điều khiển càng cao thì camera càng
   // Dịch tâm hình lên trên giúp đĩa vừa khung mà không phải lùi quá xa:
   // desktop mặc định phải gần hơn hẳn mức 34 đơn vị của cách không dịch.
   assert.ok(wide < 30, `wide=${wide}`);
+});
+
+test("mobile 390×724: góc compact đĩa đầy khung hơn góc desktop", () => {
+  const before = fitGalaxyFraming({
+    direction: GALAXY_DEFAULT_DIRECTION,
+    stageWidthPx: 390,
+    stageHeightPx: 724,
+    overlayBottomPx: 148,
+  });
+  const after = fitGalaxyFraming({
+    direction: GALAXY_COMPACT_DIRECTION,
+    stageWidthPx: 390,
+    stageHeightPx: 724,
+    overlayBottomPx: galaxyOverlayBottomPx(390),
+    margin: 0.015,
+  });
+  const heightShare = (direction: THREE.Vector3, distance: number) => {
+    const ext = rimExtents(direction, distance, 390 / 724);
+    return (ext.maxY - ext.minY) / 2;
+  };
+  assert.ok(
+    heightShare(GALAXY_COMPACT_DIRECTION, after.distance) >
+      heightShare(GALAXY_DEFAULT_DIRECTION, before.distance) + 0.08,
+    "đĩa mobile phải cao hơn rõ rệt trong khung dọc",
+  );
+  const ext = rimExtents(GALAXY_COMPACT_DIRECTION, after.distance, 390 / 724);
+  assert.ok(ext.minX >= -1 && ext.maxX <= 1, "vành đĩa không bị cắt ngang");
 });

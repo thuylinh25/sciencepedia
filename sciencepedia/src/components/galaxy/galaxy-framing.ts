@@ -84,6 +84,8 @@ export type GalaxyFitOptions = {
   /** Chiều cao thanh điều khiển nổi ở đáy, px. */
   overlayBottomPx: number;
   fovDeg?: number;
+  /** Lề quanh đĩa; mobile dùng lề nhỏ hơn để mô hình đầy khung dọc. */
+  margin?: number;
 };
 
 /**
@@ -96,13 +98,14 @@ export function fitGalaxyFraming({
   stageHeightPx,
   overlayBottomPx,
   fovDeg = 45,
+  margin = GALAXY_FIT_MARGIN,
 }: GalaxyFitOptions): GalaxyFraming {
   const dir = direction.clone().normalize();
   const aspect = stageWidthPx / stageHeightPx;
   const overlayFraction = overlayBottomPx / stageHeightPx;
-  const xLimit = 1 - GALAXY_FIT_MARGIN;
-  const yTop = 1 - GALAXY_FIT_MARGIN;
-  const yBottom = -1 + 2 * overlayFraction + GALAXY_FIT_MARGIN;
+  const xLimit = 1 - margin;
+  const yTop = 1 - margin;
+  const yBottom = -1 + 2 * overlayFraction + margin;
   const ySpan = yTop - yBottom;
   const yCentre = (yTop + yBottom) / 2;
 
@@ -157,14 +160,23 @@ export function fitGalaxyFraming({
 
 /** Hướng camera góc mặc định (Tự do lúc mở): nghiêng ~39° trên mặt đĩa. */
 export const GALAXY_DEFAULT_DIRECTION = new THREE.Vector3(0, 13, 16);
+/**
+ * Hướng mặc định mobile (Linh 2026-12-21): dốc hơn (~65°) để đĩa
+ * elip cao hơn trong khung dọc — ở góc desktop đĩa chỉ chiếm ~32%
+ * chiều cao sân khấu 390×724 và khoảng đen dưới rất lớn; góc này
+ * nâng lên ~46% mà vành đĩa vẫn trọn trong khung.
+ */
+export const GALAXY_COMPACT_DIRECTION = new THREE.Vector3(0, 22, 10);
 export const GALAXY_TOP_DIRECTION = new THREE.Vector3(0, 1, 0.0005);
 export const GALAXY_SIDE_DIRECTION = new THREE.Vector3(0, 0.4, 23);
 
 /**
  * Chiều cao thanh điều khiển nổi ước lượng theo bề ngang sân khấu:
- * một hàng ở desktop (đáy 16 + đệm 16 + nút 44), hai hàng khi thu gọn
- * dưới sm. Ước lượng cao hơn thật một chút — thừa lề còn hơn khuyết đĩa.
+ * một hàng ở desktop (đáy 16 + đệm 16 + nút 44). Mobile panel mặc
+ * định ẩn (Linh 2026-12-21) nên chỉ còn nút mắt/tàu 44px ở mép —
+ * chừa 64px thay vì 148px của panel hai hàng cũ, đĩa không còn bị
+ * đẩy lên cao để lại khoảng đen lớn phía dưới.
  */
 export function galaxyOverlayBottomPx(stageWidthPx: number): number {
-  return stageWidthPx < 640 ? 148 : 88;
+  return stageWidthPx < 640 ? 64 : 88;
 }

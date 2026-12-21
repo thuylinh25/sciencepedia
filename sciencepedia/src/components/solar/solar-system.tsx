@@ -15,12 +15,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
-import {
-  AU_KM,
-  compressionAt,
-  PLANETS,
-  TEXTURE_CREDIT,
-} from "@/lib/solar-data";
+import { PLANETS, TEXTURE_CREDIT } from "@/lib/solar-data";
 import type { PlanetPositions } from "@/lib/horizons";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -168,6 +163,21 @@ export function SolarSystem({
     }
   }, [compact]);
 
+  /* Mobile mặc định TẮT vệ tinh + hành tinh lùn (Linh 2026-12-21):
+   * lớp phụ này gây rối nhãn giữa mô hình ở khung dọc, cùng chuẩn
+   * tinh vân/cụm sao ở Ngân Hà. Chỉ áp mặc định khi compact và
+   * người dùng chưa chạm hai công tắc; desktop giữ mặc định hiện. */
+  const secondaryTouched = useRef(false);
+  useEffect(() => {
+    if (compact && !secondaryTouched.current) {
+      setSettings((previous) =>
+        previous.showMoons || previous.showDwarfs
+          ? { ...previous, showMoons: false, showDwarfs: false }
+          : previous,
+      );
+    }
+  }, [compact]);
+
   /* Toàn màn hình thật trên chính khung sân khấu — bản dùng chung
    * trong immersive-chrome (P2-3): chip tiêu đề, danh sách hành tinh
    * và thanh điều khiển nổi đi theo, header/thanh tab biến mất. */
@@ -202,7 +212,12 @@ export function SolarSystem({
   const update = <K extends keyof SceneSettings>(
     key: K,
     value: SceneSettings[K],
-  ) => setSettings((previous) => ({ ...previous, [key]: value }));
+  ) => {
+    if (key === "showMoons" || key === "showDwarfs") {
+      secondaryTouched.current = true;
+    }
+    setSettings((previous) => ({ ...previous, [key]: value }));
+  };
 
   if (webgl === false) {
     return (
@@ -546,21 +561,6 @@ export function SolarSystem({
             <span>{t("positionsSchematic")}</span>
           )}
 
-          {/* Hệ số nén nói ra thay vì để người xem tự đoán.
-
-              Ở chế độ giáo dục hệ số đổi theo khoảng cách, và chính vì thế nó
-              cần được nói: hai hành tinh cách nhau gấp đôi trên màn hình thì
-              thật ra cách nhau gấp bốn. Một mô hình nén tỉ lệ mà không ghi
-              mình nén bao nhiêu thì người xem sẽ đọc khoảng cách trên màn hình
-              như khoảng cách thật. */}
-          <span>
-            {settings.realScale ? t("scaleRealNote") : t("scaleEducationalNote")}{" "}
-            {t("scaleNeptune", {
-              factor: Math.round(
-                compressionAt(PLANETS[PLANETS.length - 1].realDistanceKm / AU_KM),
-              ),
-            })}
-          </span>
 
           <span>
             {t("texturesFrom")}{" "}
