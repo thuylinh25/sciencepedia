@@ -95,6 +95,7 @@ export function ModelStageFrame({
   panel,
   footerNote,
   titleExtra,
+  mobileCanvasTopClass = "top-[4.5rem]",
   stageOverlay,
   panelHidden = false,
   children,
@@ -113,6 +114,11 @@ export function ModelStageFrame({
    *  lympho: nút chuyển B/T/NK). Nằm trong khối tiêu đề `data-chrome`
    *  nên ẩn giao diện là ẩn theo. */
   titleExtra?: ReactNode;
+  /** Chừa đỉnh vùng vẽ trên mobile cho chip tiêu đề + titleExtra để
+   *  chữ không đè mô hình (Linh 21/12/2026, ảnh thật Facebook):
+   *  mặc định 4.5rem cho chip một hàng; trang có hàng chip phụ
+   *  (DNA, lympho) truyền giá trị lớn hơn. Desktop không chừa. */
+  mobileCanvasTopClass?: string;
   /** Lớp phủ góc dưới-trái sân khấu (chú thích dấu lympho): trên pill
    *  kính, dưới sheet mobile khi sheet mở, không che panel desktop.
    *  Mang `data-chrome` — ẩn giao diện thì ẩn theo. */
@@ -151,7 +157,8 @@ export function ModelStageFrame({
           panel (desktop) — xem chú thích đầu tệp. */}
       <div
         className={cn(
-          "absolute inset-x-0 top-0 bottom-36 lg:bottom-0",
+          "absolute inset-x-0 bottom-[7.75rem] lg:top-0 lg:bottom-0",
+          mobileCanvasTopClass,
           panelOpen && !panelHidden && "lg:right-[396px]",
         )}
       >
@@ -172,7 +179,7 @@ export function ModelStageFrame({
       {/* Chip tiêu đề góc trên-trái: đường về hub + tên mô hình + chip
           thang kích thước. H1 thật là sr-only ở trang. */}
       <div data-chrome className="absolute top-3 left-3 z-30 sm:top-4 sm:left-4">
-        <div className="flex w-fit max-w-[calc(100vw-24px)] flex-wrap items-center gap-x-3 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-1.5 backdrop-blur-glass-md sm:px-4 lg:block lg:py-2.5">
+        <div className="flex w-fit max-w-[calc(100vw-24px)] flex-wrap items-center gap-x-3 rounded-2xl border border-white/10 bg-stage-panel/55 px-3 py-1 backdrop-blur-glass-md sm:px-4 lg:block lg:py-2.5">
           <Link
             href={backHref}
             className="max-lg:min-h-11 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
@@ -181,7 +188,7 @@ export function ModelStageFrame({
             {backLabel}
           </Link>
           <p className="flex flex-wrap items-center gap-2 lg:mt-0.5">
-            <span className="font-display text-base font-bold text-white sm:text-xl">
+            <span className="font-display text-sm font-bold text-white sm:text-xl">
               {title}
             </span>
             {scaleLabel ? (
@@ -200,7 +207,7 @@ export function ModelStageFrame({
       {stageOverlay ? (
         <div
           data-chrome
-          className="pointer-events-none absolute bottom-[9.5rem] left-3 z-20 sm:left-4 lg:bottom-20"
+          className="pointer-events-none absolute bottom-[8.25rem] left-3 z-20 sm:left-4 lg:bottom-20"
         >
           {stageOverlay}
         </div>
@@ -212,7 +219,7 @@ export function ModelStageFrame({
           mờ đi nhưng SourceNote ở lại — vùng trống của lớp bọc không
           được chặn chạm lên cảnh. Con của nó tự bật lại. */}
       {!panelHidden && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-30 flex max-h-[min(58dvh,22rem)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
+        <div className="pointer-events-none absolute inset-x-3 bottom-[4.75rem] z-30 flex max-h-[min(58dvh,17rem)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
           <button
             data-chrome
             type="button"
@@ -244,7 +251,7 @@ export function ModelStageFrame({
                 {peek.title}
               </span>
               {peek.summary ? (
-                <span className="block truncate text-xs text-white/70">
+                <span className="hidden truncate text-xs text-white/70 sm:block">
                   {peek.summary}
                 </span>
               ) : null}
@@ -335,6 +342,7 @@ export function ModelViewerShell({
   renderPanel,
   renderPeek,
   renderTitleExtra,
+  mobileCanvasTopClass,
   renderStageOverlay,
   footerNote,
 }: {
@@ -348,6 +356,7 @@ export function ModelViewerShell({
   /** Khối phụ dưới chip tiêu đề, nhận trạng thái chọn để trang tự
    *  dọn lựa chọn khi chuyển chế độ (lympho B/T/NK). */
   renderTitleExtra?: (state: ModelViewerPanelState) => ReactNode;
+  mobileCanvasTopClass?: string;
   /** Lớp phủ góc dưới-trái sân khấu (chú thích dấu lympho). */
   renderStageOverlay?: (state: ModelViewerPanelState) => ReactNode;
   footerNote?: ReactNode;
@@ -376,6 +385,7 @@ export function ModelViewerShell({
       }
       panel={renderPanel({ selected, onSelect: setSelected })}
       titleExtra={renderTitleExtra?.({ selected, onSelect: setSelected })}
+      mobileCanvasTopClass={mobileCanvasTopClass}
       stageOverlay={renderStageOverlay?.({ selected, onSelect: setSelected })}
       footerNote={footerNote}
       controls={

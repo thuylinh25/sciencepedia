@@ -996,11 +996,11 @@ export function ZoomJourney() {
         <StageFullscreenButton
           isFullscreen={isFullscreen}
           onToggle={toggleFullscreen}
-          className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
+          className="absolute top-[4.75rem] right-3 z-10 sm:top-4 sm:right-4"
         />
         <div
           id="zoom-hint"
-          className="pointer-events-none absolute top-16 right-4 text-right text-xs text-white/70"
+          className="pointer-events-none absolute top-[8.5rem] right-4 text-right text-xs text-white/70 sm:top-16"
         >
           <p className="[@media(pointer:coarse)]:hidden">{t("hint")}</p>
           <p className="hidden [@media(pointer:coarse)]:block">

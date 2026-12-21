@@ -283,6 +283,7 @@ function CameraRig({
   reducedMotion: boolean;
 }) {
   const controls = useRef<OrbitControlsImpl>(null);
+  const size = useThree((s) => s.size);
   const goal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const flight = useRef<{ from: THREE.Vector3; fromTarget: THREE.Vector3; t: number; lift: number } | null>(null);
   const lastNonce = useRef(-1);
@@ -290,9 +291,16 @@ function CameraRig({
   useEffect(() => {
     if (!command || command.nonce === lastNonce.current) return;
     lastNonce.current = command.nonce;
+    // Khung dọc hẹp (mobile): kéo camera ra xa theo tỉ lệ khung để
+    // mô hình + nhãn hai bên không bị cắt (rà soát 21/12/2026).
+    const aspect = size.height > 0 ? size.width / size.height : 1;
+    const pull = aspect < 1.2 ? Math.min(1.9, 1.2 / Math.max(aspect, 0.4)) : 1;
+    const target = new THREE.Vector3(...command.target);
     goal.current = {
-      position: new THREE.Vector3(...command.position),
-      target: new THREE.Vector3(...command.target),
+      position: target
+        .clone()
+        .add(new THREE.Vector3(...command.position).sub(target).multiplyScalar(pull)),
+      target,
     };
     if (controls.current) {
       const from = controls.current.object.position.clone();

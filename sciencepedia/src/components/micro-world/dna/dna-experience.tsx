@@ -516,6 +516,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         backHref="/micro-world"
         backLabel={t("backToHub")}
         panelHidden={inIntro}
+        mobileCanvasTopClass="top-[7.5rem]"
         peek={peek}
         footerNote={
           <>
@@ -693,7 +694,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               {/* Mobile: một nút Hiển thị duy nhất; mở ra mới thấy chú
                   thích màu + công tắc — mặc định sân khấu chỉ có mô hình. */}
               {!inIntro && (
-                <div data-chrome className="absolute bottom-3 left-3 z-40 lg:hidden">
+                <div data-chrome className="absolute bottom-2 left-2 z-40 lg:hidden">
                   {displayOpen && (
                     <div className="mb-1.5 w-[min(20rem,calc(100vw-24px))] rounded-2xl border border-white/15 bg-stage-bg/90 p-2.5 backdrop-blur-glass">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -724,7 +725,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                     type="button"
                     aria-expanded={displayOpen}
                     onClick={() => setDisplayOpen((v) => !v)}
-                    className="flex min-h-11 items-center rounded-full border border-white/25 bg-stage-bg/70 px-3.5 text-xs font-medium text-white backdrop-blur-glass"
+                    className="flex min-h-9 items-center rounded-full border border-white/25 bg-stage-bg/70 px-3 text-[11px] font-medium text-white backdrop-blur-glass"
                   >
                     {txt(DNA_UI.toggles)}
                   </button>

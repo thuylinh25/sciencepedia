@@ -282,7 +282,7 @@ export function NeuronSynapse() {
         </div>
 
         {/* Thẻ giai đoạn nổi (desktop) / dưới sân khấu (mobile hẹp vẫn đọc được). */}
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[min(430px,calc(100%-1.5rem))] rounded-xl border border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm">
+        <div className={`pointer-events-none absolute bottom-3 left-3 z-10 max-w-[min(430px,calc(100%-1.5rem))] ${selected ? "max-sm:hidden" : ""} rounded-xl border border-[#2a3a6e] bg-[rgba(8,12,28,.82)] px-3.5 py-2.5 backdrop-blur-sm`}>
           <b className="text-base text-[#ffd94d]">{t(`stage${stage + 1}Title`)}</b>
           <p className="mt-0.5 hidden text-sm leading-normal text-[#dbe3f7] sm:block">
             {t(`stage${stage + 1}Body`)}
@@ -294,7 +294,7 @@ export function NeuronSynapse() {
 
         {/* Panel cấu trúc đang chọn. */}
         {selected && (
-          <div className="absolute bottom-3 right-3 z-10 max-w-[min(400px,calc(100%-1.5rem))] rounded-xl border border-[#ffd94d]/50 bg-[rgba(10,14,34,.88)] px-4 py-3 backdrop-blur-sm">
+          <div className="absolute right-3 bottom-3 z-10 max-h-[38%] max-w-[min(400px,calc(100%-1.5rem))] overflow-y-auto rounded-xl sm:max-h-none border border-[#ffd94d]/50 bg-[rgba(10,14,34,.88)] px-4 py-3 backdrop-blur-sm">
             <div className="flex items-start justify-between gap-3">
               <b className="text-base text-[#ffd94d]">
                 {t(`structure${STRUCTURE_KEYS[selected]}Name`)}

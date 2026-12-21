@@ -421,7 +421,7 @@ export function ReactionLab() {
                 className="min-h-11 gap-1 rounded-lg border border-white/15 bg-stage-bar/85 px-2.5 text-label font-semibold text-stage-dim hover:bg-stage-bar/85 hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
-                {t("resetView")}
+                <span className="hidden sm:inline">{t("resetView")}</span>
               </Button>
               <StageFullscreenButton
                 isFullscreen={isFullscreen}
