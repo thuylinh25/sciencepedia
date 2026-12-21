@@ -15,7 +15,6 @@ import {
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { useAutoRotate } from "@/lib/hooks/use-auto-rotate";
 import type { CellType } from "@/lib/cell/cell-types";
 import {
@@ -138,7 +137,6 @@ export function DnaExperience({ type }: { type: CellType }) {
   const { spinning: autoRotate, toggle: toggleAutoRotate } = useAutoRotate();
   const [homeSignal, setHomeSignal] = useState(0);
   const [exploreSignal, setExploreSignal] = useState(0);
-  const reducedMotion = usePrefersReducedMotion();
 
   // Intro điện ảnh KHÔNG tự chạy khi mở trang (Linh, 21/12/2026): bấm
   // link thẳng tới /micro-world/dna — nhất là từ reel Facebook, nơi
