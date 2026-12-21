@@ -13,7 +13,7 @@ import { OrganizationNote } from "@/components/organization-note";
 import { toolFieldForCategory } from "@/lib/site-tools";
 import { PageShell } from "@/components/page-shell";
 
-export const revalidate = 600;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

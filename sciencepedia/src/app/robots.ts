@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 
 import { absoluteUrl } from "@/lib/utils";
 
+/// Tĩnh tuyệt đối, cache edge 1 ngày thay vì sinh lại mỗi lượt bot.
+export const revalidate = 86400;
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [

@@ -61,7 +61,7 @@ export const getFeaturedArticles = unstable_cache(
       take,
     }),
   ["featured-articles"],
-  { revalidate: 300, tags: ["articles"] },
+  { revalidate: 3600, tags: ["articles"] },
 );
 
 /**
@@ -88,7 +88,7 @@ export const getPopularArticles = unstable_cache(
       take,
     }),
   ["popular-articles"],
-  { revalidate: 600, tags: ["articles"] },
+  { revalidate: 3600, tags: ["articles"] },
 );
 
 /**
@@ -116,7 +116,7 @@ export const getRecentlyUpdatedArticles = unstable_cache(
       take,
     }),
   ["recently-updated-articles"],
-  { revalidate: 120, tags: ["articles"] },
+  { revalidate: 3600, tags: ["articles"] },
 );
 
 /**
@@ -165,7 +165,7 @@ export type ListArticlesParams = {
   sort?: "newest" | "popular" | "alphabetical";
 };
 
-export async function listArticles({
+async function listArticlesUncached({
   page = 1,
   perPage = 12,
   categorySlug,
@@ -242,6 +242,18 @@ export async function listArticles({
  * Không trả danh tính người duyệt — kênh ngoài không cần, và byline ở web là
  * "Ban biên tập".
  */
+/**
+ * Bản cache của `listArticles`: trang /articles đọc searchParams nên SSR mỗi
+ * lượt, nhưng dữ liệu danh sách chỉ đổi khi bài đổi — tag `articles` đã được
+ * `revalidateArticles` làm mới mỗi lần xuất bản/sửa bài. Bỏ 2 truy vấn
+ * Postgres khỏi đường nóng, giảm CPU Worker mỗi lượt mở danh sách.
+ */
+export const listArticles = unstable_cache(
+  (params: ListArticlesParams = {}) => listArticlesUncached(params),
+  ["list-articles"],
+  { revalidate: 3600, tags: ["articles"] },
+);
+
 export async function listVerifiedArticles(limit = 20, offset = 0) {
   return prisma.article.findMany({
     where: {
@@ -587,7 +599,7 @@ export const getCategoryCovers = unstable_cache(
     return covers;
   },
   ["category-covers"],
-  { revalidate: 600, tags: ["categories", "articles"] },
+  { revalidate: 3600, tags: ["categories", "articles"] },
 );
 
 export const getRootCategories = unstable_cache(
@@ -615,7 +627,7 @@ export const getRootCategories = unstable_cache(
     }));
   },
   ["root-categories"],
-  { revalidate: 600, tags: ["categories", "articles"] },
+  { revalidate: 3600, tags: ["categories", "articles"] },
 );
 
 /**
@@ -655,7 +667,7 @@ export const getAllCategories = unstable_cache(
     return categories.map((category) => withRolledUpCount(category, totals));
   },
   ["all-categories"],
-  { revalidate: 600, tags: ["categories", "articles"] },
+  { revalidate: 3600, tags: ["categories", "articles"] },
 );
 
 export const getCategoryBySlug = cache(async (slug: string) => {
@@ -701,7 +713,7 @@ export const getAllTags = unstable_cache(
     );
   },
   ["all-tags"],
-  { revalidate: 600, tags: ["tags"] },
+  { revalidate: 3600, tags: ["tags"] },
 );
 
 export const getTagBySlug = cache(async (slug: string) =>
@@ -764,7 +776,7 @@ export const getTagsWithArticles = unstable_cache(
       .slice(0, Math.max(0, Math.trunc(take)));
   },
   ["tags-with-articles"],
-  { revalidate: 600, tags: ["tags", "articles"] },
+  { revalidate: 3600, tags: ["tags", "articles"] },
 );
 
 // ------------------------------------------------------------- Khám phá

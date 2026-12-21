@@ -9,7 +9,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { ArticleGrid } from "@/components/article/article-grid";
 import { Pagination } from "@/components/pagination";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const PER_PAGE = 12;
 

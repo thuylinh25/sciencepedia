@@ -105,6 +105,17 @@ export function GET(request: NextRequest) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      headers: {
+        // s-maxage để Cloudflare cache ở edge: sinh ảnh Satori tốn CPU hơn
+        // hẳn trần 10ms free tier, mỗi lượt crawler Facebook/Google là một
+        // lần chạm giới hạn nếu không cache. Ảnh theo title/category nên
+        // bất biến theo URL.
+        "Cache-Control":
+          "public, immutable, no-transform, max-age=31536000, s-maxage=31536000",
+      },
+    },
   );
 }

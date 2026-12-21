@@ -139,6 +139,14 @@ function staticEntries(latest?: Date, glossaryLatest?: Date): MetadataRoute.Site
   ];
 }
 
+/**
+ * ISR 1 giờ: sitemap 634 URL + 5 truy vấn CSDL, trước đây không khai
+ * revalidate nên mỗi lượt bot ghé là một lần sinh lại toàn bộ trên Worker
+ * (CPU free tier ~10ms/request, chạm giới hạn 100+ lần/ngày 21/12/2026).
+ * Bài mới vào sitemap chậm tối đa 1 giờ — changeFrequency đã khai weekly.
+ */
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Hỏng CSDL thì ném lỗi (xem src/lib/sitemap-fetch.ts): bản trước xuất
   // sitemap tĩnh 136/592 URL với 200 khi Cloudflare thiếu secret — máy
