@@ -384,6 +384,8 @@
   --text-chrome-label--line-height: 16px;
   --text-chrome-panel: 13px;
   --text-chrome-panel--line-height: 18px;
+  --text-chrome-icon: 20px;
+  --text-chrome-icon--line-height: 20px;
 
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",

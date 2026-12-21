@@ -227,7 +227,7 @@ export function ScaleTrack() {
                   </span>
                   <span
                     aria-hidden
-                    className="mt-1 text-[20px] leading-none"
+                    className="mt-1 text-chrome-icon leading-none"
                   >
                     {node.icon}
                   </span>
