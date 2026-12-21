@@ -725,7 +725,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                     type="button"
                     aria-expanded={displayOpen}
                     onClick={() => setDisplayOpen((v) => !v)}
-                    className="flex min-h-9 items-center rounded-full border border-white/25 bg-stage-bg/70 px-3 text-[11px] font-medium text-white backdrop-blur-glass"
+                    className="flex min-h-11 items-center rounded-full border border-white/25 bg-stage-bg/70 px-3 text-meta font-medium text-white backdrop-blur-glass"
                   >
                     {txt(DNA_UI.toggles)}
                   </button>
