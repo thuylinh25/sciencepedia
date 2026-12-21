@@ -15,7 +15,6 @@ import {
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/asset";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { useAutoRotate } from "@/lib/hooks/use-auto-rotate";
 import type { CellType } from "@/lib/cell/cell-types";
 import {
@@ -70,8 +69,6 @@ const DnaScene = dynamic(
     loading: () => <SceneLoadingFallback />,
   },
 );
-
-const INTRO_SEEN_KEY = "dna-intro-seen-v1";
 
 type SelectedBase = { strand: 1 | 2; position: number };
 
@@ -140,40 +137,17 @@ export function DnaExperience({ type }: { type: CellType }) {
   const { spinning: autoRotate, toggle: toggleAutoRotate } = useAutoRotate();
   const [homeSignal, setHomeSignal] = useState(0);
   const [exploreSignal, setExploreSignal] = useState(0);
-  const reducedMotion = usePrefersReducedMotion();
 
-  // Intro: 'unknown' (chưa đọc localStorage) | 'playing' | 'off'
-  const [introPhase, setIntroPhase] = useState<"unknown" | "playing" | "off">("unknown");
+  // Intro điện ảnh KHÔNG tự chạy khi mở trang (Linh, 21/12/2026): bấm
+  // link thẳng tới /micro-world/dna — nhất là từ reel Facebook, nơi
+  // localStorage luôn "lần đầu" — phải thấy ngay mô hình DNA, không
+  // phải tế bào/nhân của intro. Intro chỉ chạy khi bấm nút xem lại.
+  const [introPhase, setIntroPhase] = useState<"playing" | "off">("off");
   const [introStep, setIntroStep] = useState(0);
   const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    if (introPhase !== "unknown") return;
-    let seen = false;
-    try {
-      seen = window.localStorage.getItem(INTRO_SEEN_KEY) === "1";
-    } catch {
-      seen = true;
-    }
-    // Hạ cánh thẳng vào chế độ Gen (?mode=gen) thì intro điện ảnh của
-    // chế độ Chuỗi ADN KHÔNG chạy — người đọc đến vì gen, không vì 3D.
-    const geneLanding =
-      new URLSearchParams(window.location.search).get("mode") === "gen";
-    if (seen || reducedMotion || geneLanding) {
-      setIntroPhase("off");
-    } else {
-      setIntroPhase("playing");
-      setIntroStep(0);
-    }
-  }, [introPhase, reducedMotion]);
-
   const endIntro = useCallback(() => {
     if (introTimer.current) clearTimeout(introTimer.current);
-    try {
-      window.localStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      /* private mode — intro sẽ hiện lại lần sau, chấp nhận được */
-    }
     setIntroPhase("off");
     setHomeSignal((n) => n + 1);
   }, []);
