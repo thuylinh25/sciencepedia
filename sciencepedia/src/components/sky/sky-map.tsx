@@ -347,7 +347,7 @@ export function SkyMap() {
             data-chrome
             role="dialog"
             aria-label={t("catalogTitle")}
-            className="absolute inset-x-3 bottom-20 z-20 max-h-[52%] overflow-y-auto rounded-2xl border border-white/15 bg-stage-bar/85 p-3 text-white shadow-overlay backdrop-blur-glass-xl sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-20 sm:max-h-none sm:w-80"
+            className="absolute inset-x-3 bottom-20 z-20 max-h-[38%] overflow-y-auto rounded-2xl border border-white/15 bg-stage-bar/85 p-3 text-white shadow-overlay backdrop-blur-glass-xl sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-20 sm:max-h-none sm:w-80"
           >
             <div className="flex items-center justify-between gap-3 px-1">
               <p className="font-display text-sm font-semibold">

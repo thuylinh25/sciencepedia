@@ -1368,7 +1368,7 @@ export function HumanAtlas({
             PANEL,
             "pointer-events-none absolute left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1.5 text-xs",
             // Dưới chip góc nhìn (giữa trên ở màn rộng, dưới tiêu đề ở điện thoại).
-            "atlas-wide:top-[4.25rem] atlas-phone:top-[8.75rem] atlas-short:top-14",
+            "atlas-wide:top-[4.25rem] atlas-phone:top-[4.25rem] atlas-short:top-14",
           )}
         >
           <Activity aria-hidden className="size-3.5 shrink-0 animate-pulse text-accent" />

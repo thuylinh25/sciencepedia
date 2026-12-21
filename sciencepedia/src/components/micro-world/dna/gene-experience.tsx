@@ -112,7 +112,7 @@ export function GeneExperience() {
 
       <div className="mt-4 lg:flex lg:items-stretch lg:gap-4">
         {/* Sân khấu sơ đồ */}
-        <div className="relative flex-1 overflow-hidden rounded-3xl border bg-stage-deep px-2 py-4 sm:px-4">
+        <div className="relative flex-1 overflow-hidden rounded-3xl border bg-stage-deep px-2 pt-12 pb-4 sm:px-4 sm:py-4">
           {/* Nền sân khấu cùng ngôn ngữ khí quyển với stepper nhiễm
               sắc thể — sơ đồ SVG vẫn ghi nhãn minh hoạ như cũ. */}
           <div

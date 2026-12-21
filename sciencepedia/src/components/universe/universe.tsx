@@ -300,7 +300,7 @@ export function Universe() {
           {settings.scientific && (
             <div
               data-chrome
-              className="pointer-events-none absolute bottom-24 left-3 z-10 max-w-[16rem] rounded-2xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-glass-xl sm:bottom-28 sm:left-4"
+              className="pointer-events-none absolute bottom-[8.5rem] left-3 z-10 max-w-[16rem] rounded-2xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-glass-xl sm:bottom-28 sm:left-4"
             >
               <p className="font-semibold text-violet-300">
                 {t("scientificLegendVoid")}
@@ -329,7 +329,7 @@ export function Universe() {
             onToggle={toggleFullscreen}
             className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
           />
-          <GestureHint storageKey="universe" />
+          <GestureHint storageKey="universe" className="bottom-[8.5rem]" />
 
           {/* --------------------------------------------- Đây là mô hình gì
             Câu hỏi đầu tiên người xem đặt ra là "đang nhìn cái gì đây". Không
@@ -402,7 +402,7 @@ export function Universe() {
           {journeyStop && (
             <div
               data-chrome
-              className="absolute inset-x-3 bottom-[5.25rem] max-h-[45dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
+              className="absolute inset-x-3 bottom-[8.5rem] max-h-[38dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
             >
               <div className="flex items-start justify-between gap-3">
                 <p className="text-meta text-white/70">

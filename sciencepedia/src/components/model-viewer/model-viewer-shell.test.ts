@@ -53,9 +53,12 @@ test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome"
 test("panel lớp phủ: cột phải 364px desktop, sheet peek mobile kéo/chạm mở", () => {
   assert.ok(shell.includes("lg:w-[364px]"), "panel desktop phải rộng 364px");
   assert.ok(shell.includes("lg:right-[396px]"), "vùng vẽ phải chừa panel");
-  // bottom-36 (144px): peek kết thúc ở ~140px (đáy 84 + cao ~56),
-  // vẫn chừa đủ peek+pill mà trả 16px cho mô hình (Linh 21/12/2026).
-  assert.ok(shell.includes("bottom-36"), "vùng vẽ mobile phải chừa peek+pill");
+  // bottom-[7.75rem] (124px): peek một dòng (đáy 76 + cao 44) +
+  // pill; đỉnh vùng vẽ chừa chip tiêu đề (top-[4.5rem]) để chữ
+  // không đè mô hình (Linh 21/12/2026, ảnh thật Facebook).
+  assert.ok(shell.includes("bottom-[7.75rem]"), "vùng vẽ mobile phải chừa peek+pill");
+  assert.ok(shell.includes('mobileCanvasTopClass = "top-[4.5rem]"'), "vùng vẽ mobile phải chừa chip tiêu đề");
+  assert.ok(dna.includes('mobileCanvasTopClass="top-[7.5rem]"'), "DNA chừa thêm hàng chip chế độ");
   assert.ok(shell.includes("aria-expanded={sheetOpen}"));
   assert.ok(shell.includes("peek.title") && shell.includes("peek.summary"));
   assert.ok(shell.includes("onPointerUp"), "peek phải kéo được");

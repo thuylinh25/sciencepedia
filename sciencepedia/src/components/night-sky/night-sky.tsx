@@ -3314,7 +3314,7 @@ export function NightSky() {
                   THIÊN THỂ như panel "Tối nay" — điểm mở đầu ghi
                   nhãn riêng, không tính vào số điểm dừng. */}
               {tour && tourStop && (
-                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 max-h-[52%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-glass-md lg:bottom-20">
+                <div data-chrome className="absolute bottom-[10.5rem] left-3 z-20 max-h-[45%] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-black/60 p-4 text-white backdrop-blur-glass-md lg:bottom-20">
                   {(() => {
                     const objectCount = tour.stops.length - 1;
                     const playback = tour.playback;

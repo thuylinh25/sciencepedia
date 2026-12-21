@@ -148,7 +148,7 @@ export function StructureDetail({
         PANEL,
         "absolute z-30 flex flex-col gap-3 overflow-hidden p-4",
         "atlas-phone:inset-x-3 atlas-phone:bottom-[calc(5rem+env(safe-area-inset-bottom))]",
-        isolate ? "atlas-phone:max-h-[44%]" : "atlas-phone:max-h-[52%]",
+        "atlas-phone:max-h-[44%]",
         "atlas-short:bottom-3 atlas-short:right-14 atlas-short:top-3 atlas-short:w-60",
         "atlas-wide:bottom-36 atlas-wide:right-20 atlas-wide:top-20 atlas-wide:w-80 atlas-wide:p-5",
       )}

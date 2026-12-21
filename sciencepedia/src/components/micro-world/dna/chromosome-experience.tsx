@@ -250,7 +250,7 @@ export function ChromosomeExperience() {
         />
         <div
           key={level.id}
-          className="absolute inset-0 p-4 [filter:drop-shadow(0_10px_24px_rgba(0,0,0,0.45))] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500"
+          className="absolute inset-0 px-4 pt-16 pb-10 [filter:drop-shadow(0_10px_24px_rgba(0,0,0,0.45))] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500 sm:p-4"
         >
           <LevelSchematic id={level.id} />
         </div>
