@@ -409,7 +409,8 @@ function Galaxy({
           sprite={sprite}
           onSelect={onSelect}
           locale={locale}
-          showLabels={settings.showLabels && !compact}
+          showLabels={settings.showLabels}
+          compact={compact}
         />
       )}
 
@@ -449,7 +450,7 @@ function Galaxy({
                 onClick={() => onSelect(feature.id)}
                 onPointerOver={() => (document.body.style.cursor = "pointer")}
                 onPointerOut={() => (document.body.style.cursor = "auto")}
-                className="max-lg:min-h-11 inline-flex items-center rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:border-white/70 sm:px-3 sm:py-1.5 sm:text-xs"
+                className="max-lg:min-h-11 inline-flex items-center rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-meta font-medium whitespace-nowrap transition-colors hover:border-white/70 sm:px-3 sm:py-1.5 sm:text-xs"
                 style={{ color: feature.color }}
               >
                 {locale === "en" ? feature.nameEn : feature.name}
@@ -486,12 +487,15 @@ function GalaxyObjects({
   onSelect,
   locale,
   showLabels,
+  compact = false,
 }: {
   sprite: THREE.Texture;
   onSelect: (id: string) => void;
   locale: string;
   /** Nhãn bấm được cho tinh vân/cụm sao (B14) — theo công tắc nhãn chung. */
   showLabels: boolean;
+  /** Điện thoại: nhãn phụ nhỏ lại; lớp này mặc định tắt ở trang. */
+  compact?: boolean;
 }) {
   return (
     <group>
@@ -539,7 +543,11 @@ function GalaxyObjects({
                 theo cùng công tắc nhãn; tắt nhãn thì vùng chạm vô
                 hình vẫn còn cho chuột. */}
             {showLabels && (
-              <SceneLabel position={[0, 0.42, 0]} scale={0.75} zIndexRange={[20, 0]}>
+              <SceneLabel
+                position={[0, 0.42, 0]}
+                scale={compact ? 0.6 : 0.75}
+                zIndexRange={[20, 0]}
+              >
                 <button
                   type="button"
                   onClick={() => onSelect(object.id)}
@@ -880,7 +888,7 @@ function SunLabel({
           onClick={() => onSelect("sun")}
           onPointerOver={() => (document.body.style.cursor = "pointer")}
           onPointerOut={() => (document.body.style.cursor = "auto")}
-          className="max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:border-yellow-200 sm:px-3 sm:py-1.5 sm:text-xs"
+          className="max-lg:min-h-11 inline-flex items-center rounded-full border border-yellow-300/70 bg-yellow-300/20 px-2.5 py-1 text-meta font-medium whitespace-nowrap transition-colors hover:border-yellow-200 sm:px-3 sm:py-1.5 sm:text-xs"
           style={{ color }}
         >
           {"☀ "}

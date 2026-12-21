@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -181,6 +181,20 @@ export function MilkyWay() {
     key: K,
     value: GalaxySettings[K],
   ) => setSettings((previous) => ({ ...previous, [key]: value }));
+
+  /* Mobile mặc định TẮT tinh vân & cụm sao (Linh 2026-12-21): lớp phụ
+   * này gây chồng nhãn giữa mô hình ở khung dọc; người dùng bật thủ
+   * công trong tuỳ chọn mới hiện. Chỉ áp mặc định một lần khi biết
+   * compact và người dùng chưa chạm công tắc — không ghi đè lựa chọn
+   * tay khi xoay màn hình/đổi bề ngang. Desktop giữ mặc định hiện. */
+  const objectsTouched = useRef(false);
+  useEffect(() => {
+    if (compact && !objectsTouched.current) {
+      setSettings((previous) =>
+        previous.showObjects ? { ...previous, showObjects: false } : previous,
+      );
+    }
+  }, [compact]);
 
   /**
    * Thân thẻ vật thể đã chọn (mô tả + bảng số đo), dùng NGUYÊN VĂN ở cả
@@ -485,7 +499,7 @@ export function MilkyWay() {
                   onClick={() => update("view", view as CameraView)}
                   aria-pressed={settings.view === view}
                   className={cn(
-                    "inline-flex h-11 items-center rounded-full px-2 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70 sm:px-2.5 sm:text-xs",
+                    "inline-flex h-11 items-center rounded-full px-2 text-meta font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white/70 sm:px-2.5 sm:text-xs",
                     settings.view === view
                       ? "bg-white/15 text-white"
                       : "text-white/70 hover:text-white",
@@ -625,7 +639,10 @@ export function MilkyWay() {
                 <Switch
                   id="galaxy-objects"
                   checked={settings.showObjects}
-                  onCheckedChange={(value) => update("showObjects", value)}
+                  onCheckedChange={(value) => {
+                    objectsTouched.current = true;
+                    update("showObjects", value);
+                  }}
                   className="data-[state=unchecked]:bg-white/25"
                 />
                 <Label
