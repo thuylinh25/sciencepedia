@@ -132,6 +132,10 @@ export function DnaExperience({ type }: { type: CellType }) {
   const [showBases, setShowBases] = useState(true);
   const [showBackbone, setShowBackbone] = useState(true);
   const [showHbonds, setShowHbonds] = useState(true);
+  // Mobile: chú thích màu + công tắc hiển thị thu vào một nút
+  // "Hiển thị" (Linh 21/12/2026: text che hết model trên mobile) —
+  // mặc định đóng để sân khấu thuộc về mô hình; desktop giữ nguyên.
+  const [displayOpen, setDisplayOpen] = useState(false);
   // Mặc định tự xoay; giảm chuyển động/Save-Data mặc định tắt, bấm tay
   // ghi đè được, 55s tự dừng (DELTA-C1/C4 — useAutoRotate).
   const { spinning: autoRotate, toggle: toggleAutoRotate } = useAutoRotate();
@@ -528,12 +532,12 @@ export function DnaExperience({ type }: { type: CellType }) {
           </>
         }
         titleExtra={
-          <div className="mt-2 w-[min(26rem,calc(100vw-24px))]">
+          <div className="mt-1.5 w-[min(26rem,calc(100vw-24px))] lg:mt-2">
             <div className="[&_nav]:mb-0">
               <DnaModeSwitch active={mode} onSelect={selectMode} />
             </div>
             {!started && !inIntro && (
-              <p className="mt-2 max-w-md rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 text-xs leading-relaxed text-white/80 backdrop-blur-glass-md">
+              <p className="mt-2 hidden max-w-md rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 text-xs leading-relaxed text-white/80 backdrop-blur-glass-md sm:block">
                 {txt(DNA_UI.startHint)}
               </p>
             )}
@@ -548,9 +552,7 @@ export function DnaExperience({ type }: { type: CellType }) {
                 className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3.5 text-xs font-bold whitespace-nowrap text-stage-bg transition-transform hover:scale-[1.03]"
               >
                 <Sparkles className="size-4" aria-hidden />
-                <span className="hidden sm:inline">
-                  {txt(DNA_UI.startExploring)}
-                </span>
+                <span>{txt(DNA_UI.startExploring)}</span>
               </button>
             ) : (
               <>
@@ -585,7 +587,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden />
               )}
-              <span>{t("autoRotate")}</span>
+              <span className="hidden sm:inline">{t("autoRotate")}</span>
             </PillButton>
             <PillButton
               onClick={resetView}
@@ -642,15 +644,15 @@ export function DnaExperience({ type }: { type: CellType }) {
               </ContextLostGuard>
               <ModelLoaderOverlay label={t("loadingModel")} />
               {!inIntro && (
-                <GestureHint storageKey="dna" className="bottom-3" />
+                <GestureHint storageKey="dna" className="bottom-16 lg:bottom-3" />
               )}
 
               {/* Chú thích màu thường trực — gọn một hàng, nằm dưới
                   gợi ý điểm khám phá (titleExtra) nên không chồng nhau. */}
               {!inIntro && (
                 <div data-chrome className={cn(
-                    "absolute left-3 z-40 w-fit max-w-[calc(100%-24px)] rounded-xl border border-white/12 bg-stage-bg/70 px-2 py-1 backdrop-blur-glass sm:left-4",
-                    started ? "top-[9.75rem] lg:top-[9rem]" : "top-[15rem] sm:top-[13.25rem] lg:top-[12.25rem]",
+                    "absolute left-4 z-40 hidden w-fit max-w-[calc(100%-24px)] rounded-xl border border-white/12 bg-stage-bg/70 px-2 py-1 backdrop-blur-glass lg:block",
+                    started ? "lg:top-[9rem]" : "lg:top-[12.25rem]",
                   )}>
                   <div className="flex flex-wrap items-center gap-x-1 gap-y-0">
                     <span className="pr-1 text-meta font-semibold tracking-wider text-white/80 uppercase">
@@ -685,9 +687,50 @@ export function DnaExperience({ type }: { type: CellType }) {
                 </div>
               )}
 
-              {/* Công tắc hiển thị */}
+              {/* Mobile: một nút Hiển thị duy nhất; mở ra mới thấy chú
+                  thích màu + công tắc — mặc định sân khấu chỉ có mô hình. */}
               {!inIntro && (
-                <div data-chrome className="absolute bottom-3 left-3 z-40 flex max-w-[calc(100%-24px)] flex-wrap gap-1.5 lg:max-w-[42%]">
+                <div data-chrome className="absolute bottom-3 left-3 z-40 lg:hidden">
+                  {displayOpen && (
+                    <div className="mb-1.5 w-[min(20rem,calc(100vw-24px))] rounded-2xl border border-white/15 bg-stage-bg/90 p-2.5 backdrop-blur-glass">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(Object.keys(BASE_COLORS) as BaseLetter[]).map((letter) => (
+                          <button
+                            key={letter}
+                            type="button"
+                            onClick={() => handleFocus({ kind: "type", letter })}
+                            className="flex min-h-11 min-w-11 items-center justify-center"
+                            aria-label={`Base ${letter}`}
+                          >
+                            <span className="flex h-6 items-center gap-1 rounded-full bg-white/5 px-1.5 text-meta font-bold text-white/90">
+                              <span className="size-2 rounded-full" style={{ backgroundColor: BASE_COLORS[letter] }} />
+                              {letter}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {toggleChip(txt(DNA_UI.toggleLabels), showLabels, setShowLabels)}
+                        {toggleChip(txt(DNA_UI.toggleBases), showBases, setShowBases)}
+                        {toggleChip(txt(DNA_UI.toggleBackbone), showBackbone, setShowBackbone, BACKBONE_COLOR)}
+                        {toggleChip(txt(DNA_UI.toggleHbonds), showHbonds, setShowHbonds, HBOND_COLOR)}
+                      </div>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    aria-expanded={displayOpen}
+                    onClick={() => setDisplayOpen((v) => !v)}
+                    className="flex min-h-11 items-center rounded-full border border-white/25 bg-stage-bg/70 px-3.5 text-xs font-medium text-white backdrop-blur-glass"
+                  >
+                    {txt(DNA_UI.toggles)}
+                  </button>
+                </div>
+              )}
+
+              {/* Công tắc hiển thị (desktop) */}
+              {!inIntro && (
+                <div data-chrome className="absolute bottom-3 left-3 z-40 hidden max-w-[42%] flex-wrap gap-1.5 lg:flex">
                   {toggleChip(txt(DNA_UI.toggleLabels), showLabels, setShowLabels)}
                   {toggleChip(txt(DNA_UI.toggleBases), showBases, setShowBases)}
                   {toggleChip(txt(DNA_UI.toggleBackbone), showBackbone, setShowBackbone, BACKBONE_COLOR)}
