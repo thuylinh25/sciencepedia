@@ -19,12 +19,16 @@
   // 3,5–5s vì edge không đệm HTML). Đi theo Worker nên chạy cả trên
   // workers.dev, khác Cache API caches.default (vô tác dụng trên
   // workers.dev). Chính sách từng route ở worker/edge-cache.mjs.
-  // cross_version_cache để mặc định tắt: deploy mới bắt đầu cache
-  // trống, nội dung mới áp ngay, lượt đầu mỗi trang là miss.
+  // cross_version_cache BẬT từ 2026-12-21: mặc định tắt khiến mỗi
+  // deploy làm lạnh cache mọi colo, lượt đầu render lại đồng bộ và
+  // chạm trần CPU Free (503 trang chủ đo thật tối 21/12, colo lạnh).
+  // Bật thì bản đệm sống qua deploy; đánh đổi HTML cũ tối đa cửa sổ
+  // tươi 600s ở worker/edge-cache.mjs (EDGE_FRESH_CAP_SECONDS) rồi
+  // SWR làm mới nền, stale-if-error che lượt làm mới lỗi.
   // LƯU Ý quota: khi bật, MỌI request (kể cả asset tĩnh vốn miễn
   // phí) tính vào trần 100.000 request/ngày của gói Free; CPU chỉ
   // tính khi miss/bypass. Theo dõi Metrics trên dashboard.
-  "cache": { "enabled": true },
+  "cache": { "enabled": true, "cross_version_cache": true },
   "observability": { "enabled": true },
   // GIỮ biến runtime đặt tay trên dashboard qua mỗi lần deploy.
   // Mặc định wrangler deploy (kể cả Workers Builds) ghi đè toàn bộ

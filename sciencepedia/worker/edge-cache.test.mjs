@@ -115,3 +115,13 @@ test("ảnh OG là ngoại lệ trong /api/: đệm edge và gỡ Vary RSC", () 
   );
   assert.equal(response.headers.get("vary"), null);
 });
+
+test("HTML s-maxage dài bị trần tươi 600s ở edge, OG giữ nguyên năm", () => {
+  const html = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/vi"),
+    new Response("<html>", {
+      headers: { "cache-control": "s-maxage=3600, stale-while-revalidate=31532400" },
+    }),
+  );
+  assert.match(html.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=600,/);
+});

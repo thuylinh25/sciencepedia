@@ -30,6 +30,14 @@
 
 export const EDGE_STALE_WINDOW_SECONDS = 86400;
 
+// Trần tươi ở edge cho HTML/JSON công khai (không áp ảnh OG bất biến).
+// cross_version_cache (wrangler.jsonc) giữ bản đệm qua deploy để colo
+// không lạnh lại sau mỗi lần phát hành — nguyên nhân 503 chạm trần
+// CPU tối 2026-12-21 — đổi lại HTML cũ có thể trỏ chunk JS đã bị
+// thay. Trần 600s + SWR: quá 10 phút là trả bản cũ kèm làm mới nền,
+// cửa sổ HTML cũ tối đa ~10 phút sau deploy thay vì trọn s-maxage.
+export const EDGE_FRESH_CAP_SECONDS = 600;
+
 const EXCLUDED_PATH =
   /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login|search)(?:\/|$))/;
 
@@ -86,9 +94,11 @@ export function withEdgeCachePolicy(request, response) {
   const ttl = sMaxAgeSeconds(cacheControl);
   if (ttl === null) return response;
 
+  const og = isOgImagePath(pathname);
+  const fresh = og ? ttl : Math.min(ttl, EDGE_FRESH_CAP_SECONDS);
   return withCdnCacheControl(
     response,
-    `public, max-age=${ttl}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
-    { stripVary: isOgImagePath(pathname) },
+    `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    { stripVary: og },
   );
 }
