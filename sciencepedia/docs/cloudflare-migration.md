@@ -121,11 +121,15 @@ Token API hiện có không đủ quyền Workers/Builds nên các bước này 
 
 ## Tên miền + canonical/noindex
 
-Production hiện là `sciencepedia-sciencepedia.vercel.app` (đang noindex
-phía Vercel). `sciencepedia.vn` là tên fanpage, chưa xác nhận quyền sở
-hữu/quản lý tên miền — không gắn domain khi chưa rõ. Preview dùng
-`sciencepedia.lethuylinh25.workers.dev`, tự canonical về chính nó qua
-`NEXT_PUBLIC_SITE_URL`.
+Từ 2026-12-21 production là `sciencepedia.vn` (mua tại iNET, nameserver
+Cloudflare, custom domain gắn Worker `sciencepedia`); `www` chuyển 308 về
+apex trong Worker (`worker/host-redirect.mjs`). `workers.dev` giữ chạy
+song song làm đường lui và vẫn noindex. Canonical/sitemap/OG chốt về
+`https://sciencepedia.vn` trong `src/lib/utils.ts` (`siteBaseUrl`) vì biến
+build `NEXT_PUBLIC_SITE_URL` từng trỏ host Vercel. OAuth: thêm callback
+`https://sciencepedia.vn/api/auth/callback/github` và
+`.../callback/google` (và `.../callback/facebook` nếu bật) vào app tương
+ứng, giữ URI cũ.
 
 Quyết định Batch 0 (delta audit A4): **workers.dev mang
 `X-Robots-Tag: noindex`** (middleware, `src/lib/host-robots.ts`) trong

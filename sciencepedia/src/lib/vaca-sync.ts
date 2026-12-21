@@ -26,7 +26,7 @@ import { isRewriteConfigured, rewriteArticle } from "@/lib/rewrite";
 const SITEMAP = "https://thienvanvietnam.org/sitemap.xml";
 
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; SciencepediaBot/1.0; +https://sciencepedia-eight.vercel.app)";
+  "Mozilla/5.0 (compatible; SciencepediaBot/1.0; +https://sciencepedia.vn)";
 
 /**
  * Chuyên mục KHÔNG lấy, nhận diện qua `catid` ngay trong URL nên không phải

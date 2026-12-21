@@ -49,7 +49,7 @@ const TIMEOUT_MS = 20_000;
  * chính sách của họ, không phải sự cố.
  */
 const USER_AGENT =
-  "SciencepediaCoverIntake/1.0 (+https://sciencepedia-sciencepedia.vercel.app)";
+  "SciencepediaCoverIntake/1.0 (+https://sciencepedia.vn)";
 
 export type CoverFields = {
   coverImage: string | null;

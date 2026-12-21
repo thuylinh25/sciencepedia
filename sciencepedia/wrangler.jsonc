@@ -64,7 +64,7 @@
     }
   ],
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.lethuylinh25.workers.dev",
+    "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.vn",
     // Cờ runtime để src/lib/prisma.ts chọn driver adapter pg trên Workers
     // (engine nhị phân mặc định của Prisma không chạy được ở đây).
     // Thiếu DATABASE_URL runtime thì client ném lỗi rõ tên thay vì lặng

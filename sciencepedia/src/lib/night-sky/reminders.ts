@@ -24,7 +24,7 @@ export type DueReminderMail = {
   tz: string;
 };
 
-const SITE_BASE = "https://sciencepedia-sciencepedia.vercel.app";
+const SITE_BASE = "https://sciencepedia.vn";
 
 function eventLine(reminder: DueReminderMail, locale: string): string {
   const vi = locale !== "en";

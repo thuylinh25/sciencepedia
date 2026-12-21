@@ -16,12 +16,16 @@ import {
   withImmutableStaticCache,
 } from "./cache-headers.mjs";
 import { withEdgeCachePolicy } from "./edge-cache.mjs";
+import { wwwRedirectUrl } from "./host-redirect.mjs";
 
 export default {
   // DELTA-A2: gắn cache bất biến cho `/_next/static/*` (asset mang dấu
   // vân nội dung) — lý do không sửa được ở next.config/_headers nằm ở
   // cache-headers.mjs. Mọi phản hồi khác đi qua nguyên vẹn.
   async fetch(request, env, ctx) {
+    // www -> apex 308 trước mọi xử lý (host-redirect.mjs).
+    const redirect = wwwRedirectUrl(request.url);
+    if (redirect) return Response.redirect(redirect, 308);
     // wrangler run_worker_first đưa /_next/static/* vào Worker trước
     // Static Assets: tự phục vụ qua binding ASSETS (Next handler
     // không giữ file tĩnh trong bundle server) rồi gắn header.
