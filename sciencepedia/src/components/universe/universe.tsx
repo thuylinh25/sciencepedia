@@ -31,9 +31,11 @@ import { cn } from "@/lib/utils";
 import {
   GlassPill,
   HideUiButton,
+  JourneyFab,
   PillButton,
   PillDivider,
   RestoreUiButton,
+  useCompactDefaultHidden,
   useImmersiveChrome,
   useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
@@ -134,6 +136,7 @@ export function Universe() {
    * sân khấu; thanh dưới sân khấu còn tốc độ + công tắc phụ, thẻ tỉ
    * lệ và số liệu ở dưới là nội dung đọc nên không mờ theo. */
   const chrome = useImmersiveChrome();
+  useCompactDefaultHidden(chrome);
   /* Công tắc phụ gập sau nút tuỳ chọn dưới `sm` (mẫu thanh kính Hệ
    * Mặt Trời): thanh nổi đáy sân khấu chứa cả điều khiển chính lẫn
    * tốc độ + công tắc. Mặc định đóng như Hệ Mặt Trời. */
@@ -707,7 +710,18 @@ export function Universe() {
             <HideUiButton onHide={chrome.hide} />
           </GlassPill>
 
-          {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
+          {chrome.hidden && (
+            <>
+              <JourneyFab
+                label={t("tourStart")}
+                onStart={() => {
+                  startJourney();
+                  chrome.show();
+                }}
+              />
+              <RestoreUiButton onShow={chrome.show} />
+            </>
+          )}
         </StageFrame>
       </div>
 

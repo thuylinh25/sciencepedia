@@ -28,9 +28,11 @@ import { cn } from "@/lib/utils";
 import {
   GlassPill,
   HideUiButton,
+  JourneyFab,
   PillButton,
   PillDivider,
   RestoreUiButton,
+  useCompactDefaultHidden,
   useImmersiveChrome,
   useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
@@ -139,6 +141,7 @@ export function MilkyWay() {
    * pill kính nổi đáy sân khấu; nút ẩn làm mờ mọi chrome. Thanh dưới
    * sân khấu còn lại tốc độ + các công tắc phụ. */
   const chrome = useImmersiveChrome();
+  useCompactDefaultHidden(chrome);
   // Đổi key để dựng lại Canvas — vừa để đặt lại góc nhìn, vừa để đổi vị trí
   // camera khi bật/tắt chế độ nhìn ngang đĩa.
   const [sceneKey, setSceneKey] = useState(0);
@@ -663,7 +666,23 @@ export function MilkyWay() {
             />
           </GlassPill>
 
-          {chrome.hidden && <RestoreUiButton onShow={chrome.show} />}
+          {chrome.hidden && (
+            <>
+              <JourneyFab
+                label={t("tourStart")}
+                onStart={() => {
+                  setSelectedId(null);
+                  setSettings((previous) => ({
+                    ...previous,
+                    tour: true,
+                    playing: false,
+                  }));
+                  chrome.show();
+                }}
+              />
+              <RestoreUiButton onShow={chrome.show} />
+            </>
+          )}
         </StageFrame>
       </div>
 
