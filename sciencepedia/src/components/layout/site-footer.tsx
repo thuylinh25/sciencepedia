@@ -1,20 +1,21 @@
 import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
-  Bell,
   BookOpen,
+  Bell,
   Earth,
   Facebook,
   FlaskConical,
   ListOrdered,
   Mail,
   Users,
+  Youtube,
 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getNavigationCategories } from "@/server/queries";
-import { CONTACT_EMAIL, FACEBOOK_PAGE_URL } from "@/lib/seo";
+import { CONTACT_EMAIL, FACEBOOK_PAGE_URL, YOUTUBE_CHANNEL_URL } from "@/lib/seo";
 import { SITE_TOOLS } from "@/lib/site-tools";
 import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
 import { pick } from "@/lib/i18n-content";
@@ -183,6 +184,15 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                   <Bell className="size-4" aria-hidden />
                   {t("ctaUpdates")}
                 </a>
+                <a
+                  href={YOUTUBE_CHANNEL_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md lg:h-10"
+                >
+                  <Youtube className="size-4" aria-hidden />
+                  {t("followYoutube")}
+                </a>
               </div>
             </div>
 
@@ -313,6 +323,22 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                       aria-hidden
                     />
                     Facebook
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={YOUTUBE_CHANNEL_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={linkClass}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Youtube
+                      className="size-4 shrink-0 text-primary-strong/70"
+                      aria-hidden
+                    />
+                    YouTube
                   </span>
                 </a>
               </li>
