@@ -10,6 +10,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
 import { assetUrl } from "@/lib/asset";
+import { EARTH_DAYMAP_TEXTURE } from "@/lib/solar-data";
 
 /**
  * Quả địa cầu của trang khí hậu: ảnh ngày Blue Marble (qua bản đồ ngày 2K
@@ -19,7 +20,13 @@ import { assetUrl } from "@/lib/asset";
  * co giãn theo diện tích băng biển thật của năm đang xem.
  */
 
-const DAYMAP_URL = assetUrl("climate/earth-daymap-2048.jpg");
+/*
+ * Texture bề mặt dùng chung với trang Hệ Mặt Trời (Solar System Scope,
+ * CC BY 4.0, qua Wikimedia): bề mặt chi tiết châu Phi/châu Âu, không chữ
+ * trên đĩa — thay bản R2 cũ có chữ năm (Linh chốt 2026-12-22). Lớp dữ liệu
+ * khí hậu (nhuộm nhiệt, Köppen, chỏm băng) giữ nguyên phía trên.
+ */
+const DAYMAP_URL = EARTH_DAYMAP_TEXTURE;
 const KOPPEN_URL = assetUrl("climate/koppen-present-2048.webp");
 
 /** Màu nhuộm theo độ ấm so với 1880–1900: lạnh xanh → ấm vàng → nóng đỏ. */
