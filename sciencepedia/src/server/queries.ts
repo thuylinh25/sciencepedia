@@ -20,6 +20,7 @@ import {
   type ReadingBucket,
 } from "@/lib/article-type";
 import { withoutCategoryDuplicateTags } from "@/lib/taxonomy-cleanup";
+import { FIELD_COVERS } from "@/lib/field-covers";
 
 /** Trường tối thiểu để dựng thẻ bài viết — tránh kéo cả `content`. */
 export const articleCardSelect = {
@@ -588,6 +589,12 @@ export const getCategoryCovers = unstable_cache(
 
     const covers: Record<string, string> = {};
     for (const root of roots) {
+      // Bộ minh họa cố định Linh chốt 22/12/2026 thắng ảnh trong cơ sở
+      // dữ liệu — xem `field-covers.ts`.
+      if (FIELD_COVERS[root.slug]) {
+        covers[root.slug] = FIELD_COVERS[root.slug];
+        continue;
+      }
       if (root.coverImage) {
         covers[root.slug] = root.coverImage;
         continue;
@@ -598,7 +605,7 @@ export const getCategoryCovers = unstable_cache(
     }
     return covers;
   },
-  ["category-covers"],
+  ["category-covers-v2"],
   { revalidate: 3600, tags: ["categories", "articles"] },
 );
 
