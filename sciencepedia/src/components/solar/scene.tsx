@@ -42,6 +42,7 @@ export type { SceneSettings };
 export function SolarScene({
   settings,
   selectedId,
+  tourTargetId = null,
   onSelect,
   locale,
   longitudes,
@@ -54,6 +55,8 @@ export function SolarScene({
 }: {
   settings: SceneSettings;
   selectedId: string | null;
+  /** Hành tinh đích của chuyến bay: nhãn tên có đường chỉ chạm thân. */
+  tourTargetId?: string | null;
   onSelect: (id: string | null) => void;
   locale: string;
   /**
@@ -194,6 +197,7 @@ export function SolarScene({
               planet={planet}
               settings={settings}
               selected={selectedId === planet.id}
+              tourTarget={tourTargetId === planet.id}
               onSelect={onSelect}
               locale={locale}
               realLongitude={longitudes?.[planet.id]}

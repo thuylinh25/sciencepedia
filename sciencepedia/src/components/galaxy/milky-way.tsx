@@ -41,7 +41,6 @@ import { InfoSheet } from "@/components/tools/info-sheet";
 import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import {
   ContextLostGuard,
-  GestureHint,
   StageFullscreenButton,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
@@ -317,7 +316,6 @@ export function MilkyWay() {
             onToggle={toggleFullscreen}
             className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
           />
-          <GestureHint storageKey="galaxy" className="bottom-[8.5rem]" />
 
           {/* Chọn cấu trúc bằng bàn phím (audit P2-6): đối tượng Ngân Hà
               trước đây chỉ bấm được trên canvas. Bảng listbox này hiện

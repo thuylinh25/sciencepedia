@@ -373,7 +373,15 @@
     "positionFromSun": "Position #{index} from the Sun",
     "positionStar": "The system’s central star",
     "positionMoon": "Earth’s natural satellite",
-    "positionUnknown": "In the Solar System"
+    "positionUnknown": "In the Solar System",
+    "tourStart": "Tour the Solar System",
+    "tourStop": "Stop the tour",
+    "tourProgress": "Stop {step}/{total}",
+    "tourPause": "Pause the tour",
+    "tourResume": "Resume the tour",
+    "tourPrev": "Previous planet",
+    "tourNext": "Next planet",
+    "tourExit": "Exit the tour"
   },
   "admin": {
     "title": "Dashboard",
@@ -610,10 +618,6 @@
     "noProgressYet": "You have not started a series in this browser yet.",
     "browseSeries": "Browse reading series",
     "resetView": "Reset view",
-    "gestureHintTouch": "Drag to rotate · Pinch to zoom · Tap to select",
-    "gestureHintFine": "Drag to rotate · Scroll to zoom · Click to select",
-    "gestureHintTouchRotate": "Drag to rotate · Pinch to zoom",
-    "gestureHintFineRotate": "Drag to rotate · Scroll to zoom",
     "dismissHint": "Dismiss hint",
     "contextLost": "The system reclaimed the 3D model’s graphics memory.",
     "contextLostHint": "This usually happens with many tabs or several 3D models open at once. Rebuild the scene to keep exploring — the rest of the page is unaffected."

@@ -373,7 +373,15 @@
     "positionFromSun": "Vị trí #{index} tính từ Mặt Trời",
     "positionStar": "Ngôi sao trung tâm của hệ",
     "positionMoon": "Vệ tinh tự nhiên của Trái Đất",
-    "positionUnknown": "Trong Hệ Mặt Trời"
+    "positionUnknown": "Trong Hệ Mặt Trời",
+    "tourStart": "Du hành qua Hệ Mặt Trời",
+    "tourStop": "Dừng chuyến bay",
+    "tourProgress": "Chặng {step}/{total}",
+    "tourPause": "Tạm dừng chuyến bay",
+    "tourResume": "Tiếp tục chuyến bay",
+    "tourPrev": "Hành tinh trước",
+    "tourNext": "Hành tinh tiếp theo",
+    "tourExit": "Thoát chuyến bay"
   },
   "admin": {
     "title": "Bảng điều khiển",
@@ -610,10 +618,6 @@
     "noProgressYet": "Bạn chưa bắt đầu lộ trình nào trên trình duyệt này.",
     "browseSeries": "Xem các lộ trình đọc",
     "resetView": "Đặt lại góc nhìn",
-    "gestureHintTouch": "Kéo để xoay · Chụm để phóng to · Chạm để chọn",
-    "gestureHintFine": "Kéo để xoay · Cuộn để phóng to · Nhấp để chọn",
-    "gestureHintTouchRotate": "Kéo để xoay · Chụm để phóng to",
-    "gestureHintFineRotate": "Kéo để xoay · Cuộn để phóng to",
     "dismissHint": "Đóng gợi ý",
     "contextLost": "Mô hình 3D vừa bị hệ thống thu hồi bộ nhớ đồ hoạ.",
     "contextLostHint": "Điều này thường xảy ra khi mở nhiều tab hoặc nhiều mô hình 3D cùng lúc. Dựng lại cảnh để xem tiếp — phần còn lại của trang không bị ảnh hưởng."

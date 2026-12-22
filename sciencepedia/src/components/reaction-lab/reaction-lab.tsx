@@ -54,7 +54,6 @@ import { useObjectListbox } from "@/components/tools/object-listbox";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
   ContextLostGuard,
-  GestureHint,
   SceneLoadOverlay,
   STAGE_BAR_DARK,
   STAGE_DARK,
@@ -403,11 +402,6 @@ export function ReactionLab() {
               />
               </ContextLostGuard>
               <SceneLoadOverlay label={t("loadingScene")} variant="pill" />
-              <GestureHint
-                storageKey="reaction-lab"
-                variant="rotate"
-                className="bottom-3"
-              />
             </WebGLGate>
 
             {/* Điều khiển góc nhìn — chỉ còn Đặt lại góc; hai nút

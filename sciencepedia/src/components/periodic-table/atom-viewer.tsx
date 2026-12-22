@@ -9,7 +9,6 @@ import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion"
 import type { ChemElement } from "@/lib/periodic-table/elements";
 import {
   ContextLostGuard,
-  GestureHint,
   StageFullscreenButton,
   StageResetButton,
   WebGLGate,
@@ -84,11 +83,6 @@ export function AtomViewer({ element }: { element: ChemElement }) {
               onToggle={toggleFullscreen}
             />
           </div>
-          <GestureHint
-            storageKey="atom"
-            variant="rotate"
-            className="bottom-12"
-          />
           <ul
             aria-label={t("legendLabel")}
             className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-black/55 px-3 py-1.5 text-meta text-white/90 backdrop-blur-glass"

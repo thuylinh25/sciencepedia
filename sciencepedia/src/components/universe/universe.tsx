@@ -44,7 +44,6 @@ import { InfoSheet } from "@/components/tools/info-sheet";
 import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import {
   ContextLostGuard,
-  GestureHint,
   StageFullscreenButton,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
@@ -332,7 +331,6 @@ export function Universe() {
             onToggle={toggleFullscreen}
             className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
           />
-          <GestureHint storageKey="universe" className="bottom-[8.5rem]" />
 
           {/* --------------------------------------------- Đây là mô hình gì
             Câu hỏi đầu tiên người xem đặt ra là "đang nhìn cái gì đây". Không

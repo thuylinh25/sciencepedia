@@ -18,7 +18,6 @@ import {
 } from "@/lib/climate";
 import { cn } from "@/lib/utils";
 import {
-  GestureHint,
   PANEL_DARK,
   STAGE_DARK,
   StageFullscreenButton,
@@ -298,11 +297,6 @@ export function ClimateExperience() {
                   onToggle={toggleFullscreen}
                 />
               </div>
-              <GestureHint
-                storageKey="climate"
-                variant="rotate"
-                className="bottom-16 lg:bottom-4"
-              />
             </div>
             <div className="pointer-events-none order-1 flex items-start justify-between gap-4 px-4 pt-4 lg:absolute lg:top-4 lg:right-5 lg:block lg:px-0 lg:pt-0 lg:text-right">
               <p className="text-4xl font-extrabold tracking-tight text-white tabular-nums lg:text-5xl">
