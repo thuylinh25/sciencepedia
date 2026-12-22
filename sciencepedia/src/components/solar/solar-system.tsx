@@ -400,7 +400,7 @@ export function SolarSystem({
             </p>
             <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-white/10 pt-3 text-xs">
               <div>
-                <dt className="text-white/60">{t("distance")}</dt>
+                <dt className="text-white/70">{t("distance")}</dt>
                 <dd className="mt-0.5 font-mono text-white/90">
                   {(PLANETS[tourStep].realDistanceKm / 1_000_000).toLocaleString(
                     locale === "vi" ? "vi-VN" : "en-US",
@@ -410,7 +410,7 @@ export function SolarSystem({
                 </dd>
               </div>
               <div>
-                <dt className="text-white/60">{t("orbitalPeriod")}</dt>
+                <dt className="text-white/70">{t("orbitalPeriod")}</dt>
                 <dd className="mt-0.5 font-mono text-white/90">
                   {PLANETS[tourStep].orbitalPeriodDays >= 365
                     ? `${(PLANETS[tourStep].orbitalPeriodDays / 365.25).toFixed(1)} ${t("unitYears")}`
