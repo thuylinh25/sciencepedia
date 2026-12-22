@@ -243,7 +243,11 @@ export function ClimateExperience() {
         {/* Mô hình và dữ liệu ngang hàng (Linh chốt 2026-12-22): desktop
             hai cột bằng nhau — sân khấu địa cầu trái, biểu đồ/dữ liệu
             phải, không cái trên cái dưới; thanh thời gian dính đáy toàn
-            bề ngang, không che mô hình. Dưới lg xếp dọc: sân khấu →
+            bề ngang, không che mô hình. Ba khối đặt ô tường minh
+            (col/row-start) và cùng lg:order-none: bản trước sân khấu
+            giữ order-1 trong khi hai khối kia order-none (=0) nên grid
+            xếp dữ liệu → thanh năm → mô hình dọc cột trái, cột phải
+            trống (Linh chụp 2026-12-22). Dưới lg xếp dọc: sân khấu →
             thanh thời gian → thẻ chương/số liệu để đọc được trên mobile. */}
         <div className="mt-4 flex flex-col gap-4 lg:mt-5 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-5">
           {/* Sân khấu: dưới lg là cột dọc — hàng năm/anomaly, hàng chip
@@ -253,7 +257,7 @@ export function ClimateExperience() {
           <div
             ref={frameRef}
             className={cn(
-              "relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:block lg:min-h-[540px]",
+              "relative order-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_100%_at_30%_0%,rgba(56,189,248,0.10),rgba(2,6,23,0.35)_55%)] lg:order-none lg:col-start-1 lg:row-start-1 lg:block lg:min-h-[540px]",
               isFullscreen && "h-full rounded-none bg-stage-bg",
             )}
           >
@@ -341,7 +345,7 @@ export function ClimateExperience() {
             )}
           </div>
 
-          <div className="order-3 flex flex-col gap-4 lg:order-none">
+          <div className="order-3 flex flex-col gap-4 lg:order-none lg:col-start-2 lg:row-start-1">
             <div className={cn(PANEL_DARK, "p-5")}>
               <p className="text-label font-extrabold tracking-[0.16em] text-sky-400">
                 {tc(`ch${activeChapter}.kicker`)}
@@ -387,7 +391,7 @@ export function ClimateExperience() {
               an toàn) cắt mất thanh trượt. Vùng địa cầu co theo svh
               (xem trên) để trọn thanh nằm trong khung đầu, không cần
               cuộn. Từ lg giữ dính đáy như cũ. */}
-          <div className="order-2 lg:sticky lg:bottom-3 lg:z-30 lg:order-none lg:col-span-2">
+          <div className="order-2 lg:sticky lg:bottom-3 lg:z-30 lg:order-none lg:col-span-2 lg:row-start-2">
             <TimeMachineBar
               year={year}
               onYearChange={setYear}

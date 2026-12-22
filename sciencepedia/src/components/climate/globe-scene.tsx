@@ -11,6 +11,7 @@ import * as THREE from "three";
 
 import { assetUrl } from "@/lib/asset";
 import { EARTH_DAYMAP_TEXTURE } from "@/lib/solar-data";
+import { tintFor } from "@/lib/climate/tint";
 
 /**
  * Quả địa cầu của trang khí hậu: ảnh ngày Blue Marble (qua bản đồ ngày 2K
@@ -28,32 +29,6 @@ import { EARTH_DAYMAP_TEXTURE } from "@/lib/solar-data";
  */
 const DAYMAP_URL = EARTH_DAYMAP_TEXTURE;
 const KOPPEN_URL = assetUrl("climate/koppen-present-2048.webp");
-
-/** Màu nhuộm theo độ ấm so với 1880–1900: lạnh xanh → ấm vàng → nóng đỏ. */
-function tintFor(anomaly: number): { color: THREE.Color; opacity: number } {
-  const stops: [number, [number, number, number]][] = [
-    [-0.4, [0.22, 0.62, 0.98]], // #38bdf8
-    [0.4, [0.98, 0.8, 0.35]],
-    [1.2, [0.98, 0.45, 0.3]],
-    [2.5, [0.94, 0.27, 0.27]], // #ef4444
-    [4.4, [0.85, 0.15, 0.2]],
-  ];
-  const v = Math.max(stops[0][0], Math.min(stops[stops.length - 1][0], anomaly));
-  let i = 0;
-  while (i < stops.length - 2 && v > stops[i + 1][0]) i++;
-  const [v0, c0] = stops[i];
-  const [v1, c1] = stops[i + 1];
-  const t = (v - v0) / (v1 - v0);
-  const color = new THREE.Color(
-    c0[0] + (c1[0] - c0[0]) * t,
-    c0[1] + (c1[1] - c0[1]) * t,
-    c0[2] + (c1[2] - c0[2]) * t,
-  );
-  // Độ mờ giữ THẤP có chủ ý: nhuộm đặc hơn thì đỏ đè lên xanh đại dương
-  // thành tím bùn (đã thấy ở bản dựng thử) — lớp này phải là một hơi ấm
-  // phủ lên hành tinh, không phải thay màu hành tinh.
-  return { color, opacity: THREE.MathUtils.clamp(0.05 + Math.abs(anomaly) * 0.09, 0.04, 0.4) };
-}
 
 function Earth({
   tempVsPI,
@@ -85,10 +60,11 @@ function Earth({
     }
   }, [daymap, koppen]);
 
-  const tint = useMemo(
-    () => (tempVsPI === null ? null : tintFor(tempVsPI)),
-    [tempVsPI],
-  );
+  const tint = useMemo(() => {
+    if (tempVsPI === null) return null;
+    const { rgb, opacity } = tintFor(tempVsPI);
+    return { color: new THREE.Color(...rgb), opacity };
+  }, [tempVsPI]);
 
   useFrame((_, delta) => {
     if (group.current && autoRotate && spin.current) {
