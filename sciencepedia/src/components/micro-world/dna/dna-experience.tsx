@@ -550,7 +550,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               <button
                 type="button"
                 onClick={startExploring}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3 text-[11px] leading-[14px] font-bold whitespace-nowrap text-stage-bg transition-transform hover:scale-[1.03] sm:px-3.5 sm:text-xs"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3 text-chrome font-bold whitespace-nowrap text-stage-bg transition-transform hover:scale-[1.03] sm:px-3.5 sm:text-xs"
               >
                 <Sparkles className="size-4" aria-hidden />
                 <span className="sm:hidden">{en ? "Explore" : "Khám phá"}</span><span className="hidden sm:inline">{txt(DNA_UI.startExploring)}</span>
@@ -591,7 +591,7 @@ export function DnaExperience({ type }: { type: CellType }) {
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden />
               )}
-              <span className="hidden sm:inline">{t("autoRotate")}</span>
+              <span>{t("autoRotate")}</span>
             </PillButton>
             <PillButton
               onClick={resetView}

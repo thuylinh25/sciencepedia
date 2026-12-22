@@ -1294,7 +1294,7 @@ export function HumanAtlas({
           </span>
         </Button>
         <div className="min-w-0 flex-1 atlas-phone:flex atlas-phone:items-center atlas-phone:gap-[6px] atlas-wide:flex atlas-wide:items-center atlas-wide:gap-3">
-          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-phone:contents atlas-phone:text-[11px] atlas-phone:leading-[14px] atlas-wide:contents">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-phone:contents atlas-phone:text-chrome atlas-phone:leading-[14px] atlas-wide:contents">
             <label htmlFor="atlas-explode" className="shrink-0 font-medium whitespace-nowrap atlas-phone:order-1 atlas-wide:order-1">
               {/* Điện thoại: thanh này chung hàng với hai nút, chỉ đủ chỗ cho nhãn ngắn. */}
               <span className="atlas-phone:hidden atlas-short:hidden">{t("explode")}</span>

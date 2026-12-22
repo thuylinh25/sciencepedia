@@ -155,7 +155,7 @@ test("tab đáy + footer + filter vi mô: không dính/tràn khi phóng chữ (2
   const bar = read("src/components/layout/bottom-tab-bar.tsx");
   assert.ok(bar.includes("grid grid-cols-5"), "năm ô tab đều nhau");
   assert.ok(bar.includes("FitTabLabel"), "nhãn tab tự co vừa ô");
-  assert.ok(bar.includes("text-[11px]"), "chữ tab px cố định");
+  assert.ok(bar.includes("text-chrome"), "chữ tab px cố định");
   assert.ok(bar.includes("min-h-[52px]"), "vùng chạm tab trên sàn 44px");
   const footer = read("src/components/layout/site-footer.tsx");
   assert.ok(footer.includes("min-h-[44px]"), "link footer chạm 44px cố định");

@@ -130,7 +130,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
      duyệt trong Facebook thổi phồng cả rem lẫn px theo phóng chữ hệ
      thống, hàng link footer phình và chữ dài dính/tràn mép. */
   const linkClass =
-    "flex min-h-[44px] min-w-0 items-center gap-2.5 text-[14px] leading-[20px] break-words text-foreground/75 transition-colors hover:text-primary-strong";
+    "flex min-h-[44px] min-w-0 items-center gap-2.5 text-chrome-value break-words text-foreground/75 transition-colors hover:text-primary-strong";
 
   const headingIconClass = "size-4 shrink-0 text-primary-strong/70";
 
@@ -148,7 +148,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               <Logo />
             </div>
 
-            <p className="mt-5 max-w-md text-[14px] leading-[22px] break-words text-muted-foreground">
+            <p className="mt-5 max-w-md text-chrome-value break-words text-muted-foreground">
               {t("aboutText")}
             </p>
 
@@ -156,7 +156,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 đầy đủ để đọc/chép được, không viên thuốc, không nền. */}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-4 inline-flex min-h-[44px] max-w-full items-center gap-2 text-[14px] leading-[20px] font-medium [overflow-wrap:anywhere] text-foreground/75 transition-colors hover:text-primary-strong"
+              className="mt-4 inline-flex min-h-[44px] max-w-full items-center gap-2 text-chrome-value font-medium [overflow-wrap:anywhere] text-foreground/75 transition-colors hover:text-primary-strong"
             >
               <Mail
                 className="size-4 shrink-0 text-primary-strong/70"
@@ -309,7 +309,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           </FooterNavGroup>
         </div>
 
-        <div className="mt-8 border-t pt-5 text-[12px] leading-[18px] break-words text-muted-foreground">
+        <div className="mt-8 border-t pt-5 text-chrome-label break-words text-muted-foreground">
           <p>{t("copyright", { year })}</p>
         </div>
       </div>

@@ -382,7 +382,7 @@ export function MilkyWay() {
                   ? TOUR_STOPS[tourStep].nameEn
                   : TOUR_STOPS[tourStep].name}
               </h2>
-              <p className="mt-1 line-clamp-3 text-[12px] leading-[16px] text-white/75 sm:line-clamp-none sm:text-sm sm:leading-snug">
+              <p className="mt-1 line-clamp-3 text-chrome-label text-white/75 sm:line-clamp-none sm:text-sm sm:leading-snug">
                 {locale === "en"
                   ? TOUR_STOPS[tourStep].captionEn
                   : TOUR_STOPS[tourStep].caption}

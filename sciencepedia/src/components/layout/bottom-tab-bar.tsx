@@ -202,7 +202,7 @@ export function BottomTabBar() {
                    nhất "Hành trình" ~58px vừa ô 78px ở 390px nên
                    bỏ hẳn ellipsis. Vùng chạm 52px cao × ~78px rộng,
                    trên sàn 44px. */
-                "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-[3px] overflow-hidden px-[2px] py-[6px] text-[11px] leading-[14px] transition-colors",
+                "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-[3px] overflow-hidden px-[2px] py-[6px] text-chrome transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",

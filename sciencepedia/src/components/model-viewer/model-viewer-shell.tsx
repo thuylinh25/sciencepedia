@@ -198,11 +198,11 @@ export function ModelStageFrame({
             {backLabel}
           </Link>
           <p className="flex min-w-0 flex-nowrap items-center gap-2 lg:mt-0.5">
-            <span className="truncate font-display text-[14px] leading-[18px] font-bold whitespace-nowrap text-white sm:text-xl">
+            <span className="truncate font-display text-chrome-value font-bold whitespace-nowrap text-white sm:text-xl">
               {title}
             </span>
             {scaleLabel ? (
-              <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] leading-[14px] font-medium whitespace-nowrap text-white/85">
+              <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-chrome font-medium whitespace-nowrap text-white/85">
                 {scaleLabel}
               </span>
             ) : null}
@@ -261,7 +261,7 @@ export function ModelStageFrame({
             )}
           >
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] leading-[16px] font-semibold">
+              <span className="block truncate text-chrome-panel font-semibold">
                 {peek.title}
               </span>
               {peek.summary ? (
@@ -296,7 +296,7 @@ export function ModelStageFrame({
             <SourceNote
               variant="panel"
               className={cn(
-                "pointer-events-auto mt-2 shrink-0 px-3 py-2 text-[11px] leading-[15px] max-lg:line-clamp-2",
+                "pointer-events-auto mt-2 shrink-0 px-3 py-2 text-chrome max-lg:line-clamp-2",
                 sheetOpen ? "block" : "hidden",
                 panelOpen ? "lg:block" : "lg:hidden",
               )}

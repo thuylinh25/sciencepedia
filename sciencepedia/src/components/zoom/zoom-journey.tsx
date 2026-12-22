@@ -968,16 +968,16 @@ export function ZoomJourney() {
             variant="chip"
             className="pointer-events-auto max-sm:hidden"
           />
-          <p className="text-[11px] leading-[14px] text-white/70 sm:text-meta">
+          <p className="text-chrome text-white/70 sm:text-meta">
             {t("levelOf", { step: index + 1, total: ZOOM_LEVELS.length })}
           </p>
           <h2
-            className="truncate font-display text-[15px] leading-[18px] font-bold whitespace-nowrap sm:text-xl sm:leading-tight"
+            className="truncate font-display text-chrome-title font-bold whitespace-nowrap sm:text-xl sm:leading-tight"
             style={{ color: level.color }}
           >
             {name(level)}
           </h2>
-          <p className="font-mono text-[12px] leading-[16px] whitespace-nowrap text-white/80 sm:text-sm">
+          <p className="font-mono text-chrome-label whitespace-nowrap text-white/80 sm:text-sm">
             {locale === "en" ? level.sizeEn : level.size}
             <span className="text-white/70">
               {" · "}

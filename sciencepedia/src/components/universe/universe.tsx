@@ -426,7 +426,7 @@ export function Universe() {
               <h2 className="font-display text-base font-bold text-white">
                 {locale === "en" ? journeyStop.nameEn : journeyStop.name}
               </h2>
-              <p className="mt-1 line-clamp-3 text-[12px] leading-[16px] text-white/75 sm:line-clamp-none sm:text-sm sm:leading-snug">
+              <p className="mt-1 line-clamp-3 text-chrome-label text-white/75 sm:line-clamp-none sm:text-sm sm:leading-snug">
                 {locale === "en" ? journeyStop.captionEn : journeyStop.caption}
               </p>
               <p className="mt-1.5 text-meta leading-snug text-amber-200/80">

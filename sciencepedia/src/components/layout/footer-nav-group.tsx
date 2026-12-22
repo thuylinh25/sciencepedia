@@ -48,7 +48,7 @@ export function FooterNavGroup({
     // trình đọc màn hình liệt kê mỗi nhóm hai lần. Tiêu đề <h2> đã là
     // mốc điều hướng đủ cho footer; landmark <footer> bao ngoài.
     <div className={cn("min-w-0 lg:col-span-2", className)}>
-      <h2 className="text-[14px] leading-[20px] font-semibold text-foreground/80">
+      <h2 className="text-chrome-value font-semibold text-foreground/80">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
