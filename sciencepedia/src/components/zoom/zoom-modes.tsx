@@ -19,6 +19,7 @@ import { glassPillClass } from "@/components/immersive/immersive-chrome";
 import { StageFrame } from "@/components/immersive/stage-frame";
 import { ZoomJourney } from "@/components/zoom/zoom-journey";
 import { DualZoom } from "@/components/zoom/dual-zoom";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 
 type ZoomMode = "journey" | "dual";
 
@@ -105,7 +106,8 @@ export function ZoomModes() {
 
       {dual ? (
         <div className="container-page py-8">
-          <header className="mb-5 pt-12 sm:pt-0 sm:pr-72">
+          <ToolBreadcrumb href="/zoom" className="mb-4 pt-12 sm:pt-0" />
+          <header className="mb-5 sm:pr-72">
             <p className="text-xs font-bold tracking-[0.14em] text-amber-600 uppercase dark:text-amber-300">
               {t("dual.kicker")}
             </p>

@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import {
   DEFAULT_VISIBLE,
   ORGAN_PRESET,
@@ -954,6 +955,13 @@ export function HumanAtlas({
             “Giải phẫu tương tác” + chấm xanh trang trí đã bỏ — H1 tự nó nói rõ
             công cụ là gì, dòng meta bên dưới ghi số mảnh/nguồn. Khoá
             humanAtlas.eyebrow đã xoá khỏi messages. */}
+        {/* Breadcrumb quay lại nằm trên tiêu đề; điện thoại/màn thấp
+            tiêu đề đã rút sr-only để không che mô hình nên breadcrumb
+            ẩn cùng khuôn đó (header site + thanh tab vẫn còn). */}
+        <ToolBreadcrumb
+          href="/human-atlas"
+          className="pointer-events-auto mb-1 atlas-phone:hidden atlas-short:hidden"
+        />
         <h1 className="font-display text-lg leading-tight min-[400px]:text-xl font-bold tracking-tight sm:text-3xl">
           {t("title")}
         </h1>

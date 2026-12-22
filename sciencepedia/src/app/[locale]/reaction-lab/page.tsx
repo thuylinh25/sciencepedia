@@ -7,6 +7,7 @@ import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { FurtherReading } from "@/components/article/further-reading";
 import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 import { ReactionLab } from "@/components/reaction-lab/reaction-lab";
@@ -53,11 +54,17 @@ export default async function ReactionLabPage({
           locale: locale as Locale,
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
             { name: t("title"), url: absoluteUrl(`/${locale}/reaction-lab`) },
           ],
           learningResourceType: "Interactive simulation",
         })}
       />
+      <ToolBreadcrumb href="/reaction-lab" className="mb-4" />
+
       <header className="mb-8">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}

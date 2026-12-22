@@ -55,7 +55,12 @@ const smoothDelta = createSmoothDelta();
 
 export type { CameraView, GalaxySettings } from "./galaxy-settings";
 import type { CameraView, GalaxySettings } from "./galaxy-settings";
-import { TOUR_ARC_LIFT, tourCameraPosition } from "./galaxy-tour";
+import {
+  TOUR_ARC_LIFT,
+  tourCameraPosition,
+  tourHomeRotation,
+  tourStopMarker,
+} from "./galaxy-tour";
 
 /**
  * Ba góc máy đặt sẵn. "free" không ép vị trí — người xem tự xoay, phóng to và
@@ -226,6 +231,7 @@ function Galaxy({
   locale,
   lowPower,
   compact = false,
+  tourStep = 0,
   targetRef,
   worldRef,
 }: {
@@ -233,6 +239,8 @@ function Galaxy({
   onSelect: (id: string | null) => void;
   locale: string;
   lowPower: boolean;
+  /** Chặng chuyến bay hiện tại — nhãn chỉ đích đọc từ đây. */
+  tourStep?: number;
   /** Tầng điện thoại: thưa hạt vừa + ẩn nhãn phụ (xem useCompactStage). */
   compact?: boolean;
   /** Hành trình thu phóng: neo bám Mặt Trời. */
@@ -293,7 +301,23 @@ function Galaxy({
   const sunPhase = useRef(0);
 
   useFrame(({ clock }, delta) => {
-    if (!group.current || !settings.playing) return;
+    if (!group.current) return;
+    if (settings.tour) {
+      /* Chuyến bay ngắm toạ độ chưa quay (TOUR_STOPS) nên đĩa phải
+         trượt về góc nhà và Mặt Trời về vị trí nhà, nếu không camera
+         ngắm một điểm còn chủ thể nằm ở điểm khác (góc quay tích luỹ
+         trước khi bấm bay là tuỳ ý). Trượt mượt cùng nhịp bay 2,6s
+         của TourRig thay vì nhảy cắt. */
+      const k = Math.min(1, delta * 1.6);
+      group.current.rotation.y +=
+        (tourHomeRotation(group.current.rotation.y) -
+          group.current.rotation.y) *
+        k;
+      const phaseHome = Math.round(sunPhase.current);
+      sunPhase.current += (phaseHome - sunPhase.current) * k;
+      return;
+    }
+    if (!settings.playing) return;
     // Delta đã mượt như trang Vũ trụ/Hệ Mặt Trời: delta thô làm nhãn
     // neo theo mốc rung theo nhịp khung hình.
     const dt = smoothDelta(delta, clock.elapsedTime);
@@ -419,7 +443,11 @@ function Galaxy({
         </>
       )}
 
+      {/* Trong chuyến bay nhãn chỉ đích thay nhãn mốc thường: hai
+          nhãn cùng tên (Sagittarius, Sagittarius A*) chồng nhau chỉ
+          làm rối, và nhãn đích mới là nhãn có đường chỉ đúng điểm. */}
       {settings.showLabels &&
+        !settings.tour &&
         GALAXY_FEATURES.filter((feature) => feature.id !== "sun").map(
           (feature) => (
             <SceneLabel
@@ -448,7 +476,7 @@ function Galaxy({
 
       {/* B14: nhãn Mặt Trời theo công tắc Mặt Trời — tắt Mặt Trời thì
           nhãn không được lơ lửng một mình trên đĩa. */}
-      {settings.showLabels && settings.showSun && sun && (
+      {settings.showLabels && !settings.tour && settings.showSun && sun && (
         <SunLabel
           compact={compact}
           phaseRef={sunPhase}
@@ -457,6 +485,88 @@ function Galaxy({
           onSelect={onSelect}
         />
       )}
+
+      {settings.tour && TOUR_STOPS[tourStep] && (
+        <TourStopMarker
+          stop={TOUR_STOPS[tourStep]}
+          locale={locale}
+          compact={compact}
+        />
+      )}
+    </group>
+  );
+}
+
+/**
+ * Nhãn chỉ đích của chặng chuyến bay hiện tại (Linh 2026-12-22:
+ * "khi đến đâu phải có text chỉ vào đó"): vòng ngắm nằm trên mặt
+ * phẳng đĩa quanh đúng điểm đích, đường chỉ đứng nối vòng lên nhãn
+ * tên chặng. Nằm trong nhóm đĩa nên thừa hưởng vòng quay — đĩa đã
+ * trượt về góc nhà khi bay (xem useFrame ở Galaxy) nên vòng, nhãn và
+ * điểm camera ngắm trùng nhau. Hiện bất kể công tắc nhãn chung.
+ */
+function TourStopMarker({
+  stop,
+  locale,
+  compact = false,
+}: {
+  stop: (typeof TOUR_STOPS)[number];
+  locale: string;
+  compact?: boolean;
+}) {
+  const marker = tourStopMarker(stop);
+  const [x, y, z] = stop.target;
+  return (
+    <group position={[x, y, z]}>
+      {/* Vòng ngắm quanh chủ thể đích */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={10}>
+        <ringGeometry
+          args={[marker.ringRadius - 0.035, marker.ringRadius + 0.035, 96]}
+        />
+        <meshBasicMaterial
+          color={marker.color}
+          transparent
+          opacity={0.9}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Chấm tâm: đầu đường chỉ chạm đúng điểm đích */}
+      <mesh renderOrder={10}>
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshBasicMaterial
+          color={marker.color}
+          depthWrite={false}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Đường chỉ từ điểm đích lên nhãn */}
+      <mesh position={[0, marker.labelHeight / 2, 0]} renderOrder={10}>
+        <cylinderGeometry args={[0.016, 0.016, marker.labelHeight, 6]} />
+        <meshBasicMaterial
+          color={marker.color}
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <SceneLabel
+        position={[0, marker.labelHeight, 0]}
+        scale={compact ? 0.8 : 1}
+        zIndexRange={[30, 0]}
+      >
+        <span
+          className="inline-flex items-center rounded-full border bg-black/70 px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+          style={{ color: marker.color, borderColor: marker.color }}
+        >
+          {locale === "en" ? stop.nameEn : stop.name}
+        </span>
+      </SceneLabel>
     </group>
   );
 }
@@ -1216,6 +1326,7 @@ export function GalaxyScene({
   settings,
   onSelect,
   locale,
+  tourStep = 0,
   onTourStep,
   onTourEnd,
   interactive = true,
@@ -1228,6 +1339,8 @@ export function GalaxyScene({
   settings: GalaxySettings;
   onSelect: (id: string | null) => void;
   locale: string;
+  /** Chặng chuyến bay hiện tại, để nhãn chỉ đích đổi theo chặng. */
+  tourStep?: number;
   onTourStep: (index: number) => void;
   onTourEnd: () => void;
   /**
@@ -1313,6 +1426,7 @@ export function GalaxyScene({
           locale={locale}
           lowPower={lowPower}
           compact={compact}
+          tourStep={tourStep}
           targetRef={targetRef}
           worldRef={targetWorldRef}
         />

@@ -59,6 +59,10 @@ export default async function SolarSystemPage({
           locale: locale as Locale,
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
             { name: t("title"), url: absoluteUrl(`/${locale}/solar-system`) },
           ],
           learningResourceType: "Interactive simulation",

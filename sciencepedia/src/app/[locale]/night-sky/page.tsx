@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { NightSky } from "@/components/night-sky/night-sky";
 import { StageFrame } from "@/components/immersive/stage-frame";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 
 /**
  * Mô phỏng bầu trời — `/vi/night-sky` và `/en/night-sky`.
@@ -94,6 +95,13 @@ export default async function NightSkyPage({
         className="scroll-mt-16 lg:scroll-mt-20"
       >
         <NightSky />
+        {/* Breadcrumb quay lại: trang này không có chip tiêu đề nên
+            viên kính nổi góc trên-trái, không che tâm mô hình. */}
+        <ToolBreadcrumb
+          href="/night-sky"
+          variant="overlay"
+          className="absolute top-3 left-3 z-20 sm:top-4 sm:left-4"
+        />
       </StageFrame>
 
       <div className="container-page py-10">

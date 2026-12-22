@@ -34,6 +34,7 @@ import {
   useImmersiveChrome,
 } from "@/components/immersive/immersive-chrome";
 import { StageFrame } from "@/components/immersive/stage-frame";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { AssetImage } from "@/components/ui/asset-image";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -325,6 +326,7 @@ export function SkyMap() {
           className="absolute top-3 left-3 z-20 flex w-[min(24rem,calc(100%-6rem))] flex-col gap-2 sm:top-4 sm:left-4"
         >
           <div className="w-fit max-w-full rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:px-4 sm:py-2.5">
+            <ToolBreadcrumb href="/space-map" variant="chip" />
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>

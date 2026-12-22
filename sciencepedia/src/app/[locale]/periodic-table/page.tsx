@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/json-ld";
 import { JourneyCard } from "@/components/journey-card";
 import { PeriodicTableExplorer } from "@/components/periodic-table/periodic-table";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { FurtherReading } from "@/components/article/further-reading";
 import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 
@@ -54,11 +55,17 @@ export default async function PeriodicTablePage({
           locale: locale as Locale,
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
             { name: t("title"), url: absoluteUrl(`/${locale}/periodic-table`) },
           ],
           learningResourceType: "Interactive simulation",
         })}
       />
+      <ToolBreadcrumb href="/periodic-table" className="mb-4" />
+
       <header className="mb-8">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}

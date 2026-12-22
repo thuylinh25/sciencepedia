@@ -8,6 +8,7 @@ import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { ClimateExperience } from "@/components/climate/climate-experience";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { FurtherReading } from "@/components/article/further-reading";
 import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 
@@ -53,11 +54,17 @@ export default async function EarthClimatePage({
           locale: locale as Locale,
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
             { name: t("title"), url: absoluteUrl(`/${locale}/earth-climate`) },
           ],
           learningResourceType: "Interactive simulation",
         })}
       />
+      <ToolBreadcrumb href="/earth-climate" className="mb-4" />
+
       <ClimateExperience />
 
       {/* Đọc thêm (P2-4): cùng điều kiện khớp với chiều bài → công cụ;
