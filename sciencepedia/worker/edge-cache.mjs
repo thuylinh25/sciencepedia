@@ -39,7 +39,23 @@ export const EDGE_STALE_WINDOW_SECONDS = 86400;
 export const EDGE_FRESH_CAP_SECONDS = 1800;
 
 const EXCLUDED_PATH =
-  /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login|search)(?:\/|$))/;
+  /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login)(?:\/|$))/;
+
+// Trang tìm kiếm là HTML công khai (phiên đăng nhập đọc phía client,
+// kết quả theo query string nằm trong khóa cache) nhưng Next trả
+// private/no-store vì searchParams động — mỗi lượt tìm đều chạy
+// Worker + DB. Đệm edge 300s như API tìm kiếm (2026-12-22, đợt tối
+// ưu sâu sau khi Cloudflare lại báo chạm trần CPU).
+export function isSearchPagePath(pathname) {
+  return /^\/(?:vi|en)\/search$/.test(pathname);
+}
+
+// Danh sách nhà cung cấp đăng nhập là tĩnh theo cấu hình, không chứa
+// dữ liệu người dùng; đệm 1 giờ thay vì chạy NextAuth mỗi lượt mở
+// trang đăng nhập.
+export function isAuthProvidersPath(pathname) {
+  return pathname === "/api/auth/providers";
+}
 
 // Ngoại lệ duy nhất trong /api/: ảnh OG là nội dung công khai bất biến
 // theo URL (title/category), sinh Satori tốn CPU hơn trần Free nên
@@ -64,7 +80,13 @@ export function isPublicApiPath(pathname) {
 }
 
 export function isEdgeCacheExcludedPath(pathname) {
-  if (isOgImagePath(pathname) || isPublicApiPath(pathname)) return false;
+  if (
+    isOgImagePath(pathname) ||
+    isPublicApiPath(pathname) ||
+    isSearchPagePath(pathname) ||
+    isAuthProvidersPath(pathname)
+  )
+    return false;
   return EXCLUDED_PATH.test(pathname);
 }
 
@@ -102,9 +124,15 @@ export function withEdgeCachePolicy(request, response) {
   }
 
   const cacheControl = response.headers.get("cache-control") ?? "";
-  if (/\b(?:private|no-store)\b/.test(cacheControl)) return response;
+  const forcedTtl = isSearchPagePath(pathname)
+    ? 300
+    : isAuthProvidersPath(pathname)
+      ? 3600
+      : null;
+  if (forcedTtl === null && /\b(?:private|no-store)\b/.test(cacheControl))
+    return response;
 
-  const ttl = sMaxAgeSeconds(cacheControl);
+  const ttl = forcedTtl ?? sMaxAgeSeconds(cacheControl);
   if (ttl === null) return response;
 
   const og = isOgImagePath(pathname);
@@ -113,6 +141,6 @@ export function withEdgeCachePolicy(request, response) {
     response,
     `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
     // JSON API công khai cũng không phụ thuộc header RSC như ảnh OG.
-    { stripVary: og || isPublicApiPath(pathname) },
+    { stripVary: og || isPublicApiPath(pathname) || isAuthProvidersPath(pathname) },
   );
 }

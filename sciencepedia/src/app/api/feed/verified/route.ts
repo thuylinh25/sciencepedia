@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
     { items, nextOffset: nextFeedOffset(page, articles.length) },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600",
       },
     },
   );
