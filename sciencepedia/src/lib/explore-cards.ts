@@ -230,7 +230,9 @@ export const CARDS: ExploreCard[] = [
      * Bản v1 (`human-atlas.jpg`, toàn thân) còn trên R2, không xoá — ảnh cũ
      * trỏ tới khoá cũ cho tới khi bản triển khai này lên.
      */
-    image: "/explore/human-atlas-v4.jpg",
+    /* v5 (2026-12-22): người toàn thân cao đầy khung 1600×1000, đầu tới chân
+       trọn vẹn, nửa cơ/nửa xương-nội tạng, nền đen-navy điện ảnh. */
+    image: "/explore/human-atlas-v5.jpg",
     emoji: "🫀",
     icon: PersonStanding,
     accent: "#fb7185",
