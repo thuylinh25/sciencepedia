@@ -10,7 +10,7 @@ import {
   getRootCategories,
 } from "@/server/queries";
 
-import { Hero } from "@/components/home/hero";
+import { HomeCarousel } from "@/components/home/home-carousel";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
@@ -82,7 +82,7 @@ export default async function HomePage({
       <div aria-hidden className="home-ambient" />
       <AmbientAnimationPause />
 
-      <Hero locale={locale as Locale} />
+      <HomeCarousel locale={locale as Locale} />
 
       {/* Rail "Tiếp tục khám phá" từng đứng ở đây; chủ sản phẩm ra
           lệnh gỡ khỏi trang chủ 2026-12-09 và điểm ghi tiến độ mồ côi

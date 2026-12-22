@@ -168,6 +168,49 @@
     "solarSubtitle": "Mô hình Hệ Mặt Trời theo tỉ lệ quỹ đạo thực, xoay và phóng to được ngay trên trình duyệt.",
     "solarCta": "Mở mô hình 3D",
     "heroSearchCta": "Khám phá",
+    "carousel": {
+      "label": "Sáu miền khoa học",
+      "prev": "Miền trước",
+      "next": "Miền tiếp theo",
+      "panels": [
+        {
+          "chip": "KHÔNG GIAN VÀ VŨ TRỤ",
+          "title": "Khám phá cả vũ trụ khoa học",
+          "desc": "Mở ra những quy luật kỳ diệu của vũ trụ, từ Hệ Mặt Trời đến những thiên hà xa xôi.",
+          "cta": "Bắt đầu khám phá"
+        },
+        {
+          "chip": "SINH HỌC",
+          "title": "Thế giới vi mô sống động",
+          "desc": "Bước vào thế giới của tế bào — đơn vị cơ bản tạo nên mọi sự sống.",
+          "cta": "Khám phá tế bào"
+        },
+        {
+          "chip": "HÓA HỌC",
+          "title": "Phòng thí nghiệm phản ứng",
+          "desc": "Khám phá cách các nguyên tử liên kết, tạo nên muôn vàn chất quanh ta.",
+          "cta": "Thử phản ứng"
+        },
+        {
+          "chip": "VŨ TRỤ HỌC",
+          "title": "Du hành qua các thang đo",
+          "desc": "Từ thế giới vi mô đến cấu trúc vũ trụ khổng lồ, khám phá vũ trụ ở mọi quy mô.",
+          "cta": "Bắt đầu du hành"
+        },
+        {
+          "chip": "VẬT LÝ",
+          "title": "Electron và cấu trúc nguyên tử",
+          "desc": "Tìm hiểu cách electron sắp xếp trong nguyên tử và tạo nên tính chất của các nguyên tố.",
+          "cta": "Xem cấu hình electron"
+        },
+        {
+          "chip": "KHOA HỌC TRÁI ĐẤT",
+          "title": "Hành tinh của chúng ta, trực tiếp",
+          "desc": "Theo dõi Trái Đất theo thời gian thực, từ mây, bão đến những thay đổi của môi trường toàn cầu.",
+          "cta": "Ngắm Trái Đất"
+        }
+      ]
+    },
     "seeAllArticles": "Xem tất cả bài viết",
     "seriesTitle": "Đọc theo lộ trình",
     "seriesSubtitle": "Bốn lộ trình nổi bật, mỗi lộ trình đọc theo thứ tự từ nền tảng tới chuyên sâu.",
