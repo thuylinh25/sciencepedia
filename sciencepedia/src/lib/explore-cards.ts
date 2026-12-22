@@ -332,9 +332,10 @@ export const CARDS: ExploreCard[] = [
   },
   {
     /* Công cụ thật từ 2026-12-14: cấu hình electron — kéo Z 1→118 xem
-       electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ là ảnh chụp
-       chính sơ đồ ô orbital của sắt trên trang công cụ (khoá R2
-       `explore/electron-configuration.jpg`).
+       electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ do Linh gửi
+       22/12/2026: sơ đồ lớp electron sắt 26 proton kèm bảng orbital,
+       ghép sẵn 16:10 trong `public/explore/electron-configuration-v2.jpg`
+       (tên mới phá cache, không phóng cắt).
        Đứng sau Phòng thí nghiệm phản ứng, khép dãy hoá học của thế
        giới vi mô; span 6 như hai thẻ hoá học trước nó — hàng cuối của
        lưới vi mô vì thế chỉ có thẻ này nửa hàng, cùng tiền lệ thẻ
@@ -345,12 +346,10 @@ export const CARDS: ExploreCard[] = [
     world: "micro",
     span: 6,
     href: "/electron-configuration",
-    image: assetUrl("explore/electron-configuration.jpg"),
+    image: "/explore/electron-configuration-v2.jpg",
     emoji: "🌀",
     icon: Shell,
     accent: "#22d3ee",
-    imageScale: 2.0,
-    imageOrigin: "22% 40%",
   },
   {
     /*

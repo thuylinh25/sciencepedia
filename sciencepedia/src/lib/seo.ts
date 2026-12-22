@@ -60,7 +60,7 @@ function organizationNode() {
     name: SITE_NAME,
     url: absoluteUrl("/"),
     // Tệp có thật trong public/ — từng trỏ /icon.png, một URL 404
-    logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") },
+    logo: { "@type": "ImageObject", url: absoluteUrl("/icon-v2-512.png") },
     // Hộp thư này hiện ở footer mọi trang — khai được vì nó hiển thị
     email: CONTACT_EMAIL,
     // Fanpage cũng hiện ở footer và cuối mỗi bài — cùng luật "chỉ khai thứ
