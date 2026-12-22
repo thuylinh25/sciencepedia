@@ -201,11 +201,9 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 7,
     href: "/space-map",
-    image: assetUrl("explore/sky-map-v2.jpg"),
+    image: "/explore/sky-map-v3.jpg",
     emoji: "⭐",
     accent: "#2dd4bf",
-    imageScale: 1.7,
-    imageOrigin: "50% 45%",
     /* Không còn là chủ lực của vũ trụ từ 2026-12-07: Hành trình thu
        phóng chuyển từ vi mô sang đứng đầu thế giới này và nhận cờ
        `feature` (xem thẻ `zoom`). Thẻ này giữ span 7 để hàng hai của
@@ -233,7 +231,7 @@ export const CARDS: ExploreCard[] = [
      * Bản v1 (`human-atlas.jpg`, toàn thân) còn trên R2, không xoá — ảnh cũ
      * trỏ tới khoá cũ cho tới khi bản triển khai này lên.
      */
-    image: assetUrl("explore/human-atlas-v2.jpg"),
+    image: "/explore/human-atlas-v3.jpg",
     emoji: "🫀",
     icon: PersonStanding,
     accent: "#fb7185",
@@ -261,7 +259,7 @@ export const CARDS: ExploreCard[] = [
     world: "body",
     span: 5,
     href: "/micro-world",
-    image: assetUrl("explore/micro-world.jpg"),
+    image: "/explore/micro-world-v2.jpg",
     emoji: "🧫",
     accent: "#4ade80",
   },
@@ -277,7 +275,7 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 6,
     href: "/zoom",
-    image: "/explore/zoom-v3.jpg",
+    image: "/explore/zoom-v4.jpg",
     emoji: "🔍",
     accent: "#38bdf8",
   },
@@ -287,11 +285,9 @@ export const CARDS: ExploreCard[] = [
     span: 7,
     feature: true,
     href: "/solar-system",
-    image: assetUrl("explore/solar-system-v2.jpg"),
+    image: "/explore/solar-system-v3.jpg",
     emoji: "☀️",
     accent: "#f59e0b",
-    imageScale: 1.6,
-    imageOrigin: "50% 55%",
   },
   {
     /* Công cụ thật từ 2026-12-07 (PR #254). Ảnh thẻ là ảnh chụp chính lưới
@@ -301,11 +297,9 @@ export const CARDS: ExploreCard[] = [
     span: 4,
     feature: true,
     href: "/periodic-table",
-    image: assetUrl("explore/periodic-table.jpg"),
+    image: "/explore/periodic-table-v2.jpg",
     emoji: "⚛️",
     accent: "#fb923c",
-    imageScale: 1.15,
-    imageOrigin: "50% 45%",
   },
   {
     /* Công cụ thật từ 2026-12-09 (PR #327): phòng lab kéo nguyên tố vào
@@ -321,11 +315,9 @@ export const CARDS: ExploreCard[] = [
     world: "chemistry",
     span: 4,
     href: "/reaction-lab",
-    image: assetUrl("explore/reaction-lab.jpg"),
+    image: "/explore/reaction-lab-v2.jpg",
     emoji: "🧪",
     accent: "#4ade80",
-    imageScale: 1.9,
-    imageOrigin: "45% 45%",
     metaCount: REACTIONS.length,
   },
   {
@@ -344,7 +336,7 @@ export const CARDS: ExploreCard[] = [
     world: "chemistry",
     span: 4,
     href: "/electron-configuration",
-    image: "/explore/electron-configuration-v2.jpg",
+    image: "/explore/electron-configuration-v3.jpg",
     emoji: "🌀",
     icon: Shell,
     accent: "#22d3ee",
@@ -373,11 +365,9 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 6,
     href: "/night-sky",
-    image: assetUrl("explore/night-sky-v2.jpg"),
+    image: "/explore/night-sky-v3.jpg",
     emoji: "🔭",
     accent: "#f0abfc",
-    imageScale: 1.6,
-    imageOrigin: "35% 55%",
     metaCount: SKY_LOCATIONS.length,
   },
   {
@@ -399,7 +389,7 @@ export const CARDS: ExploreCard[] = [
      * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
      */
     href: "/earth-live",
-    image: "/explore/earth-live-v3.jpg",
+    image: "/explore/earth-live-v4.jpg",
     emoji: "🌍",
     accent: "#34d399",
   },
@@ -412,7 +402,7 @@ export const CARDS: ExploreCard[] = [
     world: "earth",
     span: 5,
     href: "/earth-climate",
-    image: "/explore/earth-climate-v2.jpg",
+    image: "/explore/earth-climate-v3.jpg",
     emoji: "🌡️",
     accent: "#60a5fa",
   },
@@ -421,22 +411,18 @@ export const CARDS: ExploreCard[] = [
     world: "cosmos",
     span: 5,
     href: "/milky-way",
-    image: assetUrl("explore/milky-way-v3.jpg"),
+    image: "/explore/milky-way-v4.jpg",
     emoji: "🌌",
     accent: "#818cf8",
-    imageScale: 1.5,
-    imageOrigin: "50% 45%",
   },
   {
     id: "universe",
     world: "cosmos",
     span: 5,
     href: "/universe",
-    image: assetUrl("explore/universe-v3.jpg"),
+    image: "/explore/universe-v4.jpg",
     emoji: "🌠",
     accent: "#c084fc",
-    imageScale: 1.4,
-    imageOrigin: "55% 50%",
   },
 ];
 
