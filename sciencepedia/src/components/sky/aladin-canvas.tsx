@@ -328,8 +328,6 @@ export function AladinCanvas({
         ref={containerRef}
         role="application"
         aria-label={label}
-        onPointerDown={dismissHint}
-        onWheel={dismissHint}
         className="size-full"
       />
 
