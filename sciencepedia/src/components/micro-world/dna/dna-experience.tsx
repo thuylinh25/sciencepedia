@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
+  Eye,
   Pause,
   Play,
   RotateCcw,
@@ -515,7 +516,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         backHref="/micro-world"
         backLabel={t("backToHub")}
         panelHidden={inIntro}
-        mobileCanvasTopClass="top-[120px]"
+        mobileCanvasTopClass="top-[108px]"
         peek={peek}
         footerNote={
           <>
@@ -532,7 +533,7 @@ export function DnaExperience({ type }: { type: CellType }) {
           </>
         }
         titleExtra={
-          <div className="mt-1.5 w-[min(26rem,calc(100vw-24px))] lg:mt-2">
+          <div className="mt-1 w-[min(26rem,calc(100vw-24px))] lg:mt-2">
             <div className="[&_nav]:mb-0">
               <DnaModeSwitch active={mode} onSelect={selectMode} />
             </div>
@@ -549,10 +550,10 @@ export function DnaExperience({ type }: { type: CellType }) {
               <button
                 type="button"
                 onClick={startExploring}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3.5 text-xs font-bold whitespace-nowrap text-stage-bg transition-transform hover:scale-[1.03]"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3 text-chrome font-bold whitespace-nowrap text-stage-bg transition-transform hover:scale-[1.03] sm:px-3.5 sm:text-xs"
               >
                 <Sparkles className="size-4" aria-hidden />
-                <span>{txt(DNA_UI.startExploring)}</span>
+                <span className="sm:hidden">{en ? "Explore" : "Khám phá"}</span><span className="hidden sm:inline">{txt(DNA_UI.startExploring)}</span>
               </button>
             ) : (
               <>
@@ -599,6 +600,19 @@ export function DnaExperience({ type }: { type: CellType }) {
             >
               <RotateCcw className="size-4 shrink-0" aria-hidden />
               <span className="hidden xl:inline">{t("resetView")}</span>
+            </PillButton>
+            {/* Hiển thị nằm trong pill một hàng (mobile) thay nút nổi
+                riêng che mô hình — Linh 20:51 22/12/2026. */}
+            <PillButton
+              className="lg:hidden"
+              onClick={() => setDisplayOpen((v) => !v)}
+              pressed={displayOpen}
+              aria-expanded={displayOpen}
+              aria-label={txt(DNA_UI.toggles)}
+              title={txt(DNA_UI.toggles)}
+            >
+              <Eye className="size-4 shrink-0" aria-hidden />
+              <span className="hidden sm:inline">{txt(DNA_UI.toggles)}</span>
             </PillButton>
           </>
         }
@@ -716,14 +730,6 @@ export function DnaExperience({ type }: { type: CellType }) {
                       </div>
                     </div>
                   )}
-                  <button
-                    type="button"
-                    aria-expanded={displayOpen}
-                    onClick={() => setDisplayOpen((v) => !v)}
-                    className="flex min-h-11 items-center rounded-full border border-white/25 bg-stage-bg/70 px-3 text-meta font-medium text-white backdrop-blur-glass"
-                  >
-                    {txt(DNA_UI.toggles)}
-                  </button>
                 </div>
               )}
 

@@ -31,6 +31,7 @@ import {
   PillButton,
   PillDivider,
   RestoreUiButton,
+  useCompactDefaultHidden,
   useImmersiveChrome,
 } from "@/components/immersive/immersive-chrome";
 import { StageFrame } from "@/components/immersive/stage-frame";
@@ -100,6 +101,7 @@ export function SkyMap() {
    * phủ trên pill — trong toàn màn hình, bảng fullscreenInfo vẫn là
    * điều hướng như cũ, pill chỉ thuộc khung nhúng. */
   const chrome = useImmersiveChrome();
+  useCompactDefaultHidden(chrome); // mobile mặc định chỉ icon mắt (Linh 22/12/2026)
 
   /* Ngăn kéo danh mục thiên thể trong sân khấu (tràn viền 2026-12-14):
      đường đi nhanh tới 10 thiên thể mà không phải cuộn xuống lưới thẻ

@@ -962,22 +962,22 @@ export function ZoomJourney() {
             thường khối đó rơi khỏi màn: người xem bấm qua bốn cấp mà không
             biết mình đang ở đâu. Trong khung chỉ giữ tên + kích thước + bội
             số (ba dòng ngắn, không bắt chuột); đoạn mô tả vẫn ở dưới. */}
-        <div className="pointer-events-none absolute top-4 left-4 max-w-[17rem] rounded-xl bg-black/35 px-3 py-2 backdrop-blur-glass-sm">
+        <div className="pointer-events-none absolute top-3 left-3 max-w-[calc(100%-76px)] rounded-xl bg-black/35 px-2.5 py-1.5 backdrop-blur-glass-sm sm:top-4 sm:left-4 sm:max-w-[17rem] sm:px-3 sm:py-2">
           <ToolBreadcrumb
             href="/zoom"
             variant="chip"
-            className="pointer-events-auto"
+            className="pointer-events-auto max-sm:hidden"
           />
-          <p className="text-meta text-white/70">
+          <p className="text-chrome text-white/70 sm:text-meta">
             {t("levelOf", { step: index + 1, total: ZOOM_LEVELS.length })}
           </p>
           <h2
-            className="font-display text-lg leading-tight font-bold sm:text-xl"
+            className="truncate font-display text-chrome-title font-bold whitespace-nowrap sm:text-xl sm:leading-tight"
             style={{ color: level.color }}
           >
             {name(level)}
           </h2>
-          <p className="font-mono text-sm text-white/80">
+          <p className="font-mono text-chrome-label whitespace-nowrap text-white/80 sm:text-sm">
             {locale === "en" ? level.sizeEn : level.size}
             <span className="text-white/70">
               {" · "}
@@ -985,11 +985,11 @@ export function ZoomJourney() {
             </span>
           </p>
           {factor && (
-            <p className="mt-1 text-xs text-white/70">
+            <p className="mt-1 hidden text-xs text-white/70 sm:block">
               {t("nextIsSmaller", { factor })}
             </p>
           )}
-          {note && <p className="mt-1 text-xs text-amber-200/90">{note}</p>}
+          {note && <p className="mt-1 hidden text-xs text-amber-200/90 sm:block">{note}</p>}
         </div>
 
         {/* Gợi ý đổi cấp: `id` nằm ở khung ngoài để `aria-describedby`
@@ -1002,7 +1002,7 @@ export function ZoomJourney() {
         <StageFullscreenButton
           isFullscreen={isFullscreen}
           onToggle={toggleFullscreen}
-          className="absolute top-[4.75rem] right-3 z-10 sm:top-4 sm:right-4"
+          className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4"
         />
         <div
           id="zoom-hint"
@@ -1025,7 +1025,7 @@ export function ZoomJourney() {
             Bốn chấm không chữ → thanh cấp có tên và bậc độ lớn: chấm chỉ nói
             "có bốn thứ", không nói đang ở đâu trên trục tỉ lệ. Trên điện thoại
             chỉ ô đang chọn hiện tên, các ô khác còn mỗi 10ⁿ. */}
-        <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2">
+        <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-1.5 sm:inset-x-auto sm:bottom-3 sm:left-1/2 sm:-translate-x-1/2 sm:gap-2">
           <Button
             size="sm"
             variant="glass"
@@ -1050,7 +1050,7 @@ export function ZoomJourney() {
                   aria-label={name(step)}
                   aria-current={i === index ? "step" : undefined}
                   className={cn(
-                    "flex min-h-11 min-w-11 flex-col items-center justify-center rounded-full px-2 leading-none transition-colors sm:px-3",
+                    "flex min-h-[44px] min-w-[36px] flex-col items-center justify-center rounded-full px-1.5 leading-none transition-colors sm:min-w-11 sm:px-3",
                     i === index
                       ? "bg-white text-stage-abyss"
                       : "text-white/70 hover:bg-white/15 hover:text-white",
@@ -1064,7 +1064,7 @@ export function ZoomJourney() {
                   >
                     {locale === "en" ? step.shortNameEn : step.shortName}
                   </span>
-                  <span className="mt-0.5 font-mono text-meta whitespace-nowrap opacity-70">
+                  <span className="mt-0.5 hidden font-mono text-meta whitespace-nowrap opacity-70 sm:inline">
                     <PowerOfTen exp={magnitude(step)} />
                     <span className={cn(i !== index && "hidden sm:inline")}>
                       {" "}

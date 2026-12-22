@@ -63,7 +63,7 @@ export function DnaModeSwitch({
         const isActive = mode.id === active;
         const className = cn(
           // min-h-11: sàn chạm 44px cho điều hướng chính (audit H-1).
-          "flex min-h-11 shrink-0 items-center justify-center rounded-full border px-2.5 text-center text-xs whitespace-nowrap transition-colors sm:flex-1 sm:px-3 sm:text-sm",
+          "flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-full border px-2 text-center text-chrome whitespace-nowrap transition-colors sm:px-3 sm:text-sm",
           isActive
             ? "border-amber-400 bg-amber-400/15 font-bold text-amber-200"
             : "border-white/10 bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",

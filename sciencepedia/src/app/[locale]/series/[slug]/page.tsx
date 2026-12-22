@@ -74,6 +74,7 @@ export default async function SeriesDetailPage({
       title: pick(loc, row.title, row.titleEn),
       summary: pick(loc, row.summary, row.summaryEn),
       readingTime: row.readingTime,
+      coverImage: row.coverImage,
     }));
 
   const totalMinutes = articles.reduce(

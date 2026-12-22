@@ -172,6 +172,7 @@ import { SkyDeck } from "@/components/night-sky/sky-deck";
 import {
   HideUiButton,
   RestoreUiButton,
+  useCompactDefaultHidden,
   useImmersiveChrome,
   useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
@@ -732,6 +733,7 @@ export function NightSky() {
    * bao giờ ẩn). Nút mắt khôi phục nằm trong vùng trời để còn thấy
    * ở toàn màn hình. */
   const chrome = useImmersiveChrome();
+  useCompactDefaultHidden(chrome); // mobile mặc định chỉ icon mắt (Linh 22/12/2026)
   const [capturePulse, setCapturePulse] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [tourNotice, setTourNotice] = useState(false);

@@ -1381,10 +1381,9 @@ export default function AnatomyScene({
      *
      * Chiều cao hộp bao trên màn = min(FILL × chiều cao khung xem,
      * (1 − 2 × PAD) × chiều cao vùng quan sát). FILL 74% desktop, 70% tablet,
-     * 88% điện thoại (nâng từ 76% ngày 2026-12-22: Linh chụp mô hình nhỏ
-     * giữa khung điều hướng cao — chrome điện thoại nay cố định px, thanh
-     * dưới 52px, tiêu đề không nổi trên sân khấu, nên mô hình lấp gần trọn
-     * vùng trống, đầu/chân cách mép PAD 2,5% mỗi phía); PAD 6% mỗi đầu ở
+     * 80% điện thoại (Linh 20:59 22/12/2026: 88% làm đầu khuyết bị
+     * header che — mô hình trọn đầu tới chân trong vùng trống, đệm
+     * PAD 5% mỗi đầu điện thoại); PAD 6% mỗi đầu ở
      * màn rộng. Đo thật (bộ xương, nhìn thẳng): 71% / 69% / 64% khung xem
      * ở mức cũ — thấp hơn FILL vì khoảng cách tính tới MẶT GẦN của hộp.
      *
@@ -1394,7 +1393,7 @@ export default function AnatomyScene({
      * hai giữ đầu và bàn chân cách mép trên và thanh trượt, vì cơ thể căn giữa
      * trong VÙNG QUAN SÁT: to hơn nữa là bàn chân chui sau thanh trượt.
      */
-    const frameFill = (w: number) => (w < 768 ? 0.88 : w < 1024 ? 0.7 : 0.74);
+    const frameFill = (w: number) => (w < 768 ? 0.8 : w < 1024 ? 0.7 : 0.74);
 
     /*
      * ## Tâm ngang (2026-09-29)
@@ -1477,7 +1476,7 @@ export default function AnatomyScene({
       // Góc nhìn theo hệ (có `floor` riêng): lấp 74% chiều cao VÙNG TRỐNG, không của cả
       // khung — cơ quan cao như khí quản mà lấp theo cả khung là đè lên chip góc nhìn
       // và thanh "Tách các lớp" (~93% vùng trống, đo 2026-09-29).
-      const pad = rect.w < 768 ? 0.025 : FRAME_PAD;
+      const pad = rect.w < 768 ? 0.05 : FRAME_PAD;
       const fillY =
         systemView
           ? ((rect.bottom - rect.top) * systemFill) / rect.h

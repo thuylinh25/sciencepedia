@@ -166,7 +166,7 @@ export const GALAXY_DEFAULT_DIRECTION = new THREE.Vector3(0, 13, 16);
  * chiều cao sân khấu 390×724 và khoảng đen dưới rất lớn; góc này
  * nâng lên ~46% mà vành đĩa vẫn trọn trong khung.
  */
-export const GALAXY_COMPACT_DIRECTION = new THREE.Vector3(0, 22, 10);
+export const GALAXY_COMPACT_DIRECTION = new THREE.Vector3(0, 26, 8);
 export const GALAXY_TOP_DIRECTION = new THREE.Vector3(0, 1, 0.0005);
 export const GALAXY_SIDE_DIRECTION = new THREE.Vector3(0, 0.4, 23);
 
@@ -178,5 +178,5 @@ export const GALAXY_SIDE_DIRECTION = new THREE.Vector3(0, 0.4, 23);
  * đẩy lên cao để lại khoảng đen lớn phía dưới.
  */
 export function galaxyOverlayBottomPx(stageWidthPx: number): number {
-  return stageWidthPx < 640 ? 64 : 88;
+  return stageWidthPx < 640 ? 56 : 88;
 }

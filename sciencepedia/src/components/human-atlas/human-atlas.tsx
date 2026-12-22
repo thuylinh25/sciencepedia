@@ -21,6 +21,8 @@ import {
   Activity,
   AlertTriangle,
   ArrowUpRight,
+  Eye,
+  EyeOff,
   Info,
   LayoutGrid,
   Layers3,
@@ -228,6 +230,7 @@ export function HumanAtlas({
   articles: Record<string, StructureArticle[]>;
 }) {
   const t = useTranslations("humanAtlas");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   // Giao diện tối là chính thức duy nhất (P1-8, docs/decisions/) —
   // cảnh atlas luôn dựng trên nền tối.
@@ -291,6 +294,11 @@ export function HumanAtlas({
     setState((s) => ({ ...s, isolate: !s.isolate, explode: 0 }));
   };
   const [panel, setPanel] = useState<"layers" | "search" | null>(null);
+  /* Điện thoại mặc định chỉ icon mắt (Linh 20:57 22/12/2026): bấm
+     mắt mới ra khung điều hướng, bấm lại ẩn. Màn rộng luôn hiện
+     chrome (lớp atlas-phone:hidden chỉ áp điện thoại). */
+  const [chromeOpen, setChromeOpen] = useState(false);
+  const chromeHiddenPhone = !chromeOpen && "atlas-phone:hidden";
   const [gallery, setGallery] = useState(false);
   // Ảnh thu nhỏ chỉ chụp sau lần mở lưới đầu tiên: mỗi ảnh là một lượt vẽ cả mô
   // hình, chụp ngay khi tải là giật khung trên máy yếu cho người không mở lưới.
@@ -974,7 +982,7 @@ export function HumanAtlas({
       <nav
         data-atlas-avoid="top"
         aria-label={t("search")}
-        className="absolute top-[10px] right-[10px] z-20 flex items-center gap-[6px] sm:top-5 lg:right-6"
+        className={cn("absolute top-[10px] right-[10px] z-20 flex items-center gap-[6px] sm:top-5 lg:right-6", chromeHiddenPhone)}
       >
         <Button
           variant="outline"
@@ -1088,6 +1096,7 @@ export function HumanAtlas({
             "atlas-wide:top-5 atlas-wide:left-1/2 atlas-wide:-translate-x-1/2",
             "atlas-phone:top-3 atlas-phone:left-4 atlas-phone:max-w-[calc(100%-10rem)]",
             "atlas-short:top-3 atlas-short:left-1/2 atlas-short:-translate-x-1/2",
+            chromeHiddenPhone,
           )}
         >
           <span className="truncate">{t("atlasViews.chip", { name: viewName })}</span>
@@ -1160,6 +1169,7 @@ export function HumanAtlas({
              phần còn lại và cuộn được nếu màn thấp. */
           detailOpen &&
             "atlas-phone:z-30 atlas-phone:max-h-[calc(48dvh-80px)] atlas-phone:overflow-y-auto",
+          chromeHiddenPhone,
           // Xoay ngang: chỉ còn nút tự xoay + đặt lại (xoay tay bằng chạm), vì cột
           // đủ 6 nút chạm tới nút trợ lý AI cố định ở góc dưới phải.
           "atlas-short:top-14 atlas-short:translate-y-0",
@@ -1263,7 +1273,8 @@ export function HumanAtlas({
         data-atlas-avoid="bottom"
         className={cn(
           PANEL,
-          "absolute z-20 flex items-center gap-3 p-3 atlas-phone:h-[52px] atlas-phone:gap-[6px] atlas-phone:p-[4px]",
+          "absolute z-20 flex items-center gap-3 p-3 atlas-phone:h-[48px] atlas-phone:gap-[6px] atlas-phone:p-[2px]",
+          chromeHiddenPhone,
           "atlas-phone:right-[8px] atlas-phone:bottom-[max(8px,env(safe-area-inset-bottom))] atlas-phone:left-[8px]",
           "atlas-short:bottom-3 atlas-short:left-3 atlas-short:w-[16rem]",
           "atlas-wide:bottom-12 atlas-wide:left-1/2 atlas-wide:w-[34rem] atlas-wide:-translate-x-1/2 atlas-wide:gap-4 atlas-wide:px-4 atlas-wide:py-1.5",
@@ -1271,25 +1282,25 @@ export function HumanAtlas({
       >
         <Button
           variant="ghost"
-          className="h-auto shrink-0 flex-col gap-1 px-2 py-1.5 text-meta atlas-phone:h-[44px] atlas-phone:min-w-[52px] atlas-phone:gap-0 atlas-phone:px-[6px] atlas-phone:py-[2px] atlas-phone:text-chrome atlas-wide:hidden"
+          className="h-auto shrink-0 flex-col gap-1 px-2 py-1.5 text-meta atlas-phone:h-[44px] atlas-phone:min-w-[44px] atlas-phone:gap-0 atlas-phone:px-0 atlas-phone:py-0 atlas-phone:text-chrome atlas-wide:hidden"
           onClick={() => openPanel("layers")}
           aria-label={structures.length > 0 ? t("atlasViews.structures.openLabel") : t("openSystems")}
           aria-expanded={panel === "layers"}
           aria-controls="atlas-systems"
         >
           <Layers3 aria-hidden className="size-5 atlas-phone:size-[16px]" />
-          <span className="max-[379px]:sr-only atlas-short:sr-only">
+          <span className="atlas-phone:sr-only atlas-short:sr-only">
             {structures.length > 0 ? t("atlasViews.structures.open") : t("systems")}
           </span>
         </Button>
-        <div className="min-w-0 flex-1 atlas-wide:flex atlas-wide:items-center atlas-wide:gap-3">
-          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-phone:mb-[2px] atlas-phone:text-chrome-label atlas-phone:leading-none atlas-wide:contents">
-            <label htmlFor="atlas-explode" className="shrink-0 font-medium whitespace-nowrap atlas-wide:order-1">
+        <div className="min-w-0 flex-1 atlas-phone:flex atlas-phone:items-center atlas-phone:gap-[6px] atlas-wide:flex atlas-wide:items-center atlas-wide:gap-3">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs whitespace-nowrap atlas-phone:contents atlas-phone:text-chrome atlas-phone:leading-[14px] atlas-wide:contents">
+            <label htmlFor="atlas-explode" className="shrink-0 font-medium whitespace-nowrap atlas-phone:order-1 atlas-wide:order-1">
               {/* Điện thoại: thanh này chung hàng với hai nút, chỉ đủ chỗ cho nhãn ngắn. */}
               <span className="atlas-phone:hidden atlas-short:hidden">{t("explode")}</span>
               <span className="hidden atlas-phone:inline atlas-short:inline">{t("explodeShort")}</span>
             </label>
-            <output htmlFor="atlas-explode" className="shrink-0 text-muted-foreground tabular-nums atlas-wide:order-3 atlas-wide:w-9 atlas-wide:text-right">
+            <output htmlFor="atlas-explode" className="shrink-0 text-muted-foreground tabular-nums atlas-phone:order-3 atlas-phone:w-[34px] atlas-phone:text-right atlas-wide:order-3 atlas-wide:w-9 atlas-wide:text-right">
               {Math.round(state.explode * 100)}%
             </output>
           </div>
@@ -1308,17 +1319,17 @@ export function HumanAtlas({
                 rotate: false,
               }));
             }}
-            className="block h-6 w-full cursor-pointer accent-[var(--accent)] atlas-phone:h-[20px] atlas-wide:order-2 atlas-wide:min-w-0 atlas-wide:flex-1"
+            className="block h-6 w-full cursor-pointer accent-[var(--accent)] atlas-phone:order-2 atlas-phone:h-[44px] atlas-phone:min-w-0 atlas-phone:flex-1 atlas-wide:order-2 atlas-wide:min-w-0 atlas-wide:flex-1"
           />
         </div>
         <Button
           variant="ghost"
-          className="h-auto shrink-0 flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-phone:h-[44px] atlas-phone:min-w-[52px] atlas-phone:gap-0 atlas-phone:px-[6px] atlas-phone:py-[2px] atlas-phone:text-chrome atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
+          className="h-auto shrink-0 flex-col gap-1 border-l px-3 py-1.5 text-meta atlas-phone:h-[44px] atlas-phone:min-w-[44px] atlas-phone:gap-0 atlas-phone:px-0 atlas-phone:py-0 atlas-phone:text-chrome atlas-wide:flex-row atlas-wide:gap-1.5 atlas-wide:py-1 atlas-wide:text-xs"
           onClick={reset}
           aria-label={t("resetLabel")}
         >
           <RotateCcw aria-hidden className="size-5 atlas-phone:size-[16px]" />
-          <span className="max-[379px]:sr-only atlas-short:sr-only">{t("reset")}</span>
+          <span className="atlas-phone:sr-only atlas-short:sr-only">{t("reset")}</span>
         </Button>
       </div>
 
@@ -1355,7 +1366,7 @@ export function HumanAtlas({
       {!interacted && usable && !failure && (
         <p
           aria-hidden
-          className="pointer-events-none absolute inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 hidden justify-center atlas-phone:flex"
+          className={cn("pointer-events-none absolute inset-x-3 bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 hidden justify-center atlas-phone:flex", chromeHiddenPhone)}
         >
           <span className="rounded-full bg-background/85 px-3 py-1.5 text-center text-chrome-label text-foreground/85 shadow-raised backdrop-blur-glass">
             {t("hintTouch")}
@@ -1466,6 +1477,32 @@ export function HumanAtlas({
 
       {/* ------------------------------------------------ nguồn & ghi công */}
       <AboutSheet open={about} onOpenChange={setAbout} />
+
+      {/* Icon mắt điện thoại: thứ duy nhất hiện mặc định; bấm mở/ẩn
+          khung điều hướng (Linh 20:57 22/12/2026). */}
+      <button
+        type="button"
+        aria-expanded={chromeOpen}
+        aria-label={chromeOpen ? tCommon("hideUi") : tCommon("showUi")}
+        title={chromeOpen ? tCommon("hideUi") : tCommon("showUi")}
+        onClick={() => {
+          if (chromeOpen) {
+            setPanel(null);
+            setGallery(false);
+            setAbout(false);
+            setDetails(false);
+          }
+          setChromeOpen((v) => !v);
+        }}
+        className={cn(
+          "absolute right-[8px] z-30 hidden size-[44px] place-items-center rounded-full border border-white/20 bg-black/55 text-white shadow-lg backdrop-blur-glass-md atlas-phone:grid",
+          chromeOpen
+            ? "bottom-[calc(64px+env(safe-area-inset-bottom))]"
+            : "bottom-[max(8px,env(safe-area-inset-bottom))]",
+        )}
+      >
+        {chromeOpen ? <EyeOff aria-hidden className="size-[20px]" /> : <Eye aria-hidden className="size-[20px]" />}
+      </button>
     </div>
     </TooltipProvider>
   );
