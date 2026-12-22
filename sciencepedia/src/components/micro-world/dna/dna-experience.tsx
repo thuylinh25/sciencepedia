@@ -646,9 +646,6 @@ export function DnaExperience({ type }: { type: CellType }) {
               />
               </ContextLostGuard>
               <ModelLoaderOverlay label={t("loadingModel")} />
-              {!inIntro && (
-              )}
-
               {/* Chú thích màu thường trực — gọn một hàng, nằm dưới
                   gợi ý điểm khám phá (titleExtra) nên không chồng nhau. */}
               {!inIntro && (
