@@ -259,8 +259,6 @@ export function SolarSystem({
       else goTourStep(tourStep + 1);
     }, 6500);
     return () => window.clearTimeout(timer);
-    // goTourStep/stopTour chỉ đọc PLANETS hằng và setter ổn định.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tourStep, tourPaused]);
 
   if (webgl === false) {
