@@ -27,7 +27,8 @@ test("buildWarmUrls gồm hub, mô hình, trang nhiễm sắc thể, đủ hai l
     "/micro-world/animal-cell",
     "/micro-world/neuron",
   ]);
-  assert.equal(urls.length, 8);
+  assert.equal(urls.length, 28);
+  assert.ok(urls.includes("https://example.test/vi"));
   assert.ok(urls.includes("https://example.test/vi/micro-world"));
   assert.ok(urls.includes("https://example.test/en/micro-world/neuron"));
   assert.ok(urls.includes("https://example.test/vi/micro-world/chromosome"));

@@ -32,7 +32,7 @@ export async function GET(
     headers: {
       // Cùng nhịp với `revalidate = 300` của trang bài viết: sửa định nghĩa thì
       // tooltip và modal cập nhật trong cùng một khoảng.
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600",
     },
   });
 }

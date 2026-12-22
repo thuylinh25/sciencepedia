@@ -23,7 +23,6 @@ test("đường riêng tư/động bị loại khỏi edge cache", () => {
     "/en/profile",
     "/vi/bookmarks",
     "/en/login",
-    "/vi/search",
   ]) {
     assert.equal(isEdgeCacheExcludedPath(path), true, path);
   }
@@ -156,4 +155,28 @@ test("API GET công khai tự khai s-maxage được đệm edge, gỡ Vary RSC"
     /^public, max-age=300,/,
   );
   assert.equal(response.headers.get("vary"), null);
+});
+
+test("trang tìm kiếm và providers được đệm edge dù Next trả no-store", () => {
+  const search = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/vi/search?q=DNA"),
+    new Response("<html>", {
+      headers: { "cache-control": "private, no-cache, no-store" },
+    }),
+  );
+  assert.equal(
+    search.headers.get("cloudflare-cdn-cache-control"),
+    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+  );
+  const providers = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/api/auth/providers"),
+    new Response("{}", { headers: { vary: "rsc" } }),
+  );
+  assert.equal(
+    providers.headers.get("cloudflare-cdn-cache-control"),
+    `public, max-age=1800, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+  );
+  assert.equal(providers.headers.get("vary"), null);
+  // Phiên đăng nhập vẫn tuyệt đối không đệm.
+  assert.equal(isEdgeCacheExcludedPath("/api/auth/session"), true);
 });

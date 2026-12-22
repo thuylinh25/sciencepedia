@@ -23,8 +23,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const DEFAULT_BASE_URL =
-  "https://sciencepedia.lethuylinh25.workers.dev";
+// Warm đúng apex production: khóa Workers Cache theo host, warm
+// workers.dev không làm ấm sciencepedia.vn (2026-12-22).
+export const DEFAULT_BASE_URL = "https://sciencepedia.vn";
 export const LOCALES = ["vi", "en"];
 
 /**
@@ -52,6 +53,16 @@ export function extractModelPaths(registrySource) {
 export function buildWarmUrls(baseUrl, modelPaths) {
   const base = baseUrl.replace(/\/+$/, "");
   const paths = [
+    "",
+    "/tools",
+    "/series",
+    "/categories",
+    "/articles",
+    "/solar-system",
+    "/milky-way",
+    "/universe",
+    "/human-atlas",
+    "/periodic-table",
     "/micro-world",
     ...modelPaths,
     ...EXTRA_MODEL_PATHS.filter((p) => !modelPaths.includes(p)),
@@ -82,7 +93,7 @@ async function warmOne(url, { fetchImpl, timeoutMs, maxRetries, sleepImpl }) {
         headers: {
           accept: "text/html",
           "user-agent":
-            "SciencepediaCacheWarmup/1.0 (+https://sciencepedia.lethuylinh25.workers.dev)",
+            "SciencepediaCacheWarmup/1.0 (+https://sciencepedia.vn)",
         },
         signal: AbortSignal.timeout(timeoutMs),
       });
