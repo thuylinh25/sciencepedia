@@ -10,7 +10,7 @@ export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? "Sciencepedia";
  * nộp cho bên xét duyệt ứng dụng, nên một địa chỉ lệch giữa ba chỗ không chỉ
  * khó đọc: nó làm hồ sơ trông như không có ai duy trì.
  */
-export const CONTACT_EMAIL = "sciencepedia.contact@gmail.com";
+export const CONTACT_EMAIL = "contact@sciencepedia.vn";
 
 /**
  * Fanpage Facebook chính thức — kênh xã hội của site (repo

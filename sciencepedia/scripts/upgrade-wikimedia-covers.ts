@@ -107,7 +107,7 @@ async function originalWidths(files: string[]): Promise<Map<string, number>> {
   return out;
 }
 
-const UA = "SciencepediaBot/1.0 (sciencepedia.contact@gmail.com)";
+const UA = "SciencepediaBot/1.0 (contact@sciencepedia.vn)";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
