@@ -1,4 +1,5 @@
 import { CARDS } from "./explore-cards";
+import { absoluteUrl } from "./utils";
 import {
   MICRO_GROUPS,
   MICRO_MODELS,
@@ -169,7 +170,10 @@ export const OTHER_TOOL_CARDS: ToolCardEntry[] = TOOL_CARDS.filter(
  * chép tay trong `lib/models.ts`; nay đọc `CARDS` qua `TOOL_CARDS`.)
  */
 export function toolImage(href: string): string | undefined {
-  return TOOL_CARDS.find((tool) => tool.href === href)?.image;
+  const image = TOOL_CARDS.find((tool) => tool.href === href)?.image;
+  // Ảnh bìa local trong public/ (Linh gửi, tên v2/v3 phá cache) cần URL
+  // tuyệt đối cho og:image; ảnh R2 đã là https sẵn.
+  return image?.startsWith("/") ? absoluteUrl(image) : image;
 }
 
 /**

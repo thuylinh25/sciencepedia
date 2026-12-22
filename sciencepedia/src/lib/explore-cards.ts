@@ -279,11 +279,9 @@ export const CARDS: ExploreCard[] = [
     span: 7,
     feature: true,
     href: "/zoom",
-    image: assetUrl("explore/zoom-v2.jpg"),
+    image: "/explore/zoom-v3.jpg",
     emoji: "🔍",
     accent: "#38bdf8",
-    imageScale: 1.7,
-    imageOrigin: "50% 50%",
   },
   {
     id: "solarSystem",
@@ -400,11 +398,9 @@ export const CARDS: ExploreCard[] = [
      * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
      */
     href: "/earth-live",
-    image: assetUrl("explore/earth-live-v2.jpg"),
+    image: "/explore/earth-live-v3.jpg",
     emoji: "🌍",
     accent: "#34d399",
-    imageScale: 2.2,
-    imageOrigin: "42% 48%",
   },
   {
     /* Công cụ thật từ 2026-12-07: cỗ máy thời gian khí hậu /earth-climate.
@@ -415,11 +411,9 @@ export const CARDS: ExploreCard[] = [
     world: "earth",
     span: 12,
     href: "/earth-climate",
-    image: assetUrl("explore/earth-climate.jpg"),
+    image: "/explore/earth-climate-v2.jpg",
     emoji: "🌡️",
     accent: "#60a5fa",
-    imageScale: 2.1,
-    imageOrigin: "18% 35%",
   },
   {
     id: "milkyWay",

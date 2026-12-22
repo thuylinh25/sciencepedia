@@ -196,7 +196,7 @@ test("thư viện mô hình: thẻ công cụ phủ đúng SITE_TOOLS một lầ
     new Set(hrefs),
   );
   for (const tool of TOOL_CARDS) {
-    assert.match(tool.image, /^https:\/\/.+\.(jpe?g|png|webp)$/, tool.href);
+    assert.match(tool.image, /^(https:\/\/.+|\/explore\/.+)\.(jpe?g|png|webp)$/, tool.href);
     assert.ok(tool.accent, `${tool.href} thiếu màu nhận dạng`);
     assert.ok(tool.cardId, `${tool.href} thiếu cardId mang mô tả`);
   }
