@@ -4,7 +4,6 @@ import type { Locale } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
 import {
   getDailyPick,
-  getFeaturedArticles,
   getPopularArticles,
   getCategoryCovers,
   getRootCategories,
@@ -15,9 +14,8 @@ import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
-import { ArticleCard } from "@/components/article/article-card";
 import { CategoryFeatureCard } from "@/components/category/category-feature-card";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
+import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
 import { pick } from "@/lib/i18n-content";
 import { SeriesStrip } from "@/components/home/series-strip";
@@ -58,9 +56,8 @@ export default async function HomePage({
 
   const t = await getTranslations("home");
   const tSeries = await getTranslations("series");
-  const [featured, categories, dailyPick, popularRaw, categoryCovers] =
+  const [categories, dailyPick, popularRaw, categoryCovers] =
     await Promise.all([
-      getFeaturedArticles(5),
       getRootCategories(),
       getDailyPick(),
       // Lấy dư một bài để còn chỗ loại bài của hôm nay ra: cùng một bài xuất hiện
@@ -69,7 +66,6 @@ export default async function HomePage({
       getCategoryCovers(),
     ]);
 
-  const [heroArticle, ...restFeatured] = featured;
   const popular = popularRaw
     .filter((item) => item.id !== dailyPick.article?.id)
     .slice(0, 3);
@@ -133,43 +129,7 @@ export default async function HomePage({
         />
       </Section>
 
-      {/* ---------------------------------------------------- Nổi bật */}
-      {heroArticle && (
-        /* `id="featured"`: footer trỏ "Bài viết nổi bật" về đúng mục này
-           (/#featured) — trước đây không có neo, nên liên kết đó không có
-           đích thật nào ngoài trang bài viết vốn xếp theo ngày. */
-        <Section id="featured">
-          <SectionHeading
-            title={t("featured")}
-            subtitle={t("featuredSubtitle")}
-            href="/articles"
-            linkLabel={t("seeAllArticles")}
-          />
-
-          <Reveal>
-            {/* Không `priority` (Major #5d, 2026-12-09): thẻ này nằm dưới
-                hero + thanh hành trình + lưới 12 công cụ — ngoài màn hình
-                đầu tiên. `priority` từng khiến Next preload ảnh bìa này với
-                fetchPriority high, tranh băng thông với ảnh hero (LCP
-                thật). Ảnh vẫn lazy theo mặc định của CoverImage. */}
-            <ArticleCard article={heroArticle} locale={locale as Locale} variant="hero" />
-          </Reveal>
-
-          {restFeatured.length > 0 && (
-            <StaggerGroup className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {restFeatured.map((article) => (
-                <StaggerItem key={article.id} className="h-full">
-                  <ArticleCard
-                    article={article}
-                    locale={locale as Locale}
-                    className="h-full"
-                  />
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-          )}
-        </Section>
-      )}
+      {/* Mục Bài viết nổi bật bỏ hiển thị trang chủ theo Linh 22/12/2026; chức năng bài viết giữ nguyên. */}
 
       {/* ------------------------------------------- Khám phá hôm nay */}
       <DiscoverToday

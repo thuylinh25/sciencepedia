@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
-import { Sparkles } from "lucide-react";
+import { Atom, Dna, FlaskConical, Globe2, Sparkles, Telescope } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 
 import type { Locale } from "@/i18n/routing";
 import { assetUrl } from "@/lib/asset";
@@ -302,6 +303,21 @@ export function Hero({ locale }: { locale: Locale }) {
           >
             <SearchHeroForm locale={locale} />
           </div>
+          <nav aria-label={t("browseCategories")} className="animate-hero-rise mt-5 flex flex-wrap gap-2" style={{ animationDelay: "320ms" }}>
+            {[
+              { key: "biology", href: "/categories/sinh-hoc", Icon: Dna },
+              { key: "chemistry", href: "/categories/hoa-hoc", Icon: FlaskConical },
+              { key: "cosmos", href: "/categories/vu-tru", Icon: Telescope },
+              { key: "physics", href: "/categories/vat-ly", Icon: Atom },
+              { key: "earth", href: "/categories/trai-dat-va-khi-hau", Icon: Globe2 },
+            ].map(({ key, href, Icon }) => (
+              <Link key={key} href={href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.07] px-3.5 text-sm font-semibold text-white backdrop-blur-glass-sm transition-colors hover:border-primary/70 hover:bg-white/[0.13] focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
+                <Icon aria-hidden className="size-4 text-primary" />
+                {t(`heroTags.${key}`)}
+              </Link>
+            ))}
+          </nav>
+
         </div>
       </div>
     </section>

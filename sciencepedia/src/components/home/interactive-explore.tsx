@@ -122,14 +122,6 @@ const WORLDS: { id: WorldId; icon: string; href: string }[] = [
   { id: "chemistry", icon: "⚛️", href: "/periodic-table" },
 ];
 
-/** Span phải là class TĨNH để Tailwind thấy được lúc biên dịch. */
-const SPAN_CLASS: Record<number, string> = {
-  4: "xl:col-span-4",
-  5: "xl:col-span-5",
-  6: "xl:col-span-6",
-  7: "xl:col-span-7",
-  12: "xl:col-span-12",
-};
 
 /**
  * Một chỗ duy nhất quyết định dùng `Link` hay `<a>`.
@@ -236,19 +228,11 @@ export async function InteractiveExplore() {
                 lỗi hiển thị chiều 04/12, nên bỏ. Xếp dọc dài hơn, nhưng
                 thẻ nào cũng trọn vẹn và thứ tự đọc giống hệt lưới máy
                 tính. */}
-            <StaggerGroup className="grid grid-cols-1 gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
+            <StaggerGroup className="grid grid-cols-1 auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map((card) => (
                 <StaggerItem
                   key={card.id}
-                  className={cn(
-                    card.feature && "sm:col-span-2 lg:col-span-2",
-                    /* Thẻ span 12 sinh ra để kín MỘT HÀNG ở `xl`; cho nó
-                       kín hàng ở cả `sm`/`lg`, nếu không nó chỉ chiếm
-                       1/2–1/3 hàng và để lại một lỗ trống cạnh mình —
-                       lộ rõ từ khi vi mô chỉ còn hai thẻ (2026-12-07). */
-                    card.span === 12 && "sm:col-span-2 lg:col-span-3",
-                    SPAN_CLASS[card.span],
-                  )}
+                  className="h-full"
                 >
             <CardLink
               card={card}
@@ -265,14 +249,7 @@ export async function InteractiveExplore() {
               )}
             >
               <div
-                className={cn(
-                  "relative shrink-0 overflow-hidden bg-stage-space",
-                  card.span === 12
-                    ? "aspect-[16/10] lg:aspect-[21/8]"
-                    : card.feature
-                      ? "aspect-[16/10] sm:aspect-[16/9]"
-                      : "aspect-[16/10]",
-                )}
+                className="relative aspect-[16/10] shrink-0 overflow-hidden bg-stage-space"
               >
                 {/* Lớp bọc cắt khung: phóng vào vùng khoa học, đẩy UI chrome
                     của ảnh chụp công cụ ra ngoài (imageScale/imageOrigin ở
@@ -293,11 +270,7 @@ export async function InteractiveExplore() {
                   <AssetImage
                     src={card.image}
                     alt=""
-                    sizes={
-                      card.feature || card.span === 12
-                        ? "(min-width: 1280px) 58vw, (min-width: 1024px) 66vw, 100vw"
-                        : "(min-width: 1280px) 42vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    }
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover brightness-110 saturate-[1.08] transition-transform duration-[250ms] ease-out group-hover:scale-[1.03]"
                     style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
                   />
@@ -329,7 +302,7 @@ export async function InteractiveExplore() {
                 <p
                   className={cn(
                     "mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground",
-                    card.feature || card.span === 12 ? "line-clamp-3" : "line-clamp-2",
+                    "line-clamp-2",
                   )}
                 >
                   {t(`cards.${card.id}.body`)}
