@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
@@ -32,9 +31,21 @@ const PANELS = [
 
 type PanelText = { chip: string; title: string; desc: string; cta: string };
 
-export function HomeCarousel({ locale }: { locale: Locale }) {
-  const t = useTranslations("home.carousel");
-  const panels = t.raw("panels") as PanelText[];
+export type CarouselText = {
+  label: string;
+  prev: string;
+  next: string;
+  panels: PanelText[];
+};
+
+export function HomeCarousel({
+  locale,
+  text: t,
+}: {
+  locale: Locale;
+  text: CarouselText;
+}) {
+  const panels = t.panels;
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -57,7 +68,7 @@ export function HomeCarousel({ locale }: { locale: Locale }) {
   }, []);
 
   return (
-    <section aria-label={t("label")} className="relative bg-[#0B1020]">
+    <section aria-label={t.label} className="relative bg-[#0B1020]">
       <div
         ref={trackRef}
         onScroll={onScroll}
@@ -139,7 +150,7 @@ export function HomeCarousel({ locale }: { locale: Locale }) {
         <div className="pointer-events-auto flex items-center gap-3">
           <button
             type="button"
-            aria-label={t("prev")}
+            aria-label={t.prev}
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
             className="flex size-11 items-center justify-center rounded-full border border-white/25 text-white transition hover:border-white/60 disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-primary"
@@ -151,7 +162,7 @@ export function HomeCarousel({ locale }: { locale: Locale }) {
           </span>
           <button
             type="button"
-            aria-label={t("next")}
+            aria-label={t.next}
             disabled={index === PANELS.length - 1}
             onClick={() => goTo(index + 1)}
             className="flex size-11 items-center justify-center rounded-full border border-white/25 text-white transition hover:border-white/60 disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-primary"
@@ -167,11 +178,16 @@ export function HomeCarousel({ locale }: { locale: Locale }) {
               aria-label={`${i + 1} / ${PANELS.length}`}
               aria-current={i === index}
               onClick={() => goTo(i)}
-              className={cn(
-                "h-2 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-primary",
-                i === index ? "w-7 bg-primary" : "w-2 bg-white/35 hover:bg-white/60",
-              )}
-            />
+              className="flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "h-2 rounded-full transition-all",
+                  i === index ? "w-7 bg-primary" : "w-2 bg-white/35",
+                )}
+              />
+            </button>
           ))}
         </div>
       </div>

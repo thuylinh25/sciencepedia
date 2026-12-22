@@ -82,7 +82,7 @@ export default async function HomePage({
       <div aria-hidden className="home-ambient" />
       <AmbientAnimationPause />
 
-      <HomeCarousel locale={locale as Locale} />
+      <HomeCarousel locale={locale as Locale} text={t.raw("carousel")} />
 
       {/* Rail "Tiếp tục khám phá" từng đứng ở đây; chủ sản phẩm ra
           lệnh gỡ khỏi trang chủ 2026-12-09 và điểm ghi tiến độ mồ côi
