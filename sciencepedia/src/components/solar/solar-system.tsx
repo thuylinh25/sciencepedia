@@ -5,14 +5,18 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Eye,
   EyeOff,
   Loader2,
   Pause,
   Play,
+  Rocket,
   RotateCcw,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 
 import { PLANETS, TEXTURE_CREDIT } from "@/lib/solar-data";
@@ -25,7 +29,6 @@ import { PlanetPanel } from "@/components/solar/planet-panel";
 import type { SceneSettings } from "@/components/solar/scene";
 import {
   ContextLostGuard,
-  GestureHint,
   SceneLoadOverlay,
   StageFullscreenButton,
   useWebGLSupport,
@@ -34,7 +37,10 @@ import { useCompactStage, useLowPower } from "@/lib/hooks/use-low-power";
 import { useObjectListbox } from "@/components/tools/object-listbox";
 import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { cn } from "@/lib/utils";
-import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
+import {
+  JourneyFab,
+  useStageFullscreen,
+} from "@/components/immersive/immersive-chrome";
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 
 /** Màn hình chờ khi chunk cảnh 3D đang nạp: nhãn lấy từ khoá dịch
@@ -149,6 +155,12 @@ export function SolarSystem({
    * tốc độ, và hai thứ đó ở lại ngoài.
    */
   const [optionsOpen, setOptionsOpen] = useState(false);
+  /* Chuyến bay qua 8 hành tinh chính (Linh 2026-12-22): mỗi chặng
+   * chọn đúng hành tinh để camera bay tới và bám theo, nhãn trong
+   * cảnh có đường chỉ chạm thân hành tinh, thẻ chặng hiện thông tin
+   * ngắn. Dừng quỹ đạo trong chuyến bay để đích không trôi khỏi nhãn. */
+  const [tourStep, setTourStep] = useState<number | null>(null);
+  const [tourPaused, setTourPaused] = useState(false);
 
   /* Mobile mặc định ẩn panel điều khiển (Linh 2026-12-21, cùng chuẩn
    * Ngân Hà/Vũ Trụ): mở trang thấy mô hình sạch, nút mắt góc dưới
@@ -220,6 +232,36 @@ export function SolarSystem({
     setSettings((previous) => ({ ...previous, [key]: value }));
   };
 
+  const goTourStep = (step: number) => {
+    const planet = PLANETS[step];
+    if (!planet) return;
+    setTourStep(step);
+    setSelectedId(planet.id);
+    setSettings((previous) => ({
+      ...previous,
+      playing: false,
+      showLabels: true,
+    }));
+  };
+  const startTour = () => {
+    setTourPaused(false);
+    if (compact) setPanelHidden(true);
+    goTourStep(0);
+  };
+  const stopTour = (returnOverview = true) => {
+    setTourStep(null);
+    setTourPaused(false);
+    if (returnOverview) setSelectedId(null);
+  };
+  useEffect(() => {
+    if (tourStep === null || tourPaused) return;
+    const timer = window.setTimeout(() => {
+      if (tourStep >= PLANETS.length - 1) stopTour();
+      else goTourStep(tourStep + 1);
+    }, 6500);
+    return () => window.clearTimeout(timer);
+  }, [tourStep, tourPaused]);
+
   if (webgl === false) {
     return (
       <div className="container-page py-8">
@@ -265,7 +307,13 @@ export function SolarSystem({
                 key={sceneKey}
                 settings={settings}
                 selectedId={selectedId}
-                onSelect={setSelectedId}
+                tourTargetId={
+                  tourStep === null ? null : PLANETS[tourStep]?.id ?? null
+                }
+                onSelect={(id) => {
+                  if (tourStep !== null) stopTour(false);
+                  setSelectedId(id);
+                }}
                 locale={locale}
                 longitudes={positions?.longitudes}
                 lowPower={lowPower}
@@ -275,7 +323,6 @@ export function SolarSystem({
         </div>
 
         <SceneLoadOverlay label={t("loading")} variant="pill" />
-        <GestureHint storageKey="solar" />
 
         {/* Chip tiêu đề góc trên-trái: tiêu đề trang cũ thu gọn vào
             sân khấu (H1 thật là sr-only ở page). Dòng hướng dẫn theo
@@ -286,7 +333,7 @@ export function SolarSystem({
         <div
           className={cn(
             "absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5",
-            selected && "lg:hidden",
+            (selected || tourStep !== null) && "lg:hidden",
           )}
         >
           <ToolBreadcrumb href="/solar-system" variant="chip" />
@@ -312,10 +359,105 @@ export function SolarSystem({
 
         {/* ------------------------------------------------ Bảng thông tin */}
         <PlanetPanel
-          planet={selected}
+          planet={tourStep === null ? selected : null}
           onClose={() => setSelectedId(null)}
           locale={locale}
         />
+
+        {tourStep !== null && PLANETS[tourStep] && (
+          <div className="absolute inset-x-3 bottom-16 z-20 max-h-[32dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-24 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-meta text-white/70">
+                  {t("tourProgress", {
+                    step: tourStep + 1,
+                    total: PLANETS.length,
+                  })}
+                </p>
+                <h2
+                  className="mt-0.5 font-display text-lg font-bold"
+                  style={{ color: PLANETS[tourStep].color }}
+                >
+                  {locale === "en"
+                    ? PLANETS[tourStep].nameEn
+                    : PLANETS[tourStep].name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => stopTour()}
+                aria-label={t("tourExit")}
+                title={t("tourExit")}
+                className="grid size-11 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <p className="mt-1 text-sm leading-snug text-white/80">
+              {(locale === "en"
+                ? PLANETS[tourStep].descriptionEn
+                : PLANETS[tourStep].descriptionVi
+              ).split(". ")[0]}
+              .
+            </p>
+            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-white/10 pt-3 text-xs">
+              <div>
+                <dt className="text-white/70">{t("distance")}</dt>
+                <dd className="mt-0.5 font-mono text-white/90">
+                  {(PLANETS[tourStep].realDistanceKm / 1_000_000).toLocaleString(
+                    locale === "vi" ? "vi-VN" : "en-US",
+                    { maximumFractionDigits: 1 },
+                  )}{" "}
+                  {t("millionKm")}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-white/70">{t("orbitalPeriod")}</dt>
+                <dd className="mt-0.5 font-mono text-white/90">
+                  {PLANETS[tourStep].orbitalPeriodDays >= 365
+                    ? `${(PLANETS[tourStep].orbitalPeriodDays / 365.25).toFixed(1)} ${t("unitYears")}`
+                    : `${PLANETS[tourStep].orbitalPeriodDays} ${t("unitDays")}`}
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={tourStep === 0}
+                onClick={() => goTourStep(tourStep - 1)}
+                aria-label={t("tourPrev")}
+                title={t("tourPrev")}
+                className="grid size-11 place-items-center rounded-full border border-white/15 text-white transition-colors hover:bg-white/10 disabled:opacity-35"
+              >
+                <ChevronLeft className="size-5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setTourPaused((value) => !value)}
+                aria-label={tourPaused ? t("tourResume") : t("tourPause")}
+                title={tourPaused ? t("tourResume") : t("tourPause")}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-xs font-medium text-white transition-colors hover:bg-white/10"
+              >
+                {tourPaused ? (
+                  <Play className="size-4" aria-hidden />
+                ) : (
+                  <Pause className="size-4" aria-hidden />
+                )}
+                {tourPaused ? t("tourResume") : t("tourPause")}
+              </button>
+              <button
+                type="button"
+                disabled={tourStep >= PLANETS.length - 1}
+                onClick={() => goTourStep(tourStep + 1)}
+                aria-label={t("tourNext")}
+                title={t("tourNext")}
+                className="grid size-11 place-items-center rounded-full border border-white/15 text-white transition-colors hover:bg-white/10 disabled:opacity-35"
+              >
+                <ChevronRight className="size-5" aria-hidden />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Danh sách chọn nhanh hành tinh — dời xuống dưới nút toàn
             màn hình (top 60px) để hai thứ không bao giờ đè nhau. */}
@@ -329,7 +471,7 @@ export function SolarSystem({
               key={planet.id}
               type="button"
               {...planetListbox.getItemProps(index, selectedId === planet.id)}
-              onClick={() => setSelectedId(planet.id)}
+              onClick={() => { stopTour(false); setSelectedId(planet.id); }}
               className={`max-lg:min-h-11 flex items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                 selectedId === planet.id
                   ? "bg-white/20 text-white"
@@ -359,7 +501,7 @@ export function SolarSystem({
             vẫn cần nhãn cho trình đọc màn hình. */}
         <div
           className={cn(
-            "absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center sm:gap-x-4 sm:px-5",
+            "absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[1.75rem] border border-white/10 bg-stage-panel/70 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-glass-xl sm:right-auto sm:bottom-4 sm:left-1/2 sm:w-max sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:justify-center lg:flex-nowrap sm:gap-x-3 sm:px-4",
             selected && "max-sm:bottom-[5.25rem]",
             panelHidden && "hidden",
           )}
@@ -369,7 +511,7 @@ export function SolarSystem({
             variant="outline"
             onClick={() => update("playing", !settings.playing)}
             aria-label={settings.playing ? t("pause") : t("play")}
-            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="shrink-0 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           >
             {settings.playing ? (
               <Pause className="size-4" />
@@ -392,7 +534,7 @@ export function SolarSystem({
               step={0.1}
               value={settings.speed}
               onChange={(event) => update("speed", Number(event.target.value))}
-              className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-24 sm:min-w-24"
+              className="h-1 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-white/20 accent-[var(--color-accent)] sm:w-20 sm:min-w-20"
             />
             <span className="w-9 shrink-0 font-mono text-xs text-stage-dim">
               {settings.speed.toFixed(1)}×
@@ -444,7 +586,7 @@ export function SolarSystem({
                 onCheckedChange={(value) => update("showOrbits", value)}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="orbits" className="text-xs text-stage-soft">
+              <Label htmlFor="orbits" className="text-xs whitespace-nowrap text-stage-soft">
                 {t("showOrbits")}
               </Label>
             </div>
@@ -456,7 +598,7 @@ export function SolarSystem({
                 onCheckedChange={(value) => update("showLabels", value)}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="labels" className="text-xs text-stage-soft">
+              <Label htmlFor="labels" className="text-xs whitespace-nowrap text-stage-soft">
                 {t("showLabels")}
               </Label>
             </div>
@@ -468,7 +610,7 @@ export function SolarSystem({
                 onCheckedChange={(value) => update("realScale", value)}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="scale" className="text-xs text-stage-soft">
+              <Label htmlFor="scale" className="text-xs whitespace-nowrap text-stage-soft">
                 {t("realScale")}
               </Label>
             </div>
@@ -482,7 +624,7 @@ export function SolarSystem({
               />
               <Label
                 htmlFor="solar-moons"
-                className="text-xs text-stage-soft"
+                className="text-xs whitespace-nowrap text-stage-soft"
               >
                 {t("showMoons")}
               </Label>
@@ -497,7 +639,7 @@ export function SolarSystem({
               />
               <Label
                 htmlFor="solar-dwarfs"
-                className="text-xs text-stage-soft"
+                className="text-xs whitespace-nowrap text-stage-soft"
               >
                 {t("showDwarfs")}
               </Label>
@@ -506,14 +648,29 @@ export function SolarSystem({
           </div>
 
           <Button
+            size="sm"
+            variant="outline"
+            onClick={() => (tourStep === null ? startTour() : stopTour())}
+            aria-pressed={tourStep !== null}
+            aria-label={tourStep === null ? t("tourStart") : t("tourStop")}
+            title={tourStep === null ? t("tourStart") : t("tourStop")}
+            className="h-11 shrink-0 border-white/20 bg-transparent px-2.5 text-white hover:bg-white/10 hover:text-white"
+          >
+            <Rocket className="size-4 shrink-0" aria-hidden />
+            <span className="hidden xl:inline">
+              {tourStep === null ? t("tourStart") : t("tourStop")}
+            </span>
+          </Button>
+          <Button
             size="icon-sm"
             variant="outline"
             onClick={() => {
+              stopTour(false);
               setSelectedId(null);
               setSceneKey((key) => key + 1);
             }}
             aria-label={t("reset")}
-            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="shrink-0 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           >
             <RotateCcw className="size-4" />
           </Button>
@@ -523,12 +680,17 @@ export function SolarSystem({
             onClick={() => setPanelHidden(true)}
             aria-label={tCommon("hideUi")}
             title={tCommon("hideUi")}
-            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="shrink-0 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           >
             <EyeOff className="size-4" />
           </Button>
         </div>
         {panelHidden && (
+          <>
+          <JourneyFab
+            label={tourStep === null ? t("tourStart") : t("tourStop")}
+            onStart={() => (tourStep === null ? startTour() : stopTour())}
+          />
           <button
             type="button"
             onClick={() => setPanelHidden(false)}
@@ -538,6 +700,7 @@ export function SolarSystem({
           >
             <Eye className="size-5" aria-hidden />
           </button>
+          </>
         )}
       </StageFrame>
 

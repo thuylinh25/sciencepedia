@@ -223,6 +223,7 @@ export function PlanetBody({
   planet,
   settings,
   selected,
+  tourTarget = false,
   onSelect,
   locale,
   realLongitude,
@@ -233,6 +234,8 @@ export function PlanetBody({
   planet: Planet;
   settings: SceneSettings;
   selected: boolean;
+  /** Đích chuyến bay hiện tại: nhãn lớn hơn, đường chỉ chạm đỉnh thân. */
+  tourTarget?: boolean;
   onSelect: (id: string) => void;
   locale: string;
   /** Hành trình thu phóng: chỉ Trái Đất nhận hộp này — neo nằm trong nhóm
@@ -472,19 +475,39 @@ export function PlanetBody({
             canvas WebGL là chi phí compositing đủ làm nhịp khung
             hình gãy — một phần của lỗi rung lắc 2026-12-14. Nền đen
             mờ đục hơn một nấc bù lại độ đọc. */}
-        {settings.showLabels && (
+        {tourTarget ? (
           <SceneLabel
-            position={[0, radius + 0.55, 0]}
-            scale={0.7}
+            position={[0, radius, 0]}
+            scale={1}
+            zIndexRange={[30, 20]}
             wrapperClass="pointer-events-none"
           >
-            <span
-              ref={labelRef}
-              className="rounded-full bg-black/65 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white"
-            >
-              {locale === "en" ? planet.nameEn : planet.name}
+            <span className="flex -translate-y-full flex-col items-center">
+              <span className="rounded-full border border-amber-300/60 bg-black/75 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-white">
+                {locale === "en" ? planet.nameEn : planet.name}
+              </span>
+              <span aria-hidden className="h-12 w-px bg-amber-300/90" />
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full bg-amber-300"
+              />
             </span>
           </SceneLabel>
+        ) : (
+          settings.showLabels && (
+            <SceneLabel
+              position={[0, radius + 0.55, 0]}
+              scale={0.7}
+              wrapperClass="pointer-events-none"
+            >
+              <span
+                ref={labelRef}
+                className="rounded-full bg-black/65 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white"
+              >
+                {locale === "en" ? planet.nameEn : planet.name}
+              </span>
+            </SceneLabel>
+          )
         )}
       </group>
     </group>

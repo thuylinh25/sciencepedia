@@ -41,7 +41,6 @@ import {
 import { PillButton } from "@/components/immersive/immersive-chrome";
 import {
   ContextLostGuard,
-  GestureHint,
   useWebGLSupport,
 } from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
@@ -647,10 +646,6 @@ export function DnaExperience({ type }: { type: CellType }) {
               />
               </ContextLostGuard>
               <ModelLoaderOverlay label={t("loadingModel")} />
-              {!inIntro && (
-                <GestureHint storageKey="dna" className="bottom-16 lg:bottom-3" />
-              )}
-
               {/* Chú thích màu thường trực — gọn một hàng, nằm dưới
                   gợi ý điểm khám phá (titleExtra) nên không chồng nhau. */}
               {!inIntro && (

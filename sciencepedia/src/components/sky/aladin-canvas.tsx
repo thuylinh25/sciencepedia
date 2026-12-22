@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -16,7 +15,6 @@ import {
   Maximize2,
   Minimize2,
   Info,
-  MousePointer2,
   Pause,
   Play,
   RotateCcw,
@@ -148,7 +146,6 @@ export function AladinCanvas({
   // xem ngay lần kéo đầu tiên. Thả tay xong chờ 4s rảnh mới quay
   // tiếp (mỗi wheel/pointer mới đặt lại đồng hồ rảnh).
   const [interactionPaused, setInteractionPaused] = useState(false);
-  const [hintVisible, setHintVisible] = useState(false);
 
   /**
    * Tự quay bằng cách dịch tâm khung nhìn theo kinh độ.
@@ -293,22 +290,6 @@ export function AladinCanvas({
     return () => window.clearInterval(timer);
   }, [effectiveSpinning, interactionPaused, status, centre, fov, panTo]);
 
-  /**
-   * Gợi ý "kéo để xoay", tự tắt.
-   *
-   * Hiện 4,5 giây rồi biến mất, và biến mất ngay khi người xem chạm vào khung
-   * — lúc đó họ đã biết nó kéo được, nên câu nhắc trở thành thứ che mất chính
-   * cái vừa được khám phá.
-   */
-  useEffect(() => {
-    if (status !== "ready") return;
-    setHintVisible(true);
-    const timer = window.setTimeout(() => setHintVisible(false), 4500);
-    return () => window.clearTimeout(timer);
-  }, [status]);
-
-  const dismissHint = useCallback(() => setHintVisible(false), []);
-
   // So sánh theo giá trị: cha render lại với cùng toạ độ là chuyện thường, mà
   // mỗi lần `goTo` thừa là một lượt yêu cầu ô tile mới.
   const appliedRef = useRef<string>(viewKey(view));
@@ -346,8 +327,6 @@ export function AladinCanvas({
         ref={containerRef}
         role="application"
         aria-label={label}
-        onPointerDown={dismissHint}
-        onWheel={dismissHint}
         className="size-full"
       />
 
@@ -507,28 +486,6 @@ export function AladinCanvas({
           <Info className="size-3.5" aria-hidden />
           <span className="hidden sm:inline">{t("showInfo")}</span>
         </button>
-      )}
-
-      {status === "ready" && hintVisible && (
-        <div
-          className={cn(
-            "pointer-events-none hidden items-center gap-2 rounded-full bg-black/70 [@media(pointer:fine)]:sm:flex px-3 py-1.5 text-xs text-white/85 backdrop-blur-glass-sm transition-opacity duration-500",
-            isFullscreen
-              ? "fixed bottom-6 left-1/2 z-fullscreen -translate-x-1/2"
-              : "absolute bottom-3 left-1/2 z-10 -translate-x-1/2",
-          )}
-        >
-          <MousePointer2 className="size-3.5" aria-hidden />
-          {/* TOOL-18: hint tách theo loại con trỏ — "cuộn để phóng to"
-              là thao tác chuột, trên cảm ứng phải nói chụm hai ngón
-              (mẫu zoom-journey). */}
-          <span className="[@media(pointer:coarse)]:hidden">
-            {t("dragHint")}
-          </span>
-          <span className="hidden [@media(pointer:coarse)]:inline">
-            {t("dragHintTouch")}
-          </span>
-        </div>
       )}
 
       {canSpin && status === "ready" && (

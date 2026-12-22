@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Maximize, Minimize, RotateCcw, X } from "lucide-react";
+import { Loader2, Maximize, Minimize, RotateCcw } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import {
@@ -301,105 +301,6 @@ export function panelDark(extra?: string): string {
 
 /* ------------------------------------------------------------------ */
 /*  Gợi ý cử chỉ dùng chung (TOOL-08)                                  */
-/* ------------------------------------------------------------------ */
-
-/**
- * Pill gợi ý cử chỉ cho sân khấu 3D: trước đây 7/12 công cụ không có
- * gợi ý xoay/chụm nào (Hệ Mặt Trời/Ngân Hà/Vũ trụ chỉ có dòng phụ ẩn
- * dưới `sm` — đúng nhóm cảm ứng cần nó nhất lại không thấy). Mẫu theo
- * các hint đã có (bầu trời đêm, Zoom): tách chữ theo loại con trỏ,
- * tự tắt sau tương tác đầu tiên ngoài pill, và nhớ đã xem theo từng
- * công cụ trong localStorage để không làm phiền lần sau. Nút đóng có
- * vùng chạm 44px bằng hộp giả `after:-inset-2.5` quanh icon 24px —
- * pill giữ mỏng mà vẫn đạt sàn chạm.
- *
- * Linh 2026-12-21: pill KHÔNG hiện trên mobile/cảm ứng (≤640px hoặc
- * pointer coarse) vì che mô hình ở khung dọc — chỉ desktop chuột
- * (pointer fine + từ sm) mới thấy. Xóa hiển thị, không xóa cử chỉ.
- *
- * `variant="select"` cho cảnh chạm/bấm chọn được đối tượng;
- * `"rotate"` cho cảnh chỉ xoay/phóng (Khí hậu, Phòng phản ứng, nguyên
- * tử) — không hứa thao tác chọn mà cảnh không có.
- */
-export function GestureHint({
-  storageKey,
-  variant = "select",
-  className,
-}: {
-  /** Định danh công cụ, vd "solar" — khoá nhớ đã xem riêng từng nơi. */
-  storageKey: string;
-  variant?: "select" | "rotate";
-  className?: string;
-}) {
-  const t = useTranslations("common");
-  const [visible, setVisible] = useState(false);
-  const pillRef = useRef<HTMLDivElement>(null);
-  const key = `sciencepedia:hint:${storageKey}`;
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(key) !== "1") setVisible(true);
-    } catch {
-      // localStorage bị chặn (cửa sổ riêng tư): cứ hiện, đóng tay được.
-      setVisible(true);
-    }
-  }, [key]);
-
-  useEffect(() => {
-    if (!visible) return;
-    const dismiss = () => {
-      setVisible(false);
-      try {
-        window.localStorage.setItem(key, "1");
-      } catch {
-        // Không nhớ được thì lần sau hiện lại — không phải lỗi.
-      }
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (pillRef.current?.contains(event.target as Node)) return;
-      dismiss();
-    };
-    window.addEventListener("pointerdown", onPointerDown, true);
-    return () => window.removeEventListener("pointerdown", onPointerDown, true);
-  }, [visible, key]);
-
-  if (!visible) return null;
-
-  const touchKey =
-    variant === "select" ? "gestureHintTouch" : "gestureHintTouchRotate";
-  const fineKey =
-    variant === "select" ? "gestureHintFine" : "gestureHintFineRotate";
-
-  return (
-    <div
-      ref={pillRef}
-      data-chrome
-      className={cn(
-        "absolute bottom-24 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full [@media(pointer:fine)]:sm:flex border border-white/15 bg-black/55 py-1 pr-1.5 pl-3.5 text-xs whitespace-nowrap text-white/85 shadow-lg backdrop-blur-glass-md",
-        className,
-      )}
-    >
-      <span className="[@media(pointer:fine)]:hidden">{t(touchKey)}</span>
-      <span className="hidden [@media(pointer:fine)]:inline">{t(fineKey)}</span>
-      <button
-        type="button"
-        aria-label={t("dismissHint")}
-        onClick={() => {
-          setVisible(false);
-          try {
-            window.localStorage.setItem(key, "1");
-          } catch {
-            // Như trên: không nhớ được cũng không sao.
-          }
-        }}
-        className="relative grid size-6 shrink-0 place-items-center rounded-full text-white/70 transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70"
-      >
-        <X className="size-3.5" aria-hidden />
-      </button>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /*  Nút sân khấu dùng chung (TOOL-09)                                  */
 /* ------------------------------------------------------------------ */

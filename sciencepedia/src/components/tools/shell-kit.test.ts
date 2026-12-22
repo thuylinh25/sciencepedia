@@ -55,8 +55,7 @@ test("shell-kit là cửa nhập duy nhất và còn đủ các mảnh vỏ", ()
     "useWebGLSupport",
     "WebGLGate",
     "SceneLoadOverlay",
-    // TOOL-08/09/17: hint cử chỉ, nút sân khấu, mất context.
-    "GestureHint",
+    // TOOL-09/17: nút sân khấu, mất context.
     "StageFullscreenButton",
     "StageResetButton",
     "ContextLostGuard",
@@ -113,22 +112,20 @@ test("cổng WebGL kiểm tra đúng WebGL2 và giải phóng context (TOOL-06)"
   );
 });
 
-test("GestureHint ẩn trên mobile/cảm ứng, chỉ desktop chuột (Linh 2026-12-21)", () => {
-  const kit = read("src/components/tools/shell-kit.tsx");
-  assert.ok(
-    kit.includes("hidden -translate-x-1/2") &&
-      kit.includes("[@media(pointer:fine)]:sm:flex"),
-    "pill gợi ý phải ẩn ≤640px/pointer coarse, hiện pointer fine từ sm",
-  );
-  // Hint tương tự ngoài kit: bản đồ Aladin + hành trình thu phóng.
+test("pill gợi ý cử chỉ đã bỏ ở mọi mô hình (Linh 2026-12-22)", () => {
   for (const rel of [
+    "src/components/tools/shell-kit.tsx",
+    "src/components/solar/solar-system.tsx",
+    "src/components/galaxy/milky-way.tsx",
+    "src/components/universe/universe.tsx",
+    "src/components/climate/climate-experience.tsx",
+    "src/components/reaction-lab/reaction-lab.tsx",
+    "src/components/micro-world/dna/dna-experience.tsx",
+    "src/components/periodic-table/atom-viewer.tsx",
     "src/components/sky/aladin-canvas.tsx",
-    "src/components/zoom/zoom-journey.tsx",
   ]) {
-    assert.ok(
-      read(rel).includes("[@media(pointer:fine)]:sm:"),
-      `${rel} hint phải ẩn trên mobile/cảm ứng`,
-    );
+    assert.ok(!read(rel).includes("GestureHint"), `${rel} còn pill gợi ý`);
+    assert.ok(!read(rel).includes("gestureHint"), `${rel} còn khóa pill gợi ý`);
   }
 });
 
@@ -136,6 +133,16 @@ test("Hệ Mặt Trời mobile mặc định tắt vệ tinh/lùn, bỏ đoạn 
   const solar = read("src/components/solar/solar-system.tsx");
   assert.ok(solar.includes("showMoons: false, showDwarfs: false"));
   assert.ok(!solar.includes("scaleEducationalNote"));
+});
+
+test("Hệ Mặt Trời: thanh một hàng desktop, chuyến bay 8 hành tinh", () => {
+  const solar = read("src/components/solar/solar-system.tsx");
+  assert.ok(solar.includes("lg:flex-nowrap"), "thanh desktop phải một hàng");
+  assert.ok(solar.includes("tourStep"), "có trạng thái chuyến bay");
+  assert.ok(solar.includes("JourneyFab"), "mobile có nút tàu");
+  assert.ok(solar.includes("tourTargetId"), "nhãn đích chuyến bay");
+  const bodies = read("src/components/solar/scene-bodies.tsx");
+  assert.ok(bodies.includes("h-12 w-px"), "đường chỉ nhãn chạm hành tinh");
 });
 
 test("không trang nào tự chép supportsWebGL ngoài shell-kit (TOOL-06)", () => {
