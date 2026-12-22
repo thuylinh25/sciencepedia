@@ -618,7 +618,6 @@
     "noProgressYet": "You have not started a series in this browser yet.",
     "browseSeries": "Browse reading series",
     "resetView": "Reset view",
-    "dismissHint": "Dismiss hint",
     "contextLost": "The system reclaimed the 3D model’s graphics memory.",
     "contextLostHint": "This usually happens with many tabs or several 3D models open at once. Rebuild the scene to keep exploring — the rest of the page is unaffected."
   },

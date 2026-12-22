@@ -618,7 +618,6 @@
     "noProgressYet": "Bạn chưa bắt đầu lộ trình nào trên trình duyệt này.",
     "browseSeries": "Xem các lộ trình đọc",
     "resetView": "Đặt lại góc nhìn",
-    "dismissHint": "Đóng gợi ý",
     "contextLost": "Mô hình 3D vừa bị hệ thống thu hồi bộ nhớ đồ hoạ.",
     "contextLostHint": "Điều này thường xảy ra khi mở nhiều tab hoặc nhiều mô hình 3D cùng lúc. Dựng lại cảnh để xem tiếp — phần còn lại của trang không bị ảnh hưởng."
   },
