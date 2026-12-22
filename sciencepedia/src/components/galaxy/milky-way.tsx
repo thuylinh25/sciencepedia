@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -49,10 +49,11 @@ import { useCompactStage, useLowPower } from "@/lib/hooks/use-low-power";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import type {
-  CameraView,
-  GalaxySettings,
-} from "@/components/galaxy/galaxy-scene";
+import {
+  DEFAULT_GALAXY_SETTINGS,
+  type CameraView,
+  type GalaxySettings,
+} from "@/components/galaxy/galaxy-settings";
 
 /**
  * Giống trang Hệ Mặt Trời: cảnh 3D chỉ chạy được ở trình duyệt nên phải nạp
@@ -125,16 +126,9 @@ export function MilkyWay() {
    * lùi lại thì đặt `playing` thành `!useReducedMotion()`.
    */
 
-  const [settings, setSettings] = useState<GalaxySettings>({
-    playing: true,
-    speed: 1,
-    showLabels: true,
-    showSun: true,
-    showObjects: true,
-    view: "free",
-    tour: false,
-    scientific: false,
-  });
+  const [settings, setSettings] = useState<GalaxySettings>(
+    DEFAULT_GALAXY_SETTINGS,
+  );
   const [tourStep, setTourStep] = useState(0);
   /* Mẫu "pill kính + ẩn giao diện" (Linh duyệt 2026-12-14): điều
    * khiển chính (chạy/dừng, góc máy, chuyến bay, đặt lại) gom vào
@@ -185,19 +179,9 @@ export function MilkyWay() {
     value: GalaxySettings[K],
   ) => setSettings((previous) => ({ ...previous, [key]: value }));
 
-  /* Mobile mặc định TẮT tinh vân & cụm sao (Linh 2026-12-21): lớp phụ
-   * này gây chồng nhãn giữa mô hình ở khung dọc; người dùng bật thủ
-   * công trong tuỳ chọn mới hiện. Chỉ áp mặc định một lần khi biết
-   * compact và người dùng chưa chạm công tắc — không ghi đè lựa chọn
-   * tay khi xoay màn hình/đổi bề ngang. Desktop giữ mặc định hiện. */
-  const objectsTouched = useRef(false);
-  useEffect(() => {
-    if (compact && !objectsTouched.current) {
-      setSettings((previous) =>
-        previous.showObjects ? { ...previous, showObjects: false } : previous,
-      );
-    }
-  }, [compact]);
+  /* Tinh vân & cụm sao mặc định tắt mọi thiết bị nằm trong
+   * DEFAULT_GALAXY_SETTINGS; bật tay ở công tắc dưới, không hiệu ứng
+   * nào ghi đè lựa chọn tay khi xoay/thay kích thước. */
 
   /**
    * Thân thẻ vật thể đã chọn (mô tả + bảng số đo), dùng NGUYÊN VĂN ở cả
@@ -642,7 +626,6 @@ export function MilkyWay() {
                   id="galaxy-objects"
                   checked={settings.showObjects}
                   onCheckedChange={(value) => {
-                    objectsTouched.current = true;
                     update("showObjects", value);
                   }}
                   className="data-[state=unchecked]:bg-white/25"
