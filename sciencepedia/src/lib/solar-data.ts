@@ -167,6 +167,14 @@ const SURFACE_BASE = `${SURFACE_HIPS_ORIGIN}/Planets`;
  * đoán đầu tiên ra `2/2c` và trả 404. Bản gốc 2048×1024, lấy thumb 1280 cho
  * cùng cỡ với các bản đồ bề mặt khác.
  */
+/**
+ * Bản đồ ngày Trái Đất — cùng texture trang Hệ Mặt Trời và trang Khí hậu
+ * dùng chung (Linh chốt 2026-12-22: Khí hậu dùng mô hình Trái Đất không chữ
+ * như Hệ Mặt Trời). Solar System Scope, CC BY 4.0, qua Wikimedia Commons
+ * (CORS * cho WebGL), thumb 1920px từ bản 8k.
+ */
+export const EARTH_DAYMAP_TEXTURE = `${TEXTURE_BASE}/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg/1920px-Solarsystemscope_texture_8k_earth_daymap.jpg`;
+
 export const EARTH_CLOUDS_TEXTURE = `${TEXTURE_BASE}/7/7a/Solarsystemscope_texture_8k_earth_clouds.jpg/960px-Solarsystemscope_texture_8k_earth_clouds.jpg`;
 
 /**
@@ -519,7 +527,7 @@ export const PLANETS: Planet[] = [
     axialTilt: 23.4,
     eccentricity: 0.0167,
     inclinationDeg: 0,
-    texture: `${TEXTURE_BASE}/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg/1920px-Solarsystemscope_texture_8k_earth_daymap.jpg`,
+    texture: EARTH_DAYMAP_TEXTURE,
     realRadiusKm: 6371,
     realDistanceKm: 149_600_000,
     orbitalPeriodDays: 365.2,

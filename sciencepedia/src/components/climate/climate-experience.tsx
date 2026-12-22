@@ -240,13 +240,12 @@ export function ClimateExperience() {
           </button>
         </div>
 
-        {/* Bảng điều khiển. Dưới lg thứ tự dọc là: sân khấu địa cầu →
-            thanh thời gian → thẻ chương/số liệu, để thanh năm nằm trong
-            luồng ngay dưới mô hình thay vì dính đáy che chương và bị
-            thanh tab dưới cắt mất (ảnh chụp điện thoại thật
-            2026-12-12). Từ lg giữ nguyên lưới hai cột + thanh thời gian
-            dính đáy toàn bề ngang. */}
-        <div className="mt-4 flex flex-col gap-4 lg:mt-5 lg:grid lg:grid-cols-[1.25fr_0.85fr] lg:gap-5">
+        {/* Mô hình và dữ liệu ngang hàng (Linh chốt 2026-12-22): desktop
+            hai cột bằng nhau — sân khấu địa cầu trái, biểu đồ/dữ liệu
+            phải, không cái trên cái dưới; thanh thời gian dính đáy toàn
+            bề ngang, không che mô hình. Dưới lg xếp dọc: sân khấu →
+            thanh thời gian → thẻ chương/số liệu để đọc được trên mobile. */}
+        <div className="mt-4 flex flex-col gap-4 lg:mt-5 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-5">
           {/* Sân khấu: dưới lg là cột dọc — hàng năm/anomaly, hàng chip
               lớp, rồi mới tới vùng địa cầu riêng; không chữ/nút nào vẽ
               đè lên đĩa địa cầu. Từ lg các khối ấy quay về overlay góc
