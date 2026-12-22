@@ -1197,20 +1197,25 @@
       "universe": { "name": "Vũ trụ", "scale": "10²⁶ m" }
     },
     "worlds": {
-      "micro": {
-        "name": "Thế giới vi mô",
-        "desc": "Nơi sự sống bắt đầu: nguyên tử, phân tử và những cỗ máy nhỏ nhất của tế bào.",
-        "range": "10⁻¹⁰ — 10⁻⁴ m"
+      "cosmos": {
+        "name": "Vũ trụ & thiên văn",
+        "desc": "Từ Hệ Mặt Trời tới rìa vũ trụ quan sát được — những bản đồ lớn nhất con người từng vẽ.",
+        "range": "10¹³ — 10²⁶ m"
       },
       "earth": {
-        "name": "Thế giới sự sống & Trái Đất",
-        "desc": "Cơ thể con người và hành tinh đang sống — từ hệ cơ quan tới dòng dữ liệu địa cầu mỗi ngày.",
+        "name": "Trái Đất",
+        "desc": "Hành tinh đang sống nhìn từ điểm L1 và qua dòng dữ liệu khí hậu mỗi ngày.",
         "range": "10⁰ — 10⁷ m"
       },
-      "cosmos": {
-        "name": "Thế giới vũ trụ",
-        "desc": "Từ sân sau Hệ Mặt Trời tới rìa vũ trụ quan sát được — những bản đồ lớn nhất con người từng vẽ.",
-        "range": "10¹³ — 10²⁶ m"
+      "body": {
+        "name": "Cơ thể & sự sống",
+        "desc": "Từ hệ cơ quan của cơ thể người xuống tới tế bào và phân tử — nơi sự sống vận hành.",
+        "range": "10⁻⁹ — 10⁰ m"
+      },
+      "chemistry": {
+        "name": "Hóa học",
+        "desc": "Nguyên tố, phản ứng và electron — cách vật chất liên kết, biến đổi và tạo nên mọi thứ.",
+        "range": "10⁻¹⁰ — 10⁻⁹ m"
       }
     }
   },

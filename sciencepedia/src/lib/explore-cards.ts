@@ -32,7 +32,7 @@ import { REACTIONS } from "@/lib/reaction-lab/reactions";
  * `tools-index.ts`), nên bất biến này giữ luôn cả mục lục đó.
  */
 
-export type WorldId = "micro" | "earth" | "cosmos";
+export type WorldId = "cosmos" | "earth" | "body" | "chemistry";
 
 export type ExploreCard = {
   id: string;
@@ -199,7 +199,7 @@ export const CARDS: ExploreCard[] = [
      */
     id: "skyMap",
     world: "cosmos",
-    span: 5,
+    span: 7,
     href: "/space-map",
     image: assetUrl("explore/sky-map-v2.jpg"),
     emoji: "⭐",
@@ -214,7 +214,7 @@ export const CARDS: ExploreCard[] = [
   },
   {
     id: "humanAtlas",
-    world: "earth",
+    world: "body",
     span: 7,
     feature: true,
     href: "/human-atlas",
@@ -258,9 +258,8 @@ export const CARDS: ExploreCard[] = [
        giống hệt nhau chồng lên nhau (chủ sản phẩm chốt đổi 2026-12-08).
        Tên đích ở menu Công cụ và trên chính trang hub KHÔNG đổi. */
     id: "microWorld",
-    world: "micro",
-    span: 7,
-    feature: true,
+    world: "body",
+    span: 5,
     href: "/micro-world",
     image: assetUrl("explore/micro-world.jpg"),
     emoji: "🧫",
@@ -276,8 +275,7 @@ export const CARDS: ExploreCard[] = [
        nhường cờ chủ lực nhưng giữ span 7 ở hàng hai. */
     id: "zoom",
     world: "cosmos",
-    span: 7,
-    feature: true,
+    span: 6,
     href: "/zoom",
     image: "/explore/zoom-v3.jpg",
     emoji: "🔍",
@@ -286,7 +284,8 @@ export const CARDS: ExploreCard[] = [
   {
     id: "solarSystem",
     world: "cosmos",
-    span: 6,
+    span: 7,
+    feature: true,
     href: "/solar-system",
     image: assetUrl("explore/solar-system-v2.jpg"),
     emoji: "☀️",
@@ -298,8 +297,9 @@ export const CARDS: ExploreCard[] = [
     /* Công cụ thật từ 2026-12-07 (PR #254). Ảnh thẻ là ảnh chụp chính lưới
        bảng tuần hoàn của trang /periodic-table, không dùng ảnh bìa danh mục. */
     id: "periodicTable",
-    world: "micro",
-    span: 5,
+    world: "chemistry",
+    span: 4,
+    feature: true,
     href: "/periodic-table",
     image: assetUrl("explore/periodic-table.jpg"),
     emoji: "⚛️",
@@ -318,8 +318,8 @@ export const CARDS: ExploreCard[] = [
        của chính lab (`REACTIONS`), không viết tay — xem ghi chú ở
        trường `metaCount` của `ExploreCard`. */
     id: "reactionLab",
-    world: "micro",
-    span: 6,
+    world: "chemistry",
+    span: 4,
     href: "/reaction-lab",
     image: assetUrl("explore/reaction-lab.jpg"),
     emoji: "🧪",
@@ -341,8 +341,8 @@ export const CARDS: ExploreCard[] = [
        Icon Shell trùng icon menu Công cụ (`site-tools.ts`): emoji gần
        nhất (⚛️) đã là của Bảng tuần hoàn, 🌀 đọc ra xoáy nước. */
     id: "electronConfig",
-    world: "micro",
-    span: 6,
+    world: "chemistry",
+    span: 4,
     href: "/electron-configuration",
     image: "/explore/electron-configuration-v2.jpg",
     emoji: "🌀",
@@ -383,7 +383,8 @@ export const CARDS: ExploreCard[] = [
   {
     id: "earthLive",
     world: "earth",
-    span: 5,
+    span: 7,
+    feature: true,
     /*
      * Trỏ lại route `/earth-live` — trang ảnh EPIC/DSCOVR nhìn từ điểm L1.
      *
@@ -409,7 +410,7 @@ export const CARDS: ExploreCard[] = [
        thời gian), đúng quy tắc mọi thẻ công cụ thật: ảnh của chính nó. */
     id: "climate",
     world: "earth",
-    span: 12,
+    span: 5,
     href: "/earth-climate",
     image: "/explore/earth-climate-v2.jpg",
     emoji: "🌡️",
@@ -418,7 +419,7 @@ export const CARDS: ExploreCard[] = [
   {
     id: "milkyWay",
     world: "cosmos",
-    span: 6,
+    span: 5,
     href: "/milky-way",
     image: assetUrl("explore/milky-way-v3.jpg"),
     emoji: "🌌",
@@ -429,7 +430,7 @@ export const CARDS: ExploreCard[] = [
   {
     id: "universe",
     world: "cosmos",
-    span: 6,
+    span: 5,
     href: "/universe",
     image: assetUrl("explore/universe-v3.jpg"),
     emoji: "🌠",
@@ -453,8 +454,13 @@ export const CARDS: ExploreCard[] = [
  * đồ động đất thành công cụ thật, thêm lại thẻ kèm href đúng route —
  * test registry sẽ bắt nó khớp `SITE_TOOLS` như mọi công cụ khác.
  */
+/* Thứ tự mục + thẻ theo menu Công cụ (Linh chốt 22/12/2026): Vũ trụ &
+   thiên văn → Trái Đất → Cơ thể & sự sống → Hóa học, trong mỗi nhóm
+   đúng trình tự menu. Span kín hàng xl 12 cột: vũ trụ 7+5, 5+7, 6+6;
+   Trái Đất 7+5; cơ thể 7+5; hóa học 4+4+4. */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
-  micro: ["microWorld", "periodicTable", "reactionLab", "electronConfig"],
-  earth: ["humanAtlas", "earthLive", "climate"],
-  cosmos: ["zoom", "skyMap", "solarSystem", "nightSky", "milkyWay", "universe"],
+  cosmos: ["solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom"],
+  earth: ["earthLive", "climate"],
+  body: ["humanAtlas", "microWorld"],
+  chemistry: ["periodicTable", "reactionLab", "electronConfig"],
 };

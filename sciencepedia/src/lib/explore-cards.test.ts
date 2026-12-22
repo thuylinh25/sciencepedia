@@ -43,3 +43,24 @@ test("mọi thẻ xuất hiện đúng một lần trong WORLD_ORDER và ngượ
   }
   assert.deepEqual(new Set(orderedIds), cardIds);
 });
+
+test("thứ tự mục và thẻ trang chủ khớp menu Công cụ (Linh chốt 22/12/2026)", () => {
+  assert.deepEqual(Object.keys(WORLD_ORDER), ["cosmos", "earth", "body", "chemistry"]);
+  assert.deepEqual(Object.values(WORLD_ORDER).flat(), [
+    "solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom",
+    "earthLive", "climate",
+    "humanAtlas", "microWorld",
+    "periodicTable", "reactionLab", "electronConfig",
+  ]);
+  // Bento kín hàng xl 12 cột trong từng mục.
+  const spanOf = new Map(CARDS.map((card) => [card.id, card.span]));
+  for (const ids of Object.values(WORLD_ORDER)) {
+    let row = 0;
+    for (const id of ids) {
+      row += spanOf.get(id) ?? 0;
+      assert.ok(row <= 12, `hàng vượt 12 cột tại ${id}`);
+      if (row === 12) row = 0;
+    }
+    assert.equal(row, 0, "hàng cuối chưa kín 12 cột");
+  }
+});
