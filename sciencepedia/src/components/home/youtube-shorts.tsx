@@ -40,6 +40,8 @@ export async function YoutubeShorts() {
               <img
                 src={short.thumbnail}
                 alt=""
+                width={480}
+                height={360}
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               />
@@ -48,7 +50,7 @@ export async function YoutubeShorts() {
                   <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden />
                 </span>
               </span>
-              <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+              <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-chrome font-semibold text-white backdrop-blur-sm">
                 Shorts
               </span>
             </div>
