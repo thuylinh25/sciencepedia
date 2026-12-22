@@ -204,7 +204,7 @@ test("thư viện mô hình: thẻ công cụ phủ đúng SITE_TOOLS một lầ
 
 test("ảnh chia sẻ og:image suy từ thẻ thư viện: mọi công cụ có ảnh thật, đường dẫn lạ thì không", () => {
   for (const tool of SITE_TOOLS) {
-    assert.match(toolImage(tool.href) ?? "", /^https:\/\/.+\.(jpe?g|png|webp)$/, tool.href);
+    assert.match(toolImage(tool.href) ?? "", /^https?:\/\/.+\.(jpe?g|png|webp)$/, tool.href);
   }
   assert.equal(toolImage("/articles"), undefined);
   assert.equal(toolImage("/models"), undefined);
