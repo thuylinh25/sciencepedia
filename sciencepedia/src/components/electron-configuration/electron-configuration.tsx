@@ -73,6 +73,20 @@ export function ElectronConfiguration({
   // nguyên tố hay tiến độ phát lại (Linh duyệt 2026-12-14).
   const [view, setView] = useState<ElectronView>(initialView);
 
+  // ?z=/?view= đọc phía client sau mount: đọc searchParams trên server
+  // ép cả trang thành dynamic (BYPASS edge cache, render lại mỗi lượt
+  // — chạm trần CPU Workers Free, đo 2026-12-22). Trang tĩnh ISR với
+  // mặc định sắt/atom, link sâu từ Bảng tuần hoàn vẫn mở đúng nguyên tố.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const parsed = Number(params.get("z"));
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 118) {
+      setZ(parsed);
+      setPlaced(parsed);
+    }
+    if (params.get("view") === "boxes") setView("boxes");
+  }, []);
+
   function selectView(next: ElectronView) {
     setView(next);
     const url = new URL(window.location.href);

@@ -50,8 +50,21 @@ export function isOgImagePath(pathname) {
   return pathname === "/api/og" || pathname.startsWith("/api/og/");
 }
 
+// API GET công khai tự khai s-maxage (không auth, không cookie): đệm
+// edge như trang ISR. Trước 2026-12-22 mọi /api/* bị ép no-store nên
+// mỗi lượt tìm kiếm/feed/danh sách bài đều chạy Worker + truy vấn DB,
+// góp phần chạm trần CPU Free (1.970/13.360 lượt exceededCpu/24h).
+// Chỉ khớp đúng các đường này; /api/articles/<id>/view, /api/glossary/
+// <slug>/explain và mọi API còn lại vẫn no-store.
+const PUBLIC_API_PATH =
+  /^\/api\/(?:articles|search|feed\/verified|glossary\/[^/]+)$/;
+
+export function isPublicApiPath(pathname) {
+  return PUBLIC_API_PATH.test(pathname);
+}
+
 export function isEdgeCacheExcludedPath(pathname) {
-  if (isOgImagePath(pathname)) return false;
+  if (isOgImagePath(pathname) || isPublicApiPath(pathname)) return false;
   return EXCLUDED_PATH.test(pathname);
 }
 
@@ -99,6 +112,7 @@ export function withEdgeCachePolicy(request, response) {
   return withCdnCacheControl(
     response,
     `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
-    { stripVary: og },
+    // JSON API công khai cũng không phụ thuộc header RSC như ảnh OG.
+    { stripVary: og || isPublicApiPath(pathname) },
   );
 }
