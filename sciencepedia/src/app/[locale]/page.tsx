@@ -10,8 +10,7 @@ import {
   getRootCategories,
 } from "@/server/queries";
 
-import { HomeCarousel } from "@/components/home/home-carousel";
-import { SearchHeroForm } from "@/components/search/search-hero-form";
+import { Hero } from "@/components/home/hero";
 import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
@@ -83,10 +82,7 @@ export default async function HomePage({
       <div aria-hidden className="home-ambient" />
       <AmbientAnimationPause />
 
-      <HomeCarousel
-        text={t.raw("carousel")}
-        searchForm={<SearchHeroForm locale={locale as Locale} />}
-      />
+      <Hero locale={locale as Locale} />
 
       {/* Rail "Tiếp tục khám phá" từng đứng ở đây; chủ sản phẩm ra
           lệnh gỡ khỏi trang chủ 2026-12-09 và điểm ghi tiến độ mồ côi
