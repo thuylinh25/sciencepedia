@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  * ở điện thoại. StageFrame chốt MỘT công thức cho cả họ:
  *
  * - Chiều cao = 100dvh trừ header dính (64px; lg 80px) và, dưới lg,
- *   trừ thanh tab cố định 52px + vùng an toàn dưới đáy máy — đúng
+ *   trừ thanh tab cố định 46px + vùng an toàn dưới đáy máy — đúng
  *   chiều cao thanh tab trong `layout/bottom-tab-bar.tsx`. Px CỐ
  *   ĐỊNH, không rem: phóng chữ hệ thống làm rem phình, công thức trừ
  *   thừa một dải trống trên thanh tab và sân khấu bị đẩy xuống dưới
@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
  * inset-top vì header đệm vùng an toàn trên (MOB-02) nên cao hơn
  * 4rem/5rem đúng khoảng đó ở PWA standalone. */
 export const STAGE_HEIGHT_CLASS =
-  "h-[calc(100dvh-64px-52px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-80px-env(safe-area-inset-top))]";
+  "h-[calc(100dvh-64px-46px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-80px-env(safe-area-inset-top))]";
 
 export type StageFrameProps = HTMLAttributes<HTMLElement> & {
   /** Thẻ gốc: `div` mặc định; trang có landmark riêng dùng `section`. */

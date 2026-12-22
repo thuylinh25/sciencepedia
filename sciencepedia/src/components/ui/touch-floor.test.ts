@@ -156,7 +156,7 @@ test("tab đáy + footer + filter vi mô: không dính/tràn khi phóng chữ (2
   assert.ok(bar.includes("grid grid-cols-5"), "năm ô tab đều nhau");
   assert.ok(bar.includes("FitTabLabel"), "nhãn tab tự co vừa ô");
   assert.ok(bar.includes("text-chrome"), "chữ tab px cố định");
-  assert.ok(bar.includes("min-h-[52px]"), "vùng chạm tab trên sàn 44px");
+  assert.ok(bar.includes("min-h-[46px]"), "vùng chạm tab 46px trên sàn 44px");
   const footer = read("src/components/layout/site-footer.tsx");
   assert.ok(footer.includes("min-h-[44px]"), "link footer chạm 44px cố định");
   assert.ok(footer.includes("break-words"), "chữ footer không tràn mép");
@@ -299,4 +299,17 @@ test("ui/dialog + ui/sheet + ui/tabs: sàn 44px + nhãn đóng song ngữ (MOB-0
   assert.ok(button.includes("aria-busy"), "Button loading phải có aria-busy (INT-01)");
   const chip = read("src/components/ui/chip.tsx");
   assert.ok(chip.includes("disabled:opacity-50"), "Chip phải có kiểu disabled (INT-01)");
+});
+
+test("tab đáy thu gọn thật + thẻ chặng bay không che hành tinh (21:39-21:40 22/12/2026)", () => {
+  const bar = read("src/components/layout/bottom-tab-bar.tsx");
+  assert.ok(bar.includes("h-[46px]"), "tab đáy cao 46px");
+  assert.ok(bar.includes("size-[18px]"), "icon tab 18px");
+  assert.ok(bar.includes("visualViewport"), "đo lại nhãn khi viewport/phóng chữ đổi");
+  const solar = read("src/components/solar/solar-system.tsx");
+  assert.ok(solar.includes("max-h-[112px]"), "thẻ chặng mobile gọn 112px");
+  assert.ok(solar.includes("hidden text-chrome-label") && solar.includes("sm:grid"), "mô tả/thông số thẻ chặng ẩn mobile");
+  const rig = read("src/components/solar/camera-rig.tsx");
+  assert.ok(rig.includes("0.2"), "camera dịch khung mạnh hơn trên mobile");
+  assert.ok(rig.includes("1.3"), "camera lùi xa hơn trên mobile để hành tinh lộ trọn");
 });

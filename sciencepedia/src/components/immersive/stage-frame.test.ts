@@ -30,7 +30,7 @@ test("StageFrame giữ công thức chiều cao duy nhất, trừ thanh tab di �
   const frame = read("src/components/immersive/stage-frame.tsx");
   assert.ok(
     frame.includes(
-      "h-[calc(100dvh-64px-52px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
+      "h-[calc(100dvh-64px-46px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
     ),
   );
   assert.ok(frame.includes("lg:h-[calc(100dvh-80px-env(safe-area-inset-top))]"));

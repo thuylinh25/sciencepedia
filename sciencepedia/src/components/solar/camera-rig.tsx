@@ -81,7 +81,7 @@ export function FocusCameraRig({
     null,
   );
   const prevSelectedRef = useRef<string | null | undefined>(undefined);
-  const viewOffsetRef = useRef(false);
+  const viewOffsetRef = useRef("");
 
   // Khởi tạo chuyến bay khi lựa chọn đổi (kể cả lần đầu mount với ?body=).
   useEffect(() => {
@@ -96,7 +96,7 @@ export function FocusCameraRig({
     ).matches;
     const entry = selectedId ? registry.current?.get(selectedId) : undefined;
     const toDistance = entry
-      ? framingDistance(entry.frameRadius)
+      ? framingDistance(entry.frameRadius) * (size.width < 640 ? 1.3 : 1)
       : new THREE.Vector3(...defaultPosition).length();
     const fromTarget = controls.target.clone();
     const offset = camera.position.clone().sub(fromTarget);
@@ -130,7 +130,7 @@ export function FocusCameraRig({
     };
     controls.enabled = false;
     controls.minDistance = entry ? 1.2 : 8;
-  }, [selectedId, controls, camera, registry, defaultPosition]);
+  }, [selectedId, controls, camera, registry, defaultPosition, size.width]);
 
   useFrame(() => {
     if (!controls) return;
@@ -138,11 +138,14 @@ export function FocusCameraRig({
     // Mobile: tấm thông tin chiếm đáy màn hình — dịch khung lên để hành
     // tinh nằm ở nửa trên, không bị tấm che.
     const wantOffset = Boolean(selectedId) && size.width < 640;
-    if (wantOffset !== viewOffsetRef.current) {
-      viewOffsetRef.current = wantOffset;
+    const offsetKey = wantOffset ? `${size.width}x${size.height}` : "";
+    if (offsetKey !== viewOffsetRef.current) {
+      viewOffsetRef.current = offsetKey;
       const cam = camera as THREE.PerspectiveCamera;
       if (wantOffset) {
-        cam.setViewOffset(size.width, size.height, 0, -size.height * 0.14, size.width, size.height);
+        // 0.2 (trước 0.14): đích nằm ở ~30% chiều cao khung, thẻ
+        // chặng gọn ở đáy không còn chạm thân hành tinh (21:40).
+        cam.setViewOffset(size.width, size.height, 0, -size.height * 0.2, size.width, size.height);
       } else {
         cam.clearViewOffset();
       }

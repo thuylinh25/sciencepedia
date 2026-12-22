@@ -86,21 +86,30 @@ function FitTabLabel({ label }: { label: string }) {
       }
     };
     measure();
+    const raf = requestAnimationFrame(measure);
     const observer = new ResizeObserver(measure);
     observer.observe(wrap);
+    observer.observe(text);
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
     document.fonts?.ready.then(measure).catch(() => {});
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
   }, [label]);
 
   return (
     <span
       ref={wrapRef}
-      className="flex h-[14px] w-full items-center justify-center overflow-hidden"
+      className="flex h-[12px] w-full max-w-full items-center justify-center overflow-hidden"
     >
       <span
         ref={textRef}
         className="inline-block whitespace-nowrap"
-        style={{ transform: `scale(${scale})` }}
+        style={{ transform: `scale(${scale})`, transformOrigin: "center" }}
       >
         {label}
       </span>
@@ -165,7 +174,7 @@ export function BottomTabBar() {
 
   return (
     <>
-      {/* Khoảng đệm trong luồng: cao đúng bằng thanh tab (52px) cộng
+      {/* Khoảng đệm trong luồng: cao đúng bằng thanh tab (46px) cộng
           vùng an toàn dưới đáy máy, để cuối footer không bị thanh che. */}
       <div
         aria-hidden
@@ -176,7 +185,7 @@ export function BottomTabBar() {
              để điều hướng. */
           (isToolRoute || isZoomRoute) && "short-screen:hidden",
         )}
-        style={{ height: "calc(52px + env(safe-area-inset-bottom))" }}
+        style={{ height: "calc(46px + env(safe-area-inset-bottom))" }}
       />
       <nav
         aria-label={t("bottomNav")}
@@ -198,17 +207,17 @@ export function BottomTabBar() {
                    mọi cỡ rem phình theo — thanh cao vọt, nhãn 5 tab
                    bị ellipsis cắt cụt ("Trang ...", "Hành tr...").
                    Thanh điều hướng là chrome ứng dụng: icon 22px,
-                   chữ 11px, cao 52px bất kể phóng chữ, nhãn dài
-                   nhất "Hành trình" ~58px vừa ô 78px ở 390px nên
-                   bỏ hẳn ellipsis. Vùng chạm 52px cao × ~78px rộng,
+                   chữ 11px tự co theo ô, cao 46px bất kể phóng
+                   chữ (Linh 21:39: vẫn to, chữ dính tràn mép).
+                   Vùng chạm 46px cao × ~78px rộng,
                    trên sàn 44px. */
-                "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-[3px] overflow-hidden px-[2px] py-[6px] text-chrome transition-colors",
+                "flex h-[46px] min-h-[46px] min-w-0 flex-col items-center justify-center gap-[2px] overflow-hidden px-[1px] py-[3px] text-chrome leading-[12px] transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <tab.icon className="size-[20px] shrink-0" aria-hidden />
+              <tab.icon className="size-[18px] shrink-0" aria-hidden />
               <FitTabLabel label={tab.label} />
             </Link>
           ))}
