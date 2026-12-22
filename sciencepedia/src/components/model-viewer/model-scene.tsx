@@ -294,7 +294,7 @@ function PartLabels({
               lineWidth={1}
             />
             <Html position={labelPos} center zIndexRange={[20, 0]}>
-              <span className="pointer-events-none rounded-full border border-white/25 bg-black/60 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white/90">
+              <span className="pointer-events-none rounded-full border border-white/25 bg-black/60 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white/90">
                 {partLabels[id]}
               </span>
             </Html>
