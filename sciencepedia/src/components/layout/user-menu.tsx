@@ -60,12 +60,12 @@ export function UserMenu() {
       <Link
         href="/login"
         aria-label={t("login")}
-        className="ml-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-primary px-2.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:px-4 lg:min-h-10"
+        className="ml-1 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full bg-primary px-[10px] text-chrome-value font-semibold text-primary-foreground shadow-[0_10px_28px_-12px_var(--color-primary)] transition-[background-color,box-shadow] duration-200 outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:px-4 lg:min-h-10"
       >
         {/* MOB-08/IA-08: dưới sm đăng nhập thu thành icon vàng (vẫn viên
             vàng nhận diện được) để trả wordmark + toggle VI/EN vào
             thanh; từ sm trở lại chữ như cũ. */}
-        <LogIn aria-hidden className="size-5 sm:hidden" />
+        <LogIn aria-hidden className="size-[20px] sm:hidden" />
         <span className="hidden sm:inline">{t("login")}</span>
       </Link>
     );

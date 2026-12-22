@@ -232,7 +232,7 @@ export function CellTypeViewer({
           }
         />
       )}
-      mobileCanvasTopClass={isLymphocyte ? "top-[7.75rem]" : undefined}
+      mobileCanvasTopClass={isLymphocyte ? "top-[124px]" : undefined}
       renderTitleExtra={
         isLymphocyte
           ? ({ selected, onSelect }) => (

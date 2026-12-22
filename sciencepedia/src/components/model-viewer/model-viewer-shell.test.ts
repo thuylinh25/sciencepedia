@@ -27,14 +27,14 @@ test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bả
   assert.ok(shell.includes("<StageFrame"), "vỏ phải dùng StageFrame");
   assert.ok(shell.includes("useStageFullscreen"));
   assert.ok(!shell.includes("requestFullscreen"), "fullscreen không chép ở vỏ");
-  assert.ok(!shell.includes("100dvh-4rem"), "công thức chiều cao không chép ở vỏ");
+  assert.ok(!shell.includes("100dvh-64px"), "công thức chiều cao không chép ở vỏ");
   assert.ok(shell.includes("data-model-stage"));
   const frame = read("src/components/immersive/stage-frame.tsx");
   assert.ok(
-    frame.includes("h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"),
+    frame.includes("h-[calc(100dvh-64px-52px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"),
     "StageFrame giữ công thức trừ thanh tab dưới",
   );
-  assert.ok(frame.includes("lg:h-[calc(100dvh-5rem-env(safe-area-inset-top))]"));
+  assert.ok(frame.includes("lg:h-[calc(100dvh-80px-env(safe-area-inset-top))]"));
 });
 
 test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome", () => {
@@ -53,12 +53,13 @@ test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome"
 test("panel lớp phủ: cột phải 364px desktop, sheet peek mobile kéo/chạm mở", () => {
   assert.ok(shell.includes("lg:w-[364px]"), "panel desktop phải rộng 364px");
   assert.ok(shell.includes("lg:right-[396px]"), "vùng vẽ phải chừa panel");
-  // bottom-[7.75rem] (124px): peek một dòng (đáy 76 + cao 44) +
-  // pill; đỉnh vùng vẽ chừa chip tiêu đề (top-[4.5rem]) để chữ
-  // không đè mô hình (Linh 21/12/2026, ảnh thật Facebook).
-  assert.ok(shell.includes("bottom-[7.75rem]"), "vùng vẽ mobile phải chừa peek+pill");
-  assert.ok(shell.includes('mobileCanvasTopClass = "top-[4.5rem]"'), "vùng vẽ mobile phải chừa chip tiêu đề");
-  assert.ok(dna.includes('mobileCanvasTopClass="top-[7.5rem]"'), "DNA chừa thêm hàng chip chế độ");
+  // bottom-[124px]: peek một dòng (đáy 76 + cao 44) + pill; đỉnh
+  // vùng vẽ chừa chip tiêu đề (top-[72px]) để chữ không đè mô hình
+  // (Linh 21/12/2026, ảnh thật Facebook). Px cố định, không rem:
+  // phóng chữ hệ thống làm rem phình, mô hình nhỏ lại (22/12/2026).
+  assert.ok(shell.includes("bottom-[124px]"), "vùng vẽ mobile phải chừa peek+pill");
+  assert.ok(shell.includes('mobileCanvasTopClass = "top-[72px]"'), "vùng vẽ mobile phải chừa chip tiêu đề");
+  assert.ok(dna.includes('mobileCanvasTopClass="top-[120px]"'), "DNA chừa thêm hàng chip chế độ");
   assert.ok(shell.includes("aria-expanded={sheetOpen}"));
   assert.ok(shell.includes("peek.title") && shell.includes("peek.summary"));
   assert.ok(shell.includes("onPointerUp"), "peek phải kéo được");

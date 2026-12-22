@@ -135,7 +135,7 @@ export function LocaleCompact() {
       disabled={pending}
       onClick={() => switchTo(other)}
       aria-label={`${t("language")}: ${LABEL[other]}`}
-      className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-white/20 bg-card/50 px-2.5 text-xs outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
+      className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-white/20 bg-card/50 px-[10px] text-chrome-label outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
     >
       <span className={locale === "vi" ? "font-bold" : "text-muted-foreground"}>VI</span>
       <span aria-hidden className="text-muted-foreground">|</span>

@@ -91,7 +91,7 @@ export default async function NightSkyPage({
       <StageFrame
         as="section"
         aria-label={t("title")}
-        className="scroll-mt-16 lg:scroll-mt-20"
+        className="scroll-mt-[64px] lg:scroll-mt-20"
       >
         <NightSky />
       </StageFrame>

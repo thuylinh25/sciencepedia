@@ -194,13 +194,13 @@ export function SiteHeader({
             : "glass-bar shadow-raised",
         )}
       >
-        <div className="container-page flex h-16 min-w-0 items-center gap-2 sm:gap-4 max-lg:short-screen:h-12 lg:h-20">
+        <div className="container-page flex h-[64px] min-w-0 items-center gap-2 sm:gap-4 max-lg:short-screen:h-[48px] lg:h-20">
           {/* MOB-08/IA-08: wordmark hiện ở MỌI bề ngang. Ngân sách lấy
               lại từ đăng nhập dạng icon dưới sm + bỏ nút tìm kiếm icon
               dưới sm (tab dưới đã có tab Tìm kiếm) — xem UserMenu. */}
           <Link
             href="/"
-            className="-m-1 inline-flex min-h-11 shrink-0 items-center p-1"
+            className="-m-1 inline-flex min-h-[44px] shrink-0 items-center p-1"
             aria-label="Sciencepedia"
           >
             <Logo tone={onDark ? "onDark" : "auto"} />
@@ -484,10 +484,10 @@ export function SiteHeader({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="lg:hidden"
+                    className="size-[44px] lg:hidden"
                     aria-label={t("menu")}
                   >
-                    <Menu className="size-5" />
+                    <Menu className="size-[20px]" />
                   </Button>
                 </SheetTrigger>
                 {/* Nút đóng SheetContent nay tự đạt sàn 44px trong

@@ -516,7 +516,7 @@ export function DnaExperience({ type }: { type: CellType }) {
         backHref="/micro-world"
         backLabel={t("backToHub")}
         panelHidden={inIntro}
-        mobileCanvasTopClass="top-[7.5rem]"
+        mobileCanvasTopClass="top-[120px]"
         peek={peek}
         footerNote={
           <>

@@ -95,7 +95,7 @@ export function ModelStageFrame({
   panel,
   footerNote,
   titleExtra,
-  mobileCanvasTopClass = "top-[4.5rem]",
+  mobileCanvasTopClass = "top-[72px]",
   stageOverlay,
   panelHidden = false,
   children,
@@ -116,7 +116,8 @@ export function ModelStageFrame({
   titleExtra?: ReactNode;
   /** Chừa đỉnh vùng vẽ trên mobile cho chip tiêu đề + titleExtra để
    *  chữ không đè mô hình (Linh 21/12/2026, ảnh thật Facebook):
-   *  mặc định 4.5rem cho chip một hàng; trang có hàng chip phụ
+   *  mặc định 72px cho chip một hàng (px cố định, rem phình theo
+   *  phóng chữ hệ thống làm mô hình nhỏ lại — 2026-12-22); trang có hàng chip phụ
    *  (DNA, lympho) truyền giá trị lớn hơn. Desktop không chừa. */
   mobileCanvasTopClass?: string;
   /** Lớp phủ góc dưới-trái sân khấu (chú thích dấu lympho): trên pill
@@ -157,7 +158,7 @@ export function ModelStageFrame({
           panel (desktop) — xem chú thích đầu tệp. */}
       <div
         className={cn(
-          "absolute inset-x-0 bottom-[7.75rem] lg:top-0 lg:bottom-0",
+          "absolute inset-x-0 bottom-[124px] lg:top-0 lg:bottom-0",
           mobileCanvasTopClass,
           panelOpen && !panelHidden && "lg:right-[396px]",
         )}
@@ -182,7 +183,7 @@ export function ModelStageFrame({
         <div className="flex w-fit max-w-[calc(100vw-24px)] flex-wrap items-center gap-x-3 rounded-2xl border border-white/10 bg-stage-panel/55 px-3 py-1 backdrop-blur-glass-md sm:px-4 lg:block lg:py-2.5">
           <Link
             href={backHref}
-            className="max-lg:min-h-11 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
+            className="max-lg:min-h-[44px] inline-flex min-h-6 items-center gap-1 text-chrome-label font-medium text-white/70 transition-colors hover:text-white lg:text-xs"
           >
             <ArrowLeft className="size-3.5" aria-hidden />
             {backLabel}
@@ -207,7 +208,7 @@ export function ModelStageFrame({
       {stageOverlay ? (
         <div
           data-chrome
-          className="pointer-events-none absolute bottom-[8.25rem] left-3 z-20 sm:left-4 lg:bottom-20"
+          className="pointer-events-none absolute bottom-[132px] left-3 z-20 sm:left-4 lg:bottom-20"
         >
           {stageOverlay}
         </div>
@@ -219,7 +220,7 @@ export function ModelStageFrame({
           mờ đi nhưng SourceNote ở lại — vùng trống của lớp bọc không
           được chặn chạm lên cảnh. Con của nó tự bật lại. */}
       {!panelHidden && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-[4.75rem] z-30 flex max-h-[min(58dvh,17rem)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
+        <div className="pointer-events-none absolute inset-x-3 bottom-[76px] z-30 flex max-h-[min(58dvh,272px)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
           <button
             data-chrome
             type="button"
@@ -242,7 +243,7 @@ export function ModelStageFrame({
               }
             }}
             className={cn(
-              "pointer-events-auto flex min-h-11 w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-stage-bar/85 px-3.5 py-2 text-left shadow-floating backdrop-blur-glass-xl lg:hidden",
+              "pointer-events-auto flex min-h-[44px] w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-stage-bar/85 px-3.5 py-2 text-left shadow-floating backdrop-blur-glass-xl lg:hidden",
               sheetOpen ? "rounded-t-2xl border-b-0" : "rounded-2xl",
             )}
           >

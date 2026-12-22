@@ -151,7 +151,7 @@ export default async function HumanAtlasPage({
         id="atlas-viewer"
         aria-label={t("title")}
         minHeightClass="min-h-[18rem]"
-        className="scroll-mt-16 lg:scroll-mt-20"
+        className="scroll-mt-[64px] lg:scroll-mt-20"
       >
         {/* Suspense: viewer đọc `?system=` bằng useSearchParams — route vẫn tĩnh,
             chỉ khung viewer dựng ở client (nó vốn là canvas, không có chữ để SEO). */}

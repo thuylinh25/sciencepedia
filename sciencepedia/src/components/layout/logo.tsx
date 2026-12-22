@@ -32,7 +32,7 @@ export function Logo({
         alt=""
         width={40}
         height={40}
-        className="size-10 shrink-0 rounded-[30%] object-cover"
+        className="size-[36px] shrink-0 rounded-[30%] object-cover sm:size-10"
       />
       {/* data-wordmark: header ẩn khối chữ này ở máy hẹp để còn chỗ cho nút
           "Đăng nhập" dạng chữ. Drawer và trang đăng nhập có đủ chỗ nên vẫn hiện
@@ -40,7 +40,7 @@ export function Logo({
       <span data-wordmark className="flex min-w-0 flex-col leading-none">
         <span
           className={cn(
-            "truncate font-display text-base font-bold tracking-tight sm:text-xl",
+            "truncate font-display text-chrome-title font-bold tracking-tight sm:text-xl",
             tone === "onDark" && "text-white",
           )}
         >
@@ -53,7 +53,7 @@ export function Logo({
             chức năng. */}
         <span
           className={cn(
-            "hidden text-meta font-medium sm:block",
+            "hidden text-chrome font-medium sm:block",
             tone === "onDark" ? "text-white/70" : "text-muted-foreground",
           )}
         >
