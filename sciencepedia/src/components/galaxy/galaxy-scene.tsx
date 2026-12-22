@@ -54,7 +54,7 @@ import {
 const smoothDelta = createSmoothDelta();
 
 export type { CameraView, GalaxySettings } from "./galaxy-settings";
-import type { GalaxySettings } from "./galaxy-settings";
+import type { CameraView, GalaxySettings } from "./galaxy-settings";
 import { TOUR_ARC_LIFT, tourCameraPosition } from "./galaxy-tour";
 
 /**
