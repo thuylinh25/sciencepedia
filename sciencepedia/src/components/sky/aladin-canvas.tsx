@@ -291,22 +291,6 @@ export function AladinCanvas({
     return () => window.clearInterval(timer);
   }, [effectiveSpinning, interactionPaused, status, centre, fov, panTo]);
 
-  /**
-   * Gợi ý "kéo để xoay", tự tắt.
-   *
-   * Hiện 4,5 giây rồi biến mất, và biến mất ngay khi người xem chạm vào khung
-   * — lúc đó họ đã biết nó kéo được, nên câu nhắc trở thành thứ che mất chính
-   * cái vừa được khám phá.
-   */
-  useEffect(() => {
-    if (status !== "ready") return;
-    setHintVisible(true);
-    const timer = window.setTimeout(() => setHintVisible(false), 4500);
-    return () => window.clearTimeout(timer);
-  }, [status]);
-
-  const dismissHint = useCallback(() => setHintVisible(false), []);
-
   // So sánh theo giá trị: cha render lại với cùng toạ độ là chuyện thường, mà
   // mỗi lần `goTo` thừa là một lượt yêu cầu ô tile mới.
   const appliedRef = useRef<string>(viewKey(view));
