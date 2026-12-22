@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 
@@ -87,7 +87,7 @@ import { AssetImage } from "@/components/ui/asset-image";
  * đó ở cả hai thế giới: mỗi lưới nay có một hàng đầu chỉ gồm thẻ chủ
  * lực span 7, trống 5 cột bên phải. Không thẻ nào lấp được khoảng đó
  * mà không bịa thêm nội dung hay phình một thẻ thường lên cỡ chủ lực,
- * nên khoảng trống được CHẤP NHẬN như một khoảng thở sau thẻ chủ lực.
+ * nên khoảng trống từng được chấp nhận như khoảng thở; brief 22/12/2026 bỏ khoảng thở, span nay kín hàng (7+5, 6+6, 12).
  * Hàng cuối của vũ trụ ở `lg` thiếu ô, chấp nhận như lưới cũ từng
  * chấp nhận. Ở `sm` (2 cột) chủ lực chiếm cả hàng. Dưới `sm` xếp cột
  * dọc (xem ghi chú ở lưới).
@@ -138,24 +138,30 @@ const SPAN_CLASS: Record<number, string> = {
 function CardLink({
   card,
   className,
+  style,
   children,
 }: {
   card: ExploreCard;
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   if (card.soon || !card.href) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    );
   }
   if (card.external) {
     return (
-      <a href={card.href} className={className}>
+      <a href={card.href} className={className} style={style}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={card.href} className={className}>
+    <Link href={card.href} className={className} style={style}>
       {children}
     </Link>
   );
@@ -193,7 +199,7 @@ export async function InteractiveExplore() {
                 10²⁶ m mà thanh hành trình vừa vẽ. */}
             <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
-                <h2 className="font-display text-3xl font-bold tracking-tight">
+                <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                   <Link
                     href={world.href}
                     className="group inline-flex min-h-11 items-center rounded-lg transition-colors hover:text-primary-strong focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
@@ -243,155 +249,93 @@ export async function InteractiveExplore() {
                 >
             <CardLink
               card={card}
-              /* Quầng sáng xanh khi rê chuột, thay cho `shadow-overlay` đen.
-
-                 Bóng đen trên nền tối gần như không thấy, nên card cũ nâng lên
-                 mà không có gì đi kèm. Quầng xanh accent thì tách khỏi nền và
-                 nói "cái này bấm được".
-
-                 `-translate-y-1.5` = 6px. KHÔNG nâng cao hơn: transform trên
-                 thẻ cha tạo containing block cho mọi con `position: fixed` —
-                 đúng cái đã làm hỏng nút toàn màn hình của Aladin hồi trước.
-                 Ở đây an toàn vì card chỉ chứa ảnh và chữ, nhưng ai thêm một
-                 lớp phủ `fixed` vào trong card thì phải đọc lại chỗ này. */
+              style={{ "--card-accent": card.accent } as CSSProperties}
+              /* Thẻ ảnh-trên/chữ-dưới (brief 22/12/2026 + mockup đã trình):
+                 ảnh chiếm ~65–70% thẻ, KHÔNG gradient đen phủ, chữ tách hẳn
+                 xuống khối nền thẻ — chữ không bao giờ đè mô hình. Hover
+                 nâng 4px + ảnh zoom 1.03 + viền accent theo miền, 250ms;
+                 prefers-reduced-motion do globals.css tắt transition. */
               className={cn(
-                "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-stage-space p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,border-color,box-shadow] duration-300 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
-                /* Ba nấc chiều cao theo đúng mockup hành trình 2026-12-07:
-                   chủ lực 360px (lên 400px từ `lg`, nơi nó nằm cạnh thẻ
-                   span 5 trong cùng hàng), thẻ thường 300px, thẻ khái niệm
-                   288px. `shadow-[inset...]` ở class gốc là vệt sáng mép
-                   trên kiểu kính — bóng inset duy nhất, vì bóng quầng rê
-                   chuột bên dưới sẽ thay nó khi hover (cùng một thuộc tính
-                   box-shadow, hover thắng). */
-                card.soon
-                  ? "min-h-[18rem]"
-                  : card.feature
-                    ? "min-h-[22.5rem] lg:min-h-[25rem]"
-                    : "min-h-[18.75rem]",
-                /* Thẻ khái niệm không bấm được thì không nâng, không phát
-                   sáng khi rê chuột — hiệu ứng đó là lời hứa "bấm được". */
+                "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,border-color,box-shadow] duration-[250ms] ease-out focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
                 !card.soon &&
-                  "hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_20px_55px_-18px_rgba(56,189,248,0.45)]",
+                  "hover:-translate-y-1 hover:border-[var(--card-accent)] hover:shadow-[0_18px_45px_-18px_rgba(34,211,238,0.35)]",
               )}
             >
-              {/* Ảnh sáng hơn hẳn: opacity 55% → 72%, cộng `brightness-110`.
-
-                  Ở mức cũ, bốn trong sáu ảnh tối tới mức phải đọc tiêu đề mới
-                  biết card nói về cái gì — trong khi cả điểm của một khối ảnh
-                  lớn là nhận ra chủ thể trước khi đọc. Chữ vẫn đọc được vì lớp
-                  phủ dọc bên dưới giữ nguyên độ đặc ở ĐÁY, nơi có chữ; chỉ
-                  phần trên của card sáng lên. */}
-              <AssetImage
-                src={card.image}
-                alt=""
-                sizes={
-                  card.feature
-                    ? "(min-width: 1280px) 58vw, (min-width: 1024px) 66vw, (min-width: 640px) 100vw, 100vw"
-                    : "(min-width: 1280px) 42vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                }
-                className={cn(
-                  "object-cover brightness-110 transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.05]",
-                  card.lightScrim
-                    ? "opacity-90 group-hover:opacity-100"
-                    : "opacity-[0.72] group-hover:opacity-90",
-                )}
-                style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
-              />
-
-              {/* Hai lớp phủ chồng nhau: một lớp dọc cho chữ ở đáy luôn đọc
-                  được bất kể ảnh sáng tối thế nào, một lớp màu nhận dạng rất
-                  nhạt để sáu card không thành sáu ô xám giống nhau.
-
-                  Lớp dọc giữ `from-stage-space` đặc ở đáy — đó là thứ bảo đảm
-                  tương phản chữ, và nó KHÔNG được nới. Phần nới là khúc giữa
-                  và trên: /75 → /55 và /15 → /0, để chủ thể trong ảnh lộ ra.
-
-                  `lightScrim` dời điểm giữa xuống thấp hơn và hết phủ sớm hơn:
-                  nửa trên gần như trong, đáy đặc y hệt — chữ không mất tương
-                  phản, chỉ mô hình phía trên hiện rõ. */}
               <div
-                aria-hidden
                 className={cn(
-                  "absolute inset-0",
-                  /* Thẻ chủ lực dùng lớp phủ RIÊNG (brief Bento 2026-12-07):
-                     đáy gần như đặc hẳn (97%) để khối chữ lớn ngồi yên, và
-                     điểm giữa nâng lên 80% nhưng chốt ở 35% chiều cao — khúc
-                     giữa của ảnh được thả ra thay vì bị điểm /55 cũ đè mờ
-                     đúng vùng sáng nhất của tinh vân. */
-                  card.feature
-                    ? "bg-gradient-to-t from-[#03050c]/[0.97] via-[#03050c]/80 via-35% to-transparent"
-                    : "bg-gradient-to-t from-stage-space via-stage-space/55 to-transparent",
-                  !card.feature && card.lightScrim && "from-15% via-45% to-80%",
+                  "relative shrink-0 overflow-hidden bg-stage-space",
+                  card.span === 12
+                    ? "aspect-[16/10] lg:aspect-[21/8]"
+                    : card.feature
+                      ? "aspect-[16/10] sm:aspect-[16/9]"
+                      : "aspect-[16/10]",
                 )}
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 opacity-25 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-40"
-                style={{
-                  background: `radial-gradient(120% 90% at 20% 0%, ${card.accent}, transparent 70%)`,
-                }}
-              />
-
-              {card.soon && (
-                <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-meta font-bold tracking-wide text-primary backdrop-blur-glass-sm">
-                  {t("soonBadge")}
-                </span>
-              )}
-
-              <div className="relative">
-                {/* Icon nhích lên và sáng viền khi rê chuột — chuyển động nhỏ
-                    nhất còn nhận ra được. Dùng transform chứ không đổi kích
-                    thước hộp, nên không có lượt bố cục lại nào. */}
-                <span
+              >
+                {/* Lớp bọc cắt khung: phóng vào vùng khoa học, đẩy UI chrome
+                    của ảnh chụp công cụ ra ngoài (imageScale/imageOrigin ở
+                    explore-cards.ts). Hover zoom nằm ở img bên trong nên
+                    hai transform không ghi đè nhau. */}
+                <div
                   aria-hidden
-                  className="inline-flex size-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-xl backdrop-blur-glass-md transition-[transform,border-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-white/35"
+                  className="absolute inset-0"
+                  style={
+                    card.imageScale
+                      ? {
+                          transform: `scale(${card.imageScale})`,
+                          transformOrigin: card.imageOrigin ?? "50% 50%",
+                        }
+                      : undefined
+                  }
                 >
-                  {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
-                </span>
+                  <AssetImage
+                    src={card.image}
+                    alt=""
+                    sizes={
+                      card.feature || card.span === 12
+                        ? "(min-width: 1280px) 58vw, (min-width: 1024px) 66vw, 100vw"
+                        : "(min-width: 1280px) 42vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    }
+                    className="object-cover brightness-110 saturate-[1.08] transition-transform duration-[250ms] ease-out group-hover:scale-[1.03]"
+                    style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
+                  />
+                </div>
+                {card.soon && (
+                  <span className="absolute top-4 right-4 z-10 rounded-full border border-primary/50 bg-black/50 px-2.5 py-1 text-meta font-bold tracking-wide text-primary backdrop-blur-glass-sm">
+                    {t("soonBadge")}
+                  </span>
+                )}
+              </div>
 
-                {/* MỌI tiêu đề thẻ — chủ lực lẫn thường — cùng MỘT cỡ
-                    text-xl (20px, leading mặc định 28px). Lịch sử: brief
-                    Bento 2026-12-07 cho thẻ chủ lực lớn hẳn (text-4xl /
-                    lg:text-[2.6rem]); chủ sản phẩm báo "to quá" ngày
-                    2026-12-10 nên thu về hơn một nấc (text-2xl /
-                    lg:text-3xl, PR #367); hôm sau (2026-12-11) xem bản
-                    live vẫn báo "tiêu đề text vẫn chưa đều nhau" — nên bỏ
-                    hẳn phân cấp cỡ chữ, thẻ chủ lực phân biệt bằng span
-                    và chiều cao chứ không bằng tiêu đề to hơn. Đừng
-                    phóng lại khi chưa có lệnh mới. */}
-                <h3 className="mt-3 font-display text-xl font-bold text-white">
-                  {t(`cards.${card.id}.title`)}
-                </h3>
+              <div
+                className="relative flex flex-1 flex-col border-t-2 p-5"
+                style={{ borderColor: card.accent }}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.05] text-lg transition-[transform,border-color] duration-[250ms] ease-out group-hover:-translate-y-0.5"
+                  >
+                    {card.icon ? <card.icon className="size-5 text-white/90" /> : card.emoji}
+                  </span>
+                  {/* Mọi tiêu đề thẻ cùng một cỡ (quyết định 11/12 giữ nguyên),
+                      nâng 20→22px theo brief 22/12. */}
+                  <h3 className="font-display text-[1.375rem] leading-snug font-bold text-white">
+                    {t(`cards.${card.id}.title`)}
+                  </h3>
+                </div>
                 <p
                   className={cn(
-                    "mt-1.5 leading-relaxed",
-                    card.feature
-                      ? "line-clamp-3 text-base text-white/85"
-                      : card.soon
-                        ? "line-clamp-3 text-sm text-white/70"
-                        : "line-clamp-2 text-sm text-white/70",
+                    "mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground",
+                    card.feature || card.span === 12 ? "line-clamp-3" : "line-clamp-2",
                   )}
                 >
                   {t(`cards.${card.id}.body`)}
                 </p>
-
-                {/* Dòng dữ liệu: hai mẩu, đều là sự thật KIỂM ĐƯỢC về chính mô
-                    hình đó — 8 hành tinh, 4 nhánh xoắn — chứ
-                    không phải con số quảng cáo. Bản mô tả đề nghị "200+ vệ
-                    tinh" cho Hệ Mặt Trời và "cập nhật gần thời gian thực" cho
-                    Trái Đất L1; cả hai đều sai: mô hình có 7 vệ tinh, và NASA
-                    công bố ảnh EPIC chậm chừng ba ngày — chính lý do tiêu đề
-                    thẻ đó đã phải đổi trước đây. */}
-                {/* Từ brief Bento 2026-12-07, hai mẩu dữ liệu render thành
-                    CHIP kính (nền đen mờ + blur + viền nhạt) thay cho dòng
-                    chữ chấm cách ở white/45 — bản cũ đọc như chú thích nhỏ
-                    bị bỏ qua, chip đọc như "thông số của hiện vật". Sự thật
-                    trong chip không đổi, cách tính số cũng không đổi. */}
                 <ul className="mt-3 flex flex-wrap items-center gap-1.5">
                   {(["metaA", "metaB"] as const).map((key) => (
                     <li
                       key={key}
-                      className="rounded-full border border-white/[0.12] bg-black/50 px-2.5 py-1 text-meta text-white/75 backdrop-blur-glass-md"
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-white/75"
                     >
                       {t(`cards.${card.id}.${key}`, {
                         count: card.metaCount ?? SKY_MAP_DESTINATIONS,
@@ -401,21 +345,9 @@ export async function InteractiveExplore() {
                     </li>
                   ))}
                 </ul>
-
-                {/* Thẻ khái niệm KHÔNG còn dòng chữ ở ô CTA (bỏ 2026-12-07):
-                    huy hiệu SẮP CÓ ở góc đã nói đúng điều dòng "Đang xây
-                    dựng" nói — hai lần cùng một thông tin trên một thẻ nhỏ
-                    là thừa. Khoá `cta` của bốn thẻ này vẫn nằm trong tệp
-                    ngôn ngữ (không ai render nữa) để không đụng parity.
-
-                    Mọi thẻ thật dùng MỘT động từ "Khám phá" (chốt ở tệp
-                    ngôn ngữ, brief Bento 2026-12-07): trước đó 9 thẻ dùng
-                    8 cách gọi khác nhau — "Mở bản đồ", "Bắt đầu", "Xem
-                    trực tiếp"… — trong khi tiêu đề ngay trên đã nêu đích
-                    đến; động từ riêng cho từng công cụ chỉ thêm chữ. */}
                 {!card.soon && (
                   <span
-                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold transition-transform duration-300 ease-out group-hover:translate-x-1"
+                    className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold transition-transform duration-[250ms] ease-out group-hover:translate-x-1"
                     style={{ color: card.accent }}
                   >
                     {t(`cards.${card.id}.cta`)}

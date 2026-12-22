@@ -150,13 +150,16 @@ export function Hero({ locale }: { locale: Locale }) {
           alt=""
           priority
           sizes="(min-width: 1024px) 100vw, 1600px"
-          className="object-cover object-[66%_center] lg:object-center"
+          className="motion-safe:animate-[nebula-drift_60s_ease-in-out_infinite_alternate] object-cover object-[66%_center] brightness-110 saturate-[1.12] lg:object-center"
         />
         {/* Lớp phủ dọc cho dưới lg: chữ chiếm gần hết bề ngang nên cần
             tối đều sau lưng, đậm ở trên (sau tiêu đề) và nhạt dần xuống
             dưới để đĩa thiên hà vẫn hiện rõ dưới chip thang. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-space-900/85 via-space-900/60 to-space-900/30 lg:hidden" />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-space-900/90 via-space-900/40 to-transparent lg:block" />
+        <div className="absolute inset-0 bg-gradient-to-b from-space-900/80 via-space-900/45 to-space-900/20 lg:hidden" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-space-900/92 via-space-900/45 via-45% to-transparent lg:block" />
+        {/* Quầng lõi thiên hà: nâng độ sáng/contrast quanh lõi đĩa (phía
+            phải ở desktop, dưới khối chữ ở mobile) mà không phủ chữ. */}
+        <div className="absolute inset-0 bg-[radial-gradient(38%_55%_at_72%_58%,rgba(250,204,21,0.14),transparent_70%)]" />
       </div>
       {/* Quầng sáng nền, chuyển động rất chậm */}
       <div
@@ -274,7 +277,7 @@ export function Hero({ locale }: { locale: Locale }) {
           </h1>
 
           <p
-            className="animate-hero-rise mt-5 max-w-2xl text-lg leading-[1.55] text-pretty text-white/85"
+            className="animate-hero-rise mt-5 max-w-2xl text-lg leading-[1.6] text-pretty text-white/90 [text-shadow:0_1px_18px_rgba(3,5,12,0.65)]"
             style={{ animationDelay: "160ms" }}
           >
             {t("heroSubtitle")}

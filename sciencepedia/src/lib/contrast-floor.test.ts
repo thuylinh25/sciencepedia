@@ -257,7 +257,7 @@ test("nút destructive: chữ trên --destructive-surface đạt AA, trên --des
   }
 });
 
-test("muted-foreground: /85 đạt AA trên background và card, /80 trượt trên card", () => {
+test("muted-foreground: /85 đạt AA trên background và card, /70 trượt trên card", () => {
   const muted = oklchToLinear(tokenOklch(GLOBALS_CSS, "muted-foreground"));
   const background = oklchToLinear(tokenOklch(GLOBALS_CSS, "background"));
   const card = oklchToLinear(tokenOklch(GLOBALS_CSS, "card"));
@@ -274,9 +274,11 @@ test("muted-foreground: /85 đạt AA trên background và card, /80 trượt tr
       `muted nguyên trên ${name} dưới 4.5:1`,
     );
   }
+  // Token sáng lên 22/12/2026 (≈ #A8B5CA) nên /80 nay đạt AA; răng của
+  // sàn /85 chuyển xuống /70 — dưới mức đó chữ đọc vẫn trượt thật.
   assert.ok(
-    ratioLinear(blendAlphaSrgb(muted, card, 0.8), card) < 4.5,
-    "muted/80 trên card phải trượt — nếu không, sàn /85 mất răng",
+    ratioLinear(blendAlphaSrgb(muted, card, 0.7), card) < 4.5,
+    "muted/70 trên card phải trượt — nếu không, sàn /85 mất răng",
   );
 });
 
