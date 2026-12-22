@@ -79,12 +79,12 @@
 
   --radius: 0.875rem;
 
-  --background: oklch(0.165 0.032 262);
+  --background: oklch(0.155 0.032 262); /* ≈ #0B1020 brief 22/12 */
   --foreground: oklch(0.96 0.008 250);
 
-  --card: oklch(0.225 0.033 262);
+  --card: oklch(0.215 0.035 262); /* ≈ #151D32 */
   --card-foreground: var(--foreground);
-  --popover: oklch(0.225 0.033 262);
+  --popover: oklch(0.25 0.038 262); /* ≈ #202C46 elevated */
   --popover-foreground: var(--foreground);
 
   /* Vàng thương hiệu — vai trò NỀN. L≈0.86 nên chữ đặt trên nó phải tối. */
@@ -97,7 +97,7 @@
   --secondary-foreground: oklch(0.95 0.008 250);
 
   --muted: oklch(0.24 0.028 265);
-  --muted-foreground: oklch(0.68 0.02 258);
+  --muted-foreground: oklch(0.74 0.025 258); /* ≈ #A8B5CA, tương phản cao hơn */
 
   /* Xanh — họ #60A5FA */
   --accent: oklch(0.71 0.14 255);

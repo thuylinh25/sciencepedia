@@ -37,7 +37,7 @@ export function Logo({
 
           `rounded-[30%]` thay `rounded-lg`: icon ứng dụng dùng dạng squircle
           bo sâu, `rounded-lg` cho ra một ô vuông bo nhẹ trông khác hẳn. */}
-      <span className="relative grid size-9 place-items-center rounded-[30%] bg-primary">
+      <span className="relative grid size-10 place-items-center rounded-[30%] bg-primary">
         {/* Glyph chiếm 7/9 ô thay vì 5/9.
 
             Ở cỡ 5 thì vành đai rộng chừng 46% bề ngang ô vàng, tức hình hành
@@ -51,7 +51,7 @@ export function Logo({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className="size-7 text-primary-foreground"
+          className="size-8 text-primary-foreground"
           aria-hidden="true"
         >
           <circle cx="12" cy="12" r="3.2" fill="currentColor" />
@@ -73,7 +73,7 @@ export function Logo({
       <span data-wordmark className="flex min-w-0 flex-col leading-none">
         <span
           className={cn(
-            "truncate font-display text-base font-bold tracking-tight sm:text-lg",
+            "truncate font-display text-base font-bold tracking-tight sm:text-xl",
             tone === "onDark" && "text-white",
           )}
         >

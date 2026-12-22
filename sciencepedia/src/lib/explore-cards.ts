@@ -97,6 +97,14 @@ export type ExploreCard = {
    */
   lightScrim?: boolean;
   /**
+   * Cắt khung vào vùng khoa học của ảnh chụp công cụ (22/12/2026): phóng
+   * ảnh trong khung thẻ và neo tâm vào chủ thể, đẩy UI chrome (thanh
+   * điều hướng, panel chữ) ra ngoài khung. Ảnh gốc trên R2 giữ nguyên —
+   * một công cụ một ảnh nhận diện — chỉ khung trang chủ cắt cận hơn.
+   */
+  imageScale?: number;
+  imageOrigin?: string;
+  /**
    * Số đếm RIÊNG của thẻ, truyền vào chỗ `{count}` của metaA/metaB.
    *
    * Khung render vốn truyền `SKY_MAP_DESTINATIONS` cho MỌI thẻ — vô hại khi
@@ -191,11 +199,13 @@ export const CARDS: ExploreCard[] = [
      */
     id: "skyMap",
     world: "cosmos",
-    span: 7,
+    span: 5,
     href: "/space-map",
     image: assetUrl("explore/sky-map-v2.jpg"),
     emoji: "⭐",
     accent: "#2dd4bf",
+    imageScale: 1.7,
+    imageOrigin: "50% 45%",
     /* Không còn là chủ lực của vũ trụ từ 2026-12-07: Hành trình thu
        phóng chuyển từ vi mô sang đứng đầu thế giới này và nhận cờ
        `feature` (xem thẻ `zoom`). Thẻ này giữ span 7 để hàng hai của
@@ -272,26 +282,32 @@ export const CARDS: ExploreCard[] = [
     image: assetUrl("explore/zoom-v2.jpg"),
     emoji: "🔍",
     accent: "#38bdf8",
+    imageScale: 1.7,
+    imageOrigin: "50% 50%",
   },
   {
     id: "solarSystem",
     world: "cosmos",
-    span: 5,
+    span: 6,
     href: "/solar-system",
     image: assetUrl("explore/solar-system-v2.jpg"),
     emoji: "☀️",
     accent: "#f59e0b",
+    imageScale: 1.6,
+    imageOrigin: "50% 55%",
   },
   {
     /* Công cụ thật từ 2026-12-07 (PR #254). Ảnh thẻ là ảnh chụp chính lưới
        bảng tuần hoàn của trang /periodic-table, không dùng ảnh bìa danh mục. */
     id: "periodicTable",
     world: "micro",
-    span: 6,
+    span: 5,
     href: "/periodic-table",
     image: assetUrl("explore/periodic-table.jpg"),
     emoji: "⚛️",
     accent: "#fb923c",
+    imageScale: 1.15,
+    imageOrigin: "50% 45%",
   },
   {
     /* Công cụ thật từ 2026-12-09 (PR #327): phòng lab kéo nguyên tố vào
@@ -310,6 +326,8 @@ export const CARDS: ExploreCard[] = [
     image: assetUrl("explore/reaction-lab.jpg"),
     emoji: "🧪",
     accent: "#4ade80",
+    imageScale: 1.9,
+    imageOrigin: "45% 45%",
     metaCount: REACTIONS.length,
   },
   {
@@ -331,6 +349,8 @@ export const CARDS: ExploreCard[] = [
     emoji: "🌀",
     icon: Shell,
     accent: "#22d3ee",
+    imageScale: 2.0,
+    imageOrigin: "22% 40%",
   },
   {
     /*
@@ -354,11 +374,13 @@ export const CARDS: ExploreCard[] = [
      */
     id: "nightSky",
     world: "cosmos",
-    span: 4,
+    span: 6,
     href: "/night-sky",
     image: assetUrl("explore/night-sky-v2.jpg"),
     emoji: "🔭",
     accent: "#f0abfc",
+    imageScale: 1.6,
+    imageOrigin: "35% 55%",
     metaCount: SKY_LOCATIONS.length,
   },
   {
@@ -382,6 +404,8 @@ export const CARDS: ExploreCard[] = [
     image: assetUrl("explore/earth-live-v2.jpg"),
     emoji: "🌍",
     accent: "#34d399",
+    imageScale: 2.2,
+    imageOrigin: "42% 48%",
   },
   {
     /* Công cụ thật từ 2026-12-07: cỗ máy thời gian khí hậu /earth-climate.
@@ -390,29 +414,35 @@ export const CARDS: ExploreCard[] = [
        thời gian), đúng quy tắc mọi thẻ công cụ thật: ảnh của chính nó. */
     id: "climate",
     world: "earth",
-    span: 6,
+    span: 12,
     href: "/earth-climate",
     image: assetUrl("explore/earth-climate.jpg"),
     emoji: "🌡️",
     accent: "#60a5fa",
+    imageScale: 2.1,
+    imageOrigin: "18% 35%",
   },
   {
     id: "milkyWay",
     world: "cosmos",
-    span: 4,
+    span: 6,
     href: "/milky-way",
     image: assetUrl("explore/milky-way-v3.jpg"),
     emoji: "🌌",
     accent: "#818cf8",
+    imageScale: 1.5,
+    imageOrigin: "50% 45%",
   },
   {
     id: "universe",
     world: "cosmos",
-    span: 4,
+    span: 6,
     href: "/universe",
     image: assetUrl("explore/universe-v3.jpg"),
     emoji: "🌠",
     accent: "#c084fc",
+    imageScale: 1.4,
+    imageOrigin: "55% 50%",
   },
 ];
 

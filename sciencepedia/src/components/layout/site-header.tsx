@@ -237,7 +237,7 @@ export function SiteHeader({
 
           <nav
             className={cn(
-              "ml-6 items-center gap-7",
+              "ml-8 items-center gap-8",
               focused ? "hidden" : "hidden lg:flex",
             )}
           >
@@ -256,7 +256,7 @@ export function SiteHeader({
                     đang mở. Viên thuốc vàng nay ở `UserMenu`. */}
                 <DropdownMenuTrigger
                   className={cn(
-                    "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                    "link-underline flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                     navIdle,
                     (isActive("/categories") ||
                         isActive("/articles") ||
@@ -303,7 +303,7 @@ export function SiteHeader({
               <Link
                 href="/categories"
                 className={cn(
-                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   isActive("/categories") && navActive,
                 )}
@@ -320,7 +320,7 @@ export function SiteHeader({
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   isActive("/series") && navActive,
                 )}
@@ -356,7 +356,7 @@ export function SiteHeader({
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  "link-underline flex min-h-11 items-center gap-1 rounded-sm text-[0.9375rem] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
                   navIdle,
                   SITE_TOOLS.some((item) => isActive(item.href)) && navActive,
                 )}
