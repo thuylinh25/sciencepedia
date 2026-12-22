@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { stageDpr, useLowPower } from "@/lib/hooks/use-low-power";
@@ -9,9 +9,7 @@ import { AUTO_ROTATE_RAD_PER_SEC } from "@/lib/hooks/use-auto-rotate";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { pointsOrbitFitDistance } from "@/lib/camera-fit";
+import { useGltf } from "@/components/model-viewer/use-gltf";import { pointsOrbitFitDistance } from "@/lib/camera-fit";
 import { enhanceModelMaterials } from "@/components/model-viewer/material-enhance";
 import { particleCount } from "@/components/model-viewer/presentation";
 import {
@@ -33,9 +31,7 @@ function CardModel({
   initialRotationY?: number;
   onReady: () => void;
 }) {
-  const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.setMeshoptDecoder(MeshoptDecoder);
-  });
+  const gltf = useGltf(url);
   const { camera, controls } = useThree((s) => ({
     camera: s.camera,
     controls: s.controls as OrbitControlsImpl | null,

@@ -17,6 +17,10 @@ import {
   type SceneFrameloop,
 } from "@/lib/hooks/scene-frameloop";
 import { Button } from "@/components/ui/button";
+import {
+  getModelLoadState,
+  subscribeModelLoad,
+} from "@/lib/model-load-progress";
 
 export type { SceneFrameloop } from "@/lib/hooks/scene-frameloop";
 
@@ -200,6 +204,14 @@ export function useSceneFrameloop(base: SceneFrameloop = "always"): {
  */
 function useSceneLoadProgress(): { active: boolean; progress: number } {
   const [state, setState] = useState({ active: false, progress: 0 });
+  // Tiến độ BYTE thật của đường tải GLB dùng chung (use-gltf.ts) —
+  // ưu tiên hơn đếm tệp của drei: một GLB duy nhất đếm tệp đứng 0%
+  // tới khi xong (Linh 2026-12-22, Tế bào thực vật 3,39 MB).
+  const [byteState, setByteState] = useState(getModelLoadState);
+  useEffect(
+    () => subscribeModelLoad(() => setByteState(getModelLoadState())),
+    [],
+  );
   useEffect(() => {
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
@@ -227,7 +239,9 @@ function useSceneLoadProgress(): { active: boolean; progress: number } {
       unsubscribe?.();
     };
   }, []);
-  return state;
+  return byteState.active
+    ? { active: true, progress: byteState.progress }
+    : state;
 }
 
 /**

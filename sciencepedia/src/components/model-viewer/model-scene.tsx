@@ -9,7 +9,7 @@ import {
   AUTO_ROTATE_RAD_PER_SEC,
   AUTO_ROTATE_RESUME_DELAY_MS,
 } from "@/lib/hooks/use-auto-rotate";
-import { OrbitControls } from "@react-three/drei";
+import { Html, Line, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 
@@ -248,6 +248,64 @@ function CameraRig({
 }
 
 /**
+ * Nhãn minh họa trỏ thẳng vào bộ phận (Linh 2026-12-22, ATP
+ * synthase): mỗi phần chính một nhãn nhỏ đặt ngoài mô hình theo
+ * hướng từ tâm, đường chỉ mảnh chạm tâm hộp bao của phần. Vỏ
+ * membrane/cytoplasm không nhãn mặc định — hộp bao của chúng là cả
+ * mô hình, đường chỉ sẽ trỏ vào giữa không nói lên điều gì. Chọn
+ * một phần thì chỉ nhãn phần đó hiện. Tối đa 7 nhãn để không che
+ * mô hình; tên phần lấy từ registry (song ngữ ở trang).
+ */
+const LABEL_EXCLUDE = new Set(["membrane", "cytoplasm", "cell"]);
+
+function PartLabels({
+  bounds,
+  partLabels,
+  selected,
+}: {
+  bounds: PartBoundsMap;
+  partLabels: Record<string, string>;
+  selected: string | null;
+}) {
+  const all = bounds.__all;
+  if (!all) return null;
+  const ids = (selected ? [selected] : Object.keys(partLabels))
+    .filter((id) => bounds[id] && partLabels[id])
+    .filter((id) => selected || !LABEL_EXCLUDE.has(id))
+    .slice(0, 7);
+  return (
+    <group>
+      {ids.map((id) => {
+        const b = bounds[id]!;
+        const dir = b.center.clone().sub(all.center);
+        if (dir.lengthSq() < 0.01) dir.set(0, 1, 0);
+        dir.normalize();
+        const labelPos = b.center
+          .clone()
+          .add(dir.multiplyScalar(b.radius + 0.7))
+          .add(new THREE.Vector3(0, 0.35, 0));
+        return (
+          <group key={id}>
+            <Line
+              points={[b.center, labelPos]}
+              color="#ffffff"
+              transparent
+              opacity={0.55}
+              lineWidth={1}
+            />
+            <Html position={labelPos} center zIndexRange={[20, 0]}>
+              <span className="pointer-events-none rounded-full border border-white/25 bg-black/60 px-2 py-0.5 text-meta font-medium whitespace-nowrap text-white/90">
+                {partLabels[id]}
+              </span>
+            </Html>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+/**
  * Cảnh 3D dùng chung cho mọi trang mô hình tách phần (Tế bào động vật +
  * các loại tế bào): nền, ánh sáng, điều khiển và rig camera là một; chỉ
  * `framing` khác nhau theo trang.
@@ -267,6 +325,7 @@ export function ModelScene({
   partOpacity,
   selectablePartIds,
   presentation,
+  partLabels,
 }: {
   url: string;
   partIds: string[];
@@ -290,6 +349,9 @@ export function ModelScene({
    *  cường độ môi trường) — mọi trường tuỳ chọn, mặc định an toàn;
    *  xem `presentation.ts` để nhóm registry khai cho phân tử/vi sinh. */
   presentation?: ModelPresentation;
+  /** Tên hiển thị theo partId cho nhãn trỏ vào bộ phận; bỏ trống
+   * thì không nhãn (trang tự có chú thích riêng). */
+  partLabels?: Record<string, string>;
 }) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const lowPower = useLowPower();
@@ -339,6 +401,13 @@ export function ModelScene({
             />
           </GentleMotion>
         </Suspense>
+        {partLabels ? (
+          <PartLabels
+            bounds={bounds}
+            partLabels={partLabels}
+            selected={selected}
+          />
+        ) : null}
         <OrbitControls
           ref={controls}
           makeDefault

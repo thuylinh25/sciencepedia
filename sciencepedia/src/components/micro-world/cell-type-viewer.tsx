@@ -230,6 +230,9 @@ export function CellTypeViewer({
           selectablePartIds={
             isLymphocyte ? modeParts.map((p) => p.id) : undefined
           }
+          partLabels={Object.fromEntries(
+            modeParts.map((p) => [p.id, txt(p.name)]),
+          )}
         />
       )}
       mobileCanvasTopClass={isLymphocyte ? "top-[124px]" : undefined}

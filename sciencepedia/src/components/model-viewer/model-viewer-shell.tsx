@@ -154,11 +154,13 @@ export function ModelStageFrame({
       aria-label={title}
       className="bg-stage-deep text-white"
     >
-      {/* Vùng vẽ: chừa đáy cho peek + pill (mobile) và mép phải cho
-          panel (desktop) — xem chú thích đầu tệp. */}
+      {/* Vùng vẽ: chừa đáy cho peek + pill (mobile), đáy 5rem cho
+          pill kính + mép phải cho panel (desktop) để tâm mô hình nằm
+          giữa vùng trống thật, không thấp xuống dưới pill (Linh
+          2026-12-22: Tế bào thực vật hiển thị thấp quá). */}
       <div
         className={cn(
-          "absolute inset-x-0 bottom-[124px] lg:top-0 lg:bottom-0",
+          "absolute inset-x-0 bottom-[124px] lg:top-0 lg:bottom-20",
           mobileCanvasTopClass,
           panelOpen && !panelHidden && "lg:right-[396px]",
         )}

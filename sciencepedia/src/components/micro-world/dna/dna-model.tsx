@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useLoader, type ThreeEvent } from "@react-three/fiber";
+import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-
+import { useGltf } from "@/components/model-viewer/use-gltf";
 import {
   BACKBONE_COLOR,
   BASE_COLORS,
@@ -65,9 +63,7 @@ export function DnaModel({
   onPickMesh: (key: string) => void;
   onBounds: (bounds: PartBoundsMap) => void;
 }) {
-  const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.setMeshoptDecoder(MeshoptDecoder);
-  });
+  const gltf = useGltf(url);
   const tagged = useRef<TaggedMesh[]>([]);
 
   const scene = useMemo(() => {
