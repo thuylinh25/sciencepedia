@@ -4,26 +4,23 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Tiêu đề mục trang chủ phải bấm được khi mục có trang đích
- * (2026-12-18: "tiêu đề thế giới vi mô đang không bấm được").
- *
- * Ba tiêu đề thế giới trong lưới khám phá trỏ tới trải nghiệm chủ lực
- * của từng thế giới; `SectionHeading` có `href` thì chính tiêu đề là
- * liên kết, không chỉ dòng "Xem tất cả" bên cạnh.
+ * Bốn tiêu đề mục công cụ trang chủ là text thường, không hyperlink
+ * (Linh chốt 22/12/2026). `SectionHeading` có `href` thì tiêu đề vẫn
+ * là liên kết ở các mục khác.
  */
 
 const read = (rel: string) =>
   readFileSync(path.join(process.cwd(), rel), "utf8");
 
-test("bốn tiêu đề mục trang chủ đều có href đích", () => {
+test("bốn tiêu đề mục công cụ trang chủ là text thường", () => {
   const explore = read("src/components/home/interactive-explore.tsx");
-  assert.match(explore, /id: "cosmos", icon: "🌌", href: "\/solar-system"/);
-  assert.match(explore, /id: "earth", icon: "🌍", href: "\/earth-live"/);
-  assert.match(explore, /id: "body", icon: "🧬", href: "\/human-atlas"/);
-  assert.match(explore, /id: "chemistry", icon: "⚛️", href: "\/periodic-table"/);
-  // Tiêu đề render qua Link với vùng chạm tối thiểu 44px.
-  assert.match(explore, /href=\{world\.href\}/);
-  assert.match(explore, /min-h-11/);
+  assert.match(explore, /id: "cosmos", icon: "🌌"/);
+  assert.match(explore, /id: "earth", icon: "🌍"/);
+  assert.match(explore, /id: "body", icon: "🧬"/);
+  assert.match(explore, /id: "chemistry", icon: "⚛️"/);
+  assert.doesNotMatch(explore, /href=\{world\.href\}/);
+  // Thẻ công cụ vẫn bấm được.
+  assert.match(explore, /<CardLink/);
 });
 
 test("SectionHeading có href thì tiêu đề là liên kết", () => {
@@ -35,4 +32,11 @@ test("SectionHeading có href thì tiêu đề là liên kết", () => {
 test("trang chủ không hiển thị mục Duyệt theo lĩnh vực", () => {
   const home = read("src/app/[locale]/page.tsx");
   assert.doesNotMatch(home, /browseCategories/);
+});
+
+test("trang Tế bào & phân tử không hiển thị mục Hành trình khám phá", () => {
+  const hub = read("src/app/[locale]/micro-world/page.tsx");
+  assert.doesNotMatch(hub, /JourneysRail/);
+  assert.doesNotMatch(hub, /journeysTitle/);
+  assert.match(hub, /<HubBrowser/);
 });
