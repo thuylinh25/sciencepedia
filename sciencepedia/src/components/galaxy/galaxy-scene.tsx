@@ -53,23 +53,9 @@ import {
 /** EMA delta riêng của họ cảnh này — xem lib/three/smooth-delta. */
 const smoothDelta = createSmoothDelta();
 
-export type CameraView = "top" | "side" | "free";
-
-export type GalaxySettings = {
-  playing: boolean;
-  speed: number;
-  showLabels: boolean;
-  showSun: boolean;
-  showObjects: boolean;
-  view: CameraView;
-  /** Chuyến bay tự động qua các chặng trong TOUR_STOPS */
-  tour: boolean;
-  /**
-   * Chế độ khoa học: thêm mặt phẳng thiên hà, hai mặt biên độ dao động và
-   * các con số kèm hệ số phóng đại đang dùng.
-   */
-  scientific: boolean;
-};
+export type { CameraView, GalaxySettings } from "./galaxy-settings";
+import type { CameraView, GalaxySettings } from "./galaxy-settings";
+import { TOUR_ARC_LIFT, tourCameraPosition } from "./galaxy-tour";
 
 /**
  * Ba góc máy đặt sẵn. "free" không ép vị trí — người xem tự xoay, phóng to và
@@ -1157,8 +1143,13 @@ function TourRig({
   const index = useRef(0);
   const dwell = useRef(0);
   const running = useRef(false);
+  const legT = useRef(1);
+  const fromPos = useMemo(() => new THREE.Vector3(), []);
+  const fromTarget = useMemo(() => new THREE.Vector3(), []);
   const target = useMemo(() => new THREE.Vector3(), []);
   const desired = useMemo(() => new THREE.Vector3(), []);
+  const pos = useMemo(() => new THREE.Vector3(), []);
+  const look = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(({ camera }, delta) => {
     if (!active) {
@@ -1166,6 +1157,7 @@ function TourRig({
         running.current = false;
         index.current = 0;
         dwell.current = 0;
+        legT.current = 1;
       }
       return;
     }
@@ -1174,6 +1166,9 @@ function TourRig({
       running.current = true;
       index.current = 0;
       dwell.current = 0;
+      legT.current = 0;
+      fromPos.copy(camera.position);
+      fromTarget.copy(controls.current?.target ?? new THREE.Vector3());
       onStep(0);
     }
 
@@ -1181,20 +1176,22 @@ function TourRig({
     if (!stop) return;
 
     target.set(...stop.target);
-    // Đứng lùi khỏi điểm ngắm theo hướng ra ngoài đĩa, nâng lên một chút
-    const outward = target.clone();
-    if (outward.lengthSq() < 1e-6) outward.set(1, 0, 0);
-    outward.setY(0).normalize().multiplyScalar(stop.distance);
-    desired
-      .copy(target)
-      .add(outward)
-      .setY(target.y + stop.height);
+    desired.set(...tourCameraPosition(stop));
 
-    camera.position.lerp(desired, Math.min(1, delta * 0.9));
-    controls.current?.target.lerp(target, Math.min(1, delta * 1.4));
+    /* Bay theo cung nâng trên mặt phẳng đĩa (Linh 2026-12-22): nội suy
+     * thẳng giữa hai chặng cắt xuyên đĩa sao và lao sát chủ thể; cung
+     * sin nâng đường bay lên, ease hai đầu cho chuyển cảnh mượt. */
+    legT.current = Math.min(1, legT.current + delta / 2.6);
+    const t = legT.current;
+    const ease = t * t * (3 - 2 * t);
+    pos.lerpVectors(fromPos, desired, ease);
+    pos.y += Math.sin(Math.PI * t) * TOUR_ARC_LIFT;
+    camera.position.copy(pos);
+    look.lerpVectors(fromTarget, target, ease);
+    controls.current?.target.copy(look);
     controls.current?.update();
 
-    if (camera.position.distanceTo(desired) < 0.35) {
+    if (t >= 1) {
       dwell.current += delta;
       if (dwell.current > 3.2) {
         dwell.current = 0;
@@ -1203,6 +1200,9 @@ function TourRig({
           running.current = false;
           onEnd();
         } else {
+          legT.current = 0;
+          fromPos.copy(camera.position);
+          fromTarget.copy(target);
           onStep(index.current);
         }
       }

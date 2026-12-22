@@ -436,11 +436,11 @@ export const TOUR_STOPS: TourStop[] = [
     nameEn: "The Solar System",
     target: [
       Math.cos(SUN_ANGLE) * SUN_RADIUS_UNITS,
-      0,
+      sunOrbitHeight(SUN_ANGLE),
       Math.sin(SUN_ANGLE) * SUN_RADIUS_UNITS,
     ],
-    distance: 1.6,
-    height: 0.5,
+    distance: 5.5,
+    height: 4.2,
     caption:
       "Chúng ta bắt đầu từ đây — một ngôi sao trong hàng trăm tỉ ngôi sao, cách tâm 26.670 năm ánh sáng.",
     captionEn:
@@ -452,11 +452,11 @@ export const TOUR_STOPS: TourStop[] = [
     nameEn: "The Orion Arm",
     target: [
       Math.cos(SUN_ANGLE) * SUN_RADIUS_UNITS,
-      0,
+      sunOrbitHeight(SUN_ANGLE),
       Math.sin(SUN_ANGLE) * SUN_RADIUS_UNITS,
     ],
-    distance: 5,
-    height: 2,
+    distance: 7,
+    height: 6,
     caption:
       "Mặt Trời nằm ở rìa trong nhánh Orion — một nhánh phụ, không phải nhánh chính.",
     captionEn:
@@ -472,7 +472,7 @@ export const TOUR_STOPS: TourStop[] = [
       Math.sin(Math.PI * 1.75) * 6.2,
     ],
     distance: 6,
-    height: 2.5,
+    height: 5,
     caption:
       "Nhìn về phía tâm, hướng nhìn của chúng ta xuyên qua nhánh Sagittarius.",
     captionEn:
@@ -483,8 +483,8 @@ export const TOUR_STOPS: TourStop[] = [
     name: "Phần phình trung tâm",
     nameEn: "The central bulge",
     target: [0, 0, 0],
-    distance: 6,
-    height: 1.6,
+    distance: 9,
+    height: 6,
     caption:
       "Khối sao già hình thanh dẹt ở giữa, dày đặc tới mức từ đây không nhìn xuyên qua được.",
     captionEn:
@@ -495,8 +495,8 @@ export const TOUR_STOPS: TourStop[] = [
     name: "Sagittarius A*",
     nameEn: "Sagittarius A*",
     target: [0, 0, 0],
-    distance: 1.9,
-    height: 0.35,
+    distance: 4.5,
+    height: 3,
     caption:
       "Hố đen siêu khối lượng nặng 4,3 triệu lần Mặt Trời. Ảnh chụp đầu tiên của nó công bố năm 2022.",
     captionEn:
