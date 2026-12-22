@@ -1397,25 +1397,16 @@
 }
 
 /**
- * Trái Đất EPIC: trôi nhẹ và quầng sáng thở.
+ * Trái Đất EPIC: chỉ quầng sáng thở, đĩa đứng yên.
  *
- * Cả hai đều rất nhỏ — dịch 8px và đổi độ mờ 0,2 — và chu kỳ lệch nhau (11 s
- * với 7 s) để hai chuyển động không bao giờ khớp nhịp thành một hiệu ứng đập
- * đều đặn, thứ kéo mắt khỏi chính tấm ảnh.
+ * Trước đây đĩa còn trôi nhẹ 8px theo chu kỳ 11 s (epic-float); Linh báo
+ * 2026-12-22 đĩa trông như đang di chuyển xuống khi phát chuỗi khung, nên
+ * chuyển động dịch chuyển đã gỡ hẳn — tâm đĩa cố định trong khung, chuyển
+ * khung chỉ hoà mờ. Quầng sáng đổi độ mờ 0,2 theo chu kỳ 7 s thì giữ lại
+ * vì nó không mang đĩa theo.
  *
- * Chỉ chạy dưới `motion-safe`: người đã bật giảm chuyển động trong hệ điều
- * hành thì thấy một quả cầu đứng yên, và không mất gì cả.
+ * Chỉ chạy dưới `motion-safe`.
  */
-@keyframes epic-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
 @keyframes epic-glow {
   0%,
   100% {

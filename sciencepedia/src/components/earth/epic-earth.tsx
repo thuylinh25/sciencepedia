@@ -438,7 +438,11 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
               className="absolute inset-[-12%] rounded-full bg-[radial-gradient(circle,rgba(56,160,255,0.28),transparent_62%)] motion-safe:animate-[epic-glow_7s_ease-in-out_infinite]"
             />
 
-            <div className="relative size-full overflow-hidden rounded-full shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 motion-safe:animate-[epic-float_11s_ease-in-out_infinite]">
+            {/* Tâm đĩa cố định (Linh báo 2026-12-22 đĩa trôi xuống): không
+                animation dịch chuyển trên khung đĩa; chuyển khung chỉ hoà
+                mờ độ mờ, vị trí/kích thước không đổi. Quầng sáng phía sau
+                vẫn thở được vì nó không mang đĩa theo. */}
+            <div className="relative size-full overflow-hidden rounded-full shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
               {status === "ready" &&
                 frames.map((frame, i) =>
                   !loaded.has(i) ? null : (
