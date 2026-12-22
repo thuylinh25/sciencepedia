@@ -168,6 +168,49 @@
     "solarSubtitle": "A Solar System model with true orbital ratios — rotate and zoom right in your browser.",
     "solarCta": "Open the 3D model",
     "heroSearchCta": "Explore",
+    "carousel": {
+      "label": "Six domains of science",
+      "prev": "Previous domain",
+      "next": "Next domain",
+      "panels": [
+        {
+          "chip": "SPACE & UNIVERSE",
+          "title": "Explore the whole universe of science",
+          "desc": "Uncover the universe's remarkable laws, from the Solar System to distant galaxies.",
+          "cta": "Start exploring"
+        },
+        {
+          "chip": "BIOLOGY",
+          "title": "A living microscopic world",
+          "desc": "Step into the world of the cell — the basic unit of all life.",
+          "cta": "Explore the cell"
+        },
+        {
+          "chip": "CHEMISTRY",
+          "title": "Reaction laboratory",
+          "desc": "Discover how atoms bond to form the countless substances around us.",
+          "cta": "Try a reaction"
+        },
+        {
+          "chip": "COSMOLOGY",
+          "title": "Journey across the scales",
+          "desc": "From the microscopic world to the vast structure of the universe, explore every scale.",
+          "cta": "Start the journey"
+        },
+        {
+          "chip": "PHYSICS",
+          "title": "Electrons and atomic structure",
+          "desc": "Learn how electrons arrange within atoms and shape the properties of the elements.",
+          "cta": "View electron configurations"
+        },
+        {
+          "chip": "EARTH SCIENCE",
+          "title": "Our planet, live",
+          "desc": "Follow Earth in real time, from clouds and storms to changes in the global environment.",
+          "cta": "View Earth"
+        }
+      ]
+    },
     "seeAllArticles": "See all articles",
     "seriesTitle": "Read in order",
     "seriesSubtitle": "Four featured series, each read in order from foundations to depth.",
