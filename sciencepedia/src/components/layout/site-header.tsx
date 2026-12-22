@@ -15,7 +15,6 @@ import {
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import {
-  MODELS_VIEW_HREF,
   SITE_TOOLS,
   SITE_TOOLS_BY_FIELD,
 } from "@/lib/site-tools";
@@ -386,21 +385,6 @@ export function SiteHeader({
                     ))}
                   </DropdownMenuGroup>
                 ))}
-                {/* Dưới đường kẻ ngăn là hai chế độ xem của mục lục
-                    `/tools`: "Tất cả công cụ" là chế độ mặc định theo
-                    lĩnh vực (đích chính thức của tab Công cụ mobile —
-                    trước đây header desktop không có cửa nào tới nó,
-                    IA-01), còn "Thư viện mô hình 3D" là chế độ xem
-                    `?view=models` (nơi trang `/models` cũ đã gộp vào ở
-                    P1-2) — thẻ ảnh mọi công cụ + mục lục mô hình vi mô.
-                    Hai nhãn riêng để không tưởng là hai tập khác nhau. */}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild className="min-h-11">
-                  <Link href="/tools" aria-current={ariaCurrent("/tools")}>{t("allTools")}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild className="min-h-11">
-                  <Link href={MODELS_VIEW_HREF}>{t("modelsLibrary")}</Link>
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -690,18 +674,9 @@ export function SiteHeader({
                     </Link>
 
                     <div className="flex items-center gap-1">
-                      <Link
-                        href="/tools"
-                        aria-current={ariaCurrent("/tools")}
-                        onClick={() => setMobileOpen(false)}
-                        className={cn(
-                          "flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-muted",
-                          isActive("/tools") &&
-                            "bg-muted text-primary-strong",
-                        )}
-                      >
-                        {t("allTools")}
-                      </Link>
+                      <span className="flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium">
+                        {t("models")}
+                      </span>
                       <button
                         type="button"
                         aria-expanded={!!openGroups.tools}
@@ -721,15 +696,6 @@ export function SiteHeader({
                     </div>
                     {openGroups.tools && (
                       <div id="drawer-tools" className="flex flex-col gap-1">
-                        <Link
-                          href={MODELS_VIEW_HREF}
-                          onClick={() => setMobileOpen(false)}
-                          className="ml-3 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        >
-                          {t("modelsLibrary")}
-                        </Link>
-                        {/* Cùng bốn nhóm lĩnh vực như dropdown desktop
-                            và trang /tools. */}
                         {SITE_TOOLS_BY_FIELD.map((group) => (
                           <div
                             key={group.field}
