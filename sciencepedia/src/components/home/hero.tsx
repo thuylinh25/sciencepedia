@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Atom, Dna, FlaskConical, Globe2, Sparkles, Telescope } from "lucide-react";
+import { Atom, Cpu, Dna, FlaskConical, Globe2, Sparkles, Telescope } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 import type { Locale } from "@/i18n/routing";
@@ -310,6 +310,7 @@ export function Hero({ locale }: { locale: Locale }) {
               { key: "cosmos", href: "/categories/vu-tru", Icon: Telescope },
               { key: "physics", href: "/categories/vat-ly", Icon: Atom },
               { key: "earth", href: "/categories/trai-dat-va-khi-hau", Icon: Globe2 },
+              { key: "technology", href: "/categories/cong-nghe-va-ky-thuat", Icon: Cpu },
             ].map(({ key, href, Icon }) => (
               <Link key={key} href={href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.07] px-3.5 text-sm font-semibold text-white backdrop-blur-glass-sm transition-colors hover:border-primary/70 hover:bg-white/[0.13] focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
                 <Icon aria-hidden className="size-4 text-primary" />
