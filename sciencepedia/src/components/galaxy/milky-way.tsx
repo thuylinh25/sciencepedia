@@ -369,7 +369,7 @@ export function MilkyWay() {
             cảnh không ló sau chữ. Bảng số liệu nhường chỗ khi bay. */}
           {settings.tour && TOUR_STOPS[tourStep] && (
             <div
-              className="absolute inset-x-3 bottom-16 max-h-[32dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
+              className="absolute inset-x-3 top-[64px] max-h-[28dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3 backdrop-blur-glass-xl sm:inset-x-auto sm:top-auto sm:bottom-28 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] sm:p-3.5 lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2"
             >
               <p className="text-meta text-white/70">
                 {t("tourProgress", {
@@ -382,7 +382,7 @@ export function MilkyWay() {
                   ? TOUR_STOPS[tourStep].nameEn
                   : TOUR_STOPS[tourStep].name}
               </h2>
-              <p className="mt-1 text-sm leading-snug text-white/75">
+              <p className="mt-1 line-clamp-3 text-[12px] leading-[16px] text-white/75 sm:line-clamp-none sm:text-sm sm:leading-snug">
                 {locale === "en"
                   ? TOUR_STOPS[tourStep].captionEn
                   : TOUR_STOPS[tourStep].caption}

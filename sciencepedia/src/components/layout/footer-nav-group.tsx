@@ -47,17 +47,17 @@ export function FooterNavGroup({
     // landmark điều hướng trùng tên với chính <h2> bên trong khiến
     // trình đọc màn hình liệt kê mỗi nhóm hai lần. Tiêu đề <h2> đã là
     // mốc điều hướng đủ cho footer; landmark <footer> bao ngoài.
-    <div className={cn("lg:col-span-2", className)}>
-      <h2 className="text-sm font-semibold text-foreground/80">
+    <div className={cn("min-w-0 lg:col-span-2", className)}>
+      <h2 className="text-[14px] leading-[20px] font-semibold text-foreground/80">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="flex min-h-11 w-full items-center gap-2 lg:hidden"
+          className="flex min-h-[44px] w-full min-w-0 items-center gap-2 lg:hidden"
         >
           {icon}
-          <span>{title}</span>
+          <span className="min-w-0 break-words">{title}</span>
           <ChevronDown
             aria-hidden
             className={cn(
@@ -68,7 +68,7 @@ export function FooterNavGroup({
         </button>
         <span className="hidden items-center gap-2 lg:flex">
           {icon}
-          <span>{title}</span>
+          <span className="min-w-0 break-words">{title}</span>
         </span>
       </h2>
       <div id={panelId} className={cn(!open && "max-lg:hidden")}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
+
 import { BookOpen, Compass, Home, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -57,6 +59,55 @@ import { cn } from "@/lib/utils";
  *   footer rút đi ở `FooterSlot`) cả hai đều không render: những trang
  *   ấy là khung một việc duy nhất, tự có footer pháp lý riêng.
  */
+
+/**
+ * Nhãn tab tự co vừa ô (Linh chụp Facebook 20:49 22/12/2026): chữ
+ * 11px CỐ ĐỊNH vẫn bị trình duyệt trong Facebook thổi phồng theo
+ * phóng chữ hệ thống (WebView nhân cỡ chữ bất kể px/rem), năm nhãn
+ * dính vào nhau và tràn mép. Đo bề rộng thật của nhãn sau khi vẽ,
+ * rộng hơn ô thì thu nhỏ bằng transform đúng tỉ lệ thiếu — máy
+ * thường tỉ lệ 1 (không đổi hình), máy phóng chữ lớn nhãn vẫn trọn
+ * chữ, không dính, không tràn, không ellipsis cắt cụt.
+ */
+function FitTabLabel({ label }: { label: string }) {
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    const text = textRef.current;
+    if (!wrap || !text) return;
+    const measure = () => {
+      const available = wrap.clientWidth - 4;
+      const width = text.offsetWidth;
+      if (available > 0 && width > 0) {
+        setScale(Math.min(1, available / width));
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(wrap);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => observer.disconnect();
+  }, [label]);
+
+  return (
+    <span
+      ref={wrapRef}
+      className="flex h-[14px] w-full items-center justify-center overflow-hidden"
+    >
+      <span
+        ref={textRef}
+        className="inline-block whitespace-nowrap"
+        style={{ transform: `scale(${scale})` }}
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
 export function BottomTabBar() {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -135,7 +186,7 @@ export function BottomTabBar() {
         )}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="flex">
+        <div className="grid grid-cols-5">
           {tabs.map((tab) => (
             <Link
               key={tab.id}
@@ -151,14 +202,14 @@ export function BottomTabBar() {
                    nhất "Hành trình" ~58px vừa ô 78px ở 390px nên
                    bỏ hẳn ellipsis. Vùng chạm 52px cao × ~78px rộng,
                    trên sàn 44px. */
-                "flex min-h-[52px] min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-[3px] px-0.5 py-[6px] text-chrome leading-none transition-colors",
+                "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-[3px] overflow-hidden px-[2px] py-[6px] text-[11px] leading-[14px] transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <tab.icon className="size-[22px] shrink-0" aria-hidden />
-              <span className="whitespace-nowrap">{tab.label}</span>
+              <tab.icon className="size-[20px] shrink-0" aria-hidden />
+              <FitTabLabel label={tab.label} />
             </Link>
           ))}
         </div>

@@ -148,3 +148,19 @@ test("mobile 390×724: góc compact đĩa đầy khung hơn góc desktop", () =>
   const ext = rimExtents(GALAXY_COMPACT_DIRECTION, after.distance, 390 / 724);
   assert.ok(ext.minX >= -1 && ext.maxX <= 1, "vành đĩa không bị cắt ngang");
 });
+
+test("mobile: đĩa căn giữa dọc vùng trống, không dồn lên cao (Linh 21:12 22/12/2026)", () => {
+  const overlay = galaxyOverlayBottomPx(390);
+  const framing = fitGalaxyFraming({
+    direction: GALAXY_COMPACT_DIRECTION,
+    stageWidthPx: 390,
+    stageHeightPx: 724,
+    overlayBottomPx: overlay,
+    margin: 0.015,
+  });
+  const ext = rimExtents(GALAXY_COMPACT_DIRECTION, framing.distance, 390 / 724);
+  const centre = (ext.minY + ext.maxY) / 2 + framing.shiftNdc;
+  const usableCentre = (0.985 + (-1 + 2 * (overlay / 724) + 0.015)) / 2;
+  assert.ok(Math.abs(centre - usableCentre) < 0.02, `centre=${centre}`);
+  assert.ok((ext.maxY - ext.minY) / 2 > 0.5, "đĩa lấp hơn nửa chiều cao khung");
+});

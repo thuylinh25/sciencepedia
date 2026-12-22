@@ -50,7 +50,16 @@ export async function ArticleCard({
           className,
         )}
       >
-        <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+        <div
+          className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted"
+          style={
+            article.coverImage
+              ? undefined
+              : {
+                  background: `linear-gradient(135deg, ${article.category.color}33, ${article.category.color}0d)`,
+                }
+          }
+        >
           {article.coverImage && (
             <CoverImage
               src={article.coverImage}

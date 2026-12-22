@@ -28,6 +28,7 @@ import {
   PillButton,
   PillDivider,
   RestoreUiButton,
+  useCompactDefaultHidden,
   useImmersiveChrome,
   useStageFullscreen,
 } from "@/components/immersive/immersive-chrome";
@@ -78,7 +79,7 @@ export type ModelPeek = {
  * peek (tên phần đang chọn + một dòng tóm tắt) kéo/chạm để mở.
  *
  * Vùng vẽ chừa chỗ cho panel desktop (mép phải lùi 396px khi panel mở)
- * và cho peek + pill trên mobile (đáy lùi 10rem) để tâm mô hình không
+ * và cho pill trên mobile (đáy lùi 72px, panel thu gọn mặc định) để tâm mô hình không
  * bao giờ nằm dưới chrome; khớp khung camera theo tỉ lệ thật
  * (`camera-fit.ts`, PR #298) vì thế vẫn đúng ở hình học sân khấu mới.
  * Ghi chú trình bày + ghi công (`footerNote`) nằm cuối panel dưới
@@ -95,7 +96,7 @@ export function ModelStageFrame({
   panel,
   footerNote,
   titleExtra,
-  mobileCanvasTopClass = "top-[72px]",
+  mobileCanvasTopClass = "top-[64px]",
   stageOverlay,
   panelHidden = false,
   children,
@@ -130,6 +131,11 @@ export function ModelStageFrame({
 }) {
   const t = useTranslations("common");
   const chrome = useImmersiveChrome();
+  /* Mobile mặc định chỉ icon mắt (Linh 20:56 22/12/2026): mở trang
+     mô hình là thấy mô hình đầy khung, bấm mắt mới ra khung điều
+     hướng/panel, bấm mắt gạch trong pill để ẩn lại. Desktop hiện
+     sẵn như cũ. */
+  useCompactDefaultHidden(chrome);
   const { frameRef, isFullscreen, toggleFullscreen } =
     useStageFullscreen<HTMLElement>();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -160,8 +166,9 @@ export function ModelStageFrame({
           2026-12-22: Tế bào thực vật hiển thị thấp quá). */}
       <div
         className={cn(
-          "absolute inset-x-0 bottom-[124px] lg:top-0 lg:bottom-20",
+          "absolute inset-x-0 bottom-[72px] lg:top-0 lg:bottom-20",
           mobileCanvasTopClass,
+          chrome.hidden && "max-lg:top-0 max-lg:bottom-0",
           panelOpen && !panelHidden && "lg:right-[396px]",
         )}
       >
@@ -182,7 +189,7 @@ export function ModelStageFrame({
       {/* Chip tiêu đề góc trên-trái: đường về hub + tên mô hình + chip
           thang kích thước. H1 thật là sr-only ở trang. */}
       <div data-chrome className="absolute top-3 left-3 z-30 sm:top-4 sm:left-4">
-        <div className="flex w-fit max-w-[calc(100vw-24px)] flex-wrap items-center gap-x-3 rounded-2xl border border-white/10 bg-stage-panel/55 px-3 py-1 backdrop-blur-glass-md sm:px-4 lg:block lg:py-2.5">
+        <div className="flex min-h-[44px] w-fit max-w-[calc(100vw-24px)] flex-nowrap items-center gap-x-2.5 rounded-2xl border border-white/10 bg-stage-panel/55 px-2.5 py-1 backdrop-blur-glass-md sm:px-4 lg:block lg:min-h-0 lg:py-2.5">
           <Link
             href={backHref}
             className="max-lg:min-h-[44px] inline-flex min-h-6 items-center gap-1 text-chrome-label font-medium text-white/70 transition-colors hover:text-white lg:text-xs"
@@ -190,12 +197,12 @@ export function ModelStageFrame({
             <ArrowLeft className="size-3.5" aria-hidden />
             {backLabel}
           </Link>
-          <p className="flex flex-wrap items-center gap-2 lg:mt-0.5">
-            <span className="font-display text-sm font-bold text-white sm:text-xl">
+          <p className="flex min-w-0 flex-nowrap items-center gap-2 lg:mt-0.5">
+            <span className="truncate font-display text-[14px] leading-[18px] font-bold whitespace-nowrap text-white sm:text-xl">
               {title}
             </span>
             {scaleLabel ? (
-              <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-meta font-medium text-white/85">
+              <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] leading-[14px] font-medium whitespace-nowrap text-white/85">
                 {scaleLabel}
               </span>
             ) : null}
@@ -210,7 +217,7 @@ export function ModelStageFrame({
       {stageOverlay ? (
         <div
           data-chrome
-          className="pointer-events-none absolute bottom-[132px] left-3 z-20 sm:left-4 lg:bottom-20"
+          className="pointer-events-none absolute bottom-[80px] left-3 z-20 sm:left-4 lg:bottom-20"
         >
           {stageOverlay}
         </div>
@@ -222,7 +229,7 @@ export function ModelStageFrame({
           mờ đi nhưng SourceNote ở lại — vùng trống của lớp bọc không
           được chặn chạm lên cảnh. Con của nó tự bật lại. */}
       {!panelHidden && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-[76px] z-30 flex max-h-[min(58dvh,272px)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
+        <div className="pointer-events-none absolute inset-x-3 bottom-[72px] z-30 flex max-h-[min(48dvh,272px)] flex-col lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[364px]">
           <button
             data-chrome
             type="button"
@@ -245,12 +252,16 @@ export function ModelStageFrame({
               }
             }}
             className={cn(
-              "pointer-events-auto flex min-h-[44px] w-full shrink-0 touch-none items-center gap-2 border border-white/15 bg-stage-bar/85 px-3.5 py-2 text-left shadow-floating backdrop-blur-glass-xl lg:hidden",
-              sheetOpen ? "rounded-t-2xl border-b-0" : "rounded-2xl",
+              /* Mobile (Linh 20:51 22/12/2026): panel thu gọn mặc
+                 định — không còn thanh peek thường trực che mô hình;
+                 mở panel bằng nút panel trong pill điều khiển một
+                 hàng ở đáy. Thanh này chỉ là đầu sheet khi đang mở. */
+              "pointer-events-auto min-h-[44px] w-full shrink-0 touch-none items-center gap-2 rounded-t-2xl border border-b-0 border-white/15 bg-stage-bar/85 px-3.5 py-2 text-left shadow-floating backdrop-blur-glass-xl lg:hidden",
+              sheetOpen ? "flex" : "hidden",
             )}
           >
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">
+              <span className="block truncate text-[13px] leading-[16px] font-semibold">
                 {peek.title}
               </span>
               {peek.summary ? (
@@ -285,7 +296,7 @@ export function ModelStageFrame({
             <SourceNote
               variant="panel"
               className={cn(
-                "pointer-events-auto mt-2 shrink-0",
+                "pointer-events-auto mt-2 shrink-0 px-3 py-2 text-[11px] leading-[15px] max-lg:line-clamp-2",
                 sheetOpen ? "block" : "hidden",
                 panelOpen ? "lg:block" : "lg:hidden",
               )}
@@ -311,6 +322,7 @@ export function ModelStageFrame({
             <span className="hidden sm:inline">{t("modelPanel")}</span>
           </PillButton>
           <PillButton
+            className="hidden sm:inline-flex"
             onClick={toggleFullscreen}
             aria-label={t(isFullscreen ? "exitFullscreen" : "fullscreen")}
             title={t(isFullscreen ? "exitFullscreen" : "fullscreen")}

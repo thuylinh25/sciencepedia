@@ -126,8 +126,11 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
      theo yêu cầu dễ đọc, và vẫn trên sàn tương phản trên nền tối (xem
      `contrast-floor.test.ts`). Dấu hiệu hover là đổi màu sang vàng
      `primary-strong`, không gạch chân. */
+  /* Cỡ px cố định + min-w-0/break-words (Linh 22/12/2026): trình
+     duyệt trong Facebook thổi phồng cả rem lẫn px theo phóng chữ hệ
+     thống, hàng link footer phình và chữ dài dính/tràn mép. */
   const linkClass =
-    "flex min-h-11 items-center gap-2.5 text-sm text-foreground/75 transition-colors hover:text-primary-strong";
+    "flex min-h-[44px] min-w-0 items-center gap-2.5 text-[14px] leading-[20px] break-words text-foreground/75 transition-colors hover:text-primary-strong";
 
   const headingIconClass = "size-4 shrink-0 text-primary-strong/70";
 
@@ -136,7 +139,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
       <div className="container-page py-10">
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:gap-y-12">
           {/* -------------------------------------------- Thương hiệu + CTA */}
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
             {/* `w-fit` là bắt buộc với `scale-110`: thiếu nó, transform kéo
                 mép phải của hộp vẽ tràn ngang (đã đo 15px trên khung 390px
                 ở bản trước). Logo còn dùng ở header/drawer với cỡ gốc, nên
@@ -145,7 +148,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               <Logo />
             </div>
 
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-5 max-w-md text-[14px] leading-[22px] break-words text-muted-foreground">
               {t("aboutText")}
             </p>
 
@@ -153,7 +156,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 đầy đủ để đọc/chép được, không viên thuốc, không nền. */}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/75 transition-colors hover:text-primary-strong"
+              className="mt-4 inline-flex min-h-[44px] max-w-full items-center gap-2 text-[14px] leading-[20px] font-medium [overflow-wrap:anywhere] text-foreground/75 transition-colors hover:text-primary-strong"
             >
               <Mail
                 className="size-4 shrink-0 text-primary-strong/70"
@@ -172,7 +175,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               {explore.map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className={linkClass}>
-                    <span>{item.label}</span>
+                    <span className="min-w-0 break-words">{item.label}</span>
                   </Link>
                 </li>
               ))}
@@ -189,7 +192,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               {featuredSeries.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
-                    <span>{item.label}</span>
+                    <span className="min-w-0 break-words">{item.label}</span>
                   </Link>
                 </li>
               ))}
@@ -216,7 +219,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               {tools.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2.5 break-words">
                       <item.icon
                         className="size-4 shrink-0 text-primary-strong/70"
                         aria-hidden
@@ -248,7 +251,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 {fields.map((item) => (
                   <li key={item.href}>
                     <Link href={item.href} className={linkClass}>
-                      <span>{item.label}</span>
+                      <span className="min-w-0 break-words">{item.label}</span>
                     </Link>
                   </li>
                 ))}
@@ -270,7 +273,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                   rel="noreferrer noopener"
                   className={linkClass}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex min-w-0 items-center gap-2.5 break-words">
                     <Facebook
                       className="size-4 shrink-0 text-primary-strong/70"
                       aria-hidden
@@ -286,7 +289,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                   rel="noreferrer noopener"
                   className={linkClass}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex min-w-0 items-center gap-2.5 break-words">
                     <Youtube
                       className="size-4 shrink-0 text-primary-strong/70"
                       aria-hidden
@@ -298,7 +301,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               {community.map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className={linkClass}>
-                    <span>{item.label}</span>
+                    <span className="min-w-0 break-words">{item.label}</span>
                   </Link>
                 </li>
               ))}
@@ -306,7 +309,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           </FooterNavGroup>
         </div>
 
-        <div className="mt-8 border-t pt-5 text-xs leading-relaxed text-muted-foreground">
+        <div className="mt-8 border-t pt-5 text-[12px] leading-[18px] break-words text-muted-foreground">
           <p>{t("copyright", { year })}</p>
         </div>
       </div>

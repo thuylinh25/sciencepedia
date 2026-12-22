@@ -50,16 +50,22 @@ test("chip tiêu đề, pill kính, ẩn giao diện H/Esc qua immersive-chrome"
   }
 });
 
-test("panel lớp phủ: cột phải 364px desktop, sheet peek mobile kéo/chạm mở", () => {
+test("panel lớp phủ: cột phải 364px desktop, sheet mobile thu gọn mặc định", () => {
   assert.ok(shell.includes("lg:w-[364px]"), "panel desktop phải rộng 364px");
   assert.ok(shell.includes("lg:right-[396px]"), "vùng vẽ phải chừa panel");
-  // bottom-[124px]: peek một dòng (đáy 76 + cao 44) + pill; đỉnh
-  // vùng vẽ chừa chip tiêu đề (top-[72px]) để chữ không đè mô hình
-  // (Linh 21/12/2026, ảnh thật Facebook). Px cố định, không rem:
-  // phóng chữ hệ thống làm rem phình, mô hình nhỏ lại (22/12/2026).
-  assert.ok(shell.includes("bottom-[124px]"), "vùng vẽ mobile phải chừa peek+pill");
-  assert.ok(shell.includes('mobileCanvasTopClass = "top-[72px]"'), "vùng vẽ mobile phải chừa chip tiêu đề");
-  assert.ok(dna.includes('mobileCanvasTopClass="top-[120px]"'), "DNA chừa thêm hàng chip chế độ");
+  // Mobile (Linh 20:51 22/12/2026): panel thu gọn mặc định, không
+  // thanh peek thường trực — vùng vẽ chỉ chừa pill một hàng ở đáy
+  // (bottom-[72px]) và chip tiêu đề một hàng ở đỉnh (top-[64px]);
+  // DNA chừa thêm hàng chuyển chế độ (top-[108px]). Px cố định.
+  assert.ok(shell.includes("bottom-[72px]"), "vùng vẽ mobile chỉ chừa pill một hàng");
+  assert.ok(!shell.includes("bottom-[124px]"), "không chừa peek thường trực nữa");
+  assert.ok(shell.includes('mobileCanvasTopClass = "top-[64px]"'), "vùng vẽ mobile phải chừa chip tiêu đề");
+  assert.ok(dna.includes('mobileCanvasTopClass="top-[108px]"'), "DNA chừa thêm hàng chip chế độ");
+  assert.ok(shell.includes('sheetOpen ? "flex" : "hidden"'), "đầu sheet chỉ hiện khi panel mở");
+  assert.ok(dna.includes("Eye"), "nút Hiển thị DNA nằm trong pill điều khiển");
+  assert.ok(shell.includes("useCompactDefaultHidden(chrome)"), "mobile mặc định chỉ icon mắt");
+  assert.ok(shell.includes("RestoreUiButton"), "bấm mắt mở khung điều hướng");
+  assert.ok(shell.includes("HideUiButton"), "bấm mắt gạch ẩn lại");
   assert.ok(shell.includes("aria-expanded={sheetOpen}"));
   assert.ok(shell.includes("peek.title") && shell.includes("peek.summary"));
   assert.ok(shell.includes("onPointerUp"), "peek phải kéo được");

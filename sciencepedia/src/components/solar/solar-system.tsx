@@ -375,7 +375,7 @@ export function SolarSystem({
                   })}
                 </p>
                 <h2
-                  className="mt-0.5 font-display text-lg font-bold"
+                  className="mt-0.5 font-display text-[15px] leading-[18px] font-bold sm:text-lg"
                   style={{ color: PLANETS[tourStep].color }}
                 >
                   {locale === "en"
@@ -393,14 +393,14 @@ export function SolarSystem({
                 <X className="size-4" aria-hidden />
               </button>
             </div>
-            <p className="mt-1 text-sm leading-snug text-white/80">
+            <p className="mt-1 line-clamp-2 text-[12px] leading-[16px] text-white/80 sm:line-clamp-none sm:text-sm sm:leading-snug">
               {(locale === "en"
                 ? PLANETS[tourStep].descriptionEn
                 : PLANETS[tourStep].descriptionVi
               ).split(". ")[0]}
               .
             </p>
-            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-white/10 pt-3 text-xs">
+            <dl className="mt-2 flex gap-4 border-t border-white/10 pt-2 text-[11px] leading-[14px] sm:mt-3 sm:grid sm:grid-cols-2 sm:gap-3 sm:pt-3 sm:text-xs">
               <div>
                 <dt className="text-white/70">{t("distance")}</dt>
                 <dd className="mt-0.5 font-mono text-white/90">
@@ -420,7 +420,7 @@ export function SolarSystem({
                 </dd>
               </div>
             </dl>
-            <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
               <button
                 type="button"
                 disabled={tourStep === 0}

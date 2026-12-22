@@ -151,6 +151,21 @@ test("layout/bottom-tab-bar: 5 tab, có Hành trình /zoom và arbitration thắ
   );
 });
 
+test("tab đáy + footer + filter vi mô: không dính/tràn khi phóng chữ (22/12/2026)", () => {
+  const bar = read("src/components/layout/bottom-tab-bar.tsx");
+  assert.ok(bar.includes("grid grid-cols-5"), "năm ô tab đều nhau");
+  assert.ok(bar.includes("FitTabLabel"), "nhãn tab tự co vừa ô");
+  assert.ok(bar.includes("text-[11px]"), "chữ tab px cố định");
+  assert.ok(bar.includes("min-h-[52px]"), "vùng chạm tab trên sàn 44px");
+  const footer = read("src/components/layout/site-footer.tsx");
+  assert.ok(footer.includes("min-h-[44px]"), "link footer chạm 44px cố định");
+  assert.ok(footer.includes("break-words"), "chữ footer không tràn mép");
+  const hub = read("src/components/micro-world/hub-browser.tsx");
+  assert.ok(hub.includes("lg:sticky"), "filter vi mô chỉ sticky desktop");
+  assert.ok(!hub.includes('"sticky top-16'), "filter vi mô không sticky mobile");
+  assert.ok(hub.includes("overflow-x-auto"), "chip nhóm mobile một hàng cuộn ngang");
+});
+
 test("ui/slider: các thanh trượt DOM đã về component dùng chung", () => {
   for (const page of [
     "src/components/galaxy/milky-way.tsx",

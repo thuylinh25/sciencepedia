@@ -150,6 +150,8 @@ export type SeriesArticleData = {
   title: string;
   summary: string;
   readingTime: number;
+  /** Ảnh bìa thật của bài (Linh 21:05 22/12/2026). */
+  coverImage: string | null;
 };
 
 export function SeriesDetail({
@@ -330,7 +332,7 @@ export function SeriesDetail({
                 <Link
                   href={`/articles/${article.slug}`}
                   className={cn(
-                    "flex min-h-11 flex-1 items-center gap-4 rounded-2xl border bg-card/60 p-4 transition-colors hover:border-accent/60 sm:px-5",
+                    "flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-2xl border bg-card/60 p-3 transition-colors hover:border-accent/60 sm:gap-4 sm:p-4 sm:px-5",
                     isNext && "border-accent",
                   )}
                 >
@@ -344,6 +346,18 @@ export function SeriesDetail({
                     aria-hidden
                   >
                     {done ? <Check className="size-5" /> : index + 1}
+                  </span>
+                  <span className="relative h-[54px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-muted sm:h-[72px] sm:w-[112px]">
+                    {article.coverImage ? (
+                      <AssetImage
+                        src={article.coverImage}
+                        alt=""
+                        sizes="(min-width: 640px) 112px, 72px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <span className="block size-full bg-gradient-to-br from-accent/30 to-transparent" />
+                    )}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-balance">

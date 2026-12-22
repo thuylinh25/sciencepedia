@@ -12,7 +12,6 @@ import { HubBrowser } from "@/components/micro-world/hub-browser";
 import { ExploredCounter } from "@/components/micro-world/visited";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
-import { ArrowDown, Boxes } from "lucide-react";
 
 export async function generateMetadata({
   params,
@@ -73,32 +72,8 @@ export default async function MicroWorldPage({
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{t("subtitle")}</p>
         <ExploredCounter total={liveCount} />
-        {/* Lối vào thư viện mô hình phía dưới. Mục Hành trình khám phá
-            bỏ hiển thị theo Linh 22/12/2026; chức năng/trang mô hình
-            giữ nguyên. */}
-        <nav
-          aria-label={t("pathsLabel")}
-          className="mt-5 grid grid-cols-1 gap-3"
-        >
-          <a
-            href="#library"
-            className="group flex min-h-11 items-start gap-3 rounded-3xl border bg-card p-4 shadow-raised transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-5"
-          >
-            <Boxes className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-            <span className="min-w-0">
-              <span className="flex items-center gap-1.5 font-display text-lg font-bold">
-                {t("libraryTitle")}
-                <ArrowDown
-                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-y-0.5"
-                  aria-hidden
-                />
-              </span>
-              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                {t("pathLibraryDesc", { count: MICRO_MODELS.length })}
-              </span>
-            </span>
-          </a>
-        </nav>
+        {/* Thẻ lối tắt xuống thư viện bỏ hiển thị theo Linh
+            20:55 22/12/2026; thư viện mô hình phía dưới giữ nguyên. */}
       </header>
 
       {/* Thư viện mô hình 3D: tìm/lọc chỉ sống trong mục này. */}

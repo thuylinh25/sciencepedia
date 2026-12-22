@@ -209,10 +209,11 @@ export function HubBrowser({ locale }: { locale: string }) {
         {t("libraryIntro", { count: MICRO_MODELS.length })}
       </p>
 
-      {/* Tìm + lọc nhóm, dính dưới header khi cuộn thư viện (IA-13):
-          thanh lọc theo người đọc xuống cuối thư viện, nhưng chỉ sống
-          trong mục này — hành trình phía trên không bị ảnh hưởng. */}
-      <div className="sticky top-16 z-30 -mx-1 mt-5 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:top-20">
+      {/* Tìm + lọc nhóm: desktop dính dưới header khi cuộn thư viện
+          (IA-13); mobile KHÔNG sticky (Linh 20:52 22/12/2026: filter
+          cố định chiếm nửa màn hình, không scroll qua được) — chip
+          nhóm một hàng cuộn ngang, nội dung cuộn bình thường. */}
+      <div className="relative z-30 -mx-1 mt-5 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:sticky lg:top-20">
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -222,7 +223,7 @@ export function HubBrowser({ locale }: { locale: string }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("searchPlaceholder")}
-            className={cn("h-11 pl-9 lg:h-10", query && "pr-11")}
+            className={cn("h-[44px] pl-9 lg:h-10", query && "pr-11")}
             type="search"
             aria-label={t("searchLabel")}
           />
@@ -238,14 +239,14 @@ export function HubBrowser({ locale }: { locale: string }) {
           )}
         </div>
         <div
-          className="mt-2.5 flex flex-wrap gap-1.5"
+          className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0"
           role="group"
           aria-label={t("searchLabel")}
         >
           <Chip
             selected={groupId === "all"}
             onClick={() => setGroupId("all")}
-            className="min-h-11 px-3.5"
+            className="min-h-[44px] shrink-0 px-3.5 whitespace-nowrap"
           >
             {t("allGroups")} · {MICRO_MODELS.length}
           </Chip>
@@ -256,7 +257,7 @@ export function HubBrowser({ locale }: { locale: string }) {
               onClick={() =>
                 setGroupId(groupId === group.id ? "all" : group.id)
               }
-              className="min-h-11 px-3.5"
+              className="min-h-[44px] shrink-0 px-3.5 whitespace-nowrap"
             >
               {locale === "en" ? group.nameEn : group.name} ·{" "}
               {microModelsInGroup(group).length}
@@ -290,7 +291,7 @@ export function HubBrowser({ locale }: { locale: string }) {
           <section
             key={group.id}
             id={`library-${group.id}`}
-            className="mt-10 scroll-mt-56 sm:mt-12 lg:scroll-mt-60"
+            className="mt-10 scroll-mt-24 sm:mt-12 lg:scroll-mt-60"
           >
             <GroupHeader
               group={group}
