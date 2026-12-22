@@ -1,6 +1,5 @@
 import { PersonStanding, Shell, type LucideIcon } from "lucide-react";
 
-import { assetUrl } from "@/lib/asset";
 import { SKY_TARGETS } from "@/lib/sky-data";
 import { SKY_LOCATIONS } from "@/lib/night-sky/locations";
 import { PLANETS } from "@/lib/solar-data";
