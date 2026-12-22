@@ -237,6 +237,12 @@ test("toàn cục: không thẻ tương tác nào dưới sàn chạm 44px dư�
         classes.includes("min-h-11") ||
         classes.includes("h-11") ||
         classes.includes("size-11") ||
+        // Sàn 44px CỐ ĐỊNH cho chrome ứng dụng (header/Atlas/vỏ mô
+        // hình): rem phình theo phóng chữ hệ thống nên px là đúng sàn
+        // thật, không phải dưới sàn (2026-12-22).
+        classes.includes("min-h-[44px]") ||
+        classes.includes("h-[44px]") ||
+        classes.includes("size-[44px]") ||
         // Cao tối thiểu trên sàn (vd ô di động min-h-16) và ô vuông
         // theo tỉ lệ (ô nguyên tố) vốn đã ≥44px.
         /(?<![\w:-])min-h-(?:1[2-9]|[2-9][0-9])\b/.test(classes) ||

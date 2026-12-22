@@ -2921,7 +2921,7 @@ export function NightSky() {
             dispatchTour({ type: "grab" });
           }
         }}
-        className="absolute inset-0 flex scroll-mt-16 flex-col overflow-hidden bg-gradient-to-b from-[#0a1030] via-[#060a20] to-[#03040c] shadow-[inset_0_0_120px_rgba(0,0,0,0.55)] lg:scroll-mt-20"
+        className="absolute inset-0 flex scroll-mt-[64px] flex-col overflow-hidden bg-gradient-to-b from-[#0a1030] via-[#060a20] to-[#03040c] shadow-[inset_0_0_120px_rgba(0,0,0,0.55)] lg:scroll-mt-20"
       >
         {/* Vùng trời: mọi lớp phủ (dấu sao chổi, ô toạ độ, thẻ tour…)
             neo theo vùng này — đúng hộp của canvas. Sàn điều khiển

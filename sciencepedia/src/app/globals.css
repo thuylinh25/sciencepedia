@@ -386,6 +386,12 @@
   --text-chrome-panel--line-height: 18px;
   --text-chrome-icon: 20px;
   --text-chrome-icon--line-height: 20px;
+  /* Wordmark + nút đăng nhập header mobile: cùng lý do px cố định
+     (Atlas trong Facebook 2026-12-22, header phình theo phóng chữ). */
+  --text-chrome-title: 16px;
+  --text-chrome-title--line-height: 20px;
+  --text-chrome-value: 14px;
+  --text-chrome-value--line-height: 20px;
 
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",

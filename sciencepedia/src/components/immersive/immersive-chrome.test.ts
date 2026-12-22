@@ -103,7 +103,7 @@ test("Ngân Hà + Vũ trụ tràn viền mẫu Hệ Mặt Trời", () => {
     // + thanh tab di động sống ở stage-frame.tsx, không còn khung 62dvh
     assert.ok(source.includes("<StageFrame"), `${rel} dùng StageFrame`);
     assert.ok(
-      !source.includes("100dvh-4rem"),
+      !source.includes("100dvh-64px"),
       `${rel} không chép công thức chiều cao`,
     );
     assert.ok(!source.includes("h-[62dvh]"), `${rel} bỏ khung hộp cũ`);

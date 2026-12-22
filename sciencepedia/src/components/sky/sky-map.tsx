@@ -232,7 +232,7 @@ export function SkyMap() {
           thẻ) ở lại luồng cuộn trong container phía dưới sân khấu. */}
       <StageFrame
         id="sky-map-frame"
-        className="scroll-mt-16 bg-stage-void lg:scroll-mt-20"
+        className="scroll-mt-[64px] bg-stage-void lg:scroll-mt-20"
       >
         <AladinViewer
           view={view}
