@@ -32,6 +32,7 @@ import {
 } from "@/components/tools/shell-kit";
 import { useCompactStage, useLowPower } from "@/lib/hooks/use-low-power";
 import { useObjectListbox } from "@/components/tools/object-listbox";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { cn } from "@/lib/utils";
 import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
@@ -288,6 +289,7 @@ export function SolarSystem({
             selected && "lg:hidden",
           )}
         >
+          <ToolBreadcrumb href="/solar-system" variant="chip" />
           <p className="font-display text-base font-bold text-white sm:text-xl">
             {t("stageTitle")}
           </p>

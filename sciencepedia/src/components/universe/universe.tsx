@@ -41,6 +41,7 @@ import {
 } from "@/components/immersive/immersive-chrome";
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import {
   ContextLostGuard,
@@ -293,6 +294,7 @@ export function Universe() {
               hình minh hoạ dưới tiêu đề, như Ngân Hà; ghi chú đầy đủ
               vẫn ở cuối trang, nhãn giả lập vẫn ở thẻ chú giải). */}
           <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+            <ToolBreadcrumb href="/universe" variant="chip" />
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>
@@ -342,7 +344,7 @@ export function Universe() {
           {!journey.active && (
           <div
             data-chrome
-            className="pointer-events-none absolute top-[4.75rem] left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-glass-xl md:block"
+            className="pointer-events-none absolute top-[6.75rem] left-4 hidden max-w-[15rem] rounded-2xl border border-white/10 bg-black/55 p-4 backdrop-blur-glass-xl md:block"
           >
             <h2 className="font-display text-sm font-bold text-white">
               {t("modelName")}

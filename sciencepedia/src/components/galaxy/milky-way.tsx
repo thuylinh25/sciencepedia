@@ -38,6 +38,7 @@ import {
 } from "@/components/immersive/immersive-chrome";
 import { SourceNote, StageFrame } from "@/components/immersive/stage-frame";
 import { InfoSheet } from "@/components/tools/info-sheet";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { ObjectListboxPanel } from "@/components/tools/object-listbox";
 import {
   ContextLostGuard,
@@ -269,6 +270,7 @@ export function MilkyWay() {
                 settings={settings}
                 onSelect={setSelectedId}
                 locale={locale}
+                tourStep={tourStep}
                 onTourStep={setTourStep}
                 onTourEnd={() => update("tour", false)}
                 lowPower={lowPower}
@@ -282,6 +284,7 @@ export function MilkyWay() {
               liệu giả lập" dưới tiêu đề; ghi chú trung thực đầy đủ
               vẫn ở cuối trang). */}
           <div className="absolute top-3 left-3 z-10 rounded-2xl border border-white/10 bg-stage-panel/55 px-3.5 py-2 backdrop-blur-glass-md sm:top-4 sm:left-4 sm:px-4 sm:py-2.5">
+            <ToolBreadcrumb href="/milky-way" variant="chip" />
             <p className="font-display text-base font-bold text-white sm:text-xl">
               {t("title")}
             </p>

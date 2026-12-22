@@ -8,6 +8,7 @@ import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { ElectronConfiguration } from "@/components/electron-configuration/electron-configuration";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { FurtherReading } from "@/components/article/further-reading";
 import { TOOL_ARTICLE_MATCH } from "@/lib/related-tools";
 
@@ -60,6 +61,10 @@ export default async function ElectronConfigurationPage({
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
             {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
+            {
               name: t("title"),
               url: absoluteUrl(`/${locale}/electron-configuration`),
             },
@@ -67,6 +72,8 @@ export default async function ElectronConfigurationPage({
           learningResourceType: "Interactive simulation",
         })}
       />
+      <ToolBreadcrumb href="/electron-configuration" className="mb-4" />
+
       <header className="mb-6">
         <p className="text-xs font-bold tracking-[0.14em] text-amber-600 uppercase dark:text-amber-300">
           {t("kicker")}

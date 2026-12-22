@@ -226,3 +226,29 @@ export function journeyReducer(
     }
   }
 }
+
+/**
+ * Góc quay mạng vũ trụ cần đưa về khi chuyến du hành bắt đầu — cùng
+ * lý do với chuyến bay Ngân Hà: mạng quay tự do trước chuyến đi và
+ * chỉ dừng khi du hành, còn toạ độ mốc đích là toạ độ chưa quay.
+ * Không đưa về bội số 2π gần nhất thì camera ngắm một điểm, mốc thật
+ * nằm ở điểm khác và nhãn chỉ đích chỉ sai chỗ.
+ */
+export function journeyHomeRotation(rotationY: number): number {
+  return Math.round(rotationY / (Math.PI * 2)) * Math.PI * 2;
+}
+
+/**
+ * Vòng khoanh vùng cho chặng không gắn mốc có tên (sợi vật chất, toàn
+ * cảnh mạng vũ trụ): chủ thể là hình thái của cả vùng nên nhãn chỉ
+ * vào vùng bằng vòng lớn quanh tâm cảnh, không giả vờ chỉ một vật
+ * thể. Null với chặng có mốc — mốc tự mang nhãn + đường chỉ của nó.
+ */
+export function journeyRegionMarker(
+  stop: UniverseJourneyStop,
+): { ringRadius: number; labelHeight: number } | null {
+  if (stop.landmarkId) return null;
+  return stop.id === "cosmic-web"
+    ? { ringRadius: 20, labelHeight: 15 }
+    : { ringRadius: 9, labelHeight: 6.5 };
+}

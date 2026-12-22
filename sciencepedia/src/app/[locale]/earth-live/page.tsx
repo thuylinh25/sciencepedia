@@ -10,6 +10,7 @@ import { absoluteUrl } from "@/lib/utils";
 import { EpicEarth } from "@/components/earth/epic-earth";
 import { JourneyCard } from "@/components/journey-card";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { JsonLd } from "@/components/json-ld";
 import {
   MobileTableOfContents,
@@ -165,6 +166,8 @@ export default async function EarthLivePage({
           max-w-3xl cũ là 48rem, hẹp hơn cột chữ 8rem, nên dòng dẫn ngắt sớm
           hơn mọi đoạn văn phía dưới và mép phải của trang gãy làm hai bậc.
           Cùng một bề ngang thì cả trang chỉ còn một mép. */}
+      <ToolBreadcrumb href="/earth-live" className="mb-4" />
+
       <header className="mb-6 max-w-[56rem]">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           {t("title")}

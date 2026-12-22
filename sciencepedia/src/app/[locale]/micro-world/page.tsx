@@ -11,6 +11,7 @@ import { JourneyCard } from "@/components/journey-card";
 import { HubBrowser } from "@/components/micro-world/hub-browser";
 import { ExploredCounter } from "@/components/micro-world/visited";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import { ArrowDown, Boxes } from "lucide-react";
 
 export async function generateMetadata({
@@ -54,11 +55,17 @@ export default async function MicroWorldPage({
           locale: locale as Locale,
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
             { name: t("title"), url: absoluteUrl(`/${locale}/micro-world`) },
           ],
           learningResourceType: "Interactive simulation",
         })}
       />
+
+      <ToolBreadcrumb href="/micro-world" className="mb-4" />
 
       <header className="mb-6">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">

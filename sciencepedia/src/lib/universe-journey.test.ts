@@ -5,8 +5,10 @@ import { COSMIC_LANDMARKS, landmarkPosition } from "./universe-data";
 import {
   IDLE_JOURNEY,
   UNIVERSE_JOURNEY_STOPS,
+  journeyHomeRotation,
   journeyLandmark,
   journeyReducer,
+  journeyRegionMarker,
   journeyTarget,
 } from "./universe-journey";
 
@@ -112,4 +114,18 @@ test("hết chặng cuối thì chuyến bay kết thúc; hành động khi ngh�
   ] as const) {
     assert.equal(journeyReducer(IDLE_JOURNEY, action), IDLE_JOURNEY);
   }
+});
+
+test("mọi chặng du hành đều có nhãn chỉ đích: mốc tự chỉ, toàn cảnh khoanh vùng", () => {
+  for (const stop of UNIVERSE_JOURNEY_STOPS) {
+    const region = journeyRegionMarker(stop);
+    if (stop.landmarkId) {
+      assert.equal(region, null, `${stop.id} có mốc thì mốc tự mang nhãn`);
+    } else {
+      assert.ok(region && region.ringRadius > 0 && region.labelHeight > 0);
+    }
+  }
+  // Mạng vũ trụ trượt về bội số 2π gần nhất khi du hành bắt đầu.
+  assert.equal(journeyHomeRotation(0.4), 0);
+  assert.equal(journeyHomeRotation(Math.PI * 2 - 0.4), Math.PI * 2);
 });

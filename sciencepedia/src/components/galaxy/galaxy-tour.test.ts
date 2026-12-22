@@ -9,7 +9,12 @@ import {
   sunOrbitHeight,
 } from "@/lib/galaxy-data";
 import { DEFAULT_GALAXY_SETTINGS } from "./galaxy-settings";
-import { TOUR_ARC_LIFT, tourCameraPosition } from "./galaxy-tour";
+import {
+  TOUR_ARC_LIFT,
+  tourCameraPosition,
+  tourHomeRotation,
+  tourStopMarker,
+} from "./galaxy-tour";
 
 test("mặc định tắt Tinh vân & cụm sao mọi thiết bị", () => {
   assert.equal(DEFAULT_GALAXY_SETTINGS.showObjects, false);
@@ -63,4 +68,28 @@ test("chặng tâm ngắm tâm và cung bay nâng trên đĩa", () => {
     assert.deepEqual(stop?.target, [0, 0, 0]);
   }
   assert.ok(TOUR_ARC_LIFT >= 2);
+});
+
+test("mỗi chặng chuyến bay có nhãn chỉ đích riêng", () => {
+  const markers = TOUR_STOPS.map((stop) => tourStopMarker(stop));
+  for (const marker of markers) {
+    assert.ok(marker.ringRadius > 0);
+    assert.ok(marker.labelHeight > 1.6, "nhãn đích cao hơn nhãn Mặt Trời");
+  }
+  // Cùng điểm đích nhưng vòng khác nhau: Hệ Mặt Trời ôm chấm sao,
+  // Nhánh Orion khoanh cả vùng nhánh; phình trung tâm ôm khối sao,
+  // Sagittarius A* siết vào tâm.
+  const byId = new Map(TOUR_STOPS.map((stop, i) => [stop.id, markers[i]]));
+  assert.ok(
+    (byId.get("orion-arm")?.ringRadius ?? 0) >
+      (byId.get("solar-system")?.ringRadius ?? 0),
+  );
+  assert.ok(
+    (byId.get("bulge")?.ringRadius ?? 0) >
+      (byId.get("sgr-a")?.ringRadius ?? 0),
+  );
+  // Đĩa trượt về bội số 2π gần nhất, không quay ngược cả vòng tích luỹ.
+  assert.equal(tourHomeRotation(0.4), 0);
+  assert.equal(tourHomeRotation(Math.PI * 2 - 0.4), Math.PI * 2);
+  assert.equal(tourHomeRotation(-Math.PI * 4 + 0.2), -Math.PI * 4);
 });

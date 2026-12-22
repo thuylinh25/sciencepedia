@@ -48,6 +48,10 @@ export default async function UniversePage({
           locale: locale as Locale,
           breadcrumb: [
             { name: "Sciencepedia", url: absoluteUrl(`/${locale}`) },
+            {
+              name: locale === "en" ? "Tools" : "Công cụ",
+              url: absoluteUrl(`/${locale}/tools`),
+            },
             { name: t("title"), url: absoluteUrl(`/${locale}/universe`) },
           ],
           learningResourceType: "Interactive simulation",

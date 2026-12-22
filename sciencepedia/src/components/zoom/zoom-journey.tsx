@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StageFrame } from "@/components/immersive/stage-frame";
+import { ToolBreadcrumb } from "@/components/tools/tool-breadcrumb";
 import {
   ContextLostGuard,
   StageFullscreenButton,
@@ -962,6 +963,11 @@ export function ZoomJourney() {
             biết mình đang ở đâu. Trong khung chỉ giữ tên + kích thước + bội
             số (ba dòng ngắn, không bắt chuột); đoạn mô tả vẫn ở dưới. */}
         <div className="pointer-events-none absolute top-4 left-4 max-w-[17rem] rounded-xl bg-black/35 px-3 py-2 backdrop-blur-glass-sm">
+          <ToolBreadcrumb
+            href="/zoom"
+            variant="chip"
+            className="pointer-events-auto"
+          />
           <p className="text-meta text-white/70">
             {t("levelOf", { step: index + 1, total: ZOOM_LEVELS.length })}
           </p>

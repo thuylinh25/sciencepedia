@@ -35,6 +35,8 @@ import {
 } from "@/lib/universe-data";
 import {
   UNIVERSE_JOURNEY_STOPS,
+  journeyHomeRotation,
+  journeyRegionMarker,
   journeyTarget,
 } from "@/lib/universe-journey";
 import {
@@ -255,11 +257,14 @@ function Landmarks({
   hiddenLabels,
   locale,
   onSelect,
+  destinationId = null,
   targetRef,
   worldRef,
 }: {
   sprite: THREE.Texture;
   showLabels: boolean;
+  /** Mốc đích của chặng du hành hiện tại: nhãn luôn hiện kèm đường chỉ. */
+  destinationId?: string | null;
   /** Tính ở `Web` bằng `useLabelDeclutter`, chung với nhãn vỏ tỉ lệ. */
   hiddenLabels: Set<string>;
   locale: string;
@@ -297,6 +302,7 @@ function Landmarks({
           landmark.tier === "home"
             ? "#fde047"
             : NODE_TIERS[landmark.tier].color;
+        const isDestination = landmark.id === destinationId;
 
         return (
           <group key={landmark.id} position={position}>
@@ -348,6 +354,38 @@ function Landmarks({
               </HomeMarkerScale>
             )}
 
+            {/* Đích của chặng du hành (Linh 2026-12-22: đến đâu phải
+                có text chỉ vào đó): vòng ngắm + đường chỉ nối nhãn
+                xuống đúng mốc. Mốc nhà đã có vòng ngắm + cuống riêng
+                ở trên nên không vẽ chồng. */}
+            {isDestination && !home && (
+              <>
+                <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={10}>
+                  <ringGeometry args={[0.62, 0.7, 64]} />
+                  <meshBasicMaterial
+                    color={color}
+                    transparent
+                    opacity={0.95}
+                    side={THREE.DoubleSide}
+                    depthWrite={false}
+                    depthTest={false}
+                    toneMapped={false}
+                  />
+                </mesh>
+                <mesh position={[0, labelY / 2, 0]} renderOrder={10}>
+                  <cylinderGeometry args={[0.016, 0.016, labelY, 6]} />
+                  <meshBasicMaterial
+                    color={color}
+                    transparent
+                    opacity={0.85}
+                    depthWrite={false}
+                    depthTest={false}
+                    toneMapped={false}
+                  />
+                </mesh>
+              </>
+            )}
+
             <sprite
               scale={home ? [1.5, 1.5, 1.5] : [0.85, 0.85, 0.85]}
               onClick={() => onSelect(landmark.id)}
@@ -364,7 +402,8 @@ function Landmarks({
               />
             </sprite>
 
-            {showLabels && !hiddenLabels.has(landmark.id) && (
+            {(isDestination ||
+              (showLabels && !hiddenLabels.has(landmark.id))) && (
               <SceneLabel
                 position={[0, labelY, 0]}
                 scale={LANDMARK_SCALE}
@@ -440,12 +479,18 @@ function Web({
   settings,
   locale,
   onSelect,
+  journeyStep = null,
+  journeyReducedMotion = false,
   targetRef,
   worldRef,
 }: {
   settings: UniverseSettings;
   locale: string;
   onSelect: (id: string) => void;
+  /** Chặng du hành hiện tại; null khi không du hành. */
+  journeyStep?: number | null;
+  /** Giảm chuyển động: mạng về góc nhà ngay, không trượt. */
+  journeyReducedMotion?: boolean;
   targetRef?: ZoomTargetRef;
   worldRef?: ZoomTargetWorldRef;
 }) {
@@ -459,8 +504,23 @@ function Web({
   const labelSlots = useLabelSlots(locale, settings.showScales);
   const hiddenLabels = useLabelDeclutter(labelSlots, settings.showLabels);
 
+  const journeyStop =
+    journeyStep !== null ? UNIVERSE_JOURNEY_STOPS[journeyStep] : undefined;
+
   useFrame(({ clock }, delta) => {
-    if (!group.current || !settings.playing) return;
+    if (!group.current) return;
+    if (journeyStop) {
+      /* Du hành ngắm toạ độ mốc chưa quay nên mạng phải trượt về góc
+         nhà, nếu không camera + nhãn chỉ đích lệch khỏi mốc thật
+         (góc quay tích luỹ trước chuyến đi là tuỳ ý). */
+      const k = journeyReducedMotion ? 1 : Math.min(1, delta * 1.6);
+      group.current.rotation.y +=
+        (journeyHomeRotation(group.current.rotation.y) -
+          group.current.rotation.y) *
+        k;
+      return;
+    }
+    if (!settings.playing) return;
     // Delta đã mượt: delta thô theo nhịp khung hình không đều làm cả
     // mạng quay bước ngắn/bước dài luân phiên, nhãn neo theo mốc
     // ("208 Mly", "Đám Coma") rung lắc lên xuống — Linh báo
@@ -507,9 +567,69 @@ function Web({
         hiddenLabels={hiddenLabels}
         locale={locale}
         onSelect={onSelect}
+        destinationId={journeyStop?.landmarkId ?? null}
         targetRef={targetRef}
         worldRef={worldRef}
       />
+
+      {journeyStop && (
+        <JourneyRegionMarker stop={journeyStop} locale={locale} />
+      )}
+    </group>
+  );
+}
+
+/**
+ * Nhãn chỉ đích cho chặng toàn cảnh không gắn mốc có tên (sợi vật
+ * chất, toàn cảnh mạng vũ trụ): vòng lớn khoanh vùng quanh tâm cảnh
+ * + đường chỉ lên nhãn tên chặng. Chặng có mốc trả null ở đây vì mốc
+ * đích tự mang vòng ngắm + đường chỉ + nhãn (xem Landmarks).
+ */
+function JourneyRegionMarker({
+  stop,
+  locale,
+}: {
+  stop: (typeof UNIVERSE_JOURNEY_STOPS)[number];
+  locale: string;
+}) {
+  const region = journeyRegionMarker(stop);
+  if (!region) return null;
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={10}>
+        <ringGeometry
+          args={[region.ringRadius - 0.06, region.ringRadius + 0.06, 128]}
+        />
+        <meshBasicMaterial
+          color="#7dd3fc"
+          transparent
+          opacity={0.55}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh position={[0, region.labelHeight / 2, 0]} renderOrder={10}>
+        <cylinderGeometry args={[0.03, 0.03, region.labelHeight, 6]} />
+        <meshBasicMaterial
+          color="#7dd3fc"
+          transparent
+          opacity={0.7}
+          depthWrite={false}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <SceneLabel
+        position={[0, region.labelHeight, 0]}
+        scale={1}
+        zIndexRange={[30, 0]}
+      >
+        <span className="inline-flex items-center rounded-full border border-sky-300 bg-black/70 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-sky-300">
+          {locale === "en" ? stop.nameEn : stop.name}
+        </span>
+      </SceneLabel>
     </group>
   );
 }
@@ -820,6 +940,8 @@ export function UniverseScene({
           settings={settings}
           locale={locale}
           onSelect={onSelect ?? (() => {})}
+          journeyStep={journey?.active ? journey.step : null}
+          journeyReducedMotion={journey?.reducedMotion ?? false}
           targetRef={targetRef}
           worldRef={targetWorldRef}
         />
