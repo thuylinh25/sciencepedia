@@ -15,11 +15,12 @@ import path from "node:path";
 const read = (rel: string) =>
   readFileSync(path.join(process.cwd(), rel), "utf8");
 
-test("ba tiêu đề thế giới trang chủ đều có href đích", () => {
+test("bốn tiêu đề mục trang chủ đều có href đích", () => {
   const explore = read("src/components/home/interactive-explore.tsx");
-  assert.match(explore, /id: "micro", icon: "🔬", href: "\/micro-world"/);
-  assert.match(explore, /id: "earth", icon: "🌍", href: "\/human-atlas"/);
-  assert.match(explore, /id: "cosmos", icon: "🌌", href: "\/zoom"/);
+  assert.match(explore, /id: "cosmos", icon: "🌌", href: "\/solar-system"/);
+  assert.match(explore, /id: "earth", icon: "🌍", href: "\/earth-live"/);
+  assert.match(explore, /id: "body", icon: "🧬", href: "\/human-atlas"/);
+  assert.match(explore, /id: "chemistry", icon: "⚛️", href: "\/periodic-table"/);
   // Tiêu đề render qua Link với vùng chạm tối thiểu 44px.
   assert.match(explore, /href=\{world\.href\}/);
   assert.match(explore, /min-h-11/);

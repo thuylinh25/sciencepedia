@@ -1197,20 +1197,25 @@
       "universe": { "name": "Universe", "scale": "10²⁶ m" }
     },
     "worlds": {
-      "micro": {
-        "name": "The microscopic world",
-        "desc": "Where life begins: atoms, molecules and the cell's smallest machines.",
-        "range": "10⁻¹⁰ — 10⁻⁴ m"
+      "cosmos": {
+        "name": "Universe & astronomy",
+        "desc": "From the Solar System to the edge of the observable universe — the largest maps humans have ever drawn.",
+        "range": "10¹³ — 10²⁶ m"
       },
       "earth": {
-        "name": "Life & Earth",
-        "desc": "The human body and the living planet — from organ systems to the daily stream of planetary data.",
+        "name": "Earth",
+        "desc": "The living planet seen from the L1 point and through daily climate data.",
         "range": "10⁰ — 10⁷ m"
       },
-      "cosmos": {
-        "name": "The cosmos",
-        "desc": "From the Solar System's backyard to the edge of the observable universe — the largest maps humans have ever drawn.",
-        "range": "10¹³ — 10²⁶ m"
+      "body": {
+        "name": "Body & life",
+        "desc": "From the organ systems of the human body down to cells and molecules — where life operates.",
+        "range": "10⁻⁹ — 10⁰ m"
+      },
+      "chemistry": {
+        "name": "Chemistry",
+        "desc": "Elements, reactions and electrons — how matter bonds, transforms and builds everything.",
+        "range": "10⁻¹⁰ — 10⁻⁹ m"
       }
     }
   },

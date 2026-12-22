@@ -113,10 +113,13 @@ import { AssetImage } from "@/components/ui/asset-image";
    bấm được; chủ sản phẩm báo 2026-12-18 ("tiêu đề thế giới vi mô đang
    không bấm được") nên cả ba tiêu đề cùng thành liên kết, không riêng
    vi mô, để affordance nhất quán. */
+/* Bốn mục theo nhóm menu Công cụ (Linh chốt 22/12/2026), tiêu đề mục
+   dẫn tới thẻ đầu tiên của nhóm. */
 const WORLDS: { id: WorldId; icon: string; href: string }[] = [
-  { id: "micro", icon: "🔬", href: "/micro-world" },
-  { id: "earth", icon: "🌍", href: "/human-atlas" },
-  { id: "cosmos", icon: "🌌", href: "/zoom" },
+  { id: "cosmos", icon: "🌌", href: "/solar-system" },
+  { id: "earth", icon: "🌍", href: "/earth-live" },
+  { id: "body", icon: "🧬", href: "/human-atlas" },
+  { id: "chemistry", icon: "⚛️", href: "/periodic-table" },
 ];
 
 /** Span phải là class TĨNH để Tailwind thấy được lúc biên dịch. */
