@@ -279,11 +279,9 @@ export const CARDS: ExploreCard[] = [
     span: 7,
     feature: true,
     href: "/zoom",
-    image: assetUrl("explore/zoom-v2.jpg"),
+    image: "/explore/zoom-v3.jpg",
     emoji: "🔍",
     accent: "#38bdf8",
-    imageScale: 1.7,
-    imageOrigin: "50% 50%",
   },
   {
     id: "solarSystem",
@@ -332,9 +330,10 @@ export const CARDS: ExploreCard[] = [
   },
   {
     /* Công cụ thật từ 2026-12-14: cấu hình electron — kéo Z 1→118 xem
-       electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ là ảnh chụp
-       chính sơ đồ ô orbital của sắt trên trang công cụ (khoá R2
-       `explore/electron-configuration.jpg`).
+       electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ do Linh gửi
+       22/12/2026: sơ đồ lớp electron sắt 26 proton kèm bảng orbital,
+       ghép sẵn 16:10 trong `public/explore/electron-configuration-v2.jpg`
+       (tên mới phá cache, không phóng cắt).
        Đứng sau Phòng thí nghiệm phản ứng, khép dãy hoá học của thế
        giới vi mô; span 6 như hai thẻ hoá học trước nó — hàng cuối của
        lưới vi mô vì thế chỉ có thẻ này nửa hàng, cùng tiền lệ thẻ
@@ -345,12 +344,10 @@ export const CARDS: ExploreCard[] = [
     world: "micro",
     span: 6,
     href: "/electron-configuration",
-    image: assetUrl("explore/electron-configuration.jpg"),
+    image: "/explore/electron-configuration-v2.jpg",
     emoji: "🌀",
     icon: Shell,
     accent: "#22d3ee",
-    imageScale: 2.0,
-    imageOrigin: "22% 40%",
   },
   {
     /*
@@ -401,11 +398,9 @@ export const CARDS: ExploreCard[] = [
      * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
      */
     href: "/earth-live",
-    image: assetUrl("explore/earth-live-v2.jpg"),
+    image: "/explore/earth-live-v3.jpg",
     emoji: "🌍",
     accent: "#34d399",
-    imageScale: 2.2,
-    imageOrigin: "42% 48%",
   },
   {
     /* Công cụ thật từ 2026-12-07: cỗ máy thời gian khí hậu /earth-climate.
@@ -416,11 +411,9 @@ export const CARDS: ExploreCard[] = [
     world: "earth",
     span: 12,
     href: "/earth-climate",
-    image: assetUrl("explore/earth-climate.jpg"),
+    image: "/explore/earth-climate-v2.jpg",
     emoji: "🌡️",
     accent: "#60a5fa",
-    imageScale: 2.1,
-    imageOrigin: "18% 35%",
   },
   {
     id: "milkyWay",

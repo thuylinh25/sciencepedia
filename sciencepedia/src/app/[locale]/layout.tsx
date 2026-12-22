@@ -81,7 +81,10 @@ export async function generateMetadata({
     description: t("description"),
     applicationName: t("name"),
     manifest: "/manifest.webmanifest",
-    icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
+    icons: {
+      icon: [{ url: "/favicon-v2.png", type: "image/png", sizes: "64x64" }],
+      apple: [{ url: "/apple-touch-icon-v2.png", sizes: "180x180" }],
+    },
     formatDetection: { telephone: false },
   };
 }

@@ -3,8 +3,9 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 /**
- * Dấu hiệu nhận diện: khung chữ nhật vàng kiểu National Geographic,
- * bên trong là một quỹ đạo hành tinh tối giản.
+ * Dấu hiệu nhận diện: biểu tượng nguyên tử vàng trên nền navy do Linh
+ * gửi 22/12/2026 (`public/logo-v2.png`, tên mới phá cache). Cùng hệ
+ * với favicon và icon PWA.
  */
 export function Logo({
   className,
@@ -24,49 +25,15 @@ export function Logo({
 
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      {/* Nền vàng, nét đen — khớp với icon ứng dụng đã cài.
-
-          Trước đây là nền xanh `bg-accent` với nét trắng, tức người dùng thấy
-          hai dấu hiệu nhận diện khác nhau cho cùng một sản phẩm: một cái trên
-          màn hình chính điện thoại, một cái trên web.
-
-          `bg-primary` + `text-primary-foreground` chứ không phải mã màu viết
-          cứng: vàng thương hiệu nằm ở token, và `--primary-foreground` đã là
-          màu tối (bắt buộc, vì vàng L≈0,86 không đi được với chữ trắng). Đổi
-          bảng màu lần sau thì logo tự theo.
-
-          `rounded-[30%]` thay `rounded-lg`: icon ứng dụng dùng dạng squircle
-          bo sâu, `rounded-lg` cho ra một ô vuông bo nhẹ trông khác hẳn. */}
-      <span className="relative grid size-10 place-items-center rounded-[30%] bg-primary">
-        {/* Glyph chiếm 7/9 ô thay vì 5/9.
-
-            Ở cỡ 5 thì vành đai rộng chừng 46% bề ngang ô vàng, tức hình hành
-            tinh nổi lên như một chi tiết nhỏ giữa một mảng vàng lớn — đọc ra
-            là "ô vàng", không phải "hành tinh". Ô thương hiệu càng nhỏ trên
-            màn hẹp thì phần glyph càng ít pixel để nhận ra hình gì.
-
-            7/9 cho vành đai chừng 64% bề ngang, cân với icon ứng dụng đã cài.
-            Không lên nữa: vành đai nghiêng 24° nên bốn góc của nó là chỗ chạm
-            mép trước tiên, và chạm mép thì ô vàng thôi đọc ra là một cái khung. */}
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="size-8 text-primary-foreground"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="3.2" fill="currentColor" />
-          <ellipse
-            cx="12"
-            cy="12"
-            rx="10"
-            ry="4.4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            transform="rotate(-24 12 12)"
-          />
-          <circle cx="20.2" cy="8.6" r="1.5" fill="currentColor" />
-        </svg>
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo tĩnh
+          nhỏ, tránh vòng tối ưu ảnh cho asset thương hiệu cố định. */}
+      <img
+        src="/logo-v2.png"
+        alt=""
+        width={40}
+        height={40}
+        className="size-10 shrink-0 rounded-[30%] object-cover"
+      />
       {/* data-wordmark: header ẩn khối chữ này ở máy hẹp để còn chỗ cho nút
           "Đăng nhập" dạng chữ. Drawer và trang đăng nhập có đủ chỗ nên vẫn hiện
           đầy đủ — vì vậy việc ẩn nằm ở nơi dùng, không nằm ở đây. */}

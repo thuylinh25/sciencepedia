@@ -12,6 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0b1020",
     lang: "vi",
     categories: ["education", "science", "reference"],
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    icons: [
+      { src: "/icon-v2-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-v2-512.png", sizes: "512x512", type: "image/png" },
+    ],
   };
 }
