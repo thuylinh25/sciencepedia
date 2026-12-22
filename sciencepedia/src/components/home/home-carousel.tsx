@@ -1,11 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
-import { SearchHeroForm } from "@/components/search/search-hero-form";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,11 +37,14 @@ export type CarouselText = {
 };
 
 export function HomeCarousel({
-  locale,
   text: t,
+  searchForm,
 }: {
-  locale: Locale;
   text: CarouselText;
+  // Ô tìm kiếm là Server Component (getTranslations) nên trang chủ
+  // render sẵn rồi truyền vào; import thẳng vào client component này
+  // làm prerender /vi và /en thất bại (build Cloudflare 22/12/2026).
+  searchForm: ReactNode;
 }) {
   const panels = t.panels;
   const trackRef = useRef<HTMLDivElement>(null);
@@ -136,7 +137,7 @@ export function HomeCarousel({
                   </Link>
                   {i === 0 && (
                     <div className="mt-6 max-w-md">
-                      <SearchHeroForm locale={locale} />
+                      {searchForm}
                     </div>
                   )}
                 </div>
