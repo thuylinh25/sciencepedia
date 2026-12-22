@@ -605,7 +605,7 @@ export const getCategoryCovers = unstable_cache(
     }
     return covers;
   },
-  ["category-covers-v2"],
+  ["category-covers-v3"],
   { revalidate: 3600, tags: ["categories", "articles"] },
 );
 
