@@ -36,7 +36,7 @@ export const EDGE_STALE_WINDOW_SECONDS = 86400;
 // CPU tối 2026-12-21 — đổi lại HTML cũ có thể trỏ chunk JS đã bị
 // thay. Trần 600s + SWR: quá 10 phút là trả bản cũ kèm làm mới nền,
 // cửa sổ HTML cũ tối đa ~10 phút sau deploy thay vì trọn s-maxage.
-export const EDGE_FRESH_CAP_SECONDS = 600;
+export const EDGE_FRESH_CAP_SECONDS = 1800;
 
 const EXCLUDED_PATH =
   /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login|search)(?:\/|$))/;
