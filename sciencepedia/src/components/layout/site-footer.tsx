@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   BookOpen,
-  Bell,
   Earth,
   Facebook,
   FlaskConical,
@@ -78,7 +77,6 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   const explore = [
     // Trang bài viết mặc định xếp mới nhất — "Bài viết mới" là chính nó.
     { href: "/articles", label: t("newestArticles") },
-    { href: "/articles", label: t("featuredArticles") },
     // `listArticles` có sẵn sort theo lượt xem — đây là đích thật của nó.
     { href: "/articles?sort=popular", label: t("mostRead") },
     { href: "/tags", label: t("topics") },
@@ -150,50 +148,6 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
               {t("aboutText")}
             </p>
-
-            {/* Thẻ CTA: thứ duy nhất trong footer mời người đọc LÀM một
-                việc — quay lại mỗi tuần. Hai nút cùng trỏ về fanpage vì đó
-                là kênh cập nhật thật duy nhất hiện có: site không có
-                newsletter/mailing list, và dựng một nút "nhận cập nhật"
-                dẫn tới form không tồn tại là hứa hão. Có kênh đăng ký thật
-                thì đổi đích của nút thứ hai. */}
-            <div className="mt-6 rounded-2xl border bg-card/50 p-5">
-              <h2 className="text-base font-semibold text-foreground">
-                {t("ctaTitle")}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {t("ctaText")}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                <a
-                  href={FACEBOOK_PAGE_URL}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 lg:h-10"
-                >
-                  <Facebook className="size-4" aria-hidden />
-                  {t("followFacebook")}
-                </a>
-                <a
-                  href={FACEBOOK_PAGE_URL}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md lg:h-10"
-                >
-                  <Bell className="size-4" aria-hidden />
-                  {t("ctaUpdates")}
-                </a>
-                <a
-                  href={YOUTUBE_CHANNEL_URL}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-[border-color,color,box-shadow] hover:border-accent hover:text-accent hover:shadow-md lg:h-10"
-                >
-                  <Youtube className="size-4" aria-hidden />
-                  {t("followYoutube")}
-                </a>
-              </div>
-            </div>
 
             {/* Email là LINK CHỮ thường: icon phong bì nhỏ và địa chỉ in
                 đầy đủ để đọc/chép được, không viên thuốc, không nền. */}
