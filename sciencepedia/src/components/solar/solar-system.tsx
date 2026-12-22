@@ -365,8 +365,8 @@ export function SolarSystem({
         />
 
         {tourStep !== null && PLANETS[tourStep] && (
-          <div className="absolute inset-x-3 bottom-16 z-20 max-h-[32dvh] overflow-y-auto rounded-2xl border border-white/10 bg-black/70 p-3.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-24 sm:left-4 sm:w-80 sm:max-w-[calc(100%-2rem)] lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:max-h-[70dvh] lg:-translate-y-1/2">
-            <div className="flex items-start justify-between gap-3">
+          <div className="absolute inset-x-3 bottom-16 z-20 max-h-[112px] overflow-hidden rounded-2xl border border-white/10 bg-black/70 p-2.5 backdrop-blur-glass-xl sm:inset-x-auto sm:bottom-24 sm:left-4 sm:max-h-[70dvh] sm:w-80 sm:max-w-[calc(100%-2rem)] sm:overflow-y-auto sm:p-3.5 lg:top-1/2 lg:right-4 lg:bottom-auto lg:left-auto lg:-translate-y-1/2">
+            <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-meta text-white/70">
                   {t("tourProgress", {
@@ -393,14 +393,14 @@ export function SolarSystem({
                 <X className="size-4" aria-hidden />
               </button>
             </div>
-            <p className="mt-1 line-clamp-2 text-chrome-label text-white/80 sm:line-clamp-none sm:text-sm sm:leading-snug">
+            <p className="mt-1 hidden text-chrome-label text-white/80 sm:block sm:text-sm sm:leading-snug">
               {(locale === "en"
                 ? PLANETS[tourStep].descriptionEn
                 : PLANETS[tourStep].descriptionVi
               ).split(". ")[0]}
               .
             </p>
-            <dl className="mt-2 flex gap-4 border-t border-white/10 pt-2 text-chrome sm:mt-3 sm:grid sm:grid-cols-2 sm:gap-3 sm:pt-3 sm:text-xs">
+            <dl className="mt-3 hidden grid-cols-2 gap-3 border-t border-white/10 pt-3 text-xs sm:grid">
               <div>
                 <dt className="text-white/70">{t("distance")}</dt>
                 <dd className="mt-0.5 font-mono text-white/90">
@@ -420,7 +420,7 @@ export function SolarSystem({
                 </dd>
               </div>
             </dl>
-            <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
+            <div className="mt-1 flex items-center justify-between gap-2 sm:mt-3">
               <button
                 type="button"
                 disabled={tourStep === 0}
@@ -436,14 +436,14 @@ export function SolarSystem({
                 onClick={() => setTourPaused((value) => !value)}
                 aria-label={tourPaused ? t("tourResume") : t("tourPause")}
                 title={tourPaused ? t("tourResume") : t("tourPause")}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-xs font-medium text-white transition-colors hover:bg-white/10"
+                className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/15 px-3 text-xs font-medium text-white transition-colors hover:bg-white/10 sm:px-4"
               >
                 {tourPaused ? (
                   <Play className="size-4" aria-hidden />
                 ) : (
                   <Pause className="size-4" aria-hidden />
                 )}
-                {tourPaused ? t("tourResume") : t("tourPause")}
+                <span className="hidden sm:inline">{tourPaused ? t("tourResume") : t("tourPause")}</span>
               </button>
               <button
                 type="button"

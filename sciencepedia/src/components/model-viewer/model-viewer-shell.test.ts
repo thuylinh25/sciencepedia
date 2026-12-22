@@ -31,7 +31,7 @@ test("sân khấu tràn viền qua StageFrame dùng chung, fullscreen một bả
   assert.ok(shell.includes("data-model-stage"));
   const frame = read("src/components/immersive/stage-frame.tsx");
   assert.ok(
-    frame.includes("h-[calc(100dvh-64px-52px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"),
+    frame.includes("h-[calc(100dvh-64px-46px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"),
     "StageFrame giữ công thức trừ thanh tab dưới",
   );
   assert.ok(frame.includes("lg:h-[calc(100dvh-80px-env(safe-area-inset-top))]"));
