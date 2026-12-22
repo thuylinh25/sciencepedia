@@ -170,7 +170,10 @@
     "seeAllArticles": "See all articles",
     "seriesTitle": "Read in order",
     "seriesSubtitle": "Four featured series, each read in order from foundations to depth.",
-    "seeAllSeries": "See all series"
+    "seeAllSeries": "See all series",
+    "shortsTitle": "Short videos on YouTube",
+    "shortsSubtitle": "Short science reels from the Sciencepedia channel — tap to watch on YouTube.",
+    "shortsSeeAll": "See all Shorts on the channel"
   },
   "glossary": {
     "title": "Glossary",
