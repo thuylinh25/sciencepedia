@@ -32,7 +32,7 @@
         }
       ],
       "id": "red-blood-cell",
-      "model": "models/red-blood-cell.glb",
+      "model": "models/red-blood-cell.1ee2d5b07c.glb",
       "name": {
         "en": "Red blood cell",
         "vi": "Hồng cầu"
@@ -87,7 +87,7 @@
         }
       ],
       "id": "neuron",
-      "model": "models/neuron.glb",
+      "model": "models/neuron.d1f62092a6.glb",
       "name": {
         "en": "Neuron (nerve cell)",
         "vi": "Tế bào thần kinh (nơron)"
@@ -135,7 +135,7 @@
         }
       ],
       "id": "cardiac-muscle",
-      "model": "models/cardiac-muscle.glb",
+      "model": "models/cardiac-muscle.b0cb8f0091.glb",
       "name": {
         "en": "Cardiac muscle cell",
         "vi": "Tế bào cơ tim"
@@ -206,7 +206,7 @@
         }
       ],
       "id": "skeletal-muscle",
-      "model": "models/skeletal-muscle.glb",
+      "model": "models/skeletal-muscle.18bb8be5c4.glb",
       "name": {
         "en": "Skeletal muscle fibre",
         "vi": "Tế bào cơ vân (sợi cơ xương)"
@@ -277,7 +277,7 @@
         }
       ],
       "id": "smooth-muscle",
-      "model": "models/smooth-muscle.glb",
+      "model": "models/smooth-muscle.b1c20d8131.glb",
       "name": {
         "en": "Smooth muscle cell",
         "vi": "Tế bào cơ trơn"
@@ -355,7 +355,7 @@
         }
       ],
       "id": "sperm",
-      "model": "models/sperm.glb",
+      "model": "models/sperm.8d03ca0b3a.glb",
       "name": {
         "en": "Sperm cell",
         "vi": "Tinh trùng"
@@ -410,7 +410,7 @@
         }
       ],
       "id": "platelet",
-      "model": "models/platelet.glb",
+      "model": "models/platelet.3c774e6ecd.glb",
       "name": {
         "en": "Platelet",
         "vi": "Tiểu cầu"
@@ -465,7 +465,7 @@
         }
       ],
       "id": "white-blood-cell",
-      "model": "models/white-blood-cell.glb",
+      "model": "models/white-blood-cell.150bedc1f0.glb",
       "name": {
         "en": "Neutrophil",
         "vi": "Bạch cầu trung tính"
@@ -576,7 +576,7 @@
         }
       ],
       "id": "dna",
-      "model": "models/dna.glb",
+      "model": "models/dna.7732459bb8.glb",
       "name": {
         "en": "DNA",
         "vi": "DNA"
@@ -698,7 +698,7 @@
         }
       ],
       "id": "lymphocyte",
-      "model": "models/lymphocyte.glb",
+      "model": "models/lymphocyte.8f537aa780.glb",
       "name": {
         "en": "Lymphocyte",
         "vi": "Tế bào lympho"
@@ -779,7 +779,7 @@
         }
       ],
       "id": "macrophage",
-      "model": "models/macrophage.glb",
+      "model": "models/macrophage.860412c9fb.glb",
       "name": {
         "en": "Macrophage",
         "vi": "Đại thực bào"
@@ -857,7 +857,7 @@
         }
       ],
       "id": "rod-cell",
-      "model": "models/rod-cell.glb",
+      "model": "models/rod-cell.4687920081.glb",
       "name": {
         "en": "Rod Cell",
         "vi": "Tế bào que"
@@ -968,7 +968,7 @@
         }
       ],
       "id": "osteocyte",
-      "model": "models/osteocyte.glb",
+      "model": "models/osteocyte.0b8e8fcb3c.glb",
       "name": {
         "en": "Osteocyte",
         "vi": "Tế bào xương"
@@ -1035,7 +1035,7 @@
         }
       ],
       "id": "egg-cell",
-      "model": "models/egg-cell.glb",
+      "model": "models/egg-cell.f8d9f39994.glb",
       "name": {
         "en": "Egg Cell",
         "vi": "Tế bào trứng"
@@ -1135,7 +1135,7 @@
         }
       ],
       "id": "monocyte",
-      "model": "models/monocyte.glb",
+      "model": "models/monocyte.50e4fef653.glb",
       "name": {
         "en": "Monocyte",
         "vi": "Bạch cầu đơn nhân"
@@ -1213,7 +1213,7 @@
         }
       ],
       "id": "eosinophil",
-      "model": "models/eosinophil.glb",
+      "model": "models/eosinophil.3d6352abb3.glb",
       "name": {
         "en": "Eosinophil",
         "vi": "Bạch cầu ưa acid"
@@ -1291,7 +1291,7 @@
         }
       ],
       "id": "basophil",
-      "model": "models/basophil.glb",
+      "model": "models/basophil.3f86893f37.glb",
       "name": {
         "en": "Basophil",
         "vi": "Bạch cầu ưa kiềm"
@@ -1369,7 +1369,7 @@
         }
       ],
       "id": "hemoglobin",
-      "model": "models/hemoglobin.glb",
+      "model": "models/hemoglobin.0e84847a30.glb",
       "name": {
         "en": "Hemoglobin",
         "vi": "Hemoglobin"
@@ -1447,7 +1447,7 @@
         }
       ],
       "id": "insulin",
-      "model": "models/insulin.glb",
+      "model": "models/insulin.9d55f33e37.glb",
       "name": {
         "en": "Insulin (zinc hexamer)",
         "vi": "Insulin (hexamer kẽm)"
@@ -1525,7 +1525,7 @@
         }
       ],
       "id": "antibody",
-      "model": "models/antibody.glb",
+      "model": "models/antibody.e44f70a206.glb",
       "name": {
         "en": "Antibody (IgG)",
         "vi": "Kháng thể IgG"
@@ -1603,7 +1603,7 @@
         }
       ],
       "id": "spike-protein",
-      "model": "models/spike-protein.glb",
+      "model": "models/spike-protein.0f8f1c7b1e.glb",
       "name": {
         "en": "SARS-CoV-2 spike",
         "vi": "Gai spike của SARS-CoV-2"
@@ -1692,7 +1692,7 @@
         }
       ],
       "id": "ribosome",
-      "model": "models/ribosome.glb",
+      "model": "models/ribosome.857eb7ba43.glb",
       "name": {
         "en": "Ribosome (70S)",
         "vi": "Ribosome 70S"
@@ -1781,7 +1781,7 @@
         }
       ],
       "id": "atp-synthase",
-      "model": "models/atp-synthase.glb",
+      "model": "models/atp-synthase.43c1e41c40.glb",
       "name": {
         "en": "ATP synthase",
         "vi": "ATP synthase"
@@ -1870,7 +1870,7 @@
         }
       ],
       "id": "nucleosome",
-      "model": "models/nucleosome.glb",
+      "model": "models/nucleosome.24ad5846a6.glb",
       "name": {
         "en": "Nucleosome",
         "vi": "Nucleosome"
@@ -1948,7 +1948,7 @@
         }
       ],
       "id": "astrocyte",
-      "model": "models/astrocyte.glb",
+      "model": "models/astrocyte.e64121b9b4.glb",
       "name": {
         "en": "Astrocyte",
         "vi": "Tế bào sao"
@@ -2015,7 +2015,7 @@
         }
       ],
       "id": "oligodendrocyte",
-      "model": "models/oligodendrocyte.glb",
+      "model": "models/oligodendrocyte.66bfb41ef4.glb",
       "name": {
         "en": "Oligodendrocyte",
         "vi": "Tế bào ít nhánh"
@@ -2082,7 +2082,7 @@
         }
       ],
       "id": "plant-cell",
-      "model": "models/plant-cell.glb",
+      "model": "models/plant-cell.c81f8092bc.glb",
       "name": {
         "en": "Plant cell",
         "vi": "Tế bào thực vật"
@@ -2237,7 +2237,7 @@
         }
       ],
       "id": "chloroplast",
-      "model": "models/chloroplast.glb",
+      "model": "models/chloroplast.ab53347ce3.glb",
       "name": {
         "en": "Chloroplast",
         "vi": "Lục lạp"
@@ -2315,7 +2315,7 @@
         }
       ],
       "id": "bacterium",
-      "model": "models/bacterium.glb",
+      "model": "models/bacterium.d91cc2a1ea.glb",
       "name": {
         "en": "Bacterium",
         "vi": "Vi khuẩn"
@@ -2448,7 +2448,7 @@
         }
       ],
       "id": "herpes-simplex-virus",
-      "model": "models/herpes-simplex-virus.glb",
+      "model": "models/herpes-simplex-virus.549f681c3b.glb",
       "name": {
         "en": "Herpes simplex virus",
         "vi": "Virus herpes simplex"
@@ -2570,7 +2570,7 @@
         }
       ],
       "id": "chlorophyll-a",
-      "model": "models/chlorophyll-a.glb",
+      "model": "models/chlorophyll-a.428a92a021.glb",
       "name": {
         "en": "Chlorophyll a",
         "vi": "Diệp lục a"

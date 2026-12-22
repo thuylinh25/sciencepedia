@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { enhanceModelMaterials } from "./material-enhance";
+import { useGltf } from "./use-gltf";import { enhanceModelMaterials } from "./material-enhance";
 import {
   buildMarkerGroup,
   MARKER_TIP_HEIGHT,
@@ -99,9 +97,7 @@ export function PartModel({
    *  camera nhà và khung bay-tới-từng-phần vẫn khớp với mô hình đã xoay. */
   modelRotationY?: number;
 }) {
-  const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.setMeshoptDecoder(MeshoptDecoder);
-  });
+  const gltf = useGltf(url);
 
   const tagged = useRef<TaggedMaterial[]>([]);
   // Đợt nét 2026-12-17: anisotropy tối đa của GPU (kẹp 8) + mipmap cho

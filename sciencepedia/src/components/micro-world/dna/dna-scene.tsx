@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { SceneErrorBoundary } from "@/components/tools/scene-error-boundary";
 import { useSceneFrameloop } from "@/components/tools/shell-kit";
 import { detailDpr, useLowPower } from "@/lib/hooks/use-low-power";
@@ -12,9 +12,7 @@ import {
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { preloadGltf, useGltf } from "@/components/model-viewer/use-gltf";import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 
 import { boxFitDistance, pointsFitDistance } from "@/lib/camera-fit";
@@ -186,9 +184,7 @@ function IntroModel({
   focusNode?: string;
   onBounds: (bounds: PartBoundsMap) => void;
 }) {
-  const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.setMeshoptDecoder(MeshoptDecoder);
-  });
+  const gltf = useGltf(url);
   const scene = useMemo(() => {
     const root = gltf.scene.clone(true);
     const bounds: PartBoundsMap = {};
@@ -452,9 +448,7 @@ export function DnaScene({
   useEffect(() => {
     if (mode !== "intro") return;
     for (const u of [INTRO_MODEL_URLS.cell, INTRO_MODEL_URLS.nucleosome, dnaUrl]) {
-      useLoader.preload(GLTFLoader, u, (loader) => {
-        (loader as GLTFLoader).setMeshoptDecoder(MeshoptDecoder);
-      });
+      preloadGltf(u);
     }
   }, [mode, dnaUrl]);
 
