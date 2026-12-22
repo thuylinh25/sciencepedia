@@ -34,24 +34,19 @@ export async function generateMetadata({
 
 export default async function ElectronConfigurationPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ z?: string; view?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
   const t = await getTranslations("electronConfig");
 
-  // ?z= để hộp chi tiết nguyên tố ở Bảng tuần hoàn dẫn thẳng tới đúng
-  // nguyên tố; không có hoặc ngoài thang thì mở ở sắt như mockup đã duyệt.
-  // ?view=boxes mở thẳng sơ đồ ô orbital; mặc định là mô hình nguyên tử.
-  const { z, view } = await searchParams;
-  const parsed = Number(z);
-  const initialZ =
-    Number.isInteger(parsed) && parsed >= 1 && parsed <= 118 ? parsed : 26;
-  const initialView = view === "boxes" ? "boxes" : "atom";
+  // ?z=/?view= do client tự đọc sau mount (electron-configuration.tsx):
+  // đọc searchParams ở đây ép trang dynamic, mất edge cache. Mặc định
+  // sắt + mô hình nguyên tử như mockup đã duyệt.
+  const initialZ = 26;
+  const initialView = "atom" as const;
 
   return (
     <div className="container-page py-8">

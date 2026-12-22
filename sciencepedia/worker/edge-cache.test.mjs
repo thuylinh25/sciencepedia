@@ -5,6 +5,7 @@ import {
   EDGE_STALE_WINDOW_SECONDS,
   isEdgeCacheExcludedPath,
   isOgImagePath,
+  isPublicApiPath,
   sMaxAgeSeconds,
   withEdgeCachePolicy,
 } from "./edge-cache.mjs";
@@ -14,7 +15,9 @@ const ISR = "s-maxage=300, stale-while-revalidate=31535700";
 test("đường riêng tư/động bị loại khỏi edge cache", () => {
   for (const path of [
     "/api/auth/session",
-    "/api/search",
+    "/api/articles/abc/view",
+    "/api/glossary/atom/explain",
+    "/api/bookmarks",
     "/vi/admin",
     "/vi/admin/users",
     "/en/profile",
@@ -124,4 +127,33 @@ test("HTML s-maxage dài bị trần tươi 600s ở edge, OG giữ nguyên năm
     }),
   );
   assert.match(html.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=600,/);
+});
+
+test("API GET công khai tự khai s-maxage được đệm edge, gỡ Vary RSC", () => {
+  for (const path of [
+    "/api/articles",
+    "/api/search",
+    "/api/feed/verified",
+    "/api/glossary/atom",
+  ]) {
+    assert.equal(isPublicApiPath(path), true, path);
+    assert.equal(isEdgeCacheExcludedPath(path), false, path);
+  }
+  for (const path of ["/api/articles/abc", "/api/feed", "/api/search/x"]) {
+    assert.equal(isPublicApiPath(path), false, path);
+  }
+  const response = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/api/search?q=atom"),
+    new Response("{}", {
+      headers: {
+        "cache-control": "public, s-maxage=300, stale-while-revalidate=3600",
+        vary: "rsc, next-router-state-tree",
+      },
+    }),
+  );
+  assert.match(
+    response.headers.get("cloudflare-cdn-cache-control"),
+    /^public, max-age=300,/,
+  );
+  assert.equal(response.headers.get("vary"), null);
 });
