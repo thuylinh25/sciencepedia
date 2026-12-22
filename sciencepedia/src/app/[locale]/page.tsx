@@ -5,8 +5,6 @@ import { buildMetadata } from "@/lib/seo";
 import {
   getDailyPick,
   getPopularArticles,
-  getCategoryCovers,
-  getRootCategories,
 } from "@/server/queries";
 
 import { Hero } from "@/components/home/hero";
@@ -14,8 +12,6 @@ import { ScaleRail } from "@/components/home/scale-rail";
 import { InteractiveExplore } from "@/components/home/interactive-explore";
 import { DiscoverToday } from "@/components/home/discover-today";
 import { SectionHeading } from "@/components/section-heading";
-import { CategoryFeatureCard } from "@/components/category/category-feature-card";
-import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
 import { pick } from "@/lib/i18n-content";
 import { SeriesStrip } from "@/components/home/series-strip";
@@ -56,15 +52,12 @@ export default async function HomePage({
 
   const t = await getTranslations("home");
   const tSeries = await getTranslations("series");
-  const [categories, dailyPick, popularRaw, categoryCovers] =
-    await Promise.all([
-      getRootCategories(),
-      getDailyPick(),
-      // Lấy dư một bài để còn chỗ loại bài của hôm nay ra: cùng một bài xuất hiện
-      // hai lần trong cùng một khối là lỗi thấy được.
-      getPopularArticles(4),
-      getCategoryCovers(),
-    ]);
+  const [dailyPick, popularRaw] = await Promise.all([
+    getDailyPick(),
+    // Lấy dư một bài để còn chỗ loại bài của hôm nay ra: cùng một bài xuất hiện
+    // hai lần trong cùng một khối là lỗi thấy được.
+    getPopularArticles(4),
+  ]);
 
   const popular = popularRaw
     .filter((item) => item.id !== dailyPick.article?.id)
@@ -138,28 +131,7 @@ export default async function HomePage({
         locale={locale as Locale}
       />
 
-      {/* ---------------------------------------------------- Lĩnh vực */}
-      <Section>
-        <SectionHeading
-          title={t("browseCategories")}
-          subtitle={t("browseCategoriesSubtitle")}
-          href="/categories"
-        />
-        {/* Không thẻ nào ở đây được `priority` (Major #5d): mục này ở gần
-            cuối trang, preload ảnh bìa của nó chỉ tranh tải với hero. */}
-        <StaggerGroup className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => (
-            <StaggerItem key={category.id} className="h-full">
-              <CategoryFeatureCard
-                category={category}
-                coverImage={categoryCovers[category.slug]}
-                locale={locale as Locale}
-                className="h-full"
-              />
-            </StaggerItem>
-          ))}
-        </StaggerGroup>
-      </Section>
+      {/* Mục Duyệt theo lĩnh vực bỏ hiển thị trang chủ theo Linh 22/12/2026; trang /categories và link footer giữ nguyên. */}
 
       {/* Không còn section công cụ chốt trang (audit P2-1, 2026-12-14):
           trang chủ từng giới thiệu công cụ ở BA lớp — thanh hành trình
