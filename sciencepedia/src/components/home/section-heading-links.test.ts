@@ -32,7 +32,7 @@ test("SectionHeading có href thì tiêu đề là liên kết", () => {
   assert.match(heading, /min-h-11/);
 });
 
-test("mục danh mục trang chủ trỏ tới /categories", () => {
+test("trang chủ không hiển thị mục Duyệt theo lĩnh vực", () => {
   const home = read("src/app/[locale]/page.tsx");
-  assert.match(home, /browseCategories[\s\S]{0,200}href="\/categories"/);
+  assert.doesNotMatch(home, /browseCategories/);
 });
