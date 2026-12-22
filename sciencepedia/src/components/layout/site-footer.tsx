@@ -78,8 +78,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   const explore = [
     // Trang bài viết mặc định xếp mới nhất — "Bài viết mới" là chính nó.
     { href: "/articles", label: t("newestArticles") },
-    // Neo tới đúng mục Nổi bật của trang chủ (mục đó mang `id="featured"`).
-    { href: "/#featured", label: t("featuredArticles") },
+    { href: "/articles", label: t("featuredArticles") },
     // `listArticles` có sẵn sort theo lượt xem — đây là đích thật của nó.
     { href: "/articles?sort=popular", label: t("mostRead") },
     { href: "/tags", label: t("topics") },
