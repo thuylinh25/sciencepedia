@@ -28,15 +28,22 @@
 // Set-Cookie, Cache-Control private/no-store (đã bypass sẵn), asset
 // bất biến /_next/static/* (cache-headers.mjs lo, max-age một năm).
 
-export const EDGE_STALE_WINDOW_SECONDS = 86400;
+// Cửa sổ trả bản cũ kèm làm mới nền. Trước 2026-12-23 là 86400: khi lượt
+// làm mới nền thất bại (chạm trần CPU/Hyperdrive), HTML cũ sống tới một
+// ngày theo từng colo (đo Age 56.037s, Linh thấy bản cũ nhiều giờ sau
+// deploy). 3600s: quá một giờ stale thì request kế tiếp render đồng bộ
+// thay vì chờ nền mãi; stale-if-error vẫn giữ 86400 để render lỗi vẫn
+// trả bản cũ thay vì 503.
+export const EDGE_STALE_WINDOW_SECONDS = 3600;
+export const EDGE_STALE_IF_ERROR_SECONDS = 86400;
 
 // Trần tươi ở edge cho HTML/JSON công khai (không áp ảnh OG bất biến).
 // cross_version_cache (wrangler.jsonc) giữ bản đệm qua deploy để colo
 // không lạnh lại sau mỗi lần phát hành — nguyên nhân 503 chạm trần
 // CPU tối 2026-12-21 — đổi lại HTML cũ có thể trỏ chunk JS đã bị
 // thay. Trần 600s + SWR: quá 10 phút là trả bản cũ kèm làm mới nền,
-// cửa sổ HTML cũ tối đa ~10 phút sau deploy thay vì trọn s-maxage.
-export const EDGE_FRESH_CAP_SECONDS = 1800;
+// cửa sổ HTML cũ tối đa ~10 phút tươi + 1 giờ stale sau deploy thay vì trọn s-maxage (trần từng nâng 1800s đợt tối ưu CPU 22/12, hạ lại 600s 23/12 khi Linh chọn deploy hiện nhanh/đều; chi phí render nền bù bằng đệm truy vấn DB ở tầng query).
+export const EDGE_FRESH_CAP_SECONDS = 600;
 
 const EXCLUDED_PATH =
   /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login)(?:\/|$))/;
@@ -139,7 +146,7 @@ export function withEdgeCachePolicy(request, response) {
   const fresh = og ? ttl : Math.min(ttl, EDGE_FRESH_CAP_SECONDS);
   return withCdnCacheControl(
     response,
-    `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
     // JSON API công khai cũng không phụ thuộc header RSC như ảnh OG.
     { stripVary: og || isPublicApiPath(pathname) || isAuthProvidersPath(pathname) },
   );

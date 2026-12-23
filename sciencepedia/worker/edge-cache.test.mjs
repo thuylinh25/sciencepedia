@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   EDGE_STALE_WINDOW_SECONDS,
+  EDGE_STALE_IF_ERROR_SECONDS,
   isEdgeCacheExcludedPath,
   isOgImagePath,
   isPublicApiPath,
@@ -45,7 +46,7 @@ test("trang ISR công khai nhận max-age + SWR + stale-if-error ở tầng CDN"
   );
   assert.equal(
     response.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   // Cache-Control gốc giữ nguyên cho trình duyệt/Vercel.
   assert.equal(response.headers.get("cache-control"), ISR);
@@ -113,19 +114,19 @@ test("ảnh OG là ngoại lệ trong /api/: đệm edge và gỡ Vary RSC", () 
   );
   assert.equal(
     response.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=31536000, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    `public, max-age=31536000, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   assert.equal(response.headers.get("vary"), null);
 });
 
-test("HTML s-maxage dài bị trần tươi 1800s ở edge, OG giữ nguyên năm", () => {
+test("HTML s-maxage dài bị trần tươi 600s ở edge, OG giữ nguyên năm", () => {
   const html = withEdgeCachePolicy(
     new Request("https://sciencepedia.example/vi"),
     new Response("<html>", {
       headers: { "cache-control": "s-maxage=3600, stale-while-revalidate=31532400" },
     }),
   );
-  assert.match(html.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=1800,/);
+  assert.match(html.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=600,/);
 });
 
 test("API GET công khai tự khai s-maxage được đệm edge, gỡ Vary RSC", () => {
@@ -166,7 +167,7 @@ test("trang tìm kiếm và providers được đệm edge dù Next trả no-sto
   );
   assert.equal(
     search.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   const providers = withEdgeCachePolicy(
     new Request("https://sciencepedia.example/api/auth/providers"),
@@ -174,7 +175,7 @@ test("trang tìm kiếm và providers được đệm edge dù Next trả no-sto
   );
   assert.equal(
     providers.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=1800, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_WINDOW_SECONDS}`,
+    `public, max-age=600, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   assert.equal(providers.headers.get("vary"), null);
   // Phiên đăng nhập vẫn tuyệt đối không đệm.
