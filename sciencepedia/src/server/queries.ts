@@ -129,7 +129,16 @@ export const getRecentlyUpdatedArticles = unstable_cache(
  * `popular` lấy dư (8) vì một phần có thể trùng featured và bị loại
  * khi gộp; tie-break `publishedAt` cùng lý do với `getPopularArticles`.
  */
-export async function getCategoryStarters(categorySlug: string, take = 4) {
+// Đệm tầng query (2026-12-23, Hyperdrive chạm 92% trần ngày): trang danh
+// mục render lại theo từng colo/isolate, hai truy vấn này lặp nguyên vẹn.
+// Thẻ bài đã có mẫu đệm như getPopularArticles (formatDate nhận string).
+export const getCategoryStarters = unstable_cache(
+  (categorySlug: string, take = 4) => categoryStartersUncached(categorySlug, take),
+  ["category-starters"],
+  { revalidate: 3600, tags: ["articles", "categories"] },
+);
+
+async function categoryStartersUncached(categorySlug: string, take = 4) {
   const inCategory = {
     category: {
       OR: [{ slug: categorySlug }, { parent: { slug: categorySlug } }],
@@ -348,7 +357,17 @@ export const getArticleSlugRedirect = cache(async (oldSlug: string) =>
  * vào) đổi theo lượt đọc — tái dựng ra byte khác, tức một ISR Write. `id` là
  * tie-break để hàng đồng hạng không trả theo thứ tự vật lý của heap.
  */
-export async function getRelatedArticles(
+// Đệm tầng query như getCategoryStarters: bài liên quan lặp theo từng
+// lượt render trang bài (bot quét sitemap nhân theo colo), kết quả chỉ
+// đổi khi đăng/sửa bài — tag "articles" gỡ đệm đúng lúc đó.
+export const getRelatedArticles = unstable_cache(
+  (articleId: string, categoryId: string, tagIds: string[], take = 3) =>
+    relatedArticlesUncached(articleId, categoryId, tagIds, take),
+  ["related-articles"],
+  { revalidate: 3600, tags: ["articles"] },
+);
+
+async function relatedArticlesUncached(
   articleId: string,
   categoryId: string,
   tagIds: string[],
