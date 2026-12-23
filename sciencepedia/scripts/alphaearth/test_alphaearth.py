@@ -47,6 +47,21 @@ class DequantizeTest(unittest.TestCase):
         self.assertFalse(bs.valid_mask(raw)[0, 0])
 
 
+class PaletteTest(unittest.TestCase):
+    def test_fixed_indigo_teal_amber_palette(self):
+        t = np.array(
+            [[0.0, 0.0, 0.0], [1.0, 0.0, 1.0], [0.0, 1.0, 0.0]],
+            dtype=np.float64,
+        )
+        rgb = bs.pca_palette_rgb(t)
+        # Low pooled scores stay near-black indigo; high PC1+PC3 reads blue;
+        # high PC2 moves toward amber/teal rather than saturated magenta.
+        self.assertTrue(np.all(rgb[0] <= 2))
+        self.assertGreater(int(rgb[1, 2]), int(rgb[1, 0]) + 100)
+        self.assertGreater(int(rgb[2, 0]), 140)
+        self.assertGreater(int(rgb[2, 1]), 180)
+
+
 class CosineTest(unittest.TestCase):
     def test_identical_and_orthogonal(self):
         a = np.zeros((1, 2, bs.BANDS), dtype=np.float32)

@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T15:17:32Z",
+  "generatedAt": "2026-12-23T15:55:42Z",
   "attribution": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind.",
   "license": "CC BY 4.0",
   "index": {
-    "path": "/tmp/ae/cache/aef_index.parquet",
+    "path": "/home/hatch/.cache/sciencepedia-alphaearth/aef_index.parquet",
     "bytes": 69600467,
     "sha256": "5d216665ff2e4b8871157d217230cc42d542f1ac9a4b224c16d5c1dbff9cb947",
-    "fromCache": true,
+    "fromCache": false,
     "rows": 302466,
     "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/aef_index.parquet"
   },
@@ -18,9 +18,10 @@
     "windowMeters": 25600,
     "gridWidth": 160,
     "gridHeight": 160,
-    "imageWidth": 480,
-    "imageHeight": 480,
-    "imageUpscaleNearestNeighbour": 3,
+    "imageWidth": 960,
+    "imageHeight": 960,
+    "imageUpscaleLanczos": 6,
+    "imageFormat": "WebP quality 84",
     "bands": 64,
     "bandNames": "A00..A63",
     "nodata": -128,
@@ -28,7 +29,8 @@
     "overviewNote": "COG overview pixels are the dataset's own correctly aggregated embeddings (mean of full-resolution vectors, re-normalized to unit length, then re-quantized to int8); no additional spatial aggregation is applied at the native overview grid.",
     "aggregation2x2": "Block statistics sum the de-quantized unit vectors of each 2x2 block and re-normalize before computing cosine similarity; a block is used only if all 4 pixels are valid in both years.",
     "changeMetric": "Per-pixel cosine similarity between the 64-dimensional annual embeddings; angular difference = arccos(cosine) in degrees. Larger angle = embedding changed more. This is a neutral geometric measure, not a land-cover classification.",
-    "embeddingImage": "RGB = first three principal components of the embedding, with the PCA basis and 2-98 percentile stretch pooled over all regions and years in this sample so colours are comparable between images. It is a visualisation of embedding geometry, not a satellite photograph and not a classification.",
+    "embeddingImage": "First three principal components of the embedding, with the PCA basis and 2-98 percentile stretch pooled over all regions and years in this sample, then mapped through one fixed indigo-teal-amber display palette matrix recorded in provenance. Colours are comparable between images, but are a visualisation of embedding geometry, not a satellite photograph and not a classification.",
+    "pcaPalette": "indigo-teal-amber fixed matrix v1",
     "pcaExplainedVarianceRatio": [
       0.2861521511126434,
       0.1800823448309585,
@@ -339,7 +341,30 @@
       0.5262950959973766
     ],
     "pooledValidPixels": 384000,
-    "signConvention": "largest absolute loading of each component is positive"
+    "signConvention": "largest absolute loading of each component is positive",
+    "paletteName": "indigo-teal-amber fixed matrix v1",
+    "paletteMatrixRowsPc1Pc2Pc3": [
+      [
+        0.267,
+        0.014,
+        0.184
+      ],
+      [
+        0.617,
+        0.769,
+        -0.008
+      ],
+      [
+        0.0,
+        0.313,
+        0.883
+      ]
+    ],
+    "paletteOffsetRgb": [
+      -0.024,
+      -0.03,
+      -0.05
+    ]
   },
   "regions": [
     {
@@ -365,12 +390,12 @@
         {
           "year": 2017,
           "embeddingImage": {
-            "file": "hanoi-2017-embedding.png",
-            "bytes": 92199,
-            "sha256": "b926872fad2e03ce16d406807ac428678de916843be9b6078ae2a8f9a2b20f1c",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/hanoi-2017-embedding.png"
+            "file": "hanoi-2017-embedding.webp",
+            "bytes": 86878,
+            "sha256": "4c808891c150fab9deb978ffc9395ea6817157afd8a659149d88fb6e3dbabccc",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/hanoi-2017-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -473,12 +498,12 @@
         {
           "year": 2021,
           "embeddingImage": {
-            "file": "hanoi-2021-embedding.png",
-            "bytes": 93836,
-            "sha256": "5e7207b786f39127977fa35cb6887dbb962194a3eeb4e897d168fd6bcb025e8e",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/hanoi-2021-embedding.png"
+            "file": "hanoi-2021-embedding.webp",
+            "bytes": 90874,
+            "sha256": "47bd509d9881c54136e34d9674c0fbf9fc07db0aa250ae848424818dda8c900b",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/hanoi-2021-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -581,12 +606,12 @@
         {
           "year": 2025,
           "embeddingImage": {
-            "file": "hanoi-2025-embedding.png",
-            "bytes": 93107,
-            "sha256": "ed927134ac6ba1fc151d8191db9cb5a53a569163fe73f3a0fcaa2dd78001ad2a",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/hanoi-2025-embedding.png"
+            "file": "hanoi-2025-embedding.webp",
+            "bytes": 91436,
+            "sha256": "818325c46b5e2e00c5a5d764c14a17876194c430f9eeb54ae75ae5e40adcfdff",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/hanoi-2025-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -692,12 +717,12 @@
           "fromYear": 2017,
           "toYear": 2021,
           "changeImage": {
-            "file": "hanoi-2017-2021-change.png",
-            "bytes": 68606,
-            "sha256": "35548c1e1670d2472315d59a253696dee1ebe57182dd43084d991b76e9f89d9c",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/hanoi-2017-2021-change.png"
+            "file": "hanoi-2017-2021-change.webp",
+            "bytes": 66896,
+            "sha256": "8e127a42997f095b0147d48fae32362ea723ba7bab86165fdd4fa310a24325d5",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/hanoi-2017-2021-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9470025897026062,
@@ -755,12 +780,12 @@
           "fromYear": 2017,
           "toYear": 2025,
           "changeImage": {
-            "file": "hanoi-2017-2025-change.png",
-            "bytes": 73426,
-            "sha256": "7a3c2f3ee51b0cbbd752582bac10476c310453119937c82a8d762332736adbf3",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/hanoi-2017-2025-change.png"
+            "file": "hanoi-2017-2025-change.webp",
+            "bytes": 82080,
+            "sha256": "471dee9321420240fcba1972886c837ebee8c51e6d34d7608bd29b314a2d223d",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/hanoi-2017-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9452667236328125,
@@ -818,12 +843,12 @@
           "fromYear": 2021,
           "toYear": 2025,
           "changeImage": {
-            "file": "hanoi-2021-2025-change.png",
-            "bytes": 63394,
-            "sha256": "feb5f9b66e8275b385987ee38a764c50c5c77fa9725d3ec907523af79ee380e0",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/hanoi-2021-2025-change.png"
+            "file": "hanoi-2021-2025-change.webp",
+            "bytes": 60728,
+            "sha256": "ec502132c708f9638f528a22badbaa97fb7e805779192903e89f27589e00709d",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/hanoi-2021-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9567162990570068,
@@ -902,12 +927,12 @@
         {
           "year": 2017,
           "embeddingImage": {
-            "file": "ho-chi-minh-city-2017-embedding.png",
-            "bytes": 92731,
-            "sha256": "0aca45c6f0c013ad515f659f8ef59df4db155e72419dc01440b621be1ba65f47",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-embedding.png"
+            "file": "ho-chi-minh-city-2017-embedding.webp",
+            "bytes": 90128,
+            "sha256": "d1ead935515a9ff652bd38d2339bd2a2b1d0b71e4a64cda0251f2b62ae52cf40",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -965,12 +990,12 @@
         {
           "year": 2021,
           "embeddingImage": {
-            "file": "ho-chi-minh-city-2021-embedding.png",
-            "bytes": 91468,
-            "sha256": "e80f6579c1b678537a7b563570d4165d7a62322d18e6f82688bfd06214422414",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/ho-chi-minh-city-2021-embedding.png"
+            "file": "ho-chi-minh-city-2021-embedding.webp",
+            "bytes": 87378,
+            "sha256": "54f65796ef73f54eb8bad290e0f8e927545e3ef97785effed80035510a1221b0",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2021-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -1028,12 +1053,12 @@
         {
           "year": 2025,
           "embeddingImage": {
-            "file": "ho-chi-minh-city-2025-embedding.png",
-            "bytes": 91667,
-            "sha256": "033b7cd613537c4668d61f06478e273ee3a0359dacc00c9b7e81d95b7fcd39ca",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/ho-chi-minh-city-2025-embedding.png"
+            "file": "ho-chi-minh-city-2025-embedding.webp",
+            "bytes": 88586,
+            "sha256": "a8c4ea01f99b25a1aeefe39fcbf46636a13a10e52a96f0ba1c89c04acbebebdd",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2025-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -1094,12 +1119,12 @@
           "fromYear": 2017,
           "toYear": 2021,
           "changeImage": {
-            "file": "ho-chi-minh-city-2017-2021-change.png",
-            "bytes": 74290,
-            "sha256": "6b4871d613aced081d1a8941b7984eea84404458d7e71f07192d49ee7c09e8cd",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2021-change.png"
+            "file": "ho-chi-minh-city-2017-2021-change.webp",
+            "bytes": 77922,
+            "sha256": "58e70d6f3b3b6c584fa67c176480646bae9b8392fa0d1e937ceae639560338fc",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2021-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9194872379302979,
@@ -1157,12 +1182,12 @@
           "fromYear": 2017,
           "toYear": 2025,
           "changeImage": {
-            "file": "ho-chi-minh-city-2017-2025-change.png",
-            "bytes": 74795,
-            "sha256": "1d147999f2018dfadeb206d41ec14f4baae94c12e9ca0b90c29c447b10e23562",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2025-change.png"
+            "file": "ho-chi-minh-city-2017-2025-change.webp",
+            "bytes": 79338,
+            "sha256": "d45dbfb06f273dec68b5496ac95ba4dadef2e14296a44e7c596de67f6e861182",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9445577263832092,
@@ -1220,12 +1245,12 @@
           "fromYear": 2021,
           "toYear": 2025,
           "changeImage": {
-            "file": "ho-chi-minh-city-2021-2025-change.png",
-            "bytes": 65606,
-            "sha256": "71380560506cfeffb0823fef3274ecf774c8e8979a973de8e81eda3ff1ec445d",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/ho-chi-minh-city-2021-2025-change.png"
+            "file": "ho-chi-minh-city-2021-2025-change.webp",
+            "bytes": 61264,
+            "sha256": "e2451732934ee3b9127f099fd7c6e051ff5cf1fd9f807342599e86839e490af0",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2021-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9599595665931702,
@@ -1304,12 +1329,12 @@
         {
           "year": 2017,
           "embeddingImage": {
-            "file": "mekong-delta-can-tho-2017-embedding.png",
-            "bytes": 93305,
-            "sha256": "2063c9df6e5e7fcfb58f8005722e89f5ef11f301579316b81bf5e65ff946b22d",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-embedding.png"
+            "file": "mekong-delta-can-tho-2017-embedding.webp",
+            "bytes": 86978,
+            "sha256": "5eb58a2aa1eea018aa33cdf91515383f72af150ba33fad672fdf66c3a585954b",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -1412,12 +1437,12 @@
         {
           "year": 2021,
           "embeddingImage": {
-            "file": "mekong-delta-can-tho-2021-embedding.png",
-            "bytes": 94104,
-            "sha256": "6f78f0a8783bcd3c6726542bd9fd591cfa0bdf8efaaca069aca8dc0f8cc3b759",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-embedding.png"
+            "file": "mekong-delta-can-tho-2021-embedding.webp",
+            "bytes": 91302,
+            "sha256": "87b1361ee2a3cb718b4bfaa7dfa10bd7812fc71e73efa7eb576d7b637d3e74c4",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -1520,12 +1545,12 @@
         {
           "year": 2025,
           "embeddingImage": {
-            "file": "mekong-delta-can-tho-2025-embedding.png",
-            "bytes": 93715,
-            "sha256": "9d4da08a45be22aeba35046ddde2ce3fbe55b6eecef36d10dce3ff35011964fa",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/mekong-delta-can-tho-2025-embedding.png"
+            "file": "mekong-delta-can-tho-2025-embedding.webp",
+            "bytes": 92350,
+            "sha256": "3f1fe5144d4829fd275e0cc04cfd31fa583704e49c64c2fcb916975f67b4ed80",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2025-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -1631,12 +1656,12 @@
           "fromYear": 2017,
           "toYear": 2021,
           "changeImage": {
-            "file": "mekong-delta-can-tho-2017-2021-change.png",
-            "bytes": 74003,
-            "sha256": "375d57c1a361a2d403cce58f785a1672b088ef9772fe465abf56b0bf2e424f67",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2021-change.png"
+            "file": "mekong-delta-can-tho-2017-2021-change.webp",
+            "bytes": 76378,
+            "sha256": "23bc14822f783897df26af2a7c7e9dcacdd0bc5422c3d12f38988430b68eaa5a",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2021-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9351390600204468,
@@ -1694,12 +1719,12 @@
           "fromYear": 2017,
           "toYear": 2025,
           "changeImage": {
-            "file": "mekong-delta-can-tho-2017-2025-change.png",
-            "bytes": 78995,
-            "sha256": "316cf0b46e432024d9d559050b9caa73ae1f45e9c8e38d6e047433be2c23f872",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2025-change.png"
+            "file": "mekong-delta-can-tho-2017-2025-change.webp",
+            "bytes": 89804,
+            "sha256": "6b8438e75776d1bb0965061e8a0246eb68c40d0d57ab185071626e93791907cd",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9302055239677429,
@@ -1757,12 +1782,12 @@
           "fromYear": 2021,
           "toYear": 2025,
           "changeImage": {
-            "file": "mekong-delta-can-tho-2021-2025-change.png",
-            "bytes": 66603,
-            "sha256": "8f5e237d8c64173d13c577ffe0c79524d26999b86944e9cc9b05055154e9ff13",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-2025-change.png"
+            "file": "mekong-delta-can-tho-2021-2025-change.webp",
+            "bytes": 65968,
+            "sha256": "b911e0277226e0a0b996655f5c31369b099650abc531fd3c16e0333f9853d4a0",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.962656557559967,
@@ -1841,12 +1866,12 @@
         {
           "year": 2017,
           "embeddingImage": {
-            "file": "central-highlands-da-lat-2017-embedding.png",
-            "bytes": 87597,
-            "sha256": "9ec06a0279a929fdcb376d26bb2f4653b36c654703785c9566045b862b6b26d4",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-embedding.png"
+            "file": "central-highlands-da-lat-2017-embedding.webp",
+            "bytes": 64998,
+            "sha256": "0dbd861a8fca0d7bb509b968aca1967a8a839a2d6de0ff6b2a895a7e14c038b5",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -1949,12 +1974,12 @@
         {
           "year": 2021,
           "embeddingImage": {
-            "file": "central-highlands-da-lat-2021-embedding.png",
-            "bytes": 89271,
-            "sha256": "dafd9b9f6c27b3621508b6fc19488b2b531a8ac0c971ca3671051b71c1d4276a",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/central-highlands-da-lat-2021-embedding.png"
+            "file": "central-highlands-da-lat-2021-embedding.webp",
+            "bytes": 65984,
+            "sha256": "abc0d0baf3f9ee7708c354e1e29551b589ebf1d37b827c73d8cdb328383a61b5",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2021-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -2057,12 +2082,12 @@
         {
           "year": 2025,
           "embeddingImage": {
-            "file": "central-highlands-da-lat-2025-embedding.png",
-            "bytes": 90000,
-            "sha256": "cd81f05319db5e8c8b934288bc8d5890a40c591312c432c6967b37d57a214c4b",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/central-highlands-da-lat-2025-embedding.png"
+            "file": "central-highlands-da-lat-2025-embedding.webp",
+            "bytes": 67768,
+            "sha256": "d676b2cc3fb3be90ead67f09f1e20450331e04310c5fe15d2845c0030144559b",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2025-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -2168,12 +2193,12 @@
           "fromYear": 2017,
           "toYear": 2021,
           "changeImage": {
-            "file": "central-highlands-da-lat-2017-2021-change.png",
-            "bytes": 64952,
-            "sha256": "129fe9b547e17e486dd2302458b0409f3dff0781e9dc004b794c16187b123074",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2021-change.png"
+            "file": "central-highlands-da-lat-2017-2021-change.webp",
+            "bytes": 50054,
+            "sha256": "fb0aa764bad63d0f803590f9193129ff7985e27118b06350153203c8cf75de91",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2021-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9409898519515991,
@@ -2231,12 +2256,12 @@
           "fromYear": 2017,
           "toYear": 2025,
           "changeImage": {
-            "file": "central-highlands-da-lat-2017-2025-change.png",
-            "bytes": 66563,
-            "sha256": "9e954818fa87ab9af0667b02125f4ffb9a37baf6989ca11c19f6e7ba0c90a134",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2025-change.png"
+            "file": "central-highlands-da-lat-2017-2025-change.webp",
+            "bytes": 55502,
+            "sha256": "6f52f1b5afcf4d2e4a7cbd4832b14895c01aaa1aa1afb2bc840da555994725c3",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9439595937728882,
@@ -2294,12 +2319,12 @@
           "fromYear": 2021,
           "toYear": 2025,
           "changeImage": {
-            "file": "central-highlands-da-lat-2021-2025-change.png",
-            "bytes": 57418,
-            "sha256": "3b8fc1987d5b0d149232bf345fd4bab500d6a3ec84d0caf1fa64b3405a9b9ff8",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/central-highlands-da-lat-2021-2025-change.png"
+            "file": "central-highlands-da-lat-2021-2025-change.webp",
+            "bytes": 45420,
+            "sha256": "900d6cbf653c91dd4359082e8fc2c5f1d04a0af2946cb94a140cf09c868a5292",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2021-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9684671759605408,
@@ -2378,12 +2403,12 @@
         {
           "year": 2017,
           "embeddingImage": {
-            "file": "cat-tien-forest-2017-embedding.png",
-            "bytes": 90655,
-            "sha256": "d4c82beedf492c1bf40e3999df1816113c9b146f51273fa1f85f203dff3265fa",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/cat-tien-forest-2017-embedding.png"
+            "file": "cat-tien-forest-2017-embedding.webp",
+            "bytes": 79692,
+            "sha256": "a726299db1fdaff08c31e6f997f56f09701890b36773a284e89e42579ad9df54",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/cat-tien-forest-2017-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -2441,12 +2466,12 @@
         {
           "year": 2021,
           "embeddingImage": {
-            "file": "cat-tien-forest-2021-embedding.png",
-            "bytes": 91118,
-            "sha256": "3011d2f34e75f4fdc05ae8917df089cf26275e5ffd079f5d20e4f500c1221b7e",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/cat-tien-forest-2021-embedding.png"
+            "file": "cat-tien-forest-2021-embedding.webp",
+            "bytes": 81080,
+            "sha256": "96791b0342e1a6dcdcd9a2bf0b3076e4ef04b068f868e58804c227f7f2a4d14d",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/cat-tien-forest-2021-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -2504,12 +2529,12 @@
         {
           "year": 2025,
           "embeddingImage": {
-            "file": "cat-tien-forest-2025-embedding.png",
-            "bytes": 91181,
-            "sha256": "426dc631ebf25b0f52a779053d8c6a7510bfd9ce64310997bd53286c8ca17748",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/cat-tien-forest-2025-embedding.png"
+            "file": "cat-tien-forest-2025-embedding.webp",
+            "bytes": 79994,
+            "sha256": "2d602b9ad7e4fd0bc275eea25810d5f1ba81cba2ba6c40bf1cc134641ef1f64a",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/cat-tien-forest-2025-embedding.webp"
           },
           "validPixels": 25600,
           "totalPixels": 25600,
@@ -2570,12 +2595,12 @@
           "fromYear": 2017,
           "toYear": 2021,
           "changeImage": {
-            "file": "cat-tien-forest-2017-2021-change.png",
-            "bytes": 70176,
-            "sha256": "1415dad680b04d71d9f0c11d6e8a57ff5cc1d13f51d98d7f01070c4eb28e2e34",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/cat-tien-forest-2017-2021-change.png"
+            "file": "cat-tien-forest-2017-2021-change.webp",
+            "bytes": 67210,
+            "sha256": "4cacfbf5b9cfadeb74f84a230780201be607896acba47a7f618483414db3c332",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/cat-tien-forest-2017-2021-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9283174276351929,
@@ -2633,12 +2658,12 @@
           "fromYear": 2017,
           "toYear": 2025,
           "changeImage": {
-            "file": "cat-tien-forest-2017-2025-change.png",
-            "bytes": 73430,
-            "sha256": "a23ff34d2070f898b04cf67996cf391bb6aef71eddb6b9e3c0139bd6d9155f53",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/cat-tien-forest-2017-2025-change.png"
+            "file": "cat-tien-forest-2017-2025-change.webp",
+            "bytes": 75738,
+            "sha256": "6dedf1cee68c8e483cdb22f345ccb0e291a6b846f20d91ccbcf19032412d7971",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/cat-tien-forest-2017-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9266968369483948,
@@ -2696,12 +2721,12 @@
           "fromYear": 2021,
           "toYear": 2025,
           "changeImage": {
-            "file": "cat-tien-forest-2021-2025-change.png",
-            "bytes": 66229,
-            "sha256": "dc5d5118506b231cda9c58d7696114673850a6e3ed11badb3aa42f37cef9e963",
-            "width": 480,
-            "height": 480,
-            "path": "/data/earth-intelligence/cat-tien-forest-2021-2025-change.png"
+            "file": "cat-tien-forest-2021-2025-change.webp",
+            "bytes": 63602,
+            "sha256": "52d36711b940815dcbd339a64d04552cbe1f7d005e1b28eaa07dc80dc0b69c03",
+            "width": 960,
+            "height": 960,
+            "path": "/data/earth-intelligence/cat-tien-forest-2021-2025-change.webp"
           },
           "validPixels": 25600,
           "meanCosine": 0.9596664905548096,
@@ -2760,246 +2785,246 @@
   ],
   "assets": [
     {
-      "file": "hanoi-2017-embedding.png",
-      "bytes": 92199,
-      "sha256": "b926872fad2e03ce16d406807ac428678de916843be9b6078ae2a8f9a2b20f1c",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/hanoi-2017-embedding.png"
+      "file": "hanoi-2017-embedding.webp",
+      "bytes": 86878,
+      "sha256": "4c808891c150fab9deb978ffc9395ea6817157afd8a659149d88fb6e3dbabccc",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/hanoi-2017-embedding.webp"
     },
     {
-      "file": "hanoi-2021-embedding.png",
-      "bytes": 93836,
-      "sha256": "5e7207b786f39127977fa35cb6887dbb962194a3eeb4e897d168fd6bcb025e8e",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/hanoi-2021-embedding.png"
+      "file": "hanoi-2021-embedding.webp",
+      "bytes": 90874,
+      "sha256": "47bd509d9881c54136e34d9674c0fbf9fc07db0aa250ae848424818dda8c900b",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/hanoi-2021-embedding.webp"
     },
     {
-      "file": "hanoi-2025-embedding.png",
-      "bytes": 93107,
-      "sha256": "ed927134ac6ba1fc151d8191db9cb5a53a569163fe73f3a0fcaa2dd78001ad2a",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/hanoi-2025-embedding.png"
+      "file": "hanoi-2025-embedding.webp",
+      "bytes": 91436,
+      "sha256": "818325c46b5e2e00c5a5d764c14a17876194c430f9eeb54ae75ae5e40adcfdff",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/hanoi-2025-embedding.webp"
     },
     {
-      "file": "hanoi-2017-2021-change.png",
-      "bytes": 68606,
-      "sha256": "35548c1e1670d2472315d59a253696dee1ebe57182dd43084d991b76e9f89d9c",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/hanoi-2017-2021-change.png"
+      "file": "hanoi-2017-2021-change.webp",
+      "bytes": 66896,
+      "sha256": "8e127a42997f095b0147d48fae32362ea723ba7bab86165fdd4fa310a24325d5",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/hanoi-2017-2021-change.webp"
     },
     {
-      "file": "hanoi-2017-2025-change.png",
-      "bytes": 73426,
-      "sha256": "7a3c2f3ee51b0cbbd752582bac10476c310453119937c82a8d762332736adbf3",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/hanoi-2017-2025-change.png"
+      "file": "hanoi-2017-2025-change.webp",
+      "bytes": 82080,
+      "sha256": "471dee9321420240fcba1972886c837ebee8c51e6d34d7608bd29b314a2d223d",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/hanoi-2017-2025-change.webp"
     },
     {
-      "file": "hanoi-2021-2025-change.png",
-      "bytes": 63394,
-      "sha256": "feb5f9b66e8275b385987ee38a764c50c5c77fa9725d3ec907523af79ee380e0",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/hanoi-2021-2025-change.png"
+      "file": "hanoi-2021-2025-change.webp",
+      "bytes": 60728,
+      "sha256": "ec502132c708f9638f528a22badbaa97fb7e805779192903e89f27589e00709d",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/hanoi-2021-2025-change.webp"
     },
     {
-      "file": "ho-chi-minh-city-2017-embedding.png",
-      "bytes": 92731,
-      "sha256": "0aca45c6f0c013ad515f659f8ef59df4db155e72419dc01440b621be1ba65f47",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-embedding.png"
+      "file": "ho-chi-minh-city-2017-embedding.webp",
+      "bytes": 90128,
+      "sha256": "d1ead935515a9ff652bd38d2339bd2a2b1d0b71e4a64cda0251f2b62ae52cf40",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-embedding.webp"
     },
     {
-      "file": "ho-chi-minh-city-2021-embedding.png",
-      "bytes": 91468,
-      "sha256": "e80f6579c1b678537a7b563570d4165d7a62322d18e6f82688bfd06214422414",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/ho-chi-minh-city-2021-embedding.png"
+      "file": "ho-chi-minh-city-2021-embedding.webp",
+      "bytes": 87378,
+      "sha256": "54f65796ef73f54eb8bad290e0f8e927545e3ef97785effed80035510a1221b0",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2021-embedding.webp"
     },
     {
-      "file": "ho-chi-minh-city-2025-embedding.png",
-      "bytes": 91667,
-      "sha256": "033b7cd613537c4668d61f06478e273ee3a0359dacc00c9b7e81d95b7fcd39ca",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/ho-chi-minh-city-2025-embedding.png"
+      "file": "ho-chi-minh-city-2025-embedding.webp",
+      "bytes": 88586,
+      "sha256": "a8c4ea01f99b25a1aeefe39fcbf46636a13a10e52a96f0ba1c89c04acbebebdd",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2025-embedding.webp"
     },
     {
-      "file": "ho-chi-minh-city-2017-2021-change.png",
-      "bytes": 74290,
-      "sha256": "6b4871d613aced081d1a8941b7984eea84404458d7e71f07192d49ee7c09e8cd",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2021-change.png"
+      "file": "ho-chi-minh-city-2017-2021-change.webp",
+      "bytes": 77922,
+      "sha256": "58e70d6f3b3b6c584fa67c176480646bae9b8392fa0d1e937ceae639560338fc",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2021-change.webp"
     },
     {
-      "file": "ho-chi-minh-city-2017-2025-change.png",
-      "bytes": 74795,
-      "sha256": "1d147999f2018dfadeb206d41ec14f4baae94c12e9ca0b90c29c447b10e23562",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2025-change.png"
+      "file": "ho-chi-minh-city-2017-2025-change.webp",
+      "bytes": 79338,
+      "sha256": "d45dbfb06f273dec68b5496ac95ba4dadef2e14296a44e7c596de67f6e861182",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2025-change.webp"
     },
     {
-      "file": "ho-chi-minh-city-2021-2025-change.png",
-      "bytes": 65606,
-      "sha256": "71380560506cfeffb0823fef3274ecf774c8e8979a973de8e81eda3ff1ec445d",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/ho-chi-minh-city-2021-2025-change.png"
+      "file": "ho-chi-minh-city-2021-2025-change.webp",
+      "bytes": 61264,
+      "sha256": "e2451732934ee3b9127f099fd7c6e051ff5cf1fd9f807342599e86839e490af0",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2021-2025-change.webp"
     },
     {
-      "file": "mekong-delta-can-tho-2017-embedding.png",
-      "bytes": 93305,
-      "sha256": "2063c9df6e5e7fcfb58f8005722e89f5ef11f301579316b81bf5e65ff946b22d",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-embedding.png"
+      "file": "mekong-delta-can-tho-2017-embedding.webp",
+      "bytes": 86978,
+      "sha256": "5eb58a2aa1eea018aa33cdf91515383f72af150ba33fad672fdf66c3a585954b",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-embedding.webp"
     },
     {
-      "file": "mekong-delta-can-tho-2021-embedding.png",
-      "bytes": 94104,
-      "sha256": "6f78f0a8783bcd3c6726542bd9fd591cfa0bdf8efaaca069aca8dc0f8cc3b759",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-embedding.png"
+      "file": "mekong-delta-can-tho-2021-embedding.webp",
+      "bytes": 91302,
+      "sha256": "87b1361ee2a3cb718b4bfaa7dfa10bd7812fc71e73efa7eb576d7b637d3e74c4",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-embedding.webp"
     },
     {
-      "file": "mekong-delta-can-tho-2025-embedding.png",
-      "bytes": 93715,
-      "sha256": "9d4da08a45be22aeba35046ddde2ce3fbe55b6eecef36d10dce3ff35011964fa",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/mekong-delta-can-tho-2025-embedding.png"
+      "file": "mekong-delta-can-tho-2025-embedding.webp",
+      "bytes": 92350,
+      "sha256": "3f1fe5144d4829fd275e0cc04cfd31fa583704e49c64c2fcb916975f67b4ed80",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2025-embedding.webp"
     },
     {
-      "file": "mekong-delta-can-tho-2017-2021-change.png",
-      "bytes": 74003,
-      "sha256": "375d57c1a361a2d403cce58f785a1672b088ef9772fe465abf56b0bf2e424f67",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2021-change.png"
+      "file": "mekong-delta-can-tho-2017-2021-change.webp",
+      "bytes": 76378,
+      "sha256": "23bc14822f783897df26af2a7c7e9dcacdd0bc5422c3d12f38988430b68eaa5a",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2021-change.webp"
     },
     {
-      "file": "mekong-delta-can-tho-2017-2025-change.png",
-      "bytes": 78995,
-      "sha256": "316cf0b46e432024d9d559050b9caa73ae1f45e9c8e38d6e047433be2c23f872",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2025-change.png"
+      "file": "mekong-delta-can-tho-2017-2025-change.webp",
+      "bytes": 89804,
+      "sha256": "6b8438e75776d1bb0965061e8a0246eb68c40d0d57ab185071626e93791907cd",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2025-change.webp"
     },
     {
-      "file": "mekong-delta-can-tho-2021-2025-change.png",
-      "bytes": 66603,
-      "sha256": "8f5e237d8c64173d13c577ffe0c79524d26999b86944e9cc9b05055154e9ff13",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-2025-change.png"
+      "file": "mekong-delta-can-tho-2021-2025-change.webp",
+      "bytes": 65968,
+      "sha256": "b911e0277226e0a0b996655f5c31369b099650abc531fd3c16e0333f9853d4a0",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-2025-change.webp"
     },
     {
-      "file": "central-highlands-da-lat-2017-embedding.png",
-      "bytes": 87597,
-      "sha256": "9ec06a0279a929fdcb376d26bb2f4653b36c654703785c9566045b862b6b26d4",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-embedding.png"
+      "file": "central-highlands-da-lat-2017-embedding.webp",
+      "bytes": 64998,
+      "sha256": "0dbd861a8fca0d7bb509b968aca1967a8a839a2d6de0ff6b2a895a7e14c038b5",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-embedding.webp"
     },
     {
-      "file": "central-highlands-da-lat-2021-embedding.png",
-      "bytes": 89271,
-      "sha256": "dafd9b9f6c27b3621508b6fc19488b2b531a8ac0c971ca3671051b71c1d4276a",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/central-highlands-da-lat-2021-embedding.png"
+      "file": "central-highlands-da-lat-2021-embedding.webp",
+      "bytes": 65984,
+      "sha256": "abc0d0baf3f9ee7708c354e1e29551b589ebf1d37b827c73d8cdb328383a61b5",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2021-embedding.webp"
     },
     {
-      "file": "central-highlands-da-lat-2025-embedding.png",
-      "bytes": 90000,
-      "sha256": "cd81f05319db5e8c8b934288bc8d5890a40c591312c432c6967b37d57a214c4b",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/central-highlands-da-lat-2025-embedding.png"
+      "file": "central-highlands-da-lat-2025-embedding.webp",
+      "bytes": 67768,
+      "sha256": "d676b2cc3fb3be90ead67f09f1e20450331e04310c5fe15d2845c0030144559b",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2025-embedding.webp"
     },
     {
-      "file": "central-highlands-da-lat-2017-2021-change.png",
-      "bytes": 64952,
-      "sha256": "129fe9b547e17e486dd2302458b0409f3dff0781e9dc004b794c16187b123074",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2021-change.png"
+      "file": "central-highlands-da-lat-2017-2021-change.webp",
+      "bytes": 50054,
+      "sha256": "fb0aa764bad63d0f803590f9193129ff7985e27118b06350153203c8cf75de91",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2021-change.webp"
     },
     {
-      "file": "central-highlands-da-lat-2017-2025-change.png",
-      "bytes": 66563,
-      "sha256": "9e954818fa87ab9af0667b02125f4ffb9a37baf6989ca11c19f6e7ba0c90a134",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2025-change.png"
+      "file": "central-highlands-da-lat-2017-2025-change.webp",
+      "bytes": 55502,
+      "sha256": "6f52f1b5afcf4d2e4a7cbd4832b14895c01aaa1aa1afb2bc840da555994725c3",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2025-change.webp"
     },
     {
-      "file": "central-highlands-da-lat-2021-2025-change.png",
-      "bytes": 57418,
-      "sha256": "3b8fc1987d5b0d149232bf345fd4bab500d6a3ec84d0caf1fa64b3405a9b9ff8",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/central-highlands-da-lat-2021-2025-change.png"
+      "file": "central-highlands-da-lat-2021-2025-change.webp",
+      "bytes": 45420,
+      "sha256": "900d6cbf653c91dd4359082e8fc2c5f1d04a0af2946cb94a140cf09c868a5292",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2021-2025-change.webp"
     },
     {
-      "file": "cat-tien-forest-2017-embedding.png",
-      "bytes": 90655,
-      "sha256": "d4c82beedf492c1bf40e3999df1816113c9b146f51273fa1f85f203dff3265fa",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/cat-tien-forest-2017-embedding.png"
+      "file": "cat-tien-forest-2017-embedding.webp",
+      "bytes": 79692,
+      "sha256": "a726299db1fdaff08c31e6f997f56f09701890b36773a284e89e42579ad9df54",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/cat-tien-forest-2017-embedding.webp"
     },
     {
-      "file": "cat-tien-forest-2021-embedding.png",
-      "bytes": 91118,
-      "sha256": "3011d2f34e75f4fdc05ae8917df089cf26275e5ffd079f5d20e4f500c1221b7e",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/cat-tien-forest-2021-embedding.png"
+      "file": "cat-tien-forest-2021-embedding.webp",
+      "bytes": 81080,
+      "sha256": "96791b0342e1a6dcdcd9a2bf0b3076e4ef04b068f868e58804c227f7f2a4d14d",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/cat-tien-forest-2021-embedding.webp"
     },
     {
-      "file": "cat-tien-forest-2025-embedding.png",
-      "bytes": 91181,
-      "sha256": "426dc631ebf25b0f52a779053d8c6a7510bfd9ce64310997bd53286c8ca17748",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/cat-tien-forest-2025-embedding.png"
+      "file": "cat-tien-forest-2025-embedding.webp",
+      "bytes": 79994,
+      "sha256": "2d602b9ad7e4fd0bc275eea25810d5f1ba81cba2ba6c40bf1cc134641ef1f64a",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/cat-tien-forest-2025-embedding.webp"
     },
     {
-      "file": "cat-tien-forest-2017-2021-change.png",
-      "bytes": 70176,
-      "sha256": "1415dad680b04d71d9f0c11d6e8a57ff5cc1d13f51d98d7f01070c4eb28e2e34",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/cat-tien-forest-2017-2021-change.png"
+      "file": "cat-tien-forest-2017-2021-change.webp",
+      "bytes": 67210,
+      "sha256": "4cacfbf5b9cfadeb74f84a230780201be607896acba47a7f618483414db3c332",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/cat-tien-forest-2017-2021-change.webp"
     },
     {
-      "file": "cat-tien-forest-2017-2025-change.png",
-      "bytes": 73430,
-      "sha256": "a23ff34d2070f898b04cf67996cf391bb6aef71eddb6b9e3c0139bd6d9155f53",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/cat-tien-forest-2017-2025-change.png"
+      "file": "cat-tien-forest-2017-2025-change.webp",
+      "bytes": 75738,
+      "sha256": "6dedf1cee68c8e483cdb22f345ccb0e291a6b846f20d91ccbcf19032412d7971",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/cat-tien-forest-2017-2025-change.webp"
     },
     {
-      "file": "cat-tien-forest-2021-2025-change.png",
-      "bytes": 66229,
-      "sha256": "dc5d5118506b231cda9c58d7696114673850a6e3ed11badb3aa42f37cef9e963",
-      "width": 480,
-      "height": 480,
-      "path": "/data/earth-intelligence/cat-tien-forest-2021-2025-change.png"
+      "file": "cat-tien-forest-2021-2025-change.webp",
+      "bytes": 63602,
+      "sha256": "52d36711b940815dcbd339a64d04552cbe1f7d005e1b28eaa07dc80dc0b69c03",
+      "width": 960,
+      "height": 960,
+      "path": "/data/earth-intelligence/cat-tien-forest-2021-2025-change.webp"
     }
   ],
-  "totalBytesDownloadedThisRun": 309502321,
-  "elapsedSeconds": 178.8
+  "totalBytesDownloadedThisRun": 379102788,
+  "elapsedSeconds": 204.8
 }

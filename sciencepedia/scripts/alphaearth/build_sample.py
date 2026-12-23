@@ -20,8 +20,8 @@ relative to the sciencepedia app root):
 
 * ``manifest.json``     -- UI contract (regions, years, comparisons, method)
 * ``provenance.json``   -- source objects, byte ranges, checksums, PCA basis
-* ``<region>-<year>-embedding.png``        -- pooled-PCA RGB (not a photo)
-* ``<region>-<from>-<to>-change.png``      -- angular-change intensity
+* ``<region>-<year>-embedding.webp``       -- pooled-PCA palette (not a photo)
+* ``<region>-<from>-<to>-change.webp``     -- angular-change intensity
 
 No land-cover classification or other semantic claim is made anywhere: the
 images are neutral visualisations of embedding geometry only.
@@ -115,7 +115,7 @@ REGIONS = [
 DEFAULT_YEARS = [2017, 2021, 2025]
 WINDOW_M = 25_600  # square window side, metres
 OVERVIEW_PIXELS = 512  # COG overview level: 8192/512 = 16x -> 160 m pixels
-UPSCALE = 3  # nearest-neighbour upscale for display PNGs (160 -> 480 px)
+UPSCALE = 6  # Lanczos display upscale (160 -> 960 px); data grid stays 160x160
 CHANGE_SCALE_MAX_DEG = 60.0  # fixed angular-change colour scale, degrees
 
 
@@ -577,6 +577,32 @@ _CHANGE_RAMP = np.array(
 )
 
 
+# Fixed display palette for pooled PCA scores. Rows are PC1/PC2/PC3 after
+# the pooled 2-98 percentile stretch; columns are output R/G/B. The matrix
+# deliberately maps the sample geometry into deep indigo, teal and amber
+# (water-like embedding neighbourhoods read sky blue in this sample) instead
+# of assigning PC axes directly to saturated RGB. It is a display transform
+# only: every region/year uses the same matrix and it has no physical or
+# land-cover meaning.
+_PCA_PALETTE_MATRIX = np.array(
+    [
+        [0.267, 0.014, 0.184],
+        [0.617, 0.769, -0.008],
+        [0.000, 0.313, 0.883],
+    ],
+    dtype=np.float64,
+)
+_PCA_PALETTE_OFFSET = np.array([-0.024, -0.030, -0.050], dtype=np.float64)
+
+
+def pca_palette_rgb(t: np.ndarray) -> np.ndarray:
+    """Normalized pooled PC1-PC3 scores in [0,1] -> indigo/teal/amber RGB."""
+    rgb = np.clip(t, 0.0, 1.0) @ _PCA_PALETTE_MATRIX + _PCA_PALETTE_OFFSET
+    return np.clip(np.round(np.clip(rgb, 0.0, 1.0) * 255), 0, 255).astype(
+        np.uint8
+    )
+
+
 def _ramp_lookup(t: np.ndarray) -> np.ndarray:
     """t in [0,1] -> RGB via piecewise-linear ramp interpolation."""
     pos = np.clip(t, 0.0, 1.0) * (len(_CHANGE_RAMP) - 1)
@@ -587,13 +613,18 @@ def _ramp_lookup(t: np.ndarray) -> np.ndarray:
     return np.clip(np.round(rgb), 0, 255).astype(np.uint8)
 
 
-def save_png(rgba_north_up: np.ndarray, path: Path) -> dict:
+def save_image(rgba_north_up: np.ndarray, path: Path) -> dict:
+    """Save a smooth 960px WebP display asset from the 160px data grid.
+
+    Lanczos interpolation is display-only and does not create new data; the
+    manifest/provenance keep the native overview grid and pixel size explicit.
+    """
     img = Image.fromarray(rgba_north_up, mode="RGBA")
     if UPSCALE != 1:
         img = img.resize(
-            (img.width * UPSCALE, img.height * UPSCALE), Image.NEAREST
+            (img.width * UPSCALE, img.height * UPSCALE), Image.LANCZOS
         )
-    img.save(path, format="PNG", optimize=True)
+    img.save(path, format="WEBP", quality=84, method=6)
     data = path.read_bytes()
     return {
         "file": path.name,
@@ -755,10 +786,10 @@ def pooled_pca(samples: list[RegionYear]) -> dict:
 
 
 def embedding_rgba(sample: RegionYear, pca: dict) -> np.ndarray:
-    """North-up RGBA: PC1/PC2/PC3 -> R/G/B with the pooled fixed stretch."""
+    """North-up RGBA from pooled PC1-PC3 through the fixed display palette."""
     scores = (sample.vectors.astype(np.float64) - pca["mean"]) @ pca["components"].T
     t = (scores - pca["stretchLow"]) / (pca["stretchHigh"] - pca["stretchLow"])
-    rgb = np.clip(np.round(np.clip(t, 0, 1) * 255), 0, 255).astype(np.uint8)
+    rgb = pca_palette_rgb(t)
     rgba = np.zeros((*sample.valid.shape, 4), dtype=np.uint8)
     rgba[..., :3] = rgb
     rgba[..., 3] = np.where(sample.valid, 255, 0)
@@ -833,8 +864,8 @@ def main(argv: list[str] | None = None) -> int:
         prov_years = []
         for year in args.years:
             s = samples[(region["id"], year)]
-            fname = f"{region['id']}-{year}-embedding.png"
-            rec = save_png(embedding_rgba(s, pca), output_dir / fname)
+            fname = f"{region['id']}-{year}-embedding.webp"
+            rec = save_image(embedding_rgba(s, pca), output_dir / fname)
             rec["path"] = f"/data/earth-intelligence/{fname}"
             asset_records.append(rec)
             years_out.append({
@@ -874,8 +905,8 @@ def main(argv: list[str] | None = None) -> int:
             agg_both = agg_valid_a & agg_valid_b
             agg_cos, agg_angle = cosine_and_angle(agg_a, agg_b)
             agg_stats = summary_stats(agg_cos[agg_both], agg_angle[agg_both])
-            fname = f"{region['id']}-{from_year}-{to_year}-change.png"
-            rec = save_png(change_rgba(angle, both), output_dir / fname)
+            fname = f"{region['id']}-{from_year}-{to_year}-change.webp"
+            rec = save_image(change_rgba(angle, both), output_dir / fname)
             rec["path"] = f"/data/earth-intelligence/{fname}"
             asset_records.append(rec)
             comparisons_out.append({
@@ -943,7 +974,8 @@ def main(argv: list[str] | None = None) -> int:
         "gridHeight": grid,
         "imageWidth": grid * UPSCALE,
         "imageHeight": grid * UPSCALE,
-        "imageUpscaleNearestNeighbour": UPSCALE,
+        "imageUpscaleLanczos": UPSCALE,
+        "imageFormat": "WebP quality 84",
         "bands": BANDS,
         "bandNames": "A00..A63",
         "nodata": NODATA,
@@ -966,12 +998,15 @@ def main(argv: list[str] | None = None) -> int:
             "geometric measure, not a land-cover classification."
         ),
         "embeddingImage": (
-            "RGB = first three principal components of the embedding, with "
-            "the PCA basis and 2-98 percentile stretch pooled over all "
-            "regions and years in this sample so colours are comparable "
-            "between images. It is a visualisation of embedding geometry, "
-            "not a satellite photograph and not a classification."
+            "First three principal components of the embedding, with the "
+            "PCA basis and 2-98 percentile stretch pooled over all regions "
+            "and years in this sample, then mapped through one fixed "
+            "indigo-teal-amber display palette matrix recorded in "
+            "provenance. Colours are comparable between images, but are a "
+            "visualisation of embedding geometry, not a satellite "
+            "photograph and not a classification."
         ),
+        "pcaPalette": "indigo-teal-amber fixed matrix v1",
         "pcaExplainedVarianceRatio": pca["explainedVarianceRatio"],
         "pcaPooledValidPixels": pca["pooledValidPixels"],
         "pcaStretchPercentiles": pca["stretchPercentiles"],
@@ -1025,6 +1060,9 @@ def main(argv: list[str] | None = None) -> int:
             "stretchHigh": pca["stretchHigh"].tolist(),
             "pooledValidPixels": pca["pooledValidPixels"],
             "signConvention": "largest absolute loading of each component is positive",
+            "paletteName": "indigo-teal-amber fixed matrix v1",
+            "paletteMatrixRowsPc1Pc2Pc3": _PCA_PALETTE_MATRIX.tolist(),
+            "paletteOffsetRgb": _PCA_PALETTE_OFFSET.tolist(),
         },
         "regions": provenance_regions,
         "assets": asset_records,
@@ -1038,7 +1076,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     total_asset_bytes = sum(r["bytes"] for r in asset_records)
-    print(f"Wrote {len(asset_records)} PNGs ({total_asset_bytes} bytes), "
+    print(f"Wrote {len(asset_records)} WebP images ({total_asset_bytes} bytes), "
           f"manifest.json and provenance.json to {output_dir}")
     print(f"Downloaded {client.bytes_downloaded/1e6:.1f} MB this run "
           f"(index served from cache: {index_info['fromCache']}); "
