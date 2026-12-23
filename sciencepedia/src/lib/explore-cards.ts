@@ -407,6 +407,19 @@ export const CARDS: ExploreCard[] = [
     accent: "#60a5fa",
   },
   {
+    /* Earth Intelligence (2026-12-23): thẻ dùng chính bản đồ thay đổi
+       embedding AlphaEarth đã xử lý của công cụ, không dùng ảnh vệ tinh
+       minh hoạ. Hàng riêng span 12 giữ nguyên cặp Trái Đất L1 + khí hậu
+       7+5 phía trên và cho bản đồ ngang đủ rộng để đọc. */
+    id: "earthIntelligence",
+    world: "earth",
+    span: 12,
+    href: "/earth-intelligence",
+    image: "/explore/earth-intelligence-v1.jpg",
+    emoji: "🛰️",
+    accent: "#2dd4bf",
+  },
+  {
     id: "milkyWay",
     world: "cosmos",
     span: 5,
@@ -443,10 +456,10 @@ export const CARDS: ExploreCard[] = [
 /* Thứ tự mục + thẻ theo menu Công cụ (Linh chốt 22/12/2026): Vũ trụ &
    thiên văn → Trái Đất → Cơ thể & sự sống → Hóa học, trong mỗi nhóm
    đúng trình tự menu. Span kín hàng xl 12 cột: vũ trụ 7+5, 5+7, 6+6;
-   Trái Đất 7+5; cơ thể 7+5; hóa học 4+4+4. */
+   Trái Đất 7+5, 12; cơ thể 7+5; hóa học 4+4+4. */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
   cosmos: ["solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom"],
-  earth: ["earthLive", "climate"],
+  earth: ["earthLive", "climate", "earthIntelligence"],
   body: ["humanAtlas", "microWorld"],
   chemistry: ["periodicTable", "reactionLab", "electronConfig"],
 };

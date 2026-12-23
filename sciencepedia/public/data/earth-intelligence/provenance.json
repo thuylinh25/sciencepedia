@@ -1,0 +1,3005 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T15:17:32Z",
+  "attribution": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind.",
+  "license": "CC BY 4.0",
+  "index": {
+    "path": "/tmp/ae/cache/aef_index.parquet",
+    "bytes": 69600467,
+    "sha256": "5d216665ff2e4b8871157d217230cc42d542f1ac9a4b224c16d5c1dbff9cb947",
+    "fromCache": true,
+    "rows": 302466,
+    "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/aef_index.parquet"
+  },
+  "method": {
+    "overviewPixels": 512,
+    "overviewFactor": 16,
+    "pixelSizeMeters": 160.0,
+    "windowMeters": 25600,
+    "gridWidth": 160,
+    "gridHeight": 160,
+    "imageWidth": 480,
+    "imageHeight": 480,
+    "imageUpscaleNearestNeighbour": 3,
+    "bands": 64,
+    "bandNames": "A00..A63",
+    "nodata": -128,
+    "dequantization": "sign(v) * (v / 127.5)^2, then unit-normalized",
+    "overviewNote": "COG overview pixels are the dataset's own correctly aggregated embeddings (mean of full-resolution vectors, re-normalized to unit length, then re-quantized to int8); no additional spatial aggregation is applied at the native overview grid.",
+    "aggregation2x2": "Block statistics sum the de-quantized unit vectors of each 2x2 block and re-normalize before computing cosine similarity; a block is used only if all 4 pixels are valid in both years.",
+    "changeMetric": "Per-pixel cosine similarity between the 64-dimensional annual embeddings; angular difference = arccos(cosine) in degrees. Larger angle = embedding changed more. This is a neutral geometric measure, not a land-cover classification.",
+    "embeddingImage": "RGB = first three principal components of the embedding, with the PCA basis and 2-98 percentile stretch pooled over all regions and years in this sample so colours are comparable between images. It is a visualisation of embedding geometry, not a satellite photograph and not a classification.",
+    "pcaExplainedVarianceRatio": [
+      0.2861521511126434,
+      0.1800823448309585,
+      0.11185181952103983
+    ],
+    "pcaPooledValidPixels": 384000,
+    "pcaStretchPercentiles": [
+      2,
+      98
+    ],
+    "changeImageScaleDegrees": [
+      0.0,
+      60.0
+    ],
+    "changeImage": "Angular-change intensity on a fixed 0-60 degree scale shared by every region and year pair; transparent = NoData in either year. North is up in every image.",
+    "tileSelection": "COG tiles intersecting each window were identified from the official aef_index.parquet (UTM bounds), then only the COG header and the overview tile byte range were fetched over HTTPS range requests. Windows crossing COG boundaries are mosaicked from every intersecting tile.",
+    "limitations": [
+      "160 m overview pixels summarise 16x16 blocks of the 10 m embeddings; small features are averaged away.",
+      "Embedding change is not by itself evidence of any specific land-cover change; no classification was performed.",
+      "Annual embeddings integrate a whole year of observations; within-year timing of change cannot be read from these images.",
+      "PCA colours are relative to this five-region sample and have no fixed physical meaning."
+    ]
+  },
+  "pca": {
+    "mean": [
+      0.03589701270226912,
+      -0.08075514732026005,
+      0.13791460878939804,
+      -0.031029392663306034,
+      -0.025822723377799114,
+      0.01684584595364447,
+      0.08672237123916884,
+      0.00879738818054195,
+      -0.09949320236192534,
+      0.14772489302168954,
+      0.03681523846848209,
+      0.07098816283859107,
+      -0.20980705887708526,
+      0.03414893342025061,
+      -0.07541070142814627,
+      -0.054679698153315255,
+      0.0039833590887716356,
+      0.02909119225982033,
+      -0.12038301718465132,
+      0.03156114752171717,
+      -0.20444187140039768,
+      0.19277391100329375,
+      0.0017442225769074373,
+      -0.005433048753815286,
+      -0.05047105560080549,
+      0.13816982166048256,
+      0.05171807900734077,
+      -0.08603892154052076,
+      -0.03994280450617297,
+      0.10952249566834288,
+      0.08270626058016023,
+      0.03151182498409571,
+      -0.08130572716500638,
+      0.05797853334205481,
+      0.06629203687642378,
+      0.022864723024336266,
+      -0.048985398817747695,
+      -0.04680965913840163,
+      0.058790740793824285,
+      0.0025304720824326334,
+      0.07963481625103669,
+      -0.12012957911733438,
+      -0.05851600133273206,
+      0.2289289460158118,
+      -0.07406597770190425,
+      0.04932088300618834,
+      -0.04531189386151569,
+      0.08054970160914252,
+      -0.02777958129051217,
+      0.020057798619162213,
+      -0.01720984598537787,
+      -0.05017330845016342,
+      -0.06629224251649786,
+      0.08567592949633553,
+      0.16687849811609298,
+      -0.1027127301213609,
+      0.025433157648701885,
+      -0.0046513069570009785,
+      -0.058618989886431924,
+      -0.07402359209967614,
+      -0.022641882860603174,
+      -0.06330161316124867,
+      0.018746052105771318,
+      -0.0646067870310055
+    ],
+    "components": [
+      [
+        -0.07647629168750734,
+        -0.04428480111705091,
+        0.06034434381188025,
+        0.029857569267134454,
+        -0.16004326665459825,
+        0.11795468407592491,
+        0.15879195598162665,
+        -0.13242865861213357,
+        -0.30323541734998494,
+        0.18637525881127243,
+        0.08376090917388906,
+        0.09298667874905225,
+        0.012879685092893915,
+        -0.13463051979018606,
+        -0.04250924858940714,
+        0.17708054402693318,
+        0.13359697108653765,
+        0.018071883468200423,
+        0.08108527014999596,
+        0.13039998035016334,
+        0.022368583595027528,
+        0.33773672896240664,
+        -0.11487289624545947,
+        0.1274787445758769,
+        0.11758951067831733,
+        0.27488005055325515,
+        0.050609725861828166,
+        0.04758719263707997,
+        0.03841678274708895,
+        0.05641212438334294,
+        0.08251657264924687,
+        0.003455367657110808,
+        -0.024926839847179427,
+        0.05859033046889239,
+        0.22755880803022072,
+        0.1509080379830461,
+        -0.08663622054240692,
+        0.09945256289598514,
+        0.05992037361802803,
+        0.07880083096744146,
+        -0.01487225423825029,
+        0.18521418156550817,
+        0.15703629062010924,
+        0.10734612040516252,
+        0.07183248411845906,
+        0.0831026194163542,
+        0.12465315695632628,
+        -0.07944976015668377,
+        0.10763591137663425,
+        0.11877909384598322,
+        -0.07559168684069188,
+        0.08324915928898875,
+        -0.1444419312304807,
+        -0.009498500470556,
+        0.0568210822092311,
+        -0.10996697932294149,
+        -0.07043277107839073,
+        -0.10708056043827481,
+        0.12480807924744527,
+        0.2201917353764858,
+        -0.04287044586396191,
+        -0.032606101767211654,
+        -0.09063177809895769,
+        0.2084806347648979
+      ],
+      [
+        -0.14552333215145832,
+        0.11121253330834346,
+        0.0644430427506189,
+        -0.05995515958470954,
+        -0.1386711037324743,
+        0.2544190440897186,
+        0.13098603156378313,
+        0.09313971926428732,
+        0.18249433391173595,
+        0.11136544330110572,
+        -0.05985340648263378,
+        0.029200010895550854,
+        -0.008712539093174957,
+        0.1168647179689108,
+        0.2181687474098365,
+        0.18668188595439728,
+        -0.10561985997016064,
+        -0.06416924448215426,
+        -0.11008248343955032,
+        0.00846113289532045,
+        -0.2167750664823115,
+        0.056435165563712274,
+        0.032376736360914066,
+        0.06816215939773859,
+        -0.07388962393092298,
+        0.02992725462004089,
+        0.054728459554854156,
+        -0.11956952656291399,
+        -0.15964088521996644,
+        0.14373890310593676,
+        -0.01148537709760997,
+        -0.13970740339076473,
+        0.11592487550843272,
+        0.06429351688538447,
+        -0.0463813056561315,
+        0.17531175880617894,
+        0.385660106023892,
+        0.026863503599907097,
+        -0.01495463897641178,
+        0.019410972302474704,
+        0.08126300329885945,
+        0.026162476666988125,
+        0.13579094420387158,
+        0.1870464576382223,
+        -0.11349996282076022,
+        -0.057578466433641715,
+        -0.011094675820565376,
+        -0.15955366921565955,
+        -0.06055229708752326,
+        0.09357112210993185,
+        -0.0865045008909158,
+        -0.19521034021479797,
+        0.09046845137318851,
+        -0.019513005482006397,
+        0.09174392104414754,
+        0.3030097954485346,
+        -0.1289144091596434,
+        0.029224129704062175,
+        -0.1478646517218534,
+        0.04457554834652241,
+        -0.04287209887000382,
+        -0.05816728074702101,
+        0.10872159135041286,
+        -0.04044827011148674
+      ],
+      [
+        -0.03967165007746705,
+        0.07629350106304736,
+        -0.046467644302055716,
+        0.17632585580715657,
+        -0.040182087158655344,
+        0.16043082189427937,
+        -0.1088752375020243,
+        -0.09055718556741497,
+        0.12997190605752887,
+        0.09131231052255818,
+        0.21076924693129268,
+        -0.16549035294156253,
+        0.0007877720293880685,
+        0.01853346455345444,
+        0.0498425481024506,
+        0.16121666272452162,
+        -0.19619863211492422,
+        -0.14724772435863775,
+        -0.10493113385762098,
+        -0.1563370050510917,
+        0.12720190220496325,
+        -0.05401678888864352,
+        -0.11563121077648264,
+        0.14068635594959217,
+        -0.09280878537147141,
+        0.011370218634741991,
+        -0.06798036830848647,
+        -0.0028559793337143485,
+        0.20607870903323094,
+        -0.0878647641027656,
+        -0.12785802229609325,
+        0.08813426575109379,
+        -0.08472602952816885,
+        -0.0590568787447954,
+        -0.0041552305991807035,
+        0.2536161303349572,
+        0.06472742541046235,
+        0.06094359848095384,
+        0.07212468692576166,
+        0.271116958448192,
+        -0.22615834975241347,
+        0.17410273193441853,
+        -0.0802785694930782,
+        -0.23554313475916092,
+        -0.09765798967427596,
+        0.14543373156825823,
+        0.062491688933744044,
+        0.19467840024466967,
+        -0.17983267531963928,
+        -0.015168230360223545,
+        0.02185258487006638,
+        0.21383571419089112,
+        0.05074890948334934,
+        -0.059310855756912466,
+        0.09080484567496229,
+        -0.08464128650877463,
+        -0.09795438990377328,
+        0.17909087271969001,
+        -0.0593299238753934,
+        -0.0755810806657143,
+        -0.05553071176806875,
+        -0.016505483285039868,
+        0.10619108569250786,
+        0.08497367178709193
+      ]
+    ],
+    "explainedVarianceRatio": [
+      0.2861521511126434,
+      0.1800823448309585,
+      0.11185181952103983
+    ],
+    "stretchPercentiles": [
+      2,
+      98
+    ],
+    "stretchLow": [
+      -0.7917990213980542,
+      -0.6356801805063472,
+      -0.4292771341975074
+    ],
+    "stretchHigh": [
+      0.3744279328263841,
+      0.45159889610037285,
+      0.5262950959973766
+    ],
+    "pooledValidPixels": 384000,
+    "signConvention": "largest absolute loading of each component is positive"
+  },
+  "regions": [
+    {
+      "id": "hanoi",
+      "center": [
+        105.8542,
+        21.0285
+      ],
+      "boundsWgs84": [
+        105.73083696491852,
+        20.912743605292665,
+        105.97849855231112,
+        21.14526699623412
+      ],
+      "boundsUtm": [
+        576000.0,
+        2312800.0,
+        601600.0,
+        2338400.0
+      ],
+      "crs": "EPSG:32648",
+      "years": [
+        {
+          "year": 2017,
+          "embeddingImage": {
+            "file": "hanoi-2017-embedding.png",
+            "bytes": 92199,
+            "sha256": "b926872fad2e03ce16d406807ac428678de916843be9b6078ae2a8f9a2b20f1c",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/hanoi-2017-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0001013278961182,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/48N/xx0nvxpkkf7kwhf0v-0000000000-0000000000.tiff",
+              "year": 2017,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                500000.0,
+                2293760.0,
+                581920.0,
+                2375680.0
+              ],
+              "wgs84Bounds": [
+                105.00000000000003,
+                20.741695210934406,
+                105.7907789839483,
+                21.48368579596321
+              ],
+              "objectSizeBytes": 3699910067,
+              "md5Hash": "7+IYZ+SINTCEIGUG6jbVLg==",
+              "crc32c": "WFh3Ww==",
+              "objectUpdated": "2025-11-18T19:00:24.683Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "54f2d44116f23c37960c7c0803803b4c65ebd07b4dbd3508d45570cd82b2e4f6"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4342954,
+                  "endExclusive": 17057753,
+                  "bytes": 12714799,
+                  "sha256": "e89d9ae560b2e831e4ef9b2dcd95888bcea911ca058771c80bf2a7813dd2505c"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 475,
+                "cogY0FromSouth": 119,
+                "width": 37,
+                "height": 160
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/48N/xx0nvxpkkf7kwhf0v-0000000000-0000008192.tiff",
+              "year": 2017,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                581920.0,
+                2293760.0,
+                663840.0,
+                2375680.0
+              ],
+              "wgs84Bounds": [
+                105.78686735798847,
+                20.7362961793303,
+                106.58138640444594,
+                21.48181523719192
+              ],
+              "objectSizeBytes": 3560924907,
+              "md5Hash": "00c+SQzk2A0WNgVdxxEwLQ==",
+              "crc32c": "ykvB+g==",
+              "objectUpdated": "2025-11-18T18:58:50.960Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "11829700e2e772195b7f1c6b4aa7f56ac80194c46e3293c5810db1b76d29109b"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4237572,
+                  "endExclusive": 16604602,
+                  "bytes": 12367030,
+                  "sha256": "bfe35490a010245729943b12c1a570099e2dc2a74cb1e235c8de7d71ab0c0976"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 0,
+                "cogY0FromSouth": 119,
+                "width": 123,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2021,
+          "embeddingImage": {
+            "file": "hanoi-2021-embedding.png",
+            "bytes": 93836,
+            "sha256": "5e7207b786f39127977fa35cb6887dbb962194a3eeb4e897d168fd6bcb025e8e",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/hanoi-2021-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0001028776168823,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/48N/xdsqa8khuxlvr9voh-0000000000-0000000000.tiff",
+              "year": 2021,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                500000.0,
+                2293760.0,
+                581920.0,
+                2375680.0
+              ],
+              "wgs84Bounds": [
+                105.00000000000003,
+                20.741695210934406,
+                105.7907789839483,
+                21.48368579596321
+              ],
+              "objectSizeBytes": 3764779152,
+              "md5Hash": "BgJ0Rq2EpiXgV+bbJ0t6eA==",
+              "crc32c": "621oPQ==",
+              "objectUpdated": "2025-10-07T20:09:55.170Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "2e6685f3efbc73acdd8a5f3c3275aa78712b1d102d364d54a1ead246d3aaca31"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4356454,
+                  "endExclusive": 17124237,
+                  "bytes": 12767783,
+                  "sha256": "7250c16dd350714c6d421bd3581eccc6dc67f689b2825faf628e677d0711ae42"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 475,
+                "cogY0FromSouth": 119,
+                "width": 37,
+                "height": 160
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/48N/xdsqa8khuxlvr9voh-0000000000-0000008192.tiff",
+              "year": 2021,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                581920.0,
+                2293760.0,
+                663840.0,
+                2375680.0
+              ],
+              "wgs84Bounds": [
+                105.78686735798847,
+                20.7362961793303,
+                106.58138640444594,
+                21.48181523719192
+              ],
+              "objectSizeBytes": 3614629349,
+              "md5Hash": "cjnGvR8A9X7W4SFGJ9pTGg==",
+              "crc32c": "giZPng==",
+              "objectUpdated": "2025-10-07T20:06:28.289Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "7c8d828926555e1932fe8d1b9d86002a4bb3337b2e3e2cd8951e1773432b83e1"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4247560,
+                  "endExclusive": 16672164,
+                  "bytes": 12424604,
+                  "sha256": "fb1bfb901f2fa8c2527de9efb1d0bce659fd9f93fd605f360b2c460f335b25bc"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 0,
+                "cogY0FromSouth": 119,
+                "width": 123,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2025,
+          "embeddingImage": {
+            "file": "hanoi-2025-embedding.png",
+            "bytes": 93107,
+            "sha256": "ed927134ac6ba1fc151d8191db9cb5a53a569163fe73f3a0fcaa2dd78001ad2a",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/hanoi-2025-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000910758972168,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/48N/xakwgeoy6te439c88-0000000000-0000000000.tiff",
+              "year": 2025,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                500000.0,
+                2293760.0,
+                581920.0,
+                2375680.0
+              ],
+              "wgs84Bounds": [
+                105.00000000000003,
+                20.741695210934406,
+                105.7907789839483,
+                21.48368579596321
+              ],
+              "objectSizeBytes": 3746156586,
+              "md5Hash": "eAbP0JKCwPDVpa0RsZJFUA==",
+              "crc32c": "8U0kmw==",
+              "objectUpdated": "2026-02-19T19:51:47.090Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "9cd23149c79a076f42aa77c0be8fc0d7924a5cb1af7ba488d2bdc01c5b8db2e2"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4336753,
+                  "endExclusive": 17055184,
+                  "bytes": 12718431,
+                  "sha256": "6ffe300e4d94e555befe482213a0239a4e17f2b538d9c4586b9e365f79dc0b5a"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 475,
+                "cogY0FromSouth": 119,
+                "width": 37,
+                "height": 160
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/48N/xakwgeoy6te439c88-0000000000-0000008192.tiff",
+              "year": 2025,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                581920.0,
+                2293760.0,
+                663840.0,
+                2375680.0
+              ],
+              "wgs84Bounds": [
+                105.78686735798847,
+                20.7362961793303,
+                106.58138640444594,
+                21.48181523719192
+              ],
+              "objectSizeBytes": 3651504209,
+              "md5Hash": "q8xd4N+92qDkDHekvvwYYA==",
+              "crc32c": "GeIpjg==",
+              "objectUpdated": "2026-02-19T19:51:49.862Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "77dac7305bab3bb28fcefdd45f95cf3396f332e387c3740e4096020fe74449e0"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4250734,
+                  "endExclusive": 16700517,
+                  "bytes": 12449783,
+                  "sha256": "bec34c71830c731a08fc37d8c0321da18f236c4fd4925dac1a720cba2eb0bc91"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 0,
+                "cogY0FromSouth": 119,
+                "width": 123,
+                "height": 160
+              }
+            }
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "fromYear": 2017,
+          "toYear": 2021,
+          "changeImage": {
+            "file": "hanoi-2017-2021-change.png",
+            "bytes": 68606,
+            "sha256": "35548c1e1670d2472315d59a253696dee1ebe57182dd43084d991b76e9f89d9c",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/hanoi-2017-2021-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9470025897026062,
+          "medianCosine": 0.9585229456424713,
+          "meanAngularDegrees": 17.786561965942383,
+          "medianAngularDegrees": 16.55976676940918,
+          "p90AngularDegrees": 23.96211986541748,
+          "cosineQuantiles": {
+            "p10": 0.9138141512870789,
+            "p25": 0.9432091116905212,
+            "p50": 0.9585229456424713,
+            "p75": 0.9694657474756241,
+            "p90": 0.9767780661582947,
+            "p99": 0.9843684512376786
+          },
+          "angularQuantilesDegrees": {
+            "p10": 12.371742057800294,
+            "p25": 14.195234298706055,
+            "p50": 16.55976676940918,
+            "p75": 19.402337074279785,
+            "p90": 23.96211986541748,
+            "p99": 43.10966079711908
+          },
+          "fractionAngularAbove15Degrees": 0.667890625,
+          "fractionAngularAbove30Degrees": 0.0427734375,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9538066387176514,
+            "medianCosine": 0.9610117077827454,
+            "meanAngularDegrees": 16.804241180419922,
+            "medianAngularDegrees": 16.051881790161133,
+            "p90AngularDegrees": 21.330878448486327,
+            "cosineQuantiles": {
+              "p10": 0.931495314836502,
+              "p25": 0.9499360769987106,
+              "p50": 0.9610117077827454,
+              "p75": 0.9702456295490265,
+              "p90": 0.9771951556205749,
+              "p99": 0.9840968418121337
+            },
+            "angularQuantilesDegrees": {
+              "p10": 12.259703636169434,
+              "p25": 14.01185941696167,
+              "p50": 16.051881790161133,
+              "p75": 18.206596851348877,
+              "p90": 21.330878448486327,
+              "p99": 37.647759552002
+            },
+            "fractionAngularAbove15Degrees": 0.634375,
+            "fractionAngularAbove30Degrees": 0.02234375
+          }
+        },
+        {
+          "fromYear": 2017,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "hanoi-2017-2025-change.png",
+            "bytes": 73426,
+            "sha256": "7a3c2f3ee51b0cbbd752582bac10476c310453119937c82a8d762332736adbf3",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/hanoi-2017-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9452667236328125,
+          "medianCosine": 0.9636731147766113,
+          "meanAngularDegrees": 17.499004364013672,
+          "medianAngularDegrees": 15.490850448608398,
+          "p90AngularDegrees": 26.412561988830568,
+          "cosineQuantiles": {
+            "p10": 0.8956142485141754,
+            "p25": 0.9438672363758087,
+            "p50": 0.9636731147766113,
+            "p75": 0.9747597426176071,
+            "p90": 0.9819212198257447,
+            "p99": 0.9902271634340286
+          },
+          "angularQuantilesDegrees": {
+            "p10": 10.911354255676269,
+            "p25": 12.90037202835083,
+            "p50": 15.490850448608398,
+            "p75": 19.288506984710693,
+            "p90": 26.412561988830568,
+            "p99": 50.128079032897865
+          },
+          "fractionAngularAbove15Degrees": 0.54640625,
+          "fractionAngularAbove30Degrees": 0.06953125,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9550743699073792,
+            "medianCosine": 0.9682815968990326,
+            "meanAngularDegrees": 16.034048080444336,
+            "medianAngularDegrees": 14.469313621520996,
+            "p90AngularDegrees": 22.65677452087403,
+            "cosineQuantiles": {
+              "p10": 0.9228289484977722,
+              "p25": 0.9541641473770142,
+              "p50": 0.9682815968990326,
+              "p75": 0.976908415555954,
+              "p90": 0.9827897369861602,
+              "p99": 0.9899284863471985
+            },
+            "angularQuantilesDegrees": {
+              "p10": 10.645258617401124,
+              "p25": 12.336835145950317,
+              "p50": 14.469313621520996,
+              "p75": 17.414589881896973,
+              "p90": 22.65677452087403,
+              "p99": 45.948142318725594
+            },
+            "fractionAngularAbove15Degrees": 0.44234375,
+            "fractionAngularAbove30Degrees": 0.04015625
+          }
+        },
+        {
+          "fromYear": 2021,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "hanoi-2021-2025-change.png",
+            "bytes": 63394,
+            "sha256": "feb5f9b66e8275b385987ee38a764c50c5c77fa9725d3ec907523af79ee380e0",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/hanoi-2021-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9567162990570068,
+          "medianCosine": 0.966358870267868,
+          "meanAngularDegrees": 16.10437774658203,
+          "medianAngularDegrees": 14.903834342956543,
+          "p90AngularDegrees": 20.863054656982424,
+          "cosineQuantiles": {
+            "p10": 0.9344343066215515,
+            "p25": 0.9556133300065994,
+            "p50": 0.966358870267868,
+            "p75": 0.9731812030076981,
+            "p90": 0.9784881055355072,
+            "p99": 0.9857350933551788
+          },
+          "angularQuantilesDegrees": {
+            "p10": 11.905799674987794,
+            "p25": 13.299418926239014,
+            "p50": 14.903834342956543,
+            "p75": 17.134978771209717,
+            "p90": 20.863054656982424,
+            "p99": 40.85287555694575
+          },
+          "fractionAngularAbove15Degrees": 0.4852734375,
+          "fractionAngularAbove30Degrees": 0.0266796875,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.962348997592926,
+            "medianCosine": 0.9685464799404144,
+            "meanAngularDegrees": 15.2044095993042,
+            "medianAngularDegrees": 14.408449172973633,
+            "p90AngularDegrees": 18.680418395996096,
+            "cosineQuantiles": {
+              "p10": 0.9473197877407074,
+              "p25": 0.9608999490737915,
+              "p50": 0.9685464799404144,
+              "p75": 0.9741519391536713,
+              "p90": 0.9784568607807159,
+              "p99": 0.9850469589233398
+            },
+            "angularQuantilesDegrees": {
+              "p10": 11.91447410583496,
+              "p25": 13.055440187454224,
+              "p50": 14.408449172973633,
+              "p75": 16.07502269744873,
+              "p90": 18.680418395996096,
+              "p99": 34.371011581421065
+            },
+            "fractionAngularAbove15Degrees": 0.39296875,
+            "fractionAngularAbove30Degrees": 0.01390625
+          }
+        }
+      ]
+    },
+    {
+      "id": "ho-chi-minh-city",
+      "center": [
+        106.6297,
+        10.8231
+      ],
+      "boundsWgs84": [
+        106.51277872173722,
+        10.707327628034708,
+        106.74813503115251,
+        10.939999094499235
+      ],
+      "boundsUtm": [
+        665440.0,
+        1184160.0,
+        691040.0,
+        1209760.0
+      ],
+      "crs": "EPSG:32648",
+      "years": [
+        {
+          "year": 2017,
+          "embeddingImage": {
+            "file": "ho-chi-minh-city-2017-embedding.png",
+            "bytes": 92731,
+            "sha256": "0aca45c6f0c013ad515f659f8ef59df4db155e72419dc01440b621be1ba65f47",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000849962234497,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/48N/xwwi7wrrb173zvvx2-0000000000-0000000000.tiff",
+              "year": 2017,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                663840.0,
+                1146880.0,
+                745760.0,
+                1228800.0
+              ],
+              "wgs84Bounds": [
+                106.49652315963625,
+                10.367214155296576,
+                107.24992682081067,
+                11.112209525709797
+              ],
+              "objectSizeBytes": 3593657549,
+              "md5Hash": "kiksHIwoZdVFlTDrRERnuw==",
+              "crc32c": "HWLw0g==",
+              "objectUpdated": "2025-11-18T18:45:09.492Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "01bf0328763670bf6cc6be8d867c30ad499b201b20ff7c046ad3621dd1ae42a0"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4502956,
+                  "endExclusive": 17287774,
+                  "bytes": 12784818,
+                  "sha256": "17b3f85f905429368e49af27673d0772a02b6d5ecab3eb7f49f4eb66de7da8a8"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 10,
+                "cogY0FromSouth": 233,
+                "width": 160,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2021,
+          "embeddingImage": {
+            "file": "ho-chi-minh-city-2021-embedding.png",
+            "bytes": 91468,
+            "sha256": "e80f6579c1b678537a7b563570d4165d7a62322d18e6f82688bfd06214422414",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2021-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000817775726318,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/48N/x954zmfdlelogsy2t-0000000000-0000000000.tiff",
+              "year": 2021,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                663840.0,
+                1146880.0,
+                745760.0,
+                1228800.0
+              ],
+              "wgs84Bounds": [
+                106.49652315963625,
+                10.367214155296576,
+                107.24992682081067,
+                11.112209525709797
+              ],
+              "objectSizeBytes": 3609542776,
+              "md5Hash": "Zxz3Mfp/7fkayBsdTi5O4Q==",
+              "crc32c": "s6VedQ==",
+              "objectUpdated": "2025-10-07T20:21:04.101Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "0726c78ee565d9cf672866031841b97adb73a479c075709ebf9b0d7774d4a505"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4494181,
+                  "endExclusive": 17258333,
+                  "bytes": 12764152,
+                  "sha256": "dd891c7263d2e72debff096f80a8afceceabe81f1265f6513f763f667912b192"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 10,
+                "cogY0FromSouth": 233,
+                "width": 160,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2025,
+          "embeddingImage": {
+            "file": "ho-chi-minh-city-2025-embedding.png",
+            "bytes": 91667,
+            "sha256": "033b7cd613537c4668d61f06478e273ee3a0359dacc00c9b7e81d95b7fcd39ca",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2025-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0001147985458374,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/48N/xtoha2m1e03szm0ju-0000000000-0000000000.tiff",
+              "year": 2025,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                663840.0,
+                1146880.0,
+                745760.0,
+                1228800.0
+              ],
+              "wgs84Bounds": [
+                106.49652315963625,
+                10.367214155296576,
+                107.24992682081067,
+                11.112209525709797
+              ],
+              "objectSizeBytes": 3658108208,
+              "md5Hash": "tsQD2KZHa/PZOcr+du+mPA==",
+              "crc32c": "kgFVbg==",
+              "objectUpdated": "2026-02-19T19:51:35.800Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "d26e22acbf6c2ae9ac6916fc50b72435b5bc9dbfcdbd6cf438babf008c43716f"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4517655,
+                  "endExclusive": 17359641,
+                  "bytes": 12841986,
+                  "sha256": "041a53ea06b6355eb69e8a996489629d63d7d9d020241a5d750784d6d32bf0f4"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 10,
+                "cogY0FromSouth": 233,
+                "width": 160,
+                "height": 160
+              }
+            }
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "fromYear": 2017,
+          "toYear": 2021,
+          "changeImage": {
+            "file": "ho-chi-minh-city-2017-2021-change.png",
+            "bytes": 74290,
+            "sha256": "6b4871d613aced081d1a8941b7984eea84404458d7e71f07192d49ee7c09e8cd",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2021-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9194872379302979,
+          "medianCosine": 0.9294000864028931,
+          "meanAngularDegrees": 22.28997802734375,
+          "medianAngularDegrees": 21.658507347106934,
+          "p90AngularDegrees": 30.19955768585205,
+          "cosineQuantiles": {
+            "p10": 0.8642786622047425,
+            "p25": 0.8971504867076874,
+            "p50": 0.9294000864028931,
+            "p75": 0.9546051621437073,
+            "p90": 0.9669814229011535,
+            "p99": 0.9794174027442932
+          },
+          "angularQuantilesDegrees": {
+            "p10": 14.764510536193848,
+            "p25": 17.3299617767334,
+            "p50": 21.658507347106934,
+            "p75": 26.213995933532715,
+            "p90": 30.19955768585205,
+            "p99": 41.80752853393551
+          },
+          "fractionAngularAbove15Degrees": 0.8881640625,
+          "fractionAngularAbove30Degrees": 0.1053125,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9246727228164673,
+            "medianCosine": 0.9310806095600128,
+            "meanAngularDegrees": 21.738054275512695,
+            "medianAngularDegrees": 21.39610481262207,
+            "p90AngularDegrees": 28.711755752563477,
+            "cosineQuantiles": {
+              "p10": 0.877047598361969,
+              "p25": 0.9044594466686249,
+              "p50": 0.9310806095600128,
+              "p75": 0.9540925621986389,
+              "p90": 0.9655456364154815,
+              "p99": 0.9778493195772171
+            },
+            "angularQuantilesDegrees": {
+              "p10": 15.083934307098389,
+              "p25": 17.42828893661499,
+              "p50": 21.39610481262207,
+              "p75": 25.249419689178467,
+              "p90": 28.711755752563477,
+              "p99": 37.06918037414552
+            },
+            "fractionAngularAbove15Degrees": 0.90375,
+            "fractionAngularAbove30Degrees": 0.0675
+          }
+        },
+        {
+          "fromYear": 2017,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "ho-chi-minh-city-2017-2025-change.png",
+            "bytes": 74795,
+            "sha256": "1d147999f2018dfadeb206d41ec14f4baae94c12e9ca0b90c29c447b10e23562",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9445577263832092,
+          "medianCosine": 0.9600573480129242,
+          "meanAngularDegrees": 17.767724990844727,
+          "medianAngularDegrees": 16.248464584350586,
+          "p90AngularDegrees": 26.780735969543464,
+          "cosineQuantiles": {
+            "p10": 0.8927373588085175,
+            "p25": 0.9328218102455139,
+            "p50": 0.9600573480129242,
+            "p75": 0.9764388650655746,
+            "p90": 0.9835919201374054,
+            "p99": 0.9904133194684982
+          },
+          "angularQuantilesDegrees": {
+            "p10": 10.39350700378418,
+            "p25": 12.462125778198242,
+            "p50": 16.248464584350586,
+            "p75": 21.120954036712646,
+            "p90": 26.780735969543464,
+            "p99": 43.888799438476504
+          },
+          "fractionAngularAbove15Degrees": 0.5790625,
+          "fractionAngularAbove30Degrees": 0.0604296875,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9535925388336182,
+            "medianCosine": 0.9643474519252777,
+            "meanAngularDegrees": 16.467958450317383,
+            "medianAngularDegrees": 15.345524311065674,
+            "p90AngularDegrees": 23.711783981323244,
+            "cosineQuantiles": {
+              "p10": 0.915579891204834,
+              "p25": 0.9434267580509186,
+              "p50": 0.9643474519252777,
+              "p75": 0.9778606742620468,
+              "p90": 0.9842992961406708,
+              "p99": 0.9900106811523437
+            },
+            "angularQuantilesDegrees": {
+              "p10": 10.166396141052246,
+              "p25": 12.078815221786499,
+              "p50": 15.345524311065674,
+              "p75": 19.364762783050537,
+              "p90": 23.711783981323244,
+              "p99": 38.081882057189944
+            },
+            "fractionAngularAbove15Degrees": 0.52359375,
+            "fractionAngularAbove30Degrees": 0.0309375
+          }
+        },
+        {
+          "fromYear": 2021,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "ho-chi-minh-city-2021-2025-change.png",
+            "bytes": 65606,
+            "sha256": "71380560506cfeffb0823fef3274ecf774c8e8979a973de8e81eda3ff1ec445d",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/ho-chi-minh-city-2021-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9599595665931702,
+          "medianCosine": 0.9672468602657318,
+          "meanAngularDegrees": 15.446324348449707,
+          "medianAngularDegrees": 14.704716205596924,
+          "p90AngularDegrees": 21.25073165893555,
+          "cosineQuantiles": {
+            "p10": 0.93200324177742,
+            "p25": 0.9529533684253693,
+            "p50": 0.9672468602657318,
+            "p75": 0.97824327647686,
+            "p90": 0.9846851706504822,
+            "p99": 0.99126833319664
+          },
+          "angularQuantilesDegrees": {
+            "p10": 10.040364933013915,
+            "p25": 11.973604917526245,
+            "p50": 14.704716205596924,
+            "p75": 17.64491081237793,
+            "p90": 21.25073165893555,
+            "p99": 33.779862403869615
+          },
+          "fractionAngularAbove15Degrees": 0.4740234375,
+          "fractionAngularAbove30Degrees": 0.018671875,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9649202227592468,
+            "medianCosine": 0.9692510962486267,
+            "meanAngularDegrees": 14.648898124694824,
+            "medianAngularDegrees": 14.24530029296875,
+            "p90AngularDegrees": 19.160552406311037,
+            "cosineQuantiles": {
+              "p10": 0.9446025669574738,
+              "p25": 0.9582049995660782,
+              "p50": 0.9692510962486267,
+              "p75": 0.9786239415407181,
+              "p90": 0.984514319896698,
+              "p99": 0.990765564441681
+            },
+            "angularQuantilesDegrees": {
+              "p10": 10.096359348297119,
+              "p25": 11.86801528930664,
+              "p50": 14.24530029296875,
+              "p75": 16.62356185913086,
+              "p90": 19.160552406311037,
+              "p99": 28.7494619178772
+            },
+            "fractionAngularAbove15Degrees": 0.4134375,
+            "fractionAngularAbove30Degrees": 0.0078125
+          }
+        }
+      ]
+    },
+    {
+      "id": "mekong-delta-can-tho",
+      "center": [
+        105.7469,
+        10.0452
+      ],
+      "boundsWgs84": [
+        105.63053661418152,
+        9.929672342962998,
+        105.86466755750031,
+        10.161719442320361
+      ],
+      "boundsUtm": [
+        569120.0,
+        1097760.0,
+        594720.0,
+        1123360.0
+      ],
+      "crs": "EPSG:32648",
+      "years": [
+        {
+          "year": 2017,
+          "embeddingImage": {
+            "file": "mekong-delta-can-tho-2017-embedding.png",
+            "bytes": 93305,
+            "sha256": "2063c9df6e5e7fcfb58f8005722e89f5ef11f301579316b81bf5e65ff946b22d",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000730752944946,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/48N/xjthpk3otjyv2h0q5-0000008192-0000000000.tiff",
+              "year": 2017,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                500000.0,
+                1064960.0,
+                581920.0,
+                1146880.0
+              ],
+              "wgs84Bounds": [
+                105.00000000000003,
+                9.633312551775884,
+                105.74832786958241,
+                10.375051700157403
+              ],
+              "objectSizeBytes": 3251674613,
+              "md5Hash": "XCK9SAlCK0B4hIFHn1A44g==",
+              "crc32c": "Trog0Q==",
+              "objectUpdated": "2025-11-18T18:43:36.518Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "11e702e42222e30d56d2f477ffbf9a7297b835656e39f51a1fccc293ea96dff6"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4249255,
+                  "endExclusive": 16404928,
+                  "bytes": 12155673,
+                  "sha256": "e993e6e64211ad372844d8265d2e732d13b83c2b76123165305545995d1eaa61"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 432,
+                "cogY0FromSouth": 205,
+                "width": 80,
+                "height": 160
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/48N/xjthpk3otjyv2h0q5-0000008192-0000008192.tiff",
+              "year": 2017,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                581920.0,
+                1064960.0,
+                663840.0,
+                1146880.0
+              ],
+              "wgs84Bounds": [
+                105.74663390273115,
+                9.63088948468463,
+                106.49652315963625,
+                10.374180372673806
+              ],
+              "objectSizeBytes": 3413465588,
+              "md5Hash": "+vB5laRawW5l6tHZJS4Glg==",
+              "crc32c": "yJpInA==",
+              "objectUpdated": "2025-11-18T18:44:32.256Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "3928c1fe1362f442225a195db28e2b60c973e0f9bcaa6a23aec1ff511c63bf4b"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4310359,
+                  "endExclusive": 16559923,
+                  "bytes": 12249564,
+                  "sha256": "148a99b44bdeb1d5c0fe4282529a6b9b46c6dc29efd225440e4990d23108c5ba"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 0,
+                "cogY0FromSouth": 205,
+                "width": 80,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2021,
+          "embeddingImage": {
+            "file": "mekong-delta-can-tho-2021-embedding.png",
+            "bytes": 94104,
+            "sha256": "6f78f0a8783bcd3c6726542bd9fd591cfa0bdf8efaaca069aca8dc0f8cc3b759",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0001020431518555,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/48N/xdwn9s9qkhx9aa1n2-0000008192-0000000000.tiff",
+              "year": 2021,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                500000.0,
+                1064960.0,
+                581920.0,
+                1146880.0
+              ],
+              "wgs84Bounds": [
+                105.00000000000003,
+                9.633312551775884,
+                105.74832786958241,
+                10.375051700157403
+              ],
+              "objectSizeBytes": 3238455382,
+              "md5Hash": "SLvKAxDZSyvS9fJga5Mr8A==",
+              "crc32c": "sNf6Jg==",
+              "objectUpdated": "2025-10-07T20:07:44.931Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "f58e54c691cfa51678d1f3f943a5f7c6288d9d071f5daa52166d8e81761ebff4"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4237697,
+                  "endExclusive": 16362974,
+                  "bytes": 12125277,
+                  "sha256": "1b55b08ac7c0fe4432b5ea1e9ec47dc09c6d78e31a09ed514380d00a0e1439fb"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 432,
+                "cogY0FromSouth": 205,
+                "width": 80,
+                "height": 160
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/48N/xdwn9s9qkhx9aa1n2-0000008192-0000008192.tiff",
+              "year": 2021,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                581920.0,
+                1064960.0,
+                663840.0,
+                1146880.0
+              ],
+              "wgs84Bounds": [
+                105.74663390273115,
+                9.63088948468463,
+                106.49652315963625,
+                10.374180372673806
+              ],
+              "objectSizeBytes": 3471753247,
+              "md5Hash": "ZPLX+2hZSQoEStkTtPYhqA==",
+              "crc32c": "CIj7Lw==",
+              "objectUpdated": "2025-10-07T20:23:11.666Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "c143a746fea644b8136fb73ac84155379c59b09978133dbd884eb5096b42282e"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4316710,
+                  "endExclusive": 16580050,
+                  "bytes": 12263340,
+                  "sha256": "f4d29fe3ccda0cbea108744fa32f13e04269cf2fc77367a80f24f8dd57b8cb46"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 0,
+                "cogY0FromSouth": 205,
+                "width": 80,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2025,
+          "embeddingImage": {
+            "file": "mekong-delta-can-tho-2025-embedding.png",
+            "bytes": 93715,
+            "sha256": "9d4da08a45be22aeba35046ddde2ce3fbe55b6eecef36d10dce3ff35011964fa",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2025-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000888109207153,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/48N/xowdzlnww868gu90e-0000008192-0000000000.tiff",
+              "year": 2025,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                500000.0,
+                1064960.0,
+                581920.0,
+                1146880.0
+              ],
+              "wgs84Bounds": [
+                105.00000000000003,
+                9.633312551775884,
+                105.74832786958241,
+                10.375051700157403
+              ],
+              "objectSizeBytes": 3265260067,
+              "md5Hash": "P8K5u9czm4+Pc7NyzE9qKQ==",
+              "crc32c": "GtEH5A==",
+              "objectUpdated": "2026-02-19T19:51:38.921Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "c0b34634e859da5f6aaf61952939b6af108f35ab4e47a00ade8790ac37145905"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4274529,
+                  "endExclusive": 16486341,
+                  "bytes": 12211812,
+                  "sha256": "0d84a370bdc4e7e44a05b84af63d9dd2cc85f8c9e2cad6a7f62afa2a0e023b3e"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 432,
+                "cogY0FromSouth": 205,
+                "width": 80,
+                "height": 160
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/48N/xowdzlnww868gu90e-0000008192-0000008192.tiff",
+              "year": 2025,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                581920.0,
+                1064960.0,
+                663840.0,
+                1146880.0
+              ],
+              "wgs84Bounds": [
+                105.74663390273115,
+                9.63088948468463,
+                106.49652315963625,
+                10.374180372673806
+              ],
+              "objectSizeBytes": 3504392251,
+              "md5Hash": "Bg47ZSsOzFikg2sVM8LNnw==",
+              "crc32c": "cxu5ag==",
+              "objectUpdated": "2026-02-19T19:51:36.477Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "0e3851d9e7b0d1f9132a1b8be6e944c3099c42a81cd6e4ac522dd833eb11ac9d"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4300523,
+                  "endExclusive": 16542534,
+                  "bytes": 12242011,
+                  "sha256": "ba3563fc272219298c2aa20291cd63e3dd329e9214014067d2c56339345d2ab4"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 0,
+                "cogY0FromSouth": 205,
+                "width": 80,
+                "height": 160
+              }
+            }
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "fromYear": 2017,
+          "toYear": 2021,
+          "changeImage": {
+            "file": "mekong-delta-can-tho-2017-2021-change.png",
+            "bytes": 74003,
+            "sha256": "375d57c1a361a2d403cce58f785a1672b088ef9772fe465abf56b0bf2e424f67",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2021-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9351390600204468,
+          "medianCosine": 0.9473901391029358,
+          "meanAngularDegrees": 19.725770950317383,
+          "medianAngularDegrees": 18.667831420898438,
+          "p90AngularDegrees": 26.832909202575713,
+          "cosineQuantiles": {
+            "p10": 0.8923266887664795,
+            "p25": 0.92711141705513,
+            "p50": 0.9473901391029358,
+            "p75": 0.9621768295764923,
+            "p90": 0.9744929790496826,
+            "p99": 0.986729564666748
+          },
+          "angularQuantilesDegrees": {
+            "p10": 12.968655490875244,
+            "p25": 15.80865740776062,
+            "p50": 18.667831420898438,
+            "p75": 22.011074542999268,
+            "p90": 26.832909202575713,
+            "p99": 45.79971549987788
+          },
+          "fractionAngularAbove15Degrees": 0.8061328125,
+          "fractionAngularAbove30Degrees": 0.065078125,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9434084892272949,
+            "medianCosine": 0.9516319930553436,
+            "meanAngularDegrees": 18.599275588989258,
+            "medianAngularDegrees": 17.892990112304688,
+            "p90AngularDegrees": 24.282136154174804,
+            "cosineQuantiles": {
+              "p10": 0.9115315318107605,
+              "p25": 0.9352396577596664,
+              "p50": 0.9516319930553436,
+              "p75": 0.9641873985528946,
+              "p90": 0.9755220592021943,
+              "p99": 0.9866969037055969
+            },
+            "angularQuantilesDegrees": {
+              "p10": 12.703253555297852,
+              "p25": 15.380139112472534,
+              "p50": 17.892990112304688,
+              "p75": 20.73310089111328,
+              "p90": 24.282136154174804,
+              "p99": 40.24332653045656
+            },
+            "fractionAngularAbove15Degrees": 0.77953125,
+            "fractionAngularAbove30Degrees": 0.03765625
+          }
+        },
+        {
+          "fromYear": 2017,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "mekong-delta-can-tho-2017-2025-change.png",
+            "bytes": 78995,
+            "sha256": "316cf0b46e432024d9d559050b9caa73ae1f45e9c8e38d6e047433be2c23f872",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9302055239677429,
+          "medianCosine": 0.9493824243545532,
+          "meanAngularDegrees": 20.02927589416504,
+          "medianAngularDegrees": 18.30785369873047,
+          "p90AngularDegrees": 30.23756942749026,
+          "cosineQuantiles": {
+            "p10": 0.8639447569847107,
+            "p25": 0.9223632365465164,
+            "p50": 0.9493824243545532,
+            "p75": 0.9647849500179291,
+            "p90": 0.9769112706184387,
+            "p99": 0.9929232865571975
+          },
+          "angularQuantilesDegrees": {
+            "p10": 12.33606939315796,
+            "p25": 15.25051760673523,
+            "p50": 18.30785369873047,
+            "p75": 22.725944995880127,
+            "p90": 30.23756942749026,
+            "p99": 50.149091453552145
+          },
+          "fractionAngularAbove15Degrees": 0.7674609375,
+          "fractionAngularAbove30Degrees": 0.1030859375,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9414440393447876,
+            "medianCosine": 0.9546320140361786,
+            "meanAngularDegrees": 18.5190486907959,
+            "medianAngularDegrees": 17.324793815612793,
+            "p90AngularDegrees": 26.432638549804697,
+            "cosineQuantiles": {
+              "p10": 0.8954583168029785,
+              "p25": 0.9347975701093674,
+              "p50": 0.9546320140361786,
+              "p75": 0.9680364578962326,
+              "p90": 0.9784917891025543,
+              "p99": 0.9928865033388138
+            },
+            "angularQuantilesDegrees": {
+              "p10": 11.904776477813721,
+              "p25": 14.52541995048523,
+              "p50": 17.324793815612793,
+              "p75": 20.8045334815979,
+              "p90": 26.432638549804697,
+              "p99": 44.578563690185554
+            },
+            "fractionAngularAbove15Degrees": 0.71015625,
+            "fractionAngularAbove30Degrees": 0.06453125
+          }
+        },
+        {
+          "fromYear": 2021,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "mekong-delta-can-tho-2021-2025-change.png",
+            "bytes": 66603,
+            "sha256": "8f5e237d8c64173d13c577ffe0c79524d26999b86944e9cc9b05055154e9ff13",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.962656557559967,
+          "medianCosine": 0.9719314873218536,
+          "meanAngularDegrees": 14.811308860778809,
+          "medianAngularDegrees": 13.607189655303955,
+          "p90AngularDegrees": 20.65036754608155,
+          "cosineQuantiles": {
+            "p10": 0.935749864578247,
+            "p25": 0.9601086527109146,
+            "p50": 0.9719314873218536,
+            "p75": 0.9792707562446594,
+            "p90": 0.9847434520721435,
+            "p99": 0.9908765065670013
+          },
+          "angularQuantilesDegrees": {
+            "p10": 10.021192646026611,
+            "p25": 11.686445474624634,
+            "p50": 13.607189655303955,
+            "p75": 16.237956523895264,
+            "p90": 20.65036754608155,
+            "p99": 36.36735576629637
+          },
+          "fractionAngularAbove15Degrees": 0.34546875,
+          "fractionAngularAbove30Degrees": 0.0258203125,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.969815194606781,
+            "medianCosine": 0.975797176361084,
+            "meanAngularDegrees": 13.504382133483887,
+            "medianAngularDegrees": 12.631370067596436,
+            "p90AngularDegrees": 17.91068840026856,
+            "cosineQuantiles": {
+              "p10": 0.9515370428562164,
+              "p25": 0.9674056172370911,
+              "p50": 0.975797176361084,
+              "p75": 0.981462225317955,
+              "p90": 0.9855397939682007,
+              "p99": 0.9906708991527557
+            },
+            "angularQuantilesDegrees": {
+              "p10": 9.755500984191894,
+              "p25": 11.049422979354858,
+              "p50": 12.631370067596436,
+              "p75": 14.6688392162323,
+              "p90": 17.91068840026856,
+              "p99": 30.54189130783083
+            },
+            "fractionAngularAbove15Degrees": 0.2225,
+            "fractionAngularAbove30Degrees": 0.01125
+          }
+        }
+      ]
+    },
+    {
+      "id": "central-highlands-da-lat",
+      "center": [
+        108.4583,
+        11.9404
+      ],
+      "boundsWgs84": [
+        108.3400143762494,
+        11.82409894376116,
+        108.57705429028312,
+        12.057504991542675
+      ],
+      "boundsUtm": [
+        210400.0,
+        1308480.0,
+        236000.0,
+        1334080.0
+      ],
+      "crs": "EPSG:32649",
+      "years": [
+        {
+          "year": 2017,
+          "embeddingImage": {
+            "file": "central-highlands-da-lat-2017-embedding.png",
+            "bytes": 87597,
+            "sha256": "9ec06a0279a929fdcb376d26bb2f4653b36c654703785c9566045b862b6b26d4",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.000105857849121,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/49N/xe8n27hmbpi629f55-0000008192-0000000000.tiff",
+              "year": 2017,
+              "utmZone": "49N",
+              "crs": "EPSG:32649",
+              "utmBounds": [
+                172320.0,
+                1228800.0,
+                254240.0,
+                1310720.0
+              ],
+              "wgs84Bounds": [
+                108.0,
+                11.101004203671465,
+                108.75007317918933,
+                11.847823342985214
+              ],
+              "objectSizeBytes": 3611001933,
+              "md5Hash": "ev00+/NV3hIelkeYgvarhA==",
+              "crc32c": "L0wJIw==",
+              "objectUpdated": "2025-11-18T03:12:22.405Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "615efd0b875c6e8267ff44370f5691e9e5ce57c486aa91f516ec63632f4cd55c"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4538800,
+                  "endExclusive": 17441103,
+                  "bytes": 12902303,
+                  "sha256": "640a3563887a3765abb926ac6d43831226cd206433845ca88caf23671f55d343"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 238,
+                "cogY0FromSouth": 498,
+                "width": 160,
+                "height": 14
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/49N/x36pztewh6hvkfnot-0000000000-0000000000.tiff",
+              "year": 2017,
+              "utmZone": "49N",
+              "crs": "EPSG:32649",
+              "utmBounds": [
+                172320.0,
+                1310720.0,
+                254240.0,
+                1392640.0
+              ],
+              "wgs84Bounds": [
+                108.0,
+                11.840916889464843,
+                108.74419775083506,
+                12.588066665070349
+              ],
+              "objectSizeBytes": 3706135265,
+              "md5Hash": "7Rv+JFRFSX/QZA9NTtkcYw==",
+              "crc32c": "S6UfHA==",
+              "objectUpdated": "2025-11-18T03:08:44.359Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "937da9c174af307b8b220160388da356b033e9864ffabc94c75ece653263eeec"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4459261,
+                  "endExclusive": 17351823,
+                  "bytes": 12892562,
+                  "sha256": "3d0430bbb53b41804d4c9290e3213f96e523222934a1af10be8e5d134c2b5be5"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 238,
+                "cogY0FromSouth": 0,
+                "width": 160,
+                "height": 146
+              }
+            }
+          ]
+        },
+        {
+          "year": 2021,
+          "embeddingImage": {
+            "file": "central-highlands-da-lat-2021-embedding.png",
+            "bytes": 89271,
+            "sha256": "dafd9b9f6c27b3621508b6fc19488b2b531a8ac0c971ca3671051b71c1d4276a",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2021-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000922679901123,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/49N/xtvbiz26x1o5kvzg7-0000008192-0000000000.tiff",
+              "year": 2021,
+              "utmZone": "49N",
+              "crs": "EPSG:32649",
+              "utmBounds": [
+                172320.0,
+                1228800.0,
+                254240.0,
+                1310720.0
+              ],
+              "wgs84Bounds": [
+                108.0,
+                11.101004203671465,
+                108.75007317918933,
+                11.847823342985214
+              ],
+              "objectSizeBytes": 3616747154,
+              "md5Hash": "7ok8B1qt6zouydvY6TLU4A==",
+              "crc32c": "nPdGrQ==",
+              "objectUpdated": "2025-10-13T09:52:14.179Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "35d3d3d5919031e65bac77770844a5bafad2ed6ee5e7368d64d558d796c50d5b"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4515256,
+                  "endExclusive": 17361640,
+                  "bytes": 12846384,
+                  "sha256": "824a4e44078d0fef744be9c541b1049152ddbbe251dbe6acee14d543988aabfc"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 238,
+                "cogY0FromSouth": 498,
+                "width": 160,
+                "height": 14
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/49N/x5mbhk6n8ne7qew3s-0000000000-0000000000.tiff",
+              "year": 2021,
+              "utmZone": "49N",
+              "crs": "EPSG:32649",
+              "utmBounds": [
+                172320.0,
+                1310720.0,
+                254240.0,
+                1392640.0
+              ],
+              "wgs84Bounds": [
+                108.0,
+                11.840916889464843,
+                108.74419775083506,
+                12.588066665070349
+              ],
+              "objectSizeBytes": 3670061191,
+              "md5Hash": "kr6QrUOkN4dPuszLdeLawg==",
+              "crc32c": "qcsByA==",
+              "objectUpdated": "2025-10-13T09:38:58.484Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "8b70c3f24c33b2506d90ab7fb60e6ce951dc4d041eb6fbb047ecd5797ddae87f"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4420560,
+                  "endExclusive": 17202100,
+                  "bytes": 12781540,
+                  "sha256": "9f8cba4feaa2a9f89f1fda75d622d68367a1858299e8b4f415d6dd0bedcd290b"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 238,
+                "cogY0FromSouth": 0,
+                "width": 160,
+                "height": 146
+              }
+            }
+          ]
+        },
+        {
+          "year": 2025,
+          "embeddingImage": {
+            "file": "central-highlands-da-lat-2025-embedding.png",
+            "bytes": 90000,
+            "sha256": "cd81f05319db5e8c8b934288bc8d5890a40c591312c432c6967b37d57a214c4b",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2025-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.000096321105957,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/49N/xeipviqii01i8imxj-0000008192-0000000000.tiff",
+              "year": 2025,
+              "utmZone": "49N",
+              "crs": "EPSG:32649",
+              "utmBounds": [
+                172320.0,
+                1228800.0,
+                254240.0,
+                1310720.0
+              ],
+              "wgs84Bounds": [
+                108.0,
+                11.101004203671465,
+                108.75007317918933,
+                11.847823342985214
+              ],
+              "objectSizeBytes": 3614249117,
+              "md5Hash": "zr9fjYG1/mXoEvNAfQzimg==",
+              "crc32c": "Hlcy7w==",
+              "objectUpdated": "2026-02-12T21:48:54.561Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "e7bc59cc8a3d73b3eba3a350a8d1141c1d0330e0097624f29386a40837a46417"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4511972,
+                  "endExclusive": 17334709,
+                  "bytes": 12822737,
+                  "sha256": "6c6ee1c76ae65ce211351e7aacfe9170f42fddbd350e8d39436d1d54307b3abb"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 238,
+                "cogY0FromSouth": 498,
+                "width": 160,
+                "height": 14
+              }
+            },
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/49N/xwttr3o4julc5xe6p-0000000000-0000000000.tiff",
+              "year": 2025,
+              "utmZone": "49N",
+              "crs": "EPSG:32649",
+              "utmBounds": [
+                172320.0,
+                1310720.0,
+                254240.0,
+                1392640.0
+              ],
+              "wgs84Bounds": [
+                108.0,
+                11.840916889464843,
+                108.74419775083506,
+                12.588066665070349
+              ],
+              "objectSizeBytes": 3673838796,
+              "md5Hash": "NWVVajl/0qpKMvceVjkNpg==",
+              "crc32c": "Y1n00g==",
+              "objectUpdated": "2026-02-12T21:48:56.459Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "a81b2ea3ef1a54cdeeed2bd6da933ac0cdd5697cea56d0b12bf81acf14181543"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4415323,
+                  "endExclusive": 17182938,
+                  "bytes": 12767615,
+                  "sha256": "c24e77125e1897bad400de866904d90090f2eafdf82a2308fd506ddd86ba9289"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 238,
+                "cogY0FromSouth": 0,
+                "width": 160,
+                "height": 146
+              }
+            }
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "fromYear": 2017,
+          "toYear": 2021,
+          "changeImage": {
+            "file": "central-highlands-da-lat-2017-2021-change.png",
+            "bytes": 64952,
+            "sha256": "129fe9b547e17e486dd2302458b0409f3dff0781e9dc004b794c16187b123074",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2021-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9409898519515991,
+          "medianCosine": 0.9441281259059906,
+          "meanAngularDegrees": 19.558786392211914,
+          "medianAngularDegrees": 19.243203163146973,
+          "p90AngularDegrees": 23.24143009185791,
+          "cosineQuantiles": {
+            "p10": 0.9188502430915833,
+            "p25": 0.9323092252016068,
+            "p50": 0.9441281259059906,
+            "p75": 0.9532098025083542,
+            "p90": 0.9609519243240356,
+            "p99": 0.9711057913303375
+          },
+          "angularQuantilesDegrees": {
+            "p10": 16.064264488220214,
+            "p25": 17.596372604370117,
+            "p50": 19.243203163146973,
+            "p75": 21.20230722427368,
+            "p90": 23.24143009185791,
+            "p99": 28.814310054779043
+          },
+          "fractionAngularAbove15Degrees": 0.9603515625,
+          "fractionAngularAbove30Degrees": 0.0069921875,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9431846141815186,
+            "medianCosine": 0.94454026222229,
+            "meanAngularDegrees": 19.263093948364258,
+            "medianAngularDegrees": 19.171424865722656,
+            "p90AngularDegrees": 22.389459800720214,
+            "cosineQuantiles": {
+              "p10": 0.9246161162853241,
+              "p25": 0.9352438598871231,
+              "p50": 0.94454026222229,
+              "p75": 0.9528816491365433,
+              "p90": 0.959976214170456,
+              "p99": 0.9700402718782425
+            },
+            "angularQuantilesDegrees": {
+              "p10": 16.26507148742676,
+              "p25": 17.658459663391113,
+              "p50": 19.171424865722656,
+              "p75": 20.732420921325684,
+              "p90": 22.389459800720214,
+              "p99": 25.24442958831788
+            },
+            "fractionAngularAbove15Degrees": 0.97015625,
+            "fractionAngularAbove30Degrees": 0.00078125
+          }
+        },
+        {
+          "fromYear": 2017,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "central-highlands-da-lat-2017-2025-change.png",
+            "bytes": 66563,
+            "sha256": "9e954818fa87ab9af0667b02125f4ffb9a37baf6989ca11c19f6e7ba0c90a134",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9439595937728882,
+          "medianCosine": 0.9491527676582336,
+          "meanAngularDegrees": 18.888328552246094,
+          "medianAngularDegrees": 18.34969711303711,
+          "p90AngularDegrees": 23.627444076538087,
+          "cosineQuantiles": {
+            "p10": 0.9161708533763886,
+            "p25": 0.9343106895685196,
+            "p50": 0.9491527676582336,
+            "p75": 0.9599525183439255,
+            "p90": 0.967722761631012,
+            "p99": 0.97792838037014
+          },
+          "angularQuantilesDegrees": {
+            "p10": 14.596910285949708,
+            "p25": 16.269917488098145,
+            "p50": 18.34969711303711,
+            "p75": 20.882932662963867,
+            "p90": 23.627444076538087,
+            "p99": 31.529250659942573
+          },
+          "fractionAngularAbove15Degrees": 0.8705078125,
+          "fractionAngularAbove30Degrees": 0.015234375,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9477666616439819,
+            "medianCosine": 0.9507973194122314,
+            "meanAngularDegrees": 18.352048873901367,
+            "medianAngularDegrees": 18.047996520996094,
+            "p90AngularDegrees": 22.271269607543946,
+            "cosineQuantiles": {
+              "p10": 0.9253998577594758,
+              "p25": 0.9387951195240021,
+              "p50": 0.9507973194122314,
+              "p75": 0.9600360840559006,
+              "p90": 0.967126590013504,
+              "p99": 0.9766846907138824
+            },
+            "angularQuantilesDegrees": {
+              "p10": 14.73183889389038,
+              "p25": 16.252817630767822,
+              "p50": 18.047996520996094,
+              "p75": 20.149813652038574,
+              "p90": 22.271269607543946,
+              "p99": 27.233947849273697
+            },
+            "fractionAngularAbove15Degrees": 0.8803125,
+            "fractionAngularAbove30Degrees": 0.00390625
+          }
+        },
+        {
+          "fromYear": 2021,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "central-highlands-da-lat-2021-2025-change.png",
+            "bytes": 57418,
+            "sha256": "3b8fc1987d5b0d149232bf345fd4bab500d6a3ec84d0caf1fa64b3405a9b9ff8",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/central-highlands-da-lat-2021-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9684671759605408,
+          "medianCosine": 0.9718993008136749,
+          "meanAngularDegrees": 14.104387283325195,
+          "medianAngularDegrees": 13.615025043487549,
+          "p90AngularDegrees": 17.673077392578126,
+          "cosineQuantiles": {
+            "p10": 0.9528042256832123,
+            "p25": 0.963721439242363,
+            "p50": 0.9718993008136749,
+            "p75": 0.9778119474649429,
+            "p90": 0.9817148804664612,
+            "p99": 0.9870708346366882
+          },
+          "angularQuantilesDegrees": {
+            "p10": 10.97363452911377,
+            "p25": 12.092149496078491,
+            "p50": 13.615025043487549,
+            "p75": 15.480480194091797,
+            "p90": 17.673077392578126,
+            "p99": 24.260856475830064
+          },
+          "fractionAngularAbove15Degrees": 0.3041796875,
+          "fractionAngularAbove30Degrees": 0.00296875,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9715811014175415,
+            "medianCosine": 0.9734037816524506,
+            "meanAngularDegrees": 13.504498481750488,
+            "medianAngularDegrees": 13.24386739730835,
+            "p90AngularDegrees": 16.260519409179686,
+            "cosineQuantiles": {
+              "p10": 0.9599984586238861,
+              "p25": 0.967084988951683,
+              "p50": 0.9734037816524506,
+              "p75": 0.9782815724611282,
+              "p90": 0.9817119419574738,
+              "p99": 0.9868977242708206
+            },
+            "angularQuantilesDegrees": {
+              "p10": 10.974518871307373,
+              "p25": 11.96302342414856,
+              "p50": 13.24386739730835,
+              "p75": 14.74120807647705,
+              "p90": 16.260519409179686,
+              "p99": 20.26636533737184
+            },
+            "fractionAngularAbove15Degrees": 0.2165625,
+            "fractionAngularAbove30Degrees": 0.000625
+          }
+        }
+      ]
+    },
+    {
+      "id": "cat-tien-forest",
+      "center": [
+        107.4333,
+        11.4333
+      ],
+      "boundsWgs84": [
+        107.31455769478788,
+        11.316225130658731,
+        107.55100702779455,
+        11.549482496561092
+      ],
+      "boundsUtm": [
+        752640.0,
+        1252160.0,
+        778240.0,
+        1277760.0
+      ],
+      "crs": "EPSG:32648",
+      "years": [
+        {
+          "year": 2017,
+          "embeddingImage": {
+            "file": "cat-tien-forest-2017-embedding.png",
+            "bytes": 90655,
+            "sha256": "d4c82beedf492c1bf40e3999df1816113c9b146f51273fa1f85f203dff3265fa",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/cat-tien-forest-2017-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000675916671753,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/48N/xwwi7wrrb173zvvx2-0000008192-0000008192.tiff",
+              "year": 2017,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                745760.0,
+                1228800.0,
+                827680.0,
+                1310720.0
+              ],
+              "wgs84Bounds": [
+                107.24992682081067,
+                11.101004203671465,
+                108.0,
+                11.847823342985214
+              ],
+              "objectSizeBytes": 3766062339,
+              "md5Hash": "mL8svurzvy14NxSc1Vet0Q==",
+              "crc32c": "bWd5FA==",
+              "objectUpdated": "2025-11-18T19:00:40.846Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "f15f768cb74cdad765dcbab9f2c7f8aa1fd34740967a88f1b67b05161b79b541"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4531040,
+                  "endExclusive": 17598375,
+                  "bytes": 13067335,
+                  "sha256": "beb783b352788dbccabe0129c4e25da6a955292498971d70f12e45781a8c0b87"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 43,
+                "cogY0FromSouth": 146,
+                "width": 160,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2021,
+          "embeddingImage": {
+            "file": "cat-tien-forest-2021-embedding.png",
+            "bytes": 91118,
+            "sha256": "3011d2f34e75f4fdc05ae8917df089cf26275e5ffd079f5d20e4f500c1221b7e",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/cat-tien-forest-2021-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000907182693481,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2021/48N/x954zmfdlelogsy2t-0000008192-0000008192.tiff",
+              "year": 2021,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                745760.0,
+                1228800.0,
+                827680.0,
+                1310720.0
+              ],
+              "wgs84Bounds": [
+                107.24992682081067,
+                11.101004203671465,
+                108.0,
+                11.847823342985214
+              ],
+              "objectSizeBytes": 3765111032,
+              "md5Hash": "gngrgFj0omFtw7jPkcq3Yg==",
+              "crc32c": "ok5utg==",
+              "objectUpdated": "2025-10-07T20:09:12.677Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "a750eda693d8b6a225bc2fc3c9e3e63a69aa2d0f853996ba02e2c6cc97865b6a"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4509273,
+                  "endExclusive": 17529169,
+                  "bytes": 13019896,
+                  "sha256": "30cbb579e63c85bce8aae2cb8d6c0d303ae9cb1c53c23bd18bc887051840c129"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 43,
+                "cogY0FromSouth": 146,
+                "width": 160,
+                "height": 160
+              }
+            }
+          ]
+        },
+        {
+          "year": 2025,
+          "embeddingImage": {
+            "file": "cat-tien-forest-2025-embedding.png",
+            "bytes": 91181,
+            "sha256": "426dc631ebf25b0f52a779053d8c6a7510bfd9ce64310997bd53286c8ca17748",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/cat-tien-forest-2025-embedding.png"
+          },
+          "validPixels": 25600,
+          "totalPixels": 25600,
+          "validFraction": 1.0,
+          "nodataInvariantViolations": 0,
+          "meanDequantizedNormBeforeRenormalization": 1.0000813007354736,
+          "sourceObjects": [
+            {
+              "object": "gs://alphaearth_foundations/satellite_embedding/v1/annual/2025/48N/xtoha2m1e03szm0ju-0000008192-0000008192.tiff",
+              "year": 2025,
+              "utmZone": "48N",
+              "crs": "EPSG:32648",
+              "utmBounds": [
+                745760.0,
+                1228800.0,
+                827680.0,
+                1310720.0
+              ],
+              "wgs84Bounds": [
+                107.24992682081067,
+                11.101004203671465,
+                108.0,
+                11.847823342985214
+              ],
+              "objectSizeBytes": 3779058752,
+              "md5Hash": "UVpmt6NVFxnFwOOOgHvaoQ==",
+              "crc32c": "KhCn6Q==",
+              "objectUpdated": "2026-02-19T19:51:35.459Z",
+              "overviewPixels": 512,
+              "fetchedRanges": [
+                {
+                  "purpose": "bigtiff-header",
+                  "start": 0,
+                  "endExclusive": 262144,
+                  "bytes": 262144,
+                  "sha256": "2450a8d7d40df6a30281453989a411da33e3431499a156a69c50cda584bcf14a"
+                },
+                {
+                  "purpose": "overview-512px-tiles",
+                  "start": 4512279,
+                  "endExclusive": 17541709,
+                  "bytes": 13029430,
+                  "sha256": "f37e318ae7e09c1180d91fca879fa73d28249c850f5c66966727d03b96937426"
+                }
+              ],
+              "windowOverlapOverviewPixels": {
+                "cogX0": 43,
+                "cogY0FromSouth": 146,
+                "width": 160,
+                "height": 160
+              }
+            }
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "fromYear": 2017,
+          "toYear": 2021,
+          "changeImage": {
+            "file": "cat-tien-forest-2017-2021-change.png",
+            "bytes": 70176,
+            "sha256": "1415dad680b04d71d9f0c11d6e8a57ff5cc1d13f51d98d7f01070c4eb28e2e34",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/cat-tien-forest-2017-2021-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9283174276351929,
+          "medianCosine": 0.9366542100906372,
+          "meanAngularDegrees": 21.262060165405273,
+          "medianAngularDegrees": 20.502938270568848,
+          "p90AngularDegrees": 27.130429458618167,
+          "cosineQuantiles": {
+            "p10": 0.8899707436561585,
+            "p25": 0.9157151728868484,
+            "p50": 0.9366542100906372,
+            "p75": 0.9514964073896408,
+            "p90": 0.9619755506515503,
+            "p99": 0.9756259042024612
+          },
+          "angularQuantilesDegrees": {
+            "p10": 15.850935363769532,
+            "p25": 17.91825771331787,
+            "p50": 20.502938270568848,
+            "p75": 23.692502975463867,
+            "p90": 27.130429458618167,
+            "p99": 38.734377517700196
+          },
+          "fractionAngularAbove15Degrees": 0.9402734375,
+          "fractionAngularAbove30Degrees": 0.0503125,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.935150146484375,
+            "medianCosine": 0.9401889145374298,
+            "meanAngularDegrees": 20.364944458007812,
+            "medianAngularDegrees": 19.91669273376465,
+            "p90AngularDegrees": 25.417204475402837,
+            "cosineQuantiles": {
+              "p10": 0.9032064497470855,
+              "p25": 0.9224932938814163,
+              "p50": 0.9401889145374298,
+              "p75": 0.9537607282400131,
+              "p90": 0.9629102945327759,
+              "p99": 0.9734115415811538
+            },
+            "angularQuantilesDegrees": {
+              "p10": 15.65365743637085,
+              "p25": 17.491655349731445,
+              "p50": 19.91669273376465,
+              "p75": 22.706650257110596,
+              "p90": 25.417204475402837,
+              "p99": 32.87271312713624
+            },
+            "fractionAngularAbove15Degrees": 0.93828125,
+            "fractionAngularAbove30Degrees": 0.0215625
+          }
+        },
+        {
+          "fromYear": 2017,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "cat-tien-forest-2017-2025-change.png",
+            "bytes": 73430,
+            "sha256": "a23ff34d2070f898b04cf67996cf391bb6aef71eddb6b9e3c0139bd6d9155f53",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/cat-tien-forest-2017-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9266968369483948,
+          "medianCosine": 0.9366633892059326,
+          "meanAngularDegrees": 21.447370529174805,
+          "medianAngularDegrees": 20.501439094543457,
+          "p90AngularDegrees": 27.846242713928227,
+          "cosineQuantiles": {
+            "p10": 0.8842042624950409,
+            "p25": 0.914507269859314,
+            "p50": 0.9366633892059326,
+            "p75": 0.9515518844127655,
+            "p90": 0.9616301894187927,
+            "p99": 0.9757193386554718
+          },
+          "angularQuantilesDegrees": {
+            "p10": 15.923222255706786,
+            "p25": 17.90792465209961,
+            "p50": 20.501439094543457,
+            "p75": 23.864150047302246,
+            "p90": 27.846242713928227,
+            "p99": 40.49283821105956
+          },
+          "fractionAngularAbove15Degrees": 0.9449609375,
+          "fractionAngularAbove30Degrees": 0.06140625,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9358673095703125,
+            "medianCosine": 0.9425327479839325,
+            "meanAngularDegrees": 20.195110321044922,
+            "medianAngularDegrees": 19.518656730651855,
+            "p90AngularDegrees": 25.621603965759277,
+            "cosineQuantiles": {
+              "p10": 0.9016695261001587,
+              "p25": 0.9243461489677429,
+              "p50": 0.9425327479839325,
+              "p75": 0.9551527351140976,
+              "p90": 0.9635688960552216,
+              "p99": 0.9748325341939926
+            },
+            "angularQuantilesDegrees": {
+              "p10": 15.51319341659546,
+              "p25": 17.22432231903076,
+              "p50": 19.518656730651855,
+              "p75": 22.43003511428833,
+              "p90": 25.621603965759277,
+              "p99": 33.69961055755617
+            },
+            "fractionAngularAbove15Degrees": 0.93015625,
+            "fractionAngularAbove30Degrees": 0.02625
+          }
+        },
+        {
+          "fromYear": 2021,
+          "toYear": 2025,
+          "changeImage": {
+            "file": "cat-tien-forest-2021-2025-change.png",
+            "bytes": 66229,
+            "sha256": "dc5d5118506b231cda9c58d7696114673850a6e3ed11badb3aa42f37cef9e963",
+            "width": 480,
+            "height": 480,
+            "path": "/data/earth-intelligence/cat-tien-forest-2021-2025-change.png"
+          },
+          "validPixels": 25600,
+          "meanCosine": 0.9596664905548096,
+          "medianCosine": 0.9685669541358948,
+          "meanAngularDegrees": 15.579145431518555,
+          "medianAngularDegrees": 14.40373182296753,
+          "p90AngularDegrees": 21.245083618164067,
+          "cosineQuantiles": {
+            "p10": 0.9320389628410339,
+            "p25": 0.9548224955797195,
+            "p50": 0.9685669541358948,
+            "p75": 0.9762730598449707,
+            "p90": 0.9812864780426025,
+            "p99": 0.9885657000541687
+          },
+          "angularQuantilesDegrees": {
+            "p10": 11.101840209960937,
+            "p25": 12.506072282791138,
+            "p50": 14.40373182296753,
+            "p75": 17.288106441497803,
+            "p90": 21.245083618164067,
+            "p99": 34.33697818756091
+          },
+          "fractionAngularAbove15Degrees": 0.4366015625,
+          "fractionAngularAbove30Degrees": 0.0200390625,
+          "validFraction": 1.0,
+          "aggregated2x2": {
+            "validPixels": 6400,
+            "meanCosine": 0.9674505591392517,
+            "medianCosine": 0.9719865024089813,
+            "meanAngularDegrees": 14.233770370483398,
+            "medianAngularDegrees": 13.59378433227539,
+            "p90AngularDegrees": 18.30533714294434,
+            "cosineQuantiles": {
+              "p10": 0.9493962168693543,
+              "p25": 0.9625802785158157,
+              "p50": 0.9719865024089813,
+              "p75": 0.9782515317201614,
+              "p90": 0.982544481754303,
+              "p99": 0.9890181332826614
+            },
+            "angularQuantilesDegrees": {
+              "p10": 10.72106056213379,
+              "p25": 11.971323490142822,
+              "p50": 13.59378433227539,
+              "p75": 15.723584413528442,
+              "p90": 18.30533714294434,
+              "p99": 27.093984012603787
+            },
+            "fractionAngularAbove15Degrees": 0.31609375,
+            "fractionAngularAbove30Degrees": 0.005
+          }
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "file": "hanoi-2017-embedding.png",
+      "bytes": 92199,
+      "sha256": "b926872fad2e03ce16d406807ac428678de916843be9b6078ae2a8f9a2b20f1c",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/hanoi-2017-embedding.png"
+    },
+    {
+      "file": "hanoi-2021-embedding.png",
+      "bytes": 93836,
+      "sha256": "5e7207b786f39127977fa35cb6887dbb962194a3eeb4e897d168fd6bcb025e8e",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/hanoi-2021-embedding.png"
+    },
+    {
+      "file": "hanoi-2025-embedding.png",
+      "bytes": 93107,
+      "sha256": "ed927134ac6ba1fc151d8191db9cb5a53a569163fe73f3a0fcaa2dd78001ad2a",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/hanoi-2025-embedding.png"
+    },
+    {
+      "file": "hanoi-2017-2021-change.png",
+      "bytes": 68606,
+      "sha256": "35548c1e1670d2472315d59a253696dee1ebe57182dd43084d991b76e9f89d9c",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/hanoi-2017-2021-change.png"
+    },
+    {
+      "file": "hanoi-2017-2025-change.png",
+      "bytes": 73426,
+      "sha256": "7a3c2f3ee51b0cbbd752582bac10476c310453119937c82a8d762332736adbf3",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/hanoi-2017-2025-change.png"
+    },
+    {
+      "file": "hanoi-2021-2025-change.png",
+      "bytes": 63394,
+      "sha256": "feb5f9b66e8275b385987ee38a764c50c5c77fa9725d3ec907523af79ee380e0",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/hanoi-2021-2025-change.png"
+    },
+    {
+      "file": "ho-chi-minh-city-2017-embedding.png",
+      "bytes": 92731,
+      "sha256": "0aca45c6f0c013ad515f659f8ef59df4db155e72419dc01440b621be1ba65f47",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-embedding.png"
+    },
+    {
+      "file": "ho-chi-minh-city-2021-embedding.png",
+      "bytes": 91468,
+      "sha256": "e80f6579c1b678537a7b563570d4165d7a62322d18e6f82688bfd06214422414",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2021-embedding.png"
+    },
+    {
+      "file": "ho-chi-minh-city-2025-embedding.png",
+      "bytes": 91667,
+      "sha256": "033b7cd613537c4668d61f06478e273ee3a0359dacc00c9b7e81d95b7fcd39ca",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2025-embedding.png"
+    },
+    {
+      "file": "ho-chi-minh-city-2017-2021-change.png",
+      "bytes": 74290,
+      "sha256": "6b4871d613aced081d1a8941b7984eea84404458d7e71f07192d49ee7c09e8cd",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2021-change.png"
+    },
+    {
+      "file": "ho-chi-minh-city-2017-2025-change.png",
+      "bytes": 74795,
+      "sha256": "1d147999f2018dfadeb206d41ec14f4baae94c12e9ca0b90c29c447b10e23562",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2017-2025-change.png"
+    },
+    {
+      "file": "ho-chi-minh-city-2021-2025-change.png",
+      "bytes": 65606,
+      "sha256": "71380560506cfeffb0823fef3274ecf774c8e8979a973de8e81eda3ff1ec445d",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/ho-chi-minh-city-2021-2025-change.png"
+    },
+    {
+      "file": "mekong-delta-can-tho-2017-embedding.png",
+      "bytes": 93305,
+      "sha256": "2063c9df6e5e7fcfb58f8005722e89f5ef11f301579316b81bf5e65ff946b22d",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-embedding.png"
+    },
+    {
+      "file": "mekong-delta-can-tho-2021-embedding.png",
+      "bytes": 94104,
+      "sha256": "6f78f0a8783bcd3c6726542bd9fd591cfa0bdf8efaaca069aca8dc0f8cc3b759",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-embedding.png"
+    },
+    {
+      "file": "mekong-delta-can-tho-2025-embedding.png",
+      "bytes": 93715,
+      "sha256": "9d4da08a45be22aeba35046ddde2ce3fbe55b6eecef36d10dce3ff35011964fa",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2025-embedding.png"
+    },
+    {
+      "file": "mekong-delta-can-tho-2017-2021-change.png",
+      "bytes": 74003,
+      "sha256": "375d57c1a361a2d403cce58f785a1672b088ef9772fe465abf56b0bf2e424f67",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2021-change.png"
+    },
+    {
+      "file": "mekong-delta-can-tho-2017-2025-change.png",
+      "bytes": 78995,
+      "sha256": "316cf0b46e432024d9d559050b9caa73ae1f45e9c8e38d6e047433be2c23f872",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2017-2025-change.png"
+    },
+    {
+      "file": "mekong-delta-can-tho-2021-2025-change.png",
+      "bytes": 66603,
+      "sha256": "8f5e237d8c64173d13c577ffe0c79524d26999b86944e9cc9b05055154e9ff13",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/mekong-delta-can-tho-2021-2025-change.png"
+    },
+    {
+      "file": "central-highlands-da-lat-2017-embedding.png",
+      "bytes": 87597,
+      "sha256": "9ec06a0279a929fdcb376d26bb2f4653b36c654703785c9566045b862b6b26d4",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-embedding.png"
+    },
+    {
+      "file": "central-highlands-da-lat-2021-embedding.png",
+      "bytes": 89271,
+      "sha256": "dafd9b9f6c27b3621508b6fc19488b2b531a8ac0c971ca3671051b71c1d4276a",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2021-embedding.png"
+    },
+    {
+      "file": "central-highlands-da-lat-2025-embedding.png",
+      "bytes": 90000,
+      "sha256": "cd81f05319db5e8c8b934288bc8d5890a40c591312c432c6967b37d57a214c4b",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2025-embedding.png"
+    },
+    {
+      "file": "central-highlands-da-lat-2017-2021-change.png",
+      "bytes": 64952,
+      "sha256": "129fe9b547e17e486dd2302458b0409f3dff0781e9dc004b794c16187b123074",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2021-change.png"
+    },
+    {
+      "file": "central-highlands-da-lat-2017-2025-change.png",
+      "bytes": 66563,
+      "sha256": "9e954818fa87ab9af0667b02125f4ffb9a37baf6989ca11c19f6e7ba0c90a134",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2017-2025-change.png"
+    },
+    {
+      "file": "central-highlands-da-lat-2021-2025-change.png",
+      "bytes": 57418,
+      "sha256": "3b8fc1987d5b0d149232bf345fd4bab500d6a3ec84d0caf1fa64b3405a9b9ff8",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/central-highlands-da-lat-2021-2025-change.png"
+    },
+    {
+      "file": "cat-tien-forest-2017-embedding.png",
+      "bytes": 90655,
+      "sha256": "d4c82beedf492c1bf40e3999df1816113c9b146f51273fa1f85f203dff3265fa",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/cat-tien-forest-2017-embedding.png"
+    },
+    {
+      "file": "cat-tien-forest-2021-embedding.png",
+      "bytes": 91118,
+      "sha256": "3011d2f34e75f4fdc05ae8917df089cf26275e5ffd079f5d20e4f500c1221b7e",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/cat-tien-forest-2021-embedding.png"
+    },
+    {
+      "file": "cat-tien-forest-2025-embedding.png",
+      "bytes": 91181,
+      "sha256": "426dc631ebf25b0f52a779053d8c6a7510bfd9ce64310997bd53286c8ca17748",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/cat-tien-forest-2025-embedding.png"
+    },
+    {
+      "file": "cat-tien-forest-2017-2021-change.png",
+      "bytes": 70176,
+      "sha256": "1415dad680b04d71d9f0c11d6e8a57ff5cc1d13f51d98d7f01070c4eb28e2e34",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/cat-tien-forest-2017-2021-change.png"
+    },
+    {
+      "file": "cat-tien-forest-2017-2025-change.png",
+      "bytes": 73430,
+      "sha256": "a23ff34d2070f898b04cf67996cf391bb6aef71eddb6b9e3c0139bd6d9155f53",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/cat-tien-forest-2017-2025-change.png"
+    },
+    {
+      "file": "cat-tien-forest-2021-2025-change.png",
+      "bytes": 66229,
+      "sha256": "dc5d5118506b231cda9c58d7696114673850a6e3ed11badb3aa42f37cef9e963",
+      "width": 480,
+      "height": 480,
+      "path": "/data/earth-intelligence/cat-tien-forest-2021-2025-change.png"
+    }
+  ],
+  "totalBytesDownloadedThisRun": 309502321,
+  "elapsedSeconds": 178.8
+}

@@ -38,6 +38,7 @@
     "microWorld": "Thế giới vi mô 3D",
     "periodicTable": "Bảng tuần hoàn tương tác",
     "earthClimate": "Khí hậu Trái Đất",
+    "earthIntelligence": "Earth Intelligence",
     "reactionLab": "Phòng thí nghiệm phản ứng hoá học",
     "electronConfig": "Cấu hình electron",
     "fields": {
@@ -1316,6 +1317,13 @@
         "metaA": "1880 → 2100",
         "metaB": "Dữ liệu NASA · NOAA",
         "cta": "Khám phá"
+      },
+      "earthIntelligence": {
+              "title": "Earth Intelligence",
+              "body": "Khám phá một hành tinh đang thay đổi bằng AI: so sánh embedding AlphaEarth theo năm tại các vùng mẫu ở Việt Nam.",
+              "metaA": "AlphaEarth Foundations",
+              "metaB": "Việt Nam · dữ liệu thường niên",
+              "cta": "Khám phá"
       }
     },
     "soonBadge": "SẮP CÓ"
@@ -1546,6 +1554,46 @@
         "ssp585": "SSP5-8.5 (°C so với 1880–1900)"
       }
     },
+  "earthIntelligence": {
+      "title": "Earth Intelligence — Trái Đất thay đổi qua AlphaEarth",
+      "headline": "Khám phá một hành tinh đang thay đổi bằng AI",
+      "metaDescription": "So sánh embedding vệ tinh AlphaEarth Foundations theo năm tại các vùng mẫu ở Việt Nam, với chỉ báo thay đổi trung tính, phương pháp và giới hạn khoa học rõ ràng.",
+      "intro": "Mỗi pixel 10 mét được AlphaEarth tóm tắt thành một vector 64 chiều từ nhiều nguồn quan trắc trong cả năm. Sciencepedia xử lý trước năm vùng mẫu ở Việt Nam — Hà Nội, TP. Hồ Chí Minh, Cần Thơ/Đồng bằng sông Cửu Long, Đà Lạt/Tây Nguyên và rừng Cát Tiên — cho các năm 2017, 2021 và 2025 để bạn so sánh các năm và xem nơi đặc trưng địa không gian thay đổi mạnh nhất — không biến khoảng cách embedding thành kết luận vội về nguyên nhân.",
+      "loading": "Đang tải dữ liệu AlphaEarth đã xử lý…",
+      "loadError": "Chưa tải được dữ liệu Earth Intelligence. Vui lòng thử lại sau; trang không hiển thị dữ liệu mô phỏng thay thế.",
+      "annualBadge": "Embedding thường niên · không phải ảnh trực tiếp",
+      "regionLabel": "Vùng mẫu ở Việt Nam",
+      "yearsLabel": "Cặp năm đã xử lý",
+      "modeLabel": "Chế độ xem",
+      "compareMode": "Trước / sau",
+      "changeMode": "Bản đồ thay đổi",
+      "splitLabel": "Kéo để so sánh hai năm",
+      "embeddingAlt": "Bản đồ embedding AlphaEarth của {region} năm {year}; màu biểu diễn các trục embedding, không phải màu thật của bề mặt",
+      "changeAlt": "Bản đồ cường độ thay đổi embedding của {region} từ {fromYear} đến {toYear}",
+      "embeddingNote": "Màu trong chế độ trước/sau là ba thành phần chính đầu tiên (PCA) của vector embedding, dùng chung thang màu cho mọi vùng/năm trong mẫu. Đây không phải ảnh vệ tinh màu thật và không nên đọc như bản đồ sử dụng đất.",
+      "changeNote": "Độ sáng biểu diễn góc giữa hai vector embedding của cùng một pixel ở hai năm. Góc càng lớn, đặc trưng địa không gian càng khác; bản đồ không tự cho biết nguyên nhân thay đổi.",
+      "changeLow": "Ít thay đổi",
+      "changeHigh": "Thay đổi mạnh",
+      "meanCosine": "Cosine trung bình",
+      "medianCosine": "Cosine trung vị",
+      "meanAngle": "Góc trung bình",
+      "validCoverage": "Pixel hợp lệ",
+      "interpretationWarning": "Chỉ báo này không chứng minh phá rừng, đô thị hoá, ngập lụt hay một sự kiện cụ thể. Muốn kết luận nguyên nhân cần dữ liệu kiểm chứng và mô hình phân loại riêng.",
+      "licenseNote": "Giấy phép {license}.",
+      "methodologyLabel": "Phương pháp và giới hạn",
+      "whatTitle": "Embedding là gì?",
+      "whatBody": "AlphaEarth học cách nén quỹ đạo quan trắc của một pixel trong cả năm — quang học, radar, LiDAR và các nguồn khác — thành vector 64 chiều có độ dài 1. Các trục riêng lẻ không mang tên vật lý trực tiếp; ý nghĩa nằm ở toàn bộ vector và quan hệ của nó với các vector khác.",
+      "howTitle": "Sciencepedia tính thay đổi thế nào?",
+      "howBody": "Mỗi vùng là cửa sổ 25,6 × 25,6 km; bản đồ web dùng overview 160 m của chính bộ dữ liệu (tổng hợp từ pixel gốc 10 m) để nhẹ và đọc được trên điện thoại. Pipeline chỉ đọc khoảng byte COG cần thiết, giải lượng tử hoá int8 theo công thức chính thức, loại pixel NoData và chuẩn hoá lại vector. Với mỗi pixel, cosine similarity là tích vô hướng của hai vector đơn vị; góc giữa chúng là chỉ báo thay đổi trung tính.",
+      "limitsTitle": "Điều chưa thể kết luận",
+      "limitsBody": "Dữ liệu là tổng hợp thường niên, không phải giám sát thời gian thực. Thay đổi có thể phản ánh mùa vụ, nước, thảm thực vật, xây dựng, sai khác quan trắc hoặc nhiều yếu tố cùng lúc. Pixel overview 160 m làm mờ chi tiết nhỏ; vùng và năm hiển thị chỉ là phần đã xử lý thật trong bản phát hành này.",
+      "sourceTitle": "Nguồn và khả năng tái lập",
+      "sourceBody": "Dữ liệu gốc là AlphaEarth Foundations Satellite Embedding V1 thường niên trên Google Cloud Storage, độ phân giải gốc 10 mét, giấy phép CC BY 4.0. Sciencepedia tiền xử lý thành tài sản tĩnh nhỏ để trang không gọi API trả phí và không xử lý raster nặng khi người đọc truy cập.",
+      "datasetLink": "Trang dữ liệu chính thức",
+      "gcsLink": "Hướng dẫn dữ liệu GCS",
+      "climateLink": "Khí hậu Trái Đất 1880–2100",
+      "earthLiveLink": "Trái Đất nhìn từ điểm L1"
+  },
   "earthLive": {
     "title": "Trái Đất nhìn từ điểm L1",
     "metaDescription": "Ảnh toàn cảnh Trái Đất từ camera EPIC trên vệ tinh DSCOVR, chụp ở điểm Lagrange L1 cách 1,5 triệu km. NASA phát hành chậm vài ngày so với lúc chụp.",

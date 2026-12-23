@@ -62,6 +62,10 @@ export const TOOL_ARTICLE_MATCH: Record<string, ArticleMatchSpec> = {
     categories: ["khi-hau-va-bien-doi", "trai-dat-va-khi-hau"],
     tags: [],
   },
+  "/earth-intelligence": {
+    categories: ["trai-dat-va-khi-hau"],
+    tags: [],
+  },
   "/human-atlas": {
     categories: ["co-the-nguoi", "sinh-ly-va-trao-doi-chat"],
     tags: [],
