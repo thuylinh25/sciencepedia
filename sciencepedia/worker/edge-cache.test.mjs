@@ -119,14 +119,14 @@ test("ảnh OG là ngoại lệ trong /api/: đệm edge và gỡ Vary RSC", () 
   assert.equal(response.headers.get("vary"), null);
 });
 
-test("HTML s-maxage dài bị trần tươi 600s ở edge, OG giữ nguyên năm", () => {
+test("HTML nội dung s-maxage dài bị trần tươi 1800s ở edge, OG giữ nguyên năm", () => {
   const html = withEdgeCachePolicy(
     new Request("https://sciencepedia.example/vi"),
     new Response("<html>", {
       headers: { "cache-control": "s-maxage=3600, stale-while-revalidate=31532400" },
     }),
   );
-  assert.match(html.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=600,/);
+  assert.match(html.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=1800,/);
 });
 
 test("API GET công khai tự khai s-maxage được đệm edge, gỡ Vary RSC", () => {
@@ -167,7 +167,7 @@ test("trang tìm kiếm và providers được đệm edge dù Next trả no-sto
   );
   assert.equal(
     search.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=300, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
+    `public, max-age=900, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   const providers = withEdgeCachePolicy(
     new Request("https://sciencepedia.example/api/auth/providers"),
@@ -175,7 +175,7 @@ test("trang tìm kiếm và providers được đệm edge dù Next trả no-sto
   );
   assert.equal(
     providers.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=3600, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
+    `public, max-age=86400, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   assert.equal(providers.headers.get("vary"), null);
   // Phiên đăng nhập vẫn tuyệt đối không đệm.
@@ -200,4 +200,23 @@ test("API/sitemap/robots giữ TTL đã khai, không bị trần HTML 600s", () 
       path,
     );
   }
+});
+
+
+test("HTML tĩnh/công cụ giữ tươi 6 giờ, manifest đệm 1 ngày", () => {
+  for (const path of ["/vi/tools", "/vi/micro-world/dna", "/vi/privacy"]) {
+    const response = withEdgeCachePolicy(
+      new Request(`https://sciencepedia.example${path}`),
+      new Response("<html>", {
+        headers: { "cache-control": "s-maxage=86400, stale-while-revalidate=31449600" },
+      }),
+    );
+    assert.match(response.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=21600,/, path);
+  }
+  const manifest = withEdgeCachePolicy(
+    new Request("https://sciencepedia.example/manifest.webmanifest"),
+    new Response("{}", { headers: { "cache-control": "public, max-age=0, must-revalidate", vary: "rsc" } }),
+  );
+  assert.match(manifest.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=86400,/);
+  assert.equal(manifest.headers.get("vary"), null);
 });

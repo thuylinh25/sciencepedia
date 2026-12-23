@@ -21,6 +21,10 @@ import {
   anonymousSessionResponse,
   isAnonymousSessionRequest,
 } from "./anonymous-session.mjs";
+import {
+  canonicalPublicUrl,
+  earlyPublicResponse,
+} from "./request-guard.mjs";
 
 export default {
   // DELTA-A2: gắn cache bất biến cho `/_next/static/*` (asset mang dấu
@@ -30,6 +34,12 @@ export default {
     // www -> apex 308 trước mọi xử lý (host-redirect.mjs).
     const redirect = wwwRedirectUrl(request.url);
     if (redirect) return Response.redirect(redirect, 308);
+    // Bot probe/favicon: trả lời nhỏ ngay, không render 404 Next.
+    const early = earlyPublicResponse(request);
+    if (early) return early;
+    // Link chia sẻ kèm tracking/query đảo thứ tự về một khóa cache.
+    const canonical = canonicalPublicUrl(request);
+    if (canonical) return Response.redirect(canonical, 308);
     // Khách chưa đăng nhập: session chắc chắn null, không nạp Next.
     if (isAnonymousSessionRequest(request)) return anonymousSessionResponse();
     // wrangler run_worker_first đưa /_next/static/* vào Worker trước

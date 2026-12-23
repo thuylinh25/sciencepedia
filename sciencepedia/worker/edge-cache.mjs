@@ -34,7 +34,7 @@
 // deploy). 3600s: quá một giờ stale thì request kế tiếp render đồng bộ
 // thay vì chờ nền mãi; stale-if-error vẫn giữ 86400 để render lỗi vẫn
 // trả bản cũ thay vì 503.
-export const EDGE_STALE_WINDOW_SECONDS = 3600;
+export const EDGE_STALE_WINDOW_SECONDS = 7200;
 export const EDGE_STALE_IF_ERROR_SECONDS = 86400;
 
 // Trần tươi ở edge cho HTML/JSON công khai (không áp ảnh OG bất biến).
@@ -43,7 +43,22 @@ export const EDGE_STALE_IF_ERROR_SECONDS = 86400;
 // CPU tối 2026-12-21 — đổi lại HTML cũ có thể trỏ chunk JS đã bị
 // thay. Trần 600s + SWR: quá 10 phút là trả bản cũ kèm làm mới nền,
 // cửa sổ HTML cũ tối đa ~10 phút tươi + 1 giờ stale sau deploy thay vì trọn s-maxage (trần từng nâng 1800s đợt tối ưu CPU 22/12, hạ lại 600s 23/12 khi Linh chọn deploy hiện nhanh/đều; chi phí render nền bù bằng đệm truy vấn DB ở tầng query).
-export const EDGE_FRESH_CAP_SECONDS = 600;
+export const EDGE_FRESH_CAP_SECONDS = 1800;
+
+// Trang công cụ/pháp lý/auth tĩnh có s-maxage 86400 nhưng trước đây cũng
+// bị trần HTML 600s: đo production tối 23/12/2026 nhiều route Age
+// 83.000–86.000s ở trạng thái EXPIRED/UPDATING, tức hết tươi + hết SWR
+// 3600s từ lâu và lượt kế tiếp render đồng bộ. Nội dung các trang này
+// chỉ đổi theo deploy; giữ tươi 6 giờ + SWR 2 giờ giảm mạnh render lại
+// theo từng colo. Trang nội dung DB vẫn trần 1800s ở trên.
+export const EDGE_STATIC_FRESH_CAP_SECONDS = 21600;
+
+const STATIC_HTML_PATH =
+  /^\/(?:vi|en)\/(?:tools|micro-world(?:\/.*)?|universe|zoom|milky-way|night-sky|space-map|earth-live|earth-climate|solar-system|human-atlas|periodic-table|reaction-lab|electron-configuration|animal-cell|contact|privacy|terms|register|forgot-password|reset-password)$/;
+
+export function isStaticHtmlPath(pathname) {
+  return STATIC_HTML_PATH.test(pathname);
+}
 
 const EXCLUDED_PATH =
   /^\/(?:api(?:\/|$)|(?:vi|en)\/(?:admin|profile|bookmarks|login)(?:\/|$))/;
@@ -51,14 +66,14 @@ const EXCLUDED_PATH =
 // Trang tìm kiếm là HTML công khai (phiên đăng nhập đọc phía client,
 // kết quả theo query string nằm trong khóa cache) nhưng Next trả
 // private/no-store vì searchParams động — mỗi lượt tìm đều chạy
-// Worker + DB. Đệm edge 300s như API tìm kiếm (2026-12-22, đợt tối
+// Worker + DB. Đệm edge 900s như API tìm kiếm (2026-12-22, đợt tối
 // ưu sâu sau khi Cloudflare lại báo chạm trần CPU).
 export function isSearchPagePath(pathname) {
   return /^\/(?:vi|en)\/search$/.test(pathname);
 }
 
 // Danh sách nhà cung cấp đăng nhập là tĩnh theo cấu hình, không chứa
-// dữ liệu người dùng; đệm 1 giờ thay vì chạy NextAuth mỗi lượt mở
+// dữ liệu người dùng; đệm 1 ngày thay vì chạy NextAuth mỗi lượt mở
 // trang đăng nhập.
 export function isAuthProvidersPath(pathname) {
   return pathname === "/api/auth/providers";
@@ -132,9 +147,9 @@ export function withEdgeCachePolicy(request, response) {
 
   const cacheControl = response.headers.get("cache-control") ?? "";
   const forcedTtl = isSearchPagePath(pathname)
-    ? 300
-    : isAuthProvidersPath(pathname)
-      ? 3600
+    ? 900
+    : isAuthProvidersPath(pathname) || pathname === "/manifest.webmanifest"
+      ? 86400
       : null;
   if (forcedTtl === null && /\b(?:private|no-store)\b/.test(cacheControl))
     return response;
@@ -152,12 +167,26 @@ export function withEdgeCachePolicy(request, response) {
     isPublicApiPath(pathname) ||
     isAuthProvidersPath(pathname) ||
     pathname === "/sitemap.xml" ||
-    pathname === "/robots.txt";
-  const fresh = uncapped ? ttl : Math.min(ttl, EDGE_FRESH_CAP_SECONDS);
+    pathname === "/robots.txt" ||
+    pathname === "/manifest.webmanifest";
+  const fresh = uncapped
+    ? ttl
+    : Math.min(
+        ttl,
+        isStaticHtmlPath(pathname)
+          ? EDGE_STATIC_FRESH_CAP_SECONDS
+          : EDGE_FRESH_CAP_SECONDS,
+      );
   return withCdnCacheControl(
     response,
     `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
     // JSON API công khai cũng không phụ thuộc header RSC như ảnh OG.
-    { stripVary: og || isPublicApiPath(pathname) || isAuthProvidersPath(pathname) },
+    {
+      stripVary:
+        og ||
+        isPublicApiPath(pathname) ||
+        isAuthProvidersPath(pathname) ||
+        pathname === "/manifest.webmanifest",
+    },
   );
 }
