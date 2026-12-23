@@ -38,6 +38,7 @@
     "microWorld": "The Micro World in 3D",
     "periodicTable": "Interactive Periodic Table",
     "earthClimate": "Earth Climate",
+    "earthIntelligence": "Earth Intelligence",
     "reactionLab": "Chemical Reaction Lab",
     "electronConfig": "Electron Configuration",
     "fields": {
@@ -1316,6 +1317,13 @@
         "metaA": "1880 → 2100",
         "metaB": "NASA · NOAA data",
         "cta": "Explore"
+      },
+      "earthIntelligence": {
+              "title": "Earth Intelligence",
+              "body": "Explore a changing planet with AI: compare annual AlphaEarth embeddings for sample regions in Vietnam.",
+              "metaA": "AlphaEarth Foundations",
+              "metaB": "Vietnam · annual data",
+              "cta": "Explore"
       }
     },
     "soonBadge": "COMING SOON"
@@ -1546,6 +1554,46 @@
         "ssp585": "SSP5-8.5 (°C vs 1880–1900)"
       }
     },
+  "earthIntelligence": {
+      "title": "Earth Intelligence — a changing Earth through AlphaEarth",
+      "headline": "Explore a changing planet with AI",
+      "metaDescription": "Compare annual AlphaEarth Foundations satellite embeddings for sample regions in Vietnam, with a neutral change indicator and explicit scientific methods and limits.",
+      "intro": "AlphaEarth summarises each 10-metre pixel as a 64-dimensional vector learned from a year of Earth-observation data. Sciencepedia pre-processes five sample regions in Vietnam—Hanoi, Ho Chi Minh City, Can Tho/Mekong Delta, Da Lat/Central Highlands and Cat Tien forest—for 2017, 2021 and 2025 so you can compare years and see where geospatial characteristics changed most—without turning embedding distance into a premature claim about cause.",
+      "loading": "Loading pre-processed AlphaEarth data…",
+      "loadError": "Earth Intelligence data could not be loaded. Please try again later; this page does not substitute simulated data.",
+      "annualBadge": "Annual embeddings · not live imagery",
+      "regionLabel": "Sample region in Vietnam",
+      "yearsLabel": "Processed year pair",
+      "modeLabel": "View mode",
+      "compareMode": "Before / after",
+      "changeMode": "Change map",
+      "splitLabel": "Drag to compare the two years",
+      "embeddingAlt": "AlphaEarth embedding map of {region} in {year}; colours represent embedding axes, not true surface colour",
+      "changeAlt": "Embedding-change intensity map of {region} from {fromYear} to {toYear}",
+      "embeddingNote": "Colours in before/after mode are the first three principal components (PCA) of the embedding vectors, with one shared colour scale across this sample. This is not a true-colour satellite image and should not be read as a land-use map.",
+      "changeNote": "Brightness represents the angle between the same pixel's embedding vectors in two years. A larger angle means more different geospatial characteristics; the map does not identify the cause.",
+      "changeLow": "Less change",
+      "changeHigh": "Stronger change",
+      "meanCosine": "Mean cosine",
+      "medianCosine": "Median cosine",
+      "meanAngle": "Mean angle",
+      "validCoverage": "Valid pixels",
+      "interpretationWarning": "This indicator does not prove deforestation, urbanisation, flooding, or any specific event. Causal conclusions require validated data and a separate classification model.",
+      "licenseNote": "Licence {license}.",
+      "methodologyLabel": "Method and limits",
+      "whatTitle": "What is an embedding?",
+      "whatBody": "AlphaEarth compresses a pixel's year-long observation trajectory—optical, radar, LiDAR and other sources—into a 64-dimensional unit vector. Individual axes do not have direct physical names; meaning lies in the whole vector and its relationships to other vectors.",
+      "howTitle": "How does Sciencepedia compute change?",
+      "howBody": "Each region is a 25.6 × 25.6 km window; web maps use the dataset’s own 160-metre overview embeddings, aggregated from native 10-metre pixels, for mobile-readable static assets. The pipeline reads only required COG byte ranges, dequantises int8 values with the official formula, excludes NoData pixels and renormalises vectors. For each pixel, cosine similarity is the dot product of two unit vectors; their angle is a neutral change indicator.",
+      "limitsTitle": "What cannot be concluded",
+      "limitsBody": "The data are annual summaries, not real-time monitoring. Change may reflect seasonality, water, vegetation, construction, observation differences, or several factors at once. 160-metre overview pixels average away small features; displayed regions and years are only those genuinely processed for this release.",
+      "sourceTitle": "Source and reproducibility",
+      "sourceBody": "The source is the annual AlphaEarth Foundations Satellite Embedding V1 dataset on Google Cloud Storage, at 10-metre native resolution under CC BY 4.0. Sciencepedia pre-processes small static assets so the page needs no paid API and performs no heavy raster processing per visit.",
+      "datasetLink": "Official dataset page",
+      "gcsLink": "GCS data guide",
+      "climateLink": "Earth Climate 1880–2100",
+      "earthLiveLink": "Earth seen from point L1"
+  },
   "earthLive": {
     "title": "Earth from the L1 point",
     "metaDescription": "Full-disk images of Earth from the EPIC camera aboard DSCOVR, taken at the L1 Lagrange point 1.5 million km away. NASA publishes them a few days after capture.",
