@@ -33,7 +33,8 @@ export interface EarthIntelligenceMethod {
   gridHeight: number;
   imageWidth: number;
   imageHeight: number;
-  imageUpscaleNearestNeighbour: number;
+  imageUpscaleLanczos: number;
+  imageFormat: string;
   bands: number;
   bandNames: string;
   nodata: number;
@@ -42,6 +43,7 @@ export interface EarthIntelligenceMethod {
   aggregation2x2: string;
   changeMetric: string;
   embeddingImage: string;
+  pcaPalette: string;
   pcaExplainedVarianceRatio: number[];
   pcaPooledValidPixels: number;
   pcaStretchPercentiles: number[];
@@ -53,7 +55,7 @@ export interface EarthIntelligenceMethod {
 
 export interface EarthIntelligenceYear {
   year: number;
-  /** Path relative to the site root, e.g. /data/earth-intelligence/hanoi-2025-embedding.png */
+  /** Path relative to the site root, e.g. /data/earth-intelligence/hanoi-2025-embedding.webp */
   embeddingImage: string;
   validFraction: number;
   validPixels: number;
@@ -89,7 +91,7 @@ export interface EarthIntelligenceAggregatedStats {
 export interface EarthIntelligenceComparison {
   fromYear: number;
   toYear: number;
-  /** Path relative to the site root, e.g. /data/earth-intelligence/hanoi-2017-2025-change.png */
+  /** Path relative to the site root, e.g. /data/earth-intelligence/hanoi-2017-2025-change.webp */
   changeImage: string;
   meanCosine: number;
   medianCosine: number;

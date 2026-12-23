@@ -21,8 +21,8 @@ Written to `public/data/earth-intelligence/`:
 | --- | --- |
 | `manifest.json` | UI contract: version, generatedAt, attribution, license, source, method, and per-region years/comparisons with image paths (`/data/earth-intelligence/...`), valid fractions, source object names, and cosine/angular statistics. |
 | `provenance.json` | Full audit trail: index checksum, per-source-object size/MD5/CRC32C, exact byte ranges fetched with SHA-256, NoData-invariant checks, de-quantized norm check, PCA basis, and per-asset SHA-256/sizes. |
-| `<region>-<year>-embedding.png` | Pooled-PCA RGB visualisation of the 64-D embedding (see below). Not a satellite photograph. |
-| `<region>-<from>-<to>-change.png` | Per-pixel angular embedding change on a fixed 0–60° intensity scale. |
+| `<region>-<year>-embedding.webp` | Pooled-PCA RGB visualisation of the 64-D embedding (see below). Not a satellite photograph. |
+| `<region>-<from>-<to>-change.webp` | Per-pixel angular embedding change on a fixed 0–60° intensity scale. |
 
 The typed TypeScript contract for the manifest lives in
 `src/lib/earth-intelligence-data.ts`.
@@ -116,13 +116,15 @@ what changed on the ground.
 
 ### Embedding RGB image
 
-R/G/B are the first three principal components of the embedding. The PCA
-basis (mean, components, sign convention) and the 2–98 percentile stretch
-are **pooled over every valid pixel of all five regions and all three
-years**, so colours are comparable across images. The basis is recorded
-in `provenance.json`; explained-variance ratios are in the manifest
-method block. Colours have no fixed physical meaning and must be labelled
-as a PCA visualisation, never as a satellite photo or classification.
+The first three principal components of the embedding are mapped through
+one fixed indigo–teal–amber display palette matrix (recorded in
+`provenance.json`), rather than assigning PC axes directly to saturated
+RGB. The PCA basis (mean, components, sign convention) and the 2–98
+percentile stretch are **pooled over every valid pixel of all five
+regions and all three years**, so colours are comparable across images.
+Explained-variance ratios are in the manifest method block. Colours have
+no fixed physical meaning and must be labelled as a PCA visualisation,
+never as a satellite photo or classification.
 
 ### Change image
 

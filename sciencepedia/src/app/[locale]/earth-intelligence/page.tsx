@@ -73,24 +73,37 @@ export default async function EarthIntelligencePage({
       />
       <ToolBreadcrumb href="/earth-intelligence" className="mb-4" />
 
-      <header className="mb-6 max-w-4xl">
-        <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary-strong">
-          Sciencepedia Earth Intelligence
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("headline")}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          {t("intro")}
-        </p>
-      </header>
+      <section className="relative overflow-hidden rounded-[1.6rem] bg-[radial-gradient(56rem_32rem_at_18%_-10%,rgba(14,58,69,0.95),transparent_60%),radial-gradient(50rem_31rem_at_96%_0,rgba(27,42,82,0.9),transparent_55%),linear-gradient(180deg,#071422,#050b14)] px-5 py-7 text-white shadow-overlay sm:px-8 sm:py-9 lg:px-10 lg:py-10">
+        <header className="max-w-3xl">
+          <p className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.22em] text-teal-300">
+            <span className="h-0.5 w-8 bg-[#ffd84d]" aria-hidden />
+            Earth Intelligence · AlphaEarth Foundations
+          </p>
+          <h1 className="mt-3.5 font-display text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl">
+            {t("headlineBefore")}
+            <em className="text-[#ffd84d]">{t("headlineAccent")}</em>
+            {t("headlineAfter")}
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-300">
+            {t("introShort")}
+          </p>
+        </header>
 
-      <EarthIntelligenceExperience locale={locale} />
+        <div className="mt-7">
+          <EarthIntelligenceExperience locale={locale} />
+        </div>
+      </section>
 
-      <section className="mt-10 grid gap-4 md:grid-cols-3" aria-label={t("methodologyLabel")}>
+      <section
+        className="grid gap-8 py-12 md:grid-cols-[17.5rem_1fr_1fr_1fr] md:gap-9 lg:py-14"
+        aria-label={t("methodologyLabel")}
+      >
+        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight">
+          {t("methodologyHeading")}
+        </h2>
         {explanations.map((item) => (
-          <article key={item.title} className="rounded-3xl border bg-card p-5">
-            <h2 className="font-display text-lg font-bold">{item.title}</h2>
+          <article key={item.title}>
+            <h3 className="font-display text-lg font-bold">{item.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {item.body}
             </p>
@@ -98,46 +111,50 @@ export default async function EarthIntelligencePage({
         ))}
       </section>
 
-      <section className="mt-6 rounded-3xl border bg-card p-5 sm:p-6">
-        <h2 className="font-display text-xl font-bold">{t("sourceTitle")}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {t("sourceBody")}
-        </p>
-        <p className="mt-3 text-sm font-medium">
-          The AlphaEarth Foundations Satellite Embedding dataset is produced by
-          Google and Google DeepMind.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
-          <a
-            href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-primary-strong hover:underline"
-          >
-            {t("datasetLink")} <ArrowRight className="size-4" aria-hidden />
-          </a>
-          <a
-            href="https://developers.google.com/earth-engine/guides/aef_on_gcs_readme"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-primary-strong hover:underline"
-          >
-            {t("gcsLink")} <ArrowRight className="size-4" aria-hidden />
-          </a>
-          <Link
-            href="/earth-climate"
-            prefetch={false}
-            className="inline-flex items-center gap-1 text-primary-strong hover:underline"
-          >
-            {t("climateLink")} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-          <Link
-            href="/earth-live"
-            prefetch={false}
-            className="inline-flex items-center gap-1 text-primary-strong hover:underline"
-          >
-            {t("earthLiveLink")} <ArrowRight className="size-4" aria-hidden />
-          </Link>
+      <section className="border-t py-7">
+        <div className="grid gap-5 lg:grid-cols-[17.5rem_1fr] lg:gap-9">
+          <h2 className="font-display text-2xl font-bold">{t("sourceTitle")}</h2>
+          <div>
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              {t("sourceBody")}
+            </p>
+            <p className="mt-3 text-sm font-medium">
+              The AlphaEarth Foundations Satellite Embedding dataset is produced by
+              Google and Google DeepMind.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+              <a
+                href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-primary-strong hover:underline"
+              >
+                {t("datasetLink")} <ArrowRight className="size-4" aria-hidden />
+              </a>
+              <a
+                href="https://developers.google.com/earth-engine/guides/aef_on_gcs_readme"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-primary-strong hover:underline"
+              >
+                {t("gcsLink")} <ArrowRight className="size-4" aria-hidden />
+              </a>
+              <Link
+                href="/earth-climate"
+                prefetch={false}
+                className="inline-flex items-center gap-1 text-primary-strong hover:underline"
+              >
+                {t("climateLink")} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/earth-live"
+                prefetch={false}
+                className="inline-flex items-center gap-1 text-primary-strong hover:underline"
+              >
+                {t("earthLiveLink")} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

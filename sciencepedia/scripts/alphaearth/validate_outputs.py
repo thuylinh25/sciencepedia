@@ -66,8 +66,10 @@ def main() -> int:
             image_count += 1
             with Image.open(path) as img:
                 sizes.add(img.size)
-                if img.mode != "RGBA":
-                    errors.append(f"{path.name}: expected RGBA, got {img.mode}")
+                # WebP drops the alpha channel when every pixel is opaque;
+                # transparent NoData pixels still round-trip as RGBA.
+                if img.mode not in ("RGB", "RGBA"):
+                    errors.append(f"{path.name}: expected RGB/RGBA, got {img.mode}")
         if len(sizes) != 1:
             errors.append(f"{region['id']}: image dimensions differ: {sizes}")
         for comp in region["comparisons"]:
