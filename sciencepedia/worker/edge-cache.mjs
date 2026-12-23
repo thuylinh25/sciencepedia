@@ -143,7 +143,17 @@ export function withEdgeCachePolicy(request, response) {
   if (ttl === null) return response;
 
   const og = isOgImagePath(pathname);
-  const fresh = og ? ttl : Math.min(ttl, EDGE_FRESH_CAP_SECONDS);
+  // Trần 600s chỉ cho HTML (HTML cũ trỏ chunk đã thay sau deploy).
+  // API JSON/providers/sitemap/robots không mang chunk: giữ đúng TTL
+  // route đã khai (providers 3600, search API 900, sitemap 3600,
+  // robots 86400) thay vì render lại nền mỗi 10 phút theo từng colo.
+  const uncapped =
+    og ||
+    isPublicApiPath(pathname) ||
+    isAuthProvidersPath(pathname) ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt";
+  const fresh = uncapped ? ttl : Math.min(ttl, EDGE_FRESH_CAP_SECONDS);
   return withCdnCacheControl(
     response,
     `public, max-age=${fresh}, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,

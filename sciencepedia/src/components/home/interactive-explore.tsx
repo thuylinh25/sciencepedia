@@ -152,7 +152,7 @@ function CardLink({
     );
   }
   return (
-    <Link href={card.href} className={className} style={style}>
+    <Link href={card.href} prefetch={false} className={className} style={style}>
       {children}
     </Link>
   );

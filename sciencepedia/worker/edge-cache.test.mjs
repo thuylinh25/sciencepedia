@@ -175,9 +175,29 @@ test("trang tìm kiếm và providers được đệm edge dù Next trả no-sto
   );
   assert.equal(
     providers.headers.get("cloudflare-cdn-cache-control"),
-    `public, max-age=600, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
+    `public, max-age=3600, stale-while-revalidate=${EDGE_STALE_WINDOW_SECONDS}, stale-if-error=${EDGE_STALE_IF_ERROR_SECONDS}`,
   );
   assert.equal(providers.headers.get("vary"), null);
   // Phiên đăng nhập vẫn tuyệt đối không đệm.
   assert.equal(isEdgeCacheExcludedPath("/api/auth/session"), true);
+});
+
+test("API/sitemap/robots giữ TTL đã khai, không bị trần HTML 600s", () => {
+  for (const [path, ttl] of [
+    ["/api/search?q=atom", 900],
+    ["/sitemap.xml", 3600],
+    ["/robots.txt", 86400],
+  ]) {
+    const response = withEdgeCachePolicy(
+      new Request(`https://sciencepedia.example${path}`),
+      new Response("x", {
+        headers: { "cache-control": `public, s-maxage=${ttl}` },
+      }),
+    );
+    assert.match(
+      response.headers.get("cloudflare-cdn-cache-control"),
+      new RegExp(`^public, max-age=${ttl},`),
+      path,
+    );
+  }
 });

@@ -17,6 +17,10 @@ import {
 } from "./cache-headers.mjs";
 import { withEdgeCachePolicy } from "./edge-cache.mjs";
 import { wwwRedirectUrl } from "./host-redirect.mjs";
+import {
+  anonymousSessionResponse,
+  isAnonymousSessionRequest,
+} from "./anonymous-session.mjs";
 
 export default {
   // DELTA-A2: gắn cache bất biến cho `/_next/static/*` (asset mang dấu
@@ -26,6 +30,8 @@ export default {
     // www -> apex 308 trước mọi xử lý (host-redirect.mjs).
     const redirect = wwwRedirectUrl(request.url);
     if (redirect) return Response.redirect(redirect, 308);
+    // Khách chưa đăng nhập: session chắc chắn null, không nạp Next.
+    if (isAnonymousSessionRequest(request)) return anonymousSessionResponse();
     // wrangler run_worker_first đưa /_next/static/* vào Worker trước
     // Static Assets: tự phục vụ qua binding ASSETS (Next handler
     // không giữ file tĩnh trong bundle server) rồi gắn header.

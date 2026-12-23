@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
@@ -160,6 +160,7 @@ function parse(raw: GlossaryTermInput): Parsed {
  * lại cả kho.
  */
 function revalidateTerm(slug: string) {
+  revalidateTag("glossary");
   revalidatePath(`/[locale]/glossary/${slug}`, "page");
   revalidatePath("/[locale]/admin/glossary", "page");
 }

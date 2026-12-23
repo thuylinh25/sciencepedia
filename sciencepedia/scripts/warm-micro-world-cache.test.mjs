@@ -27,11 +27,14 @@ test("buildWarmUrls gồm hub, mô hình, trang nhiễm sắc thể, đủ hai l
     "/micro-world/animal-cell",
     "/micro-world/neuron",
   ]);
-  assert.equal(urls.length, 28);
+  assert.equal(urls.length, 54);
   assert.ok(urls.includes("https://example.test/vi"));
   assert.ok(urls.includes("https://example.test/vi/micro-world"));
   assert.ok(urls.includes("https://example.test/en/micro-world/neuron"));
   assert.ok(urls.includes("https://example.test/vi/micro-world/chromosome"));
+  assert.ok(urls.includes("https://example.test/vi/articles"));
+  assert.ok(urls.includes("https://example.test/sitemap.xml"));
+  assert.ok(urls.includes("https://example.test/api/auth/providers"));
   assert.equal(new Set(urls).size, urls.length);
 });
 

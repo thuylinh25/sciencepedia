@@ -76,6 +76,7 @@ export async function ArticleCard({
           <Heading className="mt-0.5 line-clamp-2 text-sm leading-snug font-semibold group-hover:text-primary-strong">
             <Link
               href={`/articles/${article.slug}`}
+              prefetch={false}
               className="after:absolute after:inset-0"
             >
               {title}
@@ -185,6 +186,7 @@ export async function ArticleCard({
               một điểm dừng Tab, tên link = tiêu đề. */}
           <Link
             href={`/articles/${article.slug}`}
+            prefetch={false}
             className="after:absolute after:inset-0"
           >
             {title}
