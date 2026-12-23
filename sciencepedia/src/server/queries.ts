@@ -264,8 +264,11 @@ export const listArticles = unstable_cache(
   { revalidate: 3600, tags: ["articles"] },
 );
 
-export async function listVerifiedArticles(limit = 20, offset = 0) {
-  return prisma.article.findMany({
+// Feed verified bị bot/kênh ngoài quét lặp: đệm tầng query như
+// listArticles, tag articles gỡ khi đăng/sửa bài.
+export const listVerifiedArticles = unstable_cache(
+  async (limit = 20, offset = 0) =>
+    prisma.article.findMany({
     where: {
       ...PUBLISHED,
       factCheck: "PASSED",
@@ -295,10 +298,12 @@ export async function listVerifiedArticles(limit = 20, offset = 0) {
     // Bài ký hàng loạt có cùng reviewedAt: slug làm khoá phụ để thứ tự ổn
     // định giữa các trang, không thì offset có thể lặp hoặc bỏ sót bài.
     orderBy: [{ reviewedAt: "desc" }, { slug: "asc" }],
-    take: Math.min(50, Math.max(1, limit)),
-    skip: Math.max(0, offset),
-  });
-}
+      take: Math.min(50, Math.max(1, limit)),
+      skip: Math.max(0, offset),
+    }),
+  ["verified-articles"],
+  { revalidate: 3600, tags: ["articles"] },
+);
 
 /** `cache` của React gộp các lần gọi trùng trong cùng một request. */
 export const getArticleBySlug = cache(async (slug: string) =>
@@ -478,11 +483,18 @@ export async function incrementToolViews(toolId: string): Promise<number | null>
  * quả: trang series lọc theo thứ tự định nghĩa nên bài bị gỡ tự rơi khỏi
  * lộ trình thay vì thành link chết.
  */
+const getArticlesBySlugsCached = unstable_cache(
+  async (slugs: string[]) =>
+    prisma.article.findMany({
+      where: { ...PUBLISHED, slug: { in: slugs } },
+      select: articleCardSelect,
+    }),
+  ["articles-by-slugs"],
+  { revalidate: 3600, tags: ["articles"] },
+);
+
 export const getArticlesBySlugs = cache(async (slugs: readonly string[]) =>
-  prisma.article.findMany({
-    where: { ...PUBLISHED, slug: { in: [...slugs] } },
-    select: articleCardSelect,
-  }),
+  getArticlesBySlugsCached([...new Set(slugs)].sort()),
 );
 
 /**
@@ -696,7 +708,8 @@ export const getAllCategories = unstable_cache(
   { revalidate: 3600, tags: ["categories", "articles"] },
 );
 
-export const getCategoryBySlug = cache(async (slug: string) => {
+export const getCategoryBySlug = unstable_cache(
+  async (slug: string) => {
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
@@ -712,13 +725,16 @@ export const getCategoryBySlug = cache(async (slug: string) => {
 
   const totals = await publishedCountByCategory();
 
-  return {
-    ...withRolledUpCount(category, totals),
-    children: category.children.map((child) =>
-      withRolledUpCount(child, totals),
-    ),
-  };
-});
+    return {
+      ...withRolledUpCount(category, totals),
+      children: category.children.map((child) =>
+        withRolledUpCount(child, totals),
+      ),
+    };
+  },
+  ["category-by-slug"],
+  { revalidate: 3600, tags: ["categories", "articles"] },
+);
 
 // ---------------------------------------------------------------- Thẻ
 
@@ -742,11 +758,14 @@ export const getAllTags = unstable_cache(
   { revalidate: 3600, tags: ["tags"] },
 );
 
-export const getTagBySlug = cache(async (slug: string) =>
-  prisma.tag.findUnique({
-    where: { slug },
-    include: { _count: { select: { articles: true } } },
-  }),
+export const getTagBySlug = unstable_cache(
+  async (slug: string) =>
+    prisma.tag.findUnique({
+      where: { slug },
+      include: { _count: { select: { articles: true } } },
+    }),
+  ["tag-by-slug"],
+  { revalidate: 3600, tags: ["tags", "articles"] },
 );
 
 /**
@@ -861,6 +880,18 @@ export async function getRandomPublishedSlug(): Promise<string | null> {
  * `cache` của React chứ không phải `unstable_cache`: dữ liệu này đổi mỗi lần
  * xuất bản một bài, và trang gọi nó đã có `revalidate` riêng rồi.
  */
+const filterPublishedSlugsCached = unstable_cache(
+  async (slugs: string[]): Promise<string[]> => {
+    const rows = await prisma.article.findMany({
+      where: { ...PUBLISHED, slug: { in: slugs } },
+      select: { slug: true },
+    });
+    return rows.map((row) => row.slug);
+  },
+  ["filter-published-slugs"],
+  { revalidate: 86400, tags: ["articles"] },
+);
+
 export const filterPublishedSlugs = cache(
   async (slugs: string[]): Promise<Set<string>> => {
     if (slugs.length === 0) return new Set();
@@ -879,11 +910,9 @@ export const filterPublishedSlugs = cache(
      * phía hỏng.
      */
     try {
-      const rows = await prisma.article.findMany({
-        where: { ...PUBLISHED, slug: { in: slugs } },
-        select: { slug: true },
-      });
-      return new Set(rows.map((row) => row.slug));
+      return new Set(
+        await filterPublishedSlugsCached([...new Set(slugs)].sort()),
+      );
     } catch (error) {
       console.error("[filterPublishedSlugs] không truy vấn được:", error);
       return new Set<string>();

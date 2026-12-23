@@ -63,13 +63,33 @@ export function buildWarmUrls(baseUrl, modelPaths) {
     "/universe",
     "/human-atlas",
     "/periodic-table",
+    "/glossary",
+    "/tags",
+    "/search",
+    "/earth-climate",
+    "/earth-live",
+    "/reaction-lab",
+    "/electron-configuration",
+    "/night-sky",
+    "/space-map",
+    "/zoom",
     "/micro-world",
     ...modelPaths,
     ...EXTRA_MODEL_PATHS.filter((p) => !modelPaths.includes(p)),
   ];
-  return LOCALES.flatMap((locale) =>
+  const localized = LOCALES.flatMap((locale) =>
     paths.map((p) => `${base}/${locale}${p}`),
   );
+  // API/route không locale mà bot và client chạm thường xuyên.
+  const shared = [
+    "/sitemap.xml",
+    "/robots.txt",
+    "/api/auth/providers",
+    "/api/articles",
+    "/api/feed/verified",
+    "/api/og?title=Sciencepedia",
+  ].map((p) => `${base}${p}`);
+  return [...localized, ...shared];
 }
 
 function retryDelayMs(response, attempt) {

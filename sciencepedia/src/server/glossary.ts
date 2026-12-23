@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "@/i18n/routing";
@@ -25,16 +26,12 @@ import type { GlossaryIndexEntry } from "@/lib/glossary-index";
  * lớp phụ — một bảng chưa migrate hay một lần DB chập chờn không được phép làm
  * sập trang bài viết.
  */
-export async function getGlossaryForMarkdown(
-  markdown: string,
-  locale: Locale,
-): Promise<GlossaryMap> {
-  const keys = extractGlossaryKeys(markdown);
-  if (keys.length === 0) return {};
-
-  try {
-    const rows = await prisma.glossaryTerm.findMany({
-      where: { OR: [{ slug: { in: keys } }, { aliases: { hasSome: keys } }] },
+// Toàn bộ mục từ chỉ vài chục hàng: đệm một lần rồi lọc trong bộ nhớ,
+// thay vì một truy vấn Hyperdrive cho mỗi lượt render trang bài (bot
+// quét sitemap nhân theo colo). Tag "glossary" gỡ đệm khi admin sửa.
+const getGlossaryPreviewsCached = unstable_cache(
+  async () =>
+    prisma.glossaryTerm.findMany({
       select: {
         slug: true,
         term: true,
@@ -43,7 +40,25 @@ export async function getGlossaryForMarkdown(
         shortDefEn: true,
         aliases: true,
       },
-    });
+    }),
+  ["glossary-previews"],
+  { revalidate: 3600, tags: ["glossary"] },
+);
+
+export async function getGlossaryForMarkdown(
+  markdown: string,
+  locale: Locale,
+): Promise<GlossaryMap> {
+  const keys = extractGlossaryKeys(markdown);
+  if (keys.length === 0) return {};
+
+  try {
+    const wantedKeys = new Set(keys);
+    const rows = (await getGlossaryPreviewsCached()).filter(
+      (row) =>
+        wantedKeys.has(row.slug) ||
+        row.aliases.some((alias) => wantedKeys.has(alias)),
+    );
 
     const wanted = new Set(keys);
     const map: GlossaryMap = {};
@@ -84,12 +99,19 @@ export const getGlossarySlugs = cache(async () =>
  * lớp phụ, hỏng thì nhóm đích chỉ thiếu phần khái niệm — trang tìm kiếm
  * không được sập theo.
  */
-export const getGlossaryTermTitles = cache(async () => {
-  try {
-    return await prisma.glossaryTerm.findMany({
+const getGlossaryTermTitlesCached = unstable_cache(
+  async () =>
+    prisma.glossaryTerm.findMany({
       select: { slug: true, term: true, termEn: true },
       orderBy: { term: "asc" },
-    });
+    }),
+  ["glossary-term-titles"],
+  { revalidate: 3600, tags: ["glossary"] },
+);
+
+export const getGlossaryTermTitles = cache(async () => {
+  try {
+    return await getGlossaryTermTitlesCached();
   } catch (error) {
     console.error(
       "[glossary] không đọc được tiêu đề thuật ngữ:",
@@ -112,9 +134,8 @@ export const getGlossaryTermTitles = cache(async () => {
  * Lỗi thì trả mảng rỗng, cùng luật với các hàm từ điển khác: trang khi đó
  * hiện trạng thái trống thay vì sập.
  */
-export const getGlossaryIndex = cache(
+const getGlossaryIndexCached = unstable_cache(
   async (locale: Locale): Promise<GlossaryIndexEntry[]> => {
-    try {
       const rows = await prisma.glossaryTerm.findMany({
         select: {
           slug: true,
@@ -133,15 +154,25 @@ export const getGlossaryIndex = cache(
         shortDef: pick(locale, row.shortDef, row.shortDefEn),
         category: row.category,
       }));
-    } catch (error) {
-      console.error(
-        "[glossary] không đọc được mục lục:",
-        (error as Error).message,
-      );
-      return [];
-    }
   },
+  ["glossary-index"],
+  { revalidate: 3600, tags: ["glossary"] },
 );
+
+// Lỗi nằm NGOÀI unstable_cache: DB chớp tắt không đóng băng mục lục rỗng.
+export async function getGlossaryIndex(
+  locale: Locale,
+): Promise<GlossaryIndexEntry[]> {
+  try {
+    return await getGlossaryIndexCached(locale);
+  } catch (error) {
+    console.error(
+      "[glossary] không đọc được mục lục:",
+      (error as Error).message,
+    );
+    return [];
+  }
+}
 
 const RELATED_LIMIT = 5;
 
@@ -157,7 +188,7 @@ const RELATED_LIMIT = 5;
  * cache (ISR của trang, `s-maxage` của API), không chạy theo lượt đọc. Khi kho
  * lên hàng chục nghìn bài thì thay bằng bảng nối ghi lúc publish.
  */
-export const getGlossaryDetail = cache(
+export const getGlossaryDetail = unstable_cache(
   async (slug: string, locale: Locale): Promise<GlossaryDetail | null> => {
     /* `select` tường minh, không lấy cả hàng.
     
@@ -251,4 +282,6 @@ export const getGlossaryDetail = cache(
       updatedAt: row.updatedAt.toISOString(),
     };
   },
+  ["glossary-detail"],
+  { revalidate: 3600, tags: ["glossary", "articles"] },
 );
