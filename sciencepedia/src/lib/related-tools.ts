@@ -62,10 +62,8 @@ export const TOOL_ARTICLE_MATCH: Record<string, ArticleMatchSpec> = {
     categories: ["khi-hau-va-bien-doi", "trai-dat-va-khi-hau"],
     tags: [],
   },
-  "/earth-intelligence": {
-    categories: ["trai-dat-va-khi-hau"],
-    tags: [],
-  },
+  /* "/earth-intelligence" gỡ 2026-12-24 cùng registry SITE_TOOLS: bài
+     viết không còn dẫn vào công cụ đã ẩn; route vẫn giữ. */
   "/human-atlas": {
     categories: ["co-the-nguoi", "sinh-ly-va-trao-doi-chat"],
     tags: [],
