@@ -9,7 +9,6 @@ import {
   MoonStar,
   Orbit,
   PersonStanding,
-  Satellite,
   Scaling,
   Shell,
   Telescope,
@@ -76,7 +75,9 @@ export const SITE_TOOLS = [
   // Trái Đất
   { href: "/earth-live", navKey: "earthLive", icon: Globe, field: "earth" },
   { href: "/earth-climate", navKey: "earthClimate", icon: Earth, field: "earth" },
-  { href: "/earth-intelligence", navKey: "earthIntelligence", icon: Satellite, field: "earth" },
+  /* Earth Intelligence gỡ khỏi hiển thị 2026-12-24 (Linh dặn): bỏ khỏi
+     registry này là bỏ khỏi menu Công cụ, trang /tools, sitemap và liên
+     kết cuối bài viết; route /earth-intelligence + dữ liệu vẫn giữ. */
   // Cơ thể & sự sống — Thế giới vi mô nửa sinh học nửa hoá học, xếp ở
   // đây vì thẻ dẫn của hub là tế bào (chốt 2026-12-14).
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding, field: "life" },
