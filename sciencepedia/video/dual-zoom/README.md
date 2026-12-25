@@ -74,7 +74,8 @@ Không commit vào repo: mỗi bản 85 MB, đã vào lịch sử git thì khôn
 
 ```bash
 ffmpeg -i <bản gốc>.mp4 -vf scale=720:1280:flags=lanczos -c:v libx264 -preset slow -crf 25 -maxrate 6M -bufsize 12M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart dual-zoom-vi.mp4
-# đặt vào sciencepedia/assets/video/ (không commit), rồi từ sciencepedia/:
+ffmpeg -ss 0.5 -i <bản gốc>.mp4 -frames:v 1 -vf scale=720:1280:flags=lanczos -c:v libwebp -quality 78 dual-zoom-vi-poster.webp
+# làm cả vi và en, đặt vào sciencepedia/assets/video/ (không commit), rồi từ sciencepedia/:
 npm run assets:upload -- video            # chạy khô
 npm run assets:upload -- --write video    # cần khoá R2 trong .env
 ```
