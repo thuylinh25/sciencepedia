@@ -18,6 +18,8 @@ import { MICRO_MODELS } from "./micro-world";
 
 test(".glb có MIME model/gltf-binary — 7 mô hình trên R2 từng mang Content-Type undefined", () => {
   assert.equal(ASSET_MIME[".glb"], "model/gltf-binary");
+  // Thiếu dòng này thì assets:upload lặng lẽ bỏ qua video.
+  assert.equal(ASSET_MIME[".mp4"], "video/mp4");
 });
 
 test("khoá có dấu vân: đúng dạng, đệm immutable; khoá trơn đệm một ngày", () => {

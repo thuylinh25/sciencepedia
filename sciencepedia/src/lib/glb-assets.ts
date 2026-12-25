@@ -33,6 +33,7 @@ export const ASSET_MIME: Record<string, string> = {
   ".avif": "image/avif",
   ".gif": "image/gif",
   ".glb": "model/gltf-binary",
+  ".mp4": "video/mp4",
 };
 
 /** `models/<id>.<10 hex>.glb` — tên theo nội dung, được đệm vĩnh viễn. */

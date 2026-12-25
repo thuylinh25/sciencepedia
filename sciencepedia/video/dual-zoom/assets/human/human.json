@@ -1,0 +1,59 @@
+{
+ "parts": {
+  "body": {
+   "verts": 51957,
+   "tris": 68256,
+   "extra": 3,
+   "offset": 0,
+   "index": 2286108
+  },
+  "suit": {
+   "verts": 21955,
+   "tris": 28672,
+   "extra": 0,
+   "offset": 3105180,
+   "index": 3807740
+  },
+  "shoes": {
+   "verts": 10204,
+   "tris": 13280,
+   "extra": 0,
+   "offset": 4151804,
+   "index": 4478332
+  },
+  "hair": {
+   "verts": 3177,
+   "tris": 3678,
+   "extra": 0,
+   "offset": 4637692,
+   "index": 4739356
+  },
+  "brow": {
+   "verts": 11358,
+   "tris": 17736,
+   "extra": 0,
+   "offset": 4783492,
+   "index": 5146948
+  },
+  "lash": {
+   "verts": 8316,
+   "tris": 11088,
+   "extra": 0,
+   "offset": 5359780,
+   "index": 5625892
+  },
+  "eyes": {
+   "verts": 1076,
+   "tris": 2040,
+   "extra": 0,
+   "offset": 5758948,
+   "index": 5793380
+  }
+ },
+ "palm": [
+  -0.15829,
+  -0.19807,
+  1.35731
+ ],
+ "height": 1.7
+}

@@ -3,6 +3,8 @@
 > Ảnh chụp trạng thái công việc tại **2026-10-09**, cập nhật **2026-10-27** để session mới
 > (tài khoản khác) làm tiếp mà không cần đọc hội thoại cũ. Quy tắc lâu dài nằm ở
 > `CLAUDE.md` — đọc file đó trước.
+> Cập nhật **2026-12-25**: thêm mục video "Thu phóng hai chiều" (đầu mục 2); các mục khác
+> chưa đối chiếu lại.
 > File này là trạng thái tạm: cập nhật hoặc xoá mục khi việc xong.
 > Không có secret trong file này; giá trị thật nằm ở `.env` (không commit) và Vercel.
 >
@@ -38,6 +40,21 @@ khỏi repo ngay sau đó cùng ngày theo quyết định "dọn luôn" của L
 pipeline spine), gồm cả tích hợp chỉ mục đốt sống ↔ bài trong trang Human Atlas.
 
 ## 2. Việc đang dở / bước tiếp theo
+
+### Video "Thu phóng hai chiều" — xong, chờ đưa bản web lên R2 (2026-12-25)
+
+Hình và tiếng đã được chủ sản phẩm duyệt 2026-12-25: **không đổi nữa** khi chưa có yêu cầu mới. Bộ dựng ở
+`sciencepedia/video/dual-zoom/`, đọc `README.md` ở đó trước. Lịch sử từng bước nằm ở nhánh
+`claude/video-thu-phong-hai-chieu` — đừng xoá và đừng merge nhánh ấy (126 MB bản xem thử cũ).
+
+Việc còn lại:
+
+1. **Người chạy:** đặt `dual-zoom-vi.mp4`, `dual-zoom-en.mp4` (bản web 720×1280) vào `sciencepedia/assets/video/`, rồi
+   `npm run assets:upload -- --write video`. Cần khoá R2 trong `.env`.
+2. Gắn video vào trang nào thì chưa quyết; chưa có trang nào trỏ tới hai tệp này.
+
+Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có lịch lặp thì tắt ở đó,
+kẻo chạy lại lượt 1.
 
 ### Thẩm định bài đăng thẳng qua /admin
 
