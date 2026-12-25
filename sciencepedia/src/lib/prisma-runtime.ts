@@ -33,11 +33,20 @@ export type PrismaRuntimeMode = "adapter-pg" | "binary-engine";
  * `cloudflare` + có URL → adapter. `cloudflare` + thiếu URL → ném lỗi.
  * Mọi runtime khác giữ engine nhị phân như cũ (Vercel/local/Docker),
  * kể cả khi thiếu URL (build không CSDL vẫn import được module).
+ *
+ * Trừ `next build` có URL: cũng đi adapter. Qua pooler (`pgbouncer=true`)
+ * engine nhị phân tốn 5 vòng mạng cho mỗi truy vấn, `pg` chỉ 1 (đo 2026-12-25:
+ * 467 ms so với 88 ms). Máy build ở xa CSDL và dựng hàng trăm trang, nên bước
+ * dựng trang từng mất 13 phút.
  */
 export function resolvePrismaRuntimeMode(env: {
   SCIENCEPEDIA_RUNTIME?: string;
   DATABASE_URL?: string;
+  NEXT_PHASE?: string;
 }): PrismaRuntimeMode {
+  if (env.NEXT_PHASE === "phase-production-build" && env.DATABASE_URL) {
+    return "adapter-pg";
+  }
   if (env.SCIENCEPEDIA_RUNTIME !== "cloudflare") return "binary-engine";
   if (!env.DATABASE_URL) throw new CloudflareDatabaseUrlMissingError();
   return "adapter-pg";
@@ -74,7 +83,7 @@ export interface PgPoolConfig {
  */
 export function pgPoolConfig(
   rawUrl: string,
-  options?: { viaHyperdrive?: boolean },
+  options?: { viaHyperdrive?: boolean; duringBuild?: boolean },
 ): PgPoolConfig {
   const url = new URL(rawUrl);
   const sslmode = url.searchParams.get("sslmode")?.toLowerCase();
@@ -127,7 +136,8 @@ export function pgPoolConfig(
   return {
     connectionString: url.toString(),
     max: 5,
-    connectionTimeoutMillis: 10_000,
+    // Lúc build không ai ngồi chờ: thà xếp hàng lâu còn hơn hỏng bản triển khai.
+    connectionTimeoutMillis: options?.duringBuild ? 30_000 : 10_000,
     idleTimeoutMillis: 30_000,
     ...(sslRequired ? { ssl: { rejectUnauthorized: false } } : {}),
   };
