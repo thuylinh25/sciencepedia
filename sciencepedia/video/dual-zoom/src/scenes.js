@@ -86,7 +86,7 @@ export function outward(tex, pxA) {
     const cs = ["#ffffff", "#cfdcff", "#ffe2b8", "#b9c8ff"].map(col);
     for (let i = 0; i < 1500; i++) {
       pos.push((R() - 0.5) * 7, (R() - 0.5) * 7, -8 - R() * 6);
-      const k = cs[Math.floor(R() * 4)], b = 0.2 + 0.8 * R() ** 3; c.push(k.r * b, k.g * b, k.b * b); sz.push(2.5 + 6 * R() ** 6);
+      const k = cs[Math.floor(R() * 4)], b = 0.2 + 0.8 * R() ** 3; c.push(k.r * b, k.g * b, k.b * b); sz.push(3 + 8 * R() ** 5);
     }
     const p = points({ pos, color: c, size: sz });
     L.push(layer((s) => { p.rotation.z = 0.012 * s.d; const k = 1 + 0.35 * Math.exp(-s.d / 9); p.scale.set(k, k, 1); p.material.uniforms.uA.value = 1 - 0.8 * smooth(19.5, 23, s.d); return smooth(4.3, 6.2, s.d); }, p));
@@ -207,13 +207,14 @@ export function outward(tex, pxA) {
       const k = col(["#ffe6c4", "#d6e0ff", "#c4b5fd"][Math.floor(R() * 3)]), b = 0.5 + R() * 0.7; c.push(k.r * b, k.g * b, k.b * b); sz.push(11 + 20 * R() ** 3);
     }
     const p = points({ pos, color: c, size: sz });
-    L.push(layer((s, F) => {
+    L.push(layer((s, F, ctx) => {
       const a = smooth(21.0, 21.9, s.d) * (1 - smooth(23.5, 24.4, s.d)), k = 1e22 / F;
       p.scale.setScalar(k); p.material.uniforms.uA.value = a;
       for (const b of big) {
         const sc = RG / F * showGal(F) * b.r; b.q.position.copy(b.p).multiplyScalar(k); b.gl.position.copy(b.q.position);
         b.q.scale.setScalar(sc); b.gl.scale.setScalar(sc * 0.8); b.u.uA.value = a; b.gl.material.uniforms.uA.value = 0.35 * a;
       }
+      ctx.m31 = { p: big[0].q.position.clone(), r: big[0].q.scale.x * 0.45, a: win(s.d, 22.1, 22.4, 23.0, 23.3) };
       return a > 0 ? 1 : 0;
     }, p, ...big.flatMap((b) => [b.q, b.gl])));
   }
@@ -247,9 +248,9 @@ export function outward(tex, pxA) {
   {
     const near = web(301, 300, 190, ["#ffffff", "#c4b5fd", "#93a8ff", "#ffd9b0"], false, 0.45);
     L.push(layer((s, F) => {
-      near.scale.setScalar(2.2e25 / F); near.rotation.set(0.3, 0.02 * s.t, 0.2);
-      near.material.uniforms.uA.value = smooth(22.4, 24.0, s.d) * (1 - smooth(25.1, 26.0, s.d)) * 1.15;
-      return s.d > 22.4 && s.d < 26 ? 1 : 0;
+      near.scale.setScalar(4.5e25 / F); near.rotation.set(0.3, 0.02 * s.t, 0.2);
+      near.material.uniforms.uA.value = smooth(22.4, 24.0, s.d) * (1 - smooth(25.0, 25.65, s.d)) * 1.15; // tan trước khi mép khối lộ ra thành quả cầu: dễ bị nhầm là vũ trụ quan sát được
+      return s.d > 22.4 && s.d < 25.65 ? 1 : 0;
     }, near));
   }
   {
@@ -257,9 +258,10 @@ export function outward(tex, pxA) {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), matte({ color: "#1b1147", rim: "#A58BFF", rimPow: 5, rimAmt: 1.25, alpha: 0.02, body: 0.25, spec: 0, glass: true }));
     shell.material.uniforms.uP.value.z = 0.0;
     L.push(layer((s, F) => {
-      const k = M.universe / 2 / F, a = smooth(24.5, 25.9, s.d);
+      const k = M.universe / 2 / F, a = smooth(24.5, 25.4, s.d);
       far.scale.setScalar(k); far.rotation.set(0.25, 0.10 + 0.045 * (s.t - 28), 0.1);
-      far.material.uniforms.uA.value = a * 0.62; shell.scale.setScalar(k * 1.012); shell.material.uniforms.uFade.value = smooth(24.6, 25.4, s.d) * 0.85;
+      far.material.uniforms.uA.value = a * lerp(4.5, 0.62, smooth(25.5, 26.6, s.d)); // hạt trải rộng khi còn gần nên phải sáng hơn, kẻo giây 28 trống
+      shell.scale.setScalar(k * 1.012); shell.material.uniforms.uFade.value = smooth(24.6, 25.4, s.d) * 0.85;
       return a > 0 ? 1 : 0;
     }, far, shell));
   }
@@ -456,11 +458,12 @@ export function inward(tex, pxA) {
     const quarkC = ["#FF6B5E", "#FF6B5E", "#5FA8FF"], qs = quarkC.map((h) => glow(h, 0.24));
     const NG = 150, gp = points({ pos: new Array(NG * 9).fill(0), color: new Array(NG * 3).fill(0).flatMap((_, i) => { const b = 0.35 + 0.4 * ((i * 7919) % 97) / 97; return [1.0 * b, 0.78 * b, 0.32 * b]; }), size: new Array(NG * 3).fill(7) });
     const qAt = (i, t) => { const a = 0.55 * (t - 17) + (i * Math.PI * 2) / 3 + 1.1; return V(0.27 * Math.cos(a), 0.27 * Math.sin(a), 0.07 * Math.sin(a * 1.7 + i)); };
-    L.push(layer((s, F) => {
+    L.push(layer((s, F, ctx) => {
       const d = dIn(s), tt = Math.min(s.t, 2 + 18.23), k = M.proton / F, foc = smooth(15.15, 15.95, d), q = [0, 1, 2].map((i) => qAt(i, tt)), t = q[0].clone().multiplyScalar(foc);
       const a = smooth(14.45, 14.95, d);
       shell.scale.setScalar(k * 0.5); shell.position.copy(t).multiplyScalar(-k); shell.material.uniforms.uFade.value = a * (1 - smooth(15.4, 15.95, d));
       q.forEach((p, i) => { qs[i].position.copy(p).sub(t).multiplyScalar(k); qs[i].scale.setScalar(i ? 0.2 : lerp(0.2, 0.15, smooth(16, 18, d))); qs[i].material.uniforms.uCore.value = i ? 0.24 : lerp(0.24, 0, smooth(15.6, 16.8, d)); qs[i].material.uniforms.uA.value = a * (i ? 1 - smooth(16.2, 16.8, d) : 1) * 1.1; });
+      ctx.quarks = q.map((p, i) => ({ name: "uud"[i], p: p.clone().sub(t).multiplyScalar(k), a: win(d, 14.75, 14.95, 15.25, 15.45) })).filter((x) => x.a > 0); // proton: hai quark u, một quark d
       const arr = gp.geometry.attributes.position;
       for (let e = 0; e < 3; e++) for (let i = 0; i < NG; i++) {
         const u = i / (NG - 1), p = q[e].clone().multiplyScalar(1 - u); const nx = -q[e].y / 0.27, ny = q[e].x / 0.27, w = Math.sin(u * 44 - s.t * 9 + e * 2) * 0.030 * Math.sin(Math.PI * Math.min(u * 1.15 + 0.05, 1));

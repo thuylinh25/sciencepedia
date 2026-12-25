@@ -5,7 +5,7 @@ import { FULL_VERT } from "./glsl.js";
 import { FIELD, IN_SPAN, OUT_SPAN, TOTAL_FRAMES, at, FPS, IN, OUT } from "./timeline.js";
 import { dust, inward, outward } from "./scenes.js";
 import { drawOverlay } from "./overlay.js";
-import { lerp, smooth } from "./util.js";
+import { lerp, smooth, win } from "./util.js";
 
 const D = 2.2;
 
@@ -51,7 +51,15 @@ export async function init({ scale = 1, samples = 4 }) {
   });
   const T = () => ({ value: null });
   mats = {
-    bg: fs(`uniform vec3 a,b,c; uniform vec2 pp; uniform float asp; void main(){ vec2 p=(vU-pp)*vec2(1.,asp); float r=length(p)*1.25; vec3 k=mix(a,b,smoothstep(0.,.55,r)); k=mix(k,c,smoothstep(.45,1.1,r)); o=vec4(k,1.); }`, { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, pp: { value: new THREE.Vector2() }, asp: { value: PH / W } }),
+    // Mây khí thu phóng vô tận (lấy từ bản A): hai lớp lệch nửa nhịp, tan vào nhau; đứng yên khi số mũ đứng yên.
+    bg: fs(`uniform vec3 a,b,c,uC; uniform vec2 pp; uniform float asp,uE,uNeb,uSeed;
+      float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+      float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec3(17.1,3.7,9.2);a*=.5;}return s;}
+      void main(){ vec2 p=(vU-pp)*vec2(1.,asp); float r=length(p)*1.25; vec3 k=mix(a,b,smoothstep(0.,.55,r)); k=mix(k,c,smoothstep(.45,1.1,r));
+      if(uNeb>.001){ vec2 q0=p*2.; for(int i=0;i<2;i++){ float u0=uE/2.8+float(i)*.5, f=fract(u0), id=floor(u0)*2.+float(i), sc=.75*pow(10.,f-.5), w=.5-.5*cos(6.28319*f);
+        vec3 q=vec3(q0*sc,id*7.3+uSeed); float n=fbm(q*1.5), n2=fbm(q*3.1+n*1.6); k+=uC*uNeb*w*pow(max(n*n2*2.8-.3,0.),1.5); } }
+      o=vec4(k,1.); }`, { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, pp: { value: new THREE.Vector2() }, asp: { value: PH / W }, uC: { value: new THREE.Color() }, uE: { value: 0 }, uNeb: { value: 0 }, uSeed: { value: 0 } }),
     copy: fs(`uniform sampler2D t; uniform float a; void main(){ o=texture(t,vU)*a; }`, { t: T(), a: { value: 1 } }, "over"),
     down: fs(`uniform sampler2D t; uniform vec2 px; uniform float th; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 d=vec2(i&1,i>>1)-.5; vec3 k=min(texture(t,vU+d*px).rgb,vec3(6.)); c+=max(k-th,0.); } o=vec4(c*.25,1.); }`, { t: T(), px: { value: new THREE.Vector2() }, th: { value: 0 } }),
     blur: fs(`uniform sampler2D t; uniform vec2 dir; void main(){ vec3 c=texture(t,vU).rgb*.227; c+=(texture(t,vU+dir*1.3846).rgb+texture(t,vU-dir*1.3846).rgb)*.3162; c+=(texture(t,vU+dir*3.2308).rgb+texture(t,vU-dir*3.2308).rgb)*.0703; o=vec4(c,1.); }`, { t: T(), dir: { value: new THREE.Vector2() } }),
@@ -89,7 +97,7 @@ function panel(side, s) {
   const out = side === "out", F = FIELD * 10 ** (out ? s.eOut : s.eIn);
   // Mở đầu: hai nửa là một khung liền; rồi mỗi nửa tự đưa điểm nhắm về giữa.
   const sp = smooth(1.0, 1.95, s.t);
-  const py = out ? lerp(1010, 440, sp) : lerp(50, 545, sp) + 122 * smooth(16, 18, s.d); // px từ mép trên của nửa khung
+  const py = out ? lerp(1010, 415, sp) : lerp(50, 565, sp) + 65 * smooth(16, 18, s.d); // px từ mép trên của nửa khung
   const ppx = 0.5, ppy = 1 - py / 960;
   const ctx = { inSpan: IN_SPAN, moving: (q) => q.d > 0 && (out ? q.d < OUT_SPAN : !q.held),
     dustAmt: (q) => out ? 0.32 * smooth(5.5, 8, q.d) * (1 - 0.65 * smooth(18.5, 20, q.d)) * (1 - smooth(25.5, 26.7, q.d)) : lerp(0.42 * smooth(5.8, 7.5, q.d) + 0.25 * smooth(10.6, 12, q.d), 0.35, smooth(0, 1, q.sinceHold)) };
@@ -100,6 +108,9 @@ function panel(side, s) {
     m.a.value.copy(warm).lerp(cool, smooth(2.8, 4.6, s.d)).lerp(gold, smooth(16.6, 18.2, s.d) * 0.75);
     m.b.value.set("#1c0712").lerp(new THREE.Color("#06203a"), smooth(2.8, 4.6, s.d)); m.c.value.set("#020a18");
   }
+  m.uE.value = out ? s.eOut : s.eIn; m.uSeed.value = out ? 2 : 5;
+  if (out) { m.uC.value.set("#5b3fd0"); m.uNeb.value = 0.62 * win(s.d, 6.4, 9, 18.5, 20.5) + 0.30 * smooth(18.5, 20.5, s.d) * (1 - smooth(25, 26.6, s.d)); }
+  else { m.uC.value.set("#0fa5b8").lerp(new THREE.Color("#c2452f"), smooth(12.6, 15.5, s.d) * 0.9); m.uNeb.value = 0.55 * smooth(6.2, 7.4, s.d) * (1 - 0.25 * smooth(16.5, 18, s.d)); }
   m.pp.value.set(ppx, ppy);
   R3.setRenderTarget(rtA); R3.setClearColor(0, 1); R3.clear(); pass(mats.bg, rtA);
   setCam(ppx, ppy);
@@ -126,7 +137,9 @@ function panel(side, s) {
 
   const marks = [];
   if (out && ctx.sun?.a > 0) { const p = project(ctx.sun.p, 540, py, 0); marks.push({ key: "sun", x: p.x + 26, y: p.y + 10, a: ctx.sun.a, ring: p }); }
-  if (out && ctx.mw?.a > 0) { const p = project(ctx.mw.p, 540, py, 0); marks.push({ key: "mw", x: p.x, y: p.y + 74, a: ctx.mw.a, align: "center" }); }
+  if (out && ctx.mw?.a > 0) { const p = project(ctx.mw.p, 540, py, 0); marks.push({ key: "mw", x: p.x, y: p.y + 86, a: ctx.mw.a, align: "center" }); }
+  if (out && ctx.m31?.a > 0) { const p = project(ctx.m31.p, 540, py, 0); marks.push({ key: "m31", x: p.x, y: p.y - ctx.m31.r * 1080 - 14, a: ctx.m31.a, align: "center", c: "#DCE6FF" }); }
+  for (const q of ctx.quarks ?? []) { const p = project(q.p, 540, py, 960); marks.push({ raw: q.name, x: p.x, y: p.y + 12, a: q.a, align: "center", c: "#1a0b16", w: 800, px: 36, shadow: false }); }
   return marks;
 }
 

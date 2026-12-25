@@ -1,226 +1,81 @@
-/** Bộ đồ nghề Three.js: vật liệu, hạt, và "diễn viên" đặt theo mét thật. */
+/** Vật liệu và hình khối dùng chung. */
 import * as THREE from "three";
-import { clamp, rng } from "./util.js";
 
-/** Khoảng cách camera tới tiêu điểm, tính bằng đơn vị khung (1 = 10^e mét). */
-export const CAM_D = 2.4;
-/** Số điểm ảnh của 1 đơn vị khung tại tiêu điểm, ở chuẩn 1080 px ngang. */
-export const PX_UNIT = 545;
+export const col = (h) => new THREE.Color(h);
 
-export const NOISE = /* glsl */ `
-float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
- return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
- mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec3(17.1,3.7,9.2);a*=.5;}return s;}
-`;
-
-const VERT = /* glsl */ `
-varying vec3 vN,vV,vO,vON; varying vec3 vC; varying float vI;
-uniform float uTime;
-#ifdef DEFORM
-DEFORM
-#endif
-void main(){
-  vec3 p=position; vec3 n=normal; vC=vec3(1.); vI=0.;
-  #ifdef USE_INSTANCING_COLOR
-    vC=instanceColor;
-  #endif
-  #ifdef USE_COLOR
-    vC*=color;
-  #endif
-  vO=p; vON=n;
-  mat4 m=modelViewMatrix;
-  #ifdef USE_INSTANCING
-    m=modelViewMatrix*instanceMatrix; vI=float(gl_InstanceID);
-  #endif
-  vec4 mv=m*vec4(p,1.);
-  vN=normalize(mat3(m)*n); vV=mv.xyz;
-  gl_Position=projectionMatrix*mv;
-}`;
-
-const FRAG_HEAD = /* glsl */ `
-varying vec3 vN,vV,vO,vON; varying vec3 vC; varying float vI;
-uniform float uTime,uAlpha,uAmb,uRim,uSpec,uNear; uniform vec3 uColor,uRimColor,uKey,uKeyColor;
-${NOISE}
-`;
-
-/**
- * Vật liệu mềm: khuếch tán bọc + viền Fresnel. `albedo` là đoạn GLSL sửa
- * `c` (màu), `em` (phát sáng), `a` (độ đục), `n` (pháp tuyến).
- */
-export function soft({ color = "#fff", rim = "#8B5CF6", rimPower = 1, spec = 0.25, amb = 0.22, key = [-0.5, 0.75, 0.6], keyColor = "#fff4e0", near = 0.6, body = "", head = "", side = THREE.FrontSide, uniforms = {}, additive = false, depthWrite = true, vertexColors = false } = {}) {
+/** Vật liệu chiếu sáng đơn giản: khuếch tán mềm + bóng + viền sáng. Chạy cả với instancing. */
+export function matte({ color = "#fff", rim = "#7DEBFA", rimPow = 2.6, rimAmt = 0.6, alpha = 1, body = 1, spec = 0.5, emit = 0, glass = false, side = THREE.FrontSide, stripes = 0 } = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: VERT,
-    fragmentShader: `${FRAG_HEAD}${head}
-void main(){
-  vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;
-  vec3 v=normalize(-vV); vec3 c=uColor*vC; vec3 em=vec3(0.); float a=1.;
-  float fr=pow(1.-clamp(dot(n,v),0.,1.),2.6);
-  ${body}
-  vec3 L=normalize(uKey); float df=clamp(dot(n,L)*.6+.4,0.,1.); df*=df;
-  vec3 hv=normalize(L+v); float sp=pow(clamp(dot(n,hv),0.,1.),42.)*uSpec;
-  vec3 col=c*(uAmb+df*uKeyColor)+uRimColor*fr*uRim+sp*uKeyColor+em;
-  float nf=smoothstep(uNear*.35,uNear,-vV.z);
-  gl_FragColor=vec4(col,a*uAlpha*nf);
-}`,
-    uniforms: {
-      uTime: { value: 0 }, uAlpha: { value: 1 }, uNear: { value: near },
-      uColor: { value: new THREE.Color(color) }, uRimColor: { value: new THREE.Color(rim) },
-      uRim: { value: rimPower }, uSpec: { value: spec }, uAmb: { value: amb },
-      uKey: { value: new THREE.Vector3(...key) }, uKeyColor: { value: new THREE.Color(keyColor) },
-      ...uniforms,
-    },
-    transparent: true, side, depthWrite, vertexColors,
-    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    glslVersion: THREE.GLSL3,
+    transparent: glass, depthWrite: !glass, side,
+    blending: glass ? THREE.CustomBlending : THREE.NoBlending,
+    blendSrc: THREE.OneFactor, blendDst: glass ? THREE.OneMinusSrcAlphaFactor : THREE.ZeroFactor,
+    blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { uC: { value: col(color) }, uRim: { value: col(rim) }, uP: { value: new THREE.Vector4(rimPow, rimAmt, alpha, body) }, uQ: { value: new THREE.Vector4(spec, emit, stripes, 0) }, uFade: { value: 1 } },
+    vertexShader: `out vec3 vN,vV; out vec3 vC; out vec3 vL; 
+      void main(){ vec4 p=vec4(position,1.); vec3 n=normal; vC=vec3(1.);
+      #ifdef USE_INSTANCING
+        p=instanceMatrix*p; mat3 m=mat3(instanceMatrix); n=m*(n/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])));
+      #endif
+      #ifdef USE_INSTANCING_COLOR
+        vC=instanceColor;
+      #endif
+      vL=position; vec4 v=modelViewMatrix*p; vV=-v.xyz; vN=normalize(normalMatrix*n); gl_Position=projectionMatrix*v; }`,
+    fragmentShader: `precision highp float; in vec3 vN,vV,vC,vL; out vec4 o; uniform vec3 uC,uRim; uniform vec4 uP,uQ; uniform float uFade;
+      void main(){ vec3 n=normalize(vN), v=normalize(vV); if(!gl_FrontFacing) n=-n; vec3 L=normalize(vec3(-.55,.75,.7)); float nl=max(dot(n,L)*.75+.25,0.); 
+      float f=pow(1.-max(dot(n,v),0.),uP.x); vec3 c=uC*vC; if(uQ.z>0.) c*=.65+.35*smoothstep(-.2,.2,sin(vL.x*uQ.z));
+      vec3 lit=c*(nl*nl*1.45+.12)*uP.w+c*uQ.y; vec3 h=normalize(L+v); lit+=vec3(1.)*pow(max(dot(n,h),0.),60.)*uQ.x; lit+=uRim*f*uP.y; 
+      float near=smoothstep(.10,.55,length(vV)); float a=mix(uP.z,min(1.,uP.z+.55),f)*uFade*near;
+      ${glass ? "o=vec4(lit*a,a*mix(.75,1.,uP.z*uP.z));" : "float k=smoothstep(.15,.95,length(vV))*uFade; if(k<.999&&k<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; o=vec4(lit,1.);"} }`,
   });
 }
 
-/** Lưới đặc: vẽ trước lớp độ sâu để khi mờ dần không lộ mặt sau. */
-export function solid(geo, mat, count) {
-  const g = new THREE.Group();
-  const main = count ? new THREE.InstancedMesh(geo, mat, count) : new THREE.Mesh(geo, mat);
-  main.frustumCulled = false;
-  const pre = count ? new THREE.InstancedMesh(geo, mat.clone(), count) : new THREE.Mesh(geo, mat.clone());
-  pre.material.uniforms = mat.uniforms;
-  pre.material.colorWrite = false;
-  pre.frustumCulled = false;
-  if (count) pre.instanceMatrix = main.instanceMatrix;
-  g.add(pre, main);
-  pre.renderOrder = 0; main.renderOrder = 1;
-  g.userData = { main, mat };
-  return g;
-}
-
-/** Đám hạt phát sáng. Cỡ hạt tính bằng px ở chuẩn 1080, có phối cảnh nhẹ. */
-export function points({ pos, col, size, persp = 0.6, maxPx = 40, additive = true, twinkle = 0, soft: s = 2.2, near = 0.35 }) {
+/** Đám hạt: kích thước theo điểm ảnh thiết kế (1080), cộng sáng. */
+export function points({ pos, color, size, scaleWithView = 0, soft = 1 }) {
   const g = new THREE.BufferGeometry();
-  const n = pos.length / 3;
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
-  g.setAttribute("aCol", new THREE.BufferAttribute(new Float32Array(col), 3));
-  g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(size), 1));
-  const R = rng(n);
-  g.setAttribute("aPh", new THREE.BufferAttribute(Float32Array.from({ length: n }, () => R()), 1));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(color), 3));
+  g.setAttribute("psize", new THREE.BufferAttribute(new Float32Array(size), 1));
   const m = new THREE.ShaderMaterial({
-    vertexShader: `attribute vec3 aCol;attribute float aSize,aPh;varying vec3 vC;uniform float uRes,uAlpha,uTime,uGain;
-void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
- float dz=max(-mv.z,.01);float s=aSize*pow(${CAM_D.toFixed(2)}/dz,${persp.toFixed(2)})*uGain;s=min(s,${maxPx.toFixed(1)});
- float k=min(1.,s/1.6);s=max(s,1.6);
- float tw=${twinkle ? `mix(1.,.5+.5*sin(6.2832*(aPh*7.+uTime*(.35+aPh*.5))),${twinkle.toFixed(2)})` : "1."};
- vC=aCol*k*k*tw*uAlpha*smoothstep(${(near * 0.3).toFixed(3)},${near.toFixed(3)},dz);gl_PointSize=s*uRes*1.6;}`,
-    fragmentShader: `varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*${(s * 1.6).toFixed(2)})*smoothstep(1.,.7,r);gl_FragColor=vec4(vC*a,a);}`,
-    uniforms: { uRes: { value: 1 }, uAlpha: { value: 1 }, uTime: { value: 0 }, uGain: { value: 1 } },
-    transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, depthTest: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    uniforms: { uPx: { value: 1 }, uA: { value: 1 }, uK: { value: scaleWithView }, uMax: { value: 60 }, uInner: { value: 0 }, uD: { value: 2.2 } },
+    vertexShader: `in vec3 color; in float psize; out vec3 vC; uniform float uPx,uA,uK,uMax,uInner,uD; 
+      void main(){ vec4 v=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; float z=-v.z; float k=uD/max(z,.05); float sz=psize*mix(1.,k,.6);
+      if(uK>0.) sz*=1.+uK*length(modelMatrix[0].xyz); sz=min(sz,uMax); float r=length(v.xy); float a=uA*smoothstep(.12,.7,z); a*=mix(1.,smoothstep(uInner*.08,uInner,length((modelViewMatrix*vec4(position,0.)).xyz)),step(1e-6,uInner));
+      float pz=sz*uPx; if(pz<1.6){ a*=pz*pz/2.56; pz=1.6; } gl_PointSize=pz; vC=color*a; if(a<=.002) gl_Position=vec4(9.); }`,
+    fragmentShader: `precision highp float; in vec3 vC; out vec4 o; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=${soft ? "exp(-r*r*4.5)-.011" : "smoothstep(1.,.6,r)"}; if(a<=0.) discard; o=vec4(vC*a,0.); }`,
   });
-  const o = new THREE.Points(g, m);
-  o.frustumCulled = false;
-  o.renderOrder = 5;
-  return o;
+  const p = new THREE.Points(g, m);
+  p.frustumCulled = false;
+  return p;
 }
 
-/** Quầng sáng luôn quay mặt về camera. size theo đơn vị khung. */
-export function glow(color, { power = 1, hard = 0 } = {}) {
+/** Vầng sáng: tấm vuông luôn quay về máy quay. */
+export function glow(color = "#fff", core = 0) {
   const m = new THREE.ShaderMaterial({
-    vertexShader: `varying vec2 u;uniform float uSize;void main(){u=uv*2.-1.;vec4 c=modelViewMatrix*vec4(0,0,0,1);c.xy+=u*uSize;gl_Position=projectionMatrix*c;}`,
-    fragmentShader: `varying vec2 u;uniform vec3 uColor;uniform float uAlpha;void main(){float r=length(u);float g=pow(max(0.,1.-r),2.6)*.55+exp(-r*r*26.)*.9${hard ? `+smoothstep(.2,.14,r)*${hard.toFixed(2)}` : ""};gl_FragColor=vec4(uColor*g*${power.toFixed(2)}*uAlpha,1.);}`,
-    uniforms: { uSize: { value: 1 }, uColor: { value: new THREE.Color(color) }, uAlpha: { value: 1 }, uTime: { value: 0 } },
-    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, depthTest: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    uniforms: { uC: { value: col(color) }, uA: { value: 1 }, uCore: { value: core } },
+    vertexShader: `out vec2 vU; void main(){ vU=position.xy*2.; vec4 c=modelViewMatrix*vec4(0,0,0,1.); float s=length(modelMatrix[0].xyz); c.xy+=position.xy*s; gl_Position=projectionMatrix*c; }`,
+    fragmentShader: `precision highp float; in vec2 vU; out vec4 o; uniform vec3 uC; uniform float uA,uCore; void main(){ float r=length(vU); float e=max(1.-r,0.); float a=.018/(r*r+.018)*e*e; float c=uCore>0.?1.-smoothstep(uCore*.72,uCore,r):0.; o=vec4((uC*a*1.4+mix(uC,vec3(1.),.65)*c*2.2)*uA,0.); }`,
   });
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
-  o.frustumCulled = false;
-  o.renderOrder = 6;
-  return o;
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
+  q.frustumCulled = false;
+  return q;
 }
 
-/**
- * Bụi tuần hoàn theo log: mỗi hạt trôi đúng tốc độ thu phóng rồi quay vòng,
- * nên khoảng trống giữa hai trạm vẫn thấy mình đang đi, không lộ vòng lặp.
- */
-export function logDust({ seed, n = 900, colors, span = 2.4, flat = 1, sizes = [1.7, 6], maxPx = 16, lo = 0.5 }) {
-  const R = rng(seed);
-  const pos = [], col = [], size = [], ph = [];
-  for (let i = 0; i < n; i += 1) {
-    const [x, y, z] = R.dir();
-    pos.push(x, y, z * flat);
-    const c = new THREE.Color(colors[Math.floor(R() * colors.length)]);
-    const b = 0.45 + 1.1 * R() ** 2;
-    col.push(c.r * b, c.g * b, c.b * b);
-    size.push(sizes[0] + (sizes[1] - sizes[0]) * R() ** 3);
-    ph.push(R());
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("aCol", new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute("aSize", new THREE.Float32BufferAttribute(size, 1));
-  g.setAttribute("aPh", new THREE.Float32BufferAttribute(ph, 1));
-  const m = new THREE.ShaderMaterial({
-    vertexShader: `attribute vec3 aCol;attribute float aSize,aPh;varying vec3 vC;uniform float uRes,uAlpha,uD;
-void main(){float u=fract(aPh+uD);float r=pow(10.,(u-${lo.toFixed(2)})*${span.toFixed(2)}+.05);
- vec4 mv=modelViewMatrix*vec4(position*r,1.);gl_Position=projectionMatrix*mv;float dz=max(-mv.z,.01);
- float s=clamp(aSize*pow(${CAM_D.toFixed(2)}/dz,.7),1.5,${maxPx.toFixed(1)});
- vC=aCol*uAlpha*smoothstep(0.,.25,u)*smoothstep(1.,.82,u)*smoothstep(.1,.5,dz);gl_PointSize=s*uRes*1.6;}`,
-    fragmentShader: `varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*3.5)*smoothstep(1.,.7,r);gl_FragColor=vec4(vC*a,a);}`,
-    uniforms: { uRes: { value: 1 }, uAlpha: { value: 1 }, uD: { value: 0 }, uTime: { value: 0 } },
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+export function instanced(geo, mat, list) {
+  const m = new THREE.InstancedMesh(geo, mat, list.length);
+  const o = new THREE.Object3D();
+  list.forEach((it, i) => {
+    o.position.set(...it.p);
+    if (it.q) o.quaternion.copy(it.q); else o.quaternion.identity();
+    if (Array.isArray(it.s)) o.scale.set(...it.s); else o.scale.setScalar(it.s);
+    o.updateMatrix();
+    m.setMatrixAt(i, o.matrix);
+    if (it.c) m.setColorAt(i, it.c);
   });
-  const o = new THREE.Points(g, m);
-  o.frustumCulled = false;
-  o.renderOrder = 4;
-  o.userData.setE = (e) => { m.uniforms.uD.value = (((-e / span) % 1) + 1) % 1; };
-  return o;
+  m.frustumCulled = false;
+  return m;
 }
-
-/** Trời nền: gradient + mây khí mờ + sao xa đứng yên. */
-export function backdrop({ a, b, c, seed }) {
-  const m = new THREE.ShaderMaterial({
-    vertexShader: "varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,1.,1.);}",
-    fragmentShader: `varying vec2 u;uniform vec3 A,B,C;uniform float uE,uNeb;${NOISE}
-void main(){vec2 p=u*vec2(1.125,1.);float r=length(p-vec2(0.,-.05));vec3 k=mix(A,B,smoothstep(0.,1.25,r));
- // mây khí cũng thu phóng vô tận: hai lớp lệch nửa nhịp, tan vào nhau
- for(int i=0;i<2;i++){float u0=uE/2.8+float(i)*.5;float f=fract(u0),id=floor(u0)*2.+float(i);float s=.75*pow(10.,(f-.5)*1.0);float w=.5-.5*cos(6.28319*f);
-  vec3 q=vec3(p*s,id*7.3+${seed.toFixed(1)});float n=fbm(q*1.5);float n2=fbm(q*3.1+n*1.6);k+=C*uNeb*w*pow(max(n*n2*2.8-.3,0.),1.5);}gl_FragColor=vec4(k,1.);}`,
-    uniforms: { A: { value: new THREE.Color(a) }, B: { value: new THREE.Color(b) }, C: { value: new THREE.Color(c) }, uE: { value: 0 }, uNeb: { value: 1 } },
-    depthTest: false, depthWrite: false,
-  });
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
-  o.frustumCulled = false;
-  o.renderOrder = -100;
-  return o;
-}
-
-export function farStars(seed, n, colors) {
-  const R = rng(seed);
-  const pos = [], col = [], size = [];
-  for (let i = 0; i < n; i += 1) {
-    const z = -60;
-    pos.push(R.range(-26, 26), R.range(-24, 24), z);
-    const c = new THREE.Color(colors[Math.floor(R() * colors.length)]);
-    const b = 0.15 + 0.7 * R() ** 3;
-    col.push(c.r * b, c.g * b, c.b * b);
-    size.push(1.3 + 2.2 * R() ** 5);
-  }
-  return points({ pos, col, size, persp: 0, twinkle: 0.35 });
-}
-
-/** Đặt nhóm theo mét thật: tỉ lệ = kích thước / tầm nhìn, vị trí so với tiêu điểm. */
-export function place(obj, metres, view, pos = [0, 0, 0], target = [0, 0, 0]) {
-  obj.scale.setScalar(metres / view);
-  obj.position.set((pos[0] - target[0]) / view, (pos[1] - target[1]) / view, (pos[2] - target[2]) / view);
-}
-
-export function setAll(obj, uniforms, a) {
-  const alpha = clamp(a);
-  obj.visible = alpha > 0.003;
-  if (!obj.visible) return;
-  obj.traverse((o) => {
-    const u = o.material?.uniforms;
-    if (!u) return;
-    if (u.uAlpha) u.uAlpha.value = alpha * (o.userData.gain ?? 1);
-    if (u.uTime) u.uTime.value = uniforms.t;
-    if (u.uRes) u.uRes.value = uniforms.res;
-  });
-}
-
-/** Sàn cỡ biểu kiến: vật quá nhỏ vẫn còn một dấu mềm, không biến mất. */
-export const floorSize = (s, f, p = 4) => (s ** p + f ** p) ** (1 / p);
-export const order = (o, n) => { o.traverse((c) => { if (c.isMesh || c.isPoints) c.renderOrder += n; }); return o; };

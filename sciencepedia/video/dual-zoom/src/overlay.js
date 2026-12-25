@@ -1,5 +1,5 @@
 /** Lớp chữ và thước: canvas 2D, toạ độ thiết kế 1080×1920. */
-import { IN, IN_SPAN, OUT, OUT_SPAN } from "./timeline.js";
+import { FIELD, HUMAN_METRES, IN, IN_SPAN, OUT, OUT_SPAN } from "./timeline.js";
 import { clamp, lerp, smooth, win } from "./util.js";
 
 const FONT = '"Be Vietnam Pro"';
@@ -8,30 +8,32 @@ const C = { out: "#A78BFA", outDeep: "#8B5CF6", in: "#22D3EE", gold: "#FFD84D", 
 const STR = {
   vi: {
     title: ["Thu phóng", "hai chiều"],
-    sub: "Cùng một tốc độ, hai hướng ngược nhau",
+    sub: "Mỗi giây: ra xa gấp 10, vào sâu gấp 10",
     note: "Cảnh minh hoạ — kích thước và thang log là thật",
     out: "PHÓNG RA", in: "PHÓNG VÀO",
     model: "mô hình minh hoạ",
-    limit: "GIỚI HẠN ĐO ĐƯỢC",
-    limit2: "Phía trên vẫn đi tiếp",
+    limit: "Giới hạn đo hiện nay", held: "Dừng ở đây",
+    limit2: "phía trên vẫn đi tiếp",
+    planets: "hành tinh vẽ phóng to", galaxies: "thiên hà vẽ phóng to", empty: "gần như toàn khoảng trống",
     orders: "bậc", ordersLong: "bậc độ lớn",
     quote: [["Ta nhìn ", 0], ["ra xa", 1], [" được hơn", 0]],
     quote2: [["nhìn ", 0], ["vào sâu", 2]],
-    sun: "Mặt Trời ở đây", mw: "Ngân Hà",
+    sun: "Mặt Trời ở đây", mw: "Ngân Hà", m31: "Andromeda",
     comma: ",",
   },
   en: {
     title: ["Zooming", "both ways"],
-    sub: "One speed, two opposite directions",
+    sub: "Every second: 10× farther out, 10× deeper in",
     note: "Illustrated scenes — sizes and log scale are real",
     out: "ZOOM OUT", in: "ZOOM IN",
     model: "illustrative model",
-    limit: "LIMIT OF MEASUREMENT",
-    limit2: "The top half keeps going",
+    limit: "Today’s measurement limit", held: "Stopped here",
+    limit2: "the top keeps going",
+    planets: "planets drawn enlarged", galaxies: "galaxies drawn enlarged", empty: "almost entirely empty space",
     orders: "orders", ordersLong: "orders of magnitude",
     quote: [["We see farther ", 0], ["out", 1], [" than", 0]],
     quote2: [["we can see ", 0], ["in", 2]],
-    sun: "The Sun is here", mw: "Milky Way",
+    sun: "The Sun is here", mw: "Milky Way", m31: "Andromeda",
     comma: ".",
   },
 };
@@ -66,6 +68,7 @@ export function drawOverlay(g, s, lang, marks) {
     let x0 = x;
     if (align === "center") x0 = x - (w1 + w2) / 2;
     if (align === "right") x0 = x - total;
+    if (align === "mid") x0 = x - total / 2;
     text("10", x0, y, { w, px, c, a });
     text(e, x0 + w1 + px * 0.04, y - px * 0.38, { w, px: px * 0.66, c, a });
     if (unit) text(` ${unit}`, x0 + w1 + w2 + px * 0.04, y, { w, px, c, a });
@@ -85,7 +88,7 @@ export function drawOverlay(g, s, lang, marks) {
 
   /* Dải tối giữa hai nửa để chữ luôn đọc được. */
   if (ui > 0) {
-    const grad = g.createLinearGradient(0, 640, 0, 1330);
+    const grad = g.createLinearGradient(0, 570, 0, 1330);
     grad.addColorStop(0, "rgba(3,6,20,0)");
     grad.addColorStop(0.3, "rgba(3,6,20,.62)");
     grad.addColorStop(0.42, "rgba(3,6,20,.86)");
@@ -94,7 +97,7 @@ export function drawOverlay(g, s, lang, marks) {
     grad.addColorStop(1, "rgba(3,6,20,0)");
     g.globalAlpha = ui;
     g.fillStyle = grad;
-    g.fillRect(0, 640, 1080, 690);
+    g.fillRect(0, 570, 1080, 760);
     g.globalAlpha = 1;
   }
 
@@ -119,7 +122,12 @@ export function drawOverlay(g, s, lang, marks) {
     const y = 360;
     text(L.title[0], 540, y, { w: 800, px: 104, align: "center", a: ti });
     text(L.title[1], 540, y + 112, { w: 800, px: 104, align: "center", a: ti, c: C.gold });
-    text(L.sub, 540, y + 184, { w: 600, px: 38, align: "center", a: ti });
+    text(L.sub, 540, y + 184, { w: 600, px: 38, align: "center", a: ti, c: "#FFE9A8" });
+    // cột đo cạnh người (từ bản A): mốc 1,7 m là gốc của cả hai thước
+    const px = 768, h = (HUMAN_METRES / FIELD / 10 ** s.eOut) * 1080, a0 = 1010 - h / 2, b0 = 1010 + h / 2;
+    g.save(); g.globalAlpha = ti; g.strokeStyle = C.gold; g.lineWidth = 4; g.lineCap = "round"; g.shadowColor = "rgba(2,5,18,.7)"; g.shadowBlur = 10 * g.getTransform().a;
+    g.beginPath(); g.moveTo(px, a0); g.lineTo(px, b0); g.moveTo(px - 15, a0); g.lineTo(px + 15, a0); g.moveTo(px - 15, b0); g.lineTo(px + 15, b0); g.stroke(); g.restore();
+    text(`${num(HUMAN_METRES)} m`, px + 28, 1026, { w: 800, px: 46, a: ti, c: C.gold });
     text(L.note, 540, 1500, { w: 500, px: 30, align: "center", a: ti, c: C.dim });
   }
 
@@ -206,13 +214,13 @@ export function drawOverlay(g, s, lang, marks) {
     const out = side === "out";
     const a0 = ui * (1 - end);
     if (a0 <= 0) return;
-    const yN = out ? 800 : 1130, yS = out ? 844 : 1176;
+    const yN = out ? 704 : 1186, yS = out ? 748 : 1232;
     const dNow = out ? s.d : Math.min(s.d, IN_SPAN);
     for (const st of out ? OUT : IN) {
       const a = a0 * win(dNow, st.from, st.from + 0.16, st.to - 0.16, st.to);
       if (a <= 0.003) continue;
       const name = lang === "en" ? st.nameEn : st.name;
-      const size = lang === "en" ? st.sizeEn : st.size;
+      const size = st.id === "atom" && dNow > 11.4 ? L.empty : lang === "en" ? st.sizeEn : st.size;
       const slide = (1 - smooth(st.from, st.from + 0.22, dNow)) * 14 * (out ? 1 : -1);
       let px = 62;
       font(800, px);
@@ -221,39 +229,43 @@ export function drawOverlay(g, s, lang, marks) {
       text(name, 64, yN + slide, { w: 800, px, a, c: st.limit ? C.gold : C.ink });
       let x = 64;
       if (size) x += rich(size, 64, yS + slide, { w: 600, px: 34, a, c: st.limit ? "#FFE9A8" : C.dim }) + 22;
-      if (st.illustrative) {
+      // vật nào phải vẽ to hơn thật thì nói ngay trên hình (từ bản A)
+      const chip = st.illustrative ? L.model : st.id === "solar-system" ? L.planets : st.id === "galaxy-group" ? L.galaxies : null;
+      if (chip) {
         font(600, 28);
-        const w = g.measureText(L.model).width;
+        const w = g.measureText(chip).width;
         g.save();
         g.globalAlpha = a;
         g.strokeStyle = "rgba(255,216,77,.75)"; g.fillStyle = "rgba(20,18,30,.6)"; g.lineWidth = 2;
         g.beginPath(); g.roundRect(x, yS - 32 + slide, w + 32, 44, 22); g.fill(); g.stroke();
         g.restore();
-        text(L.model, x + 16, yS - 1 + slide, { w: 600, px: 28, a, c: "#FFE9A8", shadow: false });
+        text(chip, x + 16, yS - 1 + slide, { w: 600, px: 28, a, c: "#FFE9A8", shadow: false });
       }
     }
     // số mũ hiện tại, làm tròn như trang web
     const held = !out && s.held;
-    pow(Math.round(out ? s.eOut : s.eIn), 905, yN, { px: 58, w: 800, align: "right", unit: "m", a: a0, c: held ? C.gold : out ? "#C4B5FD" : "#7DEBFA" });
+    pow(Math.round(out ? s.eOut : s.eIn), NX, out ? 854 : 1112, { px: 74, w: 800, align: "mid", unit: "m", a: a0, c: held ? C.gold : out ? "#C4B5FD" : "#7DEBFA" });
   };
   label("out"); label("in");
 
   /* Nhãn hướng */
   const tag = (str, y, c, until) => text(str, 64, y, { w: 800, px: 32, c, a: ui * (1 - end) * (1 - smooth(until, until + 0.5, s.d)) });
-  tag(L.out, 734, "#C4B5FD", 99);
-  tag(L.in, 1232, "#7DEBFA", 16.6);
+  tag(L.out, 638, "#C4B5FD", 99);
+  tag(L.in, 1286, "#7DEBFA", 16.6);
 
   /* Phía vào đã dừng */
   const hold = smooth(0, 0.35, s.sinceHold) * (1 - end);
   if (hold > 0) {
-    text(L.limit, 64, 1238, { w: 800, px: 40, c: C.gold, a: hold });
-    text(L.limit2, 64, 1286, { w: 600, px: 34, a: hold });
+    // câu "dừng" nằm trong vòng vàng (từ bản A): mắt đang ở đó
+    text(L.limit, NX, 1494, { w: 600, px: 34, c: "#FFE9A8", a: hold, align: "center" });
+    text(L.held, NX, 1712, { w: 800, px: 56, c: C.gold, a: hold, align: "center" });
+    text(L.limit2, NX, 1762, { w: 600, px: 36, a: hold, align: "center" });
     const more = s.d - IN_SPAN;
-    text(`+${num(more)} ${L.orders}`, NX + 30, 858, { w: 800, px: 36, c: C.gold, a: hold * smooth(0.1, 0.4, more) });
+    text(`+${num(more)} ${L.orders}`, NX + 150, 846, { w: 800, px: 36, c: C.gold, a: hold * smooth(0.1, 0.4, more) });
   }
 
   /* Nhãn nhỏ neo vào cảnh */
-  for (const m of marks) text(L[m.key], m.x, m.y, { w: 600, px: 30, c: m.c ?? "#FFE9A8", a: m.a, align: m.align ?? "left" });
+  for (const m of marks) text(m.raw ?? L[m.key], m.x, m.y, { w: m.w ?? 600, px: m.px ?? 30, shadow: m.shadow ?? true, c: m.c ?? "#FFE9A8", a: m.a, align: m.align ?? "left" });
 
   /* Màn kết: hai thanh cùng gốc, cùng thang */
   if (end > 0) {
@@ -291,7 +303,7 @@ export function drawOverlay(g, s, lang, marks) {
       for (const [p, k2] of parts) x += text(p, x, y, { w: 800, px: 60, a: q, c: [C.ink, "#C4B5FD", "#7DEBFA"][k2] });
     };
     line(L.quote, 620); line(L.quote2, 698);
-    text("sciencepedia.vn", 480, 1200, { w: 700, px: 40, align: "center", a: smooth(1.8, 2.3, s.sinceEnd), c: C.gold });
-    text(L.note, 480, 1256, { w: 500, px: 28, align: "center", a: smooth(1.8, 2.3, s.sinceEnd), c: C.dim });
+    text("sciencepedia.vn", 480, 1172, { w: 700, px: 40, align: "center", a: smooth(1.8, 2.3, s.sinceEnd), c: C.gold });
+    text(L.note, 480, 1222, { w: 500, px: 28, align: "center", a: smooth(1.8, 2.3, s.sinceEnd), c: C.dim });
   }
 }

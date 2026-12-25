@@ -41,31 +41,20 @@ pipeline spine), gồm cả tích hợp chỉ mục đốt sống ↔ bài trong
 
 ## 2. Việc đang dở / bước tiếp theo
 
-### Video "Thu phóng hai chiều" — chờ chủ sản phẩm duyệt hình (2026-12-25)
+### Video "Thu phóng hai chiều" — đã chọn B, chờ duyệt hình bản ghép (2026-12-25)
 
-Làm bản MP4 dọc 9:16 từ kịch bản của trang `/zoom?mode=dual`. Lượt 1 (bộ dựng, khung mẫu,
-bản thử chuyển động) đã xong. **Tất cả nằm trên nhánh `claude/video-thu-phong-hai-chieu`,
-chưa có trên `main`**, kể cả mục này:
+Bản MP4 dọc 9:16 từ kịch bản của trang `/zoom?mode=dual`. Chủ sản phẩm chọn **bản B làm bản chính và
+ghép điểm mạnh của bản A vào**; đã ghép xong. Bộ dựng duy nhất ở `sciencepedia/video/dual-zoom/`
+(bản A đã xoá, còn trong git ở `a8847f7`). Tất cả nằm trên nhánh
+`claude/video-thu-phong-hai-chieu`, chưa có trên `main`:
 
 ```bash
-git fetch origin claude/video-thu-phong-hai-chieu
 git checkout claude/video-thu-phong-hai-chieu
-cd sciencepedia/video/dual-zoom && npm install && node check.mjs   # phải in ĐẠT
+cd sciencepedia/video/dual-zoom && npm install && node check.mjs   # dòng cuối phải là "Khớp: 990 khung…"
 ```
 
-**Có HAI bản dựng của cùng kịch bản**, vì hai session cùng chạy tác vụ theo lịch một lúc:
-
-| | Chỗ | Nét riêng |
-|---|---|---|
-| **A** | `sciencepedia/video/dual-zoom/` | màu rực, thước 10ⁿ và số mũ lớn ở giữa, dòng "Dừng ở đây" trong vòng vàng |
-| **B** | `sciencepedia/video/dual-zoom/phuong-an-b/` | người mặc áo quần, Trái Đất và Ngân Hà trông thật hơn, thước trên đếm "+x bậc" khi phía dưới đã dừng |
-
-Mỗi bản có README, `samples/`, `check.mjs` và `package.json` riêng. Session viết mục này làm bản A,
-mới xem ảnh mẫu của B chứ **chưa chạy B**.
-
-Đọc trước: `README.md` của từng bản (lệnh dựng, quyết định cần giữ, giấy phép,
-kế hoạch âm thanh). Xem mẫu ở `samples/` của từng bản: 12 ảnh 1080×1920
-và một bản thử chuyển động 540×960.
+Đọc trước: `README.md` ở đó (lệnh dựng, phần lấy từ A, quy tắc cần giữ, giấy phép, kế hoạch âm thanh).
+Xem mẫu ở `samples/`: 14 ảnh 1080×1920 và bản xem thử 540×960 trọn 33 giây.
 
 **Giới hạn chủ sản phẩm đặt cho việc này, khác luật tự merge trong `CLAUDE.md`:** không merge
 `main`, không mở PR cho tới khi hình được duyệt; không đăng hay tải video lên dịch vụ ngoài.
@@ -76,33 +65,17 @@ không lời đọc; hai bản vi/en từ một tham số.
 
 Việc còn lại, theo thứ tự:
 
-1. **Chủ sản phẩm chọn A hoặc B** rồi duyệt phong cách hình. Chưa có câu trả lời; các bước sau chờ
-   bước này. Có thể lấy nét hay của bản này sang bản kia (vd. người, Trái Đất, Ngân Hà của B).
-   Chọn xong thì xoá bản còn lại.
-2. **Sửa điểm yếu của bản A, nếu chọn A** (chủ sản phẩm chọn sửa gì; hai lỗi đầu nhỏ, nên sửa luôn):
-   - [ ] Vệt sáng mảnh cạnh quả tim ở khung 96 (giây 3,2). Nghi do bàn tay đang tan ở sát
-         camera (`src/inward.js`, `setAll(hand, …)`), chưa xác minh.
-   - [ ] Dòng "giới hạn đo hiện nay" đè nhẹ lên vòng vàng (`src/hud.js`, hàm `names`).
-   - [ ] Phía trên đoạn 10¹⁴–10¹⁹ m (khoảng 5 giây) chỉ có Mặt Trời và vài sao; đoạn quanh
-         10²⁵–10²⁶ m cũng thưa (`src/outward.js`: `suns`, `dust`, `webs`).
-   - [ ] Người và cây còn giống đồ chơi; sợi nhiễm sắc quanh 10⁻⁷ m trông như ống nhựa.
-   - [ ] Phân tử nước chỉ hiện tên khoảng 0,65 giây. Đây là hệ quả của cùng tốc độ: **không
-         chỉnh tốc độ**, chỉ có thể làm hình và chữ dễ nhận hơn.
-   - [ ] Hạt nhân vẽ khoảng 90 hạt cho đúng cỡ 10 fm của kịch bản, dù cú phóng đi vào từ oxy
-         (16 hạt). Giữ hay đổi là phán quyết khoa học, hỏi chủ sản phẩm.
-3. **Làm âm thanh** bằng code, xuất WAV rồi ghép bằng ffmpeg. Mốc lấy từ `stateAt()`; phía vào
-   khoá ở giây 20,2, phía ra về đích ở giây 28,7. Chưa có dòng code nào cho phần này.
-4. **Dựng bản đầy đủ** cả vi và en (A: `--full --lang vi`, `--full --lang en`; B: xem README).
-   Riêng A ước tính 10–12 phút mỗi bản
-   trên máy 4 nhân, 3 tiến trình; chưa dựng thử trọn bản 1080 nào. Chạy ở nền.
-5. **Soát trước khi giao:** xem lại ảnh ở các trạm cho cả hai ngôn ngữ (bản en mới soát 3 khung:
-   36, 513, 985), `node check.mjs`, typecheck và lint của app.
-6. Hỏi chủ sản phẩm chỗ để video cuối (repo, R2 hay gửi tệp) và có merge bộ dựng vào `main` không.
+1. **Chủ sản phẩm duyệt hình bản ghép.** Các bước sau chờ bước này.
+2. **Làm âm thanh** bằng code, xuất WAV rồi ghép bằng ffmpeg. Mốc lấy từ `at()` trong
+   `src/timeline.js`; phía vào khoá ở giây 20,2, phía ra về đích ở giây 28,7. Chưa có dòng code nào.
+3. **Dựng bản đầy đủ** `node render.mjs video --lang vi,en` (hai ngôn ngữ chung một lượt dựng cảnh).
+   Chưa dựng thử trọn bản 1080 nào.
+4. **Soát trước khi giao:** ảnh các trạm cho cả hai ngôn ngữ, `node check.mjs`, typecheck và lint của app
+   (máy mới cần `npx prisma generate` trước, thiếu nó thì báo hàng trăm lỗi giả).
+5. Hỏi chủ sản phẩm chỗ để video cuối (repo, R2 hay gửi tệp) và có merge bộ dựng vào `main` không.
 
-Kiểm lần cuối bản A, 2026-12-25: `check.mjs` đạt cả 990 khung, bản thử không còn khung nhảy bất thường,
-typecheck xanh, lint 0 lỗi. Typecheck trên máy mới cần `npx prisma generate` trước, thiếu nó thì báo
-hàng trăm lỗi giả. Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có
-lịch lặp thì tắt ở đó, kẻo chạy lại lượt 1.
+Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có lịch lặp thì tắt ở đó,
+kẻo chạy lại lượt 1.
 
 ### Thẩm định bài đăng thẳng qua /admin
 

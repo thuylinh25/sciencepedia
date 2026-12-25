@@ -1,67 +1,53 @@
 # Video "Thu phóng hai chiều"
 
-Dựng video dọc 9:16 từ chính kịch bản của trang `/zoom?mode=dual`. Mỗi khung hình là **hàm thuần của số khung**: cùng số khung thì ra cùng hình, trên mọi tiến trình.
+Dựng video dọc 9:16, 33 giây, từ kịch bản của trang `/zoom?mode=dual`. Hình của phương án B, chủ sản phẩm chọn 2026-12-25, cộng những điểm mạnh của phương án A. Bản A đã xoá khỏi cây thư mục; cần xem lại thì `git show a8847f7:sciencepedia/video/dual-zoom/README.md`.
 
-Thư mục này đứng riêng: có `package.json` của nó, không thêm gì vào app. Toàn bộ là `.js`/`.mjs` có chủ ý, vì `tsconfig.json` của app quét mọi `**/*.ts`.
+**Của B:** người mặc áo quần giơ lòng bàn tay, cú phóng vào đi xuyên lòng bàn tay tới tim · mặt đất Việt Nam → Trái Đất là một shader liền từ 1 m tới 10¹⁰ m · hai thước sát nhau chung một kim · thước trên có vạch vàng và "+x bậc" khi phía vào đã dừng · màn kết hai thanh cùng thang.
 
-## Cài
+**Lấy từ A:** số mũ lớn ở giữa, ngay cạnh kim · mây khí thu phóng vô tận ở hai nền (đoạn 10¹⁴–10¹⁹ m không còn trống) · "Dừng ở đây" nằm trong vòng vàng · cột đo 1,7 m và câu "Mỗi giây: ra xa gấp 10, vào sâu gấp 10" ở mở đầu · nhãn "hành tinh / thiên hà vẽ phóng to", "gần như toàn khoảng trống" · tên quark u, u, d và Andromeda.
 
-```bash
-cd sciencepedia/video/dual-zoom
-npm install
-```
+## Chạy
 
-Cần thêm `ffmpeg` và một Chromium. Nếu Chromium không ở `/opt/pw-browsers/chromium` thì đặt biến `CHROMIUM=/đường/dẫn`; ffmpeg khác chỗ thì đặt `FFMPEG=`. Không cần GPU.
-
-## Dựng
+Cần Node 22, ffmpeg và Playwright có sẵn Chromium (`NODE_PATH` trỏ tới nơi cài; Chromium chỗ khác thì đặt `CHROMIUM_PATH`). Không cần GPU.
 
 ```bash
-node render.mjs --frame 300 --out out/khung.jpg          # một khung
-node render.mjs --d 12.72 --lang en --out out/he-mt.jpg  # khung ở đúng 12,72 bậc kể từ con người
-node render.mjs --frames 36,d2,d20.77 --out out          # nhiều khung (dN = theo số bậc)
-node render.mjs --range 400-500 --out out/doan.mp4       # một đoạn [400, 500)
-node render.mjs --full --lang vi --out out/vi.mp4        # cả video 1080×1920
-node render.mjs --full --lang en --out out/en.mp4
-node check.mjs                                           # soát trục thời gian với dual-zoom.ts
+cd sciencepedia/video/dual-zoom && npm install
+node render.mjs still --t 14.6 --lang vi              # một khung, theo giây (hoặc --frames 438)
+node render.mjs video --from 400 --to 520 --lang vi   # một đoạn
+node render.mjs video --lang vi,en                    # cả video 1080×1920; hai bản chung một lượt dựng cảnh
+node render.mjs video --scale 0.5 --crf 24            # bản thử 540×960
+node check.mjs                                        # so thước và chữ với dual-zoom.ts
 ```
 
-Tuỳ chọn: `--size 540` (bề ngang, mặc định 1080) · `--workers N` (số tiến trình, mặc định nửa số nhân) · `--crf` (mặc định 16) · `--msaa` (mặc định 4).
+Ra ở `out/`. Tuỳ chọn khác: `--workers` (mặc định nửa số nhân), `--crf`, `--preset`, `--format png`.
 
-`sheet.sh ra.jpg 4 khung*.jpg` ghép nhiều khung thành một tờ để soát.
+## Quy tắc cần giữ
 
-## Các tệp
+- Hình là hàm thuần của số khung; ngẫu nhiên chỉ qua `rng(seed)`. Đoạn nào dựng ở tiến trình nào cũng ra cùng một hình.
+- Kích thước lấy từ `src/lib/dual-zoom.ts`. Dòng số dưới tên trạm phải là đoạn con của chú thích ở đó, `check.mjs` sẽ báo nếu lệch.
+- 1 bậc/giây cho cả hai phía, không nắn. Phía vào dừng ở 10⁻¹⁸ m, giây 20,2.
+- Mỗi vật vẽ ở đúng tỉ lệ `mét / bề ngang khung`.
 
-| Tệp | Giữ gì |
-|---|---|
-| `src/timeline.js` | Khung → thời gian → số mũ. Nhập từ `src/lib/dual-zoom.ts` |
-| `src/outward.js`, `src/inward.js` | Hai thế giới 3D, mọi vật đặt theo mét |
-| `src/hud.js` | Chữ, thước 10ⁿ, mở đầu, tấm kết. Tên trạm lấy từ `dual-zoom.ts`, câu chữ của trang từ `messages/` |
-| `src/kit.js`, `src/sdf.js` | Vật liệu, hạt, dựng lưới bằng hàm khoảng cách |
+## Phần là minh hoạ, không phải số đo
 
-## Quyết định cần giữ
-
-- **Tốc độ là 1 bậc/giây cho cả hai phía, không nắn.** Vì vậy phân tử nước chỉ lên hình khoảng 0,65 giây (nó cách nguyên tử 0,45 bậc) còn vùng 10¹⁴–10¹⁹ m trống tới 5 giây. Đó là sự thật của thang log.
-- **Vật phóng to thu nhỏ theo tỉ lệ thật.** Ngoại lệ, vì vẽ đúng thì nhỏ hơn một điểm ảnh: hành tinh, Mặt Trời, Mặt Trăng, các thiên hà trong Nhóm Địa phương. Trên hình có nhãn "vẽ phóng to" ở Hệ Mặt Trời và Nhóm Địa phương.
-- **Quark là đốm sáng không lớn thêm** dù ta lại gần. Vòng vàng là dấu thước 10⁻¹⁸ m, không phải mép của một vật.
-- **Phía vào dừng thật:** thước, nền và bụi cùng đứng lại; vùng gạch chéo trên thước là phần chưa đo được.
-- **Lớp trong vẽ trước lớp ngoài** (`renderOrder`). Đảo lại thì lớp ngoài đang tan sẽ che mất lớp trong.
+- Phóng to để nhìn thấy được: Mặt Trời, hành tinh, Mặt Trăng, sao, hạt nhân khi còn ở thang nguyên tử, các thiên hà trong Nhóm Địa phương.
+- Cảnh nối không gắn tên: ruộng và sông, bó sợi cơ, mô, sợi nhiễm sắc, sao lân cận, mạng lưới vũ trụ, mây khí ở nền (cả hai phía, chỉ là không khí đồ hoạ). Vệt sáng bay là chi tiết đồ hoạ để thấy tốc độ, không phải vật thể.
+- Lớp mạng lưới gần phải tan trước khi mép khối của nó lộ ra: để muộn hơn thì nó co thành một quả cầu sáng dưới tên "Vũ trụ quan sát được", người xem sẽ hiểu nhầm.
+- Hạt nhân vẽ 16 hạt (oxy, nối từ phân tử nước) xếp hơi thưa để khớp cỡ ~10 femtômét của kịch bản.
+- Quark là đốm sáng không to thêm khi lại gần; vòng nét đứt là vạch thước 10⁻¹⁸ m, không phải mép một vật.
 - Không dùng câu "Andromeda sáp nhập sau 4–5 tỉ năm" của trang.
-
-## Phần minh hoạ, không phải dữ liệu
-
-Cảnh chuyển tiếp không có trong kịch bản gốc và không gắn tên: ruộng đồng, mây, bó sợi cơ, sợi nhiễm sắc, chuỗi hạt DNA, các ngôi sao gần, mạng vũ trụ. Hạt nhân vẽ khoảng 90 hạt để đúng tỉ lệ 10 fm so với 1,7 fm của kịch bản ("nguyên tử trung bình"), dù cú phóng đi vào từ nguyên tử oxy.
 
 ## Nguồn và giấy phép
 
 | Thứ | Nguồn | Giấy phép |
 |---|---|---|
-| Đường bờ biển | Natural Earth 1:10m, qua gói `world-atlas` 2.0.2 | Natural Earth: phạm vi công cộng; gói: ISC |
-| Phông Be Vietnam Pro | `@fontsource/be-vietnam-pro` 5.3.1 | SIL OFL 1.1 |
-| Three.js | `three` 0.188.0 | MIT |
-| topojson-client · esbuild · playwright-core | npm | ISC · MIT · Apache-2.0 |
+| Màu bề mặt Trái Đất (`assets/natural-earth-ii-2048.jpg`) | Natural Earth II, ghép từ ô ảnh trong gói `@cesium/engine` 26.7.0 | Natural Earth: phạm vi công cộng |
+| Đường bờ biển | Natural Earth 1:50m qua `world-atlas` | Phạm vi công cộng; gói ISC |
+| Be Vietnam Pro | `@fontsource/be-vietnam-pro` | SIL OFL 1.1 |
+| three · topojson-client · esbuild | npm | MIT · ISC · MIT |
 
-Mọi thứ còn lại (người, bàn tay, tim, tế bào, DNA, Trái Đất, thiên hà…) do code sinh ra. Không dùng ảnh hay mô hình của bên thứ ba.
+Mọi hình khác do code sinh ra.
 
 ## Âm thanh (lượt sau)
 
-Nhạc và hiệu ứng tổng hợp bằng code, không lời đọc. Mốc lấy từ `stateAt()`: nền trầm dâng dần theo phía ra · tiếng chạm ngắn khi tới mỗi trạm (`stopDistance`) · ở giây 20,2 phía vào "khoá" lại, lớp âm của phía vào tắt hẳn, chỉ còn phía ra · hợp âm kết ở giây 28,7. Xuất WAV rồi ghép bằng ffmpeg.
+Tổng hợp bằng code, không lời đọc. Hai lớp nền chạy ngược nhau: phía ra trầm dần, phía vào cao dần, cùng tốc độ. Tiếng chạm nhẹ ở mỗi `stopDistance`. Giây 20,2: tiếng khoá, lớp phía vào ngắt hẳn, lớp phía ra đi một mình tới giây 28,7 rồi hợp âm kết.
