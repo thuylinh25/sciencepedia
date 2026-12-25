@@ -1979,6 +1979,8 @@ Feed trả `notice` (từ `categoryNotice`) để caption mang đúng khung lưu
 
 **Quả cầu `/earth-climate` nhuộm bằng cách đổi sắc trong shader, không phủ vỏ cầu mờ.** Vỏ mờ nâng biển thẫm thành xám, quả cầu nhợt. **`/earth-live`** xin danh sách EPIC bằng `preload` ngay trong HTML và lót ảnh `thumbs`: máy chủ NASA chậm, đó là phần ta rút được.
 
+**Ảnh `/earth-live` phát từ R2, NASA chỉ là dự phòng.** Workflow `mirror-epic.yml` chép ảnh ngày mới nhất hai lần mỗi ngày: máy chủ NASA mất 1–5 s cho danh sách và 2–8 s mỗi ảnh, thất thường theo giờ. Trang đọc bản kê `earth-live/latest.json`; bản kê vắng hoặc quá 48 giờ (tác vụ hỏng) thì trình duyệt hỏi thẳng NASA như trước. Bản kê ghi SAU CÙNG nên không bao giờ trỏ vào ảnh chưa lên; khoá ảnh mang số bản xử lý của NASA vì đệm một năm.
+
 Quả địa cầu CesiumJS, bổ sung chứ không thay `/earth-climate` (chuỗi 1880–2100 và kịch bản IPCC) và `/earth-live` (ảnh EPIC). Những quyết định dễ bị "sửa lại cho gọn":
 
 - **Cesium là thẻ `<script>`, không phải import.** Bundle server của Cloudflare Worker có trần dung lượng; `import("cesium")` vẫn sinh chunk phía server. Đánh đổi: phải chép runtime sang `public/` lúc cài đặt.

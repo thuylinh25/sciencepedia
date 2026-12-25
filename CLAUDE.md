@@ -38,6 +38,7 @@ npx tsx --env-file-if-exists=.env scripts/upload-human-atlas.ts --source <human-
 npx tsx --env-file-if-exists=.env scripts/anatomy-enrich.ts  # FMA → data/anatomy/fma-structures.json (chạy khô; --write ghi, --upload đẩy R2 rồi sửa ANATOMY_DATA_FILE)
 npx tsx scripts/atlas-views.ts  # góc nhìn: quy tắc tên → mã mảnh thật (chạy khô; --write ghi view-parts.generated.json)
 npm run atlas:thumbs -- --base <url>  # chụp sẵn ảnh thu nhỏ góc nhìn (Chrome GPU thật) → R2 + thumbnails.generated.json (chạy khô; --write). Đổi góc nhìn/dữ liệu/THUMB_STYLE thì chạy lại sau deploy
+npm run epic:mirror   # ảnh NASA EPIC mới nhất → R2 cho /earth-live (chạy khô; --write). Workflow mirror-epic.yml chạy 2 lần/ngày
 npx tsx scripts/anatomy-audit.ts  # bảng audit mọi mảnh giải phẫu + tổ tiên FMA → .cache/anatomy/audit.json (chỉ đọc)
 npx tsx --env-file-if-exists=.env scripts/import-umcg-lymphatic.ts  # mạng bạch huyết UMCG (CC BY-NC-SA) → R2 + manifest (chạy khô; --write --upload)
 npx tsx --env-file-if-exists=.env scripts/import-z-anatomy.ts  # thần kinh/tĩnh mạch/hạch Z-Anatomy (CC BY-SA); cần chạy scripts/blender/z-anatomy-dump.py bằng python có gói bpy trước

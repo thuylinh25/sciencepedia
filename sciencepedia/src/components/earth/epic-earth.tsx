@@ -12,7 +12,16 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import { EPIC_LIST_URL, EPIC_ORIGIN } from "@/lib/epic";
+import {
+  EPIC_LIST_URL,
+  EPIC_MANIFEST_URL,
+  epicImageUrl,
+  epicThumbUrl,
+  isEpicImage,
+  latestDayOnly,
+  readManifest,
+  type EpicImage,
+} from "@/lib/epic";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 
@@ -24,14 +33,6 @@ import { Button } from "@/components/ui/button";
  * Mỗi ngày EPIC gửi về hơn chục ảnh của cùng một bán cầu ở các thời điểm khác
  * nhau; ghép chúng lại thì thấy Trái Đất tự quay.
  */
-
-type EpicImage = {
-  identifier: string;
-  caption: string;
-  image: string;
-  /** Dạng "YYYY-MM-DD HH:MM:SS", giờ UTC */
-  date: string;
-};
 
 type Frame = {
   identifier: string;
@@ -98,10 +99,11 @@ function formatAge(takenAt: Date, vi: boolean): string {
 /** Cache còn hiệu lực bao lâu. EPIC cập nhật vài giờ một lần. */
 const CACHE_TTL_MS = 3 * 60 * 60 * 1000;
 
-const CACHE_KEY = "sciencepedia:epic-natural:v1";
+const CACHE_KEY = "sciencepedia:epic-natural:v2";
 
 /**
- * Hai đường lấy dữ liệu, thử theo thứ tự.
+ * Hai đường DỰ PHÒNG khi bản chép trên R2 vắng hoặc quá cũ (`@/lib/epic`),
+ * thử theo thứ tự.
  *
  * `api.nasa.gov` là cổng chính thức nhưng `DEMO_KEY` bị chặn ở 30 lượt mỗi
  * giờ trên mỗi địa chỉ IP — và vì đây là fetch từ trình duyệt người đọc, một
@@ -121,27 +123,6 @@ const ENDPOINTS = [
     process.env.NEXT_PUBLIC_NASA_API_KEY ?? "DEMO_KEY"
   }`,
 ];
-
-/**
- * Dựng URL ảnh từ một bản ghi EPIC.
- *
- * Kho ảnh xếp theo ngày chụp, và ngày đó nằm trong chính trường `date` chứ
- * không ở đâu khác — nên phải tách từ chuỗi đó, không được lấy ngày hôm nay:
- * ảnh mới nhất thường là của hôm qua theo giờ UTC.
- *
- * Dùng bản `jpg` (1024 px) chứ không phải `png` (2048 px). Khối này preload
- * TOÀN BỘ khung hình trước khi chạy, mà 13 ảnh png là 8,8 MB — trên 4G đó là
- * nửa phút chờ và một khoản dữ liệu không xin phép. Bản jpg là 2,7 MB cho cả
- * loạt, và ở khung rộng nhất 520 px thì 1024 px đã thừa nét.
- */
-function buildImageUrl(
-  image: EpicImage,
-  variant: "jpg" | "thumbs" = "jpg",
-): string {
-  const [datePart] = image.date.split(" ");
-  const [year, month, day] = datePart.split("-");
-  return `${EPIC_ORIGIN}/archive/natural/${year}/${month}/${day}/${variant}/${image.image}.jpg`;
-}
 
 /** "YYYY-MM-DD HH:MM:SS" của NASA là giờ UTC; chuỗi trần thì JS đoán sai múi. */
 function parseEpicDate(date: string): Date {
@@ -165,26 +146,6 @@ function formatTimeUtc(date: Date): string {
     hour12: false,
     timeZone: "UTC",
   }).format(date);
-}
-
-/** Chỉ giữ ảnh của ngày mới nhất trong danh sách trả về. */
-function latestDayOnly(images: EpicImage[]): EpicImage[] {
-  if (images.length === 0) return [];
-  const days = images.map((item) => item.date.split(" ")[0]);
-  const newest = days.reduce((a, b) => (a > b ? a : b));
-  return images
-    .filter((item) => item.date.startsWith(newest))
-    .sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function isEpicImage(value: unknown): value is EpicImage {
-  if (typeof value !== "object" || value === null) return false;
-  const record = value as Record<string, unknown>;
-  return (
-    typeof record.identifier === "string" &&
-    typeof record.image === "string" &&
-    typeof record.date === "string"
-  );
 }
 
 function readCache(): EpicImage[] | null {
@@ -222,6 +183,14 @@ function writeCache(images: EpicImage[]): void {
 
 async function fetchEpic(signal: AbortSignal): Promise<EpicImage[]> {
   let lastError: unknown = null;
+
+  try {
+    const response = await fetch(EPIC_MANIFEST_URL, { signal });
+    const images = response.ok ? readManifest(await response.json(), Date.now()) : null;
+    if (images) return images;
+  } catch (error) {
+    if (signal.aborted) throw error;
+  }
 
   for (const endpoint of ENDPOINTS) {
     try {
@@ -297,8 +266,8 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
 
         const built: Frame[] = day.map((item) => ({
           identifier: item.identifier,
-          url: buildImageUrl(item),
-          thumb: buildImageUrl(item, "thumbs"),
+          url: epicImageUrl(item),
+          thumb: epicThumbUrl(item),
           caption: item.caption,
           takenAt: parseEpicDate(item.date),
         }));

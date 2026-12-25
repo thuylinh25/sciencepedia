@@ -52,6 +52,7 @@
     "covers:bodies": "tsx --env-file-if-exists=.env scripts/build-body-covers.ts",
     "build:local": "prisma generate && tsx --env-file-if-exists=.env scripts/build-local.ts",
     "atlas:thumbs": "tsx --env-file-if-exists=.env scripts/bake-atlas-thumbnails.ts",
+    "epic:mirror": "tsx --env-file-if-exists=.env scripts/mirror-epic.ts",
     "assets:upload": "tsx --env-file-if-exists=.env scripts/upload-assets.ts",
     "images:variants": "tsx --env-file-if-exists=.env scripts/build-image-variants.ts",
     "covers:mirror": "tsx --env-file-if-exists=.env scripts/mirror-covers.ts",
