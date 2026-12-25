@@ -21,7 +21,6 @@ import {
   SCALE_MODEL_CARDS,
   TOOL_CARDS,
   TOOL_GROUPS,
-  parseToolsView,
   toolImage,
 } from "./tools-index";
 
@@ -167,11 +166,11 @@ test("ánh xạ lĩnh vực công cụ ↔ danh mục gốc đầy đủ và kh�
  * còn liên kết nội bộ nào trỏ thẳng `/models`.
  */
 test("chế độ xem /tools: chỉ ?view=models mở thư viện mô hình, còn lại về theo lĩnh vực", () => {
-  assert.equal(parseToolsView("models"), "models");
-  assert.equal(parseToolsView("tools"), "tools");
-  assert.equal(parseToolsView(undefined), "tools");
-  assert.equal(parseToolsView(""), "tools");
-  assert.equal(parseToolsView(["models", "tools"]), "tools");
+  const config = readRepo("next.config.ts");
+  assert.ok(config.includes('key: "view", value: "models"'), "thiếu luật rewrite cho ?view=models");
+  assert.ok(config.includes('destination: "/:locale/tools/models"'));
+  assert.ok(readRepo("src/app/[locale]/tools/models/page.tsx").includes('view="models"'));
+  assert.ok(readRepo("src/app/[locale]/tools/page.tsx").includes('view="tools"'));
   assert.equal(MODELS_VIEW_HREF, "/tools?view=models");
 });
 
@@ -292,12 +291,11 @@ test("không danh sách chép tay thứ ba, không liên kết nội bộ trỏ 
 });
 
 test("trang /tools render cả hai chế độ xem, công tắc chạm ≥44px", () => {
-  const page = readRepo("src/app/[locale]/tools/page.tsx");
+  const page = readRepo("src/app/[locale]/tools/tools-index-view.tsx");
   assert.ok(page.includes("TOOL_GROUPS"), "chế độ theo lĩnh vực phải render TOOL_GROUPS");
   assert.ok(page.includes("SCALE_MODEL_CARDS"), "chế độ mô hình phải render ba mô hình quy mô");
   assert.ok(page.includes("OTHER_TOOL_CARDS"), "chế độ mô hình phải render các công cụ còn lại");
   assert.ok(page.includes("MICRO_MODEL_LIBRARY"), "chế độ mô hình phải render mục lục vi mô");
-  assert.ok(page.includes("parseToolsView"), "chế độ xem phải suy từ ?view=");
   assert.ok(
     page.includes("min-h-11"),
     "công tắc/hàng mô hình phải giữ sàn chạm 44px (min-h-11)",

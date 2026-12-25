@@ -26,3 +26,13 @@ for (const kind of ["categories", "tags"]) {
     }
   });
 }
+
+test("/articles và /tools chỉ đọc searchParams ở route bộ lọc", () => {
+  const read = (file: string) =>
+    readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  const slugDir = path.join(app, "articles", "[slug]");
+  const dynamic = [...files(path.join(app, "articles")), ...files(path.join(app, "tools"))]
+    .filter((file) => !file.startsWith(slugDir))
+    .filter((file) => /searchParams|cookies\(|headers\(|force-dynamic/.test(read(file)));
+  assert.deepEqual(dynamic, [path.join(app, "articles", "filter", "page.tsx")]);
+});
