@@ -209,6 +209,12 @@ vào nhau**, và khi ấy trang nhẹ cũng bị cắt theo. Từ đó có ba qu
 Đánh đổi: sau khi sửa bài, lượt mở đầu tiên còn thấy bản cũ. Edge vốn đã đệm 30
 phút nên độ trễ người đọc thấy gần như không đổi.
 
+**Thời gian build.** Dựng hết trang nghĩa là máy build hỏi CSDL (Seoul) hàng
+nghìn lần. Engine mặc định của Prisma tốn 5 vòng mạng mỗi truy vấn qua pooler,
+`pg` adapter chỉ 1, nên `next build` cũng đi adapter (`prisma-runtime.ts`). Trước
+đó bước dựng trang từng mất 13 phút, cả bản deploy 18 phút. Thêm nhiều trang tĩnh
+thì xem lại số này.
+
 **Vận hành.** `wrangler deploy` tự nhận ra dự án OpenNext, nạp kho rồi mới đẩy
 Worker; nạp hỏng thì không deploy, bản cũ chạy tiếp. Mỗi bản ~230 MB, cron hằng
 ngày giữ 5 bản mới nhất (`worker/prune-builds.mjs`). Migration Durable Object

@@ -49,6 +49,16 @@ test("runtime khác giữ engine nhị phân kể cả khi thiếu URL (build lo
   );
 });
 
+test("next build có URL thì đi adapter-pg và chờ kết nối lâu hơn", () => {
+  const url = "postgresql://u:p@host:6543/db?pgbouncer=true";
+  const NEXT_PHASE = "phase-production-build";
+  assert.equal(resolvePrismaRuntimeMode({ NEXT_PHASE, DATABASE_URL: url }), "adapter-pg");
+  // CI build không có CSDL: vẫn phải import được module.
+  assert.equal(resolvePrismaRuntimeMode({ NEXT_PHASE }), "binary-engine");
+  assert.equal(pgPoolConfig(url, { duringBuild: true }).connectionTimeoutMillis, 30_000);
+  assert.equal(pgPoolConfig(url).connectionTimeoutMillis, 10_000);
+});
+
 test("pool gỡ tham số Prisma/pgbouncer, giữ max 5 và timeout kết nối", () => {
   const config = pgPoolConfig(
     "postgresql://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=5&pool_timeout=30",

@@ -119,6 +119,7 @@ function createPrisma(): PrismaClient {
   const mode = resolvePrismaRuntimeMode({
     SCIENCEPEDIA_RUNTIME: process.env.SCIENCEPEDIA_RUNTIME,
     DATABASE_URL: url,
+    NEXT_PHASE: process.env.NEXT_PHASE,
   });
   if (mode === "adapter-pg") {
     // Ưu tiên Hyperdrive nếu Worker có binding HYPERDRIVE: kết nối thẳng
@@ -132,6 +133,7 @@ function createPrisma(): PrismaClient {
     const pool = new Pool(
       pgPoolConfig(hyperdriveUrl ?? (url as string), {
         viaHyperdrive: Boolean(hyperdriveUrl),
+        duringBuild: process.env.NEXT_PHASE === "phase-production-build",
       }),
     );
     const client = new PrismaClient({
