@@ -28,6 +28,40 @@ import { tintFor } from "@/lib/climate/tint";
  * khí hậu (nhuộm nhiệt, Köppen, chỏm băng) giữ nguyên phía trên.
  */
 const DAYMAP_URL = EARTH_DAYMAP_TEXTURE;
+/**
+ * Lớp nhuộm nhiệt đổi SẮC của bề mặt mà giữ độ sáng tối gốc. Bản cũ là một
+ * vỏ cầu màu phẳng phủ mờ lên trên: biển thẫm bị nâng thành xám, quả cầu
+ * nhợt và mất tương phản (chủ sản phẩm báo 2026-12-25). `uTint.w` là độ đậm.
+ */
+const TINT_FRAGMENT = /* glsl */ `
+#include <map_fragment>
+{
+  float surface = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  float tintLuma = max(dot(uTint.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.08);
+  vec3 hue = uTint.rgb * min((surface + 0.012) / tintLuma, 1.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, hue, uTint.w);
+}`;
+
+/** Viền khí quyển: sáng sát mép đĩa, tắt dần ra ngoài. Trang trí, không phải dữ liệu. */
+const AIR_VERTEX = /* glsl */ `
+varying vec3 vNormalView;
+varying vec3 vPositionView;
+void main() {
+  vec4 view = modelViewMatrix * vec4(position, 1.0);
+  vNormalView = normalize(normalMatrix * normal);
+  vPositionView = view.xyz;
+  gl_Position = projectionMatrix * view;
+}`;
+const AIR_FRAGMENT = /* glsl */ `
+varying vec3 vNormalView;
+varying vec3 vPositionView;
+uniform float uInner;
+void main() {
+  float facing = abs(dot(normalize(vNormalView), normalize(vPositionView)));
+  float glow = uInner > 0.5 ? pow(1.0 - facing, 3.0) * 0.75 : pow(smoothstep(0.0, 0.42, facing), 2.0) * 0.6;
+  gl_FragColor = vec4(vec3(0.3, 0.6, 1.0) * glow, glow);
+}`;
+
 const KOPPEN_URL = assetUrl("climate/koppen-present-2048.webp");
 
 function Earth({
@@ -66,6 +100,23 @@ function Earth({
     return { color: new THREE.Color(...rgb), opacity };
   }, [tempVsPI]);
 
+  const tintUniform = useMemo(() => ({ value: new THREE.Vector4(1, 1, 1, 0) }), []);
+  useEffect(() => {
+    if (showTemp && tint) {
+      tintUniform.value.set(tint.color.r, tint.color.g, tint.color.b, tint.opacity);
+    } else {
+      tintUniform.value.w = 0;
+    }
+  }, [showTemp, tint, tintUniform]);
+  const applyTint = useMemo<THREE.Material["onBeforeCompile"]>(
+    () => (shader) => {
+      shader.uniforms.uTint = tintUniform;
+      shader.fragmentShader = `uniform vec4 uTint;\n${shader.fragmentShader.replace("#include <map_fragment>", TINT_FRAGMENT)}`;
+    },
+    [tintUniform],
+  );
+  const airUniforms = useMemo(() => [{ uInner: { value: 1 } }, { uInner: { value: 0 } }], []);
+
   useFrame((_, delta) => {
     if (group.current && autoRotate && spin.current) {
       group.current.rotation.y += delta * 0.05;
@@ -85,20 +136,13 @@ function Earth({
     <group ref={group}>
       <mesh>
         <sphereGeometry args={[1, 64, 64]} />
-        <meshStandardMaterial map={daymap} roughness={1} metalness={0} />
+        <meshStandardMaterial
+          map={daymap}
+          roughness={1}
+          metalness={0}
+          onBeforeCompile={applyTint}
+        />
       </mesh>
-
-      {showTemp && tint && (
-        <mesh>
-          <sphereGeometry args={[1.003, 64, 64]} />
-          <meshBasicMaterial
-            color={tint.color}
-            transparent
-            opacity={tint.opacity}
-            depthWrite={false}
-          />
-        </mesh>
-      )}
 
       <mesh>
         <sphereGeometry args={[1.006, 64, 64]} />
@@ -123,6 +167,21 @@ function Earth({
           </mesh>
         </>
       )}
+
+      {airUniforms.map((uniforms, i) => (
+        <mesh key={i} renderOrder={2}>
+          <sphereGeometry args={[i === 0 ? 1.008 : 1.09, 64, 64]} />
+          <shaderMaterial
+            vertexShader={AIR_VERTEX}
+            fragmentShader={AIR_FRAGMENT}
+            uniforms={uniforms}
+            side={i === 0 ? THREE.FrontSide : THREE.BackSide}
+            blending={THREE.AdditiveBlending}
+            transparent
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -239,8 +298,8 @@ export function GlobeScene(props: {
         dpr={stageDpr(lowPower)}
         gl={{ antialias: true }}
       >
-        <ambientLight intensity={1.15} />
-        <directionalLight position={[5, 3, 5]} intensity={1.1} />
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[5, 3, 5]} intensity={2.9} />
         <Suspense fallback={null}>
           <Earth {...props} spin={spin} />
         </Suspense>

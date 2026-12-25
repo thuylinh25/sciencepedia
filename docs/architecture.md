@@ -1975,6 +1975,10 @@ Feed trả `notice` (từ `categoryNotice`) để caption mang đúng khung lưu
 
 ## Khám phá Trái Đất 3D (`/earth-explorer`, 2026-12-25)
 
+**Nhãn trên quả cầu phải có lớp riêng (`will-change: transform`).** Không có nó, trình duyệt vẽ lại chữ theo điểm ảnh nguyên ở mỗi khung: đo được chữ lệch tới 0,66 px ngang (có lúc giật lùi) và 0,5 px dọc khi quả cầu quay chậm, tức là rung. Đang quay thì dùng toạ độ lẻ, dừng 180 ms thì khớp điểm ảnh cho nét.
+
+**Quả cầu `/earth-climate` nhuộm bằng cách đổi sắc trong shader, không phủ vỏ cầu mờ.** Vỏ mờ nâng biển thẫm thành xám, quả cầu nhợt. **`/earth-live`** xin danh sách EPIC bằng `preload` ngay trong HTML và lót ảnh `thumbs`: máy chủ NASA chậm, đó là phần ta rút được.
+
 Quả địa cầu CesiumJS, bổ sung chứ không thay `/earth-climate` (chuỗi 1880–2100 và kịch bản IPCC) và `/earth-live` (ảnh EPIC). Những quyết định dễ bị "sửa lại cho gọn":
 
 - **Cesium là thẻ `<script>`, không phải import.** Bundle server của Cloudflare Worker có trần dung lượng; `import("cesium")` vẫn sinh chunk phía server. Đánh đổi: phải chép runtime sang `public/` lúc cài đặt.

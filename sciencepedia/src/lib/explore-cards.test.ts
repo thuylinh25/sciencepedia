@@ -48,7 +48,7 @@ test("thứ tự mục và thẻ trang chủ khớp menu Công cụ (Linh chốt
   assert.deepEqual(Object.keys(WORLD_ORDER), ["cosmos", "earth", "body", "chemistry"]);
   assert.deepEqual(Object.values(WORLD_ORDER).flat(), [
     "solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom",
-    "earthLive", "climate", "earthExplorer",
+    "earthLive", "earthExplorer", "climate",
     "humanAtlas", "microWorld",
     "periodicTable", "reactionLab", "electronConfig",
   ]);
