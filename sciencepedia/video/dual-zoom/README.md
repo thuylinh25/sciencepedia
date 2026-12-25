@@ -43,11 +43,14 @@ Ra ở `out/`. Tuỳ chọn khác: `--workers` (mặc định nửa số nhân),
 | Thứ | Nguồn | Giấy phép |
 |---|---|---|
 | Màu bề mặt Trái Đất (`assets/natural-earth-ii-2048.jpg`) | Natural Earth II, ghép từ ô ảnh trong gói `@cesium/engine` 26.7.0 | Natural Earth: phạm vi công cộng |
+| Người: lưới, da, tóc, áo quần, giày (`assets/human/`) | MakeHuman: kho `makehumancommunity/makehuman` và gói npm `makehuman-data` 0.0.2, đã chỉnh dáng, tư thế, màu áo, xoá chữ in trên áo | CC0 1.0. Dự án MakeHuman công bố toàn bộ tài nguyên đi kèm là CC0 từ 9/2020; tệp trong gói npm (2016) còn ghi nhãn AGPL3 cũ |
 | Đường bờ biển | Natural Earth 1:50m qua `world-atlas` | Phạm vi công cộng; gói ISC |
 | Be Vietnam Pro | `@fontsource/be-vietnam-pro` | SIL OFL 1.1 |
 | three · topojson-client · esbuild | npm | MIT · ISC · MIT |
 
 Mọi hình khác do code sinh ra.
+
+Dựng lại người (chỉ khi đổi dáng, tư thế, quần áo): `python3 tools/build_human.py --mh <kho makehuman>/makehuman --data <gói makehuman-data>/public/data`, cần `numpy` và `pillow`. Người là một nhân vật ghép từ các dạng trung bình, không phải chân dung ai.
 
 ## Âm thanh (lượt sau)
 

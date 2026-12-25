@@ -17,7 +17,7 @@ void main(){ // vPx: toạ độ theo đơn vị "bề ngang khung = 1", gốc �
   vec2 px=(position.xy*.5+.5)*uRes; vPx=(px-uPP)/uRes.x; gl_Position=vec4(position.xy,0.,1.); }
 `;
 
-/** Mặt đất → Trái Đất, và người đứng trên đó. Một shader từ 1 m tới 10¹⁰ m. */
+/** Mặt đất → Trái Đất, một shader từ 1 m tới 10¹⁰ m. Người là lưới riêng, ở human.js. */
 export const WORLD_FRAG = /* glsl */ `
 precision highp float; precision highp int;
 in vec2 vPx; out vec4 o;
@@ -27,52 +27,6 @@ uniform sampler2D uEarth, uLand;
 const float R=6378137.; const float LAT=.2793, LON=1.878; // miền Trung Việt Nam
 const vec3 SUN=normalize(vec3(-.62,-.42,.66));
 ${NOISE}
-vec2 cap(vec3 p, vec3 a, vec3 b, float r0, float r1){ vec3 q=p-a,e=b-a; float h=clamp(dot(q,e)/dot(e,e),0.,1.); return vec2(length(q-e*h)-mix(r0,r1,h),h); }
-float ell(vec3 p, vec3 r){ float k0=length(p/r),k1=length(p/(r*r)); return k0*(k0-1.)/k1; }
-float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
-const vec3 HC=vec3(0.,-.32,1.2); // tâm lòng bàn tay
-float hand(vec3 p){ p-=HC;
-  vec3 q=abs(p-vec3(0,0,-.002))-vec3(.031,.004,.036); float d=length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.0105;
-  d=smin(d,ell(p-vec3(.021,-.008,-.016),vec3(.017,.012,.026)),.012);
-  d=smin(d,ell(p-vec3(-.023,-.007,-.012),vec3(.013,.010,.028)),.012);
-  float f=cap(p,vec3(-.031,0,.036),vec3(-.043,-.004,.086),.0088,.0070).x;
-  f=min(f,cap(p,vec3(-.0115,0,.043),vec3(-.0155,-.004,.111),.0095,.0076).x);
-  f=min(f,cap(p,vec3(.0095,0,.044),vec3(.0115,-.004,.118),.0097,.0078).x);
-  f=min(f,cap(p,vec3(.030,0,.040),vec3(.0385,-.004,.107),.0095,.0076).x);
-  d=smin(d,f,.010);
-  float t=min(cap(p,vec3(.024,-.004,-.026),vec3(.056,-.011,.012),.0145,.0110).x,cap(p,vec3(.056,-.011,.012),vec3(.071,-.012,.047),.0108,.0084).x);
-  return smin(d,t,.012);
-}
-int part; 
-float body(vec3 p){
-  float hd=ell(p-vec3(0,.0,1.585),vec3(.076,.094,.115)); hd=smin(hd,ell(p-vec3(0,-.012,1.525),vec3(.055,.068,.066)),.05);
-  hd=min(hd,ell(p-vec3(.076,.008,1.578),vec3(.011,.020,.029))); hd=min(hd,ell(p-vec3(-.076,.008,1.578),vec3(.011,.020,.029)));
-  hd=smin(hd,ell(p-vec3(0,-.092,1.565),vec3(.010,.014,.020)),.022);
-  hd=smin(hd,ell(p-vec3(0,-.082,1.531),vec3(.020,.012,.010)),.012); { vec3 ey=vec3(abs(p.x)-.030,p.y+.090,p.z-1.590); hd=max(hd,-ell(ey,vec3(.019,.013,.012))); hd=min(hd,length(vec3(abs(p.x)-.030,p.y+.071,p.z-1.590))-.0135); }
-  float hl=.004*sin(p.x*150.+p.z*60.)*sin(p.z*45.+p.x*20.); float hr=max(ell(p-vec3(.004,.012,1.608),vec3(.088,.108,.121))+hl, -((p.z-1.616-.12*p.x)+.70*p.y)*.80); hr=max(hr,-ell(p-vec3(0,-.13,1.552),vec3(.071,.095,.082)));
-  float nk=cap(p,vec3(0,.016,1.36),vec3(0,.004,1.50),.053,.045).x; nk=smin(nk,cap(vec3(abs(p.x),p.yz),vec3(.0,.02,1.425),vec3(.10,.018,1.375),.034,.03).x,.05);
-  float to=ell(p-vec3(0,.005,1.235),vec3(.165,.108,.190)); to=smin(to,cap(vec3(abs(p.x),p.yz),vec3(0.,.012,1.385),vec3(.150,.012,1.345),.046,.043).x,.06);
-  to=smin(to,ell(p-vec3(0,.005,1.0),vec3(.142,.098,.170)),.08); to=smin(to,ell(p-vec3(0,.01,.905),vec3(.158,.112,.110)),.06);
-  float al=min(cap(p,vec3(.180,.01,1.332),vec3(.245,.03,1.08),.045,.040).x,cap(p,vec3(.245,.03,1.08),vec3(.256,-.03,.84),.037,.026).x);
-  float ar=min(cap(p,vec3(-.180,.01,1.332),vec3(-.262,-.10,1.09),.045,.040).x,cap(p,vec3(-.262,-.10,1.09),vec3(-.006,-.315,1.140),.037,.0255).x);
-  float lh=length(p-vec3(.258,-.045,.75))-.12; if(lh<.05){ lh=ell(p-vec3(.258,-.043,.785),vec3(.0165,.037,.050)); 
-    for(int k=0;k<4;k++){ float yy=-.072+.0185*float(k); float ln=(k==0)?.055:(k==3)?.050:.066; lh=smin(lh,min(cap(p,vec3(.259,yy,.752),vec3(.257,yy+.002,.752-ln*.5),.0092,.0084).x,cap(p,vec3(.257,yy+.002,.752-ln*.5),vec3(.249,yy+.005,.752-ln),.0084,.0070).x),.006); }
-    lh=smin(lh,cap(p,vec3(.253,-.070,.795),vec3(.243,-.092,.738),.0115,.0085).x,.012); }
-  float pq=vec3(abs(p.x),p.yz).x; vec3 s=vec3(pq,p.yz);
-  float lg=min(cap(s,vec3(.086,.012,.86),vec3(.093,.0,.47),.082,.056).x,cap(s,vec3(.093,.0,.47),vec3(.097,.02,.085),.056,.041).x);
-  float sh=smin(cap(s,vec3(.098,.03,.045),vec3(.112,-.125,.030),.043,.037).x,ell(s-vec3(.1,.0,.06),vec3(.044,.06,.05)),.03); sh=max(sh,-(p.z-.004));
-  float shirt=smin(to,min(cap(p,vec3(.176,.01,1.338),vec3(.2205,.0224,1.175),.046,.048).x,cap(p,vec3(-.176,.01,1.338),vec3(-.231,-.058,1.182),.046,.048).x),.035);
-  // nếp vải: chùng ở eo, kéo ở nách
-  float fo=.0045*sin(p.z*62.+p.x*18.*sign(p.x)+2.5*sin(p.x*21.))*smoothstep(1.16,.92,p.z)+.0035*sin((abs(p.x)*1.2+p.z)*75.)*smoothstep(.07,.17,abs(p.x))*smoothstep(1.12,1.26,p.z);
-  shirt=max(shirt-.013-.012*smoothstep(1.02,.88,p.z)+fo,-(p.z-.868-.004*sin(p.x*26.)));
-  float tr=smin(lg,max(to,p.z-.93),.05); tr+=.0032*sin(p.z*88.+pq*40.+2.*sin(pq*50.))*(smoothstep(.62,.50,p.z)*smoothstep(.36,.46,p.z)+smoothstep(.24,.10,p.z)*1.2); tr=max(tr,-(p.z-.075));
-  float skin=min(min(hd,nk),min(min(al,ar),min(lh,smin(hand(p),length(p-vec3(-.004,-.317,1.150))-.024,.02))));
-  float d=skin; part=0;
-  if(hr<d){d=hr;part=1;} if(shirt<d){d=shirt;part=2;} if(tr<d){d=tr;part=3;} if(sh<d){d=sh;part=4;}
-  return d;
-}
-vec3 nrm(vec3 p,float e){ vec2 k=vec2(1,-1); return normalize(k.xyy*body(p+k.xyy*e)+k.yyx*body(p+k.yyx*e)+k.yxy*body(p+k.yxy*e)+k.xxx*body(p+k.xxx*e)); }
-
 // Mặt đất: chọn bậc nhiễu theo cỡ điểm ảnh nên thu phóng bao nhiêu vẫn có chi tiết, không nhấp nháy
 vec3 terrain(vec2 p,float fp,out vec3 g){
   float k0=log2(max(fp,1e-4)*1.7); float kb=floor(k0), fr=k0-kb; float s=0.; vec2 dv=vec2(0.); float w=0.;
@@ -103,7 +57,7 @@ void main(){
   if(!hit){ float halo=exp(-max(hc,0.)/(Ru*.020)); vec3 ac=vec3(.20,.50,1.)*halo*1.15*day; col=ac*space; A=0.; 
     col=mix(col,uF<60.?skyNear(rd,smoothstep(60.,12.,uF)):sky(rd,vec3(0,0,1)),atm); A=atm; }
   else {
-    vec3 h=ro+rd*t; vec3 n=normalize(vec3(h.xy,h.z+Ru)); vec2 m=h.xy*uF; float mu=max(-dot(rd,n),.02); float fp=t*uF*uPixel/pow(mu,.6);
+    vec3 h=ro+rd*t; vec3 n=normalize(vec3(h.xy,h.z+Ru)); vec2 m=h.xy*uF; float mu=max(-dot(rd,n),.02); float fp=t*uF*uPixel/pow(mu,mix(.88,.6,smoothstep(20.,2e3,uF)));
     // hệ địa phương → kinh vĩ độ
     vec3 ez=vec3(cos(LAT)*cos(LON),cos(LAT)*sin(LON),sin(LAT)), ex=vec3(-sin(LON),cos(LON),0.), ey=cross(ez,ex);
     vec3 g=ex*n.x+ey*n.y+ez*n.z; vec2 uv=vec2(atan(g.y,g.x)/6.2831853+.5, asin(clamp(g.z,-1.,1.))/3.1415927+.5);
@@ -152,36 +106,6 @@ void main(){
     A=1.; float m0=max(-dot(rd,n),0.); float edge=smoothstep(0.,2.6*uPixel/max(Ru,1e-6),m0*m0); A=mix(1.,edge,glob);
     col=col*A+vec3(.20,.50,1.)*1.15*day*(1.-A)*space;
   }
-  // người
-  if(uHuman>0.){
-    vec3 rm=ro*uF; vec3 lo=vec3(-.36,-.45,0.), hi=vec3(.36,.16,1.72); vec3 ta=(lo-rm)/rd, tb=(hi-rm)/rd; vec3 mn=min(ta,tb), mx=max(ta,tb);
-    float t0=max(max(mn.x,mn.y),max(mn.z,0.)), t1=min(mx.x,min(mx.y,mx.z));
-    if(t1>t0){ float s=t0, d=1., px0=1.; float pix=uPixel*uF; float cov=1e9; int i=0; for(;i<80;i++){ d=body(rm+rd*s); float px=pix*s/(uD*uF); px0=px; cov=min(cov,d/px); if(d<px*.35||s>t1) break; s+=d*.9; }
-      float a=(d<px0*.36&&s<=t1)?1.:clamp(1.-cov,0.,1.); if(a>.01){ vec3 p=rm+rd*min(s,t1); body(p); int pt=part; vec3 n=nrm(p,max(.0012,pix*.8));
-        vec3 al=vec3(.60,.33,.205); float spk=.10;
-        if(pt==1){ float st=vn(vec2(atan(p.x,p.z-1.60)*26.,p.y*22.)); al=mix(vec3(.018,.012,.012),vec3(.085,.052,.036),st*st); spk=.30; }
-        if(pt==2){ al=vec3(.80,.50,.10); float wv=1.-smoothstep(.0006,.0016,pix); al*=1.+.10*wv*sin(p.x*2600.)*sin(p.z*2600.); al*=.94+.12*vn(p.xz*30.);
-          float hem=min(abs(p.z-.888),abs(length(vec2(p.x,(p.z-1.452)*1.15))-.082)); al*=1.-.38*(1.-smoothstep(.0012+pix*.5,.003+pix,hem)); if(length(vec2(p.x,(p.z-1.452)*1.15))<.082) al=mix(al,vec3(.70,.40,.07),.7); spk=.03; }
-        if(pt==3){ al=vec3(.050,.085,.20)*(.72+.6*vn(vec2(p.x*160.,p.z*40.))); al=mix(al,vec3(.13,.20,.36),.45*smoothstep(.05,.0,abs(abs(p.x)-.092))*smoothstep(.80,.55,p.z)); al*=1.-.45*(1.-smoothstep(.001+pix*.4,.0025+pix,abs(abs(p.x)-.004-.0))*1.)*step(.80,p.z); if(p.z<.098) al*=1.25; spk=.03; }
-        if(pt==4){ al=p.z<.026?vec3(.72,.70,.68):vec3(.62,.10,.07); if(p.z>.026&&p.y<-.03&&p.y>-.10) al=mix(al,vec3(.80,.78,.75),smoothstep(.35,.6,sin(p.y*300.)*.5+.5)*step(abs(abs(p.x)-.105),.018)); spk=.18; }
-        if(pt==0&&p.z>1.45&&p.y<-.02){ // khuôn mặt
-          float ax=abs(p.x), w=.0008+pix*.5; vec2 e=vec2(ax-.030,p.z-1.590); al=mix(al,vec3(.66,.25,.17),.30*exp(-dot(vec2(ax-.045,p.z-1.560),vec2(ax-.045,p.z-1.560))/.0004)); al*=1.-.28*exp(-dot(e*vec2(1.,1.5),e*vec2(1.,1.5))/.00032);
-          float el=length(e/vec2(.0165,.0078)); float ew=w/.0078; float in1=1.-smoothstep(1.-ew,1.+ew,el); vec3 ec=mix(vec3(.80,.77,.74),vec3(.035,.018,.010),1.-smoothstep(.0068-w,.0068+w,length(e-vec2(0.,.0004)))); ec=mix(ec,vec3(1.4),1.-smoothstep(.0,.0018+w*.5,length(vec2(p.x-sign(p.x)*.030+.0025,e.y-.003)))); al=mix(al,ec,in1);
-          float lid=abs(e.y-.0078*sqrt(max(1.-e.x*e.x/.00030,0.))); al=mix(al,vec3(.035,.018,.015),(1.-smoothstep(.0008,.0016+w,lid))*step(abs(e.x),.0175));
-          float br=abs(e.y-.0205+18.*(e.x-.004)*(e.x-.004)); al=mix(al,vec3(.05,.03,.022),(1.-smoothstep(.0020,.0036+w,br))*smoothstep(.024,.018,abs(e.x)));
-          vec2 mo=vec2(p.x,p.z-1.531); float cv=mo.y-6.*mo.x*mo.x; float lip=length(vec2(mo.x/.0245,cv/.0082)); al=mix(al,vec3(.56,.165,.130),.75*(1.-smoothstep(.75,1.1+w/.008,lip))); al*=1.-.55*(1.-smoothstep(.0004,.0012+w,abs(cv)))*step(abs(mo.x),.024); }
-        if(pt==0){ vec3 q=p-HC; if(q.y<.0&&q.y>-.05&&abs(q.x)<.055&&q.z>-.05&&q.z<.13){ // đường chỉ tay
-            float w=.0011+pix*.5; float l=0.; l=max(l,1.-smoothstep(0.,w,abs(q.z-(.018+2.6*q.x*q.x*4.-.10*q.x))*step(-.036,q.x)*1.+step(q.x,-.036)));
-            l=max(l,1.-smoothstep(0.,w,abs(q.z-(.004-.18*(q.x+.03)-3.*q.x*q.x))+step(.030,q.x)+step(q.x,-.034)));
-            l=max(l,1.-smoothstep(0.,w,abs(length((q.xz-vec2(.040,-.030))*vec2(1.,.80))-.036)+step(.020,q.z)+step(q.z,-.044)));
-            for(int k=0;k<4;k++){ float fx=(k==0)?-.031:(k==1)?-.0115:(k==2)?.0095:.030; float z0=(k==0)?.036:(k==1)?.043:(k==2)?.044:.040; 
-              if(abs(q.x-fx*1.12)<.0095){ l=max(l,.8*(1.-smoothstep(0.,w,abs(q.z-z0-.006)))); l=max(l,.8*(1.-smoothstep(0.,w,abs(q.z-z0-.031)))); l=max(l,.8*(1.-smoothstep(0.,w,abs(q.z-z0-.052)))); } }
-            al*=1.-.42*l; al*=mix(vec3(1.),vec3(1.10,.94,.90),smoothstep(.03,.0,abs(length(q.xz)-.045))*.6); float rg=sin((length(q.xz-vec2(-.01,.02))+.004*vn(q.xz*90.))*6283./.9); al*=1.+.07*rg*(1.-smoothstep(.0002,.0005,pix)); } }
-        float nl=max(dot(n,SUN),0.); float s2=.012,sh=1.; for(int j=0;j<14;j++){ float dd=body(p+n*.004+SUN*s2); sh=min(sh,9.*dd/s2); s2+=clamp(dd,.012,.08); if(sh<.02||s2>.9) break; } sh=clamp(sh,0.,1.);
-        float ao=clamp(body(p+n*.05)/.05,.25,1.); vec3 c2=al*(vec3(1.9,1.40,.98)*nl*sh*.95+mix(vec3(.16,.12,.10),vec3(.30,.30,.62),n.z*.5+.5)*ao*1.15); if(pt==0) c2+=al*vec3(.55,.14,.07)*(smoothstep(-.45,.25,dot(n,SUN))-smoothstep(.05,.75,dot(n,SUN)))*.55*ao; // ánh sáng thấm qua da
-        float rim=pow(1.-max(-dot(n,rd),0.),3.); c2+=vec3(1.,.50,.25)*rim*.55*ao*smoothstep(-.4,.5,n.y+.4*abs(n.x)); 
-        vec3 hf=normalize(SUN-rd); c2+=vec3(1.,.9,.8)*pow(max(dot(n,hf),0.),28.)*spk*sh;
-        a*=uHuman; col=mix(col,c2,a); A=max(A,a); } } }
   o=vec4(max(col,0.),A);
 }`;
 

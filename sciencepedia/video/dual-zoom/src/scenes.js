@@ -8,6 +8,8 @@ import { glow, instanced, matte, points, col } from "./kit.js";
 import { DISC_FRAG, FIBRE_FRAG, HEART_FRAG, WORLD_FRAG } from "./glsl.js";
 import { clamp, gauss, lerp, onSphere, rng, smooth, win } from "./util.js";
 import { IN, OUT } from "./timeline.js";
+import { planets, sunDisc } from "./planets.js";
+import { humanLayer } from "./human.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const M = Object.fromEntries([...OUT, ...IN].map((s) => [s.id, s.metres]));
@@ -105,18 +107,24 @@ export function outward(tex, pxA) {
         float t=mod(uAng[i]-th,6.28318)/6.28318; c+=mix(vec3(.55,.60,.95),uCol[i],.55)*(l+g)*(.20+.95*pow(1.-t,2.6)); }
         c*=smoothstep(1.19,1.12,r); c+=vec3(.42,.30,.62)*.035*exp(-r*r*2.2)*smoothstep(1.12,.6,r); o=vec4(c*uA,0.); }`, u, { size: 2.4 });
     const P = points({ pos: a.flatMap((x, i) => [x / 30.07 * Math.cos(ang[i]), x / 30.07 * Math.sin(ang[i]), 0]), color: pc.flatMap((h) => { const k = col(h); return [k.r * 1.6, k.g * 1.6, k.b * 1.6]; }), size: ps, soft: 0 });
-    const sun = glow("#FFC45A", 0.1);
+    const sun = sunDisc();
+    const PL = planets(), pv = new THREE.Vector3();
     const g = group(quad, P); g.quaternion.setFromRotationMatrix(basis);
     L.push(layer((s, F) => {
       const k = AU * 30.07 / F, vis = smooth(8.8, 10, s.d) * (1 - smooth(14.2, 15.3, s.d));
       const off = SUN.clone().multiplyScalar(AU / F);
       g.scale.setScalar(k); g.position.copy(off); u.uW.value = 1.15; u.uA.value = vis;
-      P.material.uniforms.uA.value = smooth(9.6, 10.6, s.d) * (1 - smooth(13.6, 14.5, s.d));
+      P.material.uniforms.uA.value = 0.30 * smooth(9.6, 10.6, s.d) * (1 - smooth(13.6, 14.5, s.d)); // chỉ còn quầng mờ quanh hành tinh
+      PL.forEach((m, i) => { // cỡ phóng to có trần, và không lớn hơn khe tới quỹ đạo bên cạnh
+        const orb = a[i] / 30.07 * k, gap = Math.min(i ? orb - a[i - 1] / 30.07 * k : orb, i < 7 ? a[i + 1] / 30.07 * k - orb : 9);
+        const sz = Math.min(m.userData.size, gap * 0.62); m.visible = sz > 0.004 && orb < 3; m.scale.setScalar(sz);
+        pv.set(a[i] / 30.07 * Math.cos(ang[i]), a[i] / 30.07 * Math.sin(ang[i]), 0).applyQuaternion(g.quaternion).multiplyScalar(k); m.position.copy(pv).add(off); if (m.position.z > 1.4) m.visible = false;
+        m.userData.u.uL.value.copy(pv).negate().normalize(); m.userData.u.uT.value = s.t; m.userData.u.uA.value = smooth(9.6, 10.4, s.d) * (1 - smooth(13.9, 14.7, s.d)); });
       const sz = Math.max(0.34 * (1 - 0.72 * smooth(12.6, 15.5, s.d)), 0.05) * (1 - 0.65 * smooth(17, 19, s.d));
       sun.scale.setScalar(sz); sun.position.copy(off).add(sunShift(s, F)); sun.position.z = Math.min(sun.position.z, 0.6);
-      sun.material.uniforms.uA.value = smooth(9.3, 10.6, s.d) * (1 - smooth(18.4, 19.6, s.d)); sun.material.uniforms.uCore.value = lerp(0.1, 0.2, smooth(13, 16, s.d));
+      sun.material.uniforms.uA.value = smooth(9.3, 10.6, s.d) * (1 - smooth(18.4, 19.6, s.d)); sun.material.uniforms.uCore.value = lerp(0.17, 0.2, smooth(13, 16, s.d)); sun.material.uniforms.uT.value = s.t;
       return s.d > 8.7 && s.d < 19.7 ? 1 : 0;
-    }, g, sun));
+    }, g, sun, ...PL));
   }
 
   /* Trái Đất là một chấm xanh trước khi tan vào ánh Mặt Trời; Mặt Trăng ở đúng khoảng cách. */
@@ -140,6 +148,7 @@ export function outward(tex, pxA) {
     u.uT.value.set(0, 0, z - 6378137 * smooth(5.4, 7.0, s.d));
     return 1 - smooth(9.4, 10, s.d);
   } });
+  L.push(humanLayer(tex.human, (s) => ({ pitch: lerp(0.05, HALF_PI, smooth(0.15, 2.5, s.d)), target: V(0, 0, lerp(0.85, 0, smooth(0.4, 1.6, s.d))), alpha: 1 - smooth(2.2, 2.6, s.d) })));
 
   /* Ngân Hà */
   const RG = M["milky-way"] / 2;
@@ -277,7 +286,7 @@ function worldUniforms(tex, pxA) {
 /* ================================================================== */
 export function inward(tex, pxA) {
   const L = [];
-  const dIn = (s) => Math.min(s.d, 1e9);
+  const dIn = (s) => Math.min(s.d, 1e9), HIP = V(0, 0, 0.85), palm = V(...tex.human.palm);
 
   /* Trái tim (vẽ trước, người đè lên rồi tan đi: đi xuyên lòng bàn tay vào ngực) */
   L.push({ id: "heart", full: HEART_FRAG, uniforms: { uSc: { value: 1 }, uD: { value: 2.2 }, uPixel: { value: pxA }, uTime: { value: 0 }, uBeat: { value: 0 }, uDeep: { value: 0 }, uOff: { value: new THREE.Vector2() } }, update(s, F) {
@@ -291,9 +300,10 @@ export function inward(tex, pxA) {
   } });
   L.push({ id: "world", full: WORLD_FRAG, uniforms: worldUniforms(tex, pxA), update(s, F) {
     const u = this.uniforms, d = dIn(s); u.uF.value = F; u.uPitch.value = 0.05; u.uTime.value = s.t;
-    const k = smooth(0, 0.62, d); u.uT.value.set(0, -0.32 * k, lerp(0.85, 1.215, k));
+    const k = smooth(0, 0.62, d); u.uT.value.lerpVectors(HIP, palm, k);
     return 1 - smooth(0.80, 1.10, d);
   } });
+  L.push(humanLayer(tex.human, (s) => ({ pitch: 0.05, target: HIP.clone().lerp(palm, smooth(0, 0.62, dIn(s))), alpha: 1 - smooth(0.80, 1.10, dIn(s)) })));
 
   const sph = new THREE.SphereGeometry(1, 96, 64), sphLo = new THREE.SphereGeometry(1, 32, 22);
 

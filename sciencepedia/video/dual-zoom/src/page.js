@@ -4,6 +4,7 @@ import landTopo from "world-atlas/land-50m.json";
 import { FULL_VERT } from "./glsl.js";
 import { FIELD, IN_SPAN, OUT_SPAN, TOTAL_FRAMES, at, FPS, IN, OUT } from "./timeline.js";
 import { dust, inward, outward } from "./scenes.js";
+import { loadHuman } from "./human.js";
 import { drawOverlay } from "./overlay.js";
 import { lerp, smooth, win } from "./util.js";
 
@@ -38,7 +39,8 @@ export async function init({ scale = 1, samples = 4 }) {
   const eT = new THREE.Texture(bmp); eT.flipY = false; mip(eT);
   const lm = await createImageBitmap(landMask(), { imageOrientation: "flipY" });
   const lT = new THREE.Texture(lm); lT.flipY = false; lT.format = THREE.RGBAFormat; mip(lT);
-  const tex = { earth: eT, land: lT }, px = 1 / W / D * D;
+  R3.shadowMap.enabled = true; R3.shadowMap.autoUpdate = false; R3.shadowMap.needsUpdate = true;
+  const tex = { earth: eT, land: lT, human: await loadHuman() }, px = 1 / W / D * D;
   const rt = (w, h, s = 0, depth = false) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: s, depthBuffer: depth, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   rtA = rt(W, PH); rtFull = rt(W, PH); rtMS = rt(W, PH, samples, true);
   blooms = [2, 4, 8, 16, 32].map((k) => [rt(Math.ceil(W / k), Math.ceil(PH / k)), rt(Math.ceil(W / k), Math.ceil(PH / k))]);
@@ -83,13 +85,14 @@ export async function init({ scale = 1, samples = 4 }) {
 
 function pass(mat, target) { quad.material = mat; R3.setRenderTarget(target); R3.render(quadScene, quadCam); }
 
-const cam = new THREE.PerspectiveCamera();
-function setCam(ppx, ppy) { // ppx, ppy: điểm nhắm, tính theo phần khung từ góc dưới trái
-  const n = 0.05, f = 200, hw = 0.5 * n / D, hh = hw * PH / W;
+const cam0 = new THREE.PerspectiveCamera();
+function setCam(ppx, ppy, cam = cam0, F = 1) { // F: bề ngang khung, theo đơn vị của cảnh; ppx, ppy: điểm nhắm, tính theo phần khung từ góc dưới trái
+  const n = 0.05 * F, f = 200 * F, hw = 0.5 * n / D, hh = hw * PH / W;
   const cx = (0.5 - ppx) * 2 * hw, cy = (0.5 - ppy) * 2 * hh;
   cam.projectionMatrix.makePerspective(cx - hw, cx + hw, cy + hh, cy - hh, n, f, cam.coordinateSystem);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-  cam.position.set(0, 0, D); cam.updateMatrixWorld();
+  if (cam === cam0) cam.position.set(0, 0, D);
+  cam.updateMatrixWorld();
 }
 const project = (v, ppx, ppyTop, y0) => { const k = D / (D - v.z); return { x: ppx + v.x * k * 1080, y: y0 + ppyTop - v.y * k * 1080 }; };
 
@@ -120,7 +123,7 @@ function panel(side, s) {
     if (L.full) { L.uniforms.uPP.value.set(ppx * W, ppy * PH); pass(L.mat, rtFull); mats.copy.uniforms.t.value = rtFull.texture; }
     else {
       L.scene.traverse((o) => { if (o.isPoints) o.material.uniforms.uPx.value = SC; });
-      R3.setRenderTarget(rtMS); R3.setClearColor(0, 0); R3.clear(); R3.render(L.scene, cam); mats.copy.uniforms.t.value = rtMS.texture;
+      R3.setRenderTarget(rtMS); R3.setClearColor(0, 0); R3.clear(); if (L.camera) setCam(ppx, ppy, L.camera, F); R3.render(L.scene, L.camera ?? cam0); mats.copy.uniforms.t.value = rtMS.texture;
     }
     mats.copy.uniforms.a.value = a; pass(mats.copy, rtA);
   }
