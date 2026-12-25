@@ -146,7 +146,7 @@ const nextConfig: NextConfig = {
    * gần như vĩnh viễn, nên đảo lại quyết định này về sau là đắt.
    */
   /**
-   * Trang danh mục và thẻ là trang tĩnh, nên số trang phải nằm trong đường
+   * Danh mục, thẻ, `/articles`, `/tools` là trang tĩnh, nên tham số phải nằm trong đường
    * dẫn: `?page=3` người đọc thấy được chuyển ngầm sang `/page/3`. Địa chỉ,
    * canonical và liên kết phân trang giữ nguyên dạng `?page=`.
    */
@@ -157,6 +157,22 @@ const nextConfig: NextConfig = {
           source: "/:locale(vi|en)/:kind(categories|tags)/:slug",
           has: [{ type: "query" as const, key: "page", value: "(?<page>[2-9]|[1-9]\\d{1,3})" }],
           destination: "/:locale/:kind/:slug/page/:page",
+        },
+        // Bộ lọc đứng TRƯỚC số trang: `?type=news&page=2` phải vào route lọc.
+        ...["type", "reading", "sort"].map((key) => ({
+          source: "/:locale(vi|en)/articles",
+          has: [{ type: "query" as const, key }],
+          destination: "/:locale/articles/filter",
+        })),
+        {
+          source: "/:locale(vi|en)/articles",
+          has: [{ type: "query" as const, key: "page", value: "(?<page>[2-9]|[1-9]\\d{1,3})" }],
+          destination: "/:locale/articles/page/:page",
+        },
+        {
+          source: "/:locale(vi|en)/tools",
+          has: [{ type: "query" as const, key: "view", value: "models" }],
+          destination: "/:locale/tools/models",
         },
       ],
       afterFiles: [],

@@ -102,14 +102,10 @@ export const TOOL_GROUPS: ToolFieldGroup[] = SITE_TOOLS_BY_FIELD.map(
  *   nội dung cũ của `/models`) cộng mục lục mô hình Thế giới vi mô
  *   (`MICRO_MODEL_LIBRARY`, suy từ `MICRO_MODELS`).
  *
- * Giá trị lạ trong `?view=` rơi về `tools`: một tham số gõ sai không
- * được biến mục lục thành trang trống.
+ * `?view=models` được `rewrites()` (next.config.ts) đưa sang route tĩnh
+ * `/tools/models`; giá trị lạ không khớp luật nên vẫn ra `/tools`.
  */
 export type ToolsView = "tools" | "models";
-
-export function parseToolsView(value: string | string[] | undefined): ToolsView {
-  return value === "models" ? "models" : "tools";
-}
 
 /**
  * Thẻ thư viện mô hình của một công cụ: registry `SITE_TOOLS` nối thẻ

@@ -202,6 +202,9 @@ vào nhau**, và khi ấy trang nhẹ cũng bị cắt theo. Từ đó có ba qu
 - **Dựng nền từng trang một** (`MAX_REVALIDATE_CONCURRENCY`,
   `NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION` = 1). Tăng lên cho nhanh là 503 quay lại.
 - **Dựng hết bài viết và thuật ngữ lúc build**, chỗ duy nhất không có trần CPU.
+- **`/articles` và `/tools` không đọc `searchParams`**: số trang và chế độ xem đi qua
+  `rewrites()` sang route tĩnh. Chỉ `articles/filter` (bộ lọc × số trang, quá nhiều tổ
+  hợp) còn dựng theo yêu cầu, edge đệm.
 
 Đánh đổi: sau khi sửa bài, lượt mở đầu tiên còn thấy bản cũ. Edge vốn đã đệm 30
 phút nên độ trễ người đọc thấy gần như không đổi.
