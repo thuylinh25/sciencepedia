@@ -53,9 +53,19 @@ git checkout claude/video-thu-phong-hai-chieu
 cd sciencepedia/video/dual-zoom && npm install && node check.mjs   # phải in ĐẠT
 ```
 
-Đọc trước: `sciencepedia/video/dual-zoom/README.md` (lệnh dựng, quyết định cần giữ, giấy phép,
-kế hoạch âm thanh). Xem mẫu ở `samples/` cùng thư mục: 12 ảnh 1080×1920 và
-`chuyen-dong-thap-540x960-vi.mp4`.
+**Có HAI bản dựng của cùng kịch bản**, vì hai session cùng chạy tác vụ theo lịch một lúc:
+
+| | Chỗ | Nét riêng |
+|---|---|---|
+| **A** | `sciencepedia/video/dual-zoom/` | màu rực, thước 10ⁿ và số mũ lớn ở giữa, dòng "Dừng ở đây" trong vòng vàng |
+| **B** | `sciencepedia/video/dual-zoom/phuong-an-b/` | người mặc áo quần, Trái Đất và Ngân Hà trông thật hơn, thước trên đếm "+x bậc" khi phía dưới đã dừng |
+
+Mỗi bản có README, `samples/`, `check.mjs` và `package.json` riêng. Session viết mục này làm bản A,
+mới xem ảnh mẫu của B chứ **chưa chạy B**.
+
+Đọc trước: `README.md` của từng bản (lệnh dựng, quyết định cần giữ, giấy phép,
+kế hoạch âm thanh). Xem mẫu ở `samples/` của từng bản: 12 ảnh 1080×1920
+và một bản thử chuyển động 540×960.
 
 **Giới hạn chủ sản phẩm đặt cho việc này, khác luật tự merge trong `CLAUDE.md`:** không merge
 `main`, không mở PR cho tới khi hình được duyệt; không đăng hay tải video lên dịch vụ ngoài.
@@ -66,8 +76,10 @@ không lời đọc; hai bản vi/en từ một tham số.
 
 Việc còn lại, theo thứ tự:
 
-1. **Chủ sản phẩm duyệt phong cách hình.** Chưa có câu trả lời. Các bước sau chờ bước này.
-2. **Sửa điểm yếu** (chủ sản phẩm chọn sửa gì; hai lỗi đầu nhỏ, nên sửa luôn):
+1. **Chủ sản phẩm chọn A hoặc B** rồi duyệt phong cách hình. Chưa có câu trả lời; các bước sau chờ
+   bước này. Có thể lấy nét hay của bản này sang bản kia (vd. người, Trái Đất, Ngân Hà của B).
+   Chọn xong thì xoá bản còn lại.
+2. **Sửa điểm yếu của bản A, nếu chọn A** (chủ sản phẩm chọn sửa gì; hai lỗi đầu nhỏ, nên sửa luôn):
    - [ ] Vệt sáng mảnh cạnh quả tim ở khung 96 (giây 3,2). Nghi do bàn tay đang tan ở sát
          camera (`src/inward.js`, `setAll(hand, …)`), chưa xác minh.
    - [ ] Dòng "giới hạn đo hiện nay" đè nhẹ lên vòng vàng (`src/hud.js`, hàm `names`).
@@ -80,13 +92,14 @@ Việc còn lại, theo thứ tự:
          (16 hạt). Giữ hay đổi là phán quyết khoa học, hỏi chủ sản phẩm.
 3. **Làm âm thanh** bằng code, xuất WAV rồi ghép bằng ffmpeg. Mốc lấy từ `stateAt()`; phía vào
    khoá ở giây 20,2, phía ra về đích ở giây 28,7. Chưa có dòng code nào cho phần này.
-4. **Dựng bản đầy đủ** `--full --lang vi` và `--full --lang en`. Ước tính 10–12 phút mỗi bản
+4. **Dựng bản đầy đủ** cả vi và en (A: `--full --lang vi`, `--full --lang en`; B: xem README).
+   Riêng A ước tính 10–12 phút mỗi bản
    trên máy 4 nhân, 3 tiến trình; chưa dựng thử trọn bản 1080 nào. Chạy ở nền.
 5. **Soát trước khi giao:** xem lại ảnh ở các trạm cho cả hai ngôn ngữ (bản en mới soát 3 khung:
    36, 513, 985), `node check.mjs`, typecheck và lint của app.
 6. Hỏi chủ sản phẩm chỗ để video cuối (repo, R2 hay gửi tệp) và có merge bộ dựng vào `main` không.
 
-Kiểm lần cuối 2026-12-25: `check.mjs` đạt cả 990 khung, bản thử không còn khung nhảy bất thường,
+Kiểm lần cuối bản A, 2026-12-25: `check.mjs` đạt cả 990 khung, bản thử không còn khung nhảy bất thường,
 typecheck xanh, lint 0 lỗi. Typecheck trên máy mới cần `npx prisma generate` trước, thiếu nó thì báo
 hàng trăm lỗi giả. Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có
 lịch lặp thì tắt ở đó, kẻo chạy lại lượt 1.
