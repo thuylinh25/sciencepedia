@@ -54,7 +54,7 @@ cd sciencepedia/video/dual-zoom && npm install && node check.mjs   # dòng cuố
 ```
 
 Đọc trước: `README.md` ở đó (lệnh dựng, phần lấy từ A, quy tắc cần giữ, giấy phép, kế hoạch âm thanh).
-Xem mẫu ở `samples/`: 18 ảnh 1080×1920 và bản xem thử 540×960 trọn 33 giây.
+Xem mẫu ở `samples/`: 20 ảnh 1080×1920 và bản xem thử 540×960 trọn 33 giây.
 
 **Giới hạn chủ sản phẩm đặt cho việc này, khác luật tự merge trong `CLAUDE.md`:** không merge
 `main`, không mở PR cho tới khi hình được duyệt; không đăng hay tải video lên dịch vụ ngoài.
@@ -69,7 +69,8 @@ Việc còn lại, theo thứ tự:
 2. **Làm âm thanh** bằng code, xuất WAV rồi ghép bằng ffmpeg. Mốc lấy từ `at()` trong
    `src/timeline.js`; phía vào khoá ở giây 20,2, phía ra về đích ở giây 28,7. Chưa có dòng code nào.
 3. **Dựng bản đầy đủ** `node render.mjs video --lang vi,en` (hai ngôn ngữ chung một lượt dựng cảnh).
-   Chưa dựng thử trọn bản 1080 nào.
+   Đã dựng thử trọn 1080×1920 không tiếng cho cả vi và en: khoảng 12,5 phút trên máy 2 nhân. Hình không đổi
+   thì chỉ cần ghép tiếng vào, nhưng tệp nằm trong `out/` (không commit) nên máy mới phải dựng lại.
 4. **Soát trước khi giao:** ảnh các trạm cho cả hai ngôn ngữ, `node check.mjs`, typecheck và lint của app
    (máy mới cần `npx prisma generate` trước, thiếu nó thì báo hàng trăm lỗi giả).
 5. Hỏi chủ sản phẩm chỗ để video cuối (repo, R2 hay gửi tệp) và có merge bộ dựng vào `main` không.

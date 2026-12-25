@@ -42,7 +42,7 @@ Ra ở `out/`. Tuỳ chọn khác: `--workers` (mặc định nửa số nhân),
 
 | Thứ | Nguồn | Giấy phép |
 |---|---|---|
-| Màu bề mặt Trái Đất (`assets/natural-earth-ii-2048.jpg`) | Natural Earth II, ghép từ ô ảnh trong gói `@cesium/engine` 26.7.0 | Natural Earth: phạm vi công cộng |
+| Màu bề mặt Trái Đất (`assets/nasa-blue-marble-4096.jpg`), đèn đêm và độ cao (`assets/nasa-den-dem-va-do-cao-4096.jpg`) | Ảnh Blue Marble, Black Marble và bản đồ độ cao của NASA, lấy từ phần ví dụ của gói npm `three-globe` 2.45.7 (gói không ghi nguồn từng ảnh; nhận ra là ảnh NASA qua nội dung) | Ảnh NASA: dùng tự do, nên ghi "NASA"; gói: MIT |
 | Người: lưới, da, tóc, áo quần, giày (`assets/human/`) | MakeHuman: kho `makehumancommunity/makehuman` và gói npm `makehuman-data` 0.0.2, đã chỉnh dáng, tư thế, màu áo, xoá chữ in trên áo | CC0 1.0. Dự án MakeHuman công bố toàn bộ tài nguyên đi kèm là CC0 từ 9/2020; tệp trong gói npm (2016) còn ghi nhãn AGPL3 cũ |
 | Đường bờ biển | Natural Earth 1:50m qua `world-atlas` | Phạm vi công cộng; gói ISC |
 | Be Vietnam Pro | `@fontsource/be-vietnam-pro` | SIL OFL 1.1 |

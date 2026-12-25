@@ -23,7 +23,7 @@ precision highp float; precision highp int;
 in vec2 vPx; out vec4 o;
 uniform float uF, uPitch, uD, uPixel, uHuman, uTime, uSkin; // F mét / bề ngang
 uniform vec3 uT; // điểm nhắm (mét, hệ địa phương: x đông, y bắc, z lên)
-uniform sampler2D uEarth, uLand;
+uniform sampler2D uEarth, uLand, uExtra; // uExtra: r = đèn đêm, g = độ cao
 const float R=6378137.; const float LAT=.2793, LON=1.878; // miền Trung Việt Nam
 const vec3 SUN=normalize(vec3(-.62,-.42,.66));
 ${NOISE}
@@ -64,17 +64,18 @@ void main(){
     float glob=smoothstep(3e5,4e6,uF);
     vec3 gr; float tn=terrain(m,fp,gr).x;
     float warp=(fbm(m/3.2e4+9.)-.5)*.0016*(1.-glob);
-    float lod=glob>.0?max(0.,log2(fp/2.0e4)):0.;
+    float lod=glob>.0?max(0.,log2(fp/1.0e4)):0.;
     vec3 tex=pow(textureLod(uEarth,uv+warp,lod).rgb,vec3(2.2));
     float ld=textureLod(uLand,uv+warp,max(0.,log2(fp/4.9e3))).r; float landw=smoothstep(.44,.56,ld+(tn*.06)*(1.-glob)); if(uF<4e4) landw=1.;
     float lum=dot(tex,vec3(.3,.6,.1));
-    vec3 land=mix(tex*vec3(.62,.56,.48),vec3(.030,.080,.030),smoothstep(-.02,.16,tex.g-tex.r)*.72);
+    vec3 land=tex*vec3(2.05,2.15,1.95)+vec3(.004,.010,.004); land=mix(land,vec3(dot(land,vec3(.35,.5,.15))),-.12); // Blue Marble chụp tối: nâng sáng, giữ sắc
+    float e1=1.6/4096.; vec2 hg=vec2(textureLod(uExtra,uv+vec2(e1,0.),lod).g-textureLod(uExtra,uv-vec2(e1,0.),lod).g,textureLod(uExtra,uv+vec2(0.,2.*e1),lod).g-textureLod(uExtra,uv-vec2(0.,2.*e1),lod).g); float relief=clamp(1.+dot(hg,vec2(.62,.42))*5.5,.35,1.8); relief=mix(1.,relief,smoothstep(1.2e5,1.2e6,uF)); land*=relief;
     // vùng gần: rừng, ruộng, sông
     float near=1.-smoothstep(2.5e4,3.2e5,uF);
-    if(near>0.){ float fo=smoothstep(.42,.62,fbm(m/9e3+4.)); vec3 loc=mix(vec3(.085,.13,.035),vec3(.022,.066,.030),fo);
+    if(near>0.){ float fo=smoothstep(.42,.62,fbm(m/9e3+4.)); vec3 loc=mix(vec3(.065,.125,.038),vec3(.022,.066,.030),fo);
       float fv=1.-smoothstep(14.,60.,fp); vec2 q=mat2(.92,.39,-.39,.92)*m+vec2(vn(m/220.),vn(m/220.+9.))*70.; vec2 cs=vec2(62.,38.); vec2 id=floor(q/cs); vec2 f=abs(fract(q/cs)-.5)*cs*2.;
-      float edge=smoothstep(0.,max(fp*1.5,2.5),min(cs.x-f.x,cs.y-f.y)); float r=h2(id); vec3 pad=mix(vec3(.15,.20,.035),vec3(.045,.12,.035),r); pad=mix(pad,vec3(.24,.21,.07),step(.8,h2(id+31.)));
-      pad=mix(vec3(.13,.12,.05),pad,mix(1.,edge,fv)); pad=mix(vec3(.095,.145,.040),pad,fv*.8+.2);
+      float edge=smoothstep(0.,max(fp*1.5,2.5),min(cs.x-f.x,cs.y-f.y)); float r=h2(id); vec3 pad=mix(vec3(.105,.175,.040),vec3(.045,.12,.035),r); pad=mix(pad,vec3(.24,.21,.07),step(.8,h2(id+31.)));
+      pad=mix(vec3(.13,.12,.05),pad,mix(1.,edge,fv)); pad=mix(vec3(.070,.135,.040),pad,fv*.8+.2);
       float pf=(1.-fo)*smoothstep(26.,60.,length(m+vec2(0,-8))); loc=mix(loc,pad,pf);
       float rv=abs(fbm(m/2.1e4+2.3)-.47); float rw=1.-smoothstep(.008,.012+fp/4e5,rv); loc=mix(loc,vec3(.030,.10,.13),rw*.9*smoothstep(150.,600.,length(m)));
       // cỏ quanh người
@@ -83,7 +84,7 @@ void main(){
     land*=1.+tn*mix(1.15,.45,glob); 
     vec3 nn=normalize(vec3(gr.xy*mix(.85,.10,glob),1.)); float rel=dot(nn,SUN)/SUN.z; 
     float ndl=dot(n,SUN); float lit=smoothstep(-.10,.35,ndl)*max(ndl,0.)*1.0+max(ndl,0.)*.35; lit=mix(ndl*1.35,lit*1.05,glob);
-    vec3 sea=mix(vec3(.003,.016,.055),vec3(.006,.045,.10),smoothstep(.02,.16,lum));
+    vec3 sea=vec3(.002,.011,.036)+tex*vec3(.50,.82,.78);
     vec3 hv=normalize(SUN-rd); float sp2=pow(max(dot(n,hv),0.),70.)*.55;
     vec3 surf=mix(sea+vec3(1.,.8,.55)*sp2*max(ndl,0.)*glob, land*mix(1.,clamp(rel,.2,1.9),.85), landw);
     // cỏ thật quanh người: 14 lớp chồng, lá cao ~9 cm, tan dần khi lá nhỏ hơn điểm ảnh
@@ -100,6 +101,7 @@ void main(){
       cv+=.07*cos(lat*9.)-.02; cv+=(fbm(m/5e4)-.5)*.30*(1.-glob); float cl=smoothstep(.50,.76,cv)*ca*mix(.8,.93,glob);
       cl*=1.-.55*exp(-dot(m,m)/2.5e12); 
       vec3 cc=vec3(1.05,1.03,1.)*(lit*1.15+.02); col=mix(col,cc,cl); }
+    if(glob>.0){ float lt=textureLod(uExtra,uv,lod).r; col+=vec3(1.,.62,.26)*lt*1.5*smoothstep(.06,-.10,ndl)*glob; } // đèn thành phố phía đêm
     float fr=pow(1.-mu,3.2); col=mix(col,vec3(.16,.42,.95)*max(ndl+.18,0.)*1.1,fr*.85*space);
     col+=vec3(.05,.13,.32)*max(ndl,0.)*.32*glob;
     float hz=1.-exp(-t*uF/1.4e4); col=mix(col,sky(normalize(vec3(rd.xy,abs(rd.z)*.3)),vec3(0,0,1))*.9,hz*atm*(1.-sp*.92));
@@ -177,8 +179,9 @@ void main(){ float r=length(vP); if(r>1.25) discard; float th=atan(vP.y,vP.x); f
   float arm=pow(.5+.5*cos(2.*ph),3.2); float arm2=pow(.5+.5*cos(2.*ph+2.3),5.)*.55*smoothstep(.25,.5,r); float A=max(arm,arm2);
   float disc=exp(-r*3.0)*smoothstep(1.15,.72,r); float a=vP.x*.80+vP.y*.60,b=-vP.x*.60+vP.y*.80; float bar=exp(-(a*a/.050+b*b/.0045)); float bul=exp(-r*r/.0085);
   vec3 col=vec3(.50,.52,.95)*disc*(.16+1.7*A*(.45+n2)); col+=vec3(.55,.70,1.35)*A*disc*smoothstep(.42,.75,n2)*2.0; 
-  col+=vec3(1.3,.35,.62)*smoothstep(.62,.74,fbm(w*3.6+7.))*A*disc*2.4; col+=vec3(1.45,.95,.50)*(bar*.62+bul*2.2+.45*exp(-r*r/.045));
+  col+=vec3(1.3,.35,.62)*smoothstep(.62,.74,fbm(w*3.6+7.))*A*disc*2.4; col+=vec3(1.45,.95,.50)*(bar*.50+bul*1.5+.36*exp(-r*r/.045));
   float dl=pow(.5+.5*cos(2.*ph-.75),7.)*smoothstep(.07,.2,r)*smoothstep(1.,.5,r); float dust=clamp(dl*1.3*(.35+n2)+smoothstep(.52,.8,fbm(w*4.+n1*3.))*.55*smoothstep(1.,.3,r),0.,.92);
   col*=1.-dust*vec3(.72,.82,.90); float al=clamp(dust*.55*smoothstep(1.,.6,r),0.,1.);
   float near=uNear; if(near>0.){ float n3=fbm(vP*160.),n4=fbm(vP*700.+n3*2.); col*=mix(1.,.35+1.4*n3*n4*2.,near); }
-  o=vec4(col*uA*1.25,al*uA); }`;
+  col/=1.+.34*dot(col,vec3(.3,.5,.2)); // giữ chi tiết ở lõi, không cháy trắng
+  o=vec4(col*uA*1.35,al*uA); }`;

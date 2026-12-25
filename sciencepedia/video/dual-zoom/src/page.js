@@ -35,12 +35,12 @@ export async function init({ scale = 1, samples = 4 }) {
   R3 = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, alpha: false, preserveDrawingBuffer: true });
   R3.setSize(W, H, false); R3.autoClear = false; R3.outputColorSpace = THREE.LinearSRGBColorSpace;
   R3.debug.checkShaderErrors = true;
-  const bmp = await createImageBitmap(await (await fetch("assets/natural-earth-ii-2048.jpg")).blob(), { imageOrientation: "flipY" });
-  const eT = new THREE.Texture(bmp); eT.flipY = false; mip(eT);
+  const load = async (f) => { const t = new THREE.Texture(await createImageBitmap(await (await fetch(`assets/${f}`)).blob(), { imageOrientation: "flipY" })); t.flipY = false; return mip(t); };
+  const eT = await load("nasa-blue-marble-4096.jpg"), xT = await load("nasa-den-dem-va-do-cao-4096.jpg");
   const lm = await createImageBitmap(landMask(), { imageOrientation: "flipY" });
   const lT = new THREE.Texture(lm); lT.flipY = false; lT.format = THREE.RGBAFormat; mip(lT);
   R3.shadowMap.enabled = true; R3.shadowMap.autoUpdate = false; R3.shadowMap.needsUpdate = true;
-  const tex = { earth: eT, land: lT, human: await loadHuman() }, px = 1 / W / D * D;
+  const tex = { earth: eT, extra: xT, land: lT, human: await loadHuman() }, px = 1 / W / D * D;
   const rt = (w, h, s = 0, depth = false) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: s, depthBuffer: depth, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   rtA = rt(W, PH); rtFull = rt(W, PH); rtMS = rt(W, PH, samples, true);
   blooms = [2, 4, 8, 16, 32].map((k) => [rt(Math.ceil(W / k), Math.ceil(PH / k)), rt(Math.ceil(W / k), Math.ceil(PH / k))]);

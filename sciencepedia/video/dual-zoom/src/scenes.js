@@ -157,20 +157,20 @@ export function outward(tex, pxA) {
   const sunP = V(Math.cos(sunA) * sunR, Math.sin(sunA) * sunR, 0);
   const sunW = sunP.clone().applyQuaternion(qG);
   const recentre = (s) => 1 - smooth(18.4, 20.6, s.d);
-  const showGal = (F) => { const r = 1; return Math.pow(r ** 4 + (F / M["milky-way"] * 0.066) ** 4, 0.25); }; // từ Nhóm Địa phương: thiên hà phóng to để còn nhìn thấy
+  const showGal = (F) => { const r = 1; return Math.pow(r ** 4 + (F / M["milky-way"] * 0.095) ** 4, 0.25); }; // từ Nhóm Địa phương: thiên hà phóng to để còn nhìn thấy
   {
     const R = rng(5), pos = [], c = [], sz = [];
     const cs = ["#ffd9a0", "#fff1d8", "#ffffff", "#c9d6ff", "#9db6ff"].map(col);
-    for (let i = 0; i < 2600; i++) { // sao lân cận Mặt Trời, trải đều theo log khoảng cách
-      const r = 10 ** (16.6 + 3.7 * R()), d = onSphere(R), flat = Math.min(1, 3e18 / r);
+    for (let i = 0; i < 5600; i++) { // sao lân cận Mặt Trời, trải đều theo log khoảng cách
+      const r = 10 ** (16.6 + 4.3 * R()), d = onSphere(R), flat = Math.min(1, 3e18 / r);
       pos.push(d[0] * r / 1e18, d[1] * r / 1e18, d[2] * r * flat / 1e18);
       const k = cs[Math.floor(R() * 5)], b = 0.35 + R() * 0.9; c.push(k.r * b, k.g * b, k.b * b); sz.push(5 + 13 * R() ** 5);
     }
     const p = points({ pos, color: c, size: sz }); p.quaternion.copy(qG);
     L.push(layer((s, F) => {
       p.scale.setScalar(1e18 / F); p.position.copy(sunW).multiplyScalar(RG / F * (1 - recentre(s))); p.material.uniforms.uInner.value = 0.34;
-      p.material.uniforms.uA.value = smooth(15, 16.6, s.d) * (1 - smooth(19.4, 20.6, s.d));
-      return s.d > 15 && s.d < 20.6 ? 1 : 0;
+      p.material.uniforms.uA.value = smooth(15, 16.6, s.d) * (1 - smooth(20.1, 21.2, s.d));
+      return s.d > 15 && s.d < 21.2 ? 1 : 0;
     }, p));
   }
   {
@@ -193,7 +193,7 @@ export function outward(tex, pxA) {
       g.scale.setScalar(k); g.position.copy(sunW).multiplyScalar(-(1 - (1 - recentre(s))) * RG / F);
       g.quaternion.copy(qG); const a = smooth(17.9, 19.6, s.d);
       const far = 1 - smooth(23.6, 24.6, s.d);
-      u.uA.value = a * far * lerp(0.42, 1, smooth(19.3, 20.6, s.d)); u.uNear.value = 1 - smooth(18.8, 20.3, s.d);
+      u.uA.value = a * far * lerp(0.14, 1, smooth(19.5, 20.9, s.d)); u.uNear.value = 1 - smooth(18.8, 20.3, s.d);
       p.material.uniforms.uA.value = a * far * (1 - 0.75 * smooth(21.4, 22.6, s.d)) * 0.9;
       core.position.copy(g.position); core.scale.setScalar(k * 0.62); core.material.uniforms.uA.value = 0.34 * a * far;
       ctx.sun = { p: sunW.clone().multiplyScalar(k).add(g.position), a: win(s.d, 19.7, 20.1, 21.2, 21.6) };
@@ -213,7 +213,7 @@ export function outward(tex, pxA) {
       const h = R() < 0.24 ? [0, 0, 0] : R() < 0.34 ? [1.55, 1.75, 0.3] : [0.7, 0.4, 0];
       const d = onSphere(R), r = 0.35 + (h[0] === 0.7 ? 4.2 : 1.35) * R() ** 0.8;
       pos.push(h[0] + d[0] * r, h[1] + d[1] * r * 0.8, h[2] + d[2] * r);
-      const k = col(["#ffe6c4", "#d6e0ff", "#c4b5fd"][Math.floor(R() * 3)]), b = 0.5 + R() * 0.7; c.push(k.r * b, k.g * b, k.b * b); sz.push(11 + 20 * R() ** 3);
+      const k = col(["#ffe6c4", "#d6e0ff", "#c4b5fd"][Math.floor(R() * 3)]), b = 0.5 + R() * 0.7; c.push(k.r * b, k.g * b, k.b * b); sz.push(6 + 11 * R() ** 3);
     }
     const p = points({ pos, color: c, size: sz });
     L.push(layer((s, F, ctx) => {
@@ -278,7 +278,7 @@ export function outward(tex, pxA) {
 }
 
 function worldUniforms(tex, pxA) {
-  return { uF: { value: 1 }, uPitch: { value: 0 }, uD: { value: 2.2 }, uPixel: { value: pxA }, uHuman: { value: 1 }, uTime: { value: 0 }, uSkin: { value: 0 }, uT: { value: V(0, 0, 0.85) }, uEarth: { value: tex.earth }, uLand: { value: tex.land } };
+  return { uF: { value: 1 }, uPitch: { value: 0 }, uD: { value: 2.2 }, uPixel: { value: pxA }, uHuman: { value: 1 }, uTime: { value: 0 }, uSkin: { value: 0 }, uT: { value: V(0, 0, 0.85) }, uEarth: { value: tex.earth }, uLand: { value: tex.land }, uExtra: { value: tex.extra } };
 }
 
 /* ================================================================== */
