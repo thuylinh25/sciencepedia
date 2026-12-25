@@ -145,7 +145,7 @@ function ruler(x, { exp, dir, y, h, color, light, end, stops, held, fade }) {
       }
       x.globalAlpha = fade * a;
       x.fillStyle = dir < 0 ? GOLD : light;
-      x.fillRect(px - 3, y, 6, h - (top ? 0 : 10));
+      if (top) x.fillRect(px - 3, y, 6, h); else x.fillRect(px - 3, y, 6, 36); // chừa chỗ cho nhãn 10⁻¹⁸
     }
   }
   // kim chỉ
@@ -179,9 +179,9 @@ function names(x, W, d, y, lang, light, exp, alpha, side) {
   const T = TXT[lang];
   for (const { s, a, b } of W) {
     const f = Math.min(0.09, (b - a) / 5);
-    const k = win(d, a - f, a + f, b - f, b + f) * alpha;
+    const k = win(d, a, a + f, b - f, b) * alpha; // tên cũ tắt hẳn rồi tên mới mới lên, chữ không chồng nhau
     if (k <= 0.004) continue;
-    const off = (1 - smooth(a - f, a + f, d)) * 26 - smooth(b - f, b + f, d) * 26;
+    const off = (1 - smooth(a, a + f, d)) * 22 - smooth(b - f, b, d) * 22;
     const full = lang === "vi" ? s.name : s.nameEn;
     const name = full.split(" — ")[0];
     let fs = 66;
@@ -191,12 +191,8 @@ function names(x, W, d, y, lang, light, exp, alpha, side) {
     text(x, name, X0, y + off, F(800, fs), "#fff", { alpha: k, shadow: 22 });
     const lim = s.limit ? T.limit : null;
     const sub = lim ?? (s.id === "atom" && d > stopDistance(s) + 0.45 ? T.empty : sizeText(s, lang));
-    const wNote = text(x, sub, X0 + 2, y + 47 + off, F(600, 33), s.limit ? GOLD : light, { alpha: k });
-    if (s.illustrative) {
-      const show = s.id === "molecule" ? 0 : 1;
-      if (show) chip(x, T.model, X0 + 2, y + 68 + off, k);
-    }
-    void wNote;
+    text(x, sub, X0 + 2, y + 47 + off, F(600, 33), s.limit ? GOLD : light, { alpha: k });
+    if (s.illustrative) chip(x, T.model, X0 + 2, y + 68 + off, k);
   }
   void exp; void side;
 }
@@ -331,6 +327,6 @@ function ending(x, T, lang, k, s) {
   const w = text(x, `Quark: ${T.less} `, tx, iy + 14, F(700, 38), "#fff");
   const w2 = pow10(x, -18, tx + w, iy + 14, 38, "#fff");
   text(x, " m", tx + w + w2, iy + 14, F(700, 38), "#fff");
-  text(x, T.url, 540, 1556, F(700, 38), "rgba(255,255,255,.92)", { align: "center" });
+  text(x, T.url, tx, iy + 118, F(700, 36), "rgba(255,255,255,.85)");
   x.restore();
 }

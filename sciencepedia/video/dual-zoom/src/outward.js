@@ -313,7 +313,7 @@ export function buildOutward(human) {
   const mTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.05, 0.2, 0));
   moonOrbit.quaternion.copy(mTilt); moonOrbit.renderOrder = 1; moonOrbit.frustumCulled = false;
   const moonDir = new THREE.Vector3(Math.cos(0.5) / 2, Math.sin(0.5) / 2, 0).applyQuaternion(mTilt);
-  const moon = order(solid(new THREE.SphereGeometry(0.5, 40, 28), soft({ color: "#d8d6d2", rimPower: 0.1, amb: 0.12, key: [-0.55, 0.42, 0.72], near: 0.1, body: "c*=.55+.6*fbm(vO*7.);" })), 3);
+  const moon = order(solid(new THREE.SphereGeometry(0.5, 40, 28), soft({ color: "#d8d6d2", rimPower: 0.1, amb: 0.6, key: [-0.55, 0.42, 0.72], near: 0.1, body: "c*=.55+.6*fbm(vO*7.);" })), 3);
   scene.add(earthGrp, earthGlow, moonOrbit, moon);
 
   /* --- Hệ Mặt Trời: quỹ đạo theo khoảng cách thật --- */
@@ -486,7 +486,7 @@ void main(){float r=length(u);float th=atan(u.y,u.x);float w=fwidth(r)+1e-9;vec3
       moonOrbit.position.copy(earthGrp.position); moonOrbit.scale.setScalar(MOON_D / view);
       setAll(moonOrbit, u, win(e, 7.5, 8.2, 9.8, 10.4));
       moon.position.copy(earthGrp.position).addScaledVector(moonDir, MOON_D / view);
-      moon.scale.setScalar(floorSize((MOON.realRadiusKm * 2000) / view, 0.018 * (1 - smooth(9.4, 10.2, e)) + 1e-9));
+      moon.scale.setScalar(floorSize((MOON.realRadiusKm * 2000) / view, 0.028 * (1 - smooth(9.4, 10.2, e)) + 1e-9));
       setAll(moon, u, win(e, 7.5, 8, 9.7, 10.2));
       setAll(earthGlow, u, win(e, 7.9, 9.4, 13.8, 14.5) * 0.9);
       earthGlow.position.copy(earthGrp.position);

@@ -351,7 +351,7 @@ function limitRing() {
  float tick=smoothstep(w*2.,w,abs(r-1.09)-.025)*smoothstep(.06,.03,abs(fract(th*8./6.28319+.5)-.5))*.0;
  float inn=(1.-smoothstep(.0,1.,r))*.10;float halo=exp(-pow((r-1.)*7.,2.))*.08;
  float pu=fract(uHeld*.5);float wave=uHeld>0.?exp(-pow((r-1.-pu*.5)*34.,2.))*(1.-pu)*(1.-pu)*.3*step(1.,r):0.;
- float fl=uHeld>0.?exp(-uHeld*2.6)*exp(-pow((r-1.)*4.5,2.))*.8:0.;
+ float fl=uHeld>0.?exp(-uHeld*2.6)*exp(-pow((r-1.)*5.,2.))*.55:0.;
  float a=ring*1.25+tick+inn+halo+wave+fl;gl_FragColor=vec4(vec3(1.,.72,.12)*a*uAlpha,1.);}`,
     uniforms: { uAlpha: { value: 1 }, uTime: { value: 0 }, uHeld: { value: 0 }, uK: { value: 0 } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
@@ -474,13 +474,13 @@ export function buildInward(human) {
       setAll(bath, u, win(-e, 8.65, 9.1, 9.7, 10.05));
       place(water, S.molecule, view, WATER, W);
       water.rotation.set(0.12, Math.sin(t * 0.9) * 0.45, Math.sin(t * 0.6) * 0.1);
-      const melt = 1 - smooth(9.93, 10.22, -e);
+      const melt = 1 - smooth(9.68, 9.97, -e);
       setAll(water, u, smooth(8.65, 9.1, -e) * melt);
       place(cloud, S.atom, view);
       cloud.rotation.set(t * 0.1, t * 0.14, 0);
-      setAll(cloud, u, win(-e, 9.82, 10.12, 12.4, 13.4));
+      setAll(cloud, u, win(-e, 9.55, 9.9, 12.4, 13.4));
       cloud.material.uniforms.uGain.value = 1.15;
-      setAll(cloudGlow, u, win(-e, 9.82, 10.15, 10.7, 11.6));
+      setAll(cloudGlow, u, win(-e, 9.6, 9.95, 10.7, 11.6));
       cloudGlow.material.uniforms.uSize.value = 0.62 * (S.atom / view) ** 0.6;
 
       /* hạt nhân: một đốm sáng rất lâu rồi mới thành vật */
