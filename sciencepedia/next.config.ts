@@ -145,6 +145,25 @@ const nextConfig: NextConfig = {
    * xếp hạng về URL mới. Đánh đổi phải biết trước: trình duyệt và CDN nhớ 301
    * gần như vĩnh viễn, nên đảo lại quyết định này về sau là đắt.
    */
+  /**
+   * Trang danh mục và thẻ là trang tĩnh, nên số trang phải nằm trong đường
+   * dẫn: `?page=3` người đọc thấy được chuyển ngầm sang `/page/3`. Địa chỉ,
+   * canonical và liên kết phân trang giữ nguyên dạng `?page=`.
+   */
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/:locale(vi|en)/:kind(categories|tags)/:slug",
+          has: [{ type: "query" as const, key: "page", value: "(?<page>[2-9]|[1-9]\\d{1,3})" }],
+          destination: "/:locale/:kind/:slug/page/:page",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   async redirects() {
     return [
       /* Gộp mục lục (kiểm toán kiến trúc 2026-12-14, P1-2): trang
