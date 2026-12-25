@@ -109,6 +109,7 @@ Gate accuracy **không có ngoại lệ**.
 ## Quy tắc code
 - **Static/ISR mặc định.** Route nội dung không dùng SSR. `export const revalidate` ở page.
 - **Ghi bảng `Article` thì báo invalidation:** trong Next gọi `revalidateArticles()`, trong script gọi `revalidateSite()` — không tự viết `revalidatePath` (xem docs/architecture.md, "Một cơ chế invalidation").
+- **Trang danh mục/thẻ không đọc `searchParams`** (khoá bằng `static-listing.test.ts`): đọc là cả route thành động, dựng lại mỗi lượt, chạm trần CPU Worker → 503. Số trang đi qua `rewrites()` sang `/page/N`; người đọc vẫn thấy `?page=N`.
 - **Server Component mặc định.** `'use client'` đặt ở lá, kèm comment lý do.
 - **Không fetch nội dung phía client.** Thân bài, citation, metadata phải có trong HTML đầu tiên.
 - **Secret:** `SUPABASE_SERVICE_ROLE_KEY` chỉ trong module có `import "server-only"`.
