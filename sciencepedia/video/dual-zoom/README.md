@@ -52,6 +52,18 @@ Mọi hình khác do code sinh ra.
 
 Dựng lại người (chỉ khi đổi dáng, tư thế, quần áo): `python3 tools/build_human.py --mh <kho makehuman>/makehuman --data <gói makehuman-data>/public/data`, cần `numpy` và `pillow`. Người là một nhân vật ghép từ các dạng trung bình, không phải chân dung ai.
 
-## Âm thanh (lượt sau)
+## Âm thanh
 
-Tổng hợp bằng code, không lời đọc. Hai lớp nền chạy ngược nhau: phía ra trầm dần, phía vào cao dần, cùng tốc độ. Tiếng chạm nhẹ ở mỗi `stopDistance`. Giây 20,2: tiếng khoá, lớp phía vào ngắt hẳn, lớp phía ra đi một mình tới giây 28,7 rồi hợp âm kết.
+`audio.mjs` tổng hợp toàn bộ bằng code, không lời đọc, không mẫu thu sẵn. Hai ngôn ngữ dùng chung một tệp. Chạy lại ra đúng từng byte.
+
+```bash
+node audio.mjs                                              # out/am-thanh.wav, 48 kHz 24 bit, −14 LUFS
+node audio.mjs --mux out/dual-zoom-vi.mp4,out/dual-zoom-en.mp4   # thêm out/<tên>-co-tieng.mp4, hình chép nguyên
+node audio.mjs --stems                                      # tách ba lớp: ra, vào, điểm nhấn
+```
+
+- **Hai nền ngược chiều, cùng tốc độ:** 1 bán âm mỗi bậc độ lớn, phía ra xuống, phía vào lên. Trượt là vùng nốt được nghe, từng nốt đứng yên: trượt cao độ thật thì nghe như còi báo động.
+- **Mỗi lần số 10ⁿ lớn trên hình đổi là một nốt.** Hai phía đổi xen kẽ gần nửa giây một, nên khi phía vào khoá, tai nghe mất đúng một nửa nhịp.
+- **Giây 20,23:** tiếng khoá, phía vào ngắt hẳn kể cả đuôi vang. Đừng nối đuôi cho mượt: chỗ trống đó là nội dung.
+- Hoà âm chỉ đổi khi phía ra tới trạm, treo từ lúc khoá, tới 28,71 mới giải quyết. Dấu "?" ở màn kết có một nốt cao để ngỏ.
+- Nhịp tim theo chu kỳ 0,85 s của cảnh `heart` trong `src/scenes.js`; đổi bên đó thì đổi cả ở đây.
