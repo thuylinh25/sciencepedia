@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber, SITE_TIME_ZONE } from "@/lib/utils";
 import { pick } from "@/lib/i18n-content";
 import { getUserActivityOverview, getUserActivityPage } from "@/server/activity";
 import { Pagination } from "@/components/pagination";
@@ -81,6 +81,7 @@ function formatDateTime(date: Date, locale: string) {
   return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: SITE_TIME_ZONE,
   }).format(date);
 }
 

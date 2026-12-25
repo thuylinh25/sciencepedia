@@ -99,11 +99,19 @@ export function formatMeasure(n: number, locale = "vi"): string {
   }).format(n);
 }
 
+/**
+ * Múi giờ của trang. Máy dựng và Worker chạy UTC: không ghim múi giờ thì bài
+ * đăng từ 0 đến 7 giờ sáng ở Việt Nam hiện lùi một ngày, và "bài hôm nay" đổi
+ * lúc 7 giờ sáng.
+ */
+export const SITE_TIME_ZONE = "Asia/Ho_Chi_Minh";
+
 export function formatDate(date: Date | string, locale = "vi"): string {
   return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: SITE_TIME_ZONE,
   }).format(new Date(date));
 }
 

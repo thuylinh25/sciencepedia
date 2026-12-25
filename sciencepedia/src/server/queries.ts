@@ -21,6 +21,7 @@ import {
 } from "@/lib/article-type";
 import { withoutCategoryDuplicateTags } from "@/lib/taxonomy-cleanup";
 import { FIELD_COVERS } from "@/lib/field-covers";
+import { SITE_TIME_ZONE } from "@/lib/utils";
 
 /** Trường tối thiểu để dựng thẻ bài viết — tránh kéo cả `content`. */
 export const articleCardSelect = {
@@ -1037,16 +1038,10 @@ export const getRelatedArticlesForModel = cache(
   },
 );
 
-/**
- * Múi giờ dùng để cắt ngày. Vercel chạy UTC, nên nếu không ghim múi giờ thì
- * "bài hôm nay" sẽ đổi lúc 7 giờ sáng giờ Việt Nam.
- */
-const DAILY_TIME_ZONE = "Asia/Ho_Chi_Minh";
-
 /** Khoá ngày dạng `YYYY-MM-DD` theo giờ Việt Nam. `en-CA` cho đúng thứ tự đó. */
 export function currentDayKey(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: DAILY_TIME_ZONE,
+    timeZone: SITE_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
