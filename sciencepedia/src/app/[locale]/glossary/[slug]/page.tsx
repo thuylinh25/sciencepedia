@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata, breadcrumbJsonLd, definedTermJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
-import { getGlossaryDetail } from "@/server/glossary";
+import { getGlossaryDetail, getGlossarySlugs } from "@/server/glossary";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumb } from "@/components/breadcrumb";
 
@@ -22,10 +22,15 @@ import { Breadcrumb } from "@/components/breadcrumb";
  */
 export const revalidate = 3600;
 
-// Mảng rỗng vẫn phải khai: thiếu `generateStaticParams` thì route động bị
-// render theo từng request thay vì ISR.
+// Dựng hết lúc build: chỗ duy nhất không có trần CPU (xem open-next.config.ts).
+// CSDL hỏng thì mảng rỗng, trang dựng ở lượt mở đầu như trước.
 export async function generateStaticParams() {
-  return [];
+  try {
+    return (await getGlossarySlugs()).map(({ slug }) => ({ slug }));
+  } catch (error) {
+    console.warn("[build] bỏ qua prerender thuật ngữ:", (error as Error).message);
+    return [];
+  }
 }
 
 export async function generateMetadata({

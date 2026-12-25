@@ -220,3 +220,15 @@ test("HTML tĩnh/công cụ giữ tươi 6 giờ, manifest đệm 1 ngày", () =
   assert.match(manifest.headers.get("cloudflare-cdn-cache-control"), /^public, max-age=86400,/);
   assert.equal(manifest.headers.get("vary"), null);
 });
+
+test("bản quá hạn từ kho R2 được đệm ít nhất 5 phút, bản tươi giữ đúng TTL", () => {
+  const cdn = (state) =>
+    withEdgeCachePolicy(
+      new Request("https://sciencepedia.example/vi/articles/x"),
+      new Response("<html>", {
+        headers: { "cache-control": "s-maxage=1, stale-while-revalidate=2592000", "x-opennext-cache": state },
+      }),
+    ).headers.get("cloudflare-cdn-cache-control");
+  assert.match(cdn("STALE"), /max-age=300,/);
+  assert.match(cdn("HIT"), /max-age=1,/);
+});

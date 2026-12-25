@@ -179,6 +179,39 @@ smoke-check nội dung đạt.
   `public, s-maxage=…` + `HIT`/`PRERENDER` ở lượt sau), và không còn
   `Set-Cookie: NEXT_LOCALE`.
 
+## Kho cache R2 của OpenNext (2026-12-25, 503 vì trần CPU gói Free)
+
+Workers Cache chỉ che lượt mở lặp lại. Lượt đầu ở mỗi vùng vẫn dựng cả trang
+trên Worker, kể cả trang đã dựng sẵn lúc build, vì cấu hình cũ không gắn kho
+cache nào. Đo CPU mỗi lượt (`wrangler tail`, `cpuTime`):
+
+| Tình huống | CPU |
+|---|---|
+| Không có kho (production trước đó) | 196–1.361 ms |
+| Lấy từ kho, isolate ấm | trung vị 12 ms, p90 17 ms |
+| Lấy từ kho, isolate vừa khởi động | trung vị 38 ms, p90 62 ms |
+
+Vẫn nhỉnh hơn 10 ms, nhưng trần của Cloudflare chịu được vượt nhẹ: tải đều 3
+lượt/giây trong 75 giây, 225/225 trả 200. Thứ sinh 503 là **nhiều lượt nặng dồn
+vào nhau**, và khi ấy trang nhẹ cũng bị cắt theo. Từ đó có ba quyết định:
+
+- **Tag hết hạn thì trả bản cũ rồi dựng nền** (`worker/serve-stale.mjs`), không
+  dựng ngay lúc người đọc chờ. Tag `articles` nằm trên 583/663 trang; để mặc
+  định thì sau một lần sửa bài có 10/80 lượt mở trả 503, sửa xong 0/160. Chỉ gắn
+  ở `middleware.override`; gắn cả phía server là nướng lại dữ liệu cũ.
+- **Dựng nền từng trang một** (`MAX_REVALIDATE_CONCURRENCY`,
+  `NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION` = 1). Tăng lên cho nhanh là 503 quay lại.
+- **Dựng hết bài viết và thuật ngữ lúc build**, chỗ duy nhất không có trần CPU.
+
+Đánh đổi: sau khi sửa bài, lượt mở đầu tiên còn thấy bản cũ. Edge vốn đã đệm 30
+phút nên độ trễ người đọc thấy gần như không đổi.
+
+**Vận hành.** `wrangler deploy` tự nhận ra dự án OpenNext, nạp kho rồi mới đẩy
+Worker; nạp hỏng thì không deploy, bản cũ chạy tiếp. Mỗi bản ~230 MB, cron hằng
+ngày giữ 5 bản mới nhất (`worker/prune-builds.mjs`). Migration Durable Object
+`v1` là một chiều: `wrangler rollback` không lùi được về bản trước nó, muốn bỏ
+thì revert commit rồi deploy lại, giữ nguyên mục `migrations`.
+
 ## Workers Cache — đệm HTML ở edge (2026-12-18, Error 1102)
 
 Trang chủ Cloudflare trả Error 1102 (vượt CPU 10ms/request gói Free)
@@ -201,8 +234,7 @@ s-maxage; hết tươi trả bản cũ ngay + làm mới nền, lượt làm m�
 login/search ép `no-store` tầng CDN (các route này vốn đã
 `private, no-store`). `cross_version_cache` tắt mặc định: deploy mới
 cache trống, nội dung mới áp ngay. R2 incremental cache của OpenNext
-chưa bật: repo không có binding R2 (bucket ảnh đi qua S3 credential,
-tên bucket nằm ở secret) nên không khai binding đoán tên.
+bật từ 2026-12-25, xem mục trên.
 
 Quota cần theo dõi: khi bật Workers Cache, **mọi** request kể cả
 asset tĩnh (vốn miễn phí) tính vào trần 100.000 request/ngày gói

@@ -77,7 +77,9 @@ export const revalidate = 3600;
 export async function generateStaticParams() {
   try {
     const slugs = await getPublishedSlugs();
-    return slugs.slice(0, 10).map(({ slug }) => ({ slug }));
+    // Dựng HẾT, không chỉ 10 bài đầu: lúc build là chỗ duy nhất không có trần
+    // CPU. Trang vắng trong kho cache là một lượt dựng trên Worker, dễ 503.
+    return slugs.map(({ slug }) => ({ slug }));
   } catch (error) {
     console.warn(
       "[build] bỏ qua prerender bài viết:",

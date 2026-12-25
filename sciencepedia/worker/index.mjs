@@ -17,6 +17,7 @@ import {
 } from "./cache-headers.mjs";
 import { withEdgeCachePolicy } from "./edge-cache.mjs";
 import { wwwRedirectUrl } from "./host-redirect.mjs";
+import { pruneOldBuilds } from "./prune-builds.mjs";
 import {
   anonymousSessionResponse,
   isAnonymousSessionRequest,
@@ -61,6 +62,15 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
+    // Trước cổng CRON_OWNER: dọn kho cache là việc riêng của Cloudflare,
+    // không liên quan phía nào gửi thư nhắc.
+    if (env?.NEXT_INC_CACHE_R2_BUCKET) {
+      ctx.waitUntil(
+        pruneOldBuilds(env.NEXT_INC_CACHE_R2_BUCKET, env.NEXT_INC_CACHE_R2_PREFIX)
+          .then((result) => console.log("[cache] dọn bản build cũ:", JSON.stringify(result)))
+          .catch((error) => console.error("[cache] dọn bản build cũ lỗi:", error)),
+      );
+    }
     if (!shouldRunScheduledCron(env)) {
       console.log(
         "[cron] bỏ qua phía Cloudflare: CRON_OWNER=" +
@@ -79,5 +89,5 @@ export default {
   },
 };
 
-// Durable Objects của OpenNext (nếu config bật cache/queue sau này).
+// Durable Objects của OpenNext: hàng đợi dựng lại + tag cache (open-next.config.ts).
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "../.open-next/worker.js";

@@ -53,6 +53,10 @@ export const EDGE_FRESH_CAP_SECONDS = 1800;
 // theo từng colo. Trang nội dung DB vẫn trần 1800s ở trên.
 export const EDGE_STATIC_FRESH_CAP_SECONDS = 21600;
 
+// Sàn tươi. Bản quá hạn lấy từ kho R2 mang `s-maxage=1` (OpenNext trả ngay và
+// dựng lại ở nền); đệm đúng một giây thì mỗi giây lại chạy Worker một lượt.
+export const EDGE_FRESH_FLOOR_SECONDS = 300;
+
 const STATIC_HTML_PATH =
   /^\/(?:vi|en)\/(?:tools|micro-world(?:\/.*)?|universe|zoom|milky-way|night-sky|space-map|earth-live|earth-climate|earth-explorer|earth-intelligence|solar-system|human-atlas|periodic-table|reaction-lab|electron-configuration|animal-cell|contact|privacy|terms|register|forgot-password|reset-password)$/;
 
@@ -154,8 +158,12 @@ export function withEdgeCachePolicy(request, response) {
   if (forcedTtl === null && /\b(?:private|no-store)\b/.test(cacheControl))
     return response;
 
-  const ttl = forcedTtl ?? sMaxAgeSeconds(cacheControl);
-  if (ttl === null) return response;
+  const declared = forcedTtl ?? sMaxAgeSeconds(cacheControl);
+  if (declared === null) return response;
+  const ttl =
+    response.headers.get("x-opennext-cache") === "STALE"
+      ? Math.max(declared, EDGE_FRESH_FLOOR_SECONDS)
+      : declared;
 
   const og = isOgImagePath(pathname);
   // Trần 600s chỉ cho HTML (HTML cũ trỏ chunk đã thay sau deploy).
