@@ -18,6 +18,8 @@ FROM base AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
+# postinstall gọi script này để chép runtime CesiumJS sang public/
+COPY scripts/copy-cesium.mjs ./scripts/copy-cesium.mjs
 # node:22-alpine đi kèm npm 10, nhưng package-lock.json ở repo do npm 12 sinh ra.
 # npm 10 đọc lockfile đó sẽ báo "Missing: @swc/helpers from lock file" và dừng.
 # Ghim đúng phiên bản npm đã tạo lockfile để `npm ci` cho ra cây phụ thuộc

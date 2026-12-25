@@ -210,6 +210,21 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // CesiumJS: đường dẫn mang số phiên bản nên đệm vĩnh viễn được.
+      // Dữ liệu đóng gói thì tên tệp cố định, chỉ đệm một ngày.
+      {
+        source: "/cesium/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/data/earth-explorer/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       /*
        * Cache edge cho route công khai nặng CPU, nội dung chậm đổi.
        * Đo production 21/12/2026: sitemap.xml (254KB, 5 truy vấn) và

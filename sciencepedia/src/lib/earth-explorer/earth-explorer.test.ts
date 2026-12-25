@@ -1,0 +1,257 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+
+import { CESIUM_VERSION } from "./cesium-loader";
+import { findCountry, parseQuakes, parseVolcanoes, type CountryShape } from "./datasets";
+import { GIBS_MATRIX, gibsGrid, gibsUrl, parseLatestDate } from "./gibs";
+import { JOURNEYS } from "./journeys";
+import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
+import { foldText, PLACES } from "./places";
+import {
+  clampDate,
+  DEFAULT_SCENES,
+  filterQuakes,
+  filterVolcanoes,
+  inRegion,
+  MODE_LAYERS,
+  MODES,
+  plateMotion,
+  shiftDate,
+} from "./scene";
+import { decodeTerrarium, mercatorPixel } from "./terrain";
+import { volcanoType } from "./volcano-names";
+
+const ROOT = process.cwd();
+const read = (file: string): unknown => JSON.parse(readFileSync(path.join(ROOT, file), "utf8"));
+const data = (name: string) => read(`public/data/earth-explorer/${name}.json`);
+
+const { countries } = data("countries") as { countries: CountryShape[] };
+const quakes = parseQuakes(data("quakes"));
+const volcanoes = parseVolcanoes(data("volcanoes"));
+
+test("phiên bản Cesium khớp package.json", () => {
+  const { dependencies } = read("package.json") as { dependencies: Record<string, string> };
+  assert.equal(dependencies.cesium, CESIUM_VERSION);
+});
+
+test("không nơi nào import giá trị từ cesium — engine 6 MB sẽ lọt vào bundle", () => {
+  for (const file of ["cesium-loader.ts", "gibs.ts", "terrain.ts"]) {
+    const source = readFileSync(path.join(ROOT, "src/lib/earth-explorer", file), "utf8");
+    assert.doesNotMatch(source, /import (?!type)[^;]*from "cesium"/, file);
+  }
+  const engine = readFileSync(path.join(ROOT, "src/components/earth-explorer/earth-engine.ts"), "utf8");
+  assert.doesNotMatch(engine, /import (?!type)[^;]*from "cesium"/);
+});
+
+test("lưới GIBS: 288° ở cấp 0, số ô đúng bản kê của NASA", () => {
+  assert.deepEqual(gibsGrid(0), { size: 288, x: 2, y: 1 });
+  assert.deepEqual(gibsGrid(3), { size: 36, x: 10, y: 5 });
+  assert.deepEqual(gibsGrid(8), { size: 1.125, x: 320, y: 160 });
+  assert.match(gibsUrl("A", "500m", "png", "2020-01-01"), /\/A\/default\/2020-01-01\/500m\/\{z\}\/\{y\}\/\{x\}\.png$/);
+});
+
+test("ngày mới nhất lấy từ GIBS, dữ liệu lạ thì trả null chứ không đoán", () => {
+  const xml = (domain: string) => `<x><Domain>${domain}</Domain></x>`;
+  assert.equal(parseLatestDate(xml("2002-06-01/2024-01-02/P1D,2024-02-01/2024-03-05/P1D")), "2024-03-05");
+  assert.equal(parseLatestDate(xml("2024-02-01")), "2024-02-01");
+  assert.equal(parseLatestDate(xml("")), null);
+  assert.equal(parseLatestDate("<html>"), null);
+});
+
+test("giải mã terrarium và phép chiếu Mercator", () => {
+  assert.equal(decodeTerrarium(128, 0, 0), 0);
+  assert.equal(decodeTerrarium(162, 144, 0), 8848);
+  assert.equal(decodeTerrarium(85, 73, 0), -10935);
+  assert.deepEqual(mercatorPixel(0, 0, 0).map(Math.round), [128, 128]);
+  assert.ok(mercatorPixel(0, 90, 0)[1] >= 0);
+});
+
+test("mỗi lớp dữ liệu có đủ nhãn, giới hạn, nguồn và giấy phép ở hai ngôn ngữ", () => {
+  for (const id of Object.keys(LAYERS) as LayerId[]) {
+    const layer = getLayer(id);
+    for (const text of [layer.name, layer.summary, layer.resolution, layer.limits, layer.source.licence]) {
+      assert.ok(text.vi.trim() && text.en.trim(), id);
+    }
+    assert.match(layer.source.url, /^https:/, id);
+    if (layer.gibs) assert.ok(layer.gibs.matrix in GIBS_MATRIX, id);
+  }
+  for (const source of BASE_SOURCES) assert.ok(source.licence.vi && source.licence.en, source.name);
+});
+
+test("mỗi chế độ có cảnh mặc định và lớp hợp lệ", () => {
+  for (const mode of MODES) {
+    const { layer } = DEFAULT_SCENES[mode];
+    if (layer) assert.ok(MODE_LAYERS[mode]?.includes(layer), mode);
+  }
+});
+
+test("thang dị thường: âm xanh, dương đỏ, bão hoà ở hai đầu", () => {
+  const [r1, , b1] = anomalyColor(-3);
+  const [r2, , b2] = anomalyColor(3);
+  assert.ok(b1 > r1 && r2 > b2);
+  assert.deepEqual(anomalyColor(99), anomalyColor(4));
+});
+
+test("địa điểm: mã duy nhất, toạ độ hợp lệ, có nguồn", () => {
+  assert.equal(new Set(PLACES.map((p) => p.id)).size, PLACES.length);
+  for (const p of PLACES) {
+    assert.ok(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, p.id);
+    assert.ok(p.name.vi && p.name.en, p.id);
+    assert.match(p.source.url, /^https:/, p.id);
+  }
+  assert.equal(foldText("Đỉnh Phan Xi Păng"), "dinh phan xi pang");
+});
+
+test("Hoàng Sa và Trường Sa thuộc Việt Nam trong dữ liệu ranh giới", () => {
+  const owners = (west: number, east: number, south: number, north: number) => {
+    const found: string[] = [];
+    for (const country of countries) {
+      for (const [lon, lat] of country.r) {
+        if (lon > west && lon < east && lat > south && lat < north) found.push(country.id);
+      }
+    }
+    return found;
+  };
+  const paracels = owners(111, 113, 15.5, 17.3);
+  const spratlys = owners(111.5, 116, 7.5, 11.8);
+  assert.ok(paracels.length >= 4 && spratlys.length >= 8, `${paracels.length}/${spratlys.length}`);
+  assert.deepEqual([...new Set([...paracels, ...spratlys])], ["VNM"]);
+  assert.equal(findCountry(countries, 105.85, 21.03)?.id, "VNM");
+  assert.equal(findCountry(countries, -30, 0), null);
+});
+
+test("lọc động đất theo độ lớn, năm và vùng", () => {
+  const filter = { source: "history", window: "week", minMag: 9, from: 2000, to: 2025 } as const;
+  const big = filterQuakes(quakes, filter, "world");
+  assert.ok(big.length > 0 && big.every((q) => q.mag >= 9 && q.time >= Date.UTC(2000, 0, 1)));
+  const japan = filterQuakes(quakes, filter, "japan");
+  assert.ok(japan.some((q) => new Date(q.time).getUTCFullYear() === 2011));
+  assert.ok(japan.every((q) => inRegion("japan", q.lon, q.lat)));
+});
+
+test("lọc núi lửa: tập hẹp dần theo mốc phun", () => {
+  const count = (f: "all" | "since1900" | "since1964") => filterVolcanoes(volcanoes, f, "world").length;
+  assert.equal(count("all"), volcanoes.length);
+  assert.ok(count("all") > count("since1900") && count("since1900") > count("since1964"));
+  assert.ok(count("since1964") > 100);
+});
+
+test("mọi kiểu núi lửa trong danh mục NOAA có tên tiếng Việt", () => {
+  const missing = [...new Set(volcanoes.map((v) => v.type))].filter((type) => !volcanoType(type, "vi"));
+  assert.deepEqual(missing, []);
+});
+
+test("chiều chuyển động của mảng theo mã PB2002", () => {
+  assert.equal(plateMotion("SUB"), "together");
+  assert.equal(plateMotion("OSR"), "apart");
+  assert.equal(plateMotion("OTF"), "slide");
+});
+
+test("phép tính ngày không trôi múi giờ", () => {
+  assert.equal(shiftDate("2024-03-01", "day", -1), "2024-02-29");
+  assert.equal(clampDate("2030-01-01", "2000-01-01", "2024-05-05"), "2024-05-05");
+});
+
+/* ------------------------------------------------- hành trình: lời khớp số */
+
+const step = (journey: string, index: number) => {
+  const found = JOURNEYS.find((j) => j.id === journey)?.steps[index];
+  assert.ok(found, `${journey}/${index}`);
+  return found;
+};
+
+test("hành trình: đủ lời hai ngôn ngữ, nguồn, địa điểm và đáp án hợp lệ", () => {
+  const ids = new Set(PLACES.map((p) => p.id));
+  assert.equal(JOURNEYS.length, 3);
+  for (const journey of JOURNEYS) {
+    assert.ok(journey.steps.some((s) => s.check), journey.id);
+    for (const s of journey.steps) {
+      assert.ok(s.title.vi && s.title.en && s.body.vi && s.body.en, journey.id);
+      assert.ok(s.sources.length > 0, s.title.en);
+      for (const id of s.scene.places ?? []) assert.ok(ids.has(id), id);
+      if (s.scene.layer) assert.ok(getLayer(s.scene.layer), s.title.en);
+      if (s.check) assert.ok(s.check.options[s.check.answer], s.title.en);
+    }
+  }
+});
+
+/** Tỉ lệ điểm cách một đới hút chìm (PB2002, mã SUB) dưới 400 km. */
+function nearSubduction(points: { lon: number; lat: number }[]): number {
+  const { lines } = data("plates") as { lines: { c: string; p: number[] }[] };
+  const vec = (lon: number, lat: number) => {
+    const [a, b] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180];
+    return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)];
+  };
+  const trench: number[][] = [];
+  for (const { c, p } of lines) {
+    if (c !== "SUB") continue;
+    for (let i = 2; i < p.length; i += 2) {
+      const dx = ((p[i] - p[i - 2] + 540) % 360) - 180;
+      const dy = p[i + 1] - p[i - 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.25));
+      for (let k = 0; k <= n; k++) trench.push(vec(p[i - 2] + (dx * k) / n, p[i - 1] + (dy * k) / n));
+    }
+  }
+  const limit = Math.cos(400 / 6371);
+  const near = points.filter(({ lon, lat }) => {
+    const [x, y, z] = vec(lon, lat);
+    return trench.some((t) => t[0] * x + t[1] * y + t[2] * z >= limit);
+  });
+  return near.length / points.length;
+}
+
+test("Vành đai lửa: 521 trận, 78%, 1.612 núi lửa, 67% tính lại từ dữ liệu gốc", () => {
+  const strong = quakes.filter((q) => q.mag >= 7.5);
+  assert.equal(strong.length, 521);
+  assert.equal(Math.round(nearSubduction(strong) * 100), 78);
+  assert.equal(volcanoes.length, 1612);
+  assert.equal(Math.round(nearSubduction(volcanoes) * 100), 67);
+  const text = JSON.stringify(JOURNEYS.find((j) => j.id === "ringOfFire"));
+  for (const quote of ["521", "78%", "1.612", "1,612", "67%"]) assert.ok(text.includes(quote), quote);
+});
+
+test("Khí hậu: +1,02 toàn cầu và +2,59 Bắc Cực tính lại từ GISTEMP đóng gói", async () => {
+  const { default: sharp } = await import("sharp");
+  const meta = data("gistemp-meta") as {
+    first: number; cols: number; gridWidth: number; gridHeight: number; step: number; zero: number; missing: number;
+  };
+  const { data: px, info } = await sharp(path.join(ROOT, "public/data/earth-explorer/gistemp-annual.png"))
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const mean = (minLat: number) => {
+    let total = 0;
+    for (let year = 2016; year <= 2025; year++) {
+      const n = year - meta.first;
+      const x0 = (n % meta.cols) * meta.gridWidth;
+      const y0 = Math.floor(n / meta.cols) * meta.gridHeight;
+      let sum = 0;
+      let weight = 0;
+      for (let row = 0; row < meta.gridHeight; row++) {
+        const lat = 90 - ((row + 0.5) * 180) / meta.gridHeight;
+        if (lat < minLat) continue;
+        const w = Math.cos((lat * Math.PI) / 180);
+        for (let column = 0; column < meta.gridWidth; column++) {
+          const code = px[((y0 + row) * info.width + x0 + column) * info.channels];
+          if (code === meta.missing) continue;
+          sum += (code - meta.zero) * meta.step * w;
+          weight += w;
+        }
+      }
+      total += sum / weight;
+    }
+    return total / 10;
+  };
+  assert.ok(Math.abs(mean(-90) - 1.02) < 0.02, String(mean(-90)));
+  assert.ok(Math.abs(mean(64) - 2.59) < 0.05, String(mean(64)));
+  assert.ok(step("climate", 3).body.vi.includes("1,02 °C"));
+  assert.ok(step("climate", 4).body.vi.includes("2,59 °C"));
+});
+
+test("ảnh thẻ và dữ liệu đóng gói có mặt", () => {
+  assert.ok(existsSync(path.join(ROOT, "public/explore/earth-explorer-v1.jpg")));
+  for (const file of ["plates.json", "volcanoes.json", "quakes.json", "countries.json", "stars.json", "gistemp-annual.png"]) {
+    assert.ok(existsSync(path.join(ROOT, "public/data/earth-explorer", file)), file);
+  }
+});

@@ -1573,3 +1573,69 @@ html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
   from { opacity: 0.55; }
   to { opacity: 1; }
 }
+
+/* ------------------------------------------------------------------
+ * Trái Đất 3D (/earth-explorer): dấu mốc HTML do earth-engine đặt chỗ.
+ * Gốc toạ độ của nút là đúng điểm trên mặt cầu (transform của engine);
+ * nhãn nằm bên phải chấm. Nút không có nền: ảnh vệ tinh phải thấy được.
+ * ------------------------------------------------------------------ */
+.earth-marker {
+  position: absolute;
+  top: -0.75rem;
+  left: -0.625rem;
+  display: flex;
+  height: 1.5rem;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.35rem;
+  pointer-events: auto;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.earth-marker[hidden] {
+  display: none;
+}
+/* Vùng chạm cao 44px mà không đổi chỗ chấm và nhãn. */
+.earth-marker::after {
+  content: "";
+  position: absolute;
+  inset: -0.625rem 0;
+}
+@media (pointer: fine) {
+  .earth-marker::after {
+    inset: 0;
+  }
+}
+.earth-marker-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--tone, #fff);
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.55);
+}
+.earth-marker-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 0.95),
+    0 1px 6px rgb(0 0 0 / 0.85);
+}
+.earth-marker:hover .earth-marker-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.earth-marker:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  border-radius: 0.375rem;
+}
+.earth-marker[data-selected="true"] .earth-marker-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px rgb(0 0 0 / 0.6);
+}

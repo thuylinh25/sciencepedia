@@ -38,6 +38,7 @@
     "microWorld": "The Micro World in 3D",
     "periodicTable": "Interactive Periodic Table",
     "earthClimate": "Earth Climate",
+    "earthExplorer": "Earth Explorer 3D",
     "earthIntelligence": "Earth Intelligence",
     "reactionLab": "Chemical Reaction Lab",
     "electronConfig": "Electron Configuration",
@@ -1311,6 +1312,13 @@
         "metaB": "Aufbau · Hund · Pauli",
         "cta": "Explore"
       },
+      "earthExplorer": {
+        "title": "Earth Explorer 3D",
+        "body": "A globe with real terrain and sea floor: fly up Everest, see this week’s earthquakes, move through 146 years of temperature.",
+        "metaA": "6 modes · 3 journeys",
+        "metaB": "NASA · NOAA · USGS data",
+        "cta": "Explore"
+      },
       "climate": {
         "title": "Earth’s Climate",
         "body": "A climate time machine, 1880 to 2100 — watch the Earth warm, ice shrink and seas rise through real data from NASA & NOAA.",
@@ -1613,6 +1621,236 @@
     "regionShortCentralHighlandsDaLat": "Central Highlands",
     "regionShortCatTienForest": "Protected forest",
     "methodologyHeading": "How should this map be read?"
+  },
+  "earthExplorer": {
+    "title": "Earth Explorer 3D",
+    "metaDescription": "An interactive 3D globe with real terrain and sea floor, the latest USGS earthquakes, ocean temperatures, NASA satellite images and three guided journeys.",
+    "modes": {
+      "label": "View mode",
+      "explore": {
+        "name": "Explore",
+        "intro": "Pick a marker or a country. Zoom into the mountains to see real terrain."
+      },
+      "dynamic": {
+        "name": "Dynamic Earth",
+        "intro": "Earthquakes, volcanoes and the tectonic plates on the move."
+      },
+      "climate": {
+        "name": "Climate",
+        "intro": "Temperature, rain, and places that are unusually warm or cold."
+      },
+      "ocean": {
+        "name": "Oceans",
+        "intro": "Drain the water to see the sea floor, or view the surface currents."
+      },
+      "satellite": {
+        "name": "Satellite",
+        "intro": "Earth seen from orbit, day by day and across the years."
+      },
+      "time": {
+        "name": "Through time",
+        "intro": "Move through the years. Only periods with real data are offered."
+      }
+    },
+    "controls": {
+      "label": "Modes and data layers",
+      "places": "Places",
+      "borders": "Country borders",
+      "dayNight": "Day and night right now",
+      "layers": "Data layers",
+      "seafloor": "Sea floor and depth",
+      "compare": "Before and after",
+      "exaggeration": "Vertical exaggeration",
+      "exaggerationNote": "Oceans are very shallow for their width. At ×1 the shape is true but looks almost flat.",
+      "quakes": "Earthquakes",
+      "hidden": "Hidden",
+      "recent": "Recent",
+      "historic": "Historic",
+      "volcanoes": "Volcanoes",
+      "volcanoFilter": {
+        "since1964": "Erupted since 1964",
+        "since1900": "Erupted since 1900",
+        "all": "All"
+      },
+      "shownVolcanoes": "Showing {count} volcanoes.",
+      "plates": "Tectonic plate boundaries",
+      "region": "Region",
+      "window": {
+        "day": "24 hours",
+        "week": "7 days",
+        "month": "30 days"
+      },
+      "fromYear": "From",
+      "toYear": "To",
+      "minMagnitude": "Magnitude from",
+      "shownQuakes": "Showing {count} earthquakes.",
+      "feedFloor": "This USGS feed only includes magnitude {mag} and above.",
+      "feedAll": "Includes everything USGS recorded, even tiny events in densely monitored areas.",
+      "historyFloor": "The catalogue covers magnitude 6 and above, 1900–2025."
+    },
+    "legend": {
+      "quakeDepth": "Colour: earthquake depth",
+      "quakeSize": "Dot size: magnitude",
+      "volcano": "Volcano",
+      "plates": "Plate boundaries"
+    },
+    "kinds": {
+      "observed": {
+        "name": "Observed",
+        "hint": "measured directly by satellites or stations."
+      },
+      "historical": {
+        "name": "Historical data",
+        "hint": "measurements from a past period, not the present."
+      },
+      "analysis": {
+        "name": "Analysis",
+        "hint": "several observations blended, with gaps interpolated."
+      },
+      "model": {
+        "name": "Model",
+        "hint": "computed by a model constrained by observations."
+      },
+      "illustration": {
+        "name": "Illustration",
+        "hint": "drawn to aid understanding, not a measurement."
+      }
+    },
+    "layer": {
+      "resolution": "Resolution",
+      "limits": "Keep in mind:"
+    },
+    "seafloor": {
+      "title": "The ocean floor",
+      "body": "The water has been drained away. Colour shows depth, from pale continental shelves to deep purple trenches.",
+      "exaggerated": "Heights are exaggerated {factor} times relative to width. Depths written in the panels are true values.",
+      "limits": "Most of the deep sea floor has never been surveyed by ship; depths there are inferred from satellite gravity, with detail of only a few kilometres.",
+      "badge": "height ×{factor}"
+    },
+    "events": {
+      "title": "Earth's moving crust",
+      "live": "USGS data, updated {time}. This page checks again every 5 minutes.",
+      "waiting": "Getting the latest data from USGS…",
+      "history": "The USGS historical catalogue, not live data. Before about 1960 the network was sparse, so many events are missing, especially below magnitude 7.",
+      "volcanoes": "Volcanoes active in the Holocene, roughly the past 10,000 years. Being on the map does not mean one is erupting."
+    },
+    "selection": {
+      "point": "Selected point",
+      "coords": "Coordinates",
+      "elevationHere": "Elevation",
+      "depthHere": "Depth",
+      "gridNote": "Read from the terrain grid and rounded to 10 m. Sharp peaks usually read lower than they are.",
+      "fly": "Fly there",
+      "continent": "Continent",
+      "population": "Population {year}",
+      "millions": "{value} million",
+      "borderNote": "Borders from Natural Earth, Viet Nam point of view. Population is an estimate for the year shown.",
+      "quakeTitle": "Magnitude {mag} earthquake",
+      "time": "Time",
+      "utc": "{date} (UTC)",
+      "depth": "Depth",
+      "unknown": "Unknown",
+      "preliminary": "Preliminary data; USGS may revise it as more stations report.",
+      "usgsEvent": "USGS event page",
+      "country": "Country",
+      "type": "Volcano type",
+      "elevation": "Summit elevation",
+      "lastEruption": "Last known eruption",
+      "volcanoNote": "From NOAA's database. This page does not track current eruption status.",
+      "anomaly": "Versus 1951–1980, in {year}",
+      "noData": "No data",
+      "eruptions": {
+        "D1": "1964 or later",
+        "D2": "1900–1963",
+        "D3": "1800–1899",
+        "D4": "1700–1799",
+        "D5": "1500–1699",
+        "D6": "AD 1–1499",
+        "D7": "Before the Common Era"
+      }
+    },
+    "timeline": {
+      "play": "Play through the years",
+      "pause": "Pause",
+      "year": "Year",
+      "date": "Image date",
+      "earlier": "Earlier",
+      "later": "Later",
+      "latest": "Latest",
+      "asking": "Asking NASA for the latest date…",
+      "dateError": "Could not get this layer's latest date from NASA.",
+      "retry": "Try again"
+    },
+    "compare": {
+      "handle": "Before and after divider"
+    },
+    "search": {
+      "label": "Search for a place or country",
+      "placeholder": "Mountains, seas, countries…",
+      "clear": "Clear search",
+      "empty": "No match. Try another name, or the name of a country.",
+      "country": "Country or territory"
+    },
+    "journey": {
+      "title": "Guided journeys",
+      "intro": "The camera leads the way, but you can turn and zoom at any time.",
+      "steps": "{count} stops",
+      "progress": "Stop {step} of {total}",
+      "exit": "Leave journey",
+      "more": "Go deeper",
+      "sources": "Sources:",
+      "previous": "Previous stop",
+      "replay": "Reset view",
+      "next": "Next",
+      "finish": "Finish",
+      "check": "Question",
+      "tryAgain": "Not quite. Look at the globe again and have another try."
+    },
+    "sheets": {
+      "controls": "Layers",
+      "info": "Legend",
+      "journeys": "Journeys"
+    },
+    "info": {
+      "label": "Information",
+      "expand": "Show details",
+      "collapse": "Collapse"
+    },
+    "camera": {
+      "label": "View controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "spin": "Auto-rotate"
+    },
+    "related": {
+      "title": "See also",
+      "climate": "Earth Climate: from 1880 to 2100",
+      "live": "Earth from the L1 point"
+    },
+    "globe": {
+      "label": "3D globe. Use the arrow keys to turn, plus and minus to zoom.",
+      "loading": "Building the globe…",
+      "tiles": "Loading imagery",
+      "unsupported": "This browser does not support WebGL2, so the globe cannot be drawn. You can read the introduction below or open the page in another browser.",
+      "error": "The globe could not be built",
+      "errorHint": "This may be the network, or the device may be short of graphics memory. Close other 3D tabs and try again.",
+      "retry": "Try again",
+      "dataError": "One data source did not load."
+    },
+    "sources": {
+      "button": "Data sources",
+      "title": "Data sources and licences",
+      "intro": "Every layer on the globe comes from an open source. Each one states whether it is a measurement, an analysis or a model.",
+      "line": "Sources: {names}",
+      "engine": "The globe is built with CesiumJS {version} (Apache 2.0 licence) and does not use the Cesium ion service.",
+      "terrain": "Terrain credits, as each source requires:"
+    },
+    "about": {
+      "title": "How to read this globe",
+      "body1": "The globe combines NASA satellite imagery with real elevation grids for land and sea floor. Up close, the base image switches to a Landsat mosaic taken from late 1999 to 2000, so cities and coastlines may have changed since.",
+      "body2": "No layer is live video. Daily satellite images and sea temperatures lag by one to several days; only recent earthquakes come straight from USGS and refresh every few minutes. Every layer states its date.",
+      "body3": "Colours only mean something alongside their legend: units, baselines and limits for each layer are in the right-hand panel, and sources and licences are behind the data sources button."
+    }
   },
   "earthLive": {
     "title": "Earth from the L1 point",

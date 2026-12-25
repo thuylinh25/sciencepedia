@@ -54,7 +54,7 @@ export const EDGE_FRESH_CAP_SECONDS = 1800;
 export const EDGE_STATIC_FRESH_CAP_SECONDS = 21600;
 
 const STATIC_HTML_PATH =
-  /^\/(?:vi|en)\/(?:tools|micro-world(?:\/.*)?|universe|zoom|milky-way|night-sky|space-map|earth-live|earth-climate|earth-intelligence|solar-system|human-atlas|periodic-table|reaction-lab|electron-configuration|animal-cell|contact|privacy|terms|register|forgot-password|reset-password)$/;
+  /^\/(?:vi|en)\/(?:tools|micro-world(?:\/.*)?|universe|zoom|milky-way|night-sky|space-map|earth-live|earth-climate|earth-explorer|earth-intelligence|solar-system|human-atlas|periodic-table|reaction-lab|electron-configuration|animal-cell|contact|privacy|terms|register|forgot-password|reset-password)$/;
 
 export function isStaticHtmlPath(pathname) {
   return STATIC_HTML_PATH.test(pathname);

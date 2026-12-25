@@ -54,6 +54,7 @@ export type ClientNamespace =
   | "sky"
   | "explore"
   | "earthClimate"
+  | "earthExplorer"
   | "earthIntelligence"
   | "earthLive"
   | "periodicTable"

@@ -9,5 +9,13 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+# CesiumJS: đường dẫn mang số phiên bản (src/lib/earth-explorer/cesium-loader.ts)
+/cesium/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Dữ liệu đóng gói của /earth-explorer: tên tệp không mang dấu vân nội dung
+/data/earth-explorer/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /audio/synapse/*
   Cache-Control: public, max-age=31536000, immutable

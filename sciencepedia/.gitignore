@@ -53,3 +53,6 @@ __pycache__/
 .wrangler
 .dev.vars*
 !.dev.vars.example
+
+# Runtime CesiumJS — chép từ node_modules bởi scripts/copy-cesium.mjs (postinstall)
+/public/cesium
