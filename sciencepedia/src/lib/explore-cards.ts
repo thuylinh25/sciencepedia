@@ -407,8 +407,8 @@ export const CARDS: ExploreCard[] = [
     accent: "#60a5fa",
   },
   {
-    /* Quả địa cầu CesiumJS (2026-12-25). Đứng cuối nhóm để giữ thứ tự hai
-       thẻ Linh đã duyệt; ba thẻ chia đều 4+4+4 như mục hoá học. */
+    /* Quả địa cầu CesiumJS (2026-12-25). Đứng giữa nhóm (chủ sản phẩm chốt
+       cùng ngày, xem WORLD_ORDER); ba thẻ chia đều 4+4+4 như mục hoá học. */
     id: "earthExplorer",
     world: "earth",
     span: 4,
@@ -457,7 +457,7 @@ export const CARDS: ExploreCard[] = [
    Trái Đất 4+4+4; cơ thể 7+5; hóa học 4+4+4. */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
   cosmos: ["solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom"],
-  earth: ["earthLive", "climate", "earthExplorer"],
+  earth: ["earthLive", "earthExplorer", "climate"],
   body: ["humanAtlas", "microWorld"],
   chemistry: ["periodicTable", "reactionLab", "electronConfig"],
 };

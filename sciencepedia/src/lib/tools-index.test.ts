@@ -53,7 +53,7 @@ const APPROVED_GROUPS: [string, string[]][] = [
       "/zoom",
     ],
   ],
-  ["earth", ["/earth-live", "/earth-climate", "/earth-explorer"]],
+  ["earth", ["/earth-live", "/earth-explorer", "/earth-climate"]],
   ["life", ["/human-atlas", "/micro-world"]],
   ["chemistry", ["/periodic-table", "/reaction-lab", "/electron-configuration"]],
 ];

@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
+import { EPIC_LIST_URL, EPIC_ORIGIN } from "@/lib/epic";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 
@@ -35,6 +36,8 @@ type EpicImage = {
 type Frame = {
   identifier: string;
   url: string;
+  /** Bản 7 KB cùng khuôn hình, lót trong lúc bản nét đang tải. */
+  thumb: string;
   caption: string;
   /** Thời điểm chụp, đã parse */
   takenAt: Date;
@@ -113,7 +116,7 @@ const CACHE_KEY = "sciencepedia:epic-natural:v1";
  * đường dự phòng; có khoá thật thì đặt \`NEXT_PUBLIC_NASA_API_KEY\`.
  */
 const ENDPOINTS = [
-  "https://epic.gsfc.nasa.gov/api/natural",
+  EPIC_LIST_URL,
   `https://api.nasa.gov/EPIC/api/natural/images?api_key=${
     process.env.NEXT_PUBLIC_NASA_API_KEY ?? "DEMO_KEY"
   }`,
@@ -133,11 +136,11 @@ const ENDPOINTS = [
  */
 function buildImageUrl(
   image: EpicImage,
-  variant: "jpg" | "png" = "jpg",
+  variant: "jpg" | "thumbs" = "jpg",
 ): string {
   const [datePart] = image.date.split(" ");
   const [year, month, day] = datePart.split("-");
-  return `https://epic.gsfc.nasa.gov/archive/natural/${year}/${month}/${day}/${variant}/${image.image}.${variant}`;
+  return `${EPIC_ORIGIN}/archive/natural/${year}/${month}/${day}/${variant}/${image.image}.jpg`;
 }
 
 /** "YYYY-MM-DD HH:MM:SS" của NASA là giờ UTC; chuỗi trần thì JS đoán sai múi. */
@@ -295,6 +298,7 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
         const built: Frame[] = day.map((item) => ({
           identifier: item.identifier,
           url: buildImageUrl(item),
+          thumb: buildImageUrl(item, "thumbs"),
           caption: item.caption,
           takenAt: parseEpicDate(item.date),
         }));
@@ -310,12 +314,19 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
          * trắng giữa vòng quay — thứ thay đổi chỉ là khung đầu và bảng
          * thông số không còn phải chờ cả loạt.
          */
-        await preload(built[0].url);
-        if (cancelled) return;
-
+        /*
+         * Từ 2026-12-25 số liệu và ảnh nhỏ (thumbs, 7 KB) hiện ngay khi có
+         * danh sách, không đợi bản nét của khung đầu: máy chủ NASA mất gần
+         * hai giây cho bản nét, và quãng đó là một khung tròn trống.
+         */
+        loadedRef.current = new Set();
+        setLoaded(loadedRef.current);
         setFrames(built);
         setIndex(0);
         setStatus("ready");
+
+        await preload(built[0].url);
+        if (cancelled) return;
         loadedRef.current = new Set([0]);
         setLoaded(loadedRef.current);
 
@@ -443,6 +454,17 @@ export function EpicEarth({ locale = "vi" }: { locale?: string }) {
                 mờ độ mờ, vị trí/kích thước không đổi. Quầng sáng phía sau
                 vẫn thở được vì nó không mang đĩa theo. */}
             <div className="relative size-full overflow-hidden rounded-full shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
+              {status === "ready" && !allLoaded && frames[0] && index === 0 && (
+                <Image
+                  key={frames[0].thumb}
+                  src={frames[0].thumb}
+                  alt=""
+                  fill
+                  unoptimized
+                  priority
+                  className="scale-[1.36] object-cover blur-[3px]"
+                />
+              )}
               {status === "ready" &&
                 frames.map((frame, i) =>
                   !loaded.has(i) ? null : (

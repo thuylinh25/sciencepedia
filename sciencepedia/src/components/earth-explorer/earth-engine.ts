@@ -99,6 +99,8 @@ export class EarthEngine {
   private markers: { spec: EngineMarker; node: HTMLButtonElement; width: number }[] = [];
   private cleanups: (() => void)[] = [];
   private spinning = false;
+  private markerView: InstanceType<CesiumApi["Matrix4"]> | undefined;
+  private markerSettle = 0;
   private lastTick = 0;
   private visible = true;
   private exaggeration = 1;
@@ -568,9 +570,19 @@ export class EarthEngine {
 
   /** Một lượt tránh đè cho mọi nhãn: hạng cao đặt trước, nhãn chen thì ẩn. */
   private placeMarkers() {
-    if (this.markers.length === 0) return;
+    if (this.markers.length === 0 || this.widget.isDestroyed()) return;
     const { C } = this;
     const { scene, camera } = this.widget;
+    // Đang chuyển động: toạ độ lẻ, lớp nhãn trượt mượt. Đứng yên: khớp điểm
+    // ảnh thật cho chữ nét, nhờ một lượt đặt lại sau khung hình cuối.
+    const moving = !C.Matrix4.equals(camera.viewMatrix, this.markerView);
+    if (moving) {
+      this.markerView = C.Matrix4.clone(camera.viewMatrix, this.markerView);
+      window.clearTimeout(this.markerSettle);
+      this.markerSettle = window.setTimeout(() => this.placeMarkers(), 180);
+    }
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (value: number) => (moving ? value : Math.round(value * dpr) / dpr);
     const occluder = new C.EllipsoidalOccluder(C.Ellipsoid.WGS84, camera.positionWC);
     const width = scene.canvas.clientWidth;
     const height = scene.canvas.clientHeight;
@@ -588,7 +600,7 @@ export class EarthEngine {
         show = !boxes.some((b) => b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1]);
         if (show) {
           boxes.push(box);
-          node.style.transform = `translate(${point.x.toFixed(1)}px, ${point.y.toFixed(1)}px)`;
+          node.style.transform = `translate(${snap(point.x)}px, ${snap(point.y)}px)`;
         }
       }
       if (node.hidden === show) node.hidden = !show;
@@ -790,6 +802,7 @@ export class EarthEngine {
 
   destroy() {
     for (const run of this.cleanups.splice(0)) run();
+    window.clearTimeout(this.markerSettle);
     this.elevation.close();
     this.markerRoot.remove();
     if (!this.widget.isDestroyed()) {

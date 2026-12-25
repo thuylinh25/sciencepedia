@@ -1592,6 +1592,9 @@ html.atlas-embed #atlas-viewer > div > header[data-atlas-avoid="top"] {
   color: #fff;
   cursor: pointer;
   white-space: nowrap;
+  /* Bắt buộc: không có lớp riêng thì chữ bị vẽ lại và nhảy theo điểm ảnh
+     nguyên ở mỗi khung hình — nhãn rung khi quả cầu quay chậm. */
+  will-change: transform;
 }
 .earth-marker[hidden] {
   display: none;
