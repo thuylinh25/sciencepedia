@@ -3,6 +3,8 @@
 > Ảnh chụp trạng thái công việc tại **2026-10-09**, cập nhật **2026-10-27** để session mới
 > (tài khoản khác) làm tiếp mà không cần đọc hội thoại cũ. Quy tắc lâu dài nằm ở
 > `CLAUDE.md` — đọc file đó trước.
+> Cập nhật **2026-12-25**: thêm mục video "Thu phóng hai chiều" (đầu mục 2); các mục khác
+> chưa đối chiếu lại.
 > File này là trạng thái tạm: cập nhật hoặc xoá mục khi việc xong.
 > Không có secret trong file này; giá trị thật nằm ở `.env` (không commit) và Vercel.
 >
@@ -38,6 +40,56 @@ khỏi repo ngay sau đó cùng ngày theo quyết định "dọn luôn" của L
 pipeline spine), gồm cả tích hợp chỉ mục đốt sống ↔ bài trong trang Human Atlas.
 
 ## 2. Việc đang dở / bước tiếp theo
+
+### Video "Thu phóng hai chiều" — chờ chủ sản phẩm duyệt hình (2026-12-25)
+
+Làm bản MP4 dọc 9:16 từ kịch bản của trang `/zoom?mode=dual`. Lượt 1 (bộ dựng, khung mẫu,
+bản thử chuyển động) đã xong. **Tất cả nằm trên nhánh `claude/video-thu-phong-hai-chieu`,
+chưa có trên `main`**, kể cả mục này:
+
+```bash
+git fetch origin claude/video-thu-phong-hai-chieu
+git checkout claude/video-thu-phong-hai-chieu
+cd sciencepedia/video/dual-zoom && npm install && node check.mjs   # phải in ĐẠT
+```
+
+Đọc trước: `sciencepedia/video/dual-zoom/README.md` (lệnh dựng, quyết định cần giữ, giấy phép,
+kế hoạch âm thanh). Xem mẫu ở `samples/` cùng thư mục: 12 ảnh 1080×1920 và
+`chuyen-dong-thap-540x960-vi.mp4`.
+
+**Giới hạn chủ sản phẩm đặt cho việc này, khác luật tự merge trong `CLAUDE.md`:** không merge
+`main`, không mở PR cho tới khi hình được duyệt; không đăng hay tải video lên dịch vụ ngoài.
+
+Đã chốt, không bàn lại: 1080×1920, 30 fps, 33 giây; nửa trên phóng ra, nửa dưới phóng vào, cùng
+tốc độ 1 bậc/giây; phía vào dừng ở 10⁻¹⁸ m rồi chờ; nhạc và hiệu ứng tổng hợp bằng code,
+không lời đọc; hai bản vi/en từ một tham số.
+
+Việc còn lại, theo thứ tự:
+
+1. **Chủ sản phẩm duyệt phong cách hình.** Chưa có câu trả lời. Các bước sau chờ bước này.
+2. **Sửa điểm yếu** (chủ sản phẩm chọn sửa gì; hai lỗi đầu nhỏ, nên sửa luôn):
+   - [ ] Vệt sáng mảnh cạnh quả tim ở khung 96 (giây 3,2). Nghi do bàn tay đang tan ở sát
+         camera (`src/inward.js`, `setAll(hand, …)`), chưa xác minh.
+   - [ ] Dòng "giới hạn đo hiện nay" đè nhẹ lên vòng vàng (`src/hud.js`, hàm `names`).
+   - [ ] Phía trên đoạn 10¹⁴–10¹⁹ m (khoảng 5 giây) chỉ có Mặt Trời và vài sao; đoạn quanh
+         10²⁵–10²⁶ m cũng thưa (`src/outward.js`: `suns`, `dust`, `webs`).
+   - [ ] Người và cây còn giống đồ chơi; sợi nhiễm sắc quanh 10⁻⁷ m trông như ống nhựa.
+   - [ ] Phân tử nước chỉ hiện tên khoảng 0,65 giây. Đây là hệ quả của cùng tốc độ: **không
+         chỉnh tốc độ**, chỉ có thể làm hình và chữ dễ nhận hơn.
+   - [ ] Hạt nhân vẽ khoảng 90 hạt cho đúng cỡ 10 fm của kịch bản, dù cú phóng đi vào từ oxy
+         (16 hạt). Giữ hay đổi là phán quyết khoa học, hỏi chủ sản phẩm.
+3. **Làm âm thanh** bằng code, xuất WAV rồi ghép bằng ffmpeg. Mốc lấy từ `stateAt()`; phía vào
+   khoá ở giây 20,2, phía ra về đích ở giây 28,7. Chưa có dòng code nào cho phần này.
+4. **Dựng bản đầy đủ** `--full --lang vi` và `--full --lang en`. Ước tính 10–12 phút mỗi bản
+   trên máy 4 nhân, 3 tiến trình; chưa dựng thử trọn bản 1080 nào. Chạy ở nền.
+5. **Soát trước khi giao:** xem lại ảnh ở các trạm cho cả hai ngôn ngữ (bản en mới soát 3 khung:
+   36, 513, 985), `node check.mjs`, typecheck và lint của app.
+6. Hỏi chủ sản phẩm chỗ để video cuối (repo, R2 hay gửi tệp) và có merge bộ dựng vào `main` không.
+
+Kiểm lần cuối 2026-12-25: `check.mjs` đạt cả 990 khung, bản thử không còn khung nhảy bất thường,
+typecheck xanh, lint 0 lỗi. Typecheck trên máy mới cần `npx prisma generate` trước, thiếu nó thì báo
+hàng trăm lỗi giả. Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có
+lịch lặp thì tắt ở đó, kẻo chạy lại lượt 1.
 
 ### Thẩm định bài đăng thẳng qua /admin
 
