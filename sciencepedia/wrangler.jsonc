@@ -67,7 +67,29 @@
       "localConnectionString": "postgres://postgres:password@localhost:5432/postgres"
     }
   ],
+  // Kho cache của OpenNext (open-next.config.ts). Bucket RIÊNG TƯ, tách
+  // khỏi sciencepedia-images vì khoá mang build ID và dọn được theo tuổi.
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "sciencepedia-opennext-cache" }
+  ],
+  // Hàng đợi dựng lại nền gọi chính Worker này. Thiếu binding thì trang
+  // hết hạn bị dựng đồng bộ, tức là 503 trở lại.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sciencepedia" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }
+  ],
   "vars": {
+    // Dựng lại nền từng trang một: nhiều lượt nặng cùng lúc làm isolate vượt
+    // trần CPU và kéo 503 sang cả trang đang có trong cache.
+    "MAX_REVALIDATE_CONCURRENCY": "1",
+    "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION": "1",
+    "NEXT_CACHE_DO_QUEUE_REVALIDATION_TIMEOUT_MS": "20000",
     "NEXT_PUBLIC_SITE_URL": "https://sciencepedia.vn",
     // Cờ runtime để src/lib/prisma.ts chọn driver adapter pg trên Workers
     // (engine nhị phân mặc định của Prisma không chạy được ở đây).
