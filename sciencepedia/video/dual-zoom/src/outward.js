@@ -103,7 +103,7 @@ void main(){vec2 p=vec2(vP.x,-vP.z);float e=uE;
  c*=1.75; float dist=length(vV);c=mix(c,uFogC,uFog*smoothstep(3.,26.,dist));
  gl_FragColor=vec4(c,uAlpha);}`,
     uniforms: { uAlpha: { value: 1 }, uTime: { value: 0 }, uE: { value: 0 }, uView: { value: 1 }, uFog: { value: 1 }, uFogC: { value: new THREE.Color("#2b2350") }, uL: { value: local } },
-    transparent: true, side: THREE.DoubleSide,
+    transparent: true, side: THREE.DoubleSide, depthTest: false,
   });
 }
 
@@ -170,7 +170,7 @@ void main(){float r=length(u);float th=atan(u.y,u.x);float lr=log(max(r,.02));
 }
 
 /** Mạng vũ trụ: hạt bị kéo về cạnh Voronoi, tức là sợi và nút quanh khoảng rỗng. */
-function cosmicWeb({ seed, seeds, n, radius = 1, jitter = 0.012, size = [1, 3] }) {
+function cosmicWeb({ seed, seeds, n, radius = 1, jitter = 0.012, size = [1, 3], edge = false }) {
   const R = rng(seed);
   const ball = (rad) => { const d = R.dir(); const r = rad * Math.cbrt(R()); return [d[0] * r, d[1] * r, d[2] * r]; };
   const sd = Array.from({ length: seeds }, () => ball(radius * 1.12));
@@ -205,7 +205,7 @@ function cosmicWeb({ seed, seeds, n, radius = 1, jitter = 0.012, size = [1, 3] }
     const j = jitter * (k === 3 ? 1.5 : 1) * (0.3 + R());
     pos.push(x[0] + R.gauss() * j, x[1] + R.gauss() * j, x[2] + R.gauss() * j);
     const c = k === 3 ? cB : R() < 0.5 ? cA : cC;
-    const b = (k === 3 ? 0.55 : k === 2 ? 0.3 : 0.12) * (0.4 + R());
+    const b = (k === 3 ? 0.55 : k === 2 ? 0.3 : 0.12) * (0.4 + R()) * (edge ? 1 - smooth(0.45, 0.95, l / radius) : 1);
     col.push(c.r * b, c.g * b, c.b * b);
     sz.push(size[0] + (size[1] - size[0]) * R() ** 5 * (k === 3 ? 1.4 : 1));
   }
@@ -288,7 +288,7 @@ export function buildOutward(human) {
 
   /* --- Trái Đất, Mặt Trăng --- */
   const earth = new THREE.Mesh(new THREE.SphereGeometry(0.5, 384, 256), earthMaterial(world, local));
-  earth.renderOrder = 2;
+  earth.renderOrder = -45; // vẽ trước mặt đất: mặt đất tan ra thì quả cầu đã ở sẵn phía dưới
   const earthSpin = new THREE.Group();
   earthSpin.rotation.order = "XYZ";
   const spinTo = (lon, lat) => { earth.rotation.set(0, 0, 0); earth.rotation.y = -lon * RAD; earthSpin.rotation.x = lat * RAD; };
@@ -399,7 +399,7 @@ void main(){float r=length(u);float th=atan(u.y,u.x);float w=fwidth(r)+1e-9;vec3
   scene.add(dwarfs);
 
   /* --- Mạng vũ trụ --- */
-  const webData = cosmicWeb({ seed: 8, seeds: 170, n: 60000, radius: 1, jitter: 0.012, size: [1.2, 5] });
+  const webData = cosmicWeb({ seed: 8, seeds: 170, n: 60000, radius: 1, jitter: 0.012, size: [1.2, 5], edge: true });
   const webs = [2.2e24, 2.2e25].map((m, i) => {
     const w = points({ ...webData, persp: 0.45, maxPx: 14 });
     w.rotation.set(i * 1.3, 0.4 + i * 0.9, i * 0.7);
@@ -479,7 +479,7 @@ void main(){float r=length(u);float th=atan(u.y,u.x);float w=fwidth(r)+1e-9;vec3
         spinTo(LON + 7 * smooth(6.6, 8.5, e), LAT + 1);
         const m = earth.material.uniforms;
         m.uE.value = e; m.uTime.value = t; m.uFlat.value = 1 - smooth(5.9, 6.7, e);
-        const a = smooth(5.1, 5.6, e) * (1 - smooth(13.9, 14.5, e));
+        const a = smooth(5.06, 5.12, e) * (1 - smooth(13.9, 14.5, e));
         m.uAlpha.value = a;
         atmo.material.uniforms.uAlpha.value = a * smooth(6, 6.8, e) * (1 - smooth(9.5, 10.5, e));
       }
@@ -544,12 +544,13 @@ void main(){float r=length(u);float th=atan(u.y,u.x);float w=fwidth(r)+1e-9;vec3
       webs.forEach(({ o, m }, i) => {
         place(o, m, view, [0, 0, 0], T);
         const L = Math.log10(m);
-        setAll(o, u, win(e, L - (i ? 1.3 : 1.5), L - (i ? 0.5 : 0.7), L + 0.15, L + 0.75));
+        setAll(o, u, win(e, L - (i ? 1.3 : 1.5), L - (i ? 0.5 : 0.7), L + 0.0, L + 0.55));
         o.material.uniforms.uGain.value = 1.25;
       });
       place(uniGrp, S.universe, view, [0, 0, 0], T);
       uniGrp.rotation.y = t * 0.035;
-      setAll(uniGrp, u, smooth(25, 26, e));
+      uni.material.uniforms.uGain.value = lerp(2.4, 1, smooth(26, 26.75, e)); // lúc còn ở trong quả cầu hạt thưa, cho to hơn
+      setAll(uniGrp, u, smooth(24.7, 25.5, e));
 
       const v = (p) => new THREE.Vector3(...p);
       this.marks = {

@@ -351,7 +351,7 @@ function limitRing() {
  float tick=smoothstep(w*2.,w,abs(r-1.09)-.025)*smoothstep(.06,.03,abs(fract(th*8./6.28319+.5)-.5))*.0;
  float inn=(1.-smoothstep(.0,1.,r))*.10;float halo=exp(-pow((r-1.)*7.,2.))*.08;
  float pu=fract(uHeld*.5);float wave=uHeld>0.?exp(-pow((r-1.-pu*.5)*34.,2.))*(1.-pu)*(1.-pu)*.3*step(1.,r):0.;
- float fl=uHeld>0.?exp(-uHeld*2.6)*exp(-pow((r-1.)*5.,2.))*.55:0.;
+ float fl=uHeld>0.?exp(-uHeld*2.6)*min(1.,uHeld*7.)*exp(-pow((r-1.)*5.,2.))*.55:0.;
  float a=ring*1.25+tick+inn+halo+wave+fl;gl_FragColor=vec4(vec3(1.,.72,.12)*a*uAlpha,1.);}`,
     uniforms: { uAlpha: { value: 1 }, uTime: { value: 0 }, uHeld: { value: 0 }, uK: { value: 0 } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,

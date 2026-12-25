@@ -210,8 +210,8 @@ function chip(x, s, px, py, alpha) {
 export function drawHud(x, st, lang, marks) {
   const T = TXT[lang];
   const { t, d, outE, inE, held, heldFor, endFor } = st;
-  const endK = smooth(0.35, 1.15, endFor);
-  const live = 1 - endK;
+  const endK = smooth(0.65, 1.3, endFor);
+  const live = 1 - smooth(0.3, 0.7, endFor); // chữ trạm tắt trước, chữ kết mới lên
   const intro = 1 - smooth(1.45, 1.8, t);
 
   // vệt tối nhẹ sau chữ
@@ -249,12 +249,12 @@ export function drawHud(x, st, lang, marks) {
   }
 
   /* hai thước, đường nối */
-  const rf = lerp(1, 0, endK);
+  const rf = live;
   ruler(x, { exp: outE, dir: 1, y: SEAM - 88, h: 84, color: OUT, light: OUT_L, end: Math.log10(OUT_STOPS.at(-1).metres), stops: OUT_STOPS, held: endFor >= 0, fade: rf });
   ruler(x, { exp: inE, dir: -1, y: SEAM + 4, h: 84, color: INN, light: IN_L, end: Math.log10(IN_STOPS.at(-1).metres), stops: IN_STOPS, held, fade: rf });
   const g = x.createLinearGradient(0, 0, 1080, 0);
   g.addColorStop(0, "rgba(139,92,246,0)"); g.addColorStop(0.18, OUT); g.addColorStop(0.5, "#fff"); g.addColorStop(0.82, INN); g.addColorStop(1, "rgba(34,211,238,0)");
-  x.save(); x.globalAlpha = lerp(1, 0.0, endK); x.fillStyle = g; x.fillRect(0, SEAM - 2, 1080, 4); x.restore();
+  x.save(); x.globalAlpha = live; x.fillStyle = g; x.fillRect(0, SEAM - 2, 1080, 4); x.restore();
 
   /* số mũ lớn, bên trái thước không đủ chỗ → đặt cạnh kim, phía cảnh */
   const big = (e, y, light, a, hl) => {
