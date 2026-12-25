@@ -1,0 +1,46 @@
+name: Mirror NASA EPIC
+
+# Chép bộ ảnh EPIC mới nhất về R2 cho /earth-live. Máy chủ NASA chậm và thất
+# thường (danh sách 1–5 s, mỗi ảnh 2–8 s, đo 2026-12-25).
+#
+# Hai lượt mỗi ngày: NASA phát hành không theo giờ cố định, và lịch của GitHub
+# đôi khi bỏ lượt. Không có ảnh mới thì lượt chạy chỉ ghi lại bản kê.
+#
+# Hỏng thì trang tự quay về NASA sau 48 giờ (src/lib/epic.ts), nên lượt đỏ
+# không phải sự cố khẩn.
+
+on:
+  schedule:
+    # 03:20 và 15:20 UTC; lệch đầu giờ vì đầu giờ GitHub hay trễ lịch.
+    - cron: "20 3,15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-epic
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sciencepedia/package-lock.json
+      - name: Cài phụ thuộc
+        working-directory: sciencepedia
+        run: npm ci --ignore-scripts
+      - name: Chép ảnh EPIC về R2
+        working-directory: sciencepedia
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_R2_BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: npm run epic:mirror -- --write

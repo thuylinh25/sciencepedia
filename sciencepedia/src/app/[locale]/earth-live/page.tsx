@@ -5,7 +5,8 @@ import { ArrowRight, Radio, Satellite, Telescope } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { EPIC_LIST_URL, EPIC_ORIGIN } from "@/lib/epic";
+import { ASSET_BASE_URL } from "@/lib/asset";
+import { EPIC_MANIFEST_URL } from "@/lib/epic";
 import { buildMetadata } from "@/lib/seo";
 import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
@@ -84,11 +85,10 @@ export default async function EarthLivePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // Máy chủ NASA cần hơn một giây cho danh sách rồi mới tới ảnh. Xin danh
-  // sách ngay khi HTML về, đừng đợi JavaScript chạy; ảnh đi kết nối riêng
-  // (không CORS) nên mở sẵn luôn.
-  preload(EPIC_LIST_URL, { as: "fetch", crossOrigin: "anonymous" });
-  preconnect(EPIC_ORIGIN);
+  // Xin bản kê ảnh ngay khi HTML về, đừng đợi JavaScript chạy; ảnh đi kết
+  // nối riêng (không CORS) nên mở sẵn luôn.
+  preload(EPIC_MANIFEST_URL, { as: "fetch", crossOrigin: "anonymous" });
+  preconnect(ASSET_BASE_URL);
 
   const t = await getTranslations("earthLive");
 
