@@ -1,0 +1,19 @@
+{
+  "name": "sciencepedia-video-dual-zoom",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Bộ dựng video Thu phóng hai chiều — tất định, từng khung hình",
+  "scripts": {
+    "render": "node render.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
