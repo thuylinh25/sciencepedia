@@ -295,7 +295,7 @@ export function inward(tex, pxA) {
     return 1 - smooth(0.80, 1.10, d);
   } });
 
-  const sph = new THREE.SphereGeometry(1, 40, 28), sphLo = new THREE.SphereGeometry(1, 22, 16);
+  const sph = new THREE.SphereGeometry(1, 96, 64), sphLo = new THREE.SphereGeometry(1, 32, 22);
 
   /* Mô → một tế bào. Đơn vị: đường kính tế bào. */
   {
@@ -307,30 +307,30 @@ export function inward(tex, pxA) {
       cells.push({ p, s: [0.47 + 0.05 * R(), 0.46 + 0.05 * R(), 0.45], c });
       nuc.push({ p: [p[0] + (R() - 0.5) * 0.12, p[1] + (R() - 0.5) * 0.12, p[2]], s: 0.18 + 0.03 * R() });
     }
-    const mC = matte({ color: "#ffffff", rim: "#5FF0DF", rimPow: 2.2, rimAmt: 0.75, alpha: 0.10, spec: 0.35, glass: true });
-    const mN = matte({ color: "#6D4BD8", rim: "#C4B5FD", rimAmt: 0.5, alpha: 0.55, spec: 0.2, glass: true });
+    const mC = matte({ color: "#ffffff", rim: "#5FF0DF", rimPow: 2.2, rimAmt: 0.75, alpha: 0.12, spec: 0.35, glass: true, bump: 0.35, freq: 3.2, mottle: 0.5 });
+    const mN = matte({ color: "#6D4BD8", rim: "#C4B5FD", rimAmt: 0.5, alpha: 0.62, spec: 0.2, glass: true, bump: 0.7, freq: 3.6, mottle: 0.9 });
     const tissue = group(instanced(sphLo, mN, nuc), instanced(sphLo, mC, cells));
     // tế bào tâm
     const geo = new THREE.SphereGeometry(0.5, 96, 64), P = geo.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), w = 1 + 0.045 * Math.sin(5 * x + 2) * Math.cos(6 * y) + 0.03 * Math.sin(9 * z + 4 * x); P.setXYZ(i, x * w, y * w, z * w); }
     geo.computeVertexNormals();
-    const mem = matte({ color: "#178f8c", rim: "#7BFFEA", rimPow: 2.4, rimAmt: 0.95, alpha: 0.10, spec: 0.5, glass: true });
-    const mito = matte({ color: "#F08A24", rim: "#FFD9A0", rimAmt: 0.45, stripes: 26 }), ves = matte({ color: "#ffffff", rim: "#ffffff", rimAmt: 0.3 }), er = matte({ color: "#3F7BE8", rim: "#9CC8FF", rimAmt: 0.5 });
+    const mem = matte({ color: "#178f8c", rim: "#7BFFEA", rimPow: 2.4, rimAmt: 0.95, alpha: 0.12, spec: 0.5, glass: true, bump: 0.3, freq: 9, mottle: 0.5 });
+    const mito = matte({ color: "#F08A24", rim: "#FFD9A0", rimAmt: 0.45, stripes: 26, bump: 0.35, freq: 5, mottle: 0.3 }), ves = matte({ color: "#ffffff", rim: "#ffffff", rimAmt: 0.3, bump: 0.45, freq: 3.5, mottle: 0.35, spec: 0.3 }), er = matte({ color: "#3F7BE8", rim: "#9CC8FF", rimAmt: 0.5 });
     const mi = [], ve = [];
     for (let i = 0; i < 20; i++) { const d = onSphere(R), r = 0.31 + 0.08 * R(); if (d[2] > 0.72) continue; mi.push({ p: d.map((x) => x * r), s: [0.066 + 0.02 * R(), 0.028, 0.028], q: new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), V(...onSphere(R))) }); }
     for (let i = 0; i < 110; i++) { const d = onSphere(R), r = 0.27 + 0.17 * R(); ve.push({ p: d.map((x) => x * r), s: 0.007 + 0.013 * R() ** 2, c: col(["#34D399", "#F472B6", "#FDE68A", "#7DD3FC"][Math.floor(R() * 4)]) }); }
     const ers = [];
     for (let i = 0; i < 5; i++) { const a0 = 2.2 + i * 0.12; const pts = Array.from({ length: 26 }, (_, k) => { const a = a0 + k * 0.075, r = 0.245 + i * 0.021 + 0.006 * Math.sin(k * 0.9 + i); return V(r * Math.cos(a), r * Math.sin(a), 0.03 * Math.sin(a * 2) - 0.02); }); const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0065, 8), er); m.scale.z = 3.2; ers.push(m); }
-    const nucleusShell = new THREE.Mesh(new THREE.SphereGeometry(0.215, 64, 44), matte({ color: "#5B34C9", rim: "#D6C9FF", rimPow: 2.2, rimAmt: 0.9, alpha: 0.28, spec: 0.45, glass: true }));
+    const nucleusShell = new THREE.Mesh(new THREE.SphereGeometry(0.215, 64, 44), matte({ color: "#5B34C9", rim: "#D6C9FF", rimPow: 2.2, rimAmt: 0.9, alpha: 0.28, spec: 0.45, glass: true, bump: 0.25, freq: 30, mottle: 0.5 }));
     const mm = new THREE.Mesh(geo, mem);
     const inner = group(instanced(sphLo, mito, mi), instanced(sphLo, ves, ve), ...ers);
     // sợi nhiễm sắc: cuộn chỉ trong nhân; một sợi đi qua đúng tâm theo hướng DNA
-    const thr = [], tc = ["#8B7BFF", "#5FC8FF", "#B78BFF", "#58E0D0"].map((h) => matte({ color: h, rim: "#E5DDFF", rimAmt: 0.5, spec: 0.3 }));
+    const thr = [], tc = ["#8B7BFF", "#5FC8FF", "#B78BFF", "#58E0D0"].map((h) => matte({ color: h, rim: "#E5DDFF", rimAmt: 0.38, spec: 0.22, beads: [330, 12], bump: 0.3, freq: 260, mottle: 0.35 }));
     for (let i = 0; i < 26; i++) {
       const pts = []; let p = V(...onSphere(R)).multiplyScalar(0.12 * Math.cbrt(R())); const dir = V(...onSphere(R));
       if (i === 0) { for (const t of [-0.17, -0.12, -0.07, -0.03, 0, 0.03, 0.07, 0.12, 0.17]) pts.push(AX.clone().multiplyScalar(t).add(V(0.02 * Math.sin(t * 40) * smooth(0.02, 0.08, Math.abs(t)), 0, 0.012 * smooth(0.03, 0.1, Math.abs(t))))); }
       else for (let k = 0; k < 13; k++) { dir.add(V(gauss(R), gauss(R), gauss(R)).multiplyScalar(0.55)).normalize(); p = p.clone().addScaledVector(dir, 0.036); if (p.length() > 0.175) { p.multiplyScalar(0.9); dir.addScaledVector(p, -6).normalize(); } const q = p.clone(); if (Math.hypot(q.x, q.y) < 0.03 && q.z > -0.02) q.z -= 0.05; pts.push(q); }
-      thr.push(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 130, 0.0027, 9), tc[i % 4]));
+      thr.push(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, 0.0027, 18), tc[i % 4]));
       if (i) for (const e of [pts[0], pts[pts.length - 1]]) { const b = new THREE.Mesh(sphLo, tc[i % 4]); b.scale.setScalar(0.0027); b.position.copy(e); thr.push(b); }
     }
     const threads = group(...thr);
@@ -362,13 +362,13 @@ export function inward(tex, pxA) {
       }
       link.push(side);
     }
-    const histone = instanced(sph, matte({ color: "#8B5CF6", rim: "#D9CCFF", rimAmt: 0.5 }), his);
+    const histone = instanced(sph, matte({ color: "#8B5CF6", rim: "#D9CCFF", rimAmt: 0.45, bump: 0.9, freq: 2.6, mottle: 0.5, spec: 0.35 }), his);
     // xoắn kép PHẢI: (r cosθ, r sinθ, +pθ/2π) trong hệ (e1, e2, AX) thuận tay phải
     const F1 = e1, F2 = AX.clone().cross(e1).normalize();
     const at = (z, ph, r) => { const a = (z / 3.4) * 6.28318 + ph; return AX.clone().multiplyScalar(z).addScaledVector(F1, r * Math.cos(a)).addScaledVector(F2, r * Math.sin(a)); };
     const Lh = 14, groove = 2.45; // rãnh lớn / rãnh nhỏ không đều nhau
     const strand = (ph, m) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 170 }, (_, i) => at(-Lh + (2 * Lh * i) / 169, ph, 0.92))), 900, 0.13, 12), m);
-    const mA = matte({ color: "#19C5A0", rim: "#C8FFF0", rimAmt: 0.45, spec: 0.7 }), mB = matte({ color: "#1F9BE8", rim: "#CDEBFF", rimAmt: 0.45, spec: 0.7 });
+    const mA = matte({ color: "#19C5A0", rim: "#C8FFF0", rimAmt: 0.45, spec: 0.55, bump: 0.06, freq: 4, mottle: 0.16 }), mB = matte({ color: "#1F9BE8", rim: "#CDEBFF", rimAmt: 0.45, spec: 0.55, bump: 0.06, freq: 4, mottle: 0.16 });
     const cyl = new THREE.CylinderGeometry(1, 1, 1, 14), rungs = [], phos = [];
     const bc = ["#F59E0B", "#EF5DA8", "#22C55E", "#8B5CF6"].map(col), nb = Math.floor((2 * Lh) / 0.34);
     for (let i = 0; i < nb; i++) {
@@ -395,14 +395,14 @@ export function inward(tex, pxA) {
     return [V(0, 0, 0), V(-Math.sin(half) * b, -Math.cos(half) * b, 0), V(Math.sin(half) * b, -Math.cos(half) * b, 0)];
   };
   {
-    const R = rng(404), mO = matte({ color: "#E5322D", rim: "#FFC2B0", rimAmt: 0.55, spec: 0.8 }), mH = matte({ color: "#DDE7F5", rim: "#ffffff", rimAmt: 0.45, spec: 0.7 });
+    const R = rng(404), mO = matte({ color: "#E5322D", rim: "#FFC2B0", rimAmt: 0.55, spec: 0.8 }), mH = matte({ color: "#B9C6DA", rim: "#ffffff", rimAmt: 0.45, spec: 0.7 });
     const O = [], H = [], w = water();
     for (let i = 0; i < 26; i++) {
       const p = V((R() - 0.5) * 9, (R() - 0.5) * 8, -1.6 - R() * 5); const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(...onSphere(R)));
       const c = w.map((v) => v.clone().applyQuaternion(q).add(p).toArray()); O.push({ p: c[0], s: 0.3 }); H.push({ p: c[1], s: 0.205 }, { p: c[2], s: 0.205 });
     }
     const others = group(instanced(sphLo, mO, O), instanced(sphLo, mH, H));
-    const mO1 = matte({ color: "#E5322D", rim: "#FFC2B0", rimAmt: 0.7, spec: 0.8, alpha: 0.98, glass: true }), mH1 = matte({ color: "#DDE7F5", rim: "#ffffff", rimAmt: 0.5, spec: 0.7 });
+    const mO1 = matte({ color: "#E5322D", rim: "#FFC2B0", rimAmt: 0.7, spec: 0.8, alpha: 0.98, glass: true }), mH1 = matte({ color: "#B9C6DA", rim: "#ffffff", rimAmt: 0.5, spec: 0.7 });
     const o1 = new THREE.Mesh(sph, mO1); o1.scale.setScalar(0.3); const hs = instanced(sph, mH1, w.slice(1).map((v) => ({ p: v.toArray(), s: 0.205 })));
     const me = group(hs, o1);
     L.push(layer((s, F) => {
@@ -440,28 +440,29 @@ export function inward(tex, pxA) {
       for (const p of NB) p.multiplyScalar(0.992);
     }
     NB.sort((a, b) => b.z - a.z); // NB[0]: proton phía trước
-    const mP = matte({ color: "#F2554B", rim: "#FFD0C4", rimAmt: 0.6, spec: 0.6 }), mN = matte({ color: "#3E86F0", rim: "#CFE4FF", rimAmt: 0.6, spec: 0.6 });
+    const mP = matte({ color: "#E8443C", rim: "#FFB9A0", rimAmt: 0.75, spec: 0.5, swirl: 0.55, freq: 2.6, bump: 0.12 }), mN = matte({ color: "#2F74E6", rim: "#A9D2FF", rimAmt: 0.75, spec: 0.5, swirl: 0.55, freq: 2.6, bump: 0.12 });
     const types = [0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0]; const balls = NB.map((p, i) => new THREE.Mesh(sph, types[i] ? mN : mP));
-    const mP0 = matte({ color: "#F2554B", rim: "#FFD0C4", rimAmt: 0.6, spec: 0.6, alpha: 1, glass: true }); balls[0].material = mP0;
+    const mP0 = matte({ color: "#E8443C", rim: "#FFB9A0", rimAmt: 0.75, spec: 0.5, swirl: 0.55, freq: 2.6, bump: 0.12, alpha: 1, glass: true }); balls[0].material = mP0;
     const cluster = group(...balls), halo = glow("#FF9A6B", 0);
     const tgt = (s) => NB[0].clone().multiplyScalar(smooth(13.9, 14.75, dIn(s)));
     L.push(layer((s, F) => {
       const d = dIn(s), k = M.nucleus / F, t = tgt(s);
       const rad = lerp(0.142, 0.0855, smooth(14.05, 14.8, d));
       balls.forEach((b, i) => { const j = i ? 0.006 : 0; b.position.copy(NB[i]).sub(t).add(V(Math.sin(s.t * 5 + i * 2.1) * j, Math.sin(s.t * 4.3 + i * 3.3) * j, Math.sin(s.t * 4.7 + i) * j)); b.scale.setScalar(rad); });
+      for (const m of [mP, mN, mP0]) { m.uniforms.uT.value = s.t; m.uniforms.uAO.value.set(-t.x * k, -t.y * k, -t.z * k - 2.2, 0.8 * (1 - smooth(14.2, 14.8, d))); } // khe giữa các hạt tối lại
       cluster.scale.setScalar(k); halo.scale.setScalar(k * 1.9); halo.position.copy(t).multiplyScalar(-k); halo.position.z = -0.5 * k; halo.material.uniforms.uA.value = 0.5 * (1 - smooth(14.2, 14.8, d));
       mP0.uniforms.uP.value.z = lerp(1, 0.0, smooth(14.4, 14.9, d)); mP0.uniforms.uFade.value = 1 - smooth(14.7, 15.1, d);
       return smooth(12.7, 13.4, d) * (1 - smooth(14.85, 15.3, d));
     }, halo, cluster));
 
-    const shell = new THREE.Mesh(sph, matte({ color: "#B03A46", rim: "#FFB4A0", rimPow: 2.2, rimAmt: 0.85, alpha: 0.10, spec: 0.35, glass: true }));
+    const shell = new THREE.Mesh(sph, matte({ color: "#B03A46", rim: "#FFB4A0", rimPow: 2.2, rimAmt: 0.95, alpha: 0.16, spec: 0.45, glass: true, swirl: 0.9, freq: 2.2 }));
     const quarkC = ["#FF6B5E", "#FF6B5E", "#5FA8FF"], qs = quarkC.map((h) => glow(h, 0.24));
     const NG = 150, gp = points({ pos: new Array(NG * 9).fill(0), color: new Array(NG * 3).fill(0).flatMap((_, i) => { const b = 0.35 + 0.4 * ((i * 7919) % 97) / 97; return [1.0 * b, 0.78 * b, 0.32 * b]; }), size: new Array(NG * 3).fill(7) });
     const qAt = (i, t) => { const a = 0.55 * (t - 17) + (i * Math.PI * 2) / 3 + 1.1; return V(0.27 * Math.cos(a), 0.27 * Math.sin(a), 0.07 * Math.sin(a * 1.7 + i)); };
     L.push(layer((s, F, ctx) => {
       const d = dIn(s), tt = Math.min(s.t, 2 + 18.23), k = M.proton / F, foc = smooth(15.15, 15.95, d), q = [0, 1, 2].map((i) => qAt(i, tt)), t = q[0].clone().multiplyScalar(foc);
       const a = smooth(14.45, 14.95, d);
-      shell.scale.setScalar(k * 0.5); shell.position.copy(t).multiplyScalar(-k); shell.material.uniforms.uFade.value = a * (1 - smooth(15.4, 15.95, d));
+      shell.material.uniforms.uT.value = tt; shell.scale.setScalar(k * 0.5); shell.position.copy(t).multiplyScalar(-k); shell.material.uniforms.uFade.value = a * (1 - smooth(15.4, 15.95, d));
       q.forEach((p, i) => { qs[i].position.copy(p).sub(t).multiplyScalar(k); qs[i].scale.setScalar(i ? 0.2 : lerp(0.2, 0.15, smooth(16, 18, d))); qs[i].material.uniforms.uCore.value = i ? 0.24 : lerp(0.24, 0, smooth(15.6, 16.8, d)); qs[i].material.uniforms.uA.value = a * (i ? 1 - smooth(16.2, 16.8, d) : 1) * 1.1; });
       ctx.quarks = q.map((p, i) => ({ name: "uud"[i], p: p.clone().sub(t).multiplyScalar(k), a: win(d, 14.75, 14.95, 15.25, 15.45) })).filter((x) => x.a > 0); // proton: hai quark u, một quark d
       const arr = gp.geometry.attributes.position;

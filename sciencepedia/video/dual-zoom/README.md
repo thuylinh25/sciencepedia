@@ -32,6 +32,7 @@ Ra ở `out/`. Tuỳ chọn khác: `--workers` (mặc định nửa số nhân),
 
 - Phóng to để nhìn thấy được: Mặt Trời, hành tinh, Mặt Trăng, sao, hạt nhân khi còn ở thang nguyên tử, các thiên hà trong Nhóm Địa phương.
 - Cảnh nối không gắn tên: ruộng và sông, bó sợi cơ, mô, sợi nhiễm sắc, sao lân cận, mạng lưới vũ trụ, mây khí ở nền (cả hai phía, chỉ là không khí đồ hoạ). Vệt sáng bay là chi tiết đồ hoạ để thấy tốc độ, không phải vật thể.
+- Bề mặt là minh hoạ: dòng sáng cuộn trên proton và neutron, màu và vân của mọi vật dưới cỡ tế bào. Hạt xếp trên sợi nhiễm sắc gợi các nucleosome cuộn chặt, không phải cách xếp đã đo được.
 - Lớp mạng lưới gần phải tan trước khi mép khối của nó lộ ra: để muộn hơn thì nó co thành một quả cầu sáng dưới tên "Vũ trụ quan sát được", người xem sẽ hiểu nhầm.
 - Hạt nhân vẽ 16 hạt (oxy, nối từ phân tử nước) xếp hơi thưa để khớp cỡ ~10 femtômét của kịch bản.
 - Quark là đốm sáng không to thêm khi lại gần; vòng nét đứt là vạch thước 10⁻¹⁸ m, không phải mép một vật.

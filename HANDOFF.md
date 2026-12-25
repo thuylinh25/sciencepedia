@@ -44,7 +44,7 @@ pipeline spine), gồm cả tích hợp chỉ mục đốt sống ↔ bài trong
 ### Video "Thu phóng hai chiều" — đã chọn B, chờ duyệt hình bản ghép (2026-12-25)
 
 Bản MP4 dọc 9:16 từ kịch bản của trang `/zoom?mode=dual`. Chủ sản phẩm chọn **bản B làm bản chính và
-ghép điểm mạnh của bản A vào**; đã ghép xong. Bộ dựng duy nhất ở `sciencepedia/video/dual-zoom/`
+ghép điểm mạnh của bản A vào**; đã ghép xong, rồi nâng chất lượng mô hình theo yêu cầu (người, cỏ, tim, tế bào, sợi nhiễm sắc, hạt nhân). Bộ dựng duy nhất ở `sciencepedia/video/dual-zoom/`
 (bản A đã xoá, còn trong git ở `a8847f7`). Tất cả nằm trên nhánh
 `claude/video-thu-phong-hai-chieu`, chưa có trên `main`:
 
@@ -54,7 +54,7 @@ cd sciencepedia/video/dual-zoom && npm install && node check.mjs   # dòng cuố
 ```
 
 Đọc trước: `README.md` ở đó (lệnh dựng, phần lấy từ A, quy tắc cần giữ, giấy phép, kế hoạch âm thanh).
-Xem mẫu ở `samples/`: 14 ảnh 1080×1920 và bản xem thử 540×960 trọn 33 giây.
+Xem mẫu ở `samples/`: 16 ảnh 1080×1920 và bản xem thử 540×960 trọn 33 giây.
 
 **Giới hạn chủ sản phẩm đặt cho việc này, khác luật tự merge trong `CLAUDE.md`:** không merge
 `main`, không mở PR cho tới khi hình được duyệt; không đăng hay tải video lên dịch vụ ngoài.
