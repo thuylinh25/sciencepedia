@@ -1972,3 +1972,18 @@ Về biên tập: sơ đồ mũi tên dựng bằng `<div>` vẫn là sơ đồ 
 **Vì sao không dùng `/api/articles`:** bài đăng thẳng qua form /admin là PUBLISHED nhưng chưa qua gate accuracy; nhân bản nó ra kênh ngoài là đẩy khẳng định chưa duyệt đi xa hơn, và đính chính trên web không kéo theo bài trên Facebook. **Vì sao sắp theo `reviewedAt`:** bài thường được ký *sau* khi đã lên trang (đính chính giữ PUBLISHED), nên lúc ký mới là lúc "có bài mới để đăng".
 
 Feed trả `notice` (từ `categoryNotice`) để caption mang đúng khung lưu ý sức khoẻ / phương pháp truyền thống như trang web — đừng để kênh ngoài tự suy từ tên danh mục. Không trả danh tính người duyệt. Repo social không đọc CSDL: không có lý do để chuỗi kết nối production nằm ở một repo khác.
+
+## Khám phá Trái Đất 3D (`/earth-explorer`, 2026-12-25)
+
+Quả địa cầu CesiumJS, bổ sung chứ không thay `/earth-climate` (chuỗi 1880–2100 và kịch bản IPCC) và `/earth-live` (ảnh EPIC). Những quyết định dễ bị "sửa lại cho gọn":
+
+- **Cesium là thẻ `<script>`, không phải import.** Bundle server của Cloudflare Worker có trần dung lượng; `import("cesium")` vẫn sinh chunk phía server. Đánh đổi: phải chép runtime sang `public/` lúc cài đặt.
+- **Không Cesium ion, không Google 3D Tiles.** Cả hai có hạn mức và khoá. Ảnh lấy thẳng từ NASA GIBS, địa hình từ AWS Terrain Tiles (terrarium), trình duyệt tự tải — **không proxy ô ảnh qua Worker**, vì mỗi lượt xem là hàng trăm ô.
+- **EPSG:4326 chứ không phải 3857.** Mercator cụt ở ±85°, đúng chỗ băng biển Bắc Cực. GIBS dùng ô gốc 288° nên cần tiling scheme riêng (`gibs.ts`).
+- **Ảnh gần mặt đất là Landsat 1999–2000 (WELD), 30 m.** Đã xét Sentinel-2 cloudless của EOX: bản mới là CC BY-NC-SA, không hợp với trang mở. Trang nói rõ tuổi của ảnh.
+- **Ranh giới quốc gia là Natural Earth bản quan điểm Việt Nam** (`ne_10m_admin_0_countries_vnm`), giữ mọi đảo nhỏ của Việt Nam khi rút gọn; có test khoá Hoàng Sa, Trường Sa.
+- **Ngày mới nhất của mỗi lớp hỏi GIBS (DescribeDomains), không đoán "hôm qua".** Hỏi không được thì báo và cho thử lại, không điền ngày bừa.
+- **MSAA tắt, dùng FXAA.** MSAA của Cesium để lại hàng chấm đen dọc vành khí quyển. Nền sao JPEG kèm Cesium nhoè nên thay bằng sao thật của Yale Bright Star Catalogue.
+- **Thang màu đáy biển kết thúc hơi TRÊN 0 m.** Đặt đúng 0 thì thềm nông dưới ~20 m bị bỏ tô, vịnh Carpentaria hiện như còn nước.
+- **Phải tự huỷ `widget.screenSpaceEventHandler` trước `widget.destroy()`.** Cesium 1.148 quên việc này; đo được mỗi lần rời trang rò một widget (~6 MB). Sửa engine thì đo lại bằng cách vào–ra trang nhiều lần rồi đếm `CesiumWidget` còn sống.
+- **Trang tĩnh, `revalidate` một ngày, có trong `STATIC_HTML_PATH`.** Mỗi lượt dựng lại trên Worker tốn CPU; trang này không có dữ liệu nào phía server cần mới hơn thế.

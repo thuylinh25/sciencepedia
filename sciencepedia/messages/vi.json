@@ -38,6 +38,7 @@
     "microWorld": "Thế giới vi mô 3D",
     "periodicTable": "Bảng tuần hoàn tương tác",
     "earthClimate": "Khí hậu Trái Đất",
+    "earthExplorer": "Khám phá Trái Đất 3D",
     "earthIntelligence": "Earth Intelligence",
     "reactionLab": "Phòng thí nghiệm phản ứng hoá học",
     "electronConfig": "Cấu hình electron",
@@ -1311,6 +1312,13 @@
         "metaB": "Nguyên lý Aufbau · Hund · Pauli",
         "cta": "Khám phá"
       },
+      "earthExplorer": {
+        "title": "Khám phá Trái Đất 3D",
+        "body": "Quả địa cầu với địa hình và đáy biển thật: bay lên Everest, xem động đất tuần này, kéo qua 146 năm nhiệt độ.",
+        "metaA": "6 chế độ · 3 hành trình",
+        "metaB": "Dữ liệu NASA · NOAA · USGS",
+        "cta": "Khám phá"
+      },
       "climate": {
         "title": "Khí hậu Trái Đất",
         "body": "Du hành thời gian khí hậu: từ 1880 tới 2100 — xem Trái Đất nóng lên, băng tan và mực biển dâng qua dữ liệu thật của NASA & NOAA.",
@@ -1613,6 +1621,236 @@
     "regionShortCentralHighlandsDaLat": "Tây Nguyên",
     "regionShortCatTienForest": "Rừng đặc dụng",
     "methodologyHeading": "Đọc bản đồ này thế nào?"
+  },
+  "earthExplorer": {
+    "title": "Khám phá Trái Đất 3D",
+    "metaDescription": "Quả địa cầu 3D tương tác: địa hình và đáy biển thật, động đất mới nhất của USGS, nhiệt độ biển, ảnh vệ tinh NASA và ba hành trình có dẫn.",
+    "modes": {
+      "label": "Chế độ xem",
+      "explore": {
+        "name": "Khám phá",
+        "intro": "Bấm vào một dấu mốc hoặc một quốc gia. Phóng vào núi để thấy địa hình thật."
+      },
+      "dynamic": {
+        "name": "Trái Đất động",
+        "intro": "Động đất, núi lửa và các mảng kiến tạo đang dịch chuyển."
+      },
+      "climate": {
+        "name": "Khí hậu",
+        "intro": "Nhiệt độ, mưa và những chỗ đang ấm hay lạnh khác thường."
+      },
+      "ocean": {
+        "name": "Đại dương",
+        "intro": "Tháo cạn nước để thấy đáy biển, hoặc xem dòng chảy trên mặt."
+      },
+      "satellite": {
+        "name": "Ảnh vệ tinh",
+        "intro": "Trái Đất nhìn từ quỹ đạo, theo từng ngày và qua nhiều năm."
+      },
+      "time": {
+        "name": "Dòng thời gian",
+        "intro": "Kéo qua từng năm. Chỉ có những giai đoạn đã có số liệu."
+      }
+    },
+    "controls": {
+      "label": "Chế độ và lớp dữ liệu",
+      "places": "Địa điểm",
+      "borders": "Ranh giới quốc gia",
+      "dayNight": "Ngày và đêm lúc này",
+      "layers": "Lớp dữ liệu",
+      "seafloor": "Đáy biển và độ sâu",
+      "compare": "So sánh trước và sau",
+      "exaggeration": "Phóng đại chiều cao",
+      "exaggerationNote": "Đại dương rất nông so với bề rộng của nó. Ở ×1 hình dạng là thật nhưng gần như phẳng.",
+      "quakes": "Động đất",
+      "hidden": "Ẩn",
+      "recent": "Mới đây",
+      "historic": "Lịch sử",
+      "volcanoes": "Núi lửa",
+      "volcanoFilter": {
+        "since1964": "Phun từ 1964",
+        "since1900": "Phun từ 1900",
+        "all": "Tất cả"
+      },
+      "shownVolcanoes": "Đang hiện {count} núi lửa.",
+      "plates": "Ranh giới mảng kiến tạo",
+      "region": "Khu vực",
+      "window": {
+        "day": "24 giờ",
+        "week": "7 ngày",
+        "month": "30 ngày"
+      },
+      "fromYear": "Từ năm",
+      "toYear": "Đến năm",
+      "minMagnitude": "Độ lớn từ",
+      "shownQuakes": "Đang hiện {count} trận.",
+      "feedFloor": "Luồng này của USGS chỉ có các trận từ độ lớn {mag}.",
+      "feedAll": "Gồm mọi trận USGS ghi nhận, kể cả trận rất nhỏ ở vùng dày trạm đo.",
+      "historyFloor": "Danh mục gồm các trận từ độ lớn 6, năm 1900–2025."
+    },
+    "legend": {
+      "quakeDepth": "Màu: độ sâu động đất",
+      "quakeSize": "Cỡ chấm: độ lớn",
+      "volcano": "Núi lửa",
+      "plates": "Ranh giới mảng"
+    },
+    "kinds": {
+      "observed": {
+        "name": "Quan trắc",
+        "hint": "đo trực tiếp bằng vệ tinh hoặc trạm."
+      },
+      "historical": {
+        "name": "Dữ liệu lịch sử",
+        "hint": "số đo của một thời kỳ đã qua, không phải hiện tại."
+      },
+      "analysis": {
+        "name": "Phân tích",
+        "hint": "ghép nhiều nguồn quan trắc, chỗ thiếu được nội suy."
+      },
+      "model": {
+        "name": "Mô hình",
+        "hint": "tính từ mô hình có hiệu chỉnh bằng quan trắc."
+      },
+      "illustration": {
+        "name": "Minh hoạ",
+        "hint": "hình vẽ giúp hiểu, không phải số đo."
+      }
+    },
+    "layer": {
+      "resolution": "Độ phân giải",
+      "limits": "Cần lưu ý:"
+    },
+    "seafloor": {
+      "title": "Đáy đại dương",
+      "body": "Nước đã được tháo cạn. Màu cho biết độ sâu, từ thềm lục địa sáng màu đến các rãnh biển tím sẫm.",
+      "exaggerated": "Chiều cao đang phóng đại {factor} lần so với bề ngang. Độ sâu ghi trong bảng vẫn là số thật.",
+      "limits": "Phần lớn đáy biển sâu chưa được đo bằng tàu; độ sâu ở đó suy ra từ trọng lực đo bằng vệ tinh, chi tiết chỉ khoảng vài kilômét.",
+      "badge": "cao ×{factor}"
+    },
+    "events": {
+      "title": "Vỏ Trái Đất đang chuyển động",
+      "live": "Số liệu USGS, cập nhật lúc {time}. Trang tự hỏi lại mỗi 5 phút.",
+      "waiting": "Đang lấy số liệu mới nhất từ USGS…",
+      "history": "Danh mục lịch sử của USGS, không phải số liệu trực tiếp. Trước khoảng 1960 mạng đo còn thưa nên thiếu nhiều trận, nhất là trận dưới độ lớn 7.",
+      "volcanoes": "Núi lửa hoạt động trong thế Holocen, tức khoảng 10.000 năm gần đây. Có mặt trên bản đồ không có nghĩa là đang phun."
+    },
+    "selection": {
+      "point": "Điểm đang chọn",
+      "coords": "Toạ độ",
+      "elevationHere": "Độ cao",
+      "depthHere": "Độ sâu",
+      "gridNote": "Đọc từ lưới địa hình, làm tròn đến 10 m. Đỉnh nhọn thường bị đọc thấp hơn thật.",
+      "fly": "Bay tới",
+      "continent": "Châu lục",
+      "population": "Dân số {year}",
+      "millions": "{value} triệu",
+      "borderNote": "Ranh giới theo Natural Earth, bản theo quan điểm của Việt Nam. Dân số là ước tính của năm ghi kèm.",
+      "quakeTitle": "Động đất độ lớn {mag}",
+      "time": "Thời điểm",
+      "utc": "{date} (UTC)",
+      "depth": "Độ sâu",
+      "unknown": "Không rõ",
+      "preliminary": "Số liệu ban đầu, USGS có thể chỉnh lại khi có thêm trạm đo.",
+      "usgsEvent": "Trang sự kiện USGS",
+      "country": "Quốc gia",
+      "type": "Kiểu núi lửa",
+      "elevation": "Độ cao đỉnh",
+      "lastEruption": "Lần phun gần nhất",
+      "volcanoNote": "Theo cơ sở dữ liệu NOAA. Trang này không theo dõi trạng thái phun hiện tại.",
+      "anomaly": "So với 1951–1980, năm {year}",
+      "noData": "Không có số liệu",
+      "eruptions": {
+        "D1": "Từ 1964 đến nay",
+        "D2": "1900–1963",
+        "D3": "1800–1899",
+        "D4": "1700–1799",
+        "D5": "1500–1699",
+        "D6": "Năm 1–1499",
+        "D7": "Trước Công nguyên"
+      }
+    },
+    "timeline": {
+      "play": "Chạy qua các năm",
+      "pause": "Dừng",
+      "year": "Năm",
+      "date": "Ngày của ảnh",
+      "earlier": "Lùi lại",
+      "later": "Tiến tới",
+      "latest": "Mới nhất",
+      "asking": "Đang hỏi NASA ngày mới nhất…",
+      "dateError": "Chưa hỏi được NASA ngày mới nhất của lớp này.",
+      "retry": "Thử lại"
+    },
+    "compare": {
+      "handle": "Vạch so sánh trước và sau"
+    },
+    "search": {
+      "label": "Tìm địa điểm hoặc quốc gia",
+      "placeholder": "Tìm núi, biển, quốc gia…",
+      "clear": "Xoá chữ đang tìm",
+      "empty": "Không thấy nơi này. Thử tên khác hoặc tên một quốc gia.",
+      "country": "Quốc gia, vùng lãnh thổ"
+    },
+    "journey": {
+      "title": "Hành trình có dẫn",
+      "intro": "Camera tự đưa bạn đi, nhưng bạn xoay và phóng được bất cứ lúc nào.",
+      "steps": "{count} chặng",
+      "progress": "Chặng {step}/{total}",
+      "exit": "Thoát hành trình",
+      "more": "Tìm hiểu sâu hơn",
+      "sources": "Nguồn:",
+      "previous": "Chặng trước",
+      "replay": "Về đúng góc",
+      "next": "Tiếp",
+      "finish": "Xong",
+      "check": "Câu hỏi",
+      "tryAgain": "Chưa đúng. Nhìn lại quả cầu rồi thử lần nữa."
+    },
+    "sheets": {
+      "controls": "Lớp hiển thị",
+      "info": "Chú giải",
+      "journeys": "Hành trình"
+    },
+    "info": {
+      "label": "Thông tin",
+      "expand": "Xem chi tiết",
+      "collapse": "Thu gọn"
+    },
+    "camera": {
+      "label": "Điều khiển góc nhìn",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "spin": "Tự xoay"
+    },
+    "related": {
+      "title": "Xem tiếp",
+      "climate": "Khí hậu Trái Đất: từ 1880 tới 2100",
+      "live": "Trái Đất nhìn từ điểm L1"
+    },
+    "globe": {
+      "label": "Quả địa cầu 3D. Dùng phím mũi tên để xoay, phím cộng và trừ để phóng.",
+      "loading": "Đang dựng quả địa cầu…",
+      "tiles": "Đang tải ảnh",
+      "unsupported": "Trình duyệt này không hỗ trợ WebGL2 nên không vẽ được quả địa cầu. Bạn có thể đọc phần giới thiệu bên dưới hoặc mở trang bằng trình duyệt khác.",
+      "error": "Quả địa cầu chưa dựng được",
+      "errorHint": "Có thể do mạng hoặc do máy đang thiếu bộ nhớ đồ hoạ. Đóng bớt tab 3D khác rồi thử lại.",
+      "retry": "Thử lại",
+      "dataError": "Một nguồn dữ liệu chưa tải được."
+    },
+    "sources": {
+      "button": "Nguồn dữ liệu",
+      "title": "Nguồn dữ liệu và giấy phép",
+      "intro": "Mọi lớp trên quả địa cầu đều lấy từ nguồn mở. Mỗi lớp ghi rõ là số đo, phân tích hay mô hình.",
+      "line": "Nguồn: {names}",
+      "engine": "Quả địa cầu dựng bằng CesiumJS {version} (giấy phép Apache 2.0), không dùng dịch vụ Cesium ion.",
+      "terrain": "Ghi công địa hình, theo yêu cầu của từng nguồn:"
+    },
+    "about": {
+      "title": "Đọc quả địa cầu này thế nào",
+      "body1": "Quả địa cầu ghép ảnh vệ tinh của NASA với lưới độ cao thật của đất liền và đáy biển. Khi phóng gần, ảnh nền chuyển sang bản ghép Landsat chụp cuối 1999 đến 2000, nên thành phố và bờ biển có thể đã khác.",
+      "body2": "Không lớp nào là hình trực tiếp. Ảnh vệ tinh hằng ngày và nhiệt độ biển trễ một đến vài ngày; riêng động đất mới đây lấy thẳng từ USGS và cập nhật mỗi vài phút. Mỗi lớp đều ghi ngày của nó.",
+      "body3": "Màu sắc chỉ có nghĩa khi đi cùng chú giải: đơn vị, mốc so sánh và giới hạn của từng lớp nằm ở bảng bên phải, còn nguồn và giấy phép nằm ở nút nguồn dữ liệu."
+    }
   },
   "earthLive": {
     "title": "Trái Đất nhìn từ điểm L1",

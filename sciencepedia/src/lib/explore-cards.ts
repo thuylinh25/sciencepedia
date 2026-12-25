@@ -373,7 +373,7 @@ export const CARDS: ExploreCard[] = [
   {
     id: "earthLive",
     world: "earth",
-    span: 7,
+    span: 4,
     feature: true,
     /*
      * Trỏ lại route `/earth-live` — trang ảnh EPIC/DSCOVR nhìn từ điểm L1.
@@ -400,11 +400,22 @@ export const CARDS: ExploreCard[] = [
        thời gian), đúng quy tắc mọi thẻ công cụ thật: ảnh của chính nó. */
     id: "climate",
     world: "earth",
-    span: 5,
+    span: 4,
     href: "/earth-climate",
     image: "/explore/earth-climate-v4.jpg",
     emoji: "🌡️",
     accent: "#60a5fa",
+  },
+  {
+    /* Quả địa cầu CesiumJS (2026-12-25). Đứng cuối nhóm để giữ thứ tự hai
+       thẻ Linh đã duyệt; ba thẻ chia đều 4+4+4 như mục hoá học. */
+    id: "earthExplorer",
+    world: "earth",
+    span: 4,
+    href: "/earth-explorer",
+    image: "/explore/earth-explorer-v1.jpg",
+    emoji: "🏔️",
+    accent: "#fcd34d",
   },
   {
     id: "milkyWay",
@@ -443,10 +454,10 @@ export const CARDS: ExploreCard[] = [
 /* Thứ tự mục + thẻ theo menu Công cụ (Linh chốt 22/12/2026): Vũ trụ &
    thiên văn → Trái Đất → Cơ thể & sự sống → Hóa học, trong mỗi nhóm
    đúng trình tự menu. Span kín hàng xl 12 cột: vũ trụ 7+5, 5+7, 6+6;
-   Trái Đất 7+5; cơ thể 7+5; hóa học 4+4+4. */
+   Trái Đất 4+4+4; cơ thể 7+5; hóa học 4+4+4. */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
   cosmos: ["solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom"],
-  earth: ["earthLive", "climate"],
+  earth: ["earthLive", "climate", "earthExplorer"],
   body: ["humanAtlas", "microWorld"],
   chemistry: ["periodicTable", "reactionLab", "electronConfig"],
 };
