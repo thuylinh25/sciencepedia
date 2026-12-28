@@ -768,6 +768,11 @@
     "allModels": "3D model library"
   },
   "zoom": {
+    "video": {
+      "heading": "Watch the 33-second video",
+      "body": "The top half zooms out to the edge of the observable universe while the bottom half zooms into the palm of a hand, both at one order of magnitude per second. At second 20 the inward side reaches today’s measurement limit and stops; the outward side keeps going for over 8 more seconds. The video has music and no narration.",
+      "credit": "Illustrated scenes; the sizes and log scale are real. Earth imagery: NASA. Human model: MakeHuman (CC0)."
+    },
     "title": "The zoom journey",
     "subtitle": "Four levels, from the observable universe down to Earth",
     "levelOf": "Level {step} of {total}",

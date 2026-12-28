@@ -768,6 +768,11 @@
     "allModels": "Thư viện mô hình 3D"
   },
   "zoom": {
+    "video": {
+      "heading": "Xem bản video 33 giây",
+      "body": "Nửa trên phóng ra tới rìa vũ trụ quan sát được, nửa dưới phóng vào lòng bàn tay, cùng tốc độ một bậc độ lớn mỗi giây. Ở giây thứ 20, phía vào chạm giới hạn đo hiện nay và dừng lại, phía ra còn đi tiếp hơn 8 giây. Video có nhạc nền, không có lời đọc.",
+      "credit": "Cảnh minh hoạ, kích thước và thang log là thật. Ảnh Trái Đất: NASA. Mô hình người: MakeHuman (CC0)."
+    },
     "title": "Hành trình thu phóng",
     "subtitle": "Bốn cấp, từ vũ trụ quan sát được xuống tới Trái Đất",
     "levelOf": "Cấp {step}/{total}",

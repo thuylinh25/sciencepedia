@@ -7,6 +7,7 @@ import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { toolImage } from "@/lib/tools-index";
 import { ZoomModes } from "@/components/zoom/zoom-modes";
+import { DualZoomVideo } from "@/components/zoom/dual-zoom-video";
 import { JourneyCard } from "@/components/journey-card";
 import { ToolViewTracker } from "@/components/tools/tool-view-tracker";
 
@@ -64,6 +65,10 @@ export default async function ZoomPage({
           cùng hàng pill kính nổi. Route giữ tĩnh nên chế độ được đọc
           ở client thay vì searchParams ở server. */}
       <ZoomModes />
+
+      <div className="container-page">
+        <DualZoomVideo locale={locale as Locale} />
+      </div>
 
       {/* Thẻ hành trình cuối trang như mọi trang thuộc chuỗi thang bậc.
           /zoom là trang của CẢ hành trình nên dùng bản toàn cảnh (không
