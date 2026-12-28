@@ -10,16 +10,15 @@ import {
   OUT_STOPS,
   TOTAL_ORDERS,
   currentStop,
-  dominantStop,
   dualFinished,
   elapsedSeconds,
   inExponent,
   inHeld,
   outExponent,
   remainingSeconds,
-  sceneBlend,
   stopDistance,
   stopExponent,
+  stopLabel,
 } from "./dual-zoom";
 
 const EPS = 1e-9;
@@ -107,10 +106,12 @@ test("nhảy tới trạm bằng chip: d của trạm đặt đúng số mũ hai
   assert.equal(Math.round(inExponent(dAtom)), -10);
   assert.equal(Math.round(outExponent(dAtom)), 10);
   assert.equal(currentStop(OUT_STOPS, dAtom, "out").id, "solar-system");
-  // Nhưng cảnh đang chiếm khung lúc đó vẫn là Trái Đất thu nhỏ, nên chú
-  // thích theo cảnh chiếm khung, không theo trạm gần nhất.
-  assert.equal(dominantStop(OUT_STOPS, dAtom, "out").id, "earth");
-  assert.equal(dominantStop(IN_STOPS, dAtom, "in").id, "atom");
+  // Còn khung hình lúc đó: phía ra đã qua Trái Đất mà chưa tới Hệ Mặt Trời.
+  assert.deepEqual(
+    stopLabel(OUT_STOPS, dAtom, "out").between?.map((s) => s.id),
+    ["earth", "solar-system"],
+  );
+  assert.equal(stopLabel(IN_STOPS, dAtom, "in").at?.id, "atom");
 });
 
 test("trạm hiện tại theo chú thích: gần nhất theo khoảng log", () => {
@@ -122,29 +123,20 @@ test("trạm hiện tại theo chú thích: gần nhất theo khoảng log", () 
   assert.equal(currentStop(IN_STOPS, stopDistance(cell), "in").id, "cell");
 });
 
-test("hoà mờ cảnh: tại trạm thì cảnh trạm rõ nét, giữa đoạn thì hai cảnh chia nhau", () => {
-  const earth = OUT_STOPS.find((s) => s.id === "earth")!;
-  const atEarth = sceneBlend(OUT_STOPS, stopDistance(earth), "out");
-  assert.equal(atEarth[0].stop.id, "earth");
-  assert.ok(atEarth[0].opacity > 0.99);
-
-  const solar = OUT_STOPS.find((s) => s.id === "solar-system")!;
-  const mid = (stopDistance(earth) + stopDistance(solar)) / 2;
-  const blends = sceneBlend(OUT_STOPS, mid, "out");
-  const total = blends.reduce((sum, b) => sum + b.opacity, 0);
-  assert.ok(Math.abs(total - 1) < EPS, "tổng độ mờ luôn bằng 1");
-  for (const b of blends) {
-    assert.ok(b.scale >= 0.3 && b.scale <= 3, "hệ số phóng trong khoảng an toàn");
+test("tên trạm: có mặt khi nhảy tới trạm, không gọi tên khi vật đã khuất", () => {
+  for (const [stops, side, span] of [[OUT_STOPS, "out", OUT_SPAN], [IN_STOPS, "in", IN_SPAN]] as const) {
+    assert.equal(stops[0].seen[0], 0);
+    assert.equal(stops[stops.length - 1].seen[1], Infinity);
+    stops.forEach((s, i) => {
+      assert.ok(s.seen[0] < s.seen[1], s.id);
+      if (i > 0) assert.ok(s.seen[0] >= stops[i - 1].seen[1], `${s.id} chồng trạm trước`);
+      assert.equal(stopLabel(stops, stopDistance(s), side).at?.id, s.id, `nhảy tới ${s.id}`);
+    });
+    assert.equal(stopLabel(stops, span + 5, side).at?.id, stops[stops.length - 1].id);
+    assert.equal(stopLabel(stops, -1, side).at?.id, stops[0].id);
   }
-
-  // Phía vào sau giới hạn: cảnh giới hạn đứng yên, rõ nét, không phóng nữa.
-  const heldA = sceneBlend(IN_STOPS, IN_SPAN + 2, "in");
-  const heldB = sceneBlend(IN_STOPS, TOTAL_ORDERS, "in");
-  assert.deepEqual(
-    heldA.map((b) => [b.stop.id, b.opacity, b.scale]),
-    heldB.map((b) => [b.stop.id, b.opacity, b.scale]),
-  );
-  assert.equal(heldA[heldA.length - 1].stop.id, "quark-limit");
+  assert.equal(stopLabel(OUT_STOPS, 8.8, "out").at, undefined, "Trái Đất đã thành chấm sáng");
+  assert.equal(stopLabel(IN_STOPS, 3, "in").at, undefined, "sợi cơ không phải trái tim");
 });
 
 test("d ngoài khoảng bị kẹp, không vỡ toán", () => {

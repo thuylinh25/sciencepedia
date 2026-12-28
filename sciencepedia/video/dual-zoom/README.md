@@ -70,7 +70,7 @@ node audio.mjs --stems                                      # tách ba lớp: ra
 
 ## Hình của khung tương tác trên trang
 
-Khung hai chiều ở `/zoom?mode=dual` chạy bằng hai đoạn hình của chính bộ cảnh này: `public/video/dual-zoom-ra.mp4` và `dual-zoom-vao.mp4`, 720×640, không chữ, không tiếng. Trang (`src/components/zoom/dual-zoom-film.tsx`) tua phim theo khoảng đã đi: **1 giây phim = 1 bậc độ lớn, giây 0 = con người, không có đoạn mở đầu**. Đổi `ORDERS_PER_SECOND` hay kích thước một trạm trong `dual-zoom.ts` thì phải dựng lại, nếu không hình lệch thước.
+Khung hai chiều ở `/zoom?mode=dual` chạy bằng hai đoạn hình của chính bộ cảnh này: `public/video/dual-zoom-ra.mp4` và `dual-zoom-vao.mp4`, 720×640, không chữ, không tiếng. Trang (`src/components/zoom/dual-zoom-film.tsx`) tua phim theo khoảng đã đi: **1 giây phim = 1 bậc độ lớn, giây 0 = con người, không có đoạn mở đầu**. Đổi `ORDERS_PER_SECOND` hay kích thước một trạm trong `dual-zoom.ts` thì phải dựng lại, nếu không hình lệch thước. Đổi cảnh thì đo lại `seen` của từng trạm ở `dual-zoom.ts`: đó là khoảng mà trang được gọi tên trạm.
 
 ```bash
 node render.mjs web --scale 0.8 --crf 26       # out/dual-zoom-ra.mp4, out/dual-zoom-vao.mp4 (~12 phút, 31 MB)

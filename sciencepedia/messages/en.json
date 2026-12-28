@@ -818,6 +818,7 @@
       "scrubHint": "Drag to scrub both sides",
       "stopsOutTitle": "⇤ Outward stops — tap to jump",
       "stopsInTitle": "Inward stops — tap to jump ⇥",
+      "between": "Between two stops",
       "hereNow": "you are here",
       "jumpTo": "Jump to {name}",
       "closingQuote": "We can see <em>farther out</em> than we can see <em>deep in</em>: the inward zoom reaches the limit of knowledge before the outward one runs out of road.",
