@@ -14,10 +14,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Gửi thư nhắc sự kiện thiên văn (S1) — chạy hằng ngày qua Vercel
- * Cron (lịch trong vercel.json, 01:00 UTC = 08:00 giờ Việt Nam).
+ * Gửi thư nhắc sự kiện thiên văn (S1) — chạy hằng ngày qua Cron
+ * Trigger của Worker (wrangler.jsonc, 01:00 UTC = 08:00 giờ Việt Nam).
  *
- * Khoá cửa đúng khuôn `/api/cron/sync-sources`: Vercel gửi kèm
+ * Khoá cửa đúng khuôn `/api/cron/sync-sources`: Worker gửi kèm
  * `Authorization: Bearer $CRON_SECRET`; chưa đặt bí mật thì route tự
  * khoá (503) thay vì mở toang một endpoint ai cũng gọi được để bắt
  * máy chủ gửi thư.

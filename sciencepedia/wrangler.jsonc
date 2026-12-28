@@ -40,8 +40,8 @@
   // bên dưới (NEXT_PUBLIC_SITE_URL, SCIENCEPEDIA_RUNTIME, CRON_OWNER)
   // vẫn lấy giá trị trong file. Biến nhạy cảm vẫn nên đặt type Secret.
   "keep_vars": true,
-  // Cron nhắc bầu trời: 01:00 UTC = 08:00 ICT, khớp lịch Vercel
-  // (vercel.json: "0 1 * * *"). Khai báo lịch ở đây KHÔNG đồng nghĩa
+  // Cron nhắc bầu trời: 01:00 UTC = 08:00 ICT. Lịch chỉ còn khai ở đây,
+  // vercel.json đã gỡ. Khai báo lịch ở đây KHÔNG đồng nghĩa
   // được gửi: worker/index.mjs no-op trừ khi CRON_OWNER="cloudflare"
   // (cổng cứng chống gửi trùng trong dual-run — worker/cron-guard.mjs).
   "triggers": { "crons": ["0 1 * * *"] },
@@ -96,16 +96,15 @@
     // Thiếu DATABASE_URL runtime thì client ném lỗi rõ tên thay vì lặng
     // lẽ rơi về engine nhị phân (src/lib/prisma-runtime.ts).
     "SCIENCEPEDIA_RUNTIME": "cloudflare",
-    // Phía đang gửi thư nhắc bầu trời. "vercel" = Worker no-op khi cron
-    // nổ. Chỉ đổi thành "cloudflare" cùng lượt gỡ crons khỏi
-    // vercel.json và đặt CRON_SECRET runtime (docs/cloudflare-migration.md).
-    "CRON_OWNER": "vercel"
+    // Phía gửi thư nhắc bầu trời. Chuyển sang Cloudflare 2026-12-28 vì
+    // Vercel bị tạm dừng từ 18/12 (vượt hạn mức Hobby), cron bên đó chết
+    // theo. Muốn trả về Vercel thì khai lại crons trong vercel.json cùng lượt.
+    "CRON_OWNER": "cloudflare"
   }
   // Secrets RUNTIME đặt ở Dashboard → Worker sciencepedia → Settings →
   // Variables and secrets (hoặc `npx wrangler secret put <TÊN>`).
   // LƯU Ý: biến ở Builds → Build variables chỉ dùng lúc build, KHÔNG
   // tới được runtime — thiếu secret runtime là nguyên nhân trang DB
   // trống 2026-12-15. Danh sách đầy đủ: docs/cloudflare-migration.md.
-  // CRON_SECRET cố ý CHƯA đặt phía Cloudflare trong dual-run (cổng
-  // CRON_OWNER ở trên vẫn chặn kể cả khi đã đặt).
+  // CRON_SECRET bắt buộc có: thiếu nó thì route nhắc bầu trời trả 503.
 }

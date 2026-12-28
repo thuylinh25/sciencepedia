@@ -1,14 +1,10 @@
 // Worker bọc quanh OpenNext: thêm Cron Trigger cho thư nhắc bầu trời,
 // còn lại chuyển thẳng cho Next handler.
 //
-// Lịch cron khai trong wrangler.jsonc ("0 1 * * *" = 08:00 ICT, khớp
-// vercel.json). TRONG LÚC DUAL-RUN: chỉ MỘT phía được gửi. Cổng cứng ở
-// cron-guard.mjs: scheduled() no-op trừ khi biến runtime
-// CRON_OWNER="cloudflare" (mặc định "vercel" trong wrangler.jsonc) —
-// đặt CRON_SECRET lên Worker một mình KHÔNG còn đủ để bật gửi trùng.
-// Cắt chuyển: đặt CRON_SECRET + CRON_OWNER="cloudflare" ở Worker VÀ gỡ
-// crons khỏi vercel.json cùng một lượt deploy. Xem
-// docs/cloudflare-migration.md.
+// Lịch cron khai trong wrangler.jsonc ("0 1 * * *" = 08:00 ICT). Chỉ MỘT
+// phía được gửi, từ 2026-12-28 là Cloudflare. Cổng cứng ở cron-guard.mjs:
+// scheduled() không gửi thư trừ khi CRON_OWNER="cloudflare".
+// Xem docs/cloudflare-migration.md.
 import handler from "../.open-next/worker.js";
 import { shouldRunScheduledCron } from "./cron-guard.mjs";
 import {
@@ -85,7 +81,15 @@ export default {
         ? { authorization: `Bearer ${env.CRON_SECRET}` }
         : {},
     });
-    ctx.waitUntil(handler.fetch(request, env, ctx));
+    // Route báo hỏng bằng mã trả về (503 thiếu CRON_SECRET, MAIL_NOT_CONFIGURED…);
+    // không ghi ra thì cron vẫn "thành công" mà không thư nào được gửi.
+    ctx.waitUntil(
+      handler.fetch(request, env, ctx).then(async (response) => {
+        const result = `${response.status} ${(await response.text()).slice(0, 300)}`;
+        const failed = !response.ok || /"ok":false|"failed":[1-9]/.test(result);
+        console[failed ? "error" : "log"]("[cron] nhắc bầu trời:", result);
+      }),
+    );
   },
 };
 

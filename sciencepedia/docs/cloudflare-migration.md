@@ -52,15 +52,16 @@ lỗi. Đã sửa trong mã:
   nối thẳng pooler Supabase qua `nodejs_compat`. Mọi môi trường khác giữ
   nguyên đường cũ. Nâng cấp sau: Hyperdrive (thay chuỗi kết nối vào
   `DATABASE_URL`, không sửa mã) nếu độ trễ/kết nối thành vấn đề.
-- **Cron**: Cron Trigger `0 1 * * *` (08:00 ICT) khai ở cả
-  `vercel.json` lẫn `wrangler.jsonc`, nhưng chỉ MỘT phía được gửi.
-  Cổng cứng: `worker/index.mjs` no-op trừ khi biến runtime
-  `CRON_OWNER="cloudflare"`; mặc định khai trong `wrangler.jsonc` là
-  `"vercel"` — **Vercel là phía gửi trong dual-run**, đặt
-  `CRON_SECRET` lên Worker một mình không bật được gửi trùng.
-  Cắt chuyển sang Cloudflare = một lượt gồm cả ba: đặt `CRON_SECRET`
-  runtime ở Worker, đổi `CRON_OWNER` thành `"cloudflare"`, gỡ `crons`
-  khỏi `vercel.json`. Kiểm chứng: sáng hôm sau đúng một thư nhắc.
+- **Cron nhắc bầu trời** (`0 1 * * *` = 08:00 ICT): **Cloudflare là phía
+  gửi từ 2026-12-28**. Vercel bị tạm dừng từ 18/12 vì vượt hạn mức Hobby
+  nên cron bên đó chết theo. `CRON_OWNER="cloudflare"` trong
+  `wrangler.jsonc`, `crons` đã gỡ khỏi `vercel.json`; `cron-guard.test.mjs`
+  chặn cảnh cả hai phía cùng gửi. Worker cần `CRON_SECRET`,
+  `RESEND_API_KEY`, `MAIL_FROM` ở runtime. Kiểm: log Worker sau 08:00 có
+  `[cron] nhắc bầu trời: 200 …`.
+  **Khi Vercel mở lại (17/01/2027)**: cron gắn với bản deploy cũ vẫn còn
+  lịch cho tới khi có bản production mới, nên phải tắt Cron Jobs trong
+  Settings của project Vercel hoặc deploy lại, nếu không thư có thể gửi trùng.
 - **sharp**: thư viện native, không chạy trên Workers. Đã chuyển sang nạp
   lười (`src/lib/sharp.ts`): tải ảnh biên tập/dựng biến thể WebP tạm thời
   vẫn làm qua bản Vercel; mô tả alt tự động gửi nguyên byte khi định dạng
@@ -102,9 +103,8 @@ Token API hiện có không đủ quyền Workers/Builds nên các bước này 
    (chỉ Secret sống sót). Đặt xong một lượt rồi mới deploy/smoke-check;
    nếu nghi biến đã bị xoá bởi deploy cũ, đặt lại toàn bộ danh sách
    trên rồi kiểm `/api/health`.
-   **Cố ý CHƯA đặt `CRON_SECRET` phía Cloudflare** trong dual-run —
-   Vercel đang gửi thư nhắc; cổng `CRON_OWNER` vẫn chặn gửi trùng kể
-   cả khi đã đặt, nhưng không đặt thì càng rõ trạng thái.
+   Từ 2026-12-28 thêm `CRON_SECRET` (cùng giá trị với `.env` của máy chạy
+   `npm run revalidate`): thiếu nó thì thư nhắc bầu trời không gửi.
    Biến tuỳ chọn (code có mặc định, chép nếu Vercel đang đặt):
    `ANTHROPIC_MODEL`, `GEMINI_MODEL`, `OPENROUTER_MODELS`,
    `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_NASA_API_KEY`,

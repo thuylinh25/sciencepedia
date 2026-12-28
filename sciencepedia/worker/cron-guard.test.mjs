@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { shouldRunScheduledCron } from "./cron-guard.mjs";
 
@@ -24,4 +25,14 @@ test("chỉ CRON_OWNER=cloudflare mới chạy", () => {
   assert.equal(shouldRunScheduledCron({ CRON_OWNER: "cloudflare" }), true);
   assert.equal(shouldRunScheduledCron({ CRON_OWNER: "Cloudflare" }), false);
   assert.equal(shouldRunScheduledCron({ CRON_OWNER: "cloudflare " }), false);
+});
+
+test("đúng một phía gửi thư nhắc bầu trời", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const owner = /"CRON_OWNER":\s*"(\w+)"/.exec(read("../wrangler.jsonc"))?.[1];
+  const vercelSends = (JSON.parse(read("../vercel.json")).crons ?? []).some(
+    (cron) => cron.path === "/api/cron/sky-reminders",
+  );
+  assert.ok(owner === "cloudflare" || owner === "vercel", `CRON_OWNER lạ: ${owner}`);
+  assert.equal(vercelSends, owner === "vercel");
 });
