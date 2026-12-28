@@ -3,7 +3,7 @@ import { feature } from "topojson-client";
 import landTopo from "world-atlas/land-50m.json";
 import { FULL_VERT } from "./glsl.js";
 import { FIELD, INTRO, IN_SPAN, OUT_SPAN, TOTAL_FRAMES, at, FPS, IN, OUT } from "./timeline.js";
-import { ORDERS_PER_SECOND } from "@/lib/dual-zoom";
+import { ORDERS_PER_SECOND, PAGE_ORDERS_PER_SECOND } from "@/lib/dual-zoom";
 import { dust, inward, outward } from "./scenes.js";
 import { loadHuman } from "./human.js";
 import { drawOverlay } from "./overlay.js";
@@ -163,7 +163,8 @@ export async function frame(n, langs, type = "image/jpeg", quality = 0.96) {
 }
 /** Một phía cho trang /zoom, không chữ: chỉ số khung đếm từ d = 0. Ký hiệu quark không phụ thuộc ngôn ngữ nên vẽ luôn. */
 export async function webFrame(i, side, quality = 0.95) {
-  const s = at(FPS * INTRO + i), out = side === "out", marks = panel(side, s, true), c = new OffscreenCanvas(W, PH), g = c.getContext("2d");
+  // Quãng đường theo nhịp của trang; chuyển động riêng (tim đập, mây trôi) vẫn theo giây thật.
+  const s = { ...at(FPS * (INTRO + (i / FPS) * PAGE_ORDERS_PER_SECOND / ORDERS_PER_SECOND)), t: INTRO + i / FPS }, out = side === "out", marks = panel(side, s, true), c = new OffscreenCanvas(W, PH), g = c.getContext("2d");
   g.drawImage(glCanvas, 0, out ? 0 : PH, W, PH, 0, 0, W, PH); g.setTransform(SC, 0, 0, SC, 0, 0);
   g.textAlign = "center"; g.fillStyle = "#1a0b16"; g.font = '800 36px "Be Vietnam Pro"';
   for (const m of marks) if (m.raw) { g.globalAlpha = m.a; g.fillText(m.raw, m.x, m.y - (out ? 0 : 960)); }
@@ -172,5 +173,5 @@ export async function webFrame(i, side, quality = 0.95) {
   return btoa(str);
 }
 /** Số khung của một phía; khung cuối luôn đứng đúng ở đích. */
-export const webFrames = (side) => Math.ceil((side === "out" ? OUT_SPAN : IN_SPAN) / ORDERS_PER_SECOND * FPS) + 1;
+export const webFrames = (side) => Math.ceil((side === "out" ? OUT_SPAN : IN_SPAN) / PAGE_ORDERS_PER_SECOND * FPS) + 1;
 window.DZ = { init, frame, webFrame, webFrames, at, IN, OUT };

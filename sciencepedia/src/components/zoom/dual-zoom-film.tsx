@@ -6,8 +6,8 @@
  *
  * Vì sao phim dựng sẵn mà không vẽ WebGL trực tiếp: cùng bộ cảnh đó cần tới vài
  * lượt shader toàn khung mỗi hình, quá nặng cho hai khung cùng lúc trên điện
- * thoại. Phim thì máy nào cũng giải mã được, và mỗi giây phim đúng một bậc độ
- * lớn nên `d` đổi thẳng ra giây.
+ * thoại. Phim thì máy nào cũng giải mã được, và phim dựng đúng nhịp của trang ở 1×
+ * (PAGE_ORDERS_PER_SECOND) nên `d` đổi thẳng ra giây.
  *
  * Trang giữ `d`, phim chỉ đi theo: đang chạy thì để trình duyệt phát, lệch quá
  * ngưỡng mới tua lại; đang dừng hoặc đang kéo thì tua thẳng tới chỗ.
@@ -18,12 +18,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ORDERS_PER_SECOND, type DualSide } from "@/lib/dual-zoom";
+import { PAGE_ORDERS_PER_SECOND, type DualSide } from "@/lib/dual-zoom";
 
 const FILM: Record<DualSide, string> = {
   out: "/video/dual-zoom-ra",
   in: "/video/dual-zoom-vao",
 };
+
+/**
+ * Tăng lên mỗi lần thay tệp phim. Tên tệp không đổi, nên thiếu số này thì trình
+ * duyệt và edge còn phát phim cũ: đổi nhịp mà phim cũ là hình lệch thước.
+ */
+const FILM_VERSION = 2;
 
 export function DualZoomFilm({
   side,
@@ -47,7 +53,7 @@ export function DualZoomFilm({
   useEffect(() => {
     const abort = new AbortController();
     let url: string | undefined;
-    fetch(`${FILM[side]}.mp4`, { signal: abort.signal })
+    fetch(`${FILM[side]}.mp4?v=${FILM_VERSION}`, { signal: abort.signal })
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((blob) => {
         if (abort.signal.aborted) return;
@@ -95,7 +101,7 @@ export function DualZoomFilm({
     const v = ref.current;
     if (!v || !ready) return;
     // +2 ms để rơi vào trong khung cần tới, không rơi đúng ranh giới hai khung.
-    const time = Math.min(d / ORDERS_PER_SECOND + 0.002, v.duration - 0.01);
+    const time = Math.min(d / PAGE_ORDERS_PER_SECOND + 0.002, v.duration - 0.01);
     if (playing && !v.paused && Math.abs(v.currentTime - time) < 0.15 + 0.1 * speed) return;
     seek(time);
   }, [d, playing, speed, ready, seek]);
@@ -104,7 +110,7 @@ export function DualZoomFilm({
     <video
       ref={ref}
       src={src}
-      poster={`${FILM[side]}-poster.webp`}
+      poster={`${FILM[side]}-poster.webp?v=${FILM_VERSION}`}
       muted
       playsInline
       preload="auto"

@@ -70,17 +70,19 @@ node audio.mjs --stems                                      # tách ba lớp: ra
 
 ## Hình của khung tương tác trên trang
 
-Khung hai chiều ở `/zoom?mode=dual` chạy bằng hai đoạn hình của chính bộ cảnh này: `public/video/dual-zoom-ra.mp4` và `dual-zoom-vao.mp4`, 720×640, không chữ, không tiếng. Trang (`src/components/zoom/dual-zoom-film.tsx`) tua phim theo khoảng đã đi: **1 giây phim = 1 bậc độ lớn, giây 0 = con người, không có đoạn mở đầu**. Đổi `ORDERS_PER_SECOND` hay kích thước một trạm trong `dual-zoom.ts` thì phải dựng lại, nếu không hình lệch thước. Đổi cảnh thì đo lại `seen` của từng trạm ở `dual-zoom.ts`: đó là khoảng mà trang được gọi tên trạm.
+Khung hai chiều ở `/zoom?mode=dual` chạy bằng hai đoạn hình của chính bộ cảnh này: `public/video/dual-zoom-ra.mp4` và `dual-zoom-vao.mp4`, 720×640, không chữ, không tiếng. Trang (`src/components/zoom/dual-zoom-film.tsx`) tua phim theo khoảng đã đi: **1 giây phim = `PAGE_ORDERS_PER_SECOND` (0,5) bậc độ lớn, chậm bằng nửa video; giây 0 = con người, không có đoạn mở đầu**. Đổi `PAGE_ORDERS_PER_SECOND` hay kích thước một trạm trong `dual-zoom.ts` thì phải dựng lại, nếu không hình lệch thước. Đổi cảnh thì đo lại `seen` của từng trạm ở `dual-zoom.ts`: đó là khoảng mà trang được gọi tên trạm.
 
 ```bash
-node render.mjs web --scale 0.8 --crf 26       # out/dual-zoom-ra.mp4, out/dual-zoom-vao.mp4 (~12 phút, 31 MB)
+node render.mjs web --scale 0.6667 --crf 18    # out/dual-zoom-ra.mp4, out/dual-zoom-vao.mp4
 node render.mjs web --frames 0,150,470         # chỉ xem vài khung
 for f in ra vao; do
-  ffmpeg -i out/dual-zoom-$f.mp4 -vf "hqdn3d=1.5:1.5:3:3,scale=720:640:flags=lanczos" -c:v libx264 -preset veryfast -crf 28 \
+  ffmpeg -i out/dual-zoom-$f.mp4 -vf "hqdn3d=1.5:1.5:3:3" -c:v libx264 -preset veryfast -crf 28 \
     -g 10 -keyint_min 10 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart ../../public/video/dual-zoom-$f.mp4
   ffmpeg -i ../../public/video/dual-zoom-$f.mp4 -frames:v 1 -c:v libwebp -quality 76 ../../public/video/dual-zoom-$f-poster.webp
 done
 ```
+
+Thay tệp phim thì tăng `FILM_VERSION` ở `dual-zoom-film.tsx`, nếu không người xem còn nhận phim cũ từ bộ đệm.
 
 Khung khoá cứ 10 khung một: thưa hơn thì tệp nhẹ hơn chút ít nhưng kéo thanh tua bị giật.
 

@@ -798,7 +798,7 @@
       "readoutOut": "Phóng ra",
       "readoutIn": "Phóng vào",
       "speedLabel": "Tốc độ",
-      "speedValue": "1 bậc độ lớn <small>mỗi giây</small>",
+      "speedValue": "0,5 bậc độ lớn <small>mỗi giây</small>",
       "elapsedLabel": "Đã trôi qua",
       "remainingLabel": "Còn lại",
       "seconds": "{value} giây",

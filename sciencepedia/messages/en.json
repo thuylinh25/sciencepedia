@@ -798,7 +798,7 @@
       "readoutOut": "Zooming out",
       "readoutIn": "Zooming in",
       "speedLabel": "Speed",
-      "speedValue": "1 order of magnitude <small>per second</small>",
+      "speedValue": "0.5 orders of magnitude <small>per second</small>",
       "elapsedLabel": "Elapsed",
       "remainingLabel": "Remaining",
       "seconds": "{value} s",
