@@ -31,7 +31,7 @@ import {
   PLAYBACK_SPEEDS,
   advanceDual,
   clampSide,
-  dominantStop,
+  currentStop,
   inExponent,
   outExponent,
   relockSync,
@@ -40,6 +40,7 @@ import {
   sideSpan,
   stopDistance,
   stopExponent,
+  stopLabel,
   type DualMode,
   type DualSide,
   type DualState,
@@ -80,6 +81,14 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Tên trạm đang thấy, hoặc "A → B" ở đoạn giữa hai trạm. */
+function labelName(stops: DualStop[], d: number, side: DualSide, locale: string): string {
+  const { at, between } = stopLabel(stops, d, side);
+  return (at ? [at] : between)
+    .map((s) => (locale === "en" ? s.nameEn : s.name))
+    .join(" → ");
+}
+
 type Selected = { side: DualSide; stop: DualStop } | null;
 
 /** Một phía của sân khấu: phim, thẻ hướng, tên + kích thước, nút hồ sơ. */
@@ -107,7 +116,9 @@ function DualPanel({
   onFilmSettled: (side: DualSide) => void;
 }) {
   const t = useTranslations("zoom.dual");
-  const stop = dominantStop(stops, d, side);
+  const { at } = stopLabel(stops, d, side);
+  // Nút hồ sơ luôn mở được: ở đoạn giữa thì mở trạm gần nhất.
+  const stop = at ?? currentStop(stops, d, side);
   const exponent = Math.round(sideExponent(side, d));
   const isOut = side === "out";
   const name = locale === "en" ? stop.nameEn : stop.name;
@@ -165,10 +176,10 @@ function DualPanel({
         )}
       >
         <div className="font-display text-2xl font-bold text-white sm:text-[1.75rem]">
-          {name}
+          {labelName(stops, d, side, locale)}
         </div>
         <div className="mt-0.5 text-panel text-white/90">
-          {locale === "en" ? stop.captionEn : stop.caption}
+          {at ? (locale === "en" ? at.captionEn : at.caption) : t("between")}
         </div>
         <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[0.9375rem] font-extrabold text-white">
           <PowerOfTen exp={exponent} /> m
@@ -336,7 +347,7 @@ function StopChips({
   onJump: (side: DualSide, stop: DualStop) => void;
 }) {
   const t = useTranslations("zoom.dual");
-  const now = dominantStop(stops, d, side);
+  const now = stopLabel(stops, d, side).at;
   const isOut = side === "out";
   const chipStops = stops.slice(1);
 
@@ -353,7 +364,7 @@ function StopChips({
       <div className="flex flex-wrap gap-2">
         {chipStops.map((stop) => {
           const distance = stopDistance(stop);
-          const isNow = stop.id === now.id;
+          const isNow = stop.id === now?.id;
           const done = d > distance + 0.01 && !isNow;
           const name = locale === "en" ? stop.nameEn : stop.name;
           return (
@@ -414,8 +425,7 @@ function SideSlider({
   const [dragging, setDragging] = useState(false);
   const isOut = side === "out";
   const span = sideSpan(side);
-  const stop = dominantStop(stops, d, side);
-  const stopName = locale === "en" ? stop.nameEn : stop.name;
+  const stopName = labelName(stops, d, side, locale);
   const exponent = Math.round(sideExponent(side, d));
   const stateText = completed
     ? waiting

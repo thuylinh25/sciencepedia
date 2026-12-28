@@ -92,6 +92,12 @@ export function remainingSeconds(d: number): number {
 
 export type DualStop = {
   id: string;
+  /**
+   * Khoảng `d` mà vật còn nhận ra được trong phim, đo bằng mắt trên
+   * public/video/dual-zoom-{ra,vao}.mp4 (2026-12-28). Ngoài khoảng này trang
+   * không gọi tên trạm. Dựng lại phim với cảnh khác thì đo lại.
+   */
+  seen: [number, number];
   name: string;
   nameEn: string;
   /** Kích thước đặc trưng quy ra mét — vị trí của trạm trên thang log. */
@@ -129,6 +135,7 @@ function levelMetres(id: string): number {
 export const OUT_STOPS: DualStop[] = [
   {
     id: "human",
+    seen: [0, 1.2],
     name: "Con người",
     nameEn: "A human",
     metres: HUMAN_METRES,
@@ -142,6 +149,7 @@ export const OUT_STOPS: DualStop[] = [
   },
   {
     id: "earth",
+    seen: [5.6, 8],
     name: "Trái Đất",
     nameEn: "Earth",
     metres: levelMetres("earth"),
@@ -155,6 +163,7 @@ export const OUT_STOPS: DualStop[] = [
   },
   {
     id: "solar-system",
+    seen: [10.8, 13.5],
     name: "Hệ Mặt Trời",
     nameEn: "The Solar System",
     metres: levelMetres("solar-system"),
@@ -168,6 +177,7 @@ export const OUT_STOPS: DualStop[] = [
   },
   {
     id: "milky-way",
+    seen: [19.2, 21.8],
     name: "Ngân Hà",
     nameEn: "The Milky Way",
     metres: levelMetres("milky-way"),
@@ -181,6 +191,7 @@ export const OUT_STOPS: DualStop[] = [
   },
   {
     id: "galaxy-group",
+    seen: [21.8, 23.9],
     name: "Nhóm thiên hà địa phương",
     nameEn: "The Local Group",
     // Nhóm Địa phương rộng khoảng 10 triệu năm ánh sáng
@@ -197,6 +208,7 @@ export const OUT_STOPS: DualStop[] = [
   },
   {
     id: "universe",
+    seen: [25, Infinity],
     name: "Vũ trụ quan sát được",
     nameEn: "The observable universe",
     metres: levelMetres("universe"),
@@ -218,6 +230,7 @@ export const OUT_STOPS: DualStop[] = [
 export const IN_STOPS: DualStop[] = [
   {
     id: "palm",
+    seen: [0, 0.95],
     name: "Lòng bàn tay",
     nameEn: "The palm",
     metres: HUMAN_METRES,
@@ -230,6 +243,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "organ",
+    seen: [0.95, 1.9],
     name: "Cơ quan",
     nameEn: "An organ",
     // Tim người dài khoảng 12 cm — cơ quan đặc trưng ở thang 0,1 m.
@@ -244,6 +258,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "cell",
+    seen: [4.3, 6],
     name: "Tế bào",
     nameEn: "A cell",
     metres: 1e-5,
@@ -257,6 +272,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "dna",
+    seen: [7.5, 9.4],
     name: "DNA",
     nameEn: "DNA",
     metres: 2e-9,
@@ -270,6 +286,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "molecule",
+    seen: [9.4, 10.12],
     name: "Phân tử",
     nameEn: "A molecule",
     // Phân tử nước rộng khoảng 0,28 nm (đường kính động học ~2,65 angstrom).
@@ -285,6 +302,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "atom",
+    seen: [10.12, 12],
     name: "Nguyên tử",
     nameEn: "An atom",
     metres: 1e-10,
@@ -299,6 +317,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "nucleus",
+    seen: [13.2, 14.6],
     name: "Hạt nhân",
     nameEn: "The nucleus",
     metres: 1e-14,
@@ -312,6 +331,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "proton",
+    seen: [14.6, 15.7],
     name: "Proton",
     nameEn: "A proton",
     metres: 1.7e-15,
@@ -325,6 +345,7 @@ export const IN_STOPS: DualStop[] = [
   },
   {
     id: "quark-limit",
+    seen: [15.7, Infinity],
     name: "Quark — giới hạn hiểu biết",
     nameEn: "Quarks — the limit of knowledge",
     metres: IN_END_METRES,
@@ -349,80 +370,20 @@ export function stopExponent(stop: DualStop): number {
   return Math.round(Math.log10(stop.metres));
 }
 
-export type SceneBlend = {
-  stop: DualStop;
-  /** Độ mờ 0–1 của cảnh trạm này tại vị trí hiện tại. */
-  opacity: number;
-  /** Hệ số phóng của cảnh so với khung chuẩn. */
-  scale: number;
-};
+export type StopLabel =
+  | { at: DualStop; between?: undefined }
+  | { at?: undefined; between: [DualStop, DualStop] };
 
 /**
- * (Từ 2026-12-28 hình là phim liền mạch; hàm này chỉ còn quyết định lúc
- * nào ĐỔI TÊN trạm, qua `dominantStop`. Mốc chữ của phim cũng theo nó.)
- *
- * Hai cảnh cần vẽ cho một phía tại khoảng đã đi `d`, cùng độ mờ và hệ
- * số phóng của chúng — hoà mờ giữa hai trạm kề nhau như hành trình bốn
- * cấp vẫn làm, không giả vờ một cảnh liên tục theo tỉ lệ thật.
- *
- * `side` quyết định chiều phóng của cảnh đang rời đi: phía ra, vật vừa
- * qua thu nhỏ lại phía sau; phía vào, cấu trúc vừa qua phình ra quá
- * khung. Cảnh sắp tới ở cả hai phía đều lớn dần từ nhỏ.
+ * Chữ cho khung hình tại `d`: tên trạm khi vật còn nhìn ra được, hoặc cặp
+ * trạm hai đầu khi đang ở đoạn giữa. Gọi tên theo trạm gần nhất thì sai với
+ * hình: Trái Đất đã thành một chấm mà khung vẫn ghi "Trái Đất".
  */
-export function sceneBlend(
-  stops: DualStop[],
-  d: number,
-  side: "out" | "in",
-): SceneBlend[] {
-  const span = side === "out" ? OUT_SPAN : IN_SPAN;
-  const travelled = Math.min(clampD(d), span);
-  const distances = stops.map(stopDistance);
-
-  // Đoạn [i, i+1] chứa vị trí hiện tại; kẹp ở hai đầu.
-  let i = 0;
-  while (i < stops.length - 2 && travelled >= distances[i + 1]) i += 1;
-  const from = stops[i];
-  const to = stops[i + 1];
-  const gap = distances[i + 1] - distances[i];
-  const t = gap > 0 ? (travelled - distances[i]) / gap : 0;
-
-  // Hoà mờ ở nửa sau của đoạn: trạm vừa qua giữ khung một lúc rồi mới
-  // nhường cho trạm kế, thay vì mờ ngay khi vừa rời trạm.
-  const fadeStart = 0.45;
-  const raw = Math.min(Math.max((t - fadeStart) / (1 - fadeStart), 0), 1);
-  const mix = raw * raw * (3 - 2 * raw); // smoothstep
-
-  const drift = 0.14; // hệ số phóng mỗi bậc — gợi chuyển động, không phải tỉ lệ thật
-  const fromScale =
-    side === "out"
-      ? Math.pow(10, -drift * (travelled - distances[i]))
-      : Math.pow(10, drift * (travelled - distances[i]));
-  const toScale = Math.pow(10, -drift * (distances[i + 1] - travelled));
-
-  const clampScale = (s: number) => Math.min(Math.max(s, 0.3), 3);
-  const blends: SceneBlend[] = [
-    { stop: from, opacity: 1 - mix, scale: clampScale(fromScale) },
-  ];
-  if (mix > 0) {
-    blends.push({ stop: to, opacity: mix, scale: clampScale(toScale) });
-  }
-  return blends;
-}
-
-/**
- * Trạm đang chiếm khung theo hoà mờ — chú thích và chip "đang ở đây"
- * theo trạm này, để chữ không gọi tên một cảnh chưa hiện rõ (giữa
- * Trái Đất và Hệ Mặt Trời, cảnh còn là Trái Đất thu nhỏ dù trạm gần
- * nhất theo khoảng log đã là Hệ Mặt Trời).
- */
-export function dominantStop(
-  stops: DualStop[],
-  d: number,
-  side: "out" | "in",
-): DualStop {
-  const blends = sceneBlend(stops, d, side);
-  return blends.reduce((best, b) => (b.opacity > best.opacity ? b : best))
-    .stop;
+export function stopLabel(stops: DualStop[], d: number, side: "out" | "in"): StopLabel {
+  const travelled = Math.min(clampD(d), side === "out" ? OUT_SPAN : IN_SPAN);
+  const next = stops.findIndex((s) => travelled < s.seen[1]);
+  const stop = stops[next];
+  return travelled >= stop.seen[0] ? { at: stop } : { between: [stops[next - 1], stop] };
 }
 
 /**
