@@ -5,7 +5,7 @@
  * coverImage trong CSDL và chỉ in danh sách).
  *
  *   npm run check:images                 # rà site production
- *   npm run check:images -- --base https://…preview….vercel.app
+ *   npm run check:images -- --base=https://<site khác>
  *
  * ## Vì sao cần (kiểm toán 2026-12-08, H8)
  *
@@ -31,7 +31,7 @@ import { assetSrcSet } from "../src/lib/image-variants";
 import { TOOL_CARDS } from "../src/lib/tools-index";
 
 const USER_AGENT =
-  "SciencepediaImageLinkCheck/1.0 (+https://sciencepedia-sciencepedia.vercel.app)";
+  "SciencepediaImageLinkCheck/1.0 (+https://sciencepedia.vn)";
 const TIMEOUT_MS = 15_000;
 const PAGE_CONCURRENCY = 5;
 const CHECK_CONCURRENCY = 8;
@@ -85,6 +85,22 @@ async function headStatus(url: string): Promise<number> {
   return head;
 }
 
+/**
+ * Thử lại khi máy chủ lỗi tạm thời (5xx, timeout). Ảnh `/api/og` được vẽ ngay
+ * lúc gọi nên lượt đầu có khi chạm trần CPU của Worker rồi trả 503; gọi lại là
+ * được. 404/403 thì không thử lại: đó là link chết thật.
+ */
+async function settledStatus(url: string): Promise<number> {
+  let status = await headStatus(url);
+  for (const seconds of [5, 20, 60]) {
+    if (status !== 0 && status < 500) break;
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    status = await headStatus(url);
+    console.warn(`  thử lại sau ${seconds}s → ${status || "timeout"}  ${url}`);
+  }
+  return status;
+}
+
 async function mapLimit<T, R>(
   items: T[],
   limit: number,
@@ -123,7 +139,7 @@ function extractImageUrls(html: string, pageUrl: string): string[] {
 
 async function main() {
   const baseArg = process.argv.find((a) => a.startsWith("--base="));
-  const base = (baseArg?.split("=")[1] ?? "https://sciencepedia-sciencepedia.vercel.app").replace(/\/+$/, "");
+  const base = (baseArg?.split("=")[1] ?? "https://sciencepedia.vn").replace(/\/+$/, "");
   const strict = process.argv.includes("--strict");
 
   const found = new Map<string, Found>();
@@ -138,7 +154,8 @@ async function main() {
   //    cụ (bản cũ đọc EXPLORE_TOOLS nên sót ba mô hình quy mô vũ trụ;
   //    danh sách đó đã xoá ở P1-2).
   for (const tool of TOOL_CARDS) {
-    add(tool.image, `config:${tool.href}`);
+    // Ảnh thẻ trong `public/explore/` khai dạng "/explore/…": ghép với site đang rà.
+    add(new URL(tool.image, `${base}/`).toString(), `config:${tool.href}`);
   }
 
   // 2) Sitemap của site đang chạy → từng trang → og:image + <img>
@@ -163,7 +180,7 @@ async function main() {
   console.log(`Tổng ${urls.length} URL ảnh duy nhất. Đang HEAD từng URL…`);
   const results = await mapLimit(urls, CHECK_CONCURRENCY, async (entry) => ({
     entry,
-    status: await headStatus(entry.url),
+    status: await settledStatus(entry.url),
   }));
 
   // 206 = GET có Range ở nhánh dự phòng trả về một phần nội dung — link
