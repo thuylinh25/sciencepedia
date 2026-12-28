@@ -123,12 +123,11 @@ test("P2-4: 31/53 mô hình khai khớp, 22 mô hình cố ý chưa khai", () =>
   assert.equal(MICRO_MODELS.length, 53);
 });
 
-test("cụm hoá học + earth-climate đều khai khớp cho chiều công cụ → bài", () => {
+test("cụm hoá học đều khai khớp cho chiều công cụ → bài", () => {
   for (const href of [
     "/periodic-table",
     "/reaction-lab",
     "/electron-configuration",
-    "/earth-climate",
   ]) {
     assert.ok(TOOL_ARTICLE_MATCH[href], `${href} chưa khai articleMatch`);
   }

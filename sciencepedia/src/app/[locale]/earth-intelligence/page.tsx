@@ -140,13 +140,6 @@ export default async function EarthIntelligencePage({
                 {t("gcsLink")} <ArrowRight className="size-4" aria-hidden />
               </a>
               <Link
-                href="/earth-climate"
-                prefetch={false}
-                className="inline-flex items-center gap-1 text-primary-strong hover:underline"
-              >
-                {t("climateLink")} <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <Link
                 href="/earth-live"
                 prefetch={false}
                 className="inline-flex items-center gap-1 text-primary-strong hover:underline"

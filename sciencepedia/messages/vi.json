@@ -1210,7 +1210,7 @@
       },
       "earth": {
         "name": "Trái Đất",
-        "desc": "Hành tinh đang sống nhìn từ điểm L1 và qua dòng dữ liệu khí hậu mỗi ngày.",
+        "desc": "Hành tinh đang sống nhìn từ điểm L1 và trên quả địa cầu 3D với địa hình thật.",
         "range": "10⁰ — 10⁷ m"
       },
       "body": {
@@ -1322,13 +1322,6 @@
         "body": "Quả địa cầu với địa hình và đáy biển thật: bay lên Everest, xem động đất tuần này, kéo qua 146 năm nhiệt độ.",
         "metaA": "6 chế độ · 3 hành trình",
         "metaB": "Dữ liệu NASA · NOAA · USGS",
-        "cta": "Khám phá"
-      },
-      "climate": {
-        "title": "Khí hậu Trái Đất",
-        "body": "Du hành thời gian khí hậu: từ 1880 tới 2100 — xem Trái Đất nóng lên, băng tan và mực biển dâng qua dữ liệu thật của NASA & NOAA.",
-        "metaA": "1880 → 2100",
-        "metaB": "Dữ liệu NASA · NOAA",
         "cta": "Khám phá"
       },
       "earthIntelligence": {
@@ -1604,7 +1597,6 @@
       "sourceBody": "Dữ liệu gốc là AlphaEarth Foundations Satellite Embedding V1 thường niên trên Google Cloud Storage, độ phân giải gốc 10 mét, giấy phép CC BY 4.0. Sciencepedia tiền xử lý thành tài sản tĩnh nhỏ để trang không gọi API trả phí và không xử lý raster nặng khi người đọc truy cập.",
       "datasetLink": "Trang dữ liệu chính thức",
       "gcsLink": "Hướng dẫn dữ liệu GCS",
-      "climateLink": "Khí hậu Trái Đất 1880–2100",
       "earthLiveLink": "Trái Đất nhìn từ điểm L1",
     "headlineBefore": "Khám phá một hành tinh ",
     "headlineAccent": "đang thay đổi",
@@ -1829,7 +1821,6 @@
     },
     "related": {
       "title": "Xem tiếp",
-      "climate": "Khí hậu Trái Đất: từ 1880 tới 2100",
       "live": "Trái Đất nhìn từ điểm L1"
     },
     "globe": {

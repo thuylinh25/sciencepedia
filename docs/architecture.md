@@ -1977,6 +1977,8 @@ Feed trả `notice` (từ `categoryNotice`) để caption mang đúng khung lưu
 
 **Nhãn trên quả cầu phải có lớp riêng (`will-change: transform`).** Không có nó, trình duyệt vẽ lại chữ theo điểm ảnh nguyên ở mỗi khung: đo được chữ lệch tới 0,66 px ngang (có lúc giật lùi) và 0,5 px dọc khi quả cầu quay chậm, tức là rung. Đang quay thì dùng toạ độ lẻ, dừng 180 ms thì khớp điểm ảnh cho nét.
 
+**`/earth-climate` ẩn khỏi hiển thị từ 2026-12-28 (chủ sản phẩm yêu cầu).** Như Earth Intelligence: gỡ khỏi `SITE_TOOLS`, thẻ trang chủ, liên kết cuối bài và liên kết chéo; route và dữ liệu vẫn giữ để đường dẫn cũ không chết. Đừng thêm liên kết lại khi chưa có quyết định mới.
+
 **Quả cầu `/earth-climate` nhuộm bằng cách đổi sắc trong shader, không phủ vỏ cầu mờ.** Vỏ mờ nâng biển thẫm thành xám, quả cầu nhợt. **`/earth-live`** xin danh sách EPIC bằng `preload` ngay trong HTML và lót ảnh `thumbs`: máy chủ NASA chậm, đó là phần ta rút được.
 
 **Ảnh `/earth-live` phát từ R2, NASA chỉ là dự phòng.** Workflow `mirror-epic.yml` chép ảnh ngày mới nhất hai lần mỗi ngày: máy chủ NASA mất 1–5 s cho danh sách và 2–8 s mỗi ảnh, thất thường theo giờ. Trang đọc bản kê `earth-live/latest.json`; bản kê vắng hoặc quá 48 giờ (tác vụ hỏng) thì trình duyệt hỏi thẳng NASA như trước. Bản kê ghi SAU CÙNG nên không bao giờ trỏ vào ảnh chưa lên; khoá ảnh mang số bản xử lý của NASA vì đệm một năm.

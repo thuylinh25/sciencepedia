@@ -592,16 +592,14 @@ function ExploreIntro({ onStart }: { onStart: (id: JourneyId) => void }) {
       <div className="border-t border-white/10 pt-3">
         <p className="text-meta font-semibold text-white/70">{t("related.title")}</p>
         <ul className="mt-1 text-xs">
-          {(["/earth-climate", "/earth-live"] as const).map((href) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="flex min-h-11 items-center text-white/85 underline decoration-white/30 underline-offset-2 hover:text-white lg:min-h-8"
-              >
-                {t(href === "/earth-climate" ? "related.climate" : "related.live")}
-              </Link>
-            </li>
-          ))}
+          <li>
+            <Link
+              href="/earth-live"
+              className="flex min-h-11 items-center text-white/85 underline decoration-white/30 underline-offset-2 hover:text-white lg:min-h-8"
+            >
+              {t("related.live")}
+            </Link>
+          </li>
         </ul>
       </div>
     </div>
