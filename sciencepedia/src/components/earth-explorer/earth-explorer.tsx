@@ -411,7 +411,7 @@ export function EarthExplorer() {
         aria-label={t("info.label")}
         className={cn(
           GLASS,
-          "absolute top-16 right-3 z-panel hidden max-h-[calc(100%-8.5rem)] w-80 flex-col overflow-hidden lg:flex",
+          "absolute top-16 right-3 z-panel hidden max-h-[calc(100%-9.5rem)] w-80 flex-col overflow-hidden lg:flex",
         )}
       >
         {journey && journeyAt ? (

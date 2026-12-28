@@ -438,8 +438,8 @@ export const JOURNEYS: Journey[] = [
       {
         title: t("Ngọn núi giấu mình dưới nước", "A mountain hidden by water"),
         body: t(
-          "Mauna Kea chỉ cao 4.207 m so với mực nước biển. Nhưng tính cả phần chìm, nó nhô lên khoảng 9.330 m, nhiều hơn độ cao 8.848,86 m của Everest.",
-          "Mauna Kea stands just 4,207 m above sea level. Count the part under water and it rises about 9,330 m, more than Everest's 8,848.86 m.",
+          "Mauna Kea chỉ cao 4.207 m so với mực nước biển. Nhưng đo từ chân núi dưới đáy đại dương lên đỉnh thì hơn 10.210 m, vượt cả con số 8.848,86 m của Everest.",
+          "Mauna Kea stands just 4,207 m above sea level. Measured from its base on the ocean floor to its peak, it is more than 10,210 m, beating Everest's 8,848.86 m.",
         ),
         more: t(
           "Hai con số trả lời hai câu hỏi khác nhau. Everest vẫn là nơi cao nhất so với mực nước biển; Mauna Kea thắng khi đo từ chân núi dưới đáy đại dương.",
@@ -447,7 +447,10 @@ export const JOURNEYS: Journey[] = [
         ),
         view: { type: "fly", lon: -155.5, lat: 19.9, range: 750_000, pitch: -32, heading: 215 },
         scene: { seafloor: true, exaggeration: 5, places: ["mauna-kea"] },
-        sources: [wiki("Mauna Kea", "Mauna_Kea")],
+        sources: [
+          { name: "NOAA — What is the highest point on Earth?", url: "https://oceanservice.noaa.gov/facts/highestpoint.html" },
+          wiki("Mauna Kea", "Mauna_Kea"),
+        ],
       },
       {
         title: t("Nơi đáy biển chìm trở lại", "Where the sea floor sinks again"),
