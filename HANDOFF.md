@@ -41,18 +41,13 @@ pipeline spine), gồm cả tích hợp chỉ mục đốt sống ↔ bài trong
 
 ## 2. Việc đang dở / bước tiếp theo
 
-### Video "Thu phóng hai chiều" — chờ đưa tệp lên R2 rồi merge PR gắn trang /zoom (2026-12-25)
+### Video "Thu phóng hai chiều" — xong, đã gắn vào /zoom (2026-12-28)
 
 Hình và tiếng đã được chủ sản phẩm duyệt 2026-12-25: **không đổi nữa** khi chưa có yêu cầu mới. Bộ dựng ở
 `sciencepedia/video/dual-zoom/`, đọc `README.md` ở đó trước. Lịch sử từng bước nằm ở nhánh
 `claude/video-thu-phong-hai-chieu` — đừng xoá và đừng merge nhánh ấy (126 MB bản xem thử cũ).
 
-Việc còn lại:
-
-1. **Người chạy:** đặt `dual-zoom-{vi,en}.mp4` (bản web 720×1280) và `dual-zoom-{vi,en}-poster.webp` vào `sciencepedia/assets/video/`, rồi
-   `npm run assets:upload -- --write video`. Cần khoá R2 trong `.env`.
-2. Kiểm bốn tệp mở được trên R2, rồi mới merge PR của nhánh `claude/zoom-video` (`DualZoomVideo` ở cuối trang `/zoom`).
-   Merge trước khi có tệp thì trang hiện video hỏng.
+Video phát ở cuối trang `/zoom` (`DualZoomVideo`), tệp ở `public/video/` thay vì R2 theo quyết định của chủ sản phẩm.
 
 Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có lịch lặp thì tắt ở đó,
 kẻo chạy lại lượt 1.

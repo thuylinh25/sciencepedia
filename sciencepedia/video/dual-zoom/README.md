@@ -70,12 +70,10 @@ node audio.mjs --stems                                      # tách ba lớp: ra
 
 ## Video thành phẩm
 
-Không commit vào repo: mỗi bản 85 MB, đã vào lịch sử git thì không gỡ ra được. Bản gốc 1080×1920 chủ sản phẩm giữ và dùng để đăng mạng xã hội. Trang web dùng bản nhẹ 720×1280, khoảng 12 MB, trên R2:
+Bản gốc 1080×1920 (85 MB mỗi tệp) **không commit**: chủ sản phẩm giữ, dùng để đăng mạng xã hội. Trang `/zoom` dùng bản nhẹ 720×1280, khoảng 12 MB, ở `public/video/` — ngoại lệ của luật "tệp tĩnh nằm trên R2", chủ sản phẩm chốt 2026-12-28. Mỗi lần thay tệp là lịch sử git nặng thêm từng ấy, nên chỉ thay khi thật cần; Cloudflare chặn tệp tĩnh trên 25 MB.
 
 ```bash
 ffmpeg -i <bản gốc>.mp4 -vf scale=720:1280:flags=lanczos -c:v libx264 -preset slow -crf 25 -maxrate 6M -bufsize 12M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart dual-zoom-vi.mp4
 ffmpeg -ss 0.5 -i <bản gốc>.mp4 -frames:v 1 -vf scale=720:1280:flags=lanczos -c:v libwebp -quality 78 dual-zoom-vi-poster.webp
-# làm cả vi và en, đặt vào sciencepedia/assets/video/ (không commit), rồi từ sciencepedia/:
-npm run assets:upload -- video            # chạy khô
-npm run assets:upload -- --write video    # cần khoá R2 trong .env
+# làm cả vi và en, đặt vào sciencepedia/public/video/
 ```
