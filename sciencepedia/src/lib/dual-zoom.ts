@@ -358,6 +358,9 @@ export type SceneBlend = {
 };
 
 /**
+ * (Từ 2026-12-28 hình là phim liền mạch; hàm này chỉ còn quyết định lúc
+ * nào ĐỔI TÊN trạm, qua `dominantStop`. Mốc chữ của phim cũng theo nó.)
+ *
  * Hai cảnh cần vẽ cho một phía tại khoảng đã đi `d`, cùng độ mờ và hệ
  * số phóng của chúng — hoà mờ giữa hai trạm kề nhau như hành trình bốn
  * cấp vẫn làm, không giả vờ một cảnh liên tục theo tỉ lệ thật.

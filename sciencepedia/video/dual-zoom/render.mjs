@@ -83,5 +83,23 @@ if (cmd === "still") {
   }
   rmSync(tmp, { recursive: true });
   console.log(`Xong ${total} khung trong ${((performance.now() - t0) / 1000).toFixed(0)} s`);
-} else console.log("Dùng: node render.mjs still --t 0,10 [--lang vi,en] | node render.mjs video [--from a --to b] [--lang vi,en] [--scale 0.5]");
+} else if (cmd !== "web") console.log("Dùng: node render.mjs still --t 0,10 [--lang vi,en] | node render.mjs video [--from a --to b] [--lang vi,en] [--scale 0.5]");
+/* Hai đoạn hình cho khung tương tác của trang /zoom: mỗi phía một tệp, không chữ, không tiếng.
+   node render.mjs web [--sides out,in] [--frames 0,30,…]  → out/dual-zoom-ra.mp4, out/dual-zoom-vao.mp4 */
+if (cmd === "web") {
+  const names = { out: "dual-zoom-ra", in: "dual-zoom-vao" };
+  for (const side of opt("sides", "out,in").split(",")) {
+    const first = await open(), total = await first.browser.contexts()[0].pages()[0].evaluate((s) => window.DZ.webFrames(s), side);
+    const grab = (o, i) => o.browser.contexts()[0].pages()[0].evaluate(([a, s]) => window.DZ.webFrame(a, s), [i, side]).then((b) => Buffer.from(b, "base64"));
+    if (opt("frames")) { for (const i of opt("frames").split(",").map(Number)) if (i < total) writeFileSync(join(out, `web-${side}-${String(i).padStart(4, "0")}.jpg`), await grab(first, i)); await first.browser.close(); continue; }
+    const pool = [first, ...(await Promise.all(Array.from({ length: workers - 1 }, open)))], ready = new Map(); let next = 0, wake = () => {};
+    const jobs = pool.map(async (o) => { while (next < total) { const i = next++; ready.set(i, await grab(o, i)); wake(); } });
+    const file = join(out, `${names[side]}.mp4`);
+    // GOP 6 khung: kéo thanh tua tới đâu cũng chỉ phải giải mã tối đa 6 khung.
+    const enc = run("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", opt("crf", "27"), "-g", "6", "-bf", "0", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", file], true);
+    for (let i = 0; i < total; i++) { while (!ready.has(i)) await new Promise((ok) => { wake = ok; }); enc.p.stdin.write(ready.get(i)); ready.delete(i); if (i % 60 === 0) console.log(side, i, "/", total); }
+    enc.p.stdin.end(); await Promise.all(jobs); await enc.done; for (const o of pool) await o.browser.close();
+    console.log(`→ ${file}`);
+  }
+}
 server.close();
