@@ -11,6 +11,7 @@ import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./la
 import { foldText, PLACES } from "./places";
 import {
   clampDate,
+  COMPARES,
   DEFAULT_SCENES,
   filterQuakes,
   filterVolcanoes,
@@ -164,12 +165,14 @@ const step = (journey: string, index: number) => {
 
 test("hành trình: đủ lời hai ngôn ngữ, nguồn, địa điểm và đáp án hợp lệ", () => {
   const ids = new Set(PLACES.map((p) => p.id));
-  assert.equal(JOURNEYS.length, 3);
+  assert.equal(new Set(JOURNEYS.map((j) => j.id)).size, JOURNEYS.length);
   for (const journey of JOURNEYS) {
     assert.ok(journey.steps.some((s) => s.check), journey.id);
     for (const s of journey.steps) {
       assert.ok(s.title.vi && s.title.en && s.body.vi && s.body.en, journey.id);
       assert.ok(s.sources.length > 0, s.title.en);
+      assert.ok(Math.abs(s.view.lat) <= 90 && Math.abs(s.view.lon) <= 180, s.title.en);
+      if (s.scene.compare) assert.ok(COMPARES[s.scene.compare], s.title.en);
       for (const id of s.scene.places ?? []) assert.ok(ids.has(id), id);
       if (s.scene.layer) assert.ok(getLayer(s.scene.layer), s.title.en);
       if (s.check) assert.ok(s.check.options[s.check.answer], s.title.en);

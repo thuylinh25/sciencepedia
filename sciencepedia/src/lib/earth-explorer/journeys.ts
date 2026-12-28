@@ -2,13 +2,13 @@ import type { Text } from "./layers";
 import { BASE_SCENE, PALE_LAYERS, type Scene } from "./scene";
 
 /**
- * Ba hành trình có dẫn. Mỗi bước = một cảnh + một góc camera + vài câu; người
+ * Các hành trình có dẫn. Mỗi bước = một cảnh + một góc camera + vài câu; người
  * xem vẫn xoay, phóng, bấm được suốt hành trình. Số liệu tính từ chính dữ liệu
  * đóng gói (tỉ lệ động đất, dị thường nhiệt độ) được `journeys.test.ts` tính
  * lại từ tệp gốc — sửa dữ liệu mà quên sửa lời thì test đỏ.
  */
 
-export type JourneyId = "everest" | "ringOfFire" | "climate";
+export type JourneyId = "everest" | "ringOfFire" | "climate" | "seafloor" | "vietnam" | "deserts";
 export type JourneyView =
   | { type: "globe"; lon: number; lat: number }
   | { type: "fly"; lon: number; lat: number; range: number; height?: number; heading?: number; pitch?: number };
@@ -50,6 +50,16 @@ const SEA_ICE = {
   url: "https://science.nasa.gov/earth/explore/earth-indicators/arctic-sea-ice-minimum-extent/",
 };
 const EVIDENCE = { name: "NASA — Evidence", url: "https://science.nasa.gov/climate-change/evidence/" };
+const NOAA_RIDGE = { name: "NOAA — What is a mid-ocean ridge?", url: "https://oceanexplorer.noaa.gov/ocean-fact/mid-ocean-ridge/" };
+const NOAA_WATER = { name: "NOAA — How much water is in the ocean?", url: "https://oceanservice.noaa.gov/facts/oceanwater.html" };
+const NOAA_EXPLORED = { name: "NOAA — How much of the ocean has been explored?", url: "https://oceanexplorer.noaa.gov/ocean-fact/explored/" };
+const USGS_SPREADING = { name: "USGS — Developing the theory", url: "https://pubs.usgs.gov/gip/dynamic/developing.html" };
+const DESERT_TYPES = { name: "USGS — Types of deserts", url: "https://pubs.usgs.gov/gip/deserts/types/" };
+const DESERT_AIR = { name: "USGS — How the atmosphere influences aridity", url: "https://pubs.usgs.gov/gip/deserts/atmosphere/" };
+const wiki = (title: string, page: string, lang = "en") => ({
+  name: `Wikipedia — ${title}`,
+  url: `https://${lang}.wikipedia.org/wiki/${page}`,
+});
 
 const HISTORY = { source: "history", window: "week", from: 1900, to: 2025 } as const;
 
@@ -357,6 +367,324 @@ export const JOURNEYS: Journey[] = [
           ),
         },
         sources: [SEA_ICE],
+      },
+    ],
+  },
+  {
+    id: "seafloor",
+    name: t("Đáy đại dương khi tháo cạn nước", "The ocean floor, drained"),
+    tagline: t(
+      "Nơi vỏ Trái Đất sinh ra, trôi đi rồi chìm trở lại",
+      "Where Earth's crust is born, drifts and sinks again",
+    ),
+    steps: [
+      {
+        title: t("Tháo hết nước ra", "Pull the plug"),
+        body: t(
+          "Đại dương phủ hơn 70% bề mặt hành tinh và sâu trung bình khoảng 3.682 m. Bỏ lớp nước đi, bên dưới không phải một lòng chảo phẳng mà là núi, vực và đồng bằng.",
+          "The ocean covers more than 70% of the planet and averages about 3,682 m deep. Take the water away and the floor is no flat basin but a land of mountains, chasms and plains.",
+        ),
+        more: t(
+          "Toàn bộ đáy biển đã được vẽ bằng dữ liệu vệ tinh, nhưng chỉ ở mức khái quát. Theo NOAA, tới tháng 4/2026 mới có 28,7% được đo chi tiết bằng sonar đa tia. Độ cao trên quả cầu ở đây được phóng đại để dễ nhìn.",
+          "The whole sea floor has been charted from satellite data, but only in outline. According to NOAA, by April 2026 just 28.7% had been mapped in detail with multibeam sonar. Relief on this globe is exaggerated so you can see it.",
+        ),
+        view: { type: "globe", lon: -35, lat: 10 },
+        scene: { seafloor: true, exaggeration: 12, places: ["atlantic"] },
+        sources: [NOAA_WATER, NOAA_DEPTH, NOAA_EXPLORED],
+      },
+      {
+        title: t("Dãy núi dài nhất Trái Đất", "The longest mountains on Earth"),
+        body: t(
+          "Đường gờ chạy giữa Đại Tây Dương là một đoạn của hệ sống núi dài gần 65.000 km, hơn 90% nằm dưới nước sâu. Tại đây hai mảng tách nhau, đá nóng chảy trồi lên và thành đáy biển mới.",
+          "The ridge down the middle of the Atlantic is part of a system nearly 65,000 km long, more than 90% of it in deep water. Here two plates part, molten rock rises and becomes new sea floor.",
+        ),
+        view: { type: "fly", lon: -36, lat: 27, range: 5_500_000, pitch: -65 },
+        scene: { seafloor: true, exaggeration: 12, plates: true, places: ["mid-atlantic-ridge"] },
+        check: {
+          question: t("Càng xa sống núi, đá đáy biển thay đổi thế nào?", "How does sea-floor rock change away from the ridge?"),
+          options: [
+            t("Càng già", "It gets older"),
+            t("Càng trẻ", "It gets younger"),
+            t("Tuổi như nhau ở mọi nơi", "Its age is the same everywhere"),
+          ],
+          answer: 0,
+          explain: t(
+            "Đá sinh ra ở sống núi rồi bị đẩy dần sang hai bên, nên càng xa càng già. Đây là một trong những bằng chứng cho thấy đáy biển đang tách giãn.",
+            "Rock forms at the ridge and is carried away to both sides, so it ages with distance. This is one of the clues that revealed sea-floor spreading.",
+          ),
+        },
+        sources: [NOAA_RIDGE, USGS_SPREADING],
+      },
+      {
+        title: t("Iceland, nơi sống núi nhô lên", "Iceland, where the ridge surfaces"),
+        body: t(
+          "Iceland nằm vắt ngang sống núi giữa Đại Tây Dương, nên ranh giới hai mảng chạy ngay trên đất liền. Hai bên sống núi tách nhau trung bình khoảng 2,5 cm mỗi năm, tức 25 km sau một triệu năm.",
+          "Iceland straddles the Mid-Atlantic Ridge, so the plate boundary runs across dry land. The two sides of the ridge part by about 2.5 cm a year on average, or 25 km in a million years.",
+        ),
+        view: { type: "fly", lon: -18.8, lat: 63.5, range: 1_700_000, pitch: -55 },
+        scene: { seafloor: true, exaggeration: 5, plates: true, places: ["iceland"] },
+        sources: [USGS_PLATES],
+      },
+      {
+        title: t("Vệt núi lửa giữa Thái Bình Dương", "A volcanic trail across the Pacific"),
+        body: t(
+          "Hawaii cách ranh giới mảng gần nhất hơn 3.200 km. Mảng Thái Bình Dương trôi qua một điểm nóng, để lại cả chuỗi núi lửa. Đá lộ ra trên đảo Kauai già tới 5,5 triệu năm, trên Đảo Lớn chưa tới 0,7 triệu năm.",
+          "Hawaii lies more than 3,200 km from the nearest plate boundary. The Pacific plate drifts over a hot spot and leaves a chain of volcanoes behind. Exposed rock on Kauai is up to 5.5 million years old; on the Big Island, under 0.7 million.",
+        ),
+        view: { type: "fly", lon: -166, lat: 25, range: 4_600_000, pitch: -65, heading: 0 },
+        scene: { seafloor: true, exaggeration: 12, places: ["hawaii-chain"] },
+        sources: [USGS_HOTSPOTS],
+      },
+      {
+        title: t("Ngọn núi giấu mình dưới nước", "A mountain hidden by water"),
+        body: t(
+          "Mauna Kea chỉ cao 4.207 m so với mực nước biển. Nhưng tính cả phần chìm, nó nhô lên khoảng 9.330 m, nhiều hơn độ cao 8.848,86 m của Everest.",
+          "Mauna Kea stands just 4,207 m above sea level. Count the part under water and it rises about 9,330 m, more than Everest's 8,848.86 m.",
+        ),
+        more: t(
+          "Hai con số trả lời hai câu hỏi khác nhau. Everest vẫn là nơi cao nhất so với mực nước biển; Mauna Kea thắng khi đo từ chân núi dưới đáy đại dương.",
+          "The two figures answer different questions. Everest is still the highest point above sea level; Mauna Kea wins when measured from its foot on the ocean floor.",
+        ),
+        view: { type: "fly", lon: -155.5, lat: 19.9, range: 750_000, pitch: -32, heading: 215 },
+        scene: { seafloor: true, exaggeration: 5, places: ["mauna-kea"] },
+        sources: [wiki("Mauna Kea", "Mauna_Kea")],
+      },
+      {
+        title: t("Nơi đáy biển chìm trở lại", "Where the sea floor sinks again"),
+        body: t(
+          "Rãnh Tonga sâu khoảng 10.800 m, chỉ sau rãnh Mariana. Tại đây mảng Thái Bình Dương chúi về phía tây và chìm xuống. Vỏ mới sinh ở sống núi, vỏ cũ mất đi ở rãnh, nên Trái Đất không phình to ra.",
+          "The Tonga Trench is about 10,800 m deep, second only to the Mariana. Here the Pacific plate dives westward and sinks. Crust is made at ridges and lost in trenches, so Earth does not swell.",
+        ),
+        view: { type: "fly", lon: -174.5, lat: -22, range: 2_400_000, pitch: -50, heading: 0 },
+        scene: { seafloor: true, exaggeration: 12, plates: true, places: ["tonga-trench"] },
+        check: {
+          question: t("Vì sao đá đáy đại dương trẻ hơn nhiều so với đá lục địa?", "Why is ocean-floor rock much younger than continental rock?"),
+          options: [
+            t("Vì nước biển bào mòn hết đá già", "Sea water wears the old rock away"),
+            t("Vì đại dương mới có nước gần đây", "The oceans filled only recently"),
+            t("Vì nó liên tục được tái chế", "It is constantly recycled"),
+          ],
+          answer: 2,
+          explain: t(
+            "Vỏ đại dương sinh ra ở sống núi rồi chìm lại vào lòng đất ở các rãnh, nên phần già nhất cứ mất dần.",
+            "Oceanic crust forms at ridges and sinks back into the Earth at trenches, so the oldest parts keep disappearing.",
+          ),
+        },
+        sources: [wiki("Tonga Trench", "Tonga_Trench"), USGS_PLATES, USGS_SPREADING],
+      },
+    ],
+  },
+  {
+    id: "vietnam",
+    name: t("Việt Nam từ núi ra biển", "Viet Nam, from peaks to sea"),
+    tagline: t(
+      "Từ nóc nhà Đông Dương tới những rạn san hô ngoài khơi",
+      "From the roof of Indochina to coral reefs far offshore",
+    ),
+    steps: [
+      {
+        title: t("Dải đất hình chữ S", "A country shaped like an S"),
+        body: t(
+          "Từ bắc xuống nam dài khoảng 1.650 km, nhưng chỗ hẹp nhất chỉ rộng chừng 50 km. Dãy Trường Sơn chạy dọc biên giới phía tây, phía đông là hơn 3.000 km bờ biển.",
+          "It runs about 1,650 km from north to south, yet is only some 50 km wide at its narrowest. The Trường Sơn (Annamite) Range follows the western border; to the east lie more than 3,000 km of coast.",
+        ),
+        view: { type: "fly", lon: 108, lat: 15.8, range: 3_300_000 },
+        scene: { borders: true, places: ["fansipan", "ha-long", "phong-nha", "mekong-delta", "hoang-sa", "truong-sa"] },
+        sources: [wiki("Geography of Vietnam", "Geography_of_Vietnam")],
+      },
+      {
+        title: t("Fansipan, 3.147,3 mét", "Fansipan, 3,147.3 metres"),
+        body: t(
+          "Đỉnh cao nhất Việt Nam và cả bán đảo Đông Dương nằm trên dãy Hoàng Liên Sơn. Con số đo năm 1909 là 3.143 m; lần đo lại công bố năm 2019 nâng thành 3.147,3 m.",
+          "The highest peak in Viet Nam and on the Indochinese peninsula stands in the Hoàng Liên Sơn range. It was measured at 3,143 m in 1909; a new survey published in 2019 raised that to 3,147.3 m.",
+        ),
+        view: { type: "fly", lon: 103.775, lat: 22.303, height: 2600, range: 30_000, pitch: -20, heading: 300 },
+        scene: { places: ["fansipan"] },
+        sources: [wiki("Fansipan", "Fansipan")],
+      },
+      {
+        title: t("Hạ Long, núi đá vôi ngập biển", "Hạ Long, karst drowned by the sea"),
+        body: t(
+          "Vùng di sản Hạ Long – Cát Bà có 1.133 đảo lớn nhỏ. Chúng vốn là những tháp đá vôi bị mưa nhiệt đới bào thành hình, rồi biển tràn vào vây quanh chân núi.",
+          "The Hạ Long – Cát Bà heritage site holds 1,133 islands and islets. They began as limestone towers carved in a wet tropical climate, until the sea came in around their feet.",
+        ),
+        view: { type: "fly", lon: 107.12, lat: 20.82, range: 75_000, pitch: -42, heading: 0 },
+        scene: { places: ["ha-long"] },
+        check: {
+          question: t("Các đảo ở Hạ Long hình thành thế nào?", "How did the islands of Hạ Long form?"),
+          options: [
+            t("Núi lửa phun lên từ đáy vịnh", "Volcanoes erupted from the bay floor"),
+            t("San hô mọc cao dần lên khỏi mặt nước", "Coral grew up above the water"),
+            t("Núi đá vôi bị bào mòn rồi bị biển tràn vào", "Limestone hills were eroded, then flooded by the sea"),
+          ],
+          answer: 2,
+          explain: t(
+            "Đó là địa hình karst. Nước hoà tan dần đá vôi, để lại những ngọn tháp đứng riêng lẻ; nước biển dâng biến chúng thành đảo.",
+            "This is karst. Water slowly dissolves limestone and leaves isolated towers; the rising sea turned them into islands.",
+          ),
+        },
+        sources: [
+          { name: "UNESCO — Hạ Long Bay – Cát Bà Archipelago", url: "https://whc.unesco.org/en/list/672" },
+          wiki("Hạ Long Bay", "H%E1%BA%A1_Long_Bay"),
+        ],
+      },
+      {
+        title: t("Phong Nha, thế giới trong lòng núi", "Phong Nha, a world inside the hills"),
+        body: t(
+          "Khối đá vôi này bắt đầu hình thành khoảng 400 triệu năm trước. Bên trong là Sơn Đoòng, được xem là hang lớn nhất thế giới: khoang chính dài hơn 5 km, cao 200 m, rộng 150 m. Từ trên cao, bạn chỉ thấy rừng và đá.",
+          "This limestone began to form about 400 million years ago. Inside it lies Sơn Đoòng, considered the largest cave in the world: its main chamber is more than 5 km long, 200 m high and 150 m wide. From above you see only forest and rock.",
+        ),
+        view: { type: "fly", lon: 106.2, lat: 17.52, range: 60_000, pitch: -38, heading: 240 },
+        scene: { places: ["phong-nha"] },
+        sources: [
+          wiki("Phong Nha – Kẻ Bàng", "Phong_Nha-K%E1%BA%BB_B%C3%A0ng_National_Park"),
+          { name: "UNESCO — Phong Nha – Kẻ Bàng", url: "https://whc.unesco.org/en/list/951" },
+        ],
+      },
+      {
+        title: t("Đồng bằng do sông bồi nên", "A plain built by a river"),
+        body: t(
+          "Sông Mê Kông mang phù sa ra biển và bồi dần thành đồng bằng rộng hơn 40.000 km². Một nghiên cứu năm 2019 ước tính nơi đây chỉ cao trung bình 0,82 m so với mực nước biển.",
+          "The Mekong carries sediment to the sea and has built a delta of more than 40,000 km². A 2019 study put its average height at only 0.82 m above sea level.",
+        ),
+        more: t(
+          "Phù sa bồi đất cao lên và lấn ra biển; xói lở bờ và nước biển dâng thì lấy đất đi. Đập thượng nguồn và khai thác cát làm lượng phù sa giảm, nên thế cân bằng ấy đang lệch.",
+          "Sediment raises the land and pushes it seaward; coastal erosion and rising seas take it back. Upstream dams and sand mining have cut the supply, tipping that balance.",
+        ),
+        view: { type: "fly", lon: 105.75, lat: 10.15, range: 330_000, pitch: -65, heading: 0 },
+        scene: { places: ["mekong-delta", "phu-quoc"] },
+        check: {
+          question: t("Vì sao nước biển dâng ít thôi cũng đáng lo với vùng này?", "Why does even a small sea-level rise matter here?"),
+          options: [
+            t("Vì đất rất thấp và phẳng", "The land is very low and flat"),
+            t("Vì nơi đây có nhiều núi lửa", "The area has many volcanoes"),
+          ],
+          answer: 0,
+          explain: t(
+            "Cũng theo nghiên cứu ấy, khoảng 75% đồng bằng thấp hơn 1 m. Đất phẳng nên nước mặn dễ lấn sâu vào trong.",
+            "The same study found about 75% of the delta lies below 1 m. On flat land, salt water can reach far inland.",
+          ),
+        },
+        sources: [wiki("Mekong Delta", "Mekong_Delta")],
+      },
+      {
+        title: t("Hoàng Sa, Trường Sa giữa Biển Đông", "Hoàng Sa and Trường Sa in the East Sea"),
+        body: t(
+          "Ra khơi, đáy biển hạ từ thềm lục địa xuống lòng chảo sâu. Quần đảo Hoàng Sa và Trường Sa của Việt Nam gồm nhiều đảo san hô, cồn cát và rạn vòng nhô lên giữa vùng nước ấy.",
+          "Offshore, the sea floor drops from the continental shelf to a deep basin. Viet Nam's Hoàng Sa and Trường Sa archipelagos are made of coral islands, sandbanks and atolls rising amid those waters.",
+        ),
+        view: { type: "fly", lon: 112.3, lat: 12.8, range: 2_500_000, pitch: -70, heading: 0 },
+        scene: { seafloor: true, exaggeration: 12, places: ["hoang-sa", "truong-sa", "east-sea"] },
+        sources: [
+          wiki("Biển Đông", "Bi%E1%BB%83n_%C4%90%C3%B4ng", "vi"),
+          wiki("Quần đảo Hoàng Sa", "Qu%E1%BA%A7n_%C4%91%E1%BA%A3o_Ho%C3%A0ng_Sa", "vi"),
+          wiki("Quần đảo Trường Sa", "Qu%E1%BA%A7n_%C4%91%E1%BA%A3o_Tr%C6%B0%E1%BB%9Dng_Sa", "vi"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "deserts",
+    name: t("Vì sao có hoang mạc", "Why deserts exist"),
+    tagline: t(
+      "Gió, núi, dòng biển lạnh và cả con người",
+      "Winds, mountains, cold currents and people",
+    ),
+    steps: [
+      {
+        title: t("Hai vành đai khô", "Two dry belts"),
+        body: t(
+          "Nhìn dải màu cát vắt qua Bắc Phi và Ả Rập. Không khí nóng bốc lên ở xích đạo, trút hết mưa xuống rừng nhiệt đới, rồi khô ráo hạ xuống quanh vĩ tuyến 30° ở cả hai bán cầu.",
+          "Look at the sand-coloured band across North Africa and Arabia. Hot air rises at the equator, drops its rain on the tropical forests, then sinks, dry, around 30° in both hemispheres.",
+        ),
+        view: { type: "globe", lon: 22, lat: 12 },
+        scene: { places: ["sahara", "rub-al-khali", "namib"] },
+        check: {
+          question: t("Xích đạo nóng quanh năm. Vì sao các hoang mạc lớn không nằm ở đó?", "The equator is hot all year. Why are the great deserts not there?"),
+          options: [
+            t("Vì ở đó không khí bốc lên và gây mưa", "Air rises there and brings rain"),
+            t("Vì ở đó không có cát", "There is no sand there"),
+            t("Vì ở đó ít nắng hơn", "It gets less sunlight"),
+          ],
+          answer: 0,
+          explain: t(
+            "Hoang mạc là chuyện thiếu mưa, không phải chuyện nóng. Không khí bốc lên thì nguội và mưa; không khí hạ xuống thì ấm lên và khô.",
+            "Deserts are about missing rain, not heat. Rising air cools and rains out; sinking air warms and dries.",
+          ),
+        },
+        sources: [DESERT_AIR],
+      },
+      {
+        title: t("Sahara từng xanh", "The Sahara was once green"),
+        body: t(
+          "Đây là hoang mạc nóng lớn nhất thế giới. Nhưng bắt đầu từ khoảng 14.500 năm trước, trong nhiều nghìn năm, phần lớn nơi này có cỏ, cây và hồ. Trục Trái Đất đổi độ nghiêng đã góp phần làm gió mùa châu Phi mạnh lên.",
+          "This is the largest hot desert in the world. Yet for thousands of years, starting about 14,500 years ago, much of it held grass, trees and lakes. Changes in the tilt of Earth's axis helped strengthen the African monsoon.",
+        ),
+        view: { type: "fly", lon: 12.6, lat: 22, range: 5_200_000 },
+        scene: { places: ["sahara"] },
+        sources: [wiki("Sahara", "Sahara"), wiki("African humid period", "African_humid_period")],
+      },
+      {
+        title: t("Atacama, bị chặn từ hai phía", "Atacama, blocked on both sides"),
+        body: t(
+          "Dãy Andes chặn hơi ẩm từ phía đông, dãy núi ven biển Chile chặn từ phía tây, còn dòng hải lưu Humboldt lạnh giữ không khí ổn định, khó thành mưa. Có nơi ở đây chỉ nhận 1–3 mm mưa mỗi năm.",
+          "The Andes block moisture from the east, Chile's coastal range blocks it from the west, and the cold Humboldt Current keeps the air too stable for rain. Some spots here get just 1–3 mm a year.",
+        ),
+        view: { type: "fly", lon: -69.3, lat: -23.5, range: 2_600_000, pitch: -50, heading: 10 },
+        scene: { places: ["atacama"] },
+        sources: [wiki("Atacama Desert", "Atacama_Desert"), DESERT_TYPES],
+      },
+      {
+        title: t("Namib sống nhờ sương", "The Namib lives on fog"),
+        body: t(
+          "Cồn cát chạy tới sát Đại Tây Dương, có cồn cao 300 m. Dòng Benguela lạnh dọc bờ góp phần làm nơi này gần như không mưa, nhưng sương sớm từ biển tràn vào đủ nuôi cây cỏ và những loài bọ biết hứng nước.",
+          "Dunes, some 300 m high, run right down to the Atlantic. The cold Benguela Current helps keep rain away, but morning fog rolling in from the sea sustains plants and beetles that harvest its droplets.",
+        ),
+        view: { type: "fly", lon: 15.55, lat: -24.75, range: 190_000, pitch: -42, heading: 10 },
+        scene: { places: ["namib"] },
+        sources: [wiki("Namib", "Namib"), DESERT_TYPES],
+      },
+      {
+        title: t("Taklamakan, sau bức tường núi", "Taklamakan, behind a wall of mountains"),
+        body: t(
+          "Hơi ẩm từ phía nam muốn tới đây phải vượt Himalaya. Lên cao, không khí nguội đi và trút mưa xuống sườn đón gió; sang bên kia thì đã khô. Mùa đông ở biển cát này có khi lạnh dưới −20 °C.",
+          "Moisture from the south must cross the Himalaya to get here. As air climbs it cools and drops its rain on the windward side; beyond, it arrives dry. Winters in this sand sea can fall below −20 °C.",
+        ),
+        view: { type: "fly", lon: 83, lat: 36.5, range: 2_600_000, pitch: -48, heading: 0 },
+        scene: { places: ["taklamakan", "everest"] },
+        check: {
+          question: t("Vùng khô phía sau dãy núi cao gọi là gì?", "What do we call the dry area behind a high range?"),
+          options: [
+            t("Vùng nước trồi", "An upwelling zone"),
+            t("Vùng bóng mưa", "A rain shadow"),
+            t("Vành đai lửa", "A ring of fire"),
+          ],
+          answer: 1,
+          explain: t(
+            "Dãy núi che mưa như vật cản che nắng: sườn đón gió ẩm ướt, sườn khuất gió khô hạn.",
+            "A range blocks rain much as an object blocks light: the windward side is wet, the sheltered side dry.",
+          ),
+        },
+        sources: [wiki("Taklamakan Desert", "Taklamakan_Desert"), DESERT_TYPES],
+      },
+      {
+        title: t("Aral, khô cạn vì con người", "Aral, dried out by people"),
+        body: t(
+          "Đây từng là hồ lớn thứ tư thế giới. Từ thập niên 1960, nước hai con sông đổ vào hồ bị lấy đi tưới bông và hoa màu. Kéo vạch để so ngày 20/8 của năm 2000 và năm 2024.",
+          "This was once the fourth-largest lake in the world. From the 1960s its two feeder rivers were diverted to water cotton and other crops. Drag the divider to compare 20 August in 2000 and in 2024.",
+        ),
+        more: t(
+          "Năm 2005, Kazakhstan xây xong đập giữ nước cho phần phía bắc; mực nước ở đó dâng lại và nghề cá hồi phục. Phần phía nam thì nhận được ít nước hơn.",
+          "In 2005 Kazakhstan finished a dam that holds water in the northern part; levels there rose again and fishing recovered. The southern part receives less water as a result.",
+        ),
+        view: { type: "fly", lon: 59.7, lat: 45, range: 900_000 },
+        scene: { compare: "aral" },
+        sources: [
+          {
+            name: "NASA — Aral Sea",
+            url: "https://science.nasa.gov/earth/earth-observatory/world-of-change/aral-sea/",
+          },
+        ],
       },
     ],
   },
