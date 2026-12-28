@@ -1995,3 +1995,4 @@ Quả địa cầu CesiumJS, bổ sung chứ không thay `/earth-climate` (chu�
 - **Thang màu đáy biển kết thúc hơi TRÊN 0 m.** Đặt đúng 0 thì thềm nông dưới ~20 m bị bỏ tô, vịnh Carpentaria hiện như còn nước.
 - **Phải tự huỷ `widget.screenSpaceEventHandler` trước `widget.destroy()`.** Cesium 1.148 quên việc này; đo được mỗi lần rời trang rò một widget (~6 MB). Sửa engine thì đo lại bằng cách vào–ra trang nhiều lần rồi đếm `CesiumWidget` còn sống.
 - **Trang tĩnh, `revalidate` một ngày, có trong `STATIC_HTML_PATH`.** Mỗi lượt dựng lại trên Worker tốn CPU; trang này không có dữ liệu nào phía server cần mới hơn thế.
+- **Chặng hành trình ven biển phải tránh mép ảnh ghép Landsat.** Ngoài khơi bản ghép thủng thành mảng xanh và viền trắng (gặp ở Atacama, Namib, đồng bằng sông Cửu Long): đứng xa để về Blue Marble, hoặc dịch khung vào đất liền. Test không bắt được, phải mở từng `?journey=…&step=…` mà nhìn.

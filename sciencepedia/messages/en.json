@@ -1617,7 +1617,7 @@
   },
   "earthExplorer": {
     "title": "Earth Explorer 3D",
-    "metaDescription": "An interactive 3D globe with real terrain and sea floor, the latest USGS earthquakes, ocean temperatures, NASA satellite images and three guided journeys.",
+    "metaDescription": "An interactive 3D globe with real terrain and sea floor, the latest USGS earthquakes, ocean temperatures, NASA satellite images and guided journeys.",
     "modes": {
       "label": "View mode",
       "explore": {

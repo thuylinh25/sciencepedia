@@ -169,6 +169,8 @@ export function EarthExplorer() {
     if (!target) return;
     setJourneyAt({ id, step: index });
     setJourneyScene(stepScene(target));
+    // Bước có so sánh trước/sau luôn mở với vạch ở giữa.
+    setSplit(0.5);
     setPicked(null);
     setSheet(null);
   };
@@ -334,7 +336,12 @@ export function EarthExplorer() {
         </ContextLostGuard>
       </WebGLGate>
 
-      {scene.compare && <CompareHandle id={scene.compare} split={split} onSplit={setSplit} />}
+      {scene.compare && (
+        // Cùng khung với quả cầu: tấm hành trình trên di động không được che nút kéo.
+        <div className={cn("pointer-events-none absolute inset-0", journey && !selection && "max-lg:h-1/2")}>
+          <CompareHandle id={scene.compare} split={split} onSplit={setSplit} />
+        </div>
+      )}
 
       <GlobeStatus state={globe} busy={busy} failed={globe.tilesDown ? [...data.failed, globe] : data.failed} />
 
@@ -404,7 +411,7 @@ export function EarthExplorer() {
         aria-label={t("info.label")}
         className={cn(
           GLASS,
-          "absolute top-16 right-3 z-panel hidden max-h-[calc(100%-8.5rem)] w-80 flex-col overflow-hidden lg:flex",
+          "absolute top-16 right-3 z-panel hidden max-h-[calc(100%-9.5rem)] w-80 flex-col overflow-hidden lg:flex",
         )}
       >
         {journey && journeyAt ? (
