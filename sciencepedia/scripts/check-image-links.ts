@@ -5,7 +5,7 @@
  * coverImage trong CSDL và chỉ in danh sách).
  *
  *   npm run check:images                 # rà site production
- *   npm run check:images -- --base https://…preview….vercel.app
+ *   npm run check:images -- --base=https://<site khác>
  *
  * ## Vì sao cần (kiểm toán 2026-12-08, H8)
  *
@@ -31,7 +31,7 @@ import { assetSrcSet } from "../src/lib/image-variants";
 import { TOOL_CARDS } from "../src/lib/tools-index";
 
 const USER_AGENT =
-  "SciencepediaImageLinkCheck/1.0 (+https://sciencepedia-sciencepedia.vercel.app)";
+  "SciencepediaImageLinkCheck/1.0 (+https://sciencepedia.vn)";
 const TIMEOUT_MS = 15_000;
 const PAGE_CONCURRENCY = 5;
 const CHECK_CONCURRENCY = 8;
@@ -123,7 +123,7 @@ function extractImageUrls(html: string, pageUrl: string): string[] {
 
 async function main() {
   const baseArg = process.argv.find((a) => a.startsWith("--base="));
-  const base = (baseArg?.split("=")[1] ?? "https://sciencepedia-sciencepedia.vercel.app").replace(/\/+$/, "");
+  const base = (baseArg?.split("=")[1] ?? "https://sciencepedia.vn").replace(/\/+$/, "");
   const strict = process.argv.includes("--strict");
 
   const found = new Map<string, Found>();
