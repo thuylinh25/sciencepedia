@@ -104,6 +104,9 @@ const nextConfig: NextConfig = {
      */
     staticGenerationRetryCount: 2,
   },
+  /* Mặc định 60 giây không đủ cho các lượt thử lại khi CSDL nghẽn lúc build
+     (`src/lib/build-db-retry.ts`): Next sẽ giết trang trước khi nối lại được. */
+  staticPageGenerationTimeout: 300,
   /*
    * `sharp` là thư viện native. Để Next gói nó vào bundle server thì bản nhị
    * phân đúng nền tảng bị bỏ lại — nó phải được `require` lúc chạy. `/api/upload`

@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
+import { retryOnConnectionError } from "./build-db-retry";
 import { pgPoolConfig, resolvePrismaRuntimeMode } from "./prisma-runtime";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { after } from "next/server";
@@ -130,10 +131,11 @@ function createPrisma(): PrismaClient {
     // Chưa có binding thì giữ đường DATABASE_URL như cũ.
     const hyperdriveUrl = hyperdriveConnectionString();
     databaseConnectionVia = hyperdriveUrl ? "hyperdrive" : "database-url";
+    const duringBuild = process.env.NEXT_PHASE === "phase-production-build";
     const pool = new Pool(
       pgPoolConfig(hyperdriveUrl ?? (url as string), {
         viaHyperdrive: Boolean(hyperdriveUrl),
-        duringBuild: process.env.NEXT_PHASE === "phase-production-build",
+        duringBuild,
       }),
     );
     const client = new PrismaClient({
@@ -141,6 +143,15 @@ function createPrisma(): PrismaClient {
       log: [...log],
     });
     poolByClient.set(client, pool);
+    if (duringBuild) {
+      // Build chỉ đọc nên gọi lại là an toàn — xem build-db-retry.ts.
+      return client.$extends({
+        query: {
+          $allOperations: ({ args, query }) =>
+            retryOnConnectionError(() => query(args)),
+        },
+      }) as unknown as PrismaClient;
+    }
     return client;
   }
   return new PrismaClient({
