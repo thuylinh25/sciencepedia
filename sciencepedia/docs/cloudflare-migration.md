@@ -249,7 +249,8 @@ login/search ép `no-store` tầng CDN (các route này vốn đã
 `private, no-store`). `cross_version_cache` bật từ 2026-12-21: bản đệm
 sống qua deploy, đổi lại nội dung mới không tự áp ngay. Trang công cụ/pháp
 lý giữ tươi 6 giờ, nên từ 2026-12-28 workflow `warm-micro-world-cache.yml`
-gọi `POST /__deploy/refresh` sau mỗi deploy để đánh dấu cũ chúng
+gọi `POST /__deploy/refresh` sau mỗi deploy để đánh dấu cũ mọi trang HTML
+(gồm trang nội dung: HTML cũ gọi tệp JS đã xoá thì trang hỏng)
 (`worker/deploy-refresh.mjs`; dùng `invalidate`, đừng đổi sang `purge`:
 purge làm lạnh mọi colo cùng lúc, tức là 503 của 21/12). Nút Purge trên
 dashboard không chạm tới Workers Cache. R2 incremental cache của OpenNext

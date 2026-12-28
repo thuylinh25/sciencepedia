@@ -1,7 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { SessionProvider } from "next-auth/react";
+
+import { clearFreshParam } from "@/lib/chunk-reload";
 
 /**
  * Giao diện tối là chính thức duy nhất (kiểm toán kiến trúc
@@ -11,5 +13,6 @@ import { SessionProvider } from "next-auth/react";
  * `dark` gắn tĩnh trên <html> ở layout.
  */
 export function Providers({ children }: { children: ReactNode }) {
+  useEffect(clearFreshParam, []);
   return <SessionProvider>{children}</SessionProvider>;
 }

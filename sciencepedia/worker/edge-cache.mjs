@@ -88,10 +88,12 @@ const STATIC_HTML_PATH = new RegExp(
   `^/(?:vi|en)/(?:${STATIC_HTML_PAGES.join("|")}|micro-world/.*)$`,
 );
 
-/** Tiền tố đường dẫn để đánh dấu cũ sau deploy (deploy-refresh.mjs). */
-export const STATIC_HTML_PREFIXES = ["vi", "en"].flatMap((locale) =>
-  STATIC_HTML_PAGES.map((page) => `/${locale}/${page}`),
-);
+/**
+ * Tiền tố đánh dấu cũ sau deploy (deploy-refresh.mjs): MỌI trang HTML, không
+ * riêng trang công cụ. HTML cũ gọi tới tệp JS mà bản deploy mới đã xoá, nên
+ * để nó sống tiếp là người xem gặp ChunkLoadError (trang chủ, 2026-12-28).
+ */
+export const HTML_PREFIXES = ["/vi", "/en"];
 
 export function isStaticHtmlPath(pathname) {
   return STATIC_HTML_PATH.test(pathname);
