@@ -66,7 +66,6 @@ export function buildWarmUrls(baseUrl, modelPaths) {
     "/glossary",
     "/tags",
     "/search",
-    "/earth-climate",
     "/earth-explorer",
     "/earth-live",
     "/reaction-lab",
