@@ -72,8 +72,8 @@ export function ZoomModes() {
     >
       {(
         [
-          ["journey", t("dual.modeJourney")],
           ["dual", t("dual.modeDual")],
+          ["journey", t("dual.modeJourney")],
         ] as [ZoomMode, string][]
       ).map(([value, label]) => (
         <button
