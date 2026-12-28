@@ -50,7 +50,7 @@ if (!puppeteer) {
   process.exit(2);
 }
 
-const BASE = (process.argv[2] || "https://sciencepedia-sciencepedia.vercel.app").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://sciencepedia.vn").replace(/\/$/, "");
 const VIA_NODE = process.env.VISUAL_CHECK_VIA_NODE === "1";
 const OUT_DIR = process.env.VISUAL_CHECK_OUT || "visual-check-out";
 mkdirSync(OUT_DIR, { recursive: true });
