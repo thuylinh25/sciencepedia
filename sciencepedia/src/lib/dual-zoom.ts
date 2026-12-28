@@ -42,6 +42,14 @@ export const IN_END_METRES = 1e-18;
 /** Tốc độ chung của hai phía, bậc độ lớn mỗi giây. */
 export const ORDERS_PER_SECOND = 1;
 
+/**
+ * Nhịp của khung tương tác trên trang ở nút 1×: chậm bằng nửa video. Chủ sản
+ * phẩm chốt 2026-12-28 vì ở trang người xem vừa nhìn hai khung vừa đọc chữ.
+ * Hai đoạn hình dựng theo đúng nhịp này: đổi số thì phải dựng lại chúng
+ * (video/dual-zoom/README.md), phát chậm phim cũ sẽ giật.
+ */
+export const PAGE_ORDERS_PER_SECOND = 0.5;
+
 const LOG_HUMAN = Math.log10(HUMAN_METRES);
 
 /** Số bậc phía ra phải đi: log₁₀(8,8×10²⁶ / 1,7) ≈ 26,71. */
@@ -424,7 +432,7 @@ export function currentStop(
 export type DualMode = "sync" | "independent";
 export type DualSide = "out" | "in";
 
-/** Các tốc độ phát cho phép, nhân với 1 bậc/giây. */
+/** Các tốc độ phát cho phép, nhân với PAGE_ORDERS_PER_SECOND. */
 export const PLAYBACK_SPEEDS = [0.5, 1, 2, 4] as const;
 export type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number];
 
@@ -468,7 +476,7 @@ export function advanceDual(
   mode: DualMode,
   playing: { out: boolean; inn: boolean },
 ): DualState {
-  const step = Math.max(dtSeconds, 0) * ORDERS_PER_SECOND * speed;
+  const step = Math.max(dtSeconds, 0) * PAGE_ORDERS_PER_SECOND * speed;
   if (mode === "sync") {
     if (!playing.out && !playing.inn) return state;
     const d = clampSide("out", state.out + step);

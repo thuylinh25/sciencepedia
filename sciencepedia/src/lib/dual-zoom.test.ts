@@ -5,7 +5,7 @@ import { test } from "node:test";
 import {
   IN_SPAN,
   IN_STOPS,
-  ORDERS_PER_SECOND,
+  PAGE_ORDERS_PER_SECOND,
   OUT_SPAN,
   OUT_STOPS,
   TOTAL_ORDERS,
@@ -180,11 +180,14 @@ test("trạm mới: nhóm thiên hà, cơ quan, phân tử đúng thứ tự tha
     assert.equal(IN_STOPS.find((s) => s.id === id)!.illustrative, true, id);
 });
 
+/** Quãng đi được trong một giây ở tốc độ 1×. */
+const V = PAGE_ORDERS_PER_SECOND;
+
 test("đồng bộ vẫn là lõi: advanceDual sync giữ cùng khoảng, phía vào dừng chờ", () => {
   const s = advanceDual({ out: 0, inn: 0 }, 10, 1, "sync", { out: true, inn: true });
-  assert.ok(Math.abs(s.out - 10) < EPS && Math.abs(s.inn - 10) < EPS);
+  assert.ok(Math.abs(s.out - 10 * V) < EPS && Math.abs(s.inn - 10 * V) < EPS);
   const held = advanceDual({ out: 20, inn: IN_SPAN }, 3, 1, "sync", { out: true, inn: true });
-  assert.ok(Math.abs(held.out - 23) < EPS);
+  assert.ok(Math.abs(held.out - (20 + 3 * V)) < EPS);
   assert.ok(Math.abs(held.inn - IN_SPAN) < EPS, "phía vào đứng yên ở giới hạn");
   const done = advanceDual({ out: OUT_SPAN - 1, inn: IN_SPAN }, 5, 1, "sync", { out: true, inn: true });
   assert.equal(sideFinished("out", done.out), true);
@@ -193,17 +196,17 @@ test("đồng bộ vẫn là lõi: advanceDual sync giữ cùng khoảng, phía 
 
 test("độc lập: chỉ phía đang phát tiến; phía hoàn thành đứng yên", () => {
   const s = advanceDual({ out: 5, inn: 5 }, 2, 1, "independent", { out: true, inn: false });
-  assert.ok(Math.abs(s.out - 7) < EPS && Math.abs(s.inn - 5) < EPS);
+  assert.ok(Math.abs(s.out - (5 + 2 * V)) < EPS && Math.abs(s.inn - 5) < EPS);
   const s2 = advanceDual({ out: OUT_SPAN, inn: 0 }, 4, 2, "independent", { out: true, inn: true });
   assert.ok(Math.abs(s2.out - OUT_SPAN) < EPS, "phía ra đã hoàn thành không đi quá đích");
-  assert.ok(Math.abs(s2.inn - 8) < EPS, "tốc độ 2x nhân đôi bước đi");
+  assert.ok(Math.abs(s2.inn - 8 * V) < EPS, "tốc độ 2x nhân đôi bước đi");
 });
 
 test("tốc độ phát 0.5/1/2/4 nhân đúng bước đi; kẹp biên hai phía", () => {
   assert.deepEqual([...PLAYBACK_SPEEDS], [0.5, 1, 2, 4]);
   for (const speed of PLAYBACK_SPEEDS) {
     const s = advanceDual({ out: 0, inn: 0 }, 2, speed, "sync", { out: true, inn: true });
-    assert.ok(Math.abs(s.out - 2 * speed) < EPS, `speed=${speed}`);
+    assert.ok(Math.abs(s.out - 2 * speed * V) < EPS, `speed=${speed}`);
   }
   assert.equal(clampSide("out", -3), 0);
   assert.equal(clampSide("in", 999), IN_SPAN);
@@ -222,12 +225,12 @@ test("khoá lại đồng bộ lấy khoảng phía ra; số mũ từng phía đ
 });
 
 test("hai đoạn hình trong public/video dài đúng bằng hành trình của từng phía", () => {
-  // Trang tua phim theo d / ORDERS_PER_SECOND: đổi tốc độ hay kích thước trạm
+  // Trang tua phim theo d / PAGE_ORDERS_PER_SECOND: đổi tốc độ hay kích thước trạm
   // mà quên dựng lại phim thì hình lệch thước, và không gì khác báo.
   for (const [file, span] of [["ra", OUT_SPAN], ["vao", IN_SPAN]] as const) {
     const buf = readFileSync(`public/video/dual-zoom-${file}.mp4`);
     const at = buf.indexOf("mvhd") + 4;
     const seconds = buf.readUInt32BE(at + 16) / buf.readUInt32BE(at + 12);
-    assert.ok(Math.abs(seconds - span / ORDERS_PER_SECOND) < 0.07, `${file}: ${seconds} s`);
+    assert.ok(Math.abs(seconds - span / PAGE_ORDERS_PER_SECOND) < 0.07, `${file}: ${seconds} s`);
   }
 });
