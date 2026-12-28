@@ -2,7 +2,6 @@ import {
   Aperture,
   Atom,
   Disc3,
-  Earth,
   FlaskConical,
   Globe,
   Microscope,
@@ -76,10 +75,10 @@ export const SITE_TOOLS = [
   // Trái Đất
   { href: "/earth-live", navKey: "earthLive", icon: Globe, field: "earth" },
   { href: "/earth-explorer", navKey: "earthExplorer", icon: Mountain, field: "earth" },
-  { href: "/earth-climate", navKey: "earthClimate", icon: Earth, field: "earth" },
   /* Earth Intelligence gỡ khỏi hiển thị 2026-12-24 (Linh dặn): bỏ khỏi
      registry này là bỏ khỏi menu Công cụ, trang /tools, sitemap và liên
-     kết cuối bài viết; route /earth-intelligence + dữ liệu vẫn giữ. */
+     kết cuối bài viết; route /earth-intelligence + dữ liệu vẫn giữ.
+     Khí hậu Trái Đất (/earth-climate) gỡ y hệt cách đó 2026-12-28. */
   // Cơ thể & sự sống — Thế giới vi mô nửa sinh học nửa hoá học, xếp ở
   // đây vì thẻ dẫn của hub là tế bào (chốt 2026-12-14).
   { href: "/human-atlas", navKey: "humanAtlas", icon: PersonStanding, field: "life" },

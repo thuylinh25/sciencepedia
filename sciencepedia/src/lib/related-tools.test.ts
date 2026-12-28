@@ -88,8 +88,8 @@ test("pickRelatedTools: khớp danh mục con thắng khớp lĩnh vực gốc",
 });
 
 test("pickRelatedTools: chỉ khớp cha thì chưa đủ, trừ khi cộng thẻ", () => {
-  // Bài thời tiết: Trái Đất trực tiếp trúng danh mục con; khí hậu chỉ
-  // trúng cha (Trái Đất & khí hậu) nên đứng ngoài.
+  // Bài thời tiết: Trái Đất trực tiếp trúng danh mục con; quả địa cầu 3D
+  // chỉ trúng cha (Trái Đất & khí hậu) nên đứng ngoài.
   assert.deepEqual(
     hrefs(pickRelatedTools(topics("khi-quyen-va-thoi-tiet", "trai-dat-va-khi-hau"))),
     ["/earth-live"],

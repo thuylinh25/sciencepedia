@@ -1210,7 +1210,7 @@
       },
       "earth": {
         "name": "Earth",
-        "desc": "The living planet seen from the L1 point and through daily climate data.",
+        "desc": "The living planet seen from the L1 point and on a 3D globe with real terrain.",
         "range": "10⁰ — 10⁷ m"
       },
       "body": {
@@ -1322,13 +1322,6 @@
         "body": "A globe with real terrain and sea floor: fly up Everest, see this week’s earthquakes, move through 146 years of temperature.",
         "metaA": "6 modes · 3 journeys",
         "metaB": "NASA · NOAA · USGS data",
-        "cta": "Explore"
-      },
-      "climate": {
-        "title": "Earth’s Climate",
-        "body": "A climate time machine, 1880 to 2100 — watch the Earth warm, ice shrink and seas rise through real data from NASA & NOAA.",
-        "metaA": "1880 → 2100",
-        "metaB": "NASA · NOAA data",
         "cta": "Explore"
       },
       "earthIntelligence": {
@@ -1604,7 +1597,6 @@
       "sourceBody": "The source is the annual AlphaEarth Foundations Satellite Embedding V1 dataset on Google Cloud Storage, at 10-metre native resolution under CC BY 4.0. Sciencepedia pre-processes small static assets so the page needs no paid API and performs no heavy raster processing per visit.",
       "datasetLink": "Official dataset page",
       "gcsLink": "GCS data guide",
-      "climateLink": "Earth Climate 1880–2100",
       "earthLiveLink": "Earth seen from point L1",
     "headlineBefore": "Explore a planet that is ",
     "headlineAccent": "changing",
@@ -1829,7 +1821,6 @@
     },
     "related": {
       "title": "See also",
-      "climate": "Earth Climate: from 1880 to 2100",
       "live": "Earth from the L1 point"
     },
     "globe": {

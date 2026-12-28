@@ -11,8 +11,8 @@ import { getRelatedArticlesForModel } from "@/server/queries";
  * Triết lý khớp-thật-mới-hiện: chỉ render khi `articleMatch` của mô
  * hình/công cụ khớp được bài đã xuất bản đủ điểm (`pickRelated`).
  * Không bài khớp = không khối, không danh sách dự phòng chung chung.
- * Trước đây khối này chỉ nằm ở trang mô hình vi mô; cụm hoá học và
- * earth-climate khai điều kiện khớp ở `TOOL_ARTICLE_MATCH` cho chiều
+ * Trước đây khối này chỉ nằm ở trang mô hình vi mô; cụm hoá học
+ * khai điều kiện khớp ở `TOOL_ARTICLE_MATCH` cho chiều
  * ngược (bài → công cụ) nhưng trang công cụ không dẫn về bài nào.
  */
 export async function FurtherReading({
