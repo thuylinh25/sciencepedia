@@ -86,10 +86,4 @@ Khung khoá cứ 10 khung một: thưa hơn thì tệp nhẹ hơn chút ít như
 
 ## Video thành phẩm
 
-Bản gốc 1080×1920 (85 MB mỗi tệp) **không commit**: chủ sản phẩm giữ, dùng để đăng mạng xã hội. Trang `/zoom` dùng bản nhẹ 720×1280, khoảng 12 MB, ở `public/video/` — ngoại lệ của luật "tệp tĩnh nằm trên R2", chủ sản phẩm chốt 2026-12-28. Mỗi lần thay tệp là lịch sử git nặng thêm từng ấy, nên chỉ thay khi thật cần; Cloudflare chặn tệp tĩnh trên 25 MB.
-
-```bash
-ffmpeg -i <bản gốc>.mp4 -vf scale=720:1280:flags=lanczos -c:v libx264 -preset slow -crf 25 -maxrate 6M -bufsize 12M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart dual-zoom-vi.mp4
-ffmpeg -ss 0.5 -i <bản gốc>.mp4 -frames:v 1 -vf scale=720:1280:flags=lanczos -c:v libwebp -quality 78 dual-zoom-vi-poster.webp
-# làm cả vi và en, đặt vào sciencepedia/public/video/
-```
+Bản gốc 1080×1920 (85 MB mỗi tệp) **không commit**: chủ sản phẩm giữ, dùng để đăng mạng xã hội. Trang `/zoom` không còn phát video này: mục video ở cuối trang đã gỡ ngày 2026-12-28 theo yêu cầu chủ sản phẩm, đừng dựng lại khi chưa có quyết định mới.

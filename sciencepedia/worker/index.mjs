@@ -32,7 +32,7 @@ export default {
     // www -> apex 308 trước mọi xử lý (host-redirect.mjs).
     const redirect = wwwRedirectUrl(request.url);
     if (redirect) return Response.redirect(redirect, 308);
-    // Lệnh làm mới bản đệm trang công cụ sau deploy (workflow gọi).
+    // Lệnh làm mới bản đệm trang HTML sau deploy (workflow gọi).
     const refresh = await deployRefreshResponse(request, env, ctx);
     if (refresh) return refresh;
     // Bot probe/favicon: trả lời nhỏ ngay, không render 404 Next.

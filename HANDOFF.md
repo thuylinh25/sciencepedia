@@ -48,7 +48,7 @@ Hình và tiếng đã được chủ sản phẩm duyệt 2026-12-25: **không 
 `claude/video-thu-phong-hai-chieu` — đừng xoá và đừng merge nhánh ấy (126 MB bản xem thử cũ).
 
 Khung tương tác của `/zoom?mode=dual` cũng dùng bộ hình này (2026-12-28, README mục "Hình của khung tương tác trên trang").
-Video phát ở cuối trang `/zoom` (`DualZoomVideo`), tệp ở `public/video/` thay vì R2 theo quyết định của chủ sản phẩm.
+Mục video 33 giây ở cuối trang đã gỡ cùng ngày theo yêu cầu chủ sản phẩm; hai đoạn hình của khung vẫn ở `public/video/` thay vì R2.
 
 Routine "Khung mẫu video thu phóng hai chiều" thuộc tài khoản cũ: nếu nó có lịch lặp thì tắt ở đó,
 kẻo chạy lại lượt 1.

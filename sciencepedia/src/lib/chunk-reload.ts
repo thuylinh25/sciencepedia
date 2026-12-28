@@ -15,16 +15,50 @@
  * nhất (sau deploy), nên logic nằm ở đây, cả hai cùng gọi.
  */
 
-/**
- * Cờ "đã tự tải lại một lần trong phiên này".
- *
- * Một cờ cho cả phiên, không phải một cờ cho mỗi lỗi: nếu lỗi không phải do
- * chunk cũ thì lần tải lại thứ hai cũng hỏng y hệt, và vòng lặp tải lại là
- * thứ tệ hơn hẳn một màn hình báo lỗi đứng yên. Đổi lại, lỗi chunk thứ hai
- * trong cùng một phiên sẽ không được tự chữa — người dùng còn nút "Thử lại",
- * và nút đó ở cả hai boundary đều nạp lại trang thật khi lỗi là chunk.
- */
+/** Lúc tự tải lại gần nhất (ms), giữ theo phiên. */
 const RELOAD_FLAG = "sciencepedia:chunk-reloaded";
+
+/**
+ * Hai lượt tự tải lại phải cách nhau ít nhất chừng này. Lỗi không phải do chunk
+ * cũ thì hỏng lại ngay sau vài giây và dừng ở màn hình lỗi, không quay vòng.
+ * Trước 2026-12-28 là một lần cho cả phiên: ngày deploy nhiều lần, lần hỏng thứ
+ * hai không còn được tự chữa.
+ */
+const RELOAD_GAP_MS = 60_000;
+
+/** Tham số làm khoá đệm edge khác đi; gỡ khỏi thanh địa chỉ ngay khi trang chạy. */
+const FRESH_PARAM = "lam-moi";
+
+/** Tải lại thường vẫn nhận đúng HTML cũ từ đệm edge; thêm tham số thì nhận bản mới. */
+export function freshUrl(href: string, now: number): string {
+  const url = new URL(href);
+  url.searchParams.set(FRESH_PARAM, now.toString(36));
+  return url.toString();
+}
+
+export function withoutFreshParam(href: string): string {
+  const url = new URL(href);
+  url.searchParams.delete(FRESH_PARAM);
+  return url.toString();
+}
+
+/** Nạp lại trang bằng HTML mới nhất. */
+export function reloadFresh(): void {
+  window.location.replace(freshUrl(window.location.href, Date.now()));
+}
+
+/** Gọi một lần khi trang chạy được: trả địa chỉ về dạng sạch. */
+export function clearFreshParam(): void {
+  const { href } = window.location;
+  const clean = withoutFreshParam(href);
+  if (clean !== href) window.history.replaceState(window.history.state, "", clean);
+}
+
+/** Đã đủ lâu kể từ lần tự tải lại trước chưa. */
+export function mayReload(last: string | null, now: number): boolean {
+  const at = Number(last);
+  return !last || !Number.isFinite(at) || now - at > RELOAD_GAP_MS;
+}
 
 /**
  * Nhận diện bằng cả `name` lẫn `message` vì mỗi trình duyệt đặt một kiểu:
@@ -40,7 +74,7 @@ export function isChunkError(error: Error): boolean {
 }
 
 /**
- * Nếu `error` là lỗi chunk và phiên này chưa tự tải lại lần nào thì ghi cờ
+ * Nếu `error` là lỗi chunk và chưa tự tải lại trong một phút qua thì ghi giờ
  * rồi nạp lại trang, trả `true`. Mọi trường hợp còn lại trả `false` và không
  * động vào trang.
  */
@@ -48,8 +82,9 @@ export function reloadOnceForChunkError(error: Error): boolean {
   if (!isChunkError(error)) return false;
 
   try {
-    if (sessionStorage.getItem(RELOAD_FLAG)) return false;
-    sessionStorage.setItem(RELOAD_FLAG, "1");
+    const now = Date.now();
+    if (!mayReload(sessionStorage.getItem(RELOAD_FLAG), now)) return false;
+    sessionStorage.setItem(RELOAD_FLAG, String(now));
   } catch {
     // Chặn cookie/lưu trữ thì không có chỗ ghi cờ, mà không có cờ thì không
     // bảo đảm được là chỉ tải lại một lần. Thà không tự chữa còn hơn quay
@@ -57,6 +92,6 @@ export function reloadOnceForChunkError(error: Error): boolean {
     return false;
   }
 
-  window.location.reload();
+  reloadFresh();
   return true;
 }

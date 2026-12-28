@@ -4,10 +4,9 @@ import { test } from "node:test";
 import {
   DEPLOY_REFRESH_PATH,
   MAX_PER_VERSION,
-  PREFIXES_PER_CALL,
   deployRefreshResponse,
 } from "./deploy-refresh.mjs";
-import { STATIC_HTML_PREFIXES, isStaticHtmlPath } from "./edge-cache.mjs";
+import { HTML_PREFIXES } from "./edge-cache.mjs";
 
 function setup({ success = true } = {}) {
   const store = new Map();
@@ -37,13 +36,11 @@ test("đường khác thì không đụng tới", async () => {
   assert.equal(await deployRefreshResponse(new Request("https://sciencepedia.vn/vi/zoom"), env, ctx), null);
 });
 
-test("đúng phiên bản: đánh dấu cũ mọi trang tĩnh, chia theo trần tiền tố", async () => {
+test("đúng phiên bản: đánh dấu cũ mọi trang HTML hai ngôn ngữ", async () => {
   const { env, ctx, calls } = setup();
   assert.equal((await deployRefreshResponse(post("v1"), env, ctx)).status, 200);
-  assert.deepEqual(calls.flatMap((c) => c.pathPrefixes), STATIC_HTML_PREFIXES);
-  assert.ok(calls.every((c) => c.pathPrefixes.length <= PREFIXES_PER_CALL));
-  assert.ok(STATIC_HTML_PREFIXES.includes("/vi/zoom") && STATIC_HTML_PREFIXES.includes("/en/zoom"));
-  assert.ok(STATIC_HTML_PREFIXES.every(isStaticHtmlPath));
+  assert.deepEqual(calls, [{ pathPrefixes: HTML_PREFIXES }]);
+  assert.deepEqual(HTML_PREFIXES, ["/vi", "/en"]);
 });
 
 test("sai phiên bản, sai method, gọi quá trần: không làm gì", async () => {

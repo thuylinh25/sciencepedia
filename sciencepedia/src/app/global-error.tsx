@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { isChunkError, reloadOnceForChunkError } from "@/lib/chunk-reload";
+import { isChunkError, reloadFresh, reloadOnceForChunkError } from "@/lib/chunk-reload";
 
 /**
  * Lưới an toàn cuối cùng: lỗi ném ra từ root layout không được `[locale]/error.tsx`
@@ -62,7 +62,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() =>
-                isChunkError(error) ? window.location.reload() : reset()
+                isChunkError(error) ? reloadFresh() : reset()
               }
               style={{
                 marginTop: "1.5rem",

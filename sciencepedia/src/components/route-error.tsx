@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import { isChunkError, reloadOnceForChunkError } from "@/lib/chunk-reload";
+import { isChunkError, reloadFresh, reloadOnceForChunkError } from "@/lib/chunk-reload";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -64,7 +64,7 @@ export function RouteError({
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button
             onClick={() =>
-              isChunkError(error) ? window.location.reload() : reset()
+              isChunkError(error) ? reloadFresh() : reset()
             }
           >
             {t("retry")}

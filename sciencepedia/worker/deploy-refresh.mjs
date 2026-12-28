@@ -1,9 +1,10 @@
 /**
- * Sau mỗi lần deploy: đánh dấu bản đệm edge của các trang tĩnh theo deploy là "đã cũ".
+ * Sau mỗi lần deploy: đánh dấu bản đệm edge của mọi trang HTML là "đã cũ".
  *
- * Các trang này giữ tươi 6 giờ và bản đệm sống qua deploy (`cross_version_cache`),
- * nên không có bước này thì deploy xong nhiều giờ người xem vẫn thấy trang cũ
- * (đo thật ở /zoom ngày 2026-12-28).
+ * Bản đệm sống qua deploy (`cross_version_cache`): trang công cụ tới 6 giờ, trang
+ * nội dung tới 30 phút. Không có bước này thì người xem thấy trang cũ (/zoom), và
+ * tệ hơn, trang cũ gọi tới tệp JS đã bị xoá nên hỏng hẳn (trang chủ) — cả hai đều
+ * đo thật ngày 2026-12-28.
  *
  * `invalidate` chứ KHÔNG `purge`: purge xoá hẳn, mọi colo lạnh cùng lúc và lượt đầu
  * chạm trần CPU gói Free → 503, đúng sự cố 21/12. Invalidate giữ bản cũ để
@@ -13,13 +14,10 @@
  * và tối đa MAX_PER_VERSION lần mỗi phiên bản, nên gọi bừa không làm lạnh cache được.
  * Bắt khớp phiên bản còn chặn bản CŨ (deploy lan dần) nhận lệnh rồi đệm lại trang cũ.
  */
-import { STATIC_HTML_PREFIXES } from "./edge-cache.mjs";
+import { HTML_PREFIXES } from "./edge-cache.mjs";
 
 export const DEPLOY_REFRESH_PATH = "/__deploy/refresh";
 export const MAX_PER_VERSION = 3;
-/** Trần số tiền tố mỗi lượt gọi purge của Cloudflare ở gói Free. */
-export const PREFIXES_PER_CALL = 30;
-
 const reply = (status, body) =>
   new Response(JSON.stringify(body), {
     status,
@@ -47,11 +45,7 @@ export async function deployRefreshResponse(request, env, ctx) {
   if (used >= MAX_PER_VERSION) return reply(429, { error: "đã làm mới đủ số lần" });
   await bucket.put(key, String(used + 1));
 
-  for (let i = 0; i < STATIC_HTML_PREFIXES.length; i += PREFIXES_PER_CALL) {
-    const result = await ctx.cache.invalidate({
-      pathPrefixes: STATIC_HTML_PREFIXES.slice(i, i + PREFIXES_PER_CALL),
-    });
-    if (!result?.success) return reply(502, { error: "Cloudflare từ chối", errors: result?.errors ?? [] });
-  }
-  return reply(200, { refreshed: STATIC_HTML_PREFIXES.length });
+  const result = await ctx.cache.invalidate({ pathPrefixes: HTML_PREFIXES });
+  if (!result?.success) return reply(502, { error: "Cloudflare từ chối", errors: result?.errors ?? [] });
+  return reply(200, { refreshed: HTML_PREFIXES });
 }

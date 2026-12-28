@@ -1,6 +1,6 @@
 name: Warm Micro World cache
 
-# Việc thứ nhất: đánh dấu cũ bản đệm trang công cụ để bản mới hiện ngay.
+# Việc thứ nhất: đánh dấu cũ bản đệm mọi trang HTML để bản mới hiện ngay.
 # Việc thứ hai, làm ấm: bản đệm có thể trống hoặc vừa bị đánh dấu cũ, nên
 # lượt đầu tiên ở mỗi colo render lạnh trong Worker và có thể chạm trần
 # CPU gói Free (503 thoáng qua ở /vi/micro-world/astrocyte, 2026-12-18).
@@ -67,17 +67,17 @@ jobs:
           echo "::warning::Chờ Workers Builds quá 20 phút; bỏ qua warm-up cho commit này."
           echo "ready=false" >> "$GITHUB_OUTPUT"
 
-      # Trang công cụ giữ đệm 6 giờ và đệm sống qua deploy: không đánh dấu cũ
-      # thì người xem thấy bản cũ nhiều giờ. Chờ 2 phút cho phiên bản mới lan
+      # Đệm HTML sống qua deploy (30 phút tới 6 giờ): không đánh dấu cũ thì
+      # người xem gặp trang cũ, có khi hỏng vì tệp JS cũ đã bị xoá. Chờ 2 phút cho phiên bản mới lan
       # hết, kẻo colo còn chạy bản cũ lại đệm trang cũ (cloudflare/workerd#9104).
-      - name: Đánh dấu cũ bản đệm trang công cụ
+      - name: Đánh dấu cũ bản đệm trang HTML
         if: steps.wait-build.outputs.ready == 'true'
         env:
           VERSION: ${{ steps.wait-build.outputs.version }}
         run: |
           set -u
           if [ -z "$VERSION" ]; then
-            echo "::warning::Không đọc được Version ID; trang công cụ tự mới sau tối đa 6–8 giờ."
+            echo "::warning::Không đọc được Version ID; trang tự mới sau 30 phút tới 8 giờ."
             exit 0
           fi
           sleep 120
@@ -89,7 +89,7 @@ jobs:
             [ "$code" = "429" ] && break
             sleep 20
           done
-          echo "::warning::Chưa đánh dấu cũ được (HTTP $code); trang công cụ tự mới sau tối đa 6–8 giờ."
+          echo "::warning::Chưa đánh dấu cũ được (HTTP $code); trang tự mới sau 30 phút tới 8 giờ."
 
       - name: Làm ấm hub + trang mô hình Thế giới vi mô
         if: steps.wait-build.outputs.ready == 'true'
