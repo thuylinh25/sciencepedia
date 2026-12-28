@@ -138,7 +138,8 @@ async function main() {
   //    cụ (bản cũ đọc EXPLORE_TOOLS nên sót ba mô hình quy mô vũ trụ;
   //    danh sách đó đã xoá ở P1-2).
   for (const tool of TOOL_CARDS) {
-    add(tool.image, `config:${tool.href}`);
+    // Ảnh thẻ trong `public/explore/` khai dạng "/explore/…": ghép với site đang rà.
+    add(new URL(tool.image, `${base}/`).toString(), `config:${tool.href}`);
   }
 
   // 2) Sitemap của site đang chạy → từng trang → og:image + <img>
