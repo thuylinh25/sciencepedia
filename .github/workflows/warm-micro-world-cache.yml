@@ -1,6 +1,7 @@
 name: Warm Micro World cache
 
-# Workers Cache trống sau mỗi deploy (cross_version_cache cố ý tắt), nên
+# Việc thứ nhất: đánh dấu cũ bản đệm trang công cụ để bản mới hiện ngay.
+# Việc thứ hai, làm ấm: bản đệm có thể trống hoặc vừa bị đánh dấu cũ, nên
 # lượt đầu tiên ở mỗi colo render lạnh trong Worker và có thể chạm trần
 # CPU gói Free (503 thoáng qua ở /vi/micro-world/astrocyte, 2026-12-18).
 # Workflow này chờ Workers Builds của ĐÚNG commit vừa push vào main xong
@@ -51,6 +52,10 @@ jobs:
             if [ "$status" = "completed" ]; then
               if [ "$conclusion" = "success" ]; then
                 echo "ready=true" >> "$GITHUB_OUTPUT"
+                version=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs?per_page=100" \
+                  --jq '.check_runs[] | select(.name == "Workers Builds: sciencepedia") | .output.summary // "" | capture("Version ID: *`?(?<v>[0-9a-f]{8}-[0-9a-f-]{27})").v' \
+                  2>/dev/null | head -n 1 || true)
+                echo "version=$version" >> "$GITHUB_OUTPUT"
               else
                 echo "::warning::Workers Builds kết thúc với conclusion=${conclusion}; bỏ qua warm-up cho commit này."
                 echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -61,6 +66,30 @@ jobs:
           done
           echo "::warning::Chờ Workers Builds quá 20 phút; bỏ qua warm-up cho commit này."
           echo "ready=false" >> "$GITHUB_OUTPUT"
+
+      # Trang công cụ giữ đệm 6 giờ và đệm sống qua deploy: không đánh dấu cũ
+      # thì người xem thấy bản cũ nhiều giờ. Chờ 2 phút cho phiên bản mới lan
+      # hết, kẻo colo còn chạy bản cũ lại đệm trang cũ (cloudflare/workerd#9104).
+      - name: Đánh dấu cũ bản đệm trang công cụ
+        if: steps.wait-build.outputs.ready == 'true'
+        env:
+          VERSION: ${{ steps.wait-build.outputs.version }}
+        run: |
+          set -u
+          if [ -z "$VERSION" ]; then
+            echo "::warning::Không đọc được Version ID; trang công cụ tự mới sau tối đa 6–8 giờ."
+            exit 0
+          fi
+          sleep 120
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /tmp/refresh.json -w '%{http_code}' -m 30 -X POST \
+              "https://sciencepedia.vn/__deploy/refresh?version=$VERSION" || true)
+            echo "Lượt $i: HTTP $code $(head -c 300 /tmp/refresh.json 2>/dev/null)"
+            [ "$code" = "200" ] && exit 0
+            [ "$code" = "429" ] && break
+            sleep 20
+          done
+          echo "::warning::Chưa đánh dấu cũ được (HTTP $code); trang công cụ tự mới sau tối đa 6–8 giờ."
 
       - name: Làm ấm hub + trang mô hình Thế giới vi mô
         if: steps.wait-build.outputs.ready == 'true'

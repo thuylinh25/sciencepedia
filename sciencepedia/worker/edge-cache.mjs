@@ -50,15 +50,48 @@ export const EDGE_FRESH_CAP_SECONDS = 1800;
 // 83.000–86.000s ở trạng thái EXPIRED/UPDATING, tức hết tươi + hết SWR
 // 3600s từ lâu và lượt kế tiếp render đồng bộ. Nội dung các trang này
 // chỉ đổi theo deploy; giữ tươi 6 giờ + SWR 2 giờ giảm mạnh render lại
-// theo từng colo. Trang nội dung DB vẫn trần 1800s ở trên.
+// theo từng colo. Deploy xong thì deploy-refresh.mjs đánh dấu cũ các
+// trang này, nên 6 giờ không còn là độ trễ của bản mới. Trang nội dung DB vẫn trần 1800s ở trên.
 export const EDGE_STATIC_FRESH_CAP_SECONDS = 21600;
 
 // Sàn tươi. Bản quá hạn lấy từ kho R2 mang `s-maxage=1` (OpenNext trả ngay và
 // dựng lại ở nền); đệm đúng một giây thì mỗi giây lại chạy Worker một lượt.
 export const EDGE_FRESH_FLOOR_SECONDS = 300;
 
-const STATIC_HTML_PATH =
-  /^\/(?:vi|en)\/(?:tools|micro-world(?:\/.*)?|universe|zoom|milky-way|night-sky|space-map|earth-live|earth-climate|earth-explorer|earth-intelligence|solar-system|human-atlas|periodic-table|reaction-lab|electron-configuration|animal-cell|contact|privacy|terms|register|forgot-password|reset-password)$/;
+const STATIC_HTML_PAGES = [
+  "tools",
+  "micro-world",
+  "universe",
+  "zoom",
+  "milky-way",
+  "night-sky",
+  "space-map",
+  "earth-live",
+  "earth-climate",
+  "earth-explorer",
+  "earth-intelligence",
+  "solar-system",
+  "human-atlas",
+  "periodic-table",
+  "reaction-lab",
+  "electron-configuration",
+  "animal-cell",
+  "contact",
+  "privacy",
+  "terms",
+  "register",
+  "forgot-password",
+  "reset-password",
+];
+// Chỉ Thế giới vi mô có trang con (từng mô hình).
+const STATIC_HTML_PATH = new RegExp(
+  `^/(?:vi|en)/(?:${STATIC_HTML_PAGES.join("|")}|micro-world/.*)$`,
+);
+
+/** Tiền tố đường dẫn để đánh dấu cũ sau deploy (deploy-refresh.mjs). */
+export const STATIC_HTML_PREFIXES = ["vi", "en"].flatMap((locale) =>
+  STATIC_HTML_PAGES.map((page) => `/${locale}/${page}`),
+);
 
 export function isStaticHtmlPath(pathname) {
   return STATIC_HTML_PATH.test(pathname);

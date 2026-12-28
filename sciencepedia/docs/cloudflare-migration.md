@@ -246,8 +246,13 @@ thành max-age vì Workers Cache không phục vụ stale cho phản hồi mang
 s-maxage; hết tươi trả bản cũ ngay + làm mới nền, lượt làm mới lỗi
 (1102/5xx) vẫn trả bản cũ. Đường `/api/`, admin/profile/bookmarks/
 login/search ép `no-store` tầng CDN (các route này vốn đã
-`private, no-store`). `cross_version_cache` tắt mặc định: deploy mới
-cache trống, nội dung mới áp ngay. R2 incremental cache của OpenNext
+`private, no-store`). `cross_version_cache` bật từ 2026-12-21: bản đệm
+sống qua deploy, đổi lại nội dung mới không tự áp ngay. Trang công cụ/pháp
+lý giữ tươi 6 giờ, nên từ 2026-12-28 workflow `warm-micro-world-cache.yml`
+gọi `POST /__deploy/refresh` sau mỗi deploy để đánh dấu cũ chúng
+(`worker/deploy-refresh.mjs`; dùng `invalidate`, đừng đổi sang `purge`:
+purge làm lạnh mọi colo cùng lúc, tức là 503 của 21/12). Nút Purge trên
+dashboard không chạm tới Workers Cache. R2 incremental cache của OpenNext
 bật từ 2026-12-25, xem mục trên.
 
 Quota cần theo dõi: khi bật Workers Cache, **mọi** request kể cả
