@@ -215,6 +215,11 @@ nghìn lần. Engine mặc định của Prisma tốn 5 vòng mạng mỗi truy 
 đó bước dựng trang từng mất 13 phút, cả bản deploy 18 phút. Thêm nhiều trang tĩnh
 thì xem lại số này.
 
+**Mạng nghẽn lúc build.** Build của PR #568 (2026-12-28) hỏng vì đường mạng tới
+CSDL nghẽn chừng nửa phút, đúng lúc dựng `/sitemap.xml`. `staticGenerationRetryCount`
+gọi lại gần như tức thì nên không cứu được. Lúc build, truy vấn đứt kết nối nay tự
+thử lại giãn dần (`build-db-retry.ts`), và mỗi trang có 300 giây thay vì 60.
+
 **Vận hành.** `wrangler deploy` tự nhận ra dự án OpenNext, nạp kho rồi mới đẩy
 Worker; nạp hỏng thì không deploy, bản cũ chạy tiếp. Mỗi bản ~230 MB, cron hằng
 ngày giữ 5 bản mới nhất (`worker/prune-builds.mjs`). Migration Durable Object
