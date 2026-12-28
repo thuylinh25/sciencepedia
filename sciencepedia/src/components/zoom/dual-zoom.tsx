@@ -10,9 +10,10 @@
  * người xem (nâng cấp cùng ngày): mỗi phía tự chạy/tự tua; quay lại
  * đồng bộ khoá theo khoảng của phía ra (xem lib/dual-zoom.ts).
  *
- * Cảnh là SVG minh hoạ cách điệu (dual-zoom-scenes.tsx), hoà mờ giữa
- * các trạm; khung ghi rõ điều đó và hồ sơ từng trạm phân biệt mô hình
- * minh hoạ với cấu trúc đo được.
+ * Hình là phim dựng sẵn, mỗi phía một đoạn (dual-zoom-film.tsx), chủ sản
+ * phẩm chọn 2026-12-28 thay cho cảnh SVG và ảnh hoà mờ; khung ghi rõ là
+ * cảnh minh hoạ và hồ sơ từng trạm phân biệt mô hình minh hoạ với cấu
+ * trúc đo được.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,7 +35,6 @@ import {
   inExponent,
   outExponent,
   relockSync,
-  sceneBlend,
   sideExponent,
   sideFinished,
   sideSpan,
@@ -46,16 +46,27 @@ import {
   type DualStop,
   type PlaybackSpeed,
 } from "@/lib/dual-zoom";
-import {
-  DUAL_PHOTO_KEYS,
-  DualStopScene,
-  HumanFigure,
-} from "@/components/zoom/dual-zoom-scenes";
-import { assetUrl } from "@/lib/asset";
+import { DualZoomFilm } from "@/components/zoom/dual-zoom-film";
 
 const OUT_COLOR = "#8B5CF6";
 const IN_COLOR = "#22D3EE";
 const GOLD = "#FFD84D";
+
+/** Hình người vàng: mốc bắt đầu ở sống giữa. */
+function HumanFigure({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 30 52" className={className} aria-hidden>
+      <circle cx="15" cy="6" r="5" fill={GOLD} />
+      <path
+        d="M15 13 L15 30 M15 17 L6 25 M15 17 L24 25 M15 30 L8 48 M15 30 L22 48"
+        stroke={GOLD}
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </svg>
+  );
+}
 
 function PowerOfTen({ exp }: { exp: number }) {
   return (
@@ -71,26 +82,31 @@ function prefersReducedMotion(): boolean {
 
 type Selected = { side: DualSide; stop: DualStop } | null;
 
-/** Một phía của sân khấu: cảnh hoà mờ, thẻ hướng, tên + kích thước, nút hồ sơ. */
+/** Một phía của sân khấu: phim, thẻ hướng, tên + kích thước, nút hồ sơ. */
 function DualPanel({
   side,
   stops,
   d,
+  playing,
+  speed,
   locale,
   completed,
   waiting,
   onSelect,
+  onFilmSettled,
 }: {
   side: DualSide;
   stops: DualStop[];
   d: number;
+  playing: boolean;
+  speed: number;
   locale: string;
   completed: boolean;
   waiting: boolean;
   onSelect: (sel: Selected) => void;
+  onFilmSettled: (side: DualSide) => void;
 }) {
   const t = useTranslations("zoom.dual");
-  const blends = sceneBlend(stops, d, side);
   const stop = dominantStop(stops, d, side);
   const exponent = Math.round(sideExponent(side, d));
   const isOut = side === "out";
@@ -105,22 +121,20 @@ function DualPanel({
           : "rounded-b-2xl border border-t-0 bg-[radial-gradient(120%_100%_at_50%_45%,#0A2438_0%,#061426_55%,#020A18_100%)] lg:rounded-r-2xl lg:rounded-bl-none lg:border-l-0 lg:border-t",
       )}
     >
-      {blends.map((blend) => (
-        <div
-          key={blend.stop.id}
-          className="absolute inset-0"
-          style={{ opacity: blend.opacity, transform: `scale(${blend.scale})` }}
-        >
-          <DualStopScene stopId={blend.stop.id} locale={locale} />
-        </div>
-      ))}
+      <DualZoomFilm
+        side={side}
+        d={d}
+        playing={playing}
+        speed={speed}
+        onSettled={onFilmSettled}
+      />
 
       <div
         className={cn(
           "absolute top-4 z-10 rounded-full border px-3.5 py-1.5 text-xs font-extrabold tracking-[0.16em] uppercase backdrop-blur-glass-sm",
           isOut
-            ? "left-4 border-violet-400/55 bg-indigo-500/15 text-violet-200"
-            : "right-4 border-cyan-400/50 bg-cyan-400/10 text-cyan-200",
+            ? "left-4 border-violet-400/60 bg-black/55 text-violet-100"
+            : "right-4 border-cyan-400/60 bg-black/55 text-cyan-100",
         )}
       >
         {isOut ? t("tagOut") : t("tagIn")}
@@ -139,21 +153,21 @@ function DualPanel({
       </button>
 
       {waiting || completed ? (
-        <div className="absolute top-16 right-4 z-10 max-w-[240px] rounded-xl border border-dashed border-amber-300/60 bg-amber-300/10 px-3 py-2 text-right text-xs font-semibold text-amber-100 backdrop-blur-glass-sm">
+        <div className="absolute top-16 right-4 z-10 max-w-[240px] rounded-xl border border-dashed border-amber-300/60 bg-black/60 px-3 py-2 text-right text-xs font-semibold text-amber-100 backdrop-blur-glass-sm">
           {completed && !waiting ? t("completed") : t("heldBadge")}
         </div>
       ) : null}
 
       <div
         className={cn(
-          "absolute right-0 bottom-0 left-0 z-10 bg-gradient-to-b from-transparent to-[#020510]/90 px-5 pt-11 pb-4",
+          "absolute right-0 bottom-0 left-0 z-10 bg-gradient-to-b from-transparent via-[#020510]/70 via-40% to-[#020510]/95 px-5 pt-14 pb-4",
           !isOut && "text-right",
         )}
       >
         <div className="font-display text-2xl font-bold text-white sm:text-[1.75rem]">
           {name}
         </div>
-        <div className="mt-0.5 text-panel text-stage-dim/90">
+        <div className="mt-0.5 text-panel text-white/90">
           {locale === "en" ? stop.captionEn : stop.caption}
         </div>
         <div className="mt-2.5 inline-block rounded-[10px] border border-white/15 bg-white/10 px-2.5 py-1 text-[0.9375rem] font-extrabold text-white">
@@ -563,25 +577,35 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
     return stopLoop;
   }, [anyPlaying, stopLoop]);
 
-  useEffect(() => {
+  /* Tự chạy khi cả hai phim đã sẵn sàng, để người xem không lỡ đoạn đầu; mạng
+     chậm quá 8 giây thì chạy luôn với ảnh chờ. Người xem bấm trước thì thôi. */
+  const autoStarted = useRef(false);
+  const settled = useRef(new Set<DualSide>());
+  const autoStart = useCallback(() => {
+    if (autoStarted.current) return;
+    autoStarted.current = true;
     if (!prefersReducedMotion()) setPlaying({ out: true, inn: true });
-    // Tải trước ảnh thật của các trạm lúc rảnh để hoà mờ không bị trống
-    // khung lần đầu; ảnh cỡ panel qua srcset của AssetImage khi render.
-    const idle = window.setTimeout(() => {
-      for (const key of Object.values(DUAL_PHOTO_KEYS)) {
-        const img = new Image();
-        img.src = assetUrl(key);
-      }
-    }, 600);
-    return () => window.clearTimeout(idle);
   }, []);
+  const onFilmSettled = useCallback(
+    (side: DualSide) => {
+      settled.current.add(side);
+      if (settled.current.size === 2) autoStart();
+    },
+    [autoStart],
+  );
+  useEffect(() => {
+    const timer = window.setTimeout(autoStart, 8000);
+    return () => window.clearTimeout(timer);
+  }, [autoStart]);
 
   const restart = useCallback(() => {
+    autoStarted.current = true;
     setState({ out: 0, inn: 0 });
     setPlaying({ out: true, inn: true });
   }, []);
 
   const toggleMain = useCallback(() => {
+    autoStarted.current = true;
     const live = liveRef.current;
     if (live.mode === "sync" && sideFinished("out", live.state.out)) {
       restart();
@@ -598,6 +622,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
   }, [restart]);
 
   const toggleSide = useCallback((side: DualSide) => {
+    autoStarted.current = true;
     setPlaying((p) => {
       const live = liveRef.current;
       const key = side === "out" ? "out" : "inn";
@@ -612,6 +637,7 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
 
   const scrub = useCallback(
     (side: DualSide, d: number) => {
+      autoStarted.current = true;
       setPlaying((p) =>
         mode === "sync" ? { out: false, inn: false } : { ...p, [side === "out" ? "out" : "inn"]: false },
       );
@@ -668,20 +694,26 @@ export function DualZoom({ onShowJourney }: { onShowJourney: () => void }) {
           side="out"
           stops={OUT_STOPS}
           d={state.out}
+          playing={playing.out}
+          speed={speed}
           locale={locale}
           completed={outDone}
           waiting={false}
           onSelect={setSelected}
+          onFilmSettled={onFilmSettled}
         />
         <DualSpine state={state} />
         <DualPanel
           side="in"
           stops={IN_STOPS}
           d={state.inn}
+          playing={playing.inn}
+          speed={speed}
           locale={locale}
           completed={inDone}
           waiting={inWaiting}
           onSelect={setSelected}
+          onFilmSettled={onFilmSettled}
         />
       </div>
       <p className="mt-2 text-right text-xs text-muted-foreground">

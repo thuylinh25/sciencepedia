@@ -68,6 +68,22 @@ node audio.mjs --stems                                      # tách ba lớp: ra
 - Hoà âm chỉ đổi khi phía ra tới trạm, treo từ lúc khoá, tới 28,71 mới giải quyết. Dấu "?" ở màn kết có một nốt cao để ngỏ.
 - Nhịp tim theo chu kỳ 0,85 s của cảnh `heart` trong `src/scenes.js`; đổi bên đó thì đổi cả ở đây.
 
+## Hình của khung tương tác trên trang
+
+Khung hai chiều ở `/zoom?mode=dual` chạy bằng hai đoạn hình của chính bộ cảnh này: `public/video/dual-zoom-ra.mp4` và `dual-zoom-vao.mp4`, 720×640, không chữ, không tiếng. Trang (`src/components/zoom/dual-zoom-film.tsx`) tua phim theo khoảng đã đi: **1 giây phim = 1 bậc độ lớn, giây 0 = con người, không có đoạn mở đầu**. Đổi `ORDERS_PER_SECOND` hay kích thước một trạm trong `dual-zoom.ts` thì phải dựng lại, nếu không hình lệch thước.
+
+```bash
+node render.mjs web --scale 0.8 --crf 26       # out/dual-zoom-ra.mp4, out/dual-zoom-vao.mp4 (~12 phút, 31 MB)
+node render.mjs web --frames 0,150,470         # chỉ xem vài khung
+for f in ra vao; do
+  ffmpeg -i out/dual-zoom-$f.mp4 -vf "hqdn3d=1.5:1.5:3:3,scale=720:640:flags=lanczos" -c:v libx264 -preset veryfast -crf 28 \
+    -g 10 -keyint_min 10 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart ../../public/video/dual-zoom-$f.mp4
+  ffmpeg -i ../../public/video/dual-zoom-$f.mp4 -frames:v 1 -c:v libwebp -quality 76 ../../public/video/dual-zoom-$f-poster.webp
+done
+```
+
+Khung khoá cứ 10 khung một: thưa hơn thì tệp nhẹ hơn chút ít nhưng kéo thanh tua bị giật.
+
 ## Video thành phẩm
 
 Bản gốc 1080×1920 (85 MB mỗi tệp) **không commit**: chủ sản phẩm giữ, dùng để đăng mạng xã hội. Trang `/zoom` dùng bản nhẹ 720×1280, khoảng 12 MB, ở `public/video/` — ngoại lệ của luật "tệp tĩnh nằm trên R2", chủ sản phẩm chốt 2026-12-28. Mỗi lần thay tệp là lịch sử git nặng thêm từng ấy, nên chỉ thay khi thật cần; Cloudflare chặn tệp tĩnh trên 25 MB.

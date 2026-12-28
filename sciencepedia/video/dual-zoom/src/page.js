@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { feature } from "topojson-client";
 import landTopo from "world-atlas/land-50m.json";
 import { FULL_VERT } from "./glsl.js";
-import { FIELD, IN_SPAN, OUT_SPAN, TOTAL_FRAMES, at, FPS, IN, OUT } from "./timeline.js";
+import { FIELD, INTRO, IN_SPAN, OUT_SPAN, TOTAL_FRAMES, at, FPS, IN, OUT } from "./timeline.js";
+import { ORDERS_PER_SECOND } from "@/lib/dual-zoom";
 import { dust, inward, outward } from "./scenes.js";
 import { loadHuman } from "./human.js";
 import { drawOverlay } from "./overlay.js";
@@ -96,11 +97,12 @@ function setCam(ppx, ppy, cam = cam0, F = 1) { // F: bề ngang khung, theo đơ
 }
 const project = (v, ppx, ppyTop, y0) => { const k = D / (D - v.z); return { x: ppx + v.x * k * 1080, y: y0 + ppyTop - v.y * k * 1080 }; };
 
-function panel(side, s) {
+function panel(side, s, web = false) {
   const out = side === "out", F = FIELD * 10 ** (out ? s.eOut : s.eIn);
   // Mở đầu: hai nửa là một khung liền; rồi mỗi nửa tự đưa điểm nhắm về giữa.
   const sp = smooth(1.0, 1.95, s.t);
-  const py = out ? lerp(1010, 415, sp) : lerp(50, 565, sp) + 65 * smooth(16, 18, s.d); // px từ mép trên của nửa khung
+  let py = out ? lerp(1010, 415, sp) : lerp(50, 565, sp) + 65 * smooth(16, 18, s.d); // px từ mép trên của nửa khung
+  if (web) py = 415; // khung trên trang: chữ nằm ở đáy khung cho cả hai phía
   const ppx = 0.5, ppy = 1 - py / 960;
   const ctx = { inSpan: IN_SPAN, moving: (q) => q.d > 0 && (out ? q.d < OUT_SPAN : !q.held),
     dustAmt: (q) => out ? 0.32 * smooth(5.5, 8, q.d) * (1 - 0.65 * smooth(18.5, 20, q.d)) * (1 - smooth(25.5, 26.7, q.d)) : lerp(0.42 * smooth(5.8, 7.5, q.d) + 0.25 * smooth(10.6, 12, q.d), 0.35, smooth(0, 1, q.sinceHold)) };
@@ -159,4 +161,16 @@ export async function frame(n, langs, type = "image/jpeg", quality = 0.96) {
   }
   return res;
 }
-window.DZ = { init, frame, at, IN, OUT };
+/** Một phía cho trang /zoom, không chữ: chỉ số khung đếm từ d = 0. Ký hiệu quark không phụ thuộc ngôn ngữ nên vẽ luôn. */
+export async function webFrame(i, side, quality = 0.95) {
+  const s = at(FPS * INTRO + i), out = side === "out", marks = panel(side, s, true), c = new OffscreenCanvas(W, PH), g = c.getContext("2d");
+  g.drawImage(glCanvas, 0, out ? 0 : PH, W, PH, 0, 0, W, PH); g.setTransform(SC, 0, 0, SC, 0, 0);
+  g.textAlign = "center"; g.fillStyle = "#1a0b16"; g.font = '800 36px "Be Vietnam Pro"';
+  for (const m of marks) if (m.raw) { g.globalAlpha = m.a; g.fillText(m.raw, m.x, m.y - (out ? 0 : 960)); }
+  const buf = new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality })).arrayBuffer());
+  let str = ""; for (let k = 0; k < buf.length; k += 32768) str += String.fromCharCode.apply(null, buf.subarray(k, k + 32768));
+  return btoa(str);
+}
+/** Số khung của một phía; khung cuối luôn đứng đúng ở đích. */
+export const webFrames = (side) => Math.ceil((side === "out" ? OUT_SPAN : IN_SPAN) / ORDERS_PER_SECOND * FPS) + 1;
+window.DZ = { init, frame, webFrame, webFrames, at, IN, OUT };

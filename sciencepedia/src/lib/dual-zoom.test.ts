@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
   IN_SPAN,
   IN_STOPS,
+  ORDERS_PER_SECOND,
   OUT_SPAN,
   OUT_STOPS,
   TOTAL_ORDERS,
@@ -225,4 +227,15 @@ test("khoá lại đồng bộ lấy khoảng phía ra; số mũ từng phía đ
   assert.ok(Math.abs(sideExponent("out", 0) - LOG_HUMAN) < EPS);
   assert.ok(Math.abs(sideExponent("in", IN_SPAN) - -18) < EPS);
   assert.ok(Math.abs(sideExponent("out", OUT_SPAN) - Math.log10(8.8e26)) < EPS);
+});
+
+test("hai đoạn hình trong public/video dài đúng bằng hành trình của từng phía", () => {
+  // Trang tua phim theo d / ORDERS_PER_SECOND: đổi tốc độ hay kích thước trạm
+  // mà quên dựng lại phim thì hình lệch thước, và không gì khác báo.
+  for (const [file, span] of [["ra", OUT_SPAN], ["vao", IN_SPAN]] as const) {
+    const buf = readFileSync(`public/video/dual-zoom-${file}.mp4`);
+    const at = buf.indexOf("mvhd") + 4;
+    const seconds = buf.readUInt32BE(at + 16) / buf.readUInt32BE(at + 12);
+    assert.ok(Math.abs(seconds - span / ORDERS_PER_SECOND) < 0.07, `${file}: ${seconds} s`);
+  }
 });
