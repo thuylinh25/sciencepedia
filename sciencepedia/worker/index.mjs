@@ -12,6 +12,7 @@ import {
   withImmutableStaticCache,
 } from "./cache-headers.mjs";
 import { withEdgeCachePolicy } from "./edge-cache.mjs";
+import { deployRefreshResponse } from "./deploy-refresh.mjs";
 import { wwwRedirectUrl } from "./host-redirect.mjs";
 import { pruneOldBuilds } from "./prune-builds.mjs";
 import {
@@ -31,6 +32,9 @@ export default {
     // www -> apex 308 trước mọi xử lý (host-redirect.mjs).
     const redirect = wwwRedirectUrl(request.url);
     if (redirect) return Response.redirect(redirect, 308);
+    // Lệnh làm mới bản đệm trang công cụ sau deploy (workflow gọi).
+    const refresh = await deployRefreshResponse(request, env, ctx);
+    if (refresh) return refresh;
     // Bot probe/favicon: trả lời nhỏ ngay, không render 404 Next.
     const early = earlyPublicResponse(request);
     if (early) return early;

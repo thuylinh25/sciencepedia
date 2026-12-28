@@ -29,6 +29,8 @@
   // phí) tính vào trần 100.000 request/ngày của gói Free; CPU chỉ
   // tính khi miss/bypass. Theo dõi Metrics trên dashboard.
   "cache": { "enabled": true, "cross_version_cache": true },
+  // Mã phiên bản đang chạy: worker/deploy-refresh.mjs so với phiên bản được gọi.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true },
   // GIỮ biến runtime đặt tay trên dashboard qua mỗi lần deploy.
   // Mặc định wrangler deploy (kể cả Workers Builds) ghi đè toàn bộ
