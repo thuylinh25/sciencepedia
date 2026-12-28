@@ -19,13 +19,13 @@
  *      production)
  *
  * Dùng:
- *   npm run smoke:content                     # cả Vercel + Cloudflare
+ *   npm run smoke:content                     # tên miền chính + workers.dev
  *   node scripts/smoke-content.mjs <host...>  # host tuỳ chọn
  * Thoát 0 khi mọi kiểm tra đạt, 1 khi có kiểm tra hỏng.
  */
 
 const DEFAULT_HOSTS = [
-  "https://sciencepedia-sciencepedia.vercel.app",
+  "https://sciencepedia.vn",
   "https://sciencepedia.lethuylinh25.workers.dev",
 ];
 const MIN_SITEMAP = Number(process.env.SMOKE_MIN_SITEMAP ?? 592);

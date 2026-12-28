@@ -18,7 +18,7 @@ on:
       base_url:
         description: "Site cần kiểm tra"
         required: false
-        default: "https://sciencepedia-sciencepedia.vercel.app"
+        default: "https://sciencepedia.vn"
 
 permissions:
   contents: read
