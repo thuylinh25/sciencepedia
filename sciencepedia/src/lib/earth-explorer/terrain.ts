@@ -1,6 +1,8 @@
 import type { CustomHeightmapTerrainProvider } from "cesium";
 
+import { ASSET_BASE_URL } from "@/lib/asset";
 import type { CesiumApi } from "./cesium-loader";
+import mirrored from "./terrain-mirror.generated.json";
 
 /**
  * Địa hình thật từ AWS Terrain Tiles (bộ "terrarium", Registry of Open Data):
@@ -14,15 +16,18 @@ import type { CesiumApi } from "./cesium-loader";
  * Hai địa chỉ của CÙNG một bucket. S3 chỉ nói HTTP/1.1, trình duyệt mở tối đa
  * 6 kết nối mỗi tên miền, mà mỗi ô mất cỡ một giây: chia đôi là nhanh gấp đôi.
  */
+export const TERRAIN_SOURCE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium";
 const TILE_HOSTS = [
-  "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+  TERRAIN_SOURCE,
   "https://elevation-tiles-prod.s3.amazonaws.com/terrarium",
 ];
+/** Bản chép trên R2 của ta (`scripts/mirror-terrain.ts`); dữ liệu gốc không đổi từ 2017. */
+export const TERRAIN_KEY = "terrain/terrarium-v1";
 const SIZE = 256;
-const MAX_ZOOM = 12;
+export const MAX_ZOOM = 12;
 const MAX_LAT = 85.0511;
 const CACHE_LIMIT = 160;
-const MAX_IN_FLIGHT = 12;
+const MAX_IN_FLIGHT = 20;
 
 /** Công thức công bố của terrarium: (R × 256 + G + B / 256) − 32768 mét. */
 export function decodeTerrarium(r: number, g: number, b: number): number {
@@ -44,6 +49,30 @@ export const PREFETCH_SPAN = 0.35;
 /** Cấp ô địa hình sâu nhất Cesium sẽ xin khi đứng cách điểm nhìn `range` mét. */
 export function detailLevel(range: number, max: number): number {
   return Math.max(0, Math.min(max, Math.ceil(Math.log2(6.2e7 / range))));
+}
+
+/** Nơi lấy một ô, theo thứ tự thử: R2 nếu đã chép, rồi tới S3. */
+export function terrainUrls(z: number, x: number, y: number, rects: number[][] = mirrored): string[] {
+  const tile = `${z}/${x}/${y}.png`;
+  // S3 chọn theo toạ độ chứ không luân phiên: một ô luôn ở một địa chỉ thì mới trúng đệm.
+  const source = `${TILE_HOSTS[(x + y) % TILE_HOSTS.length]}/${tile}`;
+  const copied = rects.some(([level, x0, x1, y0, y1]) => level === z && x >= x0 && x <= x1 && y >= y0 && y <= y1);
+  return copied ? [`${ASSET_BASE_URL}/${TERRAIN_KEY}/${tile}`, source] : [source];
+}
+
+/** r2.dev có giới hạn tốc độ: bị từ chối thì lấy từ S3, không để thủng địa hình. */
+async function fetchTile(z: number, x: number, y: number): Promise<Blob> {
+  let failure: unknown;
+  for (const url of terrainUrls(z, x, y)) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return await response.blob();
+      failure = new Error(`terrain ${url}: ${response.status}`);
+    } catch (error) {
+      failure = error;
+    }
+  }
+  throw failure;
 }
 
 type Grid = Int16Array;
@@ -73,13 +102,10 @@ export class ElevationSource {
   }
 
   private async fetchGrid(z: number, x: number, y: number): Promise<Grid> {
-    const key = `${z}/${x}/${y}`;
     return this.slot(async () => {
-      // Theo toạ độ chứ không luân phiên: một ô luôn ở một địa chỉ thì mới trúng đệm.
-      const response = await fetch(`${TILE_HOSTS[(x + y) % TILE_HOSTS.length]}/${key}.png`);
-      if (!response.ok) throw new Error(`terrain ${key}: ${response.status}`);
+      const blob = await fetchTile(z, x, y);
       // Tắt mọi phép đổi màu: mỗi kênh là chữ số của độ cao, lệch 1 ở R là 256 m.
-      const bitmap = await createImageBitmap(await response.blob(), {
+      const bitmap = await createImageBitmap(blob, {
         colorSpaceConversion: "none",
         premultiplyAlpha: "none",
       });
