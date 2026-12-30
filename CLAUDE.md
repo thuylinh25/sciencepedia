@@ -47,6 +47,7 @@ npx tsx --env-file-if-exists=.env scripts/import-smooth-skin.ts  # da chia nhỏ
 
 npm run publish:check # rà điều kiện xuất bản toàn kho (chỉ đọc)
 npm run publish       # đổi state sang PUBLISHED — đường ghi DUY NHẤT của máy, có gate (form /admin đi thẳng, có chủ ý — docs/architecture.md)
+npm run revision:restore -- --slug <s> --revision <id>  # lưu nhầm qua /admin: khôi phục thân bài từ Revision (chạy khô; --write) — không đụng byline, bản khôi phục phải đúng là bản đã ký
 npm run revalidate -- --slug <s>  # làm mới trang chủ/danh sách/trang bài sau khi sửa bài ngoài form (cần CRON_SECRET trong .env)
 npm run pipeline      # chạy liên tục tới khi hết hạn mức (cần CLAUDE_CODE_OAUTH_TOKEN)
 npm run pipeline -- --count 1   # chỉ làm 1 bài rồi dừng

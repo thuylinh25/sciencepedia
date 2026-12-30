@@ -1402,10 +1402,10 @@ Bối cảnh: bài về mạng lưới mặc định (DMN) và sự nhàn rỗi 
 - Cũ: `seoDescription` "…nhàn rỗi kéo dài **có thể gây ra lo âu**…". Mới: "…có thể **đi kèm** lo âu… **ở một số người**" — khớp thân bài sau khi hạ mức.
 - Thêm (không đổi claim cũ): mục "## Khi nào nên đi khám" (dấu hiệu khám + khẩn cấp, NHS GAD) cho bài sức khoẻ; nguyên lý "dùng hay mất" gắn Kleim & Jones 2008; khuyến nghị vận động 150–300 phút/tuần và hại của tĩnh tại gắn WHO; 3 link giữa câu (*vận động*, *giải tỏa căng thẳng*, *ngủ đủ giấc*) + "Đọc thêm" (4 bài); viết hoa kiểu câu cho tiêu đề bài và 8 tiêu đề mục; điền bản EN toàn bài (gồm "Further reading"). Byline duyệt/factCheck PASSED, entity và link vào để người làm tiếp (phiếu mục E).
 
-## 2026-12-30 — `chung-teo-co-do-tuoi-tac-sarcopenia-ke-thu-tham-lang-cua-tuoi-gia`: trả lại ngoại lệ bệnh thận và lưu ý an toàn
+## 2026-12-30 — `chung-teo-co-do-tuoi-tac-sarcopenia-ke-thu-tham-lang-cua-tuoi-gia`: khôi phục bản đã duyệt
 
-Bối cảnh: bản đã duyệt ngày 09/10 bị một lượt lưu qua `/admin` đè bằng bản rút gọn, byline vẫn giữ. Phiếu `docs/content/checks/2026-12-30/<slug>.md` trả SỬA (giữ PUBLISHED, gỡ byline). Áp bằng `npm run corrections:1230 -- --write`; có hiệu lực từ lúc người chạy lệnh đó.
+Bối cảnh: từ 09/10 đến 30/12/2026 trang chạy một bản rút gọn lưu nhầm qua `/admin`, đè mất bản đã duyệt cùng ngày. Đã khôi phục nguyên văn bản đã duyệt từ `Revision` (`npm run revision:restore`). Những điểm người đọc bản rút gọn có thể đã mang đi:
 
-- Cũ: khuyên người cao tuổi ăn 1,0–1,5 g đạm/kg/ngày, không ngoại lệ. Mới: thêm ngoại lệ người bệnh thận nặng chưa chạy thận có thể cần hạn chế đạm; mốc 1,2–1,5 g/kg chỉ dành cho người mắc bệnh cấp/mạn tính hoặc nguy cơ suy dinh dưỡng (PROT-AGE 2013, ESPEN 2014).
-- Cũ: tập tăng sức cơ "ít nhất 2 ngày mỗi tuần" cho mọi người. Mới: người cao tuổi từ 3 ngày mỗi tuần, nhiều dạng phối hợp, kèm lưu ý an toàn khi bắt đầu tập (WHO 2020).
-- Cũ: tập luyện kết hợp ăn đủ protein là "cách hiệu quả nhất". Mới: chỉ tập kháng lực được khuyến nghị mạnh, đạm hỗ trợ thêm (ICFSR 2018).
+- Bản rút gọn: khuyên người cao tuổi ăn 1,0–1,5 g đạm/kg/ngày, không ngoại lệ. Bản đã duyệt: người bệnh thận nặng chưa chạy thận có thể cần **hạn chế** đạm; mốc 1,2–1,5 g/kg dành cho người mắc bệnh cấp/mạn tính hoặc nguy cơ suy dinh dưỡng (PROT-AGE 2013, ESPEN 2014).
+- Bản rút gọn: tập tăng sức cơ "ít nhất 2 ngày mỗi tuần". Bản đã duyệt: người cao tuổi từ 3 ngày mỗi tuần, nhiều dạng phối hợp, kèm lưu ý an toàn khi bắt đầu tập (WHO 2020).
+- Bản rút gọn: tập luyện kết hợp ăn đủ protein là "cách hiệu quả nhất". Bản đã duyệt: chỉ tập kháng lực được khuyến nghị mạnh (ICFSR 2018).
