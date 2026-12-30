@@ -34,6 +34,7 @@ npx tsx --env-file-if-exists=.env scripts/strip-draft-artifacts.ts  # gỡ dấu
 npx tsx --env-file-if-exists=.env scripts/set-cover-alt.ts  # alt ảnh bìa từ scripts/data/cover-alt.json, chỉ điền ô trống (cần --write)
 npx tsx --env-file-if-exists=.env scripts/set-category-descriptions.ts  # mô tả danh mục còn trống (cần --write)
 
+npx tsx --env-file-if-exists=.env scripts/mirror-terrain.ts  # ô địa hình của /earth-explorer về R2 + bản kê (chạy khô; --write). Thêm địa điểm/chặng hành trình thì chạy lại
 npx tsx --env-file-if-exists=.env scripts/upload-human-atlas.ts --source <human-atlas/public/models>  # dữ liệu giải phẫu lên R2 (cần --write), rồi sửa HUMAN_ATLAS_DATA_VERSION
 npx tsx --env-file-if-exists=.env scripts/anatomy-enrich.ts  # FMA → data/anatomy/fma-structures.json (chạy khô; --write ghi, --upload đẩy R2 rồi sửa ANATOMY_DATA_FILE)
 npx tsx scripts/atlas-views.ts  # góc nhìn: quy tắc tên → mã mảnh thật (chạy khô; --write ghi view-parts.generated.json)

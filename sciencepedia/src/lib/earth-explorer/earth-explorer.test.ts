@@ -21,7 +21,7 @@ import {
   plateMotion,
   shiftDate,
 } from "./scene";
-import { createTerrainProvider, decodeTerrarium, ElevationSource, mercatorPixel } from "./terrain";
+import { createTerrainProvider, decodeTerrarium, ElevationSource, mercatorPixel, terrainUrls } from "./terrain";
 import { volcanoType } from "./volcano-names";
 
 const ROOT = process.cwd();
@@ -91,6 +91,19 @@ test("địa hình báo có dữ liệu ở mọi ô, để Cesium không tải 
     samples: 33,
   });
   assert.equal(provider.getTileDataAvailable(0, 0, 5), true);
+});
+
+test("ô địa hình đã chép thì lấy từ R2 trước, ngoài vùng chép thì thẳng S3", () => {
+  const rects = [[8, 200, 205, 110, 115]];
+  const inside = terrainUrls(8, 203, 112, rects);
+  assert.match(inside[0], /terrain\/terrarium-v1\/8\/203\/112\.png$/);
+  assert.match(inside[1], /amazonaws\.com/);
+  assert.equal(inside.length, 2);
+  for (const [z, x, y] of [[8, 206, 112], [9, 203, 112]]) {
+    const urls = terrainUrls(z, x, y, rects);
+    assert.equal(urls.length, 1);
+    assert.match(urls[0], /amazonaws\.com/);
+  }
 });
 
 test("mỗi lớp dữ liệu có đủ nhãn, giới hạn, nguồn và giấy phép ở hai ngôn ngữ", () => {
