@@ -40,6 +40,20 @@ export function gibsGrid(level: number): { size: number; x: number; y: number } 
   return { size, x: Math.ceil(360 / size), y: Math.ceil(180 / size) };
 }
 
+/** Địa chỉ các ô phủ quanh một điểm ở một cấp (`half`: nửa bề rộng, độ). */
+export function gibsTilesAround(template: string, level: number, lon: number, lat: number, half: number): string[] {
+  const { size, x: nx, y: ny } = gibsGrid(level);
+  const column = (value: number) => Math.max(0, Math.min(nx - 1, Math.floor((value + 180) / size)));
+  const row = (value: number) => Math.max(0, Math.min(ny - 1, Math.floor((90 - value) / size)));
+  const urls: string[] = [];
+  for (let y = row(lat + half); y <= row(lat - half); y++) {
+    for (let x = column(lon - half); x <= column(lon + half); x++) {
+      urls.push(template.replace("{z}", `${level}`).replace("{y}", `${y}`).replace("{x}", `${x}`));
+    }
+  }
+  return urls;
+}
+
 /** Lưới ô GIBS cho Cesium — cùng cách làm với ví dụ chính thức của NASA. */
 export function createGibsTilingScheme(C: CesiumApi): TilingScheme {
   const geographic = new C.GeographicTilingScheme();

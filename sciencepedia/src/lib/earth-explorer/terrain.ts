@@ -10,12 +10,19 @@ import type { CesiumApi } from "./cesium-loader";
  * phủ kín hai cực (ngoài ±85,05° giữ nguyên giá trị ở mép — chỉ có nghĩa là
  * không thủng, không phải số đo).
  */
-const TILE_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium";
+/**
+ * Hai địa chỉ của CÙNG một bucket. S3 chỉ nói HTTP/1.1, trình duyệt mở tối đa
+ * 6 kết nối mỗi tên miền, mà mỗi ô mất cỡ một giây: chia đôi là nhanh gấp đôi.
+ */
+const TILE_HOSTS = [
+  "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+  "https://elevation-tiles-prod.s3.amazonaws.com/terrarium",
+];
 const SIZE = 256;
 const MAX_ZOOM = 12;
 const MAX_LAT = 85.0511;
 const CACHE_LIMIT = 160;
-const MAX_IN_FLIGHT = 10;
+const MAX_IN_FLIGHT = 12;
 
 /** Công thức công bố của terrarium: (R × 256 + G + B / 256) − 32768 mét. */
 export function decodeTerrarium(r: number, g: number, b: number): number {
@@ -29,6 +36,14 @@ export function mercatorPixel(lon: number, lat: number, z: number): [number, num
   const x = ((lon + 180) / 360) * world;
   const y = ((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * world;
   return [Math.max(0, Math.min(world - 1, x)), Math.max(0, Math.min(world - 1, y))];
+}
+
+/** Nửa bề rộng vùng tải trước, tính theo cự ly camera. */
+export const PREFETCH_SPAN = 0.35;
+
+/** Cấp ô địa hình sâu nhất Cesium sẽ xin khi đứng cách điểm nhìn `range` mét. */
+export function detailLevel(range: number, max: number): number {
+  return Math.max(0, Math.min(max, Math.ceil(Math.log2(6.2e7 / range))));
 }
 
 type Grid = Int16Array;
@@ -57,9 +72,11 @@ export class ElevationSource {
     }
   }
 
-  private async fetchGrid(key: string): Promise<Grid> {
+  private async fetchGrid(z: number, x: number, y: number): Promise<Grid> {
+    const key = `${z}/${x}/${y}`;
     return this.slot(async () => {
-      const response = await fetch(`${TILE_URL}/${key}.png`);
+      // Theo toạ độ chứ không luân phiên: một ô luôn ở một địa chỉ thì mới trúng đệm.
+      const response = await fetch(`${TILE_HOSTS[(x + y) % TILE_HOSTS.length]}/${key}.png`);
       if (!response.ok) throw new Error(`terrain ${key}: ${response.status}`);
       // Tắt mọi phép đổi màu: mỗi kênh là chữ số của độ cao, lệch 1 ở R là 256 m.
       const bitmap = await createImageBitmap(await response.blob(), {
@@ -87,7 +104,7 @@ export class ElevationSource {
     if (hit) {
       this.cache.delete(key);
     } else {
-      hit = this.fetchGrid(key);
+      hit = this.fetchGrid(z, x, y);
       hit.then(
         () => this.onTile(true),
         () => {
@@ -102,6 +119,21 @@ export class ElevationSource {
       if (oldest) this.cache.delete(oldest);
     }
     return hit;
+  }
+
+  /** Tải trước các ô quanh điểm sắp bay tới; hỏng thì thôi, Cesium sẽ tự xin lại. */
+  prefetch(lon: number, lat: number, range: number) {
+    const deepest = detailLevel(range, MAX_ZOOM);
+    const half = (range * PREFETCH_SPAN) / 111_000;
+    for (let z = deepest; z > Math.max(0, deepest - 3); z--) {
+      const last = 2 ** z - 1;
+      const tile = (px: number) => Math.min(last, Math.floor(px / SIZE));
+      const [x0, y0] = mercatorPixel(lon - half, lat + half, z).map(tile);
+      const [x1, y1] = mercatorPixel(lon + half, lat - half, z).map(tile);
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) this.tile(z, x, y).catch(() => {});
+      }
+    }
   }
 
   /** Độ cao (m) tại lưới width × height phủ hình chữ nhật (độ). Âm = dưới mực biển. */
@@ -213,6 +245,10 @@ export function createTerrainProvider(
       }
     },
   });
+  // Nguồn địa hình phủ kín toàn cầu, nên luôn trả lời "có". Mặc định của Cesium
+  // là "không biết", và khi không biết thì nó chỉ chia nhỏ một ô SAU KHI tải xong
+  // địa hình của ô đó: mười cấp nối đuôi nhau, ảnh nét chờ 20–30 giây.
+  provider.getTileDataAvailable = () => true;
   // Có người nghe thì Cesium không in lỗi tile lẻ ra console.
   provider.errorEvent.addEventListener(() => {});
   return provider;

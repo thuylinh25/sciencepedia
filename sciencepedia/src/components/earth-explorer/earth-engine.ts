@@ -1,4 +1,5 @@
 import type {
+  Cartesian3,
   CesiumWidget,
   CustomHeightmapTerrainProvider,
   ImageryLayer,
@@ -12,10 +13,11 @@ import {
   createGibsTilingScheme,
   GIBS_MATRIX,
   GIBS_TILE_PIXELS,
+  gibsTilesAround,
   gibsUrl,
   type GibsMatrix,
 } from "@/lib/earth-explorer/gibs";
-import { createTerrainProvider, ElevationSource } from "@/lib/earth-explorer/terrain";
+import { createTerrainProvider, detailLevel, ElevationSource, PREFETCH_SPAN } from "@/lib/earth-explorer/terrain";
 import type { CountryShape, PlateLine } from "@/lib/earth-explorer/datasets";
 
 /**
@@ -76,6 +78,18 @@ export type EngineEvents = {
 };
 
 const BORDER_LIFT = 1500;
+/** Dưới độ cao này (m): hiện ảnh Landsat và thôi vẽ ngày đêm. */
+const NEAR_HEIGHT = 900_000;
+
+/** Ảnh ghép Landsat 30 m của NASA cho tầm gần. */
+const LANDSAT = {
+  layer: "Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual",
+  matrix: "31.25m",
+  format: "jpeg",
+  date: "1999-12-01",
+} as const;
+
+const viewKey = (t: FlyTarget) => [t.lon, t.lat, t.range, t.heading ?? 0, t.pitch ?? -90].join();
 
 export class EarthEngine {
   readonly elevation = new ElevationSource((ok) => this.tile("terrain", ok));
@@ -90,6 +104,10 @@ export class EarthEngine {
   private night: ImageryLayer;
   private overlays = new Map<string, ImageryLayer>();
   private overlayKey = "";
+  private lighting = false;
+  private prefetching: AbortController | null = null;
+  /** Góc nhìn mà chuyến bay gần nhất đã tới nơi. */
+  private arrived: { key: string; position: Cartesian3; direction: Cartesian3 } | null = null;
   private points: PointPrimitiveCollection;
   private plates: PolylineCollection;
   private outline: PolylineCollection;
@@ -157,6 +175,9 @@ export class EarthEngine {
     globe.baseColor = C.Color.fromCssColorString("#0b1c33");
     globe.maximumScreenSpaceError = lowPower ? 3 : 2;
     globe.tileCacheSize = lowPower ? 60 : 160;
+    // Không tải thêm các cấp thô nằm dưới cảnh đã nét: chẳng ai thấy chúng, mà
+    // chúng giành kết nối với ô đang cần và giữ vòng "Đang tải ảnh" quay mãi.
+    globe.preloadAncestors = false;
     globe.showGroundAtmosphere = true;
     globe.dynamicAtmosphereLighting = true;
     scene.verticalExaggerationRelativeHeight = 0;
@@ -170,12 +191,7 @@ export class EarthEngine {
     scene.screenSpaceCameraController.inertiaSpin = 0.88;
 
     this.detail = scene.imageryLayers.addImageryProvider(
-      this.gibsProvider({
-        layer: "Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual",
-        matrix: "31.25m",
-        format: "jpeg",
-        date: "1999-12-01",
-      }),
+      this.gibsProvider(LANDSAT),
     );
     this.cutBlack(this.detail);
     this.detail.show = false;
@@ -319,7 +335,8 @@ export class EarthEngine {
     const { height } = this.widget.camera.positionCartographic;
     // Trong bầu khí quyển ban ngày thì không thấy sao.
     if (this.stars) this.stars.show = height > 150_000;
-    const near = height < 900_000;
+    const near = height < NEAR_HEIGHT;
+    this.applyLighting(near);
     const show = near && this.overlays.size === 0 && this.widget.terrainProvider === this.land;
     if (this.detail.show !== show) {
       this.detail.show = show;
@@ -328,7 +345,18 @@ export class EarthEngine {
   }
 
   setLighting(on: boolean) {
+    this.lighting = on;
+    this.applyLighting(this.widget.camera.positionCartographic.height < NEAR_HEIGHT);
+  }
+
+  /**
+   * Ngày đêm chỉ vẽ khi nhìn từ xa. Sát mặt đất, ảnh đèn đêm 500 m phóng to
+   * thành mảng trắng cháy còn địa hình thì tối đen, không xem được gì.
+   */
+  private applyLighting(near: boolean) {
+    const on = this.lighting && !near;
     const { globe } = this.widget.scene;
+    if (globe.enableLighting === on && this.night.show === on) return;
     globe.enableLighting = on;
     this.night.show = on;
     this.render();
@@ -658,8 +686,52 @@ export class EarthEngine {
     this.render();
   }
 
+  /** Nút "Bay tới": đang đứng đúng góc đó thì đổi hướng nhìn, đừng đứng im. */
+  revisit(target: FlyTarget) {
+    const { C, arrived } = this;
+    const { camera } = this.widget;
+    const there =
+      arrived !== null &&
+      arrived.key === viewKey(target) &&
+      C.Cartesian3.distance(arrived.position, camera.positionWC) < target.range * 0.02 &&
+      C.Cartesian3.angleBetween(arrived.direction, camera.directionWC) < 0.03;
+    if (!there) {
+      this.flyTo(target);
+      return;
+    }
+    const pitch = target.pitch ?? -90;
+    this.flyTo({
+      ...target,
+      heading: (target.heading ?? 0) + 60,
+      // Nhìn thẳng xuống mà chỉ xoay thì giống lật bản đồ: nghiêng thêm cho thấy địa hình.
+      pitch: pitch < -80 ? -55 : pitch,
+    });
+  }
+
+  /**
+   * Xin sẵn ô của nơi sắp tới ngay lúc cất cánh: chuyến bay vài giây là đủ cho
+   * chúng về. Ảnh chỉ cần nằm trong bộ đệm HTTP, lát nữa Cesium xin đúng địa chỉ đó.
+   */
+  private prefetch({ lon, lat, range }: FlyTarget) {
+    this.prefetching?.abort();
+    if (range > NEAR_HEIGHT) return;
+    this.elevation.prefetch(lon, lat, range);
+    if (this.overlays.size > 0 || this.widget.terrainProvider !== this.land) return;
+    const { signal } = (this.prefetching = new AbortController());
+    const template = gibsUrl(LANDSAT.layer, LANDSAT.matrix, LANDSAT.format, LANDSAT.date);
+    const deepest = detailLevel(range / 2, GIBS_MATRIX[LANDSAT.matrix]);
+    const half = (range * PREFETCH_SPAN) / 111_000;
+    for (const level of [deepest, deepest - 1, deepest - 2]) {
+      for (const url of gibsTilesAround(template, level, lon, lat, half)) {
+        fetch(url, { signal }).then((response) => response.blob()).catch(() => {});
+      }
+    }
+  }
+
   flyTo(target: FlyTarget) {
     this.stopSpin();
+    this.arrived = null;
+    this.prefetch(target);
     const { C } = this;
     const { camera } = this.widget;
     const center = C.Cartesian3.fromDegrees(target.lon, target.lat, (target.height ?? 0) * this.exaggeration);
@@ -671,6 +743,13 @@ export class EarthEngine {
         C.Math.toRadians(target.pitch ?? -90),
         target.range,
       ),
+      complete: () => {
+        this.arrived = {
+          key: viewKey(target),
+          position: C.Cartesian3.clone(camera.positionWC),
+          direction: C.Cartesian3.clone(camera.directionWC),
+        };
+      },
       duration: this.options.reducedMotion
         ? 0
         : (target.duration ?? Math.max(1.8, Math.min(4.5, 1.4 + travel / 9e6))),
@@ -803,6 +882,7 @@ export class EarthEngine {
   destroy() {
     for (const run of this.cleanups.splice(0)) run();
     window.clearTimeout(this.markerSettle);
+    this.prefetching?.abort();
     this.elevation.close();
     this.markerRoot.remove();
     if (!this.widget.isDestroyed()) {
