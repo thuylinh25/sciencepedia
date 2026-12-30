@@ -98,3 +98,18 @@ test("tìm theo nhóm/mô tả: 'quang hợp' thấy lục lạp", () => {
   const matched = matchDestinations("quang hop", microModelDestinations(), 6);
   assert.ok(matched.some((m) => m.href === "/micro-world/chloroplast"));
 });
+
+test("'hố đen' không khớp mẩu chữ nằm trong từ khác", () => {
+  assert.deepEqual(matchDestinations("hố đen", microModelDestinations()), []);
+  assert.deepEqual(matchDestinations("ho den", microModelDestinations()), []);
+});
+
+test("token có dấu phải đúng dấu, nhưng chấp nhận hai kiểu đặt dấu", () => {
+  const list: DestinationCandidate[] = [
+    { href: "/glossary/ho-den", titleVi: "Hố đen" },
+    { href: "/glossary/sao-hoa", titleVi: "Sao Hoả" },
+  ];
+  assert.deepEqual(matchDestinations("hồ đen", list), []);
+  assert.equal(matchDestinations("Sao Hỏa", list)[0]?.href, "/glossary/sao-hoa");
+  assert.equal(matchDestinations("ho den", list)[0]?.href, "/glossary/ho-den");
+});
