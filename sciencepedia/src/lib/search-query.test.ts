@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -144,4 +146,9 @@ test("applyLocalePreference: chiều ngược — người xem en, hit chỉ kh�
     out.map((h) => h.matchedLocales.join("+")),
     ["en", "vi"],
   );
+});
+
+test("SQL tìm kiếm không hỏi NULL trên tham số — driver pg không suy được kiểu (42P08)", () => {
+  const source = readFileSync(join(process.cwd(), "src/lib/search-postgres.ts"), "utf8");
+  assert.doesNotMatch(source, /\$\{[^}]*\}\s+IS\s+(?:NOT\s+)?NULL/);
 });

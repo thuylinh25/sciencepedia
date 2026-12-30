@@ -196,6 +196,13 @@ async function runSearch(
     ? `AND a."readingTime" >= ${pReadMin}${pReadMax ? ` AND a."readingTime" <= ${pReadMax}` : ""}`
     : "";
   const tierFilter = accentedTierCondition(tier, pAccented, pPhrase);
+  /* Dựng nhánh này theo việc CÓ cụm hay không, đừng viết `$n IS NOT NULL` trong SQL: driver `pg`
+     (Cloudflare) gửi tham số không kèm kiểu, và Postgres không suy được kiểu từ `IS NOT NULL` —
+     lỗi 42P08 làm hỏng mọi truy vấn từ hai chữ trở lên (phát hiện 2026-12-30). Engine nhị phân của
+     Prisma gắn sẵn kiểu nên chạy ở máy không lộ ra. */
+  const phraseBoost = pPhrase
+    ? `+ CASE WHEN ${FOLDED_TITLE_VECTOR} @@ to_tsquery('simple', ${pPhrase}) THEN 6 ELSE 0 END`
+    : "";
 
   const hits = await prisma.$queryRawUnsafe<SearchHitRow[]>(
     `
@@ -255,9 +262,7 @@ async function runSearch(
       (ts_rank_cd(a."searchVector", to_tsquery('simple', ${pMatch}), 2)
         + CASE WHEN ${ACCENTED_TITLE_VECTOR} @@ to_tsquery('simple', ${pRawAnd})
                THEN 10 ELSE 0 END
-        + CASE WHEN ${pPhrase ?? "NULL"} IS NOT NULL
-                    AND ${FOLDED_TITLE_VECTOR} @@ to_tsquery('simple', ${pPhrase ?? "NULL"})
-               THEN 6 ELSE 0 END
+        ${phraseBoost}
         + CASE WHEN ${ACCENTED_VECTOR} @@ to_tsquery('simple', ${pRawAnd})
                THEN 4 ELSE 0 END
       ) AS "rank"
