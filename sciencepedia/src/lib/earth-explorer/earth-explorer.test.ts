@@ -3,9 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { CESIUM_VERSION } from "./cesium-loader";
+import { CESIUM_VERSION, type CesiumApi } from "./cesium-loader";
 import { findCountry, parseQuakes, parseVolcanoes, type CountryShape } from "./datasets";
-import { GIBS_MATRIX, gibsGrid, gibsUrl, parseLatestDate } from "./gibs";
+import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, parseLatestDate } from "./gibs";
 import { JOURNEYS } from "./journeys";
 import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
 import { foldText, PLACES } from "./places";
@@ -21,7 +21,7 @@ import {
   plateMotion,
   shiftDate,
 } from "./scene";
-import { decodeTerrarium, mercatorPixel } from "./terrain";
+import { createTerrainProvider, decodeTerrarium, ElevationSource, mercatorPixel } from "./terrain";
 import { volcanoType } from "./volcano-names";
 
 const ROOT = process.cwd();
@@ -53,6 +53,15 @@ test("lưới GIBS: 288° ở cấp 0, số ô đúng bản kê của NASA", () 
   assert.match(gibsUrl("A", "500m", "png", "2020-01-01"), /\/A\/default\/2020-01-01\/500m\/\{z\}\/\{y\}\/\{x\}\.png$/);
 });
 
+test("ô tải trước là đúng ô chứa điểm đến, không tràn mép lưới", () => {
+  assert.deepEqual(gibsTilesAround("{z}/{y}/{x}", 11, 107.12, 20.82, 0), ["11/491/2041"]);
+  assert.equal(gibsTilesAround("{z}/{y}/{x}", 11, 107.12, 20.82, 0.14).length, 9);
+  for (const url of gibsTilesAround("{z}/{y}/{x}", 3, 180, -90, 5)) {
+    const [, y, x] = url.split("/").map(Number);
+    assert.ok(x < gibsGrid(3).x && y < gibsGrid(3).y, url);
+  }
+});
+
 test("ngày mới nhất lấy từ GIBS, dữ liệu lạ thì trả null chứ không đoán", () => {
   const xml = (domain: string) => `<x><Domain>${domain}</Domain></x>`;
   assert.equal(parseLatestDate(xml("2002-06-01/2024-01-02/P1D,2024-02-01/2024-03-05/P1D")), "2024-03-05");
@@ -67,6 +76,21 @@ test("giải mã terrarium và phép chiếu Mercator", () => {
   assert.equal(decodeTerrarium(85, 73, 0), -10935);
   assert.deepEqual(mercatorPixel(0, 0, 0).map(Math.round), [128, 128]);
   assert.ok(mercatorPixel(0, 90, 0)[1] >= 0);
+});
+
+test("địa hình báo có dữ liệu ở mọi ô, để Cesium không tải nối đuôi từng cấp", () => {
+  class FakeProvider {
+    errorEvent = { addEventListener() {} };
+    getTileDataAvailable() {
+      return undefined;
+    }
+  }
+  const C = { GeographicTilingScheme: class {}, CustomHeightmapTerrainProvider: FakeProvider };
+  const provider = createTerrainProvider(C as unknown as CesiumApi, new ElevationSource(), {
+    seafloor: false,
+    samples: 33,
+  });
+  assert.equal(provider.getTileDataAvailable(0, 0, 5), true);
 });
 
 test("mỗi lớp dữ liệu có đủ nhãn, giới hạn, nguồn và giấy phép ở hai ngôn ngữ", () => {

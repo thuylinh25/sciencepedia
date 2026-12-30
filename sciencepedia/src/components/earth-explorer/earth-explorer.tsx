@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 import { CompareHandle } from "./compare-handle";
 import { ControlsPanel, ModePicker } from "./controls-panel";
 import { EarthCanvas, type EngineState } from "./earth-canvas";
-import type { EarthEngine } from "./earth-engine";
+import type { EarthEngine, FlyTarget } from "./earth-engine";
 import { useEarthFormat } from "./format";
 import { SceneInfo, SelectionInfo, useSelectionTitle, type Selection } from "./info-panel";
 import { JourneyList, JourneyPanel } from "./journey-panel";
@@ -115,29 +115,15 @@ export function EarthExplorer() {
 
   const flyToSelection = useCallback(
     (target: Selection) => {
-      if (!engine) return;
-      switch (target.kind) {
-        case "place":
-          engine.flyTo(target.place);
-          break;
-        case "country":
-          engine.flyTo(countryView(target.country));
-          break;
-        case "quake":
-          engine.flyTo({ ...target.quake, range: 900_000 });
-          break;
-        case "volcano":
-          engine.flyTo({
-            lon: target.volcano.lon,
-            lat: target.volcano.lat,
-            height: Math.max(0, target.volcano.elevation ?? 0),
-            range: 28_000,
-            pitch: -25,
-          });
-      }
+      const view = selectionView(target);
+      if (view) engine?.flyTo(view);
     },
     [engine],
   );
+  const revisitSelection = (target: Selection) => {
+    const view = selectionView(target);
+    if (view) engine?.revisit(view);
+  };
 
   const viewMode = useCallback(
     (id: ModeId, target: Scene) => {
@@ -311,7 +297,7 @@ export function EarthExplorer() {
       engine={engine}
       gistemp={data.gistemp.data}
       gistempYear={scene.layer === "gistemp" ? (scene.year ?? 2025) : null}
-      onFly={() => flyToSelection(selection)}
+      onFly={() => revisitSelection(selection)}
     />
   );
   const timeline = !scene.compare && (
@@ -549,6 +535,28 @@ export function EarthExplorer() {
       <SourcesDialog open={sourcesOpen} onOpenChange={setSourcesOpen} />
     </StageFrame>
   );
+}
+
+/** Góc nhìn của thứ đang chọn; điểm bấm bất kỳ thì không có. */
+function selectionView(target: Selection): FlyTarget | null {
+  switch (target.kind) {
+    case "place":
+      return target.place;
+    case "country":
+      return countryView(target.country);
+    case "quake":
+      return { ...target.quake, range: 900_000 };
+    case "volcano":
+      return {
+        lon: target.volcano.lon,
+        lat: target.volcano.lat,
+        height: Math.max(0, target.volcano.elevation ?? 0),
+        range: 28_000,
+        pitch: -25,
+      };
+    default:
+      return null;
+  }
 }
 
 /** Khung nhìn vừa trọn vùng lãnh thổ lớn nhất của nước đó. */
