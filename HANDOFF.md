@@ -18,23 +18,17 @@
 
 ### Chờ người làm
 
-1. **Bài Sarcopenia — nên làm trước, có phần an toàn.** Bản đã duyệt bị một lượt lưu qua `/admin` đè mất 62 phút sau khi
-   xuất bản (09/10); bản đang chạy khuyên người cao tuổi ăn thêm đạm mà không còn ngoại lệ bệnh thận nặng. Phiếu:
-   `docs/content/checks/2026-12-30/`. Trong `sciencepedia/`:
-   `npm run corrections:1230 -- --write`, đọc lại bài, rồi ký bằng
-   `npx tsx --env-file-if-exists=.env scripts/pass-factcheck-2026-12-30.ts`.
-   Nếu bản rút gọn là lưu nhầm thì khôi phục bản đầy đủ từ `Revision` 2026-10-09 03:33 UTC thay cho lệnh trên.
-2. **Bài sao lấp lánh** (`bi-an-bau-troi-dem-tai-sao-ngoi-sao-lap-lanh-con-hanh-tinh-thi-khong`): đã sửa theo phiếu 15/10,
+1. **Bài sao lấp lánh** (`bi-an-bau-troi-dem-tai-sao-ngoi-sao-lap-lanh-con-hanh-tinh-thi-khong`): đã sửa theo phiếu 15/10,
    còn thiếu chữ ký. Đọc cả /vi và /en rồi chạy `npx tsx --env-file-if-exists=.env scripts/pass-factcheck-2026-10-15.ts`.
-3. **Ảnh bìa chưa ghi công:** bài "Bản thiết kế chung của sự sống" (không rõ gốc; có thể thay bằng Commons
+2. **Ảnh bìa chưa ghi công:** bài "Bản thiết kế chung của sự sống" (không rõ gốc; có thể thay bằng Commons
    "Homology vertebrates-en.svg", CC BY-SA 4.0) và bài Sarcopenia.
-4. **Đo FPS Human Atlas trên máy Android tầm trung:** mở `/vi/human-atlas?fps=1`, đợi tải xong, xoay đều ~10 giây ở ba
+3. **Đo FPS Human Atlas trên máy Android tầm trung:** mở `/vi/human-atlas?fps=1`, đợi tải xong, xoay đều ~10 giây ở ba
    kịch bản (toàn thân, một view hệ, một cấu trúc zoom gần), gửi số trung bình kèm dòng GPU/DPR.
 
 ### Chờ quyết định
 
-- **Form `/admin` giữ byline khi nội dung đổi** (`src/server/actions/articles.ts`): đây là lỗ khiến bài Sarcopenia đứng
-  byline trên chữ chưa ai duyệt. Tự gỡ byline khi thân bài đổi là cách glossary đang làm, nhưng cổng xuất bản khi đó
+- **Form `/admin` giữ byline khi nội dung đổi** (`src/server/actions/articles.ts`): bài Sarcopenia từng bị lưu nhầm bản rút gọn
+  mà byline vẫn giữ (09/10 → 30/12, đã khôi phục bằng `npm run revision:restore`). Tự gỡ byline khi thân bài đổi là cách glossary đang làm, nhưng cổng xuất bản khi đó
   sẽ chặn cả lượt sửa chính tả của bài PUBLISHED — cần chủ sản phẩm chọn.
 - **Tên Việt của sarcopenia** (tiêu đề còn "Chứng teo cơ…", rộng hơn khái niệm).
 - **Chính tả "hóa" / "hoá":** 59 bài có dạng đầu, 30 bài có dạng sau. Thuật ngữ đã chốt: "tích lũy đột biến", "đa hiệu
