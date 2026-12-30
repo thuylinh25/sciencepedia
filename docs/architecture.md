@@ -1790,6 +1790,13 @@ cùng kho PUBLISHED — và `feed-sync`/`vaca-sync` cũng tạo thẳng PUBLISHE
   được lỗi chính tả. Bài cũ chưa đạt chuẩn vẫn hiện CHẶN trong
   `npm run publish:check`; đó là trạng thái thật, đừng nới gate cho xanh —
   form nay đủ trường để đưa chúng về chuẩn dần.
+- **Thân bài đổi thì form tự gỡ dấu duyệt** (chủ sản phẩm chốt 2026-12-30): đổi `content` hoặc `contentEn`
+  là `reviewedById`/`reviewedAt` về trống và PASSED về PENDING — `src/lib/review-stamp.ts`, cưỡng chế ở
+  `updateArticle` nên API cũng theo. Lý do: bài Sarcopenia bị lưu nhầm bản mất cảnh báo cho người bệnh
+  thận mà vẫn mang byline gần ba tháng. Bài PUBLISHED **vẫn ở trên trang** (ngoại lệ trên còn nguyên),
+  chỉ mất byline và rời `/api/feed/verified`. Kể cả sửa một dấu phẩy cũng phải ký lại: máy không phân biệt
+  được sửa chính tả với đổi con số, đừng nới bằng ngưỡng "sửa ít". Ký lại cùng người thì cần một lượt
+  lưu riêng, vì form luôn gửi lại người duyệt cũ. Script đính chính không đi qua đây — dùng `clearReview`.
 - **Nhập tự động** (`feed-sync`, `vaca-sync`, route cron `sync-sources` —
   hiện không còn lịch trong `vercel.json`) chỉ tạo **DRAFT** chờ thẩm định,
   Claude viết được hay không. Xuất bản bài nhập về đi qua form + cổng như

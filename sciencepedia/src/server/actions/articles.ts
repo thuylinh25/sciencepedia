@@ -16,6 +16,7 @@ import {
   buildRevisionSnapshot,
   snapshotChanged,
 } from "@/lib/revision-snapshot";
+import { reviewAfterSave } from "@/lib/review-stamp";
 import { readingTime, slugify } from "@/lib/utils";
 import { parseSketchfabId } from "@/lib/sketchfab";
 import { removeArticle, syncArticle } from "@/lib/meili";
@@ -266,10 +267,14 @@ export async function createArticle(
   }
 }
 
+/**
+ * `stampCleared` báo cho form biết lượt lưu này vừa gỡ dấu duyệt, để nó nói ra
+ * thay vì để biên tập viên tình cờ phát hiện trên trang.
+ */
 export async function updateArticle(
   id: string,
   raw: ArticleInput,
-): Promise<ActionResult<{ id: string; slug: string }>> {
+): Promise<ActionResult<{ id: string; slug: string; stampCleared: boolean }>> {
   try {
     const user = await requireRole("EDITOR");
 
@@ -334,6 +339,13 @@ export async function updateArticle(
     const refFailure = await validateGateRefs(base);
     if (refFailure) return refFailure;
 
+    /* Thân bài đổi thì gỡ dấu duyệt — `src/lib/review-stamp.ts`. Đặt TRƯỚC
+       cổng xuất bản để cổng xét đúng trạng thái sắp ghi, không phải dấu cũ
+       form gửi lại. */
+    const review = reviewAfterSave(existing, base);
+    base.reviewedById = review.reviewedById;
+    base.factCheck = review.factCheck;
+
     /* Nguồn gửi lên: hàng có `id` thuộc bài này thì cập nhật tại chỗ (giữ
        retractedAt/accessedAt), id lạ bị coi là hàng mới — không bao giờ
        chạm nguồn của bài khác. Không gửi `sources` = giữ nguyên. */
@@ -363,6 +375,13 @@ export async function updateArticle(
         },
         id,
       );
+      // Form còn hiện PASSED + người duyệt; không nói lý do thì lỗi khó hiểu.
+      if (review.cleared) {
+        blocks.unshift(
+          "thân bài vừa đổi nên dấu duyệt cũ hết hiệu lực — lưu bản nháp trước, " +
+            "đọc lại rồi chọn người duyệt và PASSED",
+        );
+      }
       if (blocks.length > 0) return gateFailure(blocks);
     }
 
@@ -460,7 +479,10 @@ export async function updateArticle(
     await syncArticle(article);
     revalidateArticles([article.slug, existing.slug]);
 
-    return { ok: true, data: { id: article.id, slug: article.slug } };
+    return {
+      ok: true,
+      data: { id: article.id, slug: article.slug, stampCleared: review.cleared },
+    };
   } catch (error) {
     return toFailure(error);
   }

@@ -347,7 +347,11 @@ export function ArticleForm({
         : await createArticle(values);
 
       if (result.ok) {
-        toast.success(t("saved"));
+        if ("stampCleared" in result.data && result.data.stampCleared) {
+          toast.warning(t("form.reviewStampCleared"), { duration: 10000 });
+        } else {
+          toast.success(t("saved"));
+        }
         router.push("/admin/articles");
         router.refresh();
         return;

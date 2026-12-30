@@ -27,9 +27,6 @@
 
 ### Chờ quyết định
 
-- **Form `/admin` giữ byline khi nội dung đổi** (`src/server/actions/articles.ts`): bài Sarcopenia từng bị lưu nhầm bản rút gọn
-  mà byline vẫn giữ (09/10 → 30/12, đã khôi phục bằng `npm run revision:restore`). Tự gỡ byline khi thân bài đổi là cách glossary đang làm, nhưng cổng xuất bản khi đó
-  sẽ chặn cả lượt sửa chính tả của bài PUBLISHED — cần chủ sản phẩm chọn.
 - **Tên Việt của sarcopenia** (tiêu đề còn "Chứng teo cơ…", rộng hơn khái niệm).
 - **Chính tả "hóa" / "hoá":** 59 bài có dạng đầu, 30 bài có dạng sau. Thuật ngữ đã chốt: "tích lũy đột biến", "đa hiệu
   đối kháng", "than chì".
