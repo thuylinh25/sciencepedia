@@ -11,8 +11,8 @@
  * TRUNG THỰC DỮ LIỆU: cảnh là dữ liệu giả lập (nhãn "Dữ liệu giả lập" trên
  * trang). Các mốc có thật trong `COSMIC_LANDMARKS` mang khoảng cách đo thật
  * nhưng HƯỚNG đặt tuỳ ý cho dễ đọc — lời dẫn không được trình bày vị trí
- * trong mô hình như vị trí đo được, và thẻ lời dẫn luôn kèm dòng nhắc giả
- * lập. Chặng sợi vật chất/toàn cảnh không gắn với một vật thể có tên nào:
+ * trong mô hình như vị trí đo được; ghi chú giả lập nằm ở thẻ chú giải và
+ * cuối trang, không lặp trong thẻ lời dẫn. Chặng sợi vật chất/toàn cảnh không gắn với một vật thể có tên nào:
  * sợi và khoảng rỗng là hình thái của toàn cảnh, camera chỉ lùi ra nhìn.
  */
 
