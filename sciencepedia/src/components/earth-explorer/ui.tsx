@@ -40,23 +40,35 @@ export function Group({ title, children }: { title: string; children: ReactNode 
   );
 }
 
+/** `unavailable`: lý do ô tạm không có tác dụng; có thì ô mờ đi và hiện lý do. */
 export function ToggleRow({
   checked,
   onChange,
+  unavailable,
   children,
 }: {
   checked: boolean;
   onChange: (value: boolean) => void;
+  unavailable?: string;
   children: ReactNode;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-xs text-white/85 lg:min-h-8">
-      {children}
+    <label
+      className={cn(
+        "flex min-h-11 items-center justify-between gap-3 text-xs text-white/85 lg:min-h-8",
+        unavailable ? "cursor-not-allowed" : "cursor-pointer",
+      )}
+    >
+      <span>
+        <span className={cn(unavailable && "opacity-50")}>{children}</span>
+        {unavailable && <span className="mt-0.5 block leading-snug text-white/70">{unavailable}</span>}
+      </span>
       <input
         type="checkbox"
         checked={checked}
+        disabled={Boolean(unavailable)}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-11 w-5 shrink-0 accent-stage-accent lg:size-4"
+        className="h-11 w-5 shrink-0 accent-stage-accent disabled:opacity-40 lg:size-4"
       />
     </label>
   );

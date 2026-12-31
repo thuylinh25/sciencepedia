@@ -82,6 +82,7 @@ export function EarthExplorer() {
   const [split, setSplit] = useState(0.5);
   const [busy, setBusy] = useState(false);
   const [spinning, setSpinning] = useState(false);
+  const [near, setNear] = useState(false);
   const [globe, setGlobe] = useState<EngineState>(IDLE);
   const { engine } = globe;
   const hover = useRef<(at: Hover) => void>(() => {});
@@ -217,6 +218,7 @@ export function EarthExplorer() {
       onHover: (at: Hover) => hover.current(at),
       onProgress: (pending: number) => setBusy(pending > 0),
       onSpinStop: () => setSpinning(false),
+      onNear: setNear,
     }),
     [data.quakes, data.volcanoes, mode, flyToSelection],
   );
@@ -284,6 +286,7 @@ export function EarthExplorer() {
       onRegion={onRegion}
       shownQuakes={data.quakes.length}
       shownVolcanoes={data.volcanoes.length}
+      near={near}
     />
   );
   const hasSceneInfo = Boolean(

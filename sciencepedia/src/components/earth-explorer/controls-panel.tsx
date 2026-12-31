@@ -77,6 +77,7 @@ export function ControlsPanel({
   onRegion,
   shownQuakes,
   shownVolcanoes,
+  near,
 }: {
   mode: ModeId;
   scene: Scene;
@@ -85,6 +86,8 @@ export function ControlsPanel({
   onRegion: (region: RegionId) => void;
   shownQuakes: number;
   shownVolcanoes: number;
+  /** Camera đang ở tầm gần: ngày đêm không được vẽ. */
+  near: boolean;
 }) {
   const t = useTranslations("earthExplorer");
   const { locale, num } = useEarthFormat();
@@ -118,7 +121,11 @@ export function ControlsPanel({
             </div>
           </Group>
           <div>
-            <ToggleRow checked={scene.lighting} onChange={(lighting) => onScene({ lighting })}>
+            <ToggleRow
+              checked={scene.lighting}
+              onChange={(lighting) => onScene({ lighting })}
+              unavailable={near ? t("controls.dayNightFar") : undefined}
+            >
               {t("controls.dayNight")}
             </ToggleRow>
           </div>

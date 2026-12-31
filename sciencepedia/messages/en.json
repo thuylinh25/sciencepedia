@@ -1651,6 +1651,7 @@
       "places": "Places",
       "borders": "Country borders",
       "dayNight": "Day and night right now",
+      "dayNightFar": "Only shown from far away. Zoom out to see it.",
       "layers": "Data layers",
       "seafloor": "Sea floor and depth",
       "compare": "Before and after",

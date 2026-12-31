@@ -1651,6 +1651,7 @@
       "places": "Địa điểm",
       "borders": "Ranh giới quốc gia",
       "dayNight": "Ngày và đêm lúc này",
+      "dayNightFar": "Chỉ hiện khi nhìn từ xa. Thu nhỏ để thấy.",
       "layers": "Lớp dữ liệu",
       "seafloor": "Đáy biển và độ sâu",
       "compare": "So sánh trước và sau",
