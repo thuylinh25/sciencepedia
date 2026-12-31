@@ -1841,7 +1841,7 @@
     },
     "about": {
       "title": "Đọc quả địa cầu này thế nào",
-      "body1": "Quả địa cầu ghép ảnh vệ tinh của NASA với lưới độ cao thật của đất liền và đáy biển. Khi phóng gần, ảnh nền chuyển sang bản ghép Landsat chụp cuối 1999 đến 2000, nên thành phố và bờ biển có thể đã khác.",
+      "body1": "Quả địa cầu ghép ảnh vệ tinh của NASA với lưới độ cao thật của đất liền và đáy biển. Khi phóng gần, ảnh nền chuyển sang bản ghép Landsat chụp cuối 1999 đến 2000, nên thành phố và bờ biển có thể đã khác. Riêng rạn san hô ở Hoàng Sa và Trường Sa ghép từ nhiều ngày chụp của Sentinel-2 để bỏ mây.",
       "body2": "Không lớp nào là hình trực tiếp. Ảnh vệ tinh hằng ngày và nhiệt độ biển trễ một đến vài ngày; riêng động đất mới đây lấy thẳng từ USGS và cập nhật mỗi vài phút. Mỗi lớp đều ghi ngày của nó.",
       "body3": "Màu sắc chỉ có nghĩa khi đi cùng chú giải: đơn vị, mốc so sánh và giới hạn của từng lớp nằm ở bảng bên phải, còn nguồn và giấy phép nằm ở nút nguồn dữ liệu."
     }

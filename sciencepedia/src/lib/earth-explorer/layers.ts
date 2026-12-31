@@ -349,6 +349,17 @@ export const BASE_SOURCES: (LayerSource & { role: Text; kind: DataKind })[] = [
     licence: { vi: "Danh mục khoa học công khai", en: "Freely distributed scientific catalogue" },
     kind: "observed",
   },
+  {
+    role: { vi: "Rạn san hô và đảo Hoàng Sa, Trường Sa", en: "Reefs and islands of Hoàng Sa and Trường Sa" },
+    name: "Sentinel-2 L2A",
+    publisher: "Contains modified Copernicus Sentinel data 2017–2026 · ESA · Element 84 / AWS",
+    url: "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+    licence: {
+      vi: "Dữ liệu mở của Copernicus, bắt buộc ghi công",
+      en: "Copernicus open data, attribution required",
+    },
+    kind: "observed",
+  },
 ];
 
 /** Màu GISTEMP: nội suy giữa các mốc của chính chú giải. */

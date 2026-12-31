@@ -9,6 +9,7 @@ import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, parseLatestDate } from
 import { JOURNEYS } from "./journeys";
 import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
 import { foldText, PLACES } from "./places";
+import { REEF_BOUNDS, REEF_LEVELS, REEF_TILES, reefTileKey } from "./reefs";
 import {
   clampDate,
   COMPARES,
@@ -293,5 +294,28 @@ test("ảnh thẻ và dữ liệu đóng gói có mặt", () => {
   assert.ok(existsSync(path.join(ROOT, "public/explore/earth-explorer-v1.jpg")));
   for (const file of ["plates.json", "volcanoes.json", "quakes.json", "countries.json", "stars.json", "gistemp-annual.png"]) {
     assert.ok(existsSync(path.join(ROOT, "public/data/earth-explorer", file)), file);
+  }
+});
+
+test("mỗi ô rạn trong bản kê có tệp, và các đảo chính đều có ô ở cấp nét nhất", () => {
+  for (const key of REEF_TILES) {
+    assert.ok(existsSync(path.join(ROOT, `public/data/earth-explorer/reefs/${key}.webp`)), key);
+  }
+  const size = 288 / 2 ** REEF_LEVELS.max;
+  const [west, south, east, north] = REEF_BOUNDS;
+  const islands: [string, number, number][] = [
+    ["Phú Lâm", 112.335, 16.835],
+    ["Hoàng Sa", 111.607, 16.534],
+    ["Tri Tôn", 111.2, 15.784],
+    ["Linh Côn", 112.73, 16.667],
+    ["Trường Sa", 111.92, 8.645],
+    ["Song Tử Tây", 114.331, 11.429],
+    ["Nam Yết", 114.367, 10.18],
+    ["Sinh Tồn", 114.329, 9.885],
+  ];
+  for (const [name, lon, lat] of islands) {
+    assert.ok(lon > west && lon < east && lat > south && lat < north, name);
+    const key = reefTileKey(REEF_LEVELS.max, Math.floor((lon + 180) / size), Math.floor((90 - lat) / size));
+    assert.ok(REEF_TILES.has(key), `${name}: thiếu ô ${key}`);
   }
 });

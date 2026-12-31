@@ -1841,7 +1841,7 @@
     },
     "about": {
       "title": "How to read this globe",
-      "body1": "The globe combines NASA satellite imagery with real elevation grids for land and sea floor. Up close, the base image switches to a Landsat mosaic taken from late 1999 to 2000, so cities and coastlines may have changed since.",
+      "body1": "The globe combines NASA satellite imagery with real elevation grids for land and sea floor. Up close, the base image switches to a Landsat mosaic taken from late 1999 to 2000, so cities and coastlines may have changed since. The reefs of Hoàng Sa and Trường Sa come from many days of Sentinel-2 images, combined to remove clouds.",
       "body2": "No layer is live video. Daily satellite images and sea temperatures lag by one to several days; only recent earthquakes come straight from USGS and refresh every few minutes. Every layer states its date.",
       "body3": "Colours only mean something alongside their legend: units, baselines and limits for each layer are in the right-hand panel, and sources and licences are behind the data sources button."
     }

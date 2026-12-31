@@ -17,6 +17,7 @@ import {
   gibsUrl,
   type GibsMatrix,
 } from "@/lib/earth-explorer/gibs";
+import { LANDSAT_CUTOUT, REEF_BOUNDS, REEF_LEVELS, REEF_TILES, REEF_URL, reefTileKey } from "@/lib/earth-explorer/reefs";
 import { createTerrainProvider, detailLevel, ElevationSource, PREFETCH_SPAN } from "@/lib/earth-explorer/terrain";
 import type { CountryShape, PlateLine } from "@/lib/earth-explorer/datasets";
 
@@ -103,6 +104,7 @@ export class EarthEngine {
   private land: CustomHeightmapTerrainProvider;
   private sea: CustomHeightmapTerrainProvider;
   private detail: ImageryLayer;
+  private reefs: ImageryLayer;
   private night: ImageryLayer;
   private overlays = new Map<string, ImageryLayer>();
   private overlayKey = "";
@@ -197,7 +199,10 @@ export class EarthEngine {
       this.gibsProvider(LANDSAT),
     );
     this.cutBlack(this.detail);
+    this.detail.cutoutRectangle = C.Rectangle.fromDegrees(...LANDSAT_CUTOUT);
     this.detail.show = false;
+    this.reefs = scene.imageryLayers.addImageryProvider(this.reefProvider());
+    this.reefs.show = false;
 
     this.night = this.gibsLayer({
       layer: "VIIRS_Black_Marble",
@@ -252,6 +257,28 @@ export class EarthEngine {
       );
       return pending;
     };
+    return provider;
+  }
+
+  private reefProvider() {
+    const { C } = this;
+    const provider = new C.UrlTemplateImageryProvider({
+      url: REEF_URL,
+      tilingScheme: this.scheme,
+      tileWidth: GIBS_TILE_PIXELS,
+      tileHeight: GIBS_TILE_PIXELS,
+      minimumLevel: REEF_LEVELS.min,
+      maximumLevel: REEF_LEVELS.max,
+      rectangle: C.Rectangle.fromDegrees(...REEF_BOUNDS),
+      hasAlphaChannel: true,
+      enablePickFeatures: false,
+    });
+    // Phần lớn ô là biển sâu, không có tệp: trả ô trong suốt, khỏi hỏi máy chủ.
+    const empty = document.createElement("canvas");
+    empty.width = empty.height = 1;
+    const request = provider.requestImage.bind(provider);
+    provider.requestImage = (x, y, level, ...rest) =>
+      REEF_TILES.has(reefTileKey(level, x, y)) ? request(x, y, level, ...rest) : Promise.resolve(empty);
     return provider;
   }
 
@@ -343,6 +370,7 @@ export class EarthEngine {
     const show = near && this.overlays.size === 0 && this.widget.terrainProvider === this.land;
     if (this.detail.show !== show) {
       this.detail.show = show;
+      this.reefs.show = show;
       this.render();
     }
   }

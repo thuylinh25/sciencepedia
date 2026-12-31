@@ -695,7 +695,7 @@ function Attribution({ scene, layerId }: { scene: Scene; layerId: Parameters<typ
   const [, terrain, quakes, volcanoes, plates, borders] = BASE_SOURCES;
   const shown = scene.compare ? COMPARES[scene.compare].layer : layerId;
   const names = [
-    ...(shown ? [`${getLayer(shown).source.name} (${getLayer(shown).source.publisher})`] : ["NASA Blue Marble, Landsat · GIBS"]),
+    ...(shown ? [`${getLayer(shown).source.name} (${getLayer(shown).source.publisher})`] : ["NASA Blue Marble, Landsat · GIBS", "Copernicus Sentinel-2"]),
     `Terrain Tiles (${terrain.publisher.split(" — ")[0]})`,
     ...(scene.quakes ? [quakes.publisher] : []),
     ...(scene.volcanoes !== "off" ? [volcanoes.publisher.replace("National Centers for Environmental Information", "NCEI")] : []),
