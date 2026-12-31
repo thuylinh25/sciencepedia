@@ -9,7 +9,7 @@ import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, parseLatestDate } from
 import { JOURNEYS } from "./journeys";
 import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
 import { foldText, PLACES } from "./places";
-import { REEF_BOUNDS, REEF_LEVELS, REEF_TILES, reefTileKey } from "./reefs";
+import { REEF_BOUNDS, REEF_LEVELS, REEF_TILES, reefTileKey, SEA_MASK_BOUNDS, SEA_MASK_URL, seaMaskWindow } from "./reefs";
 import {
   clampDate,
   COMPARES,
@@ -318,4 +318,24 @@ test("mỗi ô rạn trong bản kê có tệp, và các đảo chính đều c�
     const key = reefTileKey(REEF_LEVELS.max, Math.floor((lon + 180) / size), Math.floor((90 - lat) / size));
     assert.ok(REEF_TILES.has(key), `${name}: thiếu ô ${key}`);
   }
+});
+
+test("mặt nạ biển đặt đúng chỗ trong ô, bỏ qua ô ngoài Biển Đông", () => {
+  assert.ok(existsSync(path.join(ROOT, `public${SEA_MASK_URL}`)));
+  const [west, south, east, north] = SEA_MASK_BOUNDS;
+  const script = readFileSync(path.join(ROOT, "scripts/earth/build_sea_mask.py"), "utf8");
+  assert.deepEqual(/^BOUNDS = \((.+)\)$/m.exec(script)?.[1].split(",").map(Number), [west, south, east, north]);
+
+  const mask = { width: (east - west) * 50, height: (north - south) * 50 };
+  assert.equal(seaMaskWindow({ west: 0, east: 9, south: 0, north: 9 }, mask, 512), null);
+  // Ô nằm trọn trong khung: phủ kín ô.
+  assert.deepEqual(seaMaskWindow({ west: 110, east: 112, south: 10, north: 12 }, mask, 512), {
+    from: [250, 400, 100, 100],
+    to: [0, 0, 512, 512],
+  });
+  // Ô vắt qua góc tây bắc: chỉ góc đông nam của ô bị phủ.
+  assert.deepEqual(seaMaskWindow({ west: west - 1, east: west + 1, south: north - 1, north: north + 1 }, mask, 512), {
+    from: [0, 0, 50, 50],
+    to: [256, 256, 256, 256],
+  });
 });
