@@ -60,7 +60,7 @@ export function terrainUrls(z: number, x: number, y: number, rects: number[][] =
   return copied ? [`${ASSET_BASE_URL}/${TERRAIN_KEY}/${tile}`, source] : [source];
 }
 
-/** r2.dev có giới hạn tốc độ: bị từ chối thì lấy từ S3, không để thủng địa hình. */
+/** R2 từ chối hay đứt mạng thì lấy từ S3, không để thủng địa hình. */
 async function fetchTile(z: number, x: number, y: number): Promise<Blob> {
   let failure: unknown;
   for (const url of terrainUrls(z, x, y)) {

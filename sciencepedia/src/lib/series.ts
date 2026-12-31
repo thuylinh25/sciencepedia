@@ -42,7 +42,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "The Solar System",
     description: "Từ sự ra đời của hệ, qua Mặt Trời và tám hành tinh, tới rìa xa nơi ảnh hưởng của Mặt Trời kết thúc.",
     descriptionEn: "From the birth of the system, past the Sun and eight planets, to the far edge where the Sun's influence ends.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/tam-hanh-tinh-cua-he-mat-troi.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/tam-hanh-tinh-cua-he-mat-troi.jpg",
     coverCredit: "Ảnh: WP — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Planets2013.jpg), CC BY-SA 3.0.",
     coverCreditEn: "Image: WP — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Planets2013.jpg), CC BY-SA 3.0.",
     articleSlugs: [
@@ -75,7 +75,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "The Night Sky",
     description: "Quan sát bầu trời, chòm sao, cực quang, rồi đi xa tới các ngôi sao và thiên hà.",
     descriptionEn: "Observing the sky, constellations and auroras, then travelling out to stars and galaxies.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/thien-ha-dinh-nghia-va-cach-phan-loai.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/thien-ha-dinh-nghia-va-cach-phan-loai.jpg",
     coverCredit: "Ảnh: NASA, ESA, and The Hubble Heritage Team STScI/AURA) — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg), Public domain.",
     coverCreditEn: "Image: NASA, ESA, and The Hubble Heritage Team STScI/AURA) — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg), Public domain.",
     articleSlugs: [
@@ -100,7 +100,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Quantum World & Relativity",
     description: "Chồng chập, photon, hố đen, thời gian co giãn — hai trụ cột vật lý của thế kỷ 20.",
     descriptionEn: "Superposition, photons, black holes and stretched time — the two pillars of twentieth-century physics.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/song-hap-dan-va-song-trong-luc-mot-chu-khac-nhau-hai-hien-tuong-khong-lien-quan.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/song-hap-dan-va-song-trong-luc-mot-chu-khac-nhau-hai-hien-tuong-khong-lien-quan.jpg",
     coverCredit: "Ảnh: Brecht Corbeel - [Unsplash](https://unsplash.com/photos/a-grid-of-glowing-spheres-and-stars-in-dark-space-qnSfwDsl4ag)",
     coverCreditEn: "Image: Brecht Corbeel - [Unsplash](https://unsplash.com/photos/a-grid-of-glowing-spheres-and-stars-in-dark-space-qnSfwDsl4ag)",
     articleSlugs: [
@@ -124,7 +124,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "A 13.8-Billion-Year Universe",
     description: "Big Bang, vật chất tối, đa vũ trụ — câu chuyện toàn cảnh của vũ trụ học hiện đại.",
     descriptionEn: "The Big Bang, dark matter and the multiverse — the full story of modern cosmology.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/big-bang-vu-tru-da-dien-ra-the-nao-trong-138-ti-nam.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/big-bang-vu-tru-da-dien-ra-the-nao-trong-138-ti-nam.jpg",
     coverCredit: "NASA / Nhóm khoa học WMAP — phạm vi công cộng",
     coverCreditEn: "NASA / WMAP Science Team — public domain",
     articleSlugs: [
@@ -143,7 +143,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Mechanics, Electricity & Energy",
     description: "Newton, sóng, dòng điện và năng lượng — nền móng của thế giới vật chất quanh ta.",
     descriptionEn: "Newton, waves, electric current and energy — the foundations of the material world around us.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/song-truyen-nang-luong-nhu-the-nao.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/song-truyen-nang-luong-nhu-the-nao.jpg",
     coverCredit: "Ảnh: Pawel Czerwinski - [Unsplash](https://unsplash.com/photos/a-black-background-with-a-blue-wave-of-light-eybM9n4yrpE)",
     coverCreditEn: "Image: Pawel Czerwinski - [Unsplash](https://unsplash.com/photos/a-black-background-with-a-blue-wave-of-light-eybM9n4yrpE)",
     articleSlugs: [
@@ -166,7 +166,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Brain & Sleep",
     description: "Não tạo điện ra sao, giấc ngủ sâu làm gì với trí nhớ, và cái giá của thiếu ngủ.",
     descriptionEn: "How the brain makes electricity, what deep sleep does for memory, and the price of sleep loss.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/articles/2026/09/suc-manh-cua-giac-ngu-trua-ngan-vi-sao-20-phut-co-the-giup-n-67cf4a07-1170.webp",
+    coverImage: "https://assets.sciencepedia.vn/articles/2026/09/suc-manh-cua-giac-ngu-trua-ngan-vi-sao-20-phut-co-the-giup-n-67cf4a07-1170.webp",
     coverCredit: "Ảnh:[Greg Pappas](https://unsplash.com/photos/woman-sleeping-on-bed-under-blankets-rUc9hVE-L-E)",
     coverCreditEn: "Image:[Greg Pappas](https://unsplash.com/photos/woman-sleeping-on-bed-under-blankets-rUc9hVE-L-E)",
     articleSlugs: [
@@ -191,7 +191,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Heart, Vessels & Movement",
     description: "Tim mạch, huyết áp, cơ bắp và vận động — cỗ máy chuyển động của cơ thể hoạt động thế nào.",
     descriptionEn: "Heart, blood pressure, muscle and movement — how the body's moving machinery works.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/articles/2026/09/runners-high-vi-sao-chay-bo-co-the-khien-ban-hung-phan-7b252b2c-764.webp",
+    coverImage: "https://assets.sciencepedia.vn/articles/2026/09/runners-high-vi-sao-chay-bo-co-the-khien-ban-hung-phan-7b252b2c-764.webp",
     coverCredit: "Ảnh:[Jorge Alberto Vega Barrera](https://unsplash.com/photos/a-runner-sprints-on-a-track-in-the-golden-sunlight-1-nuy7fD3fw)",
     coverCreditEn: "Image:[Jorge Alberto Vega Barrera](https://unsplash.com/photos/a-runner-sprints-on-a-track-in-the-golden-sunlight-1-nuy7fD3fw)",
     articleSlugs: [
@@ -214,7 +214,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Food, Gut & Metabolism",
     description: "Đói, hệ vi sinh, ruột và chuyển hoá — cơ thể biến thức ăn thành năng lượng và tín hiệu ra sao.",
     descriptionEn: "Hunger, the microbiome, gut and metabolism — how the body turns food into energy and signals.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/he-vi-sinh-duong-ruot-hang-chuc-nghin-ti-cu-dan-va-anh-huong-cua-chung.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/he-vi-sinh-duong-ruot-hang-chuc-nghin-ti-cu-dan-va-anh-huong-cua-chung.jpg",
     coverCredit: "Ảnh: Photo by Eric Erbe, digital colorization by Christopher Pooley, both of USDA, ARS, EMU. — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:E_coli_at_10000x%2C_original.jpg), Public domain.",
     coverCreditEn: "Image: Photo by Eric Erbe, digital colorization by Christopher Pooley, both of USDA, ARS, EMU. — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:E_coli_at_10000x%2C_original.jpg), Public domain.",
     articleSlugs: [
@@ -238,7 +238,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Life & Evolution",
     description: "Từ tế bào và gen tới bản thiết kế chung của muôn loài và câu hỏi về sự bất tử.",
     descriptionEn: "From cells and genes to the shared design of species and the question of immortality.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/su-song-tren-trai-dat-4-ti-nam-trong-mot-dong-thoi-gian.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/su-song-tren-trai-dat-4-ti-nam-trong-mot-dong-thoi-gian.jpg",
     coverCredit: "Ảnh: Paul Harrison — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stromatolites_in_Sharkbay.jpg), CC BY-SA 3.0.",
     coverCreditEn: "Image: Paul Harrison — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stromatolites_in_Sharkbay.jpg), CC BY-SA 3.0.",
     articleSlugs: [
@@ -261,7 +261,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Earth & Climate",
     description: "Khí quyển, đại dương, El Niño và nghịch lý 1,5 °C quyết định số phận hành tinh.",
     descriptionEn: "Atmosphere, oceans, El Niño and the 1.5 °C paradox that decides the planet's fate.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/articles/2026/09/vi-sao-trai-dat-nong-them-chi-152c-lai-nguy-hiem-den-vay-60fe0e9c-1064.webp",
+    coverImage: "https://assets.sciencepedia.vn/articles/2026/09/vi-sao-trai-dat-nong-them-chi-152c-lai-nguy-hiem-den-vay-60fe0e9c-1064.webp",
     coverCredit: "Ảnh:[Javier Miranda](https://unsplash.com/photos/a-picture-of-the-earth-in-a-ring-of-fire-7bnvNN3R_eo)",
     coverCreditEn: "Image:[Javier Miranda](https://unsplash.com/photos/a-picture-of-the-earth-in-a-ring-of-fire-7bnvNN3R_eo)",
     articleSlugs: [
@@ -281,7 +281,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     titleEn: "Space Exploration",
     description: "Kính James Webb, tuyệt kỹ đi ké hành tinh, và điều đưa loài người tới các vì sao.",
     descriptionEn: "The James Webb telescope, gravity-assist flybys, and what carries humanity to the stars.",
-    coverImage: "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev/article/dieu-gi-se-xay-ra-neu-con-nguoi-ra-ngoai-vu-tru-ma-khong-co-bo-do-vu-tru.jpg",
+    coverImage: "https://assets.sciencepedia.vn/article/dieu-gi-se-xay-ra-neu-con-nguoi-ra-ngoai-vu-tru-ma-khong-co-bo-do-vu-tru.jpg",
     coverCredit: "Ảnh: NASA - [Unsplash](https://unsplash.com/photos/astronaut-in-spacesuit-floating-in-space-Yj1M5riCKk4)",
     coverCreditEn: "Image: NASA - [Unsplash](https://unsplash.com/photos/astronaut-in-spacesuit-floating-in-space-Yj1M5riCKk4)",
     articleSlugs: [

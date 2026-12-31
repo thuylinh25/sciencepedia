@@ -52,7 +52,7 @@ const OUT_DIR = path.join(ROOT, ".cache/anatomy/umcg-lymphatic/out");
 const MANIFEST = path.join(ROOT, "src/lib/human-atlas/supplements/umcg-lymphatic.json");
 const LYMPH_MESH = "SubTool_3_8350512";
 const PUBLIC_BASE = (process.env.NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL ??
-  `${process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev"}/human-atlas`).replace(/\/+$/, "");
+  `${process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "https://assets.sciencepedia.vn"}/human-atlas`).replace(/\/+$/, "");
 
 /** Phép biến đổi đo được (xem đầu tệp): mm, z lên → m, y lên, mặt trước +z. */
 const toAtlas = (x: number, y: number, z: number): [number, number, number] => [

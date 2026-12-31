@@ -10,11 +10,9 @@
  *
  * ## Vì sao qua biến môi trường chứ không viết cứng URL
  *
- * `pub-….r2.dev` là **Public Development URL** của R2: Cloudflare giới hạn
- * tốc độ nó và nói thẳng là không dành cho lưu lượng thật. Khi gắn tên miền
- * riêng vào bucket, chỉ cần đổi `NEXT_PUBLIC_ASSET_BASE_URL` — không đụng vào
- * một dòng code nào. Mặc định giữ URL r2.dev để `git clone` xong là chạy
- * được ngay, không cần cấu hình.
+ * Mặc định là tên miền riêng gắn vào bucket (từ 2026-12-31): có bộ đệm biên
+ * của Cloudflare và không bị giới hạn tốc độ như `pub-….r2.dev`. Biến môi
+ * trường để trỏ sang nơi khác mà không đụng vào code.
  *
  * Host nào đặt ở đây cũng phải có mặt trong `images.remotePatterns`
  * (`next.config.ts`), nếu không `next/image` từ chối tải.
@@ -22,10 +20,17 @@
 
 export const ASSET_BASE_URL = (
   process.env.NEXT_PUBLIC_ASSET_BASE_URL ??
-  "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev"
+  "https://assets.sciencepedia.vn"
 ).replace(/\/+$/, "");
 
 const BASE = ASSET_BASE_URL;
+
+/**
+ * Địa chỉ cũ của CÙNG bucket. Bài đăng trước 2026-12-31 lưu URL này trong CSDL;
+ * nhận ra nó thì ảnh được phát lại qua `BASE`, không phải sửa CSDL. Đừng tắt
+ * Public Development URL khi URL cũ vẫn còn trong thân bài.
+ */
+export const LEGACY_ASSET_BASE_URL = "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev";
 
 /**
  * `assetUrl("sky/m31.jpg")` → `https://…/sky/m31.jpg`
@@ -54,8 +59,9 @@ export function assetUrl(key: string): string {
  * đường dẫn nội bộ ấy không còn tồn tại.
  */
 export function assetKey(url: string): string | null {
-  if (!url.startsWith(`${BASE}/`)) return null;
-  const path = url.slice(BASE.length + 1);
+  const base = [BASE, LEGACY_ASSET_BASE_URL].find((candidate) => url.startsWith(`${candidate}/`));
+  if (!base) return null;
+  const path = url.slice(base.length + 1);
   // Khoá trong bucket là tên THẬT, không phải dạng mã hoá của URL. Bỏ bước
   // này thì "article/James%20Webb.webp" không khớp mục "article/James
   // Webb.webp" của bản kê biến thể, ảnh rơi sang `next/image`, dính HTTP 402
