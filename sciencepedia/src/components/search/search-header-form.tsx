@@ -86,9 +86,11 @@ export async function SearchHeaderForm({ locale }: { locale: Locale }) {
         <label htmlFor="header-search" className="sr-only">
           {ts("title")}
         </label>
+        {/* `z-10`: `backdrop-blur` của ô nhập tạo ngữ cảnh xếp lớp riêng và
+            ô đứng sau icon trong DOM, nên thiếu nó thì ô vẽ đè mất icon. */}
         <Search
           aria-hidden
-          className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute start-4 z-10 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         />
         <input
           id="header-search"

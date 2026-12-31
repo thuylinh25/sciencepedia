@@ -11,7 +11,7 @@ import {
   buildMetadata,
   collectionPageJsonLd,
 } from "@/lib/seo";
-import { absoluteUrl } from "@/lib/utils";
+import { absoluteUrl, plainSummary } from "@/lib/utils";
 import { getArticlesBySlugs } from "@/server/queries";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -72,7 +72,7 @@ export default async function SeriesDetailPage({
     .map((row) => ({
       slug: row.slug,
       title: pick(loc, row.title, row.titleEn),
-      summary: pick(loc, row.summary, row.summaryEn),
+      summary: plainSummary(pick(loc, row.summary, row.summaryEn)),
       readingTime: row.readingTime,
       coverImage: row.coverImage,
     }));

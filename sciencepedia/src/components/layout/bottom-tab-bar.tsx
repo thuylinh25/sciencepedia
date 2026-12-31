@@ -104,7 +104,7 @@ function FitTabLabel({ label }: { label: string }) {
   return (
     <span
       ref={wrapRef}
-      className="flex h-[12px] w-full max-w-full items-center justify-center overflow-hidden"
+      className="flex h-[16px] w-full max-w-full items-center justify-center overflow-hidden"
     >
       <span
         ref={textRef}
@@ -117,6 +117,8 @@ function FitTabLabel({ label }: { label: string }) {
   );
 }
 
+/* Ô nhãn cao 16px, không phải 12px: tiếng Việt có dấu trên lẫn dấu dưới
+   ("Công cụ", "Tìm kiếm"), ô sát cỡ chữ 11px là cắt mất dấu nặng. */
 export function BottomTabBar() {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -211,7 +213,7 @@ export function BottomTabBar() {
                    chữ (Linh 21:39: vẫn to, chữ dính tràn mép).
                    Vùng chạm 46px cao × ~78px rộng,
                    trên sàn 44px. */
-                "flex h-[46px] min-h-[46px] min-w-0 flex-col items-center justify-center gap-[2px] overflow-hidden px-[1px] py-[3px] text-chrome leading-[12px] transition-colors",
+                "flex h-[46px] min-h-[46px] min-w-0 flex-col items-center justify-center gap-[2px] overflow-hidden px-[1px] py-[3px] text-chrome leading-[16px] transition-colors",
                 tab.active
                   ? "font-bold text-primary-strong"
                   : "text-muted-foreground hover:text-foreground",

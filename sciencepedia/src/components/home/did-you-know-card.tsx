@@ -4,7 +4,7 @@ import { Quote } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { ArticleCard } from "@/server/queries";
-import { cn } from "@/lib/utils";
+import { cn, plainSummary } from "@/lib/utils";
 
 /**
  * Trích một câu từ kho tri thức.
@@ -34,9 +34,11 @@ export async function DidYouKnowCard({
 }) {
   const t = await getTranslations("home");
 
-  const summary =
+  const raw =
     locale === "en" ? article.summaryEn?.trim() : article.summary.trim();
-  if (!summary) return null;
+  if (!raw) return null;
+  // Gỡ Markdown nội dòng: khối này in nguyên câu tóm tắt, `**`/`[` sẽ lộ ra.
+  const summary = plainSummary(raw);
 
   const title =
     locale === "en" ? (article.titleEn?.trim() ?? "") : article.title;

@@ -432,9 +432,11 @@
    Chỉ transform nên chạy ở compositor, không tốn CPU. Khối
    prefers-reduced-motion ở dưới tự tắt nó (nó không nằm trong hai ngoại
    lệ được phép chạy chậm), đúng yêu cầu tắt hẳn khi giảm chuyển động. */
+/* Mức phóng ở cả hai đầu phải bù đủ độ dịch: dịch 2% cần scale >= 1.04,
+   thiếu thì ảnh hở nền ở mép. */
 @keyframes nebula-drift {
   from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
+    transform: translate3d(-2%, -1%, 0) scale(1.05);
   }
   to {
     transform: translate3d(2%, 1.5%, 0) scale(1.06);
