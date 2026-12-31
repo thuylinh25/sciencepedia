@@ -600,7 +600,7 @@ function Catalogue(props: CatalogueProps) {
       <h3 className="flex-none px-3 pt-3 pb-2 text-label font-bold uppercase tracking-widest text-stage-faint">
         {t("catalogueHeading")} · {REACTIONS.length}
       </h3>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 lab-compact:pb-1">
         <CatalogueGroups {...props} />
       </div>
     </aside>
@@ -629,7 +629,7 @@ function CatalogueGroups({ activeReactionId, onStartLesson }: CatalogueProps) {
           onStartLesson={onStartLesson}
         />
       ))}
-      <p className="px-2.5 pt-3 text-meta text-stage-faint">
+      <p className="px-2.5 pt-3 text-meta text-stage-faint lab-compact:pt-1.5">
         <span aria-hidden="true" className="mr-1.5 font-bold text-amber-200">
           ≈
         </span>
@@ -671,7 +671,7 @@ function CatalogueGroup({
         aria-controls={listId}
         onClick={onToggle}
         className={cn(
-          "flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-panel font-semibold transition-colors hover:bg-white/5",
+          "flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-panel lab-compact:min-h-8.5 font-semibold transition-colors hover:bg-white/5",
           activeIndex >= 0 ? "text-white" : "text-stage-dim",
         )}
       >
@@ -692,7 +692,7 @@ function CatalogueGroup({
         id={listId}
         {...listbox.containerProps}
         aria-label={`${t(GROUP_LABEL_KEYS[group])} — ${t("objectListLabel")}`}
-        className={cn("flex-col gap-0.5 pb-2", open ? "flex" : "hidden")}
+        className={cn("flex-col gap-0.5 pb-2 lab-compact:gap-0 lab-compact:pb-1", open ? "flex" : "hidden")}
       >
         {reactions.map((reaction, index) => {
           const Icon = REACTION_ICONS[reaction.id];
@@ -710,7 +710,7 @@ function CatalogueGroup({
               aria-label={`${name}${reaction.simplified ? ` · ${t("simplifiedBadge")}` : ""}`}
               title={t("startLesson")}
               className={cn(
-                "flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border px-2.5 py-1.5 text-left text-panel transition-colors",
+                "flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border px-2.5 py-1.5 text-left text-panel transition-colors lab-compact:min-h-7.5 lab-compact:py-0.5",
                 active
                   ? "border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
                   : "border-transparent text-stage-dim hover:bg-white/5 hover:text-white",
@@ -726,7 +726,7 @@ function CatalogueGroup({
               {active && (
                 <EquationLine
                   reaction={reaction}
-                  className="basis-full text-meta font-medium tracking-tight text-stage-soft"
+                  className="basis-full text-meta font-medium tracking-tight text-stage-soft lab-compact:hidden"
                 />
               )}
             </button>
