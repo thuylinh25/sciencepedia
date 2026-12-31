@@ -513,7 +513,7 @@ export function ReactionLab() {
           </span>
           {reaction.simplified && (
             <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-meta font-bold text-amber-200">
-              {t("simplifiedBadge")} · Simplified
+              {t("simplifiedBadge")}
             </span>
           )}
           <span className="text-xs text-stage-faint">{t("balancedNote")}</span>
