@@ -75,6 +75,8 @@ export type EngineEvents = {
   onError: () => void;
   /** Máy chủ ảnh hoặc địa hình không trả lời (true), rồi hồi phục (false). */
   onTilesDown: (down: boolean) => void;
+  /** Camera vừa vào hoặc ra khỏi tầm gần, nơi ngày đêm không được vẽ. */
+  onNear: (near: boolean) => void;
 };
 
 const BORDER_LIFT = 1500;
@@ -105,6 +107,7 @@ export class EarthEngine {
   private overlays = new Map<string, ImageryLayer>();
   private overlayKey = "";
   private lighting = false;
+  private near: boolean | null = null;
   private prefetching: AbortController | null = null;
   /** Góc nhìn mà chuyến bay gần nhất đã tới nơi. */
   private arrived: { key: string; position: Cartesian3; direction: Cartesian3 } | null = null;
@@ -354,6 +357,10 @@ export class EarthEngine {
    * thành mảng trắng cháy còn địa hình thì tối đen, không xem được gì.
    */
   private applyLighting(near: boolean) {
+    if (near !== this.near) {
+      this.near = near;
+      this.events.onNear(near);
+    }
     const on = this.lighting && !near;
     const { globe } = this.widget.scene;
     if (globe.enableLighting === on && this.night.show === on) return;

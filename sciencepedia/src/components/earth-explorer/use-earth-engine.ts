@@ -54,6 +54,7 @@ export function useEarthEngine(
             onHover: (at) => eventsRef.current.onHover(at),
             onProgress: (n) => eventsRef.current.onProgress(n),
             onSpinStop: () => eventsRef.current.onSpinStop(),
+            onNear: (near) => eventsRef.current.onNear(near),
             onError: () => setStatus("error"),
             onTilesDown: setTilesDown,
           },
