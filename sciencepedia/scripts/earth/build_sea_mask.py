@@ -1,4 +1,4 @@
-"""Mặt nạ làm mờ Landsat ở Biển Đông cho /earth-explorer.
+"""Mặt nạ làm mờ Landsat ở Biển Đông và vịnh Thái Lan cho /earth-explorer.
 
 Chạy:  python scripts/earth/build_sea_mask.py --cache <thư mục tạm>   (cần numpy, scipy, pillow)
 
@@ -24,13 +24,19 @@ ROOT = Path(__file__).resolve().parents[2]
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 DATA = ROOT / "public/data/earth-explorer"
 # Tây, nam, đông, bắc; khớp SEA_MASK_BOUNDS trong src/lib/earth-explorer/reefs.ts.
-BOUNDS = (105.0, 3.0, 121.0, 20.0)
-STEP = 0.02
-SOLID_KM, GONE_KM = 10, 35
+BOUNDS = (99.0, 3.0, 121.0, 20.0)
+STEP = 0.0125
+# Hẹp thôi: ngoài dải nước ven bờ, Landsat sẫm hơn hẳn Blue Marble và hay dính mây, để rộng là
+# thành viền đen dọc bờ và mảng xám quanh Lý Sơn.
+SOLID_KM, GONE_KM = 1, 7
 EDGE_DEGREES = 1.5
 # Đảo nhỏ của Hoàng Sa, Trường Sa đã có ảnh Sentinel-2: đừng kéo mảng Landsat về quanh chúng.
 REEFS = (111.0, 7.2, 116.86, 17.2)
 REEF_ISLAND_KM2 = 5
+# Côn Đảo, Lý Sơn cũng vậy (ISLANDS ở build_reefs.py): bỏ hẳn Landsat ở đó.
+SENTINEL_BOXES = [(106.4, 8.5, 106.9, 8.9), (109.0, 15.3, 109.25, 15.5)]
+# Đảo xa bờ không có trong Natural Earth 1:10 triệu (kinh độ, vĩ độ).
+EXTRA_ISLANDS = {"Thổ Chu": (103.47, 9.3), "Cồn Cỏ": (107.34, 17.16), "Long Châu": (107.16, 20.62), "Hòn Trứng Lớn": (106.13, 8.6), "Hòn Hải": (109.13, 9.98)}
 
 
 def area_km2(ring: np.ndarray) -> float:
@@ -58,8 +64,13 @@ def main() -> None:
         x, y = ring.mean(0)
         if REEFS[0] < x < REEFS[2] and REEFS[1] < y < REEFS[3] and area_km2(ring) < REEF_ISLAND_KM2:
             continue
+        if any(w < x < e and s < y < n for w, s, e, n in SENTINEL_BOXES):
+            continue
         points = [((lon - west + margin) / STEP, (north + margin - lat) / STEP) for lon, lat in ring]
         draw.polygon(points, fill=1, outline=1)
+    for lon, lat in EXTRA_ISLANDS.values():
+        x, y = (lon - west + margin) / STEP, (north + margin - lat) / STEP
+        draw.ellipse([x - 1, y - 1, x + 1, y + 1], fill=1)
     away = nd.distance_transform_edt(~np.array(land), sampling=STEP * 110)
     cut = round(margin / STEP)
     away = away[cut:-cut, cut:-cut]

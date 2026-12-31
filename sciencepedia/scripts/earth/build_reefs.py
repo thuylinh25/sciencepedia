@@ -1,7 +1,7 @@
-"""Ảnh rạn san hô và đảo nhỏ Hoàng Sa, Trường Sa cho /earth-explorer.
+"""Ảnh rạn san hô và đảo nhỏ ngoài khơi Việt Nam cho /earth-explorer.
 
 Chạy:  python -m venv venv && venv/bin/pip install numpy scipy pillow rasterio
-       python scripts/earth/build_reefs.py --cache <thư mục tạm> [--write]
+       python scripts/earth/build_reefs.py --cache <thư mục tạm> [--region <tên>] [--write]
 
 Vì sao cần: bản ghép Landsat 30 m của NASA gần như trống ở hai quần đảo này, nên
 phóng gần chỉ thấy bóng đáy biển của Blue Marble. Script lấy ảnh màu thật
@@ -9,6 +9,9 @@ Sentinel-2 L2A (Copernicus, dữ liệu mở) từ kho công khai trên AWS, ch�
 ngày chụp để bỏ mây, rồi CHỈ giữ rạn và đảo; biển sâu để trong suốt cho nền cũ
 hiện ra. Không vẽ thêm gì: mọi điểm ảnh đều là điểm ảnh vệ tinh, chỉ có độ trong
 suốt là do script tính.
+
+Côn Đảo và Lý Sơn cũng lấy từ đây (ISLANDS): Landsat đứt cảnh ngang Côn Đảo và phủ
+mây mỏng quanh Lý Sơn. Đảo núi không có vành rạn để nhận, nên giữ đất rồi mờ dần ra khơi.
 
 Ô ảnh theo đúng lưới GIBS (xem src/lib/earth-explorer/gibs.ts).
 """
@@ -43,6 +46,10 @@ STAC = "https://earth-search.aws.element84.com/v1/search"
 REGIONS = {
     "hoang-sa": ([111.0, 15.6, 113.0, 17.2], 0.0015),
     "truong-sa": ([111.4, 7.2, 116.8, 11.9], 0.002),
+}
+ISLANDS = {
+    "con-dao": [106.48, 8.58, 106.80, 8.82],
+    "ly-son": [109.06, 15.33, 109.17, 15.46],
 }
 PIXELS = 512
 DEEPEST, SHALLOWEST = 11, 7
@@ -233,6 +240,46 @@ def cut_tile(level: int, x: int, y: int, scenes: list[dict], pool: ThreadPoolExe
     return tile if (tile[..., 3] > 40).sum() > 20 else None
 
 
+def island_alpha(pixels: np.ndarray, metres: float) -> np.ndarray:
+    """Đảo núi: đục trên đất và nước nông sát đảo, nước sâu trong suốt."""
+    red, green, blue = (nd.gaussian_filter(c.astype(np.float32), 0.7) for c in pixels)
+    land = np.maximum(red, green) - blue > 8
+    labels, count = nd.label(land)
+    area = nd.sum_labels(land, labels, np.arange(1, count + 1)) * metres**2
+    land = np.concatenate([[False], area > 40_000])[labels]
+    away = nd.distance_transform_edt(~land) * metres
+    # Nước sâu của Sentinel sẫm hơn nền Blue Marble: để đục là thành quầng đen quanh đảo.
+    shallow = smoothstep(green - red, 10, 32) * (1 - smoothstep(away, 1_500, 2_500))
+    return np.maximum(1 - smoothstep(away, 60, 350), nd.gaussian_filter(shallow, 1.5))
+
+
+def cut_island(
+    box: list[float], cache: Path, name: str, reads: ThreadPoolExecutor, cuts: ThreadPoolExecutor
+) -> dict[tuple[int, int, int], np.ndarray]:
+    """Đảo nhỏ nên ghép trọn một tấm đúng lưới ô rồi mới cắt, khỏi lo mép ô lệch nhau."""
+    size = 288 / 2**DEEPEST
+    x0, x1 = math.floor((box[0] + 180) / size), math.ceil((box[2] + 180) / size)
+    y0, y1 = math.floor((90 - box[3]) / size), math.ceil((90 - box[1]) / size)
+    whole = [-180 + x0 * size, 90 - y1 * size, -180 + x1 * size, 90 - y0 * size]
+    step = size / PIXELS
+    pixels = survey(whole, step, find_scenes(whole, 7, reads), reads, cuts)
+    save_preview(pixels, cache / f"{name}.png")
+    # Đất liền lọt vào góc khung thì bỏ: chỉ lấy trong khung đã khai.
+    rows, cols = np.mgrid[: pixels.shape[1], : pixels.shape[2]]
+    lon, lat = whole[0] + cols * step, whole[3] - rows * step
+    inside = (lon > box[0]) & (lon < box[2]) & (lat > box[1]) & (lat < box[3])
+    alpha = island_alpha(np.where(inside, pixels, 0), step * 111_320)
+    sheet = np.dstack([pixels.transpose(1, 2, 0), np.round(alpha * 255).astype(np.uint8)])
+    found = {}
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            top, left = (y - y0) * PIXELS, (x - x0) * PIXELS
+            tile = sheet[top:top + PIXELS, left:left + PIXELS].copy()
+            if (tile[..., 3] > 0).any():
+                found[DEEPEST, x, y] = tile
+    return found
+
+
 def shrink(children: dict[tuple[int, int], np.ndarray]) -> np.ndarray:
     """Gộp bốn ô con thành ô cha, trung bình có trọng số theo độ đục."""
     canvas = np.zeros((PIXELS * 2, PIXELS * 2, 4), np.float32)
@@ -252,11 +299,9 @@ def save_preview(pixels: np.ndarray, path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", type=Path, required=True)
-    parser.add_argument("--region", choices=REGIONS)
+    parser.add_argument("--region", choices=[*REGIONS, *ISLANDS])
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    if args.write and args.region:
-        parser.error("--write dựng lại cả thư mục, không dùng cùng --region")
     args.cache.mkdir(parents=True, exist_ok=True)
     tiles: dict[tuple[int, int, int], np.ndarray] = {}
     size = 288 / 2**DEEPEST
@@ -282,6 +327,10 @@ def main() -> None:
                 if tile is not None:
                     tiles[DEEPEST, x, y] = tile
             print(name, "xong", round(time.time() - started), "s", flush=True)
+        for name, box in ISLANDS.items():
+            if not args.region or name == args.region:
+                tiles |= cut_island(box, args.cache, name, reads, cuts)
+                print(name, "xong", flush=True)
     for level in range(DEEPEST - 1, SHALLOWEST - 1, -1):
         parents: dict[tuple[int, int], dict] = {}
         for (z, x, y), tile in list(tiles.items()):
@@ -291,7 +340,17 @@ def main() -> None:
             tiles[level, x, y] = shrink(children)
 
     target = OUT if args.write else args.cache / "reefs"
-    if target.exists():
+    kept: set[str] = set()
+    if args.region and args.write:
+        # Dựng lại một vùng: giữ ô của vùng khác. Các vùng không chung ô nào ở SHALLOWEST.
+        roots = {(x, y) for z, x, y in tiles if z == SHALLOWEST}
+        for key in json.loads(INDEX.read_text(encoding="utf8")):
+            z, y, x = map(int, key.split("/"))
+            if (x >> (z - SHALLOWEST), y >> (z - SHALLOWEST)) in roots:
+                (target / f"{key}.webp").unlink(missing_ok=True)
+            else:
+                kept.add(key)
+    elif target.exists():
         shutil.rmtree(target)
 
     def save(entry: tuple[tuple[int, int, int], np.ndarray]) -> int:
@@ -307,7 +366,7 @@ def main() -> None:
 
     with ThreadPoolExecutor(6) as writers:
         total = sum(writers.map(save, tiles.items()))
-    index = sorted(f"{z}/{y}/{x}" for z, x, y in tiles)
+    index = sorted(kept | {f"{z}/{y}/{x}" for z, x, y in tiles})
     (INDEX if args.write else args.cache / INDEX.name).write_text(json.dumps(index, indent=0) + "\n", encoding="utf8")
     print(len(index), "ô,", round(total / 1024), "KB →", target)
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 
-import { JOURNEYS, type Journey, type JourneyId, type JourneyStep } from "@/lib/earth-explorer/journeys";
+import { journeyThumb, JOURNEYS, type Journey, type JourneyId, type JourneyStep } from "@/lib/earth-explorer/journeys";
 import { Button } from "@/components/ui/button";
 import { StageIconButton } from "@/components/tools/shell-kit";
 import { cn } from "@/lib/utils";
@@ -21,11 +21,24 @@ export function JourneyList({ onStart }: { onStart: (id: JourneyId) => void }) {
           <button
             type="button"
             onClick={() => onStart(journey.id)}
-            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/70"
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-1.5 pr-3 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/70"
           >
-            <span className="block text-sm font-semibold text-white">{journey.name[locale]}</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-white/75">{journey.tagline[locale]}</span>
-            <span className="mt-1 block text-meta text-white/70">{t("steps", { count: journey.steps.length })}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh 4 KB dựng sẵn đúng cỡ, không cần srcset */}
+            <img
+              src={journeyThumb(journey.id)}
+              alt=""
+              width={72}
+              height={52}
+              loading="lazy"
+              decoding="async"
+              className="h-[52px] w-[72px] shrink-0 rounded-lg bg-white/10 object-cover"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm leading-snug font-semibold text-white">{journey.name[locale]}</span>
+              <span className="mt-0.5 block truncate text-meta text-white/70">
+                {t("steps", { count: journey.steps.length })} · {journey.tagline[locale]}
+              </span>
+            </span>
           </button>
         </li>
       ))}

@@ -8,7 +8,7 @@ import { BASE_SCENE, PALE_LAYERS, type Scene } from "./scene";
  * lại từ tệp gốc — sửa dữ liệu mà quên sửa lời thì test đỏ.
  */
 
-export type JourneyId = "everest" | "ringOfFire" | "climate" | "seafloor" | "vietnam" | "deserts";
+export type JourneyId = "everest" | "ringOfFire" | "climate" | "seafloor" | "vietnam" | "islands" | "deserts";
 export type JourneyView =
   | { type: "globe"; lon: number; lat: number }
   | { type: "fly"; lon: number; lat: number; range: number; height?: number; heading?: number; pitch?: number };
@@ -587,6 +587,119 @@ export const JOURNEYS: Journey[] = [
     ],
   },
   {
+    id: "islands",
+    name: t("Biển đảo Việt Nam", "The islands of Viet Nam"),
+    tagline: t("Đảo đá, đảo núi lửa và đảo san hô", "Islands of rock, lava and coral"),
+    steps: [
+      {
+        title: t("Ba kiểu đảo", "Three kinds of island"),
+        body: t(
+          "Đảo ngoài khơi Việt Nam không sinh ra theo cùng một cách. Có đảo là phần nhô cao của đất liền bị biển vây quanh, có đảo do núi lửa dựng lên, có đảo do san hô xây nên.",
+          "The islands off Viet Nam were not all made the same way. Some are high ground of the mainland, now ringed by sea; some were raised by volcanoes; some were built by coral.",
+        ),
+        view: { type: "fly", lon: 109.5, lat: 13, range: 2_600_000 },
+        scene: { borders: true, places: ["phu-quoc", "con-dao", "ly-son", "hoang-sa", "truong-sa", "east-sea"] },
+        sources: [
+          wiki("Island", "Island"),
+          wiki("Coral island", "Coral_island"),
+        ],
+      },
+      {
+        title: t("Phú Quốc, khi vịnh là đất liền", "Phú Quốc, when the gulf was land"),
+        body: t(
+          "Vịnh Thái Lan rất nông: sâu trung bình 58 m, chỗ sâu nhất 85 m. Cách đây hơn 20.000 năm, băng giữ lại nhiều nước tới mức biển thấp hơn nay khoảng 120 m, nên nước biển rút hết khỏi vịnh. Nơi ấy khi đó là vùng đất thấp có sông và một hồ nước ngọt lớn, còn Phú Quốc chưa phải là đảo.",
+          "The Gulf of Thailand is very shallow: 58 m deep on average and 85 m at most. More than 20,000 years ago, ice locked up so much water that the sea stood about 120 m lower. The sea drained out of the gulf, leaving low land with rivers and a large freshwater lake, and Phú Quốc was not yet an island.",
+        ),
+        view: { type: "fly", lon: 104.1, lat: 10.2, range: 190_000, pitch: -60, heading: 0 },
+        scene: { places: ["phu-quoc"] },
+        check: {
+          question: t("Điều gì biến Phú Quốc thành đảo?", "What turned Phú Quốc into an island?"),
+          options: [
+            t("Băng tan, biển dâng ngập vùng đất thấp quanh nó", "Ice melted and the sea flooded the low land around it"),
+            t("San hô mọc cao dần từ đáy vịnh", "Coral grew up from the gulf floor"),
+            t("Hòn đảo trôi ra xa đất liền", "The island drifted away from the mainland"),
+          ],
+          answer: 0,
+          explain: t(
+            "Đáy vịnh chỗ sâu nhất chỉ 85 m, còn biển từng thấp hơn nay khoảng 120 m. Nước dâng trở lại, chỉ những vùng cao còn nhô khỏi mặt nước.",
+            "The gulf is 85 m deep at most, while the sea once stood about 120 m lower. As the water returned, only the high ground stayed above it.",
+          ),
+        },
+        sources: [wiki("Gulf of Thailand", "Gulf_of_Thailand"), wiki("Phú Quốc", "Ph%C3%BA_Qu%E1%BB%91c", "vi")],
+      },
+      {
+        title: t("Côn Đảo, sống núi granit", "Côn Đảo, a granite spine"),
+        body: t(
+          "Đảo lớn Côn Sơn có những dãy núi đá granit chạy từ tây nam lên đông bắc, che gió cho các vịnh ở hai bên. Vùng biển quanh quần đảo là nơi có nhiều rùa biển nhất Việt Nam.",
+          "Granite ridges run from southwest to northeast across Côn Sơn, the main island, sheltering the bays on either side. The surrounding waters hold more sea turtles than anywhere else in Viet Nam.",
+        ),
+        view: { type: "fly", lon: 106.61, lat: 8.69, range: 42_000, pitch: -45, heading: 330 },
+        scene: { places: ["con-dao"] },
+        sources: [wiki("Côn Đảo", "C%C3%B4n_%C4%90%E1%BA%A3o", "vi")],
+      },
+      {
+        title: t("Lý Sơn, đảo núi lửa", "Lý Sơn, a volcanic island"),
+        body: t(
+          "Lý Sơn nằm ngoài khơi Quảng Ngãi, rộng chừng 10 km² và do núi lửa dựng nên. Các miệng núi lửa đã tắt vẫn còn thấy rõ trên đảo; lớn nhất là miệng Thới Lới.",
+          "Lý Sơn lies off Quảng Ngãi, covers about 10 km² and was built by volcanoes. Extinct craters still stand out on the island; the largest is Thới Lới.",
+        ),
+        view: { type: "fly", lon: 109.12, lat: 15.383, range: 17_000, pitch: -48, heading: 0 },
+        scene: { places: ["ly-son"] },
+        sources: [
+          wiki("Lý Sơn", "L%C3%BD_S%C6%A1n", "vi"),
+          wiki("Lý Sơn (English)", "L%C3%BD_S%C6%A1n_district"),
+        ],
+      },
+      {
+        title: t("Hoàng Sa, vòng san hô giữa biển sâu", "Hoàng Sa, coral rings in deep water"),
+        body: t(
+          "Quần đảo Hoàng Sa của Việt Nam có hơn 30 đảo san hô, cồn cát, rạn và bãi ngầm, trong đó nhiều rạn khép thành vòng. Màu ngọc lam là nước nông trên cát và san hô; phần sẫm bên trong vòng là vụng nước sâu hơn.",
+          "Viet Nam's Hoàng Sa archipelago has more than 30 coral islands, sandbanks, reefs and shoals, and many of the reefs form rings. Turquoise marks shallow water over sand and coral; the darker centre of a ring is a deeper lagoon.",
+        ),
+        more: t(
+          "Charles Darwin giải thích rạn vòng như sau: san hô mọc viền quanh một đảo núi lửa, đảo lún dần xuống biển còn san hô tiếp tục mọc lên, cuối cùng chỉ còn chiếc vòng. Vụng nước ở giữa không phải là miệng núi lửa. Có mô hình khác cho rằng nhiều vòng san hô mọc trên nền đá vôi từng bị nước mưa hoà tan, lõm ở giữa.",
+          "Charles Darwin explained ring reefs this way: coral fringes a volcanic island, the island slowly sinks while the coral keeps growing upward, and in the end only the ring remains. The lagoon in the middle is not the volcano's crater. Another model holds that many rings grew on limestone that rainwater had dissolved into a saucer shape.",
+        ),
+        view: { type: "fly", lon: 111.68, lat: 16.38, range: 105_000, pitch: -75, heading: 0 },
+        scene: { places: ["hoang-sa"] },
+        check: {
+          question: t("Phần sẫm màu ở giữa vòng san hô là gì?", "What is the dark centre of a coral ring?"),
+          options: [
+            t("Miệng núi lửa đang hoạt động", "The crater of an active volcano"),
+            t("Vụng nước sâu hơn vành san hô", "A lagoon deeper than the coral rim"),
+            t("Rừng trên đảo", "Forest on the island"),
+          ],
+          answer: 1,
+          explain: t(
+            "Nước càng sâu, ánh sáng dội lại càng ít nên màu càng sẫm. Vành san hô nông nên sáng màu ngọc lam.",
+            "The deeper the water, the less light comes back, so it looks darker. The shallow coral rim shines turquoise.",
+          ),
+        },
+        sources: [
+          wiki("Quần đảo Hoàng Sa", "Qu%E1%BA%A7n_%C4%91%E1%BA%A3o_Ho%C3%A0ng_Sa", "vi"),
+          { name: "NOAA — How do coral reefs form?", url: "https://oceanservice.noaa.gov/education/tutorial_corals/coral04_reefs.html" },
+          wiki("Atoll", "Atoll"),
+          {
+            name: "NASA — How to Interpret a Satellite Image",
+            url: "https://science.nasa.gov/earth/earth-observatory/how-to-interpret-a-satellite-image/",
+          },
+        ],
+      },
+      {
+        title: t("Trường Sa, đất ít biển nhiều", "Trường Sa, little land and much sea"),
+        body: t(
+          "Quần đảo Trường Sa của Việt Nam trải từ khoảng 6° tới 12° vĩ bắc. Phần lớn là rạn san hô ngập khi thuỷ triều lên, đất nổi tự nhiên rất ít. Đa số đảo ở đây là phần nhô cao của các rạn vòng.",
+          "Viet Nam's Trường Sa archipelago stretches from about 6° to 12° north. Most of it is reef that is covered at high tide, with very little natural dry land. Most of its islands are the high parts of ring-shaped reefs.",
+        ),
+        view: { type: "fly", lon: 113.8, lat: 9.8, range: 520_000 },
+        scene: { places: ["truong-sa"] },
+        sources: [
+          wiki("Quần đảo Trường Sa", "Qu%E1%BA%A7n_%C4%91%E1%BA%A3o_Tr%C6%B0%E1%BB%9Dng_Sa", "vi"),
+        ],
+      },
+    ],
+  },
+  {
     id: "deserts",
     name: t("Vì sao có hoang mạc", "Why deserts exist"),
     tagline: t(
@@ -695,6 +808,24 @@ export const JOURNEYS: Journey[] = [
 
 export const getJourney = (id: string | null): Journey | null =>
   JOURNEYS.find((j) => j.id === id) ?? null;
+
+/** Ảnh nhỏ trên thẻ, chụp từ chính quả cầu: `scripts/earth/shoot-journeys.mjs`. */
+export const journeyThumb = (id: JourneyId) => `/data/earth-explorer/journeys/${id}.webp`;
+
+/**
+ * Hành trình có ghé một địa điểm, kèm chặng nói kỹ nhất về nó (chặng nêu ít địa
+ * điểm nhất); chặng mở đầu gọi tên cả chục nơi thì không tính là ghé.
+ */
+export function journeysAt(placeId: string): { journey: Journey; step: number }[] {
+  return JOURNEYS.flatMap((journey) => {
+    let best = { step: -1, others: 4 };
+    journey.steps.forEach(({ scene }, step) => {
+      const places = scene.places ?? [];
+      if (places.includes(placeId) && places.length < best.others) best = { step, others: places.length };
+    });
+    return best.step < 0 ? [] : [{ journey, step: best.step }];
+  });
+}
 
 export const stepScene = (step: JourneyStep): Scene => ({
   ...BASE_SCENE,

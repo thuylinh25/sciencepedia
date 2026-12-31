@@ -5,15 +5,19 @@ import { useTranslations } from "next-intl";
 import { Search, X } from "lucide-react";
 
 import type { CountryShape } from "@/lib/earth-explorer/datasets";
+import { JOURNEYS, type JourneyId } from "@/lib/earth-explorer/journeys";
 import { CATEGORY_NAMES, foldText, PLACES, type Place } from "@/lib/earth-explorer/places";
 import { cn } from "@/lib/utils";
 import { useEarthFormat } from "./format";
 
-export type SearchHit = { kind: "place"; place: Place } | { kind: "country"; country: CountryShape };
+export type SearchHit =
+  | { kind: "place"; place: Place }
+  | { kind: "country"; country: CountryShape }
+  | { kind: "journey"; id: JourneyId };
 
 const LIMIT = 8;
 
-/** Tìm địa điểm biên tập và quốc gia; không dấu cũng ra. */
+/** Tìm địa điểm biên tập, hành trình và quốc gia; không dấu cũng ra. */
 export function SearchBox({
   countries,
   onWake,
@@ -52,6 +56,18 @@ export function SearchBox({
           key: place.id,
           name: place.name[locale],
           kind: CATEGORY_NAMES[place.category][locale],
+          rank,
+        });
+      }
+    }
+    for (const journey of JOURNEYS) {
+      const rank = score([journey.name.vi, journey.name.en]);
+      if (rank >= 0) {
+        found.push({
+          hit: { kind: "journey", id: journey.id },
+          key: `journey-${journey.id}`,
+          name: journey.name[locale],
+          kind: t("journey"),
           rank,
         });
       }
