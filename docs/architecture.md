@@ -1709,10 +1709,10 @@ component**. Gốc URL đọc từ `NEXT_PUBLIC_ASSET_BASE_URL`; `next.config.ts
 biến ấy để mở `images.remotePatterns` — một nguồn sự thật, nên không có cảnh đổi
 host rồi ngồi đoán vì sao `next/image` trả 400.
 
-**Cảnh báo phải biết trước:** giá trị mặc định là `pub-….r2.dev`, tức *Public
-Development URL* của R2. Cloudflare bóp băng thông đường này và nói rõ nó không
-dành cho lưu lượng thật. Trước khi trang có tải thật, gắn tên miền riêng vào
-bucket và khai vào `NEXT_PUBLIC_ASSET_BASE_URL`.
+**Host là tên miền riêng `assets.sciencepedia.vn` (từ 2026-12-31).** `pub-….r2.dev` bị
+Cloudflare giới hạn tốc độ và không có bộ đệm biên. URL cũ còn nằm trong CSDL nên
+`assetKey()` nhận cả hai host rồi phát lại qua host mới, và Public Development URL phải
+để bật: ảnh trong thân bài cũ vẫn trỏ thẳng vào đó.
 
 Đánh đổi đã chốt: bộ ảnh này **không còn trong git**. Thay một tấm là tải trực tiếp
 lên bucket — R2 là bản duy nhất, không có bản trong repo để đối chiếu. Đổi lại,

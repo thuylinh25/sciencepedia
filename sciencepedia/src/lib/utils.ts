@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-import { ASSET_BASE_URL } from "@/lib/asset";
+import { ASSET_BASE_URL, LEGACY_ASSET_BASE_URL } from "@/lib/asset";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -177,10 +177,10 @@ export function extractHeadings(markdown: string) {
  * cùng một giá trị. Bỏ sót chỗ này thì biểu mẫu quản trị từ chối đúng những
  * ảnh mà trang đang hiển thị bình thường.
  */
-const ASSET_HOST = new URL(ASSET_BASE_URL).hostname;
+const ASSET_HOSTS = [ASSET_BASE_URL, LEGACY_ASSET_BASE_URL].map((url) => new URL(url).hostname);
 
 const ALLOWED_IMAGE_HOSTS = [
-  new RegExp(`^${ASSET_HOST.replace(/\./g, "\.")}$`),
+  ...ASSET_HOSTS.map((host) => new RegExp(`^${host.replace(/\./g, "\.")}$`)),
   /\.supabase\.co$/,
   /\.supabase\.in$/,
   /^images\.unsplash\.com$/,

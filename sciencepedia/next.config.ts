@@ -13,7 +13,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  */
 const ASSET_HOST = new URL(
   process.env.NEXT_PUBLIC_ASSET_BASE_URL ??
-    "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev",
+    "https://assets.sciencepedia.vn",
 ).hostname;
 
 const nextConfig: NextConfig = {
@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
       // một nguồn sự thật, nên đổi sang tên miền riêng không thể quên mở cổng
       // ở đây rồi ngồi đoán vì sao `next/image` trả 400.
       { protocol: "https", hostname: ASSET_HOST },
+      // Địa chỉ cũ của cùng bucket: bài đăng trước 2026-12-31 còn lưu nó.
+      { protocol: "https", hostname: "pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev" },
       // Supabase Storage — bucket CŨ: ảnh mới đã sang R2, nhưng URL cũ còn
       // trỏ vào đây (xem trang privacy) nên cổng này giữ tới khi chắc chắn
       // không còn URL nào dùng. Chỉ mở đúng đường dẫn public object.

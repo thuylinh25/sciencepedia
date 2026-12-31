@@ -324,7 +324,7 @@ async function main() {
   const hash = createHash("sha256").update(blob).digest("hex").slice(0, 10);
   const prefix = `human-atlas/supplements/z-anatomy-${hash}`;
   const PUBLIC = (process.env.NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL ??
-    `${process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev"}/human-atlas`).replace(/\/+$/, "");
+    `${process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "https://assets.sciencepedia.vn"}/human-atlas`).replace(/\/+$/, "");
   console.log("nhập:", stats, `| ${parts.length} mảnh, ${concepts.size} khái niệm`);
   console.log(`bỏ vì trùng hình học BodyParts3D: ${skipped.dup.length}`, skipped.dup.slice(0, 25).join("; "));
   const verts: Record<string, number> = {};

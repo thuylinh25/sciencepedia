@@ -111,7 +111,7 @@ async function main() {
   const prefix = `human-atlas/${version}`;
   const publicBase = (
     process.env.NEXT_PUBLIC_ASSET_BASE_URL ??
-    "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev"
+    "https://assets.sciencepedia.vn"
   ).replace(/\/+$/, "");
 
   console.log(

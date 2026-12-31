@@ -34,7 +34,7 @@ async function main() {
   const gz = gzipSync(blob, { level: 9 });
   const hash = createHash("sha256").update(blob).digest("hex").slice(0, 10);
   const PUBLIC = (process.env.NEXT_PUBLIC_HUMAN_ATLAS_BASE_URL ??
-    `${process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "https://pub-2f39abf8661142edaf3c3c48f755ffa8.r2.dev"}/human-atlas`).replace(/\/+$/, "");
+    `${process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "https://assets.sciencepedia.vn"}/human-atlas`).replace(/\/+$/, "");
   const box = geo.boundingBox!;
   const manifest = {
     source: "smooth-skin",
