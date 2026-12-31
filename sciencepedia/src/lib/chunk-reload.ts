@@ -29,6 +29,9 @@ const RELOAD_GAP_MS = 60_000;
 /** Tham số làm khoá đệm edge khác đi; gỡ khỏi thanh địa chỉ ngay khi trang chạy. */
 const FRESH_PARAM = "lam-moi";
 
+/** Cờ trên `window`: React đã chạy, từ đây error boundary lo phần còn lại. */
+const BOOTED = "__spBooted";
+
 /** Tải lại thường vẫn nhận đúng HTML cũ từ đệm edge; thêm tham số thì nhận bản mới. */
 export function freshUrl(href: string, now: number): string {
   const url = new URL(href);
@@ -47,8 +50,9 @@ export function reloadFresh(): void {
   window.location.replace(freshUrl(window.location.href, Date.now()));
 }
 
-/** Gọi một lần khi trang chạy được: trả địa chỉ về dạng sạch. */
-export function clearFreshParam(): void {
+/** Gọi một lần khi trang chạy được: tắt lưới khởi động, trả địa chỉ về dạng sạch. */
+export function markBooted(): void {
+  (window as unknown as Record<string, unknown>)[BOOTED] = true;
   const { href } = window.location;
   const clean = withoutFreshParam(href);
   if (clean !== href) window.history.replaceState(window.history.state, "", clean);
@@ -95,3 +99,32 @@ export function reloadOnceForChunkError(error: Error): boolean {
   reloadFresh();
   return true;
 }
+
+/**
+ * Lưới cho lúc React CHƯA chạy, nhúng thẳng vào `<head>`. Các hàm ở trên nằm
+ * trong chính những tệp JS có thể đã mất: HTML cũ gọi tệp khởi động đã bị deploy
+ * mới xoá thì không error boundary nào tồn tại để bắt, trang đứng im mãi
+ * ("Đang dựng quả địa cầu…", 2026-12-31).
+ *
+ * Tải lại chính tệp hỏng trước: mất mạng thì `fetch` ném lỗi và trang được để yên
+ * (HTML đã có nội dung, tải lại chỉ ra trang lỗi của trình duyệt); còn mạng thì
+ * `cache: "reload"` gỡ luôn bản 404 trình duyệt lỡ nhớ. Sau khi React chạy thì thôi:
+ * tệp tải trước ở nền mà hỏng thì không được giật trang khỏi tay người đọc.
+ */
+export const BOOT_GUARD_SCRIPT = `(function(){
+var done=false;
+addEventListener("error",function(e){
+var t=e.target,u=t&&(t.tagName==="SCRIPT"?t.src:t.tagName==="LINK"&&t.rel==="stylesheet"?t.href:"");
+if(done||!u||u.indexOf("/_next/static/")<0||window.${BOOTED})return;
+done=true;
+fetch(u,{cache:"reload"}).then(function(){
+if(window.${BOOTED})return;
+var n=Date.now(),l=sessionStorage.getItem("${RELOAD_FLAG}");
+if(l&&n-Number(l)<=${RELOAD_GAP_MS})return;
+sessionStorage.setItem("${RELOAD_FLAG}",String(n));
+var f=new URL(location.href);
+f.searchParams.set("${FRESH_PARAM}",n.toString(36));
+location.replace(f.toString());
+}).catch(function(){});
+},true);
+})();`;

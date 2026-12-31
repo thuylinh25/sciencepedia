@@ -30,16 +30,25 @@ export function isImmutableStaticPath(pathname) {
 }
 
 /**
- * Gắn header cache bất biến cho phản hồi asset tĩnh thành công.
- * Chỉ GET/HEAD + status 200: lỗi 404 của một chunk cũ (deploy mới đã
- * xoá file) tuyệt đối không được đệm bất biến, và phản hồi redirect/
- * partial cũng giữ nguyên header gốc.
+ * Gắn header cache bất biến cho phản hồi asset tĩnh thành công (GET/HEAD, 200);
+ * phản hồi redirect/partial giữ nguyên header gốc.
+ *
+ * Lỗi (404 của chunk không có ở phiên bản này) phải ép `no-store`, để nguyên là
+ * không đủ: luật `/_next/static/*` trong `public/_headers` áp cả cho 404, nên edge
+ * và trình duyệt nhớ "không có" suốt một năm (đo live 2026-12-31). Lúc deploy lan
+ * dần, HTML mới gặp Worker cũ là chunk mới bị khoá 404 luôn.
  */
 export function withImmutableStaticCache(request, response) {
   if (request.method !== "GET" && request.method !== "HEAD") return response;
-  if (response.status !== 200) return response;
   const { pathname } = new URL(request.url);
   if (!isImmutableStaticPath(pathname)) return response;
+  if (response.status >= 400) {
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", "no-store");
+    headers.set("cloudflare-cdn-cache-control", "no-store");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+  if (response.status !== 200) return response;
   if (
     response.headers.get("cache-control") === IMMUTABLE_STATIC_CACHE_CONTROL
   ) {

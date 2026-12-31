@@ -17,6 +17,7 @@ import { HashScroll } from "@/components/layout/hash-scroll";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Toaster } from "@/components/ui/sonner";
 import { SearchCommandMount } from "@/components/search/search-command-mount";
+import { BOOT_GUARD_SCRIPT } from "@/lib/chunk-reload";
 import { absoluteUrl } from "@/lib/utils";
 import { websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
@@ -129,6 +130,10 @@ export default async function LocaleLayout({
       // docs/decisions/) — không còn next-themes chèn lớp lúc chạy.
       className={`dark ${inter.variable} ${playfair.variable}`}
     >
+      <head>
+        {/* Phải nằm trong HTML, không trong bundle: nó cứu đúng lúc bundle đã mất. */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_GUARD_SCRIPT }} />
+      </head>
       <body className="min-h-dvh font-sans">
         {/* Hiệu ứng hiện dần dựng sẵn opacity:0 vào HTML rồi mới gỡ ra bằng JS.
             Không có JS thì nội dung sẽ vô hình vĩnh viễn — trả lại ngay. */}
