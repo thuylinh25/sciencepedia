@@ -30,6 +30,10 @@
    bậc trên một cách vô cớ. */
 @custom-variant short (@media (max-height: 820px));
 @custom-variant shorter (@media (max-height: 700px));
+/* Danh mục Reaction Lab: laptop màn thấp dùng chuột thì dòng thu gọn để cả
+   nhóm đang mở vừa cột. Từ 880px cỡ thường đã vừa; màn cảm ứng (iPad ngang)
+   không khớp `pointer: fine` nên giữ hộp chạm 44px. */
+@custom-variant lab-compact (@media (min-width: 1024px) and (max-height: 879px) and (pointer: fine));
 
 /* Ba bố cục của Bản đồ cơ thể người (`/human-atlas`), LOẠI TRỪ NHAU.
 
