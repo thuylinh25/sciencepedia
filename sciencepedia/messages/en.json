@@ -173,9 +173,9 @@
     "seriesTitle": "Read in order",
     "seriesSubtitle": "Four featured series, each read in order from foundations to depth.",
     "seeAllSeries": "See all series",
-    "shortsTitle": "Short videos on YouTube",
-    "shortsSubtitle": "Short science reels from the Sciencepedia channel — tap to watch on YouTube.",
-    "shortsSeeAll": "See all Shorts on the channel"
+    "videosTitle": "Videos on YouTube",
+    "videosSubtitle": "Full-length videos from the Sciencepedia channel — tap to watch on YouTube.",
+    "videosSeeAll": "See all videos on the channel"
   },
   "glossary": {
     "title": "Glossary",
@@ -753,7 +753,6 @@
     "tourNext": "Next stop",
     "tourPrev": "Previous stop",
     "tourExit": "Exit tour",
-    "tourSimulated": "Simulated data — distances are measured, directions in the model are placed only for readability.",
     "scientificLegendVoid": "Cosmic voids — violet grids outline regions with almost no galaxies",
     "scientificMode": "Scientific mode",
     "legendFilament": "Matter filament",
@@ -2032,7 +2031,6 @@
     "noResults": "No model matches “{query}”.",
     "clearSearch": "Clear search",
     "libraryTitle": "3D model library",
-    "libraryIntro": "{count} models grouped by topic — use the search box and filter chips below to jump straight to the model you need. Search and filters apply within this library only.",
     "synapse": {
       "title": "Two neurons communicating across a synapse",
       "lead": "An electrical impulse races down the axon, becomes a chemical signal to cross the synaptic cleft, then turns back into an electrical impulse in the next neuron — and so on, across the body.",

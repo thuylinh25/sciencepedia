@@ -50,7 +50,7 @@ test("thứ tự mục và thẻ trang chủ khớp menu Công cụ (Linh chốt
     "solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom",
     "earthLive", "earthExplorer",
     "humanAtlas", "microWorld",
-    "periodicTable", "reactionLab", "electronConfig",
+    "periodicTable", "reactionLab",
   ]);
   // Bento kín hàng xl 12 cột trong từng mục.
   const spanOf = new Map(CARDS.map((card) => [card.id, card.span]));

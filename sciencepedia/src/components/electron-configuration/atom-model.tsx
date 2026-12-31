@@ -31,14 +31,15 @@ import { ConfigTokens, SemanticText } from "./config-text";
  * người dùng bật giảm chuyển động (cả JS lẫn media query trong
  * globals.css).
  *
- * Khi lấp (phát lại / bước tới), electron mới BAY TỪ NGOÀI VÀO lần
+ * Khi lấp (phát lại / bước tới), electron mới RƠI TỪ TRÊN XUỐNG lần
  * lượt từng electron một (Linh, 2026-12-14), và TUẦN TỰ TUYỆT ĐỐI
  * (Linh, 2026-12-15): chuyến bay tới sớm phải xếp hàng — electron
  * trước bay xong, lắng xong (xung hạ cánh tắt) mới tới electron
  * sau, không hai chuyến chồng nhau kể cả khi bấm bước tay liên tục.
- * Một chấm overlay xoắn
- * từ ngoài vòng lớp ngoài cùng vào đúng vị trí của nó rồi nhập vào
- * vòng quay; bước lui thì electron bay ngược ra ngoài. Đích đến được
+ * Mọi chuyến cùng một hướng: chấm overlay rơi thẳng đứng từ mép trên
+ * xuống đúng vị trí của nó rồi nhập vào vòng quay, bước lui thì bay
+ * thẳng lên (chủ sản phẩm, 2026-12-31: xoắn vào từ nhiều phía gây rối
+ * mắt). Đích đến được
  * tính lại mỗi khung hình (pha quay đọc từ Web Animations API, số
  * electron trong lớp đọc từ ref mới nhất) nên chấm hạ cánh đúng chỗ
  * kể cả khi lớp đang giãn lại vì electron tiếp theo vừa vào. Kéo
@@ -49,10 +50,8 @@ import { ConfigTokens, SemanticText } from "./config-text";
 
 const SIZE = 480;
 const CENTER = SIZE / 2;
-/** Bán kính điểm xuất phát/kết thúc chuyến bay — ngoài khung SVG. */
-const ENTRY_RADIUS = CENTER + 115;
-/** Góc quét của đường xoắn khi bay vào/ra (radian). */
-const FLIGHT_SWEEP = 0.95;
+/** Cao độ nơi chuyến bay bắt đầu/kết thúc — ngay trên mép khung SVG. */
+const ENTRY_Y = -40;
 
 interface Airborne {
   seq: number;
@@ -62,9 +61,9 @@ interface Airborne {
   /** Số electron trong lớp lúc bắt đầu bay (đích cho chuyến ra). */
   countAtStart: number;
   dotR: number;
-  startAngle: number;
-  startRadius: number;
-  endRadius: number;
+  radius: number;
+  /** Góc của electron lúc chuyến bay được tạo — chỗ xuất phát của chuyến ra. */
+  angleAtStart: number;
   startedAt: number;
   durationMs: number;
   /** Khoảng lắng sau hạ cánh — xung tắt trong khoảng này, chuyến kế chờ hết. */
@@ -188,7 +187,6 @@ export function AtomModel({
           continue;
         }
         const t = Math.min(1, (now - f.startedAt) / f.durationMs);
-        const sign = f.shell % 2 === 1 ? -1 : 1;
         let x: number, y: number, opacity: number, scale: number;
         if (f.direction === "in") {
           // Đích di động: góc vị trí theo số electron MỚI NHẤT trong
@@ -200,18 +198,16 @@ export function AtomModel({
           const targetAngle =
             shellSlotAngle(f.shell, f.slot, countNow) + shellPhase(f.shell);
           const eased = 1 - Math.pow(1 - t, 3);
-          const angle = f.startAngle + (targetAngle - f.startAngle) * eased;
-          const radius = f.startRadius + (f.endRadius - f.startRadius) * eased;
-          x = CENTER + radius * Math.cos(angle);
-          y = CENTER + radius * Math.sin(angle);
+          const targetY = CENTER + f.radius * Math.sin(targetAngle);
+          x = CENTER + f.radius * Math.cos(targetAngle);
+          y = ENTRY_Y + (targetY - ENTRY_Y) * eased;
           opacity = Math.min(1, t / 0.15);
           scale = 1.55 - 0.55 * eased;
         } else {
           const eased = t * t;
-          const angle = f.startAngle + sign * FLIGHT_SWEEP * eased;
-          const radius = f.startRadius + (f.endRadius - f.startRadius) * eased;
-          x = CENTER + radius * Math.cos(angle);
-          y = CENTER + radius * Math.sin(angle);
+          const fromY = CENTER + f.radius * Math.sin(f.angleAtStart);
+          x = CENTER + f.radius * Math.cos(f.angleAtStart);
+          y = fromY + (ENTRY_Y - fromY) * eased;
           opacity = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
           scale = 1 + 0.4 * eased;
         }
@@ -279,10 +275,6 @@ export function AtomModel({
     handledFlightSeq.current = flight.seq;
     if (reducedMotion || !active || document.hidden) return;
     const { shell, slot, countInShell } = shellSlotForIndex(element, flight.index);
-    const radius = ringRadius(shell, shellCount);
-    const sign = shell % 2 === 1 ? -1 : 1;
-    const slotAngleNow =
-      shellSlotAngle(shell, slot, countInShell) + shellPhase(shell);
     const dotR = countInShell > 24 ? 3.4 : countInShell > 12 ? 4.2 : 5.2;
     // Xếp hàng tuần tự: chuyến này chỉ bắt đầu khi chuyến trước đã
     // bay xong VÀ lắng xong, dù cha gửi tới sớm (bấm bước tay nhanh).
@@ -295,12 +287,8 @@ export function AtomModel({
       slot,
       countAtStart: countInShell,
       dotR,
-      startAngle:
-        flight.direction === "in"
-          ? slotAngleNow - sign * FLIGHT_SWEEP
-          : slotAngleNow,
-      startRadius: flight.direction === "in" ? ENTRY_RADIUS : radius,
-      endRadius: flight.direction === "in" ? radius : ENTRY_RADIUS,
+      radius: ringRadius(shell, shellCount),
+      angleAtStart: shellSlotAngle(shell, slot, countInShell) + shellPhase(shell),
       startedAt,
       durationMs: flightDurationMs,
       settleMs: flightSettleMs,

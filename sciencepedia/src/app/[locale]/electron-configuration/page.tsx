@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
 import { buildMetadata, toolJsonLd } from "@/lib/seo";
-import { toolImage } from "@/lib/tools-index";
 import { absoluteUrl } from "@/lib/utils";
 import { JsonLd } from "@/components/json-ld";
 import { ElectronConfiguration } from "@/components/electron-configuration/electron-configuration";
@@ -28,7 +27,7 @@ export async function generateMetadata({
     title: t("title"),
     description: t("metaDescription"),
     path: "/electron-configuration",
-    image: toolImage("/electron-configuration"),
+    image: absoluteUrl("/explore/electron-configuration-v4.jpg"),
     locale: locale as Locale,
   });
 }
@@ -88,7 +87,7 @@ export default async function ElectronConfigurationPage({
 
       {/* Đọc thêm (P2-4): cùng điều kiện khớp với chiều bài → công cụ;
           không bài khớp thì khối tự ẩn. */}
-      <FurtherReading spec={TOOL_ARTICLE_MATCH["/electron-configuration"]} locale={locale} />
+      <FurtherReading spec={TOOL_ARTICLE_MATCH["/periodic-table"]} locale={locale} />
     </div>
   );
 }

@@ -1334,3 +1334,10 @@ if (process.env.NODE_ENV !== "production") {
     );
   }
 }
+
+/**
+ * Thư mục ảnh nền thẻ hub trên R2, mỗi mô hình một tệp `<id>.webp`. Ảnh chụp từ
+ * chính lớp 3D của thẻ (`scripts/bake-micro-cards.mjs`) để hai lớp trùng khít;
+ * `image` ở từng mô hình là ảnh giới thiệu, khung nhìn khác, không dùng ở đây.
+ */
+export const MICRO_CARD_POSTERS = "explore/micro-cards-v1";

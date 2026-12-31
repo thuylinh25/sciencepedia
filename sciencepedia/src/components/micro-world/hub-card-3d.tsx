@@ -82,6 +82,7 @@ export function HubCard3D({
     <div
       ref={wrapRef}
       aria-hidden
+      data-hub-layer={ready ? "ready" : "loading"}
       className={cn(
         // Nền đặc trùng màu nền vùng ảnh: khi lớp 3D hiện lên nó CHE HẲN
         // ảnh tĩnh bên dưới — trước đây nền trong suốt làm hai bản (tĩnh

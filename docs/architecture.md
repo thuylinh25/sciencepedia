@@ -2000,7 +2000,7 @@ Quả địa cầu CesiumJS, bổ sung chứ không thay `/earth-climate` (chu�
 - **Côn Đảo, Lý Sơn cũng dùng Sentinel-2** (`ISLANDS` trong `build_reefs.py`): Landsat đứt cảnh ngang Côn Đảo và dính mây quanh Lý Sơn, mà cả hai là chặng hành trình nhìn sát. Hai chỗ này bị bỏ khỏi đất liền trong mặt nạ biển để Landsat không hiện lại bên dưới. Nước ven bờ của Landsat chỉ giữ tới 7 km, và phần nước tối trong đó được kéo về màu biển của Blue Marble (`blendCoast`), kẻo thành viền đen dọc bờ. Không khoét trong suốt theo màu: bên dưới là bờ 500 m nhoè, lộ ra còn xấu hơn. Chỉ làm trong khung Biển Đông vì màu nền đo ở thềm lục địa Việt Nam. Chạy trong worker (`coast.worker.ts`): 10–35 ms một ô, để ở luồng chính là giật khi kéo bản đồ.
 - **Tìm hành trình bằng ba lối, chưa có bộ lọc chủ đề:** thẻ gọn có ảnh, ô tìm kiếm, và mục "Có trong hành trình" ở khung địa điểm (mở đúng chặng). Bộ lọc chỉ đáng thêm khi có từ khoảng 10 hành trình. Thêm hành trình thì chạy `scripts/earth/shoot-journeys.mjs` để chụp ảnh thẻ; test bắt thiếu ảnh.
 - **Ranh giới quốc gia là Natural Earth bản quan điểm Việt Nam** (`ne_10m_admin_0_countries_vnm`), giữ mọi đảo nhỏ của Việt Nam khi rút gọn; có test khoá Hoàng Sa, Trường Sa.
-- **Ngày mới nhất của mỗi lớp hỏi GIBS (DescribeDomains), không đoán "hôm qua".** Hỏi không được thì báo và cho thử lại, không điền ngày bừa.
+- **Ngày mới nhất của mỗi lớp hỏi GIBS (DescribeDomains), không đoán "hôm qua".** Hỏi không được thì báo và cho thử lại, không điền ngày bừa. Riêng ảnh vệ tinh hằng ngày chỉ hỏi tới 30 giờ trước (`settleHours`): GIBS kê ngày hôm nay ngay khi có dải đầu tiên, và ngày đó gần như đen cho tới khoảng 5 giờ UTC hôm sau.
 - **MSAA tắt, dùng FXAA.** MSAA của Cesium để lại hàng chấm đen dọc vành khí quyển. Nền sao JPEG kèm Cesium nhoè nên thay bằng sao thật của Yale Bright Star Catalogue.
 - **Thang màu đáy biển kết thúc hơi TRÊN 0 m.** Đặt đúng 0 thì thềm nông dưới ~20 m bị bỏ tô, vịnh Carpentaria hiện như còn nước.
 - **Phải tự huỷ `widget.screenSpaceEventHandler` trước `widget.destroy()`.** Cesium 1.148 quên việc này; đo được mỗi lần rời trang rò một widget (~6 MB). Sửa engine thì đo lại bằng cách vào–ra trang nhiều lần rồi đếm `CesiumWidget` còn sống.
@@ -2012,3 +2012,11 @@ Quả địa cầu CesiumJS, bổ sung chứ không thay `/earth-climate` (chu�
 - **"Bay tới" khi đã ở đúng góc thì xoay sang góc khác** (`revisit`): bay lại đúng chỗ đang đứng là nút không phản ứng.
   Nút chỉ có ở quốc gia, động đất, núi lửa; địa điểm thì bấm tên, tìm kiếm hay mở liên kết đều đã tự bay tới nên không có nút.
 - **Chặng hành trình ven biển phải tránh mép ảnh ghép Landsat.** Ngoài khơi bản ghép thủng thành mảng xanh và viền trắng (gặp ở Atacama, Namib, đồng bằng sông Cửu Long): đứng xa để về Blue Marble, hoặc dịch khung vào đất liền. Test không bắt được, phải mở từng `?journey=…&step=…` mà nhìn.
+
+## Ảnh nền thẻ Thế giới vi mô là khung hình đầu của lớp 3D
+
+Thẻ hub hiện ảnh tĩnh trước, lớp 3D mờ dần phủ lên sau. Ảnh tĩnh từng là ảnh giới thiệu, chụp ở khung nhìn khác: đo ngày 2026-12-31, 40/45 thẻ lệch cỡ quá 5%, có thẻ to lên 1,7 lần, có thẻ nhỏ còn 0,6 — đọc thành mô hình tự co giãn khi cuộn tới. Chỉnh hệ số camera chỉ dời lỗi sang thẻ khác, nên ảnh nền giờ chụp từ chính lớp 3D (`scripts/bake-micro-cards.mjs`, `--measure` để đo). Đổi mô hình, `cardAngle`, đèn hay cách khớp khung thì chụp lại và tăng số thư mục ở `MICRO_CARD_POSTERS`.
+
+## Video trên trang chủ đọc danh sách `UULF…`
+
+Feed theo kênh của YouTube trộn Shorts với video dài mà không ghi loại. Mỗi kênh có sẵn danh sách phát chỉ gồm video dài, mã là mã kênh đổi `UC` thành `UULF`. Feed này hay trả 503 từng đợt nên có danh sách dự phòng trong code.

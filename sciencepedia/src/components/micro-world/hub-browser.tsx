@@ -5,9 +5,11 @@ import { useTranslations } from "next-intl";
 import { Clock3, Search, Star, X } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
+import { assetUrl } from "@/lib/asset";
 import { cn } from "@/lib/utils";
 import { foldText } from "@/lib/periodic-table/elements";
 import {
+  MICRO_CARD_POSTERS,
   MICRO_GROUPS,
   MICRO_MODELS,
   microModelsInGroup,
@@ -54,9 +56,17 @@ function ModelCard({
 
   const inner = (
     <>
-      <div className="relative aspect-[8/5] overflow-hidden bg-stage-deep">
+      <div data-hub-card={model.id} className="relative aspect-[8/5] overflow-hidden bg-stage-deep">
         {model.image ? (
-          <CardImage src={model.image} name={name} color={model.color} />
+          <CardImage
+            src={
+              live
+                ? assetUrl(`${MICRO_CARD_POSTERS}/${model.id}.webp`)
+                : model.image
+            }
+            name={name}
+            color={model.color}
+          />
         ) : (
           <div
             className="grid h-full place-items-center"
@@ -149,9 +159,9 @@ function GroupHeader({
       <div className="flex items-stretch gap-3.5">
         <span className="w-1 flex-none rounded-full bg-primary" aria-hidden />
         <div>
-          <h3 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
+          <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
             {name}
-          </h3>
+          </h2>
           <p className="mt-1 text-sm leading-normal text-muted-foreground">
             {description}
           </p>
@@ -201,19 +211,16 @@ export function HubBrowser({ locale }: { locale: string }) {
   };
 
   return (
-    <section id="library" className="mt-14 scroll-mt-24 lg:scroll-mt-28">
-      <h2 className="font-display text-[1.625rem] leading-[1.15] font-bold tracking-tight sm:text-3xl">
-        {t("libraryTitle")}
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        {t("libraryIntro", { count: MICRO_MODELS.length })}
-      </p>
-
+    <section
+      id="library"
+      aria-label={t("libraryTitle")}
+      className="scroll-mt-24 lg:scroll-mt-28"
+    >
       {/* Tìm + lọc nhóm: desktop dính dưới header khi cuộn thư viện
           (IA-13); mobile KHÔNG sticky (Linh 20:52 22/12/2026: filter
           cố định chiếm nửa màn hình, không scroll qua được) — chip
           nhóm một hàng cuộn ngang, nội dung cuộn bình thường. */}
-      <div className="relative z-30 -mx-1 mt-5 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:sticky lg:top-20">
+      <div className="relative z-30 -mx-1 mb-8 bg-background/85 px-1 py-3 backdrop-blur-glass-md lg:sticky lg:top-20">
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"

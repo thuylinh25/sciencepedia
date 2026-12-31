@@ -15,7 +15,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { FEATURED_SERIES_SLUGS, SERIES } from "@/lib/series";
 import { pick } from "@/lib/i18n-content";
 import { SeriesStrip } from "@/components/home/series-strip";
-import { YoutubeShorts } from "@/components/home/youtube-shorts";
+import { YoutubeVideos } from "@/components/home/youtube-videos";
 import { AmbientAnimationPause } from "@/components/home/ambient-animation-pause";
 import { Section } from "@/components/page-shell";
 
@@ -123,10 +123,9 @@ export default async function HomePage({
         />
       </Section>
 
-      {/* Reel/Shorts YouTube của kênh (Linh, 22/12/2026): vào website
-          phải thấy các reel này. Thẻ bìa dọc mở YouTube, không nhúng
-          player — xem `youtube-shorts.tsx`. */}
-      <YoutubeShorts />
+      {/* Video dài của kênh YouTube. Thẻ bìa mở YouTube, không nhúng
+          player — xem `youtube-videos.tsx`. */}
+      <YoutubeVideos />
 
       {/* Mục Bài viết nổi bật bỏ hiển thị trang chủ theo Linh 22/12/2026; chức năng bài viết giữ nguyên. */}
 
