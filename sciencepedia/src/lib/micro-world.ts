@@ -1340,4 +1340,4 @@ if (process.env.NODE_ENV !== "production") {
  * chính lớp 3D của thẻ (`scripts/bake-micro-cards.mjs`) để hai lớp trùng khít;
  * `image` ở từng mô hình là ảnh giới thiệu, khung nhìn khác, không dùng ở đây.
  */
-export const MICRO_CARD_POSTERS = "explore/micro-cards-v1";
+export const MICRO_CARD_POSTERS = "explore/micro-cards-v2";

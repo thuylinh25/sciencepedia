@@ -8,7 +8,7 @@
  *
  * Chạy:  npm run dev   rồi
  *   node scripts/bake-micro-cards.mjs [--base http://localhost:3000] [--measure]
- *   npm run assets:upload -- --write explore/micro-cards-v1
+ *   npm run assets:upload -- --write explore/micro-cards-v2
  *
  * `--measure` không ghi tệp: so cỡ mô hình trên ảnh nền đang dùng với lớp 3D.
  */
@@ -66,6 +66,11 @@ async function openHub(saveData) {
   await page.goto(`${base}/vi/micro-world`, {
     waitUntil: "load",
     timeout: 60_000,
+  });
+  // Đứng đồng hồ để mô hình giữ góc ban đầu dù máy chụp chậm.
+  await page.evaluate(() => {
+    const frozen = performance.now();
+    performance.now = () => frozen;
   });
   await page.addStyleTag({ content: HIDE });
   return page;

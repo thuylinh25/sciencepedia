@@ -126,8 +126,11 @@ function CardModel({
   }, [model, controls]);
 
   useFrame((_, delta) => {
-    if (group.current && !interacting.current) {
-      group.current.rotation.y += delta * AUTO_ROTATE_RAD_PER_SEC;
+    // Chưa hiện thì chưa xoay: khung hình đầu người xem thấy phải đúng góc của
+    // ảnh nền. Kẹp delta vì khung sau lúc giải mã GLB có thể dài cả giây.
+    const revealed = readyFrames.current >= 2;
+    if (group.current && revealed && !interacting.current) {
+      group.current.rotation.y += Math.min(delta, 0.1) * AUTO_ROTATE_RAD_PER_SEC;
     }
     if (framed.current && readyFrames.current < 2) {
       readyFrames.current += 1;
