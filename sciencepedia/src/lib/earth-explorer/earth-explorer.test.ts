@@ -4,13 +4,14 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import { blendCoast, SEA_MASK_BOUNDS, SEA_MASK_URL, seaMaskWindow } from "./coast";
 import { CESIUM_VERSION, type CesiumApi } from "./cesium-loader";
 import { findCountry, parseQuakes, parseVolcanoes, type CountryShape } from "./datasets";
 import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, parseLatestDate } from "./gibs";
 import { JOURNEYS, journeysAt, journeyThumb } from "./journeys";
 import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
 import { foldText, PLACES } from "./places";
-import { REEF_BOUNDS, REEF_LEVELS, REEF_TILES, reefTileKey, SEA_MASK_BOUNDS, SEA_MASK_URL, seaMaskWindow } from "./reefs";
+import { REEF_BOUNDS, REEF_LEVELS, REEF_TILES, reefTileKey } from "./reefs";
 import {
   clampDate,
   COMPARES,
@@ -343,6 +344,37 @@ test("mặt nạ biển đặt đúng chỗ trong ô, bỏ qua ô ngoài Biển 
     from: [0, 0, 50, 50],
     to: [256, 256, 256, 256],
   });
+});
+
+test("ghép bờ biển: nước tối về màu nền, đất và bóng núi giữ nguyên", () => {
+  // Màu đo từ ô Landsat thật: nước sâu, rừng, cát, nước phù sa, mảng thiếu ảnh ngoài khơi, bóng núi.
+  const samples: [number, number, number, number][] = [
+    [3, 18, 40, 0],
+    [2, 25, 16, 0],
+    [190, 170, 140, 0],
+    [110, 125, 115, 0],
+    [2, 2, 2, 60],
+    [2, 2, 2, 0],
+  ];
+  const run = (tile: { west: number; south: number; east: number; north: number }) => {
+    const pixels = new Uint8ClampedArray(36 * 4);
+    const hidden = new Uint8ClampedArray(36 * 4);
+    samples.forEach(([r, g, b, cover], i) => {
+      pixels.set([r, g, b, 255], i * 4);
+      hidden[i * 4 + 3] = cover;
+    });
+    blendCoast(pixels, hidden, 6, tile);
+    return samples.map((_, i) => [...pixels.slice(i * 4, i * 4 + 4)]);
+  };
+  const [deep, forest, sand, silt, gap, shadow] = run({ west: 108, east: 109, south: 15, north: 16 });
+  assert.deepEqual(deep, [26, 71, 128, 255]);
+  assert.deepEqual(forest, [2, 25, 16, 255]);
+  assert.deepEqual(sand, [190, 170, 140, 255]);
+  assert.deepEqual(silt, [110, 125, 115, 255]);
+  assert.deepEqual(gap, [26, 71, 128, 195]);
+  assert.deepEqual(shadow, [2, 2, 2, 255]);
+  // Ngoài khung thì không đổi màu, để ô kề ngoài khung không lệch.
+  assert.deepEqual(run({ west: 97, east: 98, south: 15, north: 16 })[0], [3, 18, 40, 255]);
 });
 
 test("hành trình: thẻ nào cũng có ảnh, địa điểm dẫn tới đúng chặng nói về nó", () => {
