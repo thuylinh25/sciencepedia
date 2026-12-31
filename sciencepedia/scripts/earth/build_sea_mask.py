@@ -23,8 +23,8 @@ from scipy import ndimage as nd
 ROOT = Path(__file__).resolve().parents[2]
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 DATA = ROOT / "public/data/earth-explorer"
-# Tây, nam, đông, bắc; khớp SEA_MASK_BOUNDS trong src/lib/earth-explorer/reefs.ts.
-BOUNDS = (99.0, 3.0, 121.0, 20.0)
+# Tây, nam, đông, bắc; khớp SEA_MASK_BOUNDS trong src/lib/earth-explorer/coast.ts.
+BOUNDS = (99.0, 3.0, 121.0, 23.0)
 STEP = 0.0125
 # Hẹp thôi: ngoài dải nước ven bờ, Landsat sẫm hơn hẳn Blue Marble và hay dính mây, để rộng là
 # thành viền đen dọc bờ và mảng xám quanh Lý Sơn.

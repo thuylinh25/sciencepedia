@@ -19,14 +19,14 @@ import {
   gibsUrl,
   type GibsMatrix,
 } from "@/lib/earth-explorer/gibs";
+import { seaMaskWindow } from "@/lib/earth-explorer/coast";
+import { CoastBlender } from "@/lib/earth-explorer/coast-blender";
 import {
   REEF_BOUNDS,
   REEF_LEVELS,
   REEF_TILES,
   REEF_URL,
   reefTileKey,
-  SEA_MASK_URL,
-  seaMaskWindow,
 } from "@/lib/earth-explorer/reefs";
 import { createTerrainProvider, detailLevel, ElevationSource, PREFETCH_SPAN } from "@/lib/earth-explorer/terrain";
 import type { CountryShape, PlateLine } from "@/lib/earth-explorer/datasets";
@@ -105,6 +105,7 @@ const LANDSAT = {
 const viewKey = (t: FlyTarget) => [t.lon, t.lat, t.range, t.heading ?? 0, t.pitch ?? -90].join();
 
 export class EarthEngine {
+  private readonly coast = new CoastBlender(GIBS_TILE_PIXELS);
   readonly elevation = new ElevationSource((ok) => this.tile("terrain", ok));
   private failures = { image: 0, terrain: 0 };
   private tilesDown = false;
@@ -270,43 +271,15 @@ export class EarthEngine {
     return provider;
   }
 
-  /** Ô Landsat chạm Biển Đông thì mờ dần từ bờ ra khơi (xem SEA_MASK_BOUNDS). */
+  /** Ô Landsat chạm Biển Đông thì mờ dần từ bờ ra khơi, nước tối ven bờ kéo về màu nền (xem blendCoast). */
   private fadeOffshore(provider: UrlTemplateImageryProvider) {
-    let mask: Promise<HTMLImageElement | null> | null = null;
-    const loadMask = () =>
-      (mask ??= new Promise((resolve) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        // Thiếu mặt nạ thì chỉ xấu đi ngoài khơi; đừng làm mất cả lớp ảnh.
-        image.onerror = () => resolve(null);
-        image.src = SEA_MASK_URL;
-      }));
     const request = provider.requestImage.bind(provider);
     provider.requestImage = (x, y, level, ...rest) => {
       const pending = request(x, y, level, ...rest);
       const { size } = gibsGrid(level);
       const tile = { west: -180 + x * size, east: -180 + (x + 1) * size, north: 90 - y * size, south: 90 - (y + 1) * size };
       if (!pending || !seaMaskWindow(tile, { width: 1, height: 1 }, 1)) return pending;
-      return Promise.all([pending, loadMask()]).then(([loaded, sea]) => {
-        const place = sea && seaMaskWindow(tile, { width: sea.naturalWidth, height: sea.naturalHeight }, GIBS_TILE_PIXELS);
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = GIBS_TILE_PIXELS;
-        const brush = canvas.getContext("2d");
-        if (!place || !brush) return loaded;
-        const image = loaded as ImageBitmap | HTMLImageElement;
-        // Cesium giải mã ImageBitmap lật ngược sẵn cho WebGL; canvas thì nó tự lật lúc nạp.
-        const flipped = typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap;
-        if (flipped) brush.setTransform(1, 0, 0, -1, 0, GIBS_TILE_PIXELS);
-        brush.drawImage(image, 0, 0, GIBS_TILE_PIXELS, GIBS_TILE_PIXELS);
-        brush.setTransform(1, 0, 0, 1, 0, 0);
-        brush.globalCompositeOperation = "destination-out";
-        brush.imageSmoothingQuality = "high";
-        const [sx, sy, sw, sh] = place.from;
-        const [dx, dy, dw, dh] = place.to;
-        brush.drawImage(sea, sx, sy, sw, sh, dx, dy, dw, dh);
-        if (flipped) (image as ImageBitmap).close();
-        return canvas;
-      });
+      return pending.then((loaded) => this.coast.blend(loaded as ImageBitmap | HTMLImageElement, tile));
     };
     return provider;
   }
@@ -970,6 +943,7 @@ export class EarthEngine {
     window.clearTimeout(this.markerSettle);
     this.prefetching?.abort();
     this.elevation.close();
+    this.coast.close();
     this.markerRoot.remove();
     if (!this.widget.isDestroyed()) {
       const canvas = this.widget.canvas as HTMLCanvasElement;
