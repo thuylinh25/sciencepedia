@@ -222,7 +222,6 @@ function AtmosphereRim({ radius, color }: { radius: number; color: string }) {
 export function PlanetBody({
   planet,
   settings,
-  selected,
   tourTarget = false,
   onSelect,
   locale,
@@ -233,7 +232,6 @@ export function PlanetBody({
 }: {
   planet: Planet;
   settings: SceneSettings;
-  selected: boolean;
   /** Đích chuyến bay hiện tại: nhãn lớn hơn, đường chỉ chạm đỉnh thân. */
   tourTarget?: boolean;
   onSelect: (id: string) => void;
@@ -461,14 +459,6 @@ export function PlanetBody({
             />
           )}
         </group>
-
-        {/* Vòng sáng đánh dấu hành tinh đang chọn */}
-        {selected && (
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[radius * 1.5, radius * 1.62, 64]} />
-            <meshBasicMaterial color="#ffd166" side={THREE.DoubleSide} />
-          </mesh>
-        )}
 
         {/* Nhãn trong cảnh KHÔNG dùng backdrop-blur: mỗi nhãn là một
             lớp DOM di chuyển mỗi khung hình, và ~20 lớp blur trên

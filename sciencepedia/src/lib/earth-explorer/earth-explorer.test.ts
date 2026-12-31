@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { blendCoast, SEA_MASK_BOUNDS, SEA_MASK_URL, seaMaskWindow } from "./coast";
 import { CESIUM_VERSION, type CesiumApi } from "./cesium-loader";
 import { findCountry, parseQuakes, parseVolcanoes, type CountryShape } from "./datasets";
-import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, parseLatestDate } from "./gibs";
+import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, latestSettledDay, parseLatestDate } from "./gibs";
 import { JOURNEYS, journeysAt, journeyThumb } from "./journeys";
 import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
 import { foldText, PLACES } from "./places";
@@ -71,6 +71,16 @@ test("ngày mới nhất lấy từ GIBS, dữ liệu lạ thì trả null chứ
   assert.equal(parseLatestDate(xml("2024-02-01")), "2024-02-01");
   assert.equal(parseLatestDate(xml("")), null);
   assert.equal(parseLatestDate("<html>"), null);
+});
+
+test("ảnh vệ tinh hằng ngày chỉ mở ngày đã chụp đủ vòng", () => {
+  const { dates } = getLayer("trueColor");
+  assert.ok(dates.type === "latest" && dates.settleHours);
+  const day = (iso: string) => latestSettledDay(new Date(iso), dates.settleHours);
+  assert.equal(day("2026-12-31T07:43:00Z"), "2026-12-30");
+  // Sáng sớm UTC: dải cuối của hôm qua chưa lên, phải lùi thêm một ngày.
+  assert.equal(day("2026-12-31T03:00:00Z"), "2026-12-29");
+  assert.equal(latestSettledDay(new Date("2026-12-31T03:00:00Z")), "2026-12-31");
 });
 
 test("giải mã terrarium và phép chiếu Mercator", () => {

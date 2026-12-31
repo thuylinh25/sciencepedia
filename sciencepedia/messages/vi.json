@@ -173,9 +173,9 @@
     "seriesTitle": "Đọc theo lộ trình",
     "seriesSubtitle": "Bốn lộ trình nổi bật, mỗi lộ trình đọc theo thứ tự từ nền tảng tới chuyên sâu.",
     "seeAllSeries": "Xem tất cả lộ trình",
-    "shortsTitle": "Video ngắn trên YouTube",
-    "shortsSubtitle": "Các reel khoa học ngắn của kênh Sciencepedia — bấm để xem trên YouTube.",
-    "shortsSeeAll": "Xem tất cả Shorts trên kênh"
+    "videosTitle": "Video trên YouTube",
+    "videosSubtitle": "Các video dài của kênh Sciencepedia — bấm để xem trên YouTube.",
+    "videosSeeAll": "Xem tất cả video trên kênh"
   },
   "glossary": {
     "title": "Thuật ngữ",
@@ -753,7 +753,6 @@
     "tourNext": "Chặng tiếp",
     "tourPrev": "Chặng trước",
     "tourExit": "Thoát du hành",
-    "tourSimulated": "Dữ liệu giả lập — khoảng cách là số đo thật, hướng đặt trong mô hình chỉ để dễ đọc.",
     "scientificLegendVoid": "Khoảng rỗng (void) — lưới tím khoanh vùng gần như không có thiên hà",
     "scientificMode": "Chế độ khoa học",
     "legendFilament": "Sợi vật chất",
@@ -2032,7 +2031,6 @@
     "noResults": "Không có mô hình nào khớp với “{query}”.",
     "clearSearch": "Xoá tìm kiếm",
     "libraryTitle": "Thư viện mô hình 3D",
-    "libraryIntro": "{count} mô hình theo nhóm chủ đề — dùng ô tìm và chip lọc ngay dưới để tới thẳng mô hình bạn cần. Tìm và lọc chỉ áp dụng trong thư viện này.",
     "synapse": {
       "title": "Hai nơron giao tiếp qua synapse",
       "lead": "Xung điện chạy dọc sợi trục, biến thành tín hiệu hoá học để băng qua khe synapse, rồi lại thành xung điện ở nơron kế tiếp — và cứ thế lan khắp cơ thể.",

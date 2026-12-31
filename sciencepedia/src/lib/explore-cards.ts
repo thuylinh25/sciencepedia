@@ -1,4 +1,4 @@
-import { PersonStanding, Shell, type LucideIcon } from "lucide-react";
+import { PersonStanding, type LucideIcon } from "lucide-react";
 
 import { SKY_TARGETS } from "@/lib/sky-data";
 import { SKY_LOCATIONS } from "@/lib/night-sky/locations";
@@ -294,7 +294,7 @@ export const CARDS: ExploreCard[] = [
        bảng tuần hoàn của trang /periodic-table, không dùng ảnh bìa danh mục. */
     id: "periodicTable",
     world: "chemistry",
-    span: 4,
+    span: 6,
     feature: true,
     href: "/periodic-table",
     image: "/explore/periodic-table-v3.jpg",
@@ -313,33 +313,12 @@ export const CARDS: ExploreCard[] = [
        trường `metaCount` của `ExploreCard`. */
     id: "reactionLab",
     world: "chemistry",
-    span: 4,
+    span: 6,
     href: "/reaction-lab",
     image: "/explore/reaction-lab-v3.jpg",
     emoji: "🧪",
     accent: "#4ade80",
     metaCount: REACTIONS.length,
-  },
-  {
-    /* Công cụ thật từ 2026-12-14: cấu hình electron — kéo Z 1→118 xem
-       electron lấp orbital theo nguyên lý Aufbau. Ảnh thẻ do Linh gửi
-       22/12/2026: sơ đồ lớp electron sắt 26 proton kèm bảng orbital,
-       ghép sẵn 16:10 trong `public/explore/electron-configuration-v2.jpg`
-       (tên mới phá cache, không phóng cắt).
-       Đứng sau Phòng thí nghiệm phản ứng, khép dãy hoá học của thế
-       giới vi mô; span 6 như hai thẻ hoá học trước nó — hàng cuối của
-       lưới vi mô vì thế chỉ có thẻ này nửa hàng, cùng tiền lệ thẻ
-       nightSky ở thế giới vũ trụ (không chèn span riêng để "lấp").
-       Icon Shell trùng icon menu Công cụ (`site-tools.ts`): emoji gần
-       nhất (⚛️) đã là của Bảng tuần hoàn, 🌀 đọc ra xoáy nước. */
-    id: "electronConfig",
-    world: "chemistry",
-    span: 4,
-    href: "/electron-configuration",
-    image: "/explore/electron-configuration-v4.jpg",
-    emoji: "🌀",
-    icon: Shell,
-    accent: "#22d3ee",
   },
   {
     /*
@@ -441,10 +420,10 @@ export const CARDS: ExploreCard[] = [
 /* Thứ tự mục + thẻ theo menu Công cụ (Linh chốt 22/12/2026): Vũ trụ &
    thiên văn → Trái Đất → Cơ thể & sự sống → Hóa học, trong mỗi nhóm
    đúng trình tự menu. Span kín hàng xl 12 cột: vũ trụ 7+5, 5+7, 6+6;
-   Trái Đất 7+5; cơ thể 7+5; hóa học 4+4+4. */
+   Trái Đất 7+5; cơ thể 7+5; hóa học 6+6. */
 export const WORLD_ORDER: Record<WorldId, string[]> = {
   cosmos: ["solarSystem", "milkyWay", "universe", "skyMap", "nightSky", "zoom"],
   earth: ["earthLive", "earthExplorer"],
   body: ["humanAtlas", "microWorld"],
-  chemistry: ["periodicTable", "reactionLab", "electronConfig"],
+  chemistry: ["periodicTable", "reactionLab"],
 };

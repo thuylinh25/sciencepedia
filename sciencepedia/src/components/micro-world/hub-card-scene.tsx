@@ -66,7 +66,10 @@ function CardModel({
   // 3D mờ dần phủ lên, mô hình trông như to rồi thu nhỏ ngay (Linh
   // báo 2026-12-18). Khung khớp ảnh tĩnh thì hai lớp cùng một cỡ.
   useEffect(() => {
-    if (framed.current) return;
+    // Chờ OrbitControls: khi GLB đã nằm trong đệm (cuộn lại lần hai), hiệu
+    // ứng này chạy trước lúc `controls` được đăng ký — khớp khung khi ấy là
+    // camera ngắm gốc toạ độ thay vì tâm mô hình, thẻ hiện lệch cỡ, lệch chỗ.
+    if (framed.current || !controls) return;
     framed.current = true;
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
@@ -107,28 +110,27 @@ function CardModel({
     });
     const dist = THREE.MathUtils.clamp(Math.max(heuristic, fit), 3.5, 40);
     camera.position.copy(center).add(HOME_DIR.clone().multiplyScalar(dist));
-    if (controls) {
-      controls.target.copy(center);
-      controls.update();
-      const start = () => {
-        interacting.current = true;
-      };
-      const end = () => {
-        interacting.current = false;
-      };
-      controls.addEventListener("start", start);
-      controls.addEventListener("end", end);
-    }
+    controls.target.copy(center);
+    controls.update();
+    controls.addEventListener("start", () => {
+      interacting.current = true;
+    });
+    controls.addEventListener("end", () => {
+      interacting.current = false;
+    });
     // Chưa báo sẵn sàng ở đây: khung hình đầu tiên có thể đã vẽ ở vị
     // trí camera mặc định của Canvas (xa/gần khác khung khớp) — báo
     // ngay lúc này là lớp 3D bắt đầu hiện trong lúc camera vừa nhảy.
     // useFrame dưới đây chờ hai khung đã vẽ ở khung khớp rồi mới báo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model]);
+  }, [model, controls]);
 
   useFrame((_, delta) => {
-    if (group.current && !interacting.current) {
-      group.current.rotation.y += delta * AUTO_ROTATE_RAD_PER_SEC;
+    // Chưa hiện thì chưa xoay: khung hình đầu người xem thấy phải đúng góc của
+    // ảnh nền. Kẹp delta vì khung sau lúc giải mã GLB có thể dài cả giây.
+    const revealed = readyFrames.current >= 2;
+    if (group.current && revealed && !interacting.current) {
+      group.current.rotation.y += Math.min(delta, 0.1) * AUTO_ROTATE_RAD_PER_SEC;
     }
     if (framed.current && readyFrames.current < 2) {
       readyFrames.current += 1;

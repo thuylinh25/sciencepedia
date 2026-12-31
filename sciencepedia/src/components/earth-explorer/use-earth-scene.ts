@@ -127,8 +127,9 @@ export function useSceneData(scene: Scene, needCountries: boolean): SceneData {
   const latest = useLoaded(
     layer?.dates.type === "latest" ? layer.id : null,
     async (signal) => {
-      const { layer: name, matrix } = getLayer(layer!.id as LayerId).gibs!;
-      const date = await fetchLatestDate(name, matrix, signal);
+      const { gibs, dates } = getLayer(layer!.id as LayerId);
+      const settleHours = dates.type === "latest" ? dates.settleHours : undefined;
+      const date = await fetchLatestDate(gibs!.layer, gibs!.matrix, settleHours, signal);
       if (!date) throw new Error("GIBS date");
       return date;
     },

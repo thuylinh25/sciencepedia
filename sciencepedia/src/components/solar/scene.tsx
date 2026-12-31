@@ -196,7 +196,6 @@ export function SolarScene({
             <PlanetBody
               planet={planet}
               settings={settings}
-              selected={selectedId === planet.id}
               tourTarget={tourTargetId === planet.id}
               onSelect={onSelect}
               locale={locale}

@@ -167,24 +167,24 @@ export const EXPANSION_A_CONTENT: Partial<Record<ReactionId, ReactionContent>> =
 
 export const EXPANSION_A_LESSONS: Partial<Record<ReactionId, LessonDefinition>> = {
   photosynthesis: {
-    atomElements: ["C", "O"],
+    atomElements: ["C", "O", "H"],
     steps: [
       {
         title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
         body: {
-          vi: "Gặp hai “nhân vật” của bài học: cacbon (C) xám — khung xương của mọi phân tử đường — và oxi (O) đỏ quen thuộc. Còn một nhân vật thứ ba không đứng trên sân khấu nguyên tử: hiđro (H) nhỏ, trắng, đến cùng các phân tử nước.",
-          en: "Meet the lesson's two characters: carbon (C), grey — the backbone of every sugar molecule — and familiar red oxygen (O). A third character never stands on the atom stage: hydrogen (H), small and white, arriving with the water molecules.",
+          vi: "Gặp ba “nhân vật” của bài học: cacbon (C) xám — khung xương của mọi phân tử đường, oxi (O) đỏ quen thuộc, và hiđro (H) nhỏ, trắng, đến cùng các phân tử nước.",
+          en: "Meet the lesson's three characters: carbon (C), grey — the backbone of every sugar molecule; familiar red oxygen (O); and hydrogen (H), small and white, arriving with the water molecules.",
         },
         detail: {
-          vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8. Trong lá cây, cacbon đến từ khí CO₂ trong không khí, còn oxi và hiđro đến phần lớn từ nước hút lên từ rễ — hai nguyên liệu duy nhất của quang hợp, cộng thêm ánh sáng.",
-          en: "Electron count equals atomic number: carbon 6, oxygen 8. In a leaf, the carbon arrives as CO₂ gas from the air, while oxygen and hydrogen come mostly from water drawn up from the roots — photosynthesis has just these two raw materials, plus light.",
+          vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8, hiđro 1. Trong lá cây, cacbon đến từ khí CO₂ trong không khí, còn oxi và hiđro đến phần lớn từ nước hút lên từ rễ — hai nguyên liệu duy nhất của quang hợp, cộng thêm ánh sáng.",
+          en: "Electron count equals atomic number: carbon 6, oxygen 8, hydrogen 1. In a leaf, the carbon arrives as CO₂ gas from the air, while oxygen and hydrogen come mostly from water drawn up from the roots — photosynthesis has just these two raw materials, plus light.",
         },
       },
       {
         title: { vi: "Electron hoá trị", en: "Valence electrons" },
         body: {
-          vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị và có thể tạo tới bốn liên kết — lý do nó dựng được cả khung vòng của phân tử đường. Oxi có 6 electron hoá trị, cần thêm 2 để đủ 8, nên nó thường tạo hai liên kết.",
-          en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons and can form up to four bonds — which is why it can build the whole ring framework of a sugar molecule. Oxygen has 6 valence electrons and needs 2 more to reach 8, so it usually forms two bonds.",
+          vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị và có thể tạo tới bốn liên kết — lý do nó dựng được cả khung vòng của phân tử đường. Oxi có 6 electron hoá trị, cần thêm 2 để đủ 8, nên nó thường tạo hai liên kết. Hiđro chỉ có 1 electron, cần thêm 1 để đủ 2, nên tạo một liên kết.",
+          en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons and can form up to four bonds — which is why it can build the whole ring framework of a sugar molecule. Oxygen has 6 valence electrons and needs 2 more to reach 8, so it usually forms two bonds. Hydrogen has just 1 electron and needs 1 more to reach 2, so it forms one bond.",
         },
         detail: {
           vi: "Trong CO₂, cacbon dùng hai liên kết đôi với hai oxi; trong nước, oxi dùng hai liên kết đơn với hai hiđro. Quang hợp không tạo ra nguyên tử mới — nó chỉ sắp xếp lại các liên kết này thành glucozơ và O₂, và việc sắp xếp lại ấy cần năng lượng ánh sáng.",
@@ -227,24 +227,24 @@ export const EXPANSION_A_LESSONS: Partial<Record<ReactionId, LessonDefinition>> 
     ],
   },
   respiration: {
-    atomElements: ["C", "O"],
+    atomElements: ["C", "O", "H"],
     steps: [
       {
         title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
         body: {
-          vi: "Gặp lại cacbon (C) xám và oxi (O) đỏ của bài quang hợp — vì hô hấp tế bào chính là câu chuyện ấy chạy ngược chiều. Hiđro (H) nhỏ, trắng vẫn là nhân vật thứ ba, lần này đến cùng phân tử đường glucozơ.",
-          en: "Meet carbon (C), grey, and oxygen (O), red, from the Photosynthesis lesson again — because cellular respiration is that story run in reverse. Hydrogen (H), small and white, is still the third character, this time arriving with the glucose molecule.",
+          vi: "Gặp lại cacbon (C) xám và oxi (O) đỏ của bài quang hợp — vì hô hấp tế bào chính là câu chuyện ấy chạy ngược chiều. Hiđro (H) nhỏ, trắng cũng trở lại, lần này đến cùng phân tử đường glucozơ.",
+          en: "Meet carbon (C), grey, and oxygen (O), red, from the Photosynthesis lesson again — because cellular respiration is that story run in reverse. Hydrogen (H), small and white, is back too, this time arriving with the glucose molecule.",
         },
         detail: {
-          vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8. Mọi tế bào sống đều hô hấp — kể cả tế bào lá cây, ngày lẫn đêm. Quang hợp chỉ diễn ra khi có sáng; hô hấp thì không bao giờ nghỉ chừng nào tế bào còn sống.",
-          en: "Electron count equals atomic number: carbon 6, oxygen 8. Every living cell respires — including leaf cells, day and night. Photosynthesis only runs in the light; respiration never pauses while the cell is alive.",
+          vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8, hiđro 1. Mọi tế bào sống đều hô hấp — kể cả tế bào lá cây, ngày lẫn đêm. Quang hợp chỉ diễn ra khi có sáng; hô hấp thì không bao giờ nghỉ chừng nào tế bào còn sống.",
+          en: "Electron count equals atomic number: carbon 6, oxygen 8, hydrogen 1. Every living cell respires — including leaf cells, day and night. Photosynthesis only runs in the light; respiration never pauses while the cell is alive.",
         },
       },
       {
         title: { vi: "Electron hoá trị", en: "Valence electrons" },
         body: {
-          vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị, oxi có 6. Trong glucozơ, cacbon liên kết với cacbon, hiđro và oxi; hô hấp tháo các liên kết ấy ra và ghép cacbon với oxi thành CO₂ — cách sắp xếp bền hơn, nên năng lượng thừa được giải phóng.",
-          en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons, oxygen 6. In glucose, carbon is bonded to carbon, hydrogen and oxygen; respiration undoes those bonds and pairs carbon with oxygen as CO₂ — a more stable arrangement, so the spare energy is released.",
+          vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị, oxi có 6, hiđro có 1. Trong glucozơ, cacbon liên kết với cacbon, hiđro và oxi; hô hấp tháo các liên kết ấy ra và ghép cacbon với oxi thành CO₂ — cách sắp xếp bền hơn, nên năng lượng thừa được giải phóng.",
+          en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons, oxygen 6, hydrogen 1. In glucose, carbon is bonded to carbon, hydrogen and oxygen; respiration undoes those bonds and pairs carbon with oxygen as CO₂ — a more stable arrangement, so the spare energy is released.",
         },
         detail: {
           vi: "Khác với đốt cháy ngoài lửa, tế bào tháo glucozơ qua nhiều bước nhỏ có enzyme kiểm soát, gói năng lượng dần vào phân tử ATP thay vì để thoát thành nhiệt và ánh sáng một lần. Oxi là chất nhận electron cuối cùng của chuỗi, và nước được tạo thành ở bước cuối ấy.",

@@ -337,8 +337,8 @@ export function Universe() {
           {/* --------------------------------------------- Đây là mô hình gì
             Câu hỏi đầu tiên người xem đặt ra là "đang nhìn cái gì đây". Không
             trả lời thì mọi thứ còn lại đều vô nghĩa. Ẩn trên màn hình hẹp. */}
-          {/* Trong lúc du hành thẻ lời dẫn chiếm phía trên sân khấu và tự
-            mang dòng nhắc giả lập, nên thẻ chú giải nhường chỗ. */}
+          {/* Trong lúc du hành thẻ lời dẫn chiếm phía trên sân khấu, nên thẻ
+            chú giải nhường chỗ. */}
           {!journey.active && (
           <div
             data-chrome
@@ -395,7 +395,8 @@ export function Universe() {
 
           {/* --------------------------------------------- Lời dẫn du hành
             Thêm hàng điều khiển: lùi/tạm dừng/tiếp, chấm chặng, thoát.
-            Dòng nhắc giả lập luôn hiện trong chuyến bay. Thẻ KHÔNG còn
+            Dòng vàng nhắc giả lập đã bỏ theo yêu cầu chủ sản phẩm
+            (2026-12-31); ghi chú nằm ở cuối trang. Thẻ KHÔNG còn
             nằm giữa-trên sân khấu (Linh 2026-12-15: "text đang che mất
             mô hình" — điểm ngắm mọi chặng ở tâm khung nên thẻ giữa che
             đúng tiêu điểm, nhãn cảnh còn ló sau chữ): desktop thẻ gọn
@@ -428,9 +429,6 @@ export function Universe() {
               </h2>
               <p className="mt-1 line-clamp-3 text-chrome-label text-white/75 sm:line-clamp-none sm:text-sm sm:leading-snug">
                 {locale === "en" ? journeyStop.captionEn : journeyStop.caption}
-              </p>
-              <p className="mt-1.5 text-meta leading-snug text-amber-200/80">
-                {t("tourSimulated")}
               </p>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <div className="flex items-center">

@@ -24,7 +24,16 @@ const LEGENDS = legendsJson as unknown as Record<string, Legend>;
 export type LayerDates =
   | { type: "static"; label: Text }
   /** Hỏi GIBS ngày mới nhất, cho lùi về `min`. */
-  | { type: "latest"; min: string; step: "day" | "month" }
+  | {
+      type: "latest";
+      min: string;
+      step: "day" | "month";
+      /**
+       * Số giờ kể từ 0 giờ UTC của một ngày tới khi ảnh ngày đó phủ kín Trái
+       * Đất. Chỉ khai ở lớp mà GIBS đăng dần từng dải trong ngày.
+       */
+      settleHours?: number;
+    }
   | { type: "fixed"; date: string }
   /** Kéo thanh thời gian theo năm; `day` ghép vào sau năm. */
   | { type: "years"; from: number; to: number; day: string };
@@ -224,11 +233,13 @@ export const LAYERS = {
     },
     kind: "observed",
     gibs: { layer: "VIIRS_NOAA20_CorrectedReflectance_TrueColor", matrix: "250m", format: "jpeg" },
-    dates: { type: "latest", min: "2018-01-05", step: "day" },
+    // Dải cuối (gần kinh tuyến 180°) chụp khoảng 1 giờ 30 UTC hôm sau, lên GIBS
+    // chậm thêm 3–4 giờ; "hôm qua" vì thế vẫn khuyết vào buổi sáng Việt Nam.
+    dates: { type: "latest", min: "2018-01-05", step: "day", settleHours: 30 },
     resolution: { vi: "250 m, mỗi ngày một ảnh", en: "250 m, one image per day" },
     limits: {
-      vi: "Không phải hình trực tiếp: ghép từ nhiều lượt bay qua lúc khoảng 13 giờ 30 địa phương. Vùng cực đang mùa đêm thì tối đen; ngày mới nhất có thể chưa đủ dải.",
-      en: "Not live video: stitched from passes at about 13:30 local time. The polar night is black, and the newest day may have missing swaths.",
+      vi: "Không phải hình trực tiếp: ghép từ nhiều lượt bay qua lúc khoảng 13 giờ 30 địa phương. Vùng cực đang mùa đêm thì tối đen. Ngày mới nhất ở đây là ngày gần nhất đã chụp đủ vòng, thường là hôm qua hoặc hôm kia.",
+      en: "Not live video: stitched from passes at about 13:30 local time. The polar night is black. The latest day shown is the most recent one with full coverage, usually one or two days ago.",
     },
     source: gibs("VIIRS Corrected Reflectance (NOAA-20)", "NASA LANCE · NOAA", "https://www.earthdata.nasa.gov/data/instruments/viirs"),
   },

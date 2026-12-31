@@ -281,9 +281,15 @@ export interface LessonStepContent {
  * electron hoá trị → hình thành liên kết → cấu trúc sản phẩm 3D →
  * phương trình cân bằng.
  */
+export type AtomElements = readonly [string, string, string?];
+
 export interface LessonDefinition {
-  /** Hai ký hiệu nguyên tố của bước 1–2, theo thứ tự hiển thị. */
-  atomElements: [string, string];
+  /**
+   * Hai hoặc ba nguyên tố của bước 1–2, theo thứ tự hiển thị. Phản ứng hữu cơ
+   * có H trong chất tham gia thì đưa H lên sân khấu: để ngoài, người xem đối
+   * chiếu với phương trình sẽ tưởng thiếu.
+   */
+  atomElements: AtomElements;
   steps: LessonStepContent[];
 }
 

@@ -418,24 +418,24 @@ export const EXPANSION_B_LESSONS: Partial<Record<ReactionId, LessonDefinition>> 
     ],
   },
   "ethanol-combustion": {
-    atomElements: ["C", "O"],
+    atomElements: ["C", "O", "H"],
     steps: [
       {
         title: { vi: "Khám phá nguyên tử", en: "Explore the atoms" },
         body: {
-          vi: "Gặp cacbon (C) xám và oxi (O) đỏ — hai nguyên tử sẽ quyết định sản phẩm cháy. Nhân vật phụ là hiđro, có mặt tới sáu nguyên tử trong mỗi phân tử etanol. Xoay và phóng to từng nguyên tử trước khi xem nhiên liệu này cháy với ngọn lửa xanh nhạt.",
-          en: "Meet carbon (C), grey, and oxygen (O), red — the two atoms that will decide the combustion products. The supporting character is hydrogen, with six atoms in every ethanol molecule. Rotate and zoom each atom before watching this fuel burn with a pale blue flame.",
+          vi: "Gặp cacbon (C) xám và oxi (O) đỏ — hai nguyên tử làm nên khí CO₂ — cùng hiđro (H) nhỏ, trắng, có tới sáu nguyên tử trong mỗi phân tử etanol. Xoay và phóng to từng nguyên tử trước khi xem nhiên liệu này cháy với ngọn lửa xanh nhạt.",
+          en: "Meet carbon (C), grey, and oxygen (O), red — the two atoms that make CO₂ — along with hydrogen (H), small and white, with six atoms in every ethanol molecule. Rotate and zoom each atom before watching this fuel burn with a pale blue flame.",
         },
         detail: {
-          vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8. Etanol C₂H₅OH là cồn trong đèn cồn và nhiên liệu sinh học; phân tử của nó gồm hai cacbon nối nhau và một nhóm –OH, nên nó đã mang sẵn một nguyên tử oxi trước khi gặp O₂.",
-          en: "Electron count equals atomic number: carbon 6, oxygen 8. Ethanol, C₂H₅OH, is the alcohol in spirit burners and biofuel; its molecule holds two joined carbons and an –OH group, so it already carries one oxygen atom before it ever meets O₂.",
+          vi: "Số electron bằng số hiệu nguyên tử: cacbon 6, oxi 8, hiđro 1. Etanol C₂H₅OH là cồn trong đèn cồn và nhiên liệu sinh học; phân tử của nó gồm hai cacbon nối nhau và một nhóm –OH, nên nó đã mang sẵn một nguyên tử oxi trước khi gặp O₂.",
+          en: "Electron count equals atomic number: carbon 6, oxygen 8, hydrogen 1. Ethanol, C₂H₅OH, is the alcohol in spirit burners and biofuel; its molecule holds two joined carbons and an –OH group, so it already carries one oxygen atom before it ever meets O₂.",
         },
       },
       {
         title: { vi: "Electron hoá trị", en: "Valence electrons" },
         body: {
-          vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị và tạo 4 liên kết; oxi có 6, tạo 2 liên kết và giữ 2 cặp tự do. Trong etanol viết là CH₃–CH₂–OH: một cacbon gắn ba hiđro, cacbon kia gắn hai hiđro và nhóm –OH — mọi nguyên tử đều đủ electron trước khi cháy.",
-          en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons and forms 4 bonds; oxygen has 6, forms 2 bonds and keeps 2 lone pairs. Ethanol is written CH₃–CH₂–OH: one carbon holds three hydrogens, the other holds two hydrogens and the –OH group — every atom's shell is full before burning.",
+          vi: "Nhìn lớp ngoài cùng (tô vàng): cacbon có 4 electron hoá trị và tạo 4 liên kết; oxi có 6, tạo 2 liên kết và giữ 2 cặp tự do; hiđro có 1, tạo 1 liên kết. Trong etanol viết là CH₃–CH₂–OH: một cacbon gắn ba hiđro, cacbon kia gắn hai hiđro và nhóm –OH — mọi nguyên tử đều đủ electron trước khi cháy.",
+          en: "Look at the outermost shell (highlighted gold): carbon has 4 valence electrons and forms 4 bonds; oxygen has 6, forms 2 bonds and keeps 2 lone pairs; hydrogen has 1 and forms 1 bond. Ethanol is written CH₃–CH₂–OH: one carbon holds three hydrogens, the other holds two hydrogens and the –OH group — every atom's shell is full before burning.",
         },
         detail: {
           vi: "Đếm “tay” liên kết cho thấy vì sao etanol cháy sạch: không nguyên tử nào thiếu liên kết, nên ngọn lửa chỉ cần phá vỡ các liên kết cũ và ghép nguyên tử lại thành CO₂ và H₂O bền hơn — phần năng lượng chênh lệch thoát ra thành nhiệt và ánh sáng.",

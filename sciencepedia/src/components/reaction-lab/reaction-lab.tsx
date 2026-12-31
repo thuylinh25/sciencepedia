@@ -46,6 +46,7 @@ import type {
 } from "@/lib/reaction-lab/reactions";
 import { LESSONS, REACTION_CONTENT } from "@/lib/reaction-lab/content";
 import type {
+  AtomElements,
   DepthLevel,
   LessonStepContent,
   LocalizedText,
@@ -685,7 +686,7 @@ function EducationPanel({
 }: {
   reaction: Reaction;
   lessonSteps: LessonStepContent[];
-  lessonAtomElements: [string, string];
+  lessonAtomElements: AtomElements;
   lessonStep: number;
   onStepChange: (step: number) => void;
   depth: DepthLevel;
@@ -763,7 +764,7 @@ function LessonPanelBody({
 }: {
   reaction: Reaction;
   steps: LessonStepContent[];
-  atomElements: [string, string];
+  atomElements: AtomElements;
   step: number;
   depth: DepthLevel;
   onStepChange: (step: number) => void;
@@ -793,6 +794,7 @@ function LessonPanelBody({
       {step === 1 && (
         <div className="mt-3 space-y-1.5">
           {atomElements.map((symbol) => {
+            if (!symbol) return null;
             const element = ELEMENT_BY_SYMBOL.get(symbol)!;
             const valence = element.shells[element.shells.length - 1];
             return (

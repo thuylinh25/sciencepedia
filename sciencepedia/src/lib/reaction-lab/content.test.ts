@@ -44,16 +44,23 @@ describe("LESSONS — đủ bài cho cả danh mục", () => {
     }
   });
 
-  it("hai nguyên tử nhân vật là nguyên tố thật thuộc vế chất tham gia", () => {
+  it("các nguyên tử nhân vật là nguyên tố thật thuộc vế chất tham gia", () => {
     for (const reaction of REACTIONS) {
       const lesson = LESSONS[reaction.id];
-      assert.equal(lesson.atomElements.length, 2, reaction.id);
-      assert.notEqual(lesson.atomElements[0], lesson.atomElements[1], reaction.id);
+      const symbols = lesson.atomElements.filter((symbol) => symbol !== undefined);
+      assert.ok(symbols.length === 2 || symbols.length === 3, reaction.id);
+      assert.equal(new Set(symbols).size, symbols.length, reaction.id);
       const reactantElements = new Set(Object.keys(atomTotals(reaction.reactants)));
-      for (const symbol of lesson.atomElements) {
+      for (const symbol of symbols) {
         assert.ok(ELEMENT_BY_SYMBOL.has(symbol), `${reaction.id}: ${symbol} không có trong bộ dữ kiện nguyên tố`);
         assert.ok(reactantElements.has(symbol), `${reaction.id}: ${symbol} không thuộc chất tham gia`);
       }
+    }
+  });
+
+  it("quang hợp, hô hấp, đốt etanol: H có mặt trên sân khấu nguyên tử", () => {
+    for (const id of ["photosynthesis", "respiration", "ethanol-combustion"] as const) {
+      assert.deepEqual(LESSONS[id].atomElements, ["C", "O", "H"], id);
     }
   });
 

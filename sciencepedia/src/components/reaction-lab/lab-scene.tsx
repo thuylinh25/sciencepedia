@@ -10,6 +10,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import type { ChemElement } from "@/lib/periodic-table/elements";
+import type { AtomElements } from "@/lib/reaction-lab/content";
 import { ELEMENT_BY_SYMBOL } from "@/lib/periodic-table/elements";
 import { orbitFitDistance, spheresBox } from "@/lib/camera-fit";
 import { InvalidateOnRender } from "@/lib/three/invalidate-on-render";
@@ -47,6 +48,9 @@ type Vec3 = [number, number, number];
  * neo dưới cảnh như cũ, bo góc thẻ thay vì pill một dòng. */
 const HONESTY_CAPTION_STYLE: React.CSSProperties = {
   display: "block",
+  // `Html` neo ở một điểm nên khung cha rộng 0: không đặt bề rộng thì chữ co
+  // thành một cột mỗi dòng một từ.
+  width: "max-content",
   maxWidth: "min(78vw, 340px)",
   whiteSpace: "normal",
   textAlign: "center",
@@ -1680,8 +1684,45 @@ function MethaneStructureScene({
 /*  Sân khấu chính                                                     */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Chỗ đứng của các nguyên tử nhân vật ở bước 1–2. Bài nước giữ bố cục gốc; các
+ * bài khác giãn theo lớp electron ngoài cùng để nguyên tử lớn (Fe, Zn — 4 lớp)
+ * không chồng lớp lên nhau. Nguyên tử thứ ba đứng dưới, giữa hai nguyên tử đầu:
+ * xếp cả ba một hàng thì khung dọc của sân khấu phải thu nhỏ tất cả.
+ */
+function lessonAtomLayout(
+  symbols: AtomElements,
+): { element: ChemElement; position: Vec3 }[] {
+  const [first, second, third] = symbols.map((symbol) =>
+    symbol ? ELEMENT_BY_SYMBOL.get(symbol) : undefined,
+  );
+  if (!first || !second) return [];
+  if (first.symbol === "O" && second.symbol === "H") {
+    return [
+      { element: first, position: [-1.35, 0, 0] },
+      { element: second, position: [1.65, 0.35, 0] },
+    ];
+  }
+  const extent = (el: ChemElement) =>
+    0.34 + el.number * 0.012 + 0.34 + (el.shells.length - 1) * 0.3 + 0.06;
+  const e1 = extent(first);
+  const e2 = extent(second);
+  const total = e1 + e2 + 0.7;
+  const atoms: { element: ChemElement; position: Vec3 }[] = [
+    { element: first, position: [-total / 2 + e1, 0, 0] },
+    { element: second, position: [total / 2 - e2, 0.35, 0] },
+  ];
+  if (third) {
+    atoms.push({
+      element: third,
+      position: [0, -(Math.max(e1, e2) + extent(third) + 0.2), 0],
+    });
+  }
+  return atoms;
+}
+
 export type StageSpec =
-  | { kind: "lesson-atoms"; elements: [string, string]; highlightValence: boolean }
+  | { kind: "lesson-atoms"; elements: AtomElements; highlightValence: boolean }
   | { kind: "lesson-bonding" }
   | { kind: "lesson-molecule" }
   | { kind: "lesson-equation"; runId: number }
@@ -1777,6 +1818,8 @@ export function LabScene({
   // Chú thích dạng Html (không có hình học nên Box3 không thấy) treo dưới
   // cảnh — điểm neo cộng thêm vào hộp bao để chú thích không bị khung
   // khớp cắt mất, và khung hình không nhảy giữa các bước bài học.
+  // Chú thích nói về cách diễn PHẢN ỨNG; bước 1–2 chỉ có từng nguyên tử.
+  const sceneCaption = stage.kind === "lesson-atoms" ? null : reactionCaption;
   const extraFitPoints: Vec3[] =
     sceneReactionId === "salt" || sceneReactionId === "magnesium"
       ? [[0.4, -1.85, 0]]
@@ -1784,7 +1827,7 @@ export function LabScene({
         ? [[0, -1.85, 0]]
         : sceneReactionId === "electrolysis" ||
             sceneReactionId === "zinc-acid" ||
-            reactionCaption
+            sceneCaption
           ? [[0, -2.15, 0]]
           : [];
 
@@ -1822,39 +1865,8 @@ export function LabScene({
     return null;
   }, [morph, sceneReactionId]);
 
-  const firstAtom =
-    stage.kind === "lesson-atoms"
-      ? ELEMENT_BY_SYMBOL.get(stage.elements[0])
-      : undefined;
-  const secondAtom =
-    stage.kind === "lesson-atoms"
-      ? ELEMENT_BY_SYMBOL.get(stage.elements[1])
-      : undefined;
-  // Vị trí hai nguyên tử nhân vật ở bước 1–2: bài nước giữ nguyên bố cục
-  // gốc; các bài khác giãn theo bán kính lớp electron ngoài cùng để
-  // nguyên tử lớn (Fe, Zn — 4 lớp) không chồng lớp electron lên nhau.
-  const atomPositions: [Vec3, Vec3] =
-    firstAtom && secondAtom
-      ? firstAtom.symbol === "O" && secondAtom.symbol === "H"
-        ? [
-            [-1.35, 0, 0],
-            [1.65, 0.35, 0],
-          ]
-        : (() => {
-            const extent = (el: ChemElement) =>
-              0.34 + el.number * 0.012 + 0.34 + (el.shells.length - 1) * 0.3 + 0.06;
-            const e1 = extent(firstAtom);
-            const e2 = extent(secondAtom);
-            const total = e1 + e2 + 0.7;
-            return [
-              [-total / 2 + e1, 0, 0],
-              [total / 2 - e2, 0.35, 0],
-            ] as [Vec3, Vec3];
-          })()
-      : [
-          [-1.35, 0, 0],
-          [1.65, 0.35, 0],
-        ];
+  const stageAtoms =
+    stage.kind === "lesson-atoms" ? lessonAtomLayout(stage.elements) : [];
 
   return (
     <SceneErrorBoundary name="reaction-lab">
@@ -1883,26 +1895,18 @@ export function LabScene({
           }
         />
         <group ref={sceneGroupRef}>
-          {stage.kind === "lesson-atoms" && firstAtom && secondAtom && (
-            <group>
+          {stage.kind === "lesson-atoms" &&
+            stageAtoms.map(({ element, position }) => (
               <AtomFigure
-                element={firstAtom}
-                position={atomPositions[0]}
+                key={element.symbol}
+                element={element}
+                position={position}
                 highlightValence={stage.highlightValence}
                 showElectrons={showElectrons}
                 showLabel={showLabels}
                 reducedMotion={reducedMotion}
               />
-              <AtomFigure
-                element={secondAtom}
-                position={atomPositions[1]}
-                highlightValence={stage.highlightValence}
-                showElectrons={showElectrons}
-                showLabel={showLabels}
-                reducedMotion={reducedMotion}
-              />
-            </group>
-          )}
+            ))}
           {stage.kind === "lesson-bonding" && (
             <LessonBondingScene
               showElectrons={showElectrons}
@@ -1945,7 +1949,7 @@ export function LabScene({
               điểm neo đã cộng vào extraFitPoints. */}
           {(sceneReactionId === "electrolysis" ||
             sceneReactionId === "zinc-acid" ||
-            reactionCaption) && (
+            sceneCaption) && (
             <Html
               position={[0, -1.9, 0]}
               center
@@ -1963,7 +1967,7 @@ export function LabScene({
                   ? electrolysisCaption
                   : sceneReactionId === "zinc-acid"
                     ? zincCaption
-                    : reactionCaption}
+                    : sceneCaption}
               </span>
             </Html>
           )}
