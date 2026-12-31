@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
@@ -323,7 +324,9 @@ test("mỗi ô rạn trong bản kê có tệp, và các đảo chính đều c�
 });
 
 test("mặt nạ biển đặt đúng chỗ trong ô, bỏ qua ô ngoài Biển Đông", () => {
-  assert.ok(existsSync(path.join(ROOT, `public${SEA_MASK_URL}`)));
+  const [maskFile, version] = SEA_MASK_URL.split("?v=");
+  const digest = createHash("sha256").update(readFileSync(path.join(ROOT, `public${maskFile}`))).digest("hex");
+  assert.equal(version, digest.slice(0, 8), "đổi sea-mask.webp thì đổi v trong SEA_MASK_URL");
   const [west, south, east, north] = SEA_MASK_BOUNDS;
   const script = readFileSync(path.join(ROOT, "scripts/earth/build_sea_mask.py"), "utf8");
   assert.deepEqual(/^BOUNDS = \((.+)\)$/m.exec(script)?.[1].split(",").map(Number), [west, south, east, north]);

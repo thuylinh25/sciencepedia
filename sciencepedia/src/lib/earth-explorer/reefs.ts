@@ -17,7 +17,8 @@ export const REEF_BOUNDS = [106.4, 7.2, 116.86, 17.2] as const;
  * `scripts/earth/build_sea_mask.py`; khung phải khớp BOUNDS ở đó.
  */
 export const SEA_MASK_BOUNDS = [99, 3, 121, 20] as const;
-export const SEA_MASK_URL = "/data/earth-explorer/sea-mask.webp";
+/** `v` là mã nội dung: trình duyệt đệm tệp cả ngày, mặt nạ cũ ghép vào khung mới là che nhầm đất liền. */
+export const SEA_MASK_URL = "/data/earth-explorer/sea-mask.webp?v=82aa838d";
 
 /** Phần mặt nạ (điểm ảnh) phủ lên một ô, và chỗ đặt nó trong ô; null nếu không chạm. */
 export function seaMaskWindow(
