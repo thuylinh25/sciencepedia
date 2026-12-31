@@ -348,7 +348,7 @@ export const PLACES: Place[] = [
 
   /* ---------------------------------------------------------- đảo */
   {
-    id: "hoang-sa", category: "island", rank: 2, lon: 112.0, lat: 16.5, range: 420000,
+    id: "hoang-sa", category: "island", rank: 2, lon: 112.0, lat: 16.5, range: 300000,
     name: t("Quần đảo Hoàng Sa (Việt Nam)", "Hoàng Sa Archipelago (Viet Nam)"),
     text: t(
       "Quần đảo san hô trên Biển Đông, thuộc thành phố Đà Nẵng.",
@@ -357,7 +357,7 @@ export const PLACES: Place[] = [
     source: wiki("Quần_đảo_Hoàng_Sa", "vi"),
   },
   {
-    id: "truong-sa", category: "island", rank: 2, lon: 113.5, lat: 9.6, range: 900000,
+    id: "truong-sa", category: "island", rank: 2, lon: 113.8, lat: 9.8, range: 520000,
     name: t("Quần đảo Trường Sa (Việt Nam)", "Trường Sa Archipelago (Viet Nam)"),
     text: t(
       "Hơn một trăm đảo, đá và bãi san hô trải rộng ở phía nam Biển Đông, thuộc tỉnh Khánh Hoà.",
