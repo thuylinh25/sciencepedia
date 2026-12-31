@@ -6,6 +6,7 @@ import type {
   PointPrimitiveCollection,
   PolylineCollection,
   Primitive,
+  UrlTemplateImageryProvider,
 } from "cesium";
 
 import type { CesiumApi } from "@/lib/earth-explorer/cesium-loader";
@@ -13,11 +14,20 @@ import {
   createGibsTilingScheme,
   GIBS_MATRIX,
   GIBS_TILE_PIXELS,
+  gibsGrid,
   gibsTilesAround,
   gibsUrl,
   type GibsMatrix,
 } from "@/lib/earth-explorer/gibs";
-import { LANDSAT_CUTOUT, REEF_BOUNDS, REEF_LEVELS, REEF_TILES, REEF_URL, reefTileKey } from "@/lib/earth-explorer/reefs";
+import {
+  REEF_BOUNDS,
+  REEF_LEVELS,
+  REEF_TILES,
+  REEF_URL,
+  reefTileKey,
+  SEA_MASK_URL,
+  seaMaskWindow,
+} from "@/lib/earth-explorer/reefs";
 import { createTerrainProvider, detailLevel, ElevationSource, PREFETCH_SPAN } from "@/lib/earth-explorer/terrain";
 import type { CountryShape, PlateLine } from "@/lib/earth-explorer/datasets";
 
@@ -196,10 +206,9 @@ export class EarthEngine {
     scene.screenSpaceCameraController.inertiaSpin = 0.88;
 
     this.detail = scene.imageryLayers.addImageryProvider(
-      this.gibsProvider(LANDSAT),
+      this.fadeOffshore(this.gibsProvider(LANDSAT)),
     );
     this.cutBlack(this.detail);
-    this.detail.cutoutRectangle = C.Rectangle.fromDegrees(...LANDSAT_CUTOUT);
     this.detail.show = false;
     this.reefs = scene.imageryLayers.addImageryProvider(this.reefProvider());
     this.reefs.show = false;
@@ -239,7 +248,8 @@ export class EarthEngine {
       tileWidth: GIBS_TILE_PIXELS,
       tileHeight: GIBS_TILE_PIXELS,
       maximumLevel: GIBS_MATRIX[spec.matrix],
-      hasAlphaChannel: spec.format === "png",
+      // Landsat là JPEG nhưng được làm mờ ngoài khơi (fadeOffshore) nên cần kênh trong suốt.
+      hasAlphaChannel: spec.format === "png" || spec === LANDSAT,
       enablePickFeatures: false,
     });
     // 4xx là "ô này không có ảnh", bình thường với GIBS; chỉ đứt mạng và 5xx
@@ -256,6 +266,47 @@ export class EarthEngine {
         () => {},
       );
       return pending;
+    };
+    return provider;
+  }
+
+  /** Ô Landsat chạm Biển Đông thì mờ dần từ bờ ra khơi (xem SEA_MASK_BOUNDS). */
+  private fadeOffshore(provider: UrlTemplateImageryProvider) {
+    let mask: Promise<HTMLImageElement | null> | null = null;
+    const loadMask = () =>
+      (mask ??= new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        // Thiếu mặt nạ thì chỉ xấu đi ngoài khơi; đừng làm mất cả lớp ảnh.
+        image.onerror = () => resolve(null);
+        image.src = SEA_MASK_URL;
+      }));
+    const request = provider.requestImage.bind(provider);
+    provider.requestImage = (x, y, level, ...rest) => {
+      const pending = request(x, y, level, ...rest);
+      const { size } = gibsGrid(level);
+      const tile = { west: -180 + x * size, east: -180 + (x + 1) * size, north: 90 - y * size, south: 90 - (y + 1) * size };
+      if (!pending || !seaMaskWindow(tile, { width: 1, height: 1 }, 1)) return pending;
+      return Promise.all([pending, loadMask()]).then(([loaded, sea]) => {
+        const place = sea && seaMaskWindow(tile, { width: sea.naturalWidth, height: sea.naturalHeight }, GIBS_TILE_PIXELS);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = GIBS_TILE_PIXELS;
+        const brush = canvas.getContext("2d");
+        if (!place || !brush) return loaded;
+        const image = loaded as ImageBitmap | HTMLImageElement;
+        // Cesium giải mã ImageBitmap lật ngược sẵn cho WebGL; canvas thì nó tự lật lúc nạp.
+        const flipped = typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap;
+        if (flipped) brush.setTransform(1, 0, 0, -1, 0, GIBS_TILE_PIXELS);
+        brush.drawImage(image, 0, 0, GIBS_TILE_PIXELS, GIBS_TILE_PIXELS);
+        brush.setTransform(1, 0, 0, 1, 0, 0);
+        brush.globalCompositeOperation = "destination-out";
+        brush.imageSmoothingQuality = "high";
+        const [sx, sy, sw, sh] = place.from;
+        const [dx, dy, dw, dh] = place.to;
+        brush.drawImage(sea, sx, sy, sw, sh, dx, dy, dw, dh);
+        if (flipped) (image as ImageBitmap).close();
+        return canvas;
+      });
     };
     return provider;
   }
