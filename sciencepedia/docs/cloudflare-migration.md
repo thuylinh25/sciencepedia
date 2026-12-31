@@ -256,6 +256,15 @@ purge làm lạnh mọi colo cùng lúc, tức là 503 của 21/12). Nút Purge 
 dashboard không chạm tới Workers Cache. R2 incremental cache của OpenNext
 bật từ 2026-12-25, xem mục trên.
 
+**HTML cũ gọi tệp JS đã mất vẫn xảy ra trong vài phút sau deploy** (2026-12-31,
+`/earth-explorer` đứng ở "Đang dựng quả địa cầu…"): lệnh đánh dấu cũ chạy sau deploy
+hơn 2 phút, và lượt mở đầu tiên sau đó vẫn nhận bản cũ. Không rút ngắn được bằng purge
+(503), nên trang phải tự cứu: `BOOT_GUARD_SCRIPT` (`src/lib/chunk-reload.ts`) nhúng trong
+`<head>`, vì tự chữa trong React vô dụng khi chính tệp khởi động React bị mất. Đo bằng cách
+chặn từng tệp khởi động: 23/28 tệp làm trang chết hẳn. Kèm theo, 404 của
+`/_next/static/*` phải `no-store` (`worker/cache-headers.mjs`): `_headers` gắn `immutable`
+cho cả 404, edge nhớ lỗi một năm.
+
 Quota cần theo dõi: khi bật Workers Cache, **mọi** request kể cả
 asset tĩnh (vốn miễn phí) tính vào trần 100.000 request/ngày gói
 Free; CPU chỉ tính khi miss/bypass. Xem Worker → Metrics trên

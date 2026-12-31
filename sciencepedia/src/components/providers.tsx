@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { SessionProvider } from "next-auth/react";
 
-import { clearFreshParam } from "@/lib/chunk-reload";
+import { markBooted } from "@/lib/chunk-reload";
 
 /**
  * Giao diện tối là chính thức duy nhất (kiểm toán kiến trúc
@@ -13,6 +13,6 @@ import { clearFreshParam } from "@/lib/chunk-reload";
  * `dark` gắn tĩnh trên <html> ở layout.
  */
 export function Providers({ children }: { children: ReactNode }) {
-  useEffect(clearFreshParam, []);
+  useEffect(markBooted, []);
   return <SessionProvider>{children}</SessionProvider>;
 }

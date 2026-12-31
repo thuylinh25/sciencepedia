@@ -33,18 +33,17 @@ test("DELTA-A2: chunk 200 nhận cache bất biến một năm", async () => {
   assert.equal(await response.text(), "js");
 });
 
-test("DELTA-A2: 404 chunk cũ không bị đệm bất biến", () => {
+test("404 chunk không được đệm, kể cả khi _headers đã gắn immutable", () => {
   const response = withImmutableStaticCache(
     new Request(chunk),
     new Response("not found", {
       status: 404,
-      headers: { "cache-control": "public, max-age=0, must-revalidate" },
+      headers: { "cache-control": IMMUTABLE_STATIC_CACHE_CONTROL },
     }),
   );
-  assert.equal(
-    response.headers.get("cache-control"),
-    "public, max-age=0, must-revalidate",
-  );
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("cloudflare-cdn-cache-control"), "no-store");
 });
 
 test("DELTA-A2: HTML và method khác GET/HEAD giữ nguyên header", () => {
