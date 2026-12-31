@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { CESIUM_VERSION, type CesiumApi } from "./cesium-loader";
 import { findCountry, parseQuakes, parseVolcanoes, type CountryShape } from "./datasets";
 import { GIBS_MATRIX, gibsGrid, gibsTilesAround, gibsUrl, parseLatestDate } from "./gibs";
-import { JOURNEYS } from "./journeys";
+import { JOURNEYS, journeysAt, journeyThumb } from "./journeys";
 import { anomalyColor, BASE_SOURCES, getLayer, LAYERS, type LayerId } from "./layers";
 import { foldText, PLACES } from "./places";
 import { REEF_BOUNDS, REEF_LEVELS, REEF_TILES, reefTileKey, SEA_MASK_BOUNDS, SEA_MASK_URL, seaMaskWindow } from "./reefs";
@@ -312,6 +312,8 @@ test("mỗi ô rạn trong bản kê có tệp, và các đảo chính đều c�
     ["Song Tử Tây", 114.331, 11.429],
     ["Nam Yết", 114.367, 10.18],
     ["Sinh Tồn", 114.329, 9.885],
+    ["Côn Đảo", 106.6, 8.69],
+    ["Lý Sơn", 109.12, 15.38],
   ];
   for (const [name, lon, lat] of islands) {
     assert.ok(lon > west && lon < east && lat > south && lat < north, name);
@@ -330,7 +332,7 @@ test("mặt nạ biển đặt đúng chỗ trong ô, bỏ qua ô ngoài Biển 
   assert.equal(seaMaskWindow({ west: 0, east: 9, south: 0, north: 9 }, mask, 512), null);
   // Ô nằm trọn trong khung: phủ kín ô.
   assert.deepEqual(seaMaskWindow({ west: 110, east: 112, south: 10, north: 12 }, mask, 512), {
-    from: [250, 400, 100, 100],
+    from: [(110 - west) * 50, (north - 12) * 50, 100, 100],
     to: [0, 0, 512, 512],
   });
   // Ô vắt qua góc tây bắc: chỉ góc đông nam của ô bị phủ.
@@ -338,4 +340,14 @@ test("mặt nạ biển đặt đúng chỗ trong ô, bỏ qua ô ngoài Biển 
     from: [0, 0, 50, 50],
     to: [256, 256, 256, 256],
   });
+});
+
+test("hành trình: thẻ nào cũng có ảnh, địa điểm dẫn tới đúng chặng nói về nó", () => {
+  for (const { id } of JOURNEYS) assert.ok(existsSync(path.join(ROOT, `public${journeyThumb(id)}`)), id);
+  const visits = journeysAt("hoang-sa").map(({ journey, step }) => [journey.id, journey.steps[step].title.vi]);
+  assert.deepEqual(visits, [
+    ["vietnam", "Hoàng Sa, Trường Sa giữa Biển Đông"],
+    ["islands", "Hoàng Sa, vòng san hô giữa biển sâu"],
+  ]);
+  assert.deepEqual(journeysAt("khong-co"), []);
 });

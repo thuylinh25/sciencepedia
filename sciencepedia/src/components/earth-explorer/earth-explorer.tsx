@@ -181,6 +181,7 @@ export function EarthExplorer() {
     else engine?.globeAt(130, 8);
   };
   const onSearch = (hit: SearchHit) => {
+    if (hit.kind === "journey") return goStep(hit.id, 0);
     const next: Selection =
       hit.kind === "place" ? hit : { kind: "country", country: hit.country, lon: hit.country.x, lat: hit.country.y };
     if (journeyScene) {
@@ -301,6 +302,7 @@ export function EarthExplorer() {
       gistemp={data.gistemp.data}
       gistempYear={scene.layer === "gistemp" ? (scene.year ?? 2025) : null}
       onFly={() => revisitSelection(selection)}
+      onJourney={journey ? undefined : goStep}
     />
   );
   const timeline = !scene.compare && (

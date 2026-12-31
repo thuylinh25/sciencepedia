@@ -1780,10 +1780,11 @@
       "handle": "Vạch so sánh trước và sau"
     },
     "search": {
-      "label": "Tìm địa điểm hoặc quốc gia",
-      "placeholder": "Tìm núi, biển, quốc gia…",
+      "label": "Tìm địa điểm, hành trình hoặc quốc gia",
+      "placeholder": "Tìm nơi chốn, hành trình…",
       "clear": "Xoá chữ đang tìm",
       "empty": "Không thấy nơi này. Thử tên khác hoặc tên một quốc gia.",
+      "journey": "Hành trình",
       "country": "Quốc gia, vùng lãnh thổ"
     },
     "journey": {
@@ -1795,6 +1796,7 @@
       "more": "Tìm hiểu sâu hơn",
       "sources": "Nguồn:",
       "previous": "Chặng trước",
+      "visits": "Có trong hành trình",
       "replay": "Về đúng góc",
       "next": "Tiếp",
       "finish": "Xong",

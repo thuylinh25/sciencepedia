@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Route } from "lucide-react";
 
 import {
   gistempAt,
@@ -11,6 +12,7 @@ import {
   type Volcano,
 } from "@/lib/earth-explorer/datasets";
 import { BASE_SOURCES, getLayer, type DataKind, type LayerSource } from "@/lib/earth-explorer/layers";
+import { journeysAt, type JourneyId } from "@/lib/earth-explorer/journeys";
 import { CATEGORY_NAMES, type Place } from "@/lib/earth-explorer/places";
 import { COMPARES, type Scene } from "@/lib/earth-explorer/scene";
 import { volcanoCountry, volcanoType } from "@/lib/earth-explorer/volcano-names";
@@ -214,12 +216,15 @@ export function SelectionInfo({
   gistemp,
   gistempYear,
   onFly,
+  onJourney,
 }: {
   selection: Selection;
   engine: EarthEngine | null;
   gistemp: Gistemp | null;
   gistempYear: number | null;
   onFly: () => void;
+  /** Mở hành trình ở đúng chặng; bỏ trống khi đang ở trong một hành trình. */
+  onJourney?: (id: JourneyId, step: number) => void;
 }) {
   const t = useTranslations("earthExplorer.selection");
   const { locale, num, signed, coords, moment, utcDay } = useEarthFormat();
@@ -249,6 +254,7 @@ export function SelectionInfo({
             ]}
           />
           <SourceLink {...place.source} />
+          {onJourney && <PlaceJourneys placeId={place.id} onOpen={onJourney} />}
         </div>
       );
     }
@@ -343,6 +349,35 @@ export function SelectionInfo({
       );
     }
   }
+}
+
+function PlaceJourneys({ placeId, onOpen }: { placeId: string; onOpen: (id: JourneyId, step: number) => void }) {
+  const t = useTranslations("earthExplorer.journey");
+  const { locale } = useEarthFormat();
+  const visits = journeysAt(placeId);
+  if (visits.length === 0) return null;
+  return (
+    <div className="border-t border-white/10 pt-3">
+      <p className="text-meta font-semibold text-white/70">{t("visits")}</p>
+      <ul className="mt-1.5 space-y-1.5">
+        {visits.map(({ journey, step }) => (
+          <li key={journey.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(journey.id, step)}
+              className="flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-left hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/70"
+            >
+              <Route className="size-4 shrink-0 text-stage-accent" aria-hidden />
+              <span className="min-w-0 flex-1 text-xs font-semibold">{journey.name[locale]}</span>
+              <span className="shrink-0 text-meta text-white/70 tabular-nums">
+                {t("progress", { step: step + 1, total: journey.steps.length })}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function PointFacts({ engine, lon, lat }: { engine: EarthEngine | null; lon: number; lat: number }) {

@@ -350,7 +350,7 @@ export const BASE_SOURCES: (LayerSource & { role: Text; kind: DataKind })[] = [
     kind: "observed",
   },
   {
-    role: { vi: "Rạn san hô và đảo Hoàng Sa, Trường Sa", en: "Reefs and islands of Hoàng Sa and Trường Sa" },
+    role: { vi: "Rạn san hô và đảo Hoàng Sa, Trường Sa; Côn Đảo, Lý Sơn", en: "Reefs and islands of Hoàng Sa and Trường Sa; Côn Đảo, Lý Sơn" },
     name: "Sentinel-2 L2A",
     publisher: "Contains modified Copernicus Sentinel data 2017–2026 · ESA · Element 84 / AWS",
     url: "https://registry.opendata.aws/sentinel-2-l2a-cogs/",

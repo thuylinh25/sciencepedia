@@ -373,6 +373,26 @@ export const PLACES: Place[] = [
     source: wiki("Phú_Quốc", "vi"),
   },
   {
+    id: "con-dao", category: "island", rank: 4, lon: 106.61, lat: 8.69, range: 60000, pitch: -55,
+    name: t("Côn Đảo", "Côn Đảo Archipelago"),
+    stat: { label: t("Diện tích đất nổi", "Land area"), value: km2("76", "76") },
+    text: t(
+      "Quần đảo ngoài khơi Nam Bộ, đảo lớn có những dãy núi granit; nơi có nhiều rùa biển nhất Việt Nam.",
+      "Islands off southern Viet Nam with granite ridges on the largest one, home to more sea turtles than anywhere else in the country.",
+    ),
+    source: wiki("Côn_Đảo", "vi"),
+  },
+  {
+    id: "ly-son", category: "island", rank: 4, lon: 109.12, lat: 15.383, range: 22000, pitch: -55,
+    name: t("Đảo Lý Sơn", "Lý Sơn Island"),
+    stat: { label: t("Diện tích đặc khu", "Area of the special zone"), value: km2("10,4", "10.4") },
+    text: t(
+      "Đảo núi lửa ngoài khơi Quảng Ngãi, còn thấy rõ các miệng núi lửa đã tắt.",
+      "A volcanic island off Quảng Ngãi where extinct craters are still plain to see.",
+    ),
+    source: wiki("Lý_Sơn", "vi"),
+  },
+  {
     id: "greenland", category: "island", rank: 2, lon: -41, lat: 72, range: 3.6e6,
     name: t("Greenland", "Greenland"),
     stat: { label: t("Phiến băng phủ", "Ice sheet"), value: km2("1,7 triệu", "1.7 million") },

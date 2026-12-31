@@ -1780,10 +1780,11 @@
       "handle": "Before and after divider"
     },
     "search": {
-      "label": "Search for a place or country",
-      "placeholder": "Mountains, seas, countries…",
+      "label": "Search for a place, journey or country",
+      "placeholder": "Places, journeys…",
       "clear": "Clear search",
       "empty": "No match. Try another name, or the name of a country.",
+      "journey": "Journey",
       "country": "Country or territory"
     },
     "journey": {
@@ -1795,6 +1796,7 @@
       "more": "Go deeper",
       "sources": "Sources:",
       "previous": "Previous stop",
+      "visits": "Part of these journeys",
       "replay": "Reset view",
       "next": "Next",
       "finish": "Finish",
