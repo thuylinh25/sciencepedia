@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -8,6 +8,7 @@ import {
   ArrowRightLeft,
   BatteryCharging,
   Bubbles,
+  ChevronDown,
   Cloud,
   CloudFog,
   CloudRain,
@@ -64,6 +65,12 @@ import {
 import { useStageFullscreen } from "@/components/immersive/immersive-chrome";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import type { StageSpec } from "./lab-scene";
 
 /**
@@ -213,6 +220,8 @@ export function ReactionLab() {
   const [scrubValue, setScrubValue] = useState(0);
   const scrubRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLElement>(null);
+  // Dưới lg danh mục nằm trong bảng trượt từ đáy, mở bằng chip bài học.
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -310,8 +319,9 @@ export function ReactionLab() {
     setLessonId(id);
     setLessonStep(0);
     setLessonRunId((r) => r + 1);
-    // B6: danh mục nằm đáy trang trên mobile — chạm là cuộn về sân khấu
-    // để thấy cảnh đổi, thay vì đổi lặng lẽ ngoài màn hình.
+    setSheetOpen(false);
+    // B6: chọn xong trên mobile thì đưa sân khấu vào khung nhìn để thấy
+    // cảnh đổi, thay vì đổi lặng lẽ ngoài màn hình.
     if (window.innerWidth < 1024) {
       stageRef.current?.scrollIntoView({
         behavior: reducedMotion ? "auto" : "smooth",
@@ -339,9 +349,33 @@ export function ReactionLab() {
           </small>
         </div>
         <span className="flex-1" />
-        <span className="inline-flex min-h-10 items-center rounded-full bg-cyan-400 px-3.5 text-panel font-semibold text-cyan-950">
+        <span className="hidden min-h-10 items-center rounded-full bg-cyan-400 px-3.5 text-panel font-semibold text-cyan-950 lg:inline-flex">
           {t("lessonChip")}: {L(REACTION_CONTENT[lessonId].name)}
         </span>
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetTrigger
+            aria-label={`${t("lessonChip")}: ${L(REACTION_CONTENT[lessonId].name)} — ${t("changeReaction")}`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cyan-400 px-3.5 text-panel font-semibold text-cyan-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
+          >
+            {t("lessonChip")}: {L(REACTION_CONTENT[lessonId].name)}
+            <ChevronDown aria-hidden="true" className="size-4 flex-none" />
+          </SheetTrigger>
+          <SheetContent
+            side="bottom"
+            aria-describedby={undefined}
+            className="max-h-[80dvh] gap-0 rounded-t-3xl border-stage-border bg-stage-bar text-stage-fg"
+          >
+            <SheetTitle className="flex-none px-4 pt-4 pb-3 pr-14">
+              {t("catalogueHeading")} · {REACTIONS.length}
+            </SheetTitle>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+              <CatalogueGroups
+                activeReactionId={lessonId}
+                onStartLesson={startLesson}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
 
       {legacyNotice && (
@@ -357,18 +391,20 @@ export function ReactionLab() {
       </p>
 
       {/* Mobile (TOOL-16): sân khấu lên đầu, rồi phương trình, panel
-          bài học, timeline, danh mục cuối — ấn tượng đầu là mô hình,
-          không phải danh mục 21 mục. Desktop giữ lưới 3 cột bằng
-          col/row tường minh nên order không tác động. */}
-      <div className="flex flex-col lg:grid lg:grid-cols-[248px_minmax(0,1fr)_336px] lg:grid-rows-[minmax(0,1fr)_auto_auto]">
-        {/* Danh mục phản ứng — 21 mục chia 4 nhóm, cuộn trong cột */}
+          bài học, timeline; danh mục 21 mục nằm trong bảng trượt.
+          Desktop giữ lưới 3 cột bằng col/row tường minh nên order không
+          tác động. Hàng đầu KHOÁ theo chiều cao màn hình: để `1fr` thì
+          cột dài nhất (danh mục) kéo sân khấu cao theo, thanh bước rơi
+          khỏi màn hình. 19rem = header trang + thanh tiêu đề + phương
+          trình + thanh bước. */}
+      <div className="flex flex-col lg:grid lg:grid-cols-[248px_minmax(0,1fr)_336px] lg:grid-rows-[clamp(420px,calc(100dvh-19rem),760px)_auto_auto]">
         <Catalogue activeReactionId={lessonId} onStartLesson={startLesson} />
 
         {/* Sân khấu 3D */}
         <section ref={(el) => { frameRef.current = el; stageRef.current = el; }} className="relative order-1 scroll-mt-20 lg:col-start-2 lg:row-start-1">
           <div
             className={cn(
-              "relative h-[340px] w-full sm:h-[400px] lg:h-full lg:min-h-[560px]",
+              "relative h-[340px] w-full sm:h-[400px] lg:h-full",
               isFullscreen && "h-full sm:h-full",
             )}
             style={{
@@ -545,130 +581,159 @@ export function ReactionLab() {
 
 /* ------------------------------------------------------------------ */
 
-function Catalogue({
-  activeReactionId,
-  onStartLesson,
-}: {
+interface CatalogueProps {
   activeReactionId: ReactionId;
   onStartLesson: (id: ReactionId) => void;
-}) {
+}
+
+/** Cột danh mục trên desktop; dưới lg cùng nội dung nằm trong bảng trượt. */
+function Catalogue(props: CatalogueProps) {
   const t = useTranslations("reactionLab");
-  const locale = useLocale();
-
-  // Chọn phản ứng bằng bàn phím (audit P2-6): danh mục là listbox —
-  // một điểm dừng Tab, mũi tên di chuyển, Enter bắt đầu bài học.
-  const reactionListbox = useObjectListbox({
-    count: REACTIONS.length,
-    selectedIndex: REACTIONS.findIndex(
-      (reaction) => reaction.id === activeReactionId,
-    ),
-  });
-
-  const listRef = useRef<HTMLDivElement>(null);
-  let flatIndex = -1;
   return (
     <aside
       className={cn(
-        "order-5 border-t lg:col-start-1 lg:border-t-0 lg:row-start-1 lg:min-h-0 lg:border-b-0 lg:border-r",
+        "hidden border-r lg:col-start-1 lg:row-start-1 lg:flex lg:min-h-0 lg:flex-col",
         STAGE_BAR_DARK,
         "bg-stage-bar/55",
       )}
     >
-      <div className="px-3 py-3 lg:flex lg:max-h-full lg:flex-col">
-        <h3 className="mb-2 text-label font-bold uppercase tracking-widest text-stage-faint">
-          {t("catalogueHeading")} · {REACTIONS.length}
-        </h3>
-        {/* B6: nhảy nhóm trên mobile — dải cuộn ngang ~3,5k px cần lối
-            tắt tới từng nhóm, không chỉ affordance cuộn. */}
-        <div
-          role="group"
-          aria-label={t("groupJumpLabel")}
-          className="mb-2 flex gap-1.5 overflow-x-auto pb-1 lg:hidden"
-        >
-          {REACTION_GROUPS.map((group) => (
-            <button
-              key={group}
-              type="button"
-              onClick={() => {
-                const list = listRef.current;
-                const target = list?.querySelector<HTMLElement>(
-                  `[data-reaction-group="${group}"]`,
-                );
-                if (list && target) {
-                  list.scrollTo({
-                    left: target.offsetLeft - list.offsetLeft,
-                    behavior: "smooth",
-                  });
-                }
-              }}
-              className="min-h-11 flex-none rounded-full border border-white/15 px-3 text-label font-semibold text-stage-dim"
-            >
-              {t(GROUP_LABEL_KEYS[group])}
-            </button>
-          ))}
-        </div>
-        <div
-          ref={listRef}
-          {...reactionListbox.containerProps}
-          aria-label={t("objectListLabel")}
-          className="flex gap-1.5 overflow-x-auto pb-1 lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-0.5 lg:overflow-x-visible lg:overflow-y-auto lg:pb-0 lg:pr-1"
-        >
-          {REACTION_GROUPS.map((group) => (
-            <div
-              key={group}
-              role="group"
-              aria-label={t(GROUP_LABEL_KEYS[group])}
-              className="contents"
-            >
-              <span
-                aria-hidden="true"
-                data-reaction-group={group}
-                className="flex flex-none items-center px-2.5 text-label font-bold uppercase tracking-widest text-stage-ghost lg:pb-1 lg:pt-2.5"
-              >
-                {t(GROUP_LABEL_KEYS[group])}
-              </span>
-              {REACTIONS.filter((r) => r.group === group).map((reaction) => {
-                flatIndex += 1;
-                const index = flatIndex;
-                const Icon = REACTION_ICONS[reaction.id];
-                const active = activeReactionId === reaction.id;
-                return (
-                  <button
-                    key={reaction.id}
-                    type="button"
-                    {...reactionListbox.getItemProps(index, active)}
-                    onClick={() => onStartLesson(reaction.id)}
-                    aria-label={`${locale === "en" ? REACTION_CONTENT[reaction.id].name.en : REACTION_CONTENT[reaction.id].name.vi}${reaction.simplified ? ` · ${t("simplifiedBadge")}` : ""}`}
-                    title={t("startLesson")}
-                    className={cn(
-                      "flex min-h-11 flex-none flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-panel text-stage-dim transition-colors lg:min-h-11 lg:flex-none",
-                      active
-                        ? "border border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
-                        : "border border-transparent hover:bg-white/5 hover:text-white",
-                    )}
-                  >
-                    <Icon className="size-4 flex-none text-cyan-300" />
-                    <span className="whitespace-nowrap">
-                      {locale === "en"
-                        ? REACTION_CONTENT[reaction.id].name.en
-                        : REACTION_CONTENT[reaction.id].name.vi}
-                    </span>
-                    <span className="ml-auto hidden text-meta text-stage-faint xl:inline">
-                      <EquationLine reaction={reaction} />
-                    </span>
-                    {reaction.simplified && (
-                      <span className="rounded-full border border-amber-300/35 bg-amber-300/10 px-1.5 py-px text-meta font-bold text-amber-200">
-                        {t("simplifiedBadge")}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+      <h3 className="flex-none px-3 pt-3 pb-2 text-label font-bold uppercase tracking-widest text-stage-faint">
+        {t("catalogueHeading")} · {REACTIONS.length}
+      </h3>
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+        <CatalogueGroups {...props} />
       </div>
     </aside>
+  );
+}
+
+/** Bốn nhóm gập, mỗi lúc mở một nhóm — nhóm chứa bài đang học tự mở. */
+function CatalogueGroups({ activeReactionId, onStartLesson }: CatalogueProps) {
+  const t = useTranslations("reactionLab");
+  const activeGroup = REACTION_BY_ID.get(activeReactionId)?.group ?? null;
+  const [openGroup, setOpenGroup] = useState<ReactionGroupKey | null>(
+    activeGroup,
+  );
+  // Bài đổi từ bên ngoài (liên kết ?reaction=) thì mở đúng nhóm của nó.
+  useEffect(() => setOpenGroup(activeGroup), [activeGroup]);
+
+  return (
+    <>
+      {REACTION_GROUPS.map((group) => (
+        <CatalogueGroup
+          key={group}
+          group={group}
+          open={openGroup === group}
+          onToggle={() => setOpenGroup((g) => (g === group ? null : group))}
+          activeReactionId={activeReactionId}
+          onStartLesson={onStartLesson}
+        />
+      ))}
+      <p className="px-2.5 pt-3 text-meta text-stage-faint">
+        <span aria-hidden="true" className="mr-1.5 font-bold text-amber-200">
+          ≈
+        </span>
+        {t("simplifiedBadge")}
+      </p>
+    </>
+  );
+}
+
+function CatalogueGroup({
+  group,
+  open,
+  onToggle,
+  activeReactionId,
+  onStartLesson,
+}: CatalogueProps & {
+  group: ReactionGroupKey;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const t = useTranslations("reactionLab");
+  const locale = useLocale();
+  const listId = useId();
+  const reactions = REACTIONS.filter((r) => r.group === group);
+  const activeIndex = reactions.findIndex((r) => r.id === activeReactionId);
+
+  // Chọn phản ứng bằng bàn phím (audit P2-6): mỗi nhóm là một listbox —
+  // một điểm dừng Tab, mũi tên di chuyển, Enter bắt đầu bài học.
+  const listbox = useObjectListbox({
+    count: reactions.length,
+    selectedIndex: activeIndex,
+  });
+
+  return (
+    <div className="border-b border-white/5">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={onToggle}
+        className={cn(
+          "flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-panel font-semibold transition-colors hover:bg-white/5",
+          activeIndex >= 0 ? "text-white" : "text-stage-dim",
+        )}
+      >
+        <span className="flex-1">{t(GROUP_LABEL_KEYS[group])}</span>
+        <span className="text-meta font-medium text-stage-faint">
+          {reactions.length}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "size-4 flex-none text-stage-faint transition-transform motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {/* Nhóm gập vẫn nằm trong HTML (chỉ ẩn) để máy tìm kiếm đọc đủ 21 tên. */}
+      <div
+        id={listId}
+        {...listbox.containerProps}
+        aria-label={`${t(GROUP_LABEL_KEYS[group])} — ${t("objectListLabel")}`}
+        className={cn("flex-col gap-0.5 pb-2", open ? "flex" : "hidden")}
+      >
+        {reactions.map((reaction, index) => {
+          const Icon = REACTION_ICONS[reaction.id];
+          const active = index === activeIndex;
+          const name =
+            locale === "en"
+              ? REACTION_CONTENT[reaction.id].name.en
+              : REACTION_CONTENT[reaction.id].name.vi;
+          return (
+            <button
+              key={reaction.id}
+              type="button"
+              {...listbox.getItemProps(index, active)}
+              onClick={() => onStartLesson(reaction.id)}
+              aria-label={`${name}${reaction.simplified ? ` · ${t("simplifiedBadge")}` : ""}`}
+              title={t("startLesson")}
+              className={cn(
+                "flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border px-2.5 py-1.5 text-left text-panel transition-colors",
+                active
+                  ? "border-cyan-300/40 bg-cyan-300/10 font-semibold text-white"
+                  : "border-transparent text-stage-dim hover:bg-white/5 hover:text-white",
+              )}
+            >
+              <Icon className="size-4 flex-none text-cyan-300" />
+              <span className="min-w-0 flex-1">{name}</span>
+              {reaction.simplified && (
+                <span className="flex-none text-panel font-bold text-amber-200">
+                  ≈
+                </span>
+              )}
+              {active && (
+                <EquationLine
+                  reaction={reaction}
+                  className="basis-full text-meta font-medium tracking-tight text-stage-soft"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -731,7 +796,7 @@ function EducationPanel({
   return (
     <aside
       className={cn(
-        "order-3 flex flex-col border-t p-4 lg:col-start-3 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0",
+        "order-3 flex flex-col border-t p-4 lg:col-start-3 lg:row-start-1 lg:min-h-0 lg:border-l lg:border-t-0",
         STAGE_BAR_DARK,
         "bg-stage-bar/92",
       )}
@@ -746,9 +811,6 @@ function EducationPanel({
         onStepChange={onStepChange}
         onLessonReplay={onLessonReplay}
       />
-      <p className="mt-auto hidden pt-4 text-meta leading-relaxed text-stage-faint lg:block">
-        {t("balancedNote")}
-      </p>
     </aside>
   );
 }
@@ -778,67 +840,77 @@ function LessonPanelBody({
   const reactionContent = REACTION_CONTENT[reaction.id];
 
   return (
-    <div className="flex flex-1 flex-col">
-      <p className="mt-3 text-label font-bold uppercase tracking-widest text-cyan-300">
-        {t("stepOf", { current: step + 1, total: steps.length })}
-      </p>
-      <h2 className="font-display mt-1.5 text-[1.3125rem] font-bold leading-snug">
-        {L(content.title)}
-      </h2>
-      {step === 0 && (
-        <p className="mt-1 text-xs text-stage-faint">{L(reactionContent.tagline)}</p>
-      )}
-      <p className="mt-2.5 text-panel leading-relaxed text-stage-soft">
-        {L(content.body)}
-      </p>
-      {step === 1 && (
-        <div className="mt-3 space-y-1.5">
-          {atomElements.map((symbol) => {
-            if (!symbol) return null;
-            const element = ELEMENT_BY_SYMBOL.get(symbol)!;
-            const valence = element.shells[element.shells.length - 1];
-            return (
-              <p
-                key={symbol}
-                className="rounded-lg border-l-[3px] border-amber-300 bg-amber-300/[.07] px-3 py-2 text-panel text-amber-100"
-              >
-                {t("valenceLine", {
-                  symbol,
-                  valence,
-                  en:
-                    element.electronegativity == null
-                      ? "—"
-                      : locale === "en"
-                        ? String(element.electronegativity)
-                        : String(element.electronegativity).replace(".", ","),
-                })}
-              </p>
-            );
-          })}
-        </div>
-      )}
-      {depth !== "simple" && (
-        <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
-          {L(content.detail)}
-        </div>
-      )}
-      {isLast && (
-        <>
-          <h3 className="mt-4 text-panel font-bold text-stage-fg">
-            {t("whyHeading")}
-          </h3>
-          <p className="mt-1.5 text-panel leading-relaxed text-stage-soft">
-            {L(reactionContent.why[depth])}
-          </p>
-          <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
-            <strong className="mb-0.5 block text-cyan-100">
-              {t("factHeading")}
-            </strong>
-            {L(reactionContent.fact)}
+    <div className="flex flex-1 flex-col lg:min-h-0">
+      {/* Chỉ phần chữ cuộn; nút Tiếp/Quay lại luôn đứng yên dưới đáy cột.
+          `key` theo bài/bước để bước mới luôn đọc từ dòng đầu. */}
+      <div
+        key={`${reaction.id}-${step}`}
+        tabIndex={0}
+        role="region"
+        aria-label={L(content.title)}
+        className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1"
+      >
+        <p className="mt-3 text-label font-bold uppercase tracking-widest text-cyan-300">
+          {t("stepOf", { current: step + 1, total: steps.length })}
+        </p>
+        <h2 className="font-display mt-1.5 text-[1.3125rem] font-bold leading-snug">
+          {L(content.title)}
+        </h2>
+        {step === 0 && (
+          <p className="mt-1 text-xs text-stage-faint">{L(reactionContent.tagline)}</p>
+        )}
+        <p className="mt-2.5 text-panel leading-relaxed text-stage-soft">
+          {L(content.body)}
+        </p>
+        {step === 1 && (
+          <div className="mt-3 space-y-1.5">
+            {atomElements.map((symbol) => {
+              if (!symbol) return null;
+              const element = ELEMENT_BY_SYMBOL.get(symbol)!;
+              const valence = element.shells[element.shells.length - 1];
+              return (
+                <p
+                  key={symbol}
+                  className="rounded-lg border-l-[3px] border-amber-300 bg-amber-300/[.07] px-3 py-2 text-panel text-amber-100"
+                >
+                  {t("valenceLine", {
+                    symbol,
+                    valence,
+                    en:
+                      element.electronegativity == null
+                        ? "—"
+                        : locale === "en"
+                          ? String(element.electronegativity)
+                          : String(element.electronegativity).replace(".", ","),
+                  })}
+                </p>
+              );
+            })}
           </div>
-        </>
-      )}
-      <div className="mt-auto flex gap-2 pt-4">
+        )}
+        {depth !== "simple" && (
+          <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
+            {L(content.detail)}
+          </div>
+        )}
+        {isLast && (
+          <>
+            <h3 className="mt-4 text-panel font-bold text-stage-fg">
+              {t("whyHeading")}
+            </h3>
+            <p className="mt-1.5 text-panel leading-relaxed text-stage-soft">
+              {L(reactionContent.why[depth])}
+            </p>
+            <div className="mt-3 rounded-r-xl border-l-[3px] border-cyan-300 bg-cyan-300/[.07] px-3 py-2.5 text-panel leading-relaxed text-cyan-50">
+              <strong className="mb-0.5 block text-cyan-100">
+                {t("factHeading")}
+              </strong>
+              {L(reactionContent.fact)}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="mt-auto flex flex-none gap-2 pt-4">
         <Button
           type="button"
           variant="stage-ghost"
