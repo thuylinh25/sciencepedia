@@ -114,6 +114,10 @@ export const GIBS_TILE_PIXELS = TILE_PIXELS;
  * Ngày mới nhất CÓ dữ liệu của một lớp, hỏi chính GIBS (DescribeDomains, vài
  * trăm byte). Không đoán "hôm qua": độ trễ mỗi lớp mỗi khác, và lớp đã ngừng
  * cập nhật thì đoán là nói sai.
+ *
+ * GIBS kê một ngày ngay khi có dải ảnh đầu tiên, nên lớp ghép dần trong ngày
+ * phải hỏi tới `latestSettledDay` chứ không tới hôm nay — nếu không trang mở ra
+ * một quả địa cầu gần như đen.
  */
 export function parseLatestDate(xml: string): string | null {
   const domain = /<Domain>([^<]*)<\/Domain>/.exec(xml)?.[1];
@@ -124,16 +128,22 @@ export function parseLatestDate(xml: string): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
 }
 
+/** Ngày (UTC) gần nhất đã qua đủ `settleHours` giờ kể từ lúc bắt đầu. */
+export function latestSettledDay(now: Date, settleHours = 0): string {
+  return new Date(now.getTime() - settleHours * 3_600_000).toISOString().slice(0, 10);
+}
+
 export async function fetchLatestDate(
   layer: string,
   matrix: GibsMatrix,
+  settleHours?: number,
   signal?: AbortSignal,
 ): Promise<string | null> {
-  const to = new Date();
-  const from = new Date(to.getTime() - 200 * 86_400_000);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const now = new Date();
+  const from = latestSettledDay(now, 200 * 24);
+  const to = latestSettledDay(now, settleHours);
   const response = await fetch(
-    `${GIBS_BASE}/1.0.0/${layer}/default/${matrix}/all/${iso(from)}--${iso(to)}.xml`,
+    `${GIBS_BASE}/1.0.0/${layer}/default/${matrix}/all/${from}--${to}.xml`,
     { signal },
   );
   if (!response.ok) return null;
