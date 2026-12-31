@@ -29,6 +29,8 @@ Nên có thêm `--destructive-strong` — đỏ đậm hơn, chỉ dùng cho **c
 | Nhịp dọc | `--space-section` (5rem), `--space-page` (3.5rem) | Utility `.section-gap`, `.page-pad`. Trước đó mỗi trang tự chọn `mt-24`/`mt-28`/`py-14`/`py-16`, không trang nào giống trang nào. |
 | Bề ngang chữ | `--measure-prose` (42rem) | `.article-prose`. Trước là `max-w-none` cho ra ~85 ký tự/dòng, vượt ngưỡng đọc lâu. Quy tắc này phải đứng **sau** `max-width:65ch` của plugin typography để thắng. |
 
+**Cỡ chữ riêng (`--text-*`) phải khai thêm ở `CUSTOM_TEXT_SIZES` (`lib/utils.ts`).** tailwind-merge đọc tên lạ như `text-chrome` là màu, nên `cn("text-chrome", "text-foreground")` âm thầm xoá cỡ chữ: nhãn thanh tab từng hiện 16px thay vì 11px và mất dấu nặng. Có test so danh sách với globals.css.
+
 ---
 
 ## Focus ring

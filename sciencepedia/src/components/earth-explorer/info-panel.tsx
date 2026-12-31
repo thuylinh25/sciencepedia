@@ -223,6 +223,8 @@ export function SelectionInfo({
 }) {
   const t = useTranslations("earthExplorer.selection");
   const { locale, num, signed, coords, moment, utcDay } = useEarthFormat();
+  /* Địa điểm không có nút này: bấm tên, tìm kiếm hay mở liên kết đều đã tự
+     bay tới. Quốc gia, động đất, núi lửa chọn bằng cú bấm thì máy quay đứng yên. */
   const fly = (
     <button
       type="button"
@@ -246,10 +248,7 @@ export function SelectionInfo({
               [t("coords"), coords(place.lon, place.lat)],
             ]}
           />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {fly}
-            <SourceLink {...place.source} />
-          </div>
+          <SourceLink {...place.source} />
         </div>
       );
     }

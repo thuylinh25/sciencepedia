@@ -1,7 +1,32 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 
 import { ASSET_BASE_URL, LEGACY_ASSET_BASE_URL } from "@/lib/asset";
+
+/**
+ * Cỡ chữ riêng khai ở `@theme` trong globals.css (`--text-*`).
+ *
+ * tailwind-merge chỉ biết cỡ mặc định (`text-sm`…). Tên lạ như `text-chrome`
+ * bị nó đọc là MÀU, nên `cn("text-chrome", "text-foreground")` xoá mất cỡ chữ
+ * mà không báo gì: nhãn thanh tab dưới đáy từng hiện 16px thay vì 11px và bị
+ * cắt chân chữ. Thêm token `--text-*` mới thì thêm ở đây (có test khoá).
+ */
+export const CUSTOM_TEXT_SIZES = [
+  "meta",
+  "label",
+  "value",
+  "panel",
+  "chrome",
+  "chrome-label",
+  "chrome-panel",
+  "chrome-icon",
+  "chrome-title",
+  "chrome-value",
+] as const;
+
+const twMerge = extendTailwindMerge({
+  extend: { theme: { text: [...CUSTOM_TEXT_SIZES] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -41,6 +66,38 @@ export function stripGlossaryMarkup(markdown: string): string {
   return markdown.replace(GLOSSARY_PATTERN, (whole, key: string, label?: string) =>
     (label ?? key).trim() || whole,
   );
+}
+
+/**
+ * Gỡ cú pháp Markdown NỘI DÒNG để in tóm tắt ở dạng chữ thuần.
+ *
+ * Trường `summary`/`summaryEn` được nhập (và sinh) dưới dạng Markdown nhẹ —
+ * `**đậm**`, `*nghiêng*`, `` `mã` ``, `[nhãn](url)` — nhưng mọi nơi hiển thị
+ * tóm tắt lại in nó như chữ thuần: thẻ bài, đoạn mở đầu trang bài, meta
+ * description, JSON-LD, snippet tìm kiếm. Vì thế dấu `**`/`*`/`[` lọt nguyên ra
+ * màn hình (đo 2026-12: 13 bài vi + 5 bài en còn dấu trong summary).
+ *
+ * Gỡ khi render thay vì sửa CSDL: tự phủ cả tóm tắt sinh về sau và không phải
+ * ghi vào production. Chỉ đụng cú pháp nội dòng — tóm tắt là một đoạn văn, không
+ * có khối hay xuống dòng.
+ */
+export function stripInlineMarkdown(input: string): string {
+  return input
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1") // ảnh ![alt](url) -> alt (trước link)
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // link [nhãn](url) -> nhãn
+    .replace(/\*\*([^*]+)\*\*/g, "$1") // **đậm**
+    .replace(/__([^_]+)__/g, "$1") // __đậm__
+    .replace(/\*([^*\n]+)\*/g, "$1") // *nghiêng*
+    .replace(/`([^`]+)`/g, "$1") // `mã`
+    .replace(/\\([\\`*_{}[\]()#+\-.!~])/g, "$1"); // ký tự thoát \* -> *
+}
+
+/**
+ * Tóm tắt bài ở dạng chữ thuần: bỏ cú pháp thuật ngữ `[[...]]` rồi gỡ Markdown
+ * nội dòng. Dùng ở MỌI chỗ in `summary`/`summaryEn` như văn bản thuần.
+ */
+export function plainSummary(input: string): string {
+  return stripInlineMarkdown(stripGlossaryMarkup(input));
 }
 
 /** Chuyển tiếng Việt có dấu thành slug an toàn cho URL. */

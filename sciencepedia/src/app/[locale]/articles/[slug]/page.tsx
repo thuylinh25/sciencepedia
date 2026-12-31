@@ -16,7 +16,7 @@ import {
 } from "@/server/queries";
 import { getGlossaryForMarkdown } from "@/server/glossary";
 import { articleJsonLd, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
-import { absoluteUrl, extractHeadings, formatDate } from "@/lib/utils";
+import { absoluteUrl, extractHeadings, formatDate, plainSummary } from "@/lib/utils";
 import { isFallback, pick, pickName } from "@/lib/i18n-content";
 
 import { JsonLd } from "@/components/json-ld";
@@ -123,7 +123,7 @@ export async function generateMetadata({
 
   const loc = locale as Locale;
   const title = pick(loc, article.title, article.titleEn);
-  const summary = pick(loc, article.summary, article.summaryEn);
+  const summary = plainSummary(pick(loc, article.summary, article.summaryEn));
 
   // `seoTitle`/`seoDescription` chỉ có bản tiếng Việt: dùng chúng cho `/en` là
   // đặt <title> tiếng Việt lên trang tiếng Anh dù `titleEn` có sẵn.
@@ -174,7 +174,7 @@ export default async function ArticlePage({
   const tNav = await getTranslations("nav");
 
   const title = pick(loc, article.title, article.titleEn);
-  const summary = pick(loc, article.summary, article.summaryEn);
+  const summary = plainSummary(pick(loc, article.summary, article.summaryEn));
   const content = pick(loc, article.content, article.contentEn);
   const showFallbackNotice = isFallback(loc, article.contentEn);
   const categoryName = pickName(loc, article.category);
@@ -372,7 +372,12 @@ export default async function ArticlePage({
              Cái giá đã nhận: tiêu đề bài tụt xuống chừng 120px, nên khối nội
              dung đầu tiên lùi khỏi màn hình đầu trên laptop. Đổi lại ảnh bìa
              không còn bị đọc nhầm là ảnh hỏng. */
-          <div className="relative h-[64vh] max-h-[36rem] min-h-[24rem] w-full overflow-hidden bg-space-900">
+          /* Dưới `sm` khung theo tỉ lệ 4:3, không theo chiều cao màn hình: ở
+             390px ảnh ngang chỉ cao 160–290px, đặt giữa khung 540px là chừa
+             124–189px trống phía trên và đẩy tiêu đề xuống quá nửa màn hình.
+             Vẫn `scale-down`, không cắt ảnh. Tỉ lệ cố định vì không biết trước
+             kích thước ảnh bìa; để khung co theo ảnh thì trang giật khi tải. */
+          <div className="relative h-[64vh] max-h-[36rem] min-h-[24rem] w-full overflow-hidden bg-space-900 max-sm:aspect-[4/3] max-sm:h-auto max-sm:min-h-0">
             {/* Chưa có mô tả thì alt="" — coi là ảnh trang trí, không bịa
                 alt từ tiêu đề (tiêu đề đã ngay bên dưới, đọc hai lần). */}
             <AssetImage
@@ -380,7 +385,7 @@ export default async function ArticlePage({
               alt={coverAlt ?? ""}
               priority
               sizes="100vw"
-              className="object-scale-down"
+              className="object-scale-down max-sm:object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-transparent" />
           </div>
@@ -388,7 +393,7 @@ export default async function ArticlePage({
           <div className="bg-cosmos starfield h-56 w-full" />
         )}
 
-        <div className="container-prose relative -mt-28 pb-4">
+        <div className="container-prose relative -mt-28 pb-4 max-sm:-mt-10">
           {/* Người đọc từ Google rơi thẳng vào đây, không có lịch sử điều hướng
               nào phía sau — đường dẫn phải nói rõ trang này nằm ở đâu trong cây
               tri thức, và phải khớp với BreadcrumbList đã khai bên trên.

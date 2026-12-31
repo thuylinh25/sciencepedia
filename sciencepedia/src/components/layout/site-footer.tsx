@@ -137,9 +137,9 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <footer className="mt-14 border-t bg-muted/30 sm:mt-18">
       <div className="container-page py-10">
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:gap-y-12">
+        <div className="grid gap-x-6 gap-y-8 lg:grid-cols-[1.9fr_1fr_1.25fr_1.25fr_1.1fr_1fr] lg:gap-y-12 xl:gap-x-10">
           {/* -------------------------------------------- Thương hiệu + CTA */}
-          <div className="min-w-0 lg:col-span-3">
+          <div className="min-w-0">
             {/* `w-fit` là bắt buộc với `scale-110`: thiếu nó, transform kéo
                 mép phải của hộp vẽ tràn ngang (đã đo 15px trên khung 390px
                 ở bản trước). Logo còn dùng ở header/drawer với cỡ gốc, nên
@@ -186,7 +186,6 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <FooterNavGroup
             title={t("series")}
             icon={<ListOrdered aria-hidden className={headingIconClass} />}
-            className="lg:col-span-2"
           >
             <ul className="mt-1 lg:mt-4">
               {featuredSeries.map((item) => (
@@ -263,7 +262,6 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <FooterNavGroup
             title={t("community")}
             icon={<Users aria-hidden className={headingIconClass} />}
-            className="lg:col-span-1"
           >
             <ul className="mt-1 lg:mt-4">
               <li>

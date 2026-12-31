@@ -6,6 +6,7 @@ import {
   type SearchHitRow,
 } from "@/lib/search-postgres";
 import { escapeHtml } from "@/lib/highlight";
+import { plainSummary } from "@/lib/utils";
 import { applyLocalePreference } from "@/lib/search-query";
 import type { ArticleTypeSlug, ReadingBucket } from "@/lib/article-type";
 
@@ -83,8 +84,10 @@ function fromPostgres(row: SearchHitRow): UnifiedHit {
     slug: row.slug,
     title: row.title,
     titleEn: row.titleEn,
-    summary: row.summary,
-    summaryEn: row.summaryEn,
+    // Gỡ Markdown nội dòng ngay tại nguồn: cả snippet (summaryHtml), bản tiếng
+    // Anh (summaryEn) lẫn palette lệnh (/api/search) đều in summary dạng chữ.
+    summary: plainSummary(row.summary),
+    summaryEn: row.summaryEn ? plainSummary(row.summaryEn) : null,
     categorySlug: row.categorySlug,
     categoryName: row.categoryName,
     categoryNameEn: row.categoryNameEn,
@@ -93,9 +96,13 @@ function fromPostgres(row: SearchHitRow): UnifiedHit {
     articleType: row.articleType,
     views: row.views,
     publishedAt: row.publishedAt ? row.publishedAt.getTime() : null,
-    // Postgres chỉ highlight phần summary; tiêu đề để nguyên
+    // Postgres chỉ highlight phần summary; tiêu đề để nguyên. plainSummary gỡ
+    // `**` còn sót trong đoạn ts_headline nhưng KHÔNG đụng thẻ <mark>.
     titleHtml: escapeHtml(row.title),
-    summaryHtml: safeHighlight(row.headline, row.summary),
+    summaryHtml: safeHighlight(
+      row.headline ? plainSummary(row.headline) : null,
+      plainSummary(row.summary),
+    ),
     matchedLocales: [
       ...(row.matchVi ? ["vi" as const] : []),
       ...(row.matchEn ? ["en" as const] : []),
@@ -134,8 +141,8 @@ function fromMeili(hit: MeiliHit): UnifiedHit {
     slug: hit.slug,
     title: hit.title,
     titleEn: hit.titleEn,
-    summary: hit.summary,
-    summaryEn: hit.summaryEn,
+    summary: plainSummary(hit.summary),
+    summaryEn: hit.summaryEn ? plainSummary(hit.summaryEn) : null,
     categorySlug: hit.categorySlug,
     categoryName: hit.categoryName,
     categoryNameEn: hit.categoryNameEn,
@@ -145,7 +152,10 @@ function fromMeili(hit: MeiliHit): UnifiedHit {
     views: hit.views,
     publishedAt: hit.publishedAt,
     titleHtml: safeHighlight(hit._formatted?.title ?? null, hit.title),
-    summaryHtml: safeHighlight(hit._formatted?.summary ?? null, hit.summary),
+    summaryHtml: safeHighlight(
+      hit._formatted?.summary ? plainSummary(hit._formatted.summary) : null,
+      plainSummary(hit.summary),
+    ),
     // Meilisearch highlight trường nào thì trường đó có <mark> trong
     // _formatted — suy ra ngôn ngữ khớp từ đó. Lưu ý: toDocument sao
     // title/summary tiếng Việt sang trường En khi bài chưa có bản dịch,

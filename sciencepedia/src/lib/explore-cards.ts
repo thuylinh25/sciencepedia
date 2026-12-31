@@ -389,7 +389,7 @@ export const CARDS: ExploreCard[] = [
      * đừng đổi đích của thẻ này — chữ trên thẻ nói về DSCOVR.
      */
     href: "/earth-live",
-    image: "/explore/earth-live-v5.jpg",
+    image: "/explore/earth-live-v6.jpg",
     emoji: "🌍",
     accent: "#34d399",
   },

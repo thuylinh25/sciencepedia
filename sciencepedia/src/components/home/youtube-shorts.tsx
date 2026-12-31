@@ -54,9 +54,13 @@ export async function YoutubeShorts() {
                 Shorts
               </span>
             </div>
-            <p className="line-clamp-2 px-3 py-3 text-sm font-semibold leading-snug">
-              {short.title}
-            </p>
+            {/* Đệm nằm ở thẻ ngoài: `line-clamp` chỉ ẩn phần ngoài hộp, đặt
+                đệm trên chính nó thì dòng thứ ba lòi ra trong vùng đệm. */}
+            <div className="p-3">
+              <p className="line-clamp-2 text-sm font-semibold leading-snug">
+                {short.title}
+              </p>
+            </div>
           </a>
         ))}
       </div>

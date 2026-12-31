@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { ArticleCard as ArticleCardData } from "@/server/queries";
 import { isFallback, pick, pickName } from "@/lib/i18n-content";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber, plainSummary } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CoverImage } from "@/components/article/cover-image";
@@ -38,7 +38,8 @@ export async function ArticleCard({
   const t = await getTranslations("article");
 
   const title = pick(locale, article.title, article.titleEn);
-  const summary = pick(locale, article.summary, article.summaryEn);
+  // Tóm tắt in dạng chữ thuần — gỡ Markdown nội dòng kẻo `**`/`[` lọt ra thẻ.
+  const summary = plainSummary(pick(locale, article.summary, article.summaryEn));
   const category = pickName(locale, article.category);
 
   const viOnly = isFallback(locale, article.titleEn);

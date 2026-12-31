@@ -32,12 +32,10 @@ export function FooterNavGroup({
   title,
   icon,
   children,
-  className,
 }: {
   title: string;
   icon: ReactNode;
   children: ReactNode;
-  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -47,7 +45,7 @@ export function FooterNavGroup({
     // landmark điều hướng trùng tên với chính <h2> bên trong khiến
     // trình đọc màn hình liệt kê mỗi nhóm hai lần. Tiêu đề <h2> đã là
     // mốc điều hướng đủ cho footer; landmark <footer> bao ngoài.
-    <div className={cn("min-w-0 lg:col-span-2", className)}>
+    <div className="min-w-0">
       <h2 className="text-chrome-value font-semibold text-foreground/80">
         <button
           type="button"

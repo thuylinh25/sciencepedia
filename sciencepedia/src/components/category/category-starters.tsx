@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { ArticleCard } from "@/server/queries";
+import { plainSummary } from "@/lib/utils";
 
 /**
  * Khối "Bắt đầu từ đây" trên trang lĩnh vực (audit P2-1).
@@ -45,10 +46,11 @@ export async function CategoryStarters({
         {articles.map((article, index) => {
           const title =
             locale === "en" ? (article.titleEn ?? article.title) : article.title;
-          const summary =
+          const summary = plainSummary(
             locale === "en"
               ? (article.summaryEn ?? article.summary)
-              : article.summary;
+              : article.summary,
+          );
 
           return (
             <li key={article.id}>
