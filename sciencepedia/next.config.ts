@@ -207,6 +207,26 @@ const nextConfig: NextConfig = {
         destination: "/vi/tools?view=models",
         statusCode: 301,
       },
+      /* URL chính sách không tiền tố locale: màn hình chấp thuận OAuth
+         của Google và App Review của Meta truy cập đúng URL đã khai
+         (https://sciencepedia.vn/privacy) bằng máy, không đăng nhập.
+         Middleware next-intl không chèn locale cho đường dẫn này nên
+         trước đây nó trả 404 dù /vi/privacy vẫn sống. */
+      {
+        source: "/privacy",
+        destination: "/vi/privacy",
+        statusCode: 301,
+      },
+      {
+        source: "/privacy-policy",
+        destination: "/vi/privacy",
+        statusCode: 301,
+      },
+      {
+        source: "/terms",
+        destination: "/vi/terms",
+        statusCode: 301,
+      },
       ...slugRedirects.flatMap(({ from, to }) => [
         {
           source: `/:locale(vi|en)/articles/${from}`,
