@@ -15,8 +15,8 @@ import { StaticPage, type PageSection } from "@/components/static-page";
  *
  * Sửa nội dung bên dưới thì sửa luôn hai hằng số này.
  */
-const UPDATED_VI = "15/10/2026";
-const UPDATED_EN = "15 October 2026";
+const UPDATED_VI = "02/01/2027";
+const UPDATED_EN = "2 January 2027";
 
 const DESCRIPTION_VI =
   "Sciencepedia thu thập những dữ liệu nào khi bạn tạo tài khoản hoặc đăng nhập bằng Google, GitHub, Facebook; dùng chúng vào việc gì; chia sẻ với ai; lưu trong bao lâu; và cách yêu cầu xoá dữ liệu.";
@@ -322,6 +322,35 @@ function sectionsVi(): PageSection[] {
       ),
     },
     {
+      id: "youtube",
+      title: "Kênh YouTube và ứng dụng Sciencepedia Upload",
+      body: (
+        <>
+          <p>
+            Sciencepedia vận hành kênh YouTube của chính mình và một ứng dụng
+            nội bộ tên <strong>Sciencepedia Upload</strong>. Ứng dụng này chỉ
+            dùng YouTube API để quản lý kênh của chủ sở hữu Sciencepedia:
+            tải video lên, hẹn lịch phát, gắn ảnh bìa, danh sách phát, phụ đề
+            và sửa thông tin mô tả của video trên kênh đó.
+          </p>
+          <p>
+            Ứng dụng <strong>không</strong> thu thập dữ liệu cá nhân của người
+            xem hay của bất kỳ người dùng bên thứ ba nào, không đọc danh sách
+            đăng ký kênh, bình luận riêng tư hay dữ liệu của kênh khác, và
+            không bán hay chia sẻ dữ liệu cho bên thứ ba. Quyền truy cập chỉ
+            do chủ sở hữu kênh cấp qua màn hình chấp thuận của Google và có
+            thể thu hồi bất cứ lúc nào trong cài đặt tài khoản Google.
+          </p>
+          <p>
+            Việc sử dụng YouTube API tuân theo Điều khoản dịch vụ của YouTube
+            và Chính sách quyền riêng tư của Google. Khi bạn xem, thích hay
+            bình luận trên kênh YouTube của Sciencepedia, dữ liệu đó do Google
+            xử lý theo chính sách của Google.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "lien-he",
       title: "Liên hệ",
       body: (
@@ -571,6 +600,36 @@ function sectionsEn(): PageSection[] {
           <p>
             When you like, comment on or message the Page on Facebook, that data
             is handled by Meta under Meta&rsquo;s own privacy policy.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "youtube",
+      title: "YouTube channel and the Sciencepedia Upload app",
+      body: (
+        <>
+          <p>
+            Sciencepedia operates its own YouTube channel and an internal app
+            called <strong>Sciencepedia Upload</strong>. The app uses the
+            YouTube API only to manage the channel owned by Sciencepedia
+            itself: uploading videos, scheduling publication, setting
+            thumbnails, playlists and captions, and editing video metadata on
+            that channel.
+          </p>
+          <p>
+            The app does <strong>not</strong> collect personal data from
+            viewers or from any third-party user, does not read subscriber
+            lists, private comments or data from other channels, and does not
+            sell or share data with third parties. Access is granted only by
+            the channel owner through Google&rsquo;s consent screen and can be
+            revoked at any time in the Google account settings.
+          </p>
+          <p>
+            Use of the YouTube API is subject to the YouTube Terms of Service
+            and the Google Privacy Policy. When you watch, like or comment on
+            the Sciencepedia YouTube channel, that data is handled by Google
+            under Google&rsquo;s own policies.
           </p>
         </>
       ),
